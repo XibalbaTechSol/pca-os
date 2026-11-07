@@ -145,3 +145,106 @@ def test_physician_esign_485_order():
     assert signed.status.value == "signed_and_verified"
     assert signed.signed_at is not None
     assert signed.provider_signature_svg_or_hash.startswith("SIG_")
+
+
+def test_referral_intake():
+    referral = AgencyTools.create_referral_intake({
+        "client_name_first": "Arthur",
+        "client_name_last": "Pendleton",
+        "client_medicaid_id": "0987654321",
+        "source_type": "mco_care_manager",
+        "referral_summary": "Referred by Inclusa MCO for 25 hours weekly personal care.",
+    })
+    assert referral.client_name_first == "Arthur"
+    assert referral.client_medicaid_id == "0987654321"
+    assert referral.eligibility_status == "VERIFIED_ELIGIBLE"
+    assert referral.intake_status == "IN_CLINICAL_TRIAGE"
+
+
+def test_pcst_assessment_calculation():
+    assessment = AgencyTools.perform_pcst_assessment({
+        "patient_id": "WI_LTC_9901",
+        "adls": [
+            {"category": "bathing", "assistance_level": "partial_physical", "times_per_day": 1, "days_per_week": 7},
+            {"category": "dressing", "assistance_level": "partial_physical", "times_per_day": 1, "days_per_week": 7},
+            {"category": "toileting", "assistance_level": "standby_prompt", "times_per_day": 3, "days_per_week": 7},
+            {"category": "eating", "assistance_level": "independent", "times_per_day": 3, "days_per_week": 7},
+        ],
+    })
+    assert assessment.computed_weekly_minutes > 0
+    assert assessment.computed_weekly_hours > 0
+    assert assessment.computed_t1019_weekly_units > 0
+    assert assessment.recommended_supervisory_days == 60
+
+
+def test_face_to_face_encounter_sentinel():
+    # 1. Compliant encounter (4 days post SOC)
+    f2f_compliant = AgencyTools.record_face_to_face_encounter({
+        "patient_id": "WI_LTC_9901",
+        "days_since_soc": 4,
+    })
+    assert f2f_compliant.is_within_statutory_window is True
+    assert f2f_compliant.status == "COMPLIANT"
+
+    # 2. Overdue encounter (> 30 days post SOC)
+    f2f_overdue = AgencyTools.record_face_to_face_encounter({
+        "patient_id": "WI_LTC_9901",
+        "days_since_soc": 35,
+    })
+    assert f2f_overdue.is_within_statutory_window is False
+    assert f2f_overdue.status == "OVERDUE_BILLING_HOLD"
+
+
+def test_prior_authorization_packaging():
+    pa = AgencyTools.submit_prior_authorization_package({
+        "patient_id": "WI_LTC_9901",
+        "client_medicaid_id": "0123456789",
+        "requested_weekly_units": 100,  # 25 hrs/wk
+    })
+    assert pa.hcpcs_code == "T1019"
+    assert pa.hcpcs_modifier == "U1"
+    assert pa.approved_weekly_units == 100
+    assert pa.approved_weekly_hours == 25.0
+    assert pa.status.value == "approved"
+    assert pa.forwardhealth_confirmation_number.startswith("WI_PA_CONF_")
+
+
+def test_hospital_stay_hold_and_resumption():
+    # 1. Hospital admission triggers inpatient hold
+    stay = AgencyTools.mark_hospital_admission({
+        "patient_id": "WI_LTC_9901",
+        "facility_name": "Froedtert Hospital",
+        "admission_date": "2026-11-01",
+    })
+    assert stay.inpatient_hold_active is True
+    assert stay.post_discharge_reassessment_required is True
+
+    # 2. Discharge resumes care
+    resumed = AgencyTools.resume_after_hospital_discharge(stay, "2026-11-05")
+    assert resumed.discharge_date == "2026-11-05"
+    assert resumed.inpatient_hold_active is False
+    assert "Scheduling RN reassessment visit" in resumed.clinical_notes
+
+
+def test_client_discharge_and_archival():
+    discharge = AgencyTools.process_client_discharge({
+        "patient_id": "WI_LTC_9901",
+        "discharge_reason": "snf_admission",
+    })
+    assert discharge.discharge_reason == "snf_admission"
+    assert discharge.forwardhealth_pa_closed is True
+    assert discharge.archive_retention_until == "2032-11-07"
+    assert discharge.immutable_archive_hash.startswith("ARCH_")
+
+
+def test_camera_document_capture_ocr():
+    # Simulate snapping a physician prescription with device camera
+    capture = AgencyTools.process_camera_document_capture({
+        "patient_id": "WI_LTC_9901",
+        "document_type": "physician_order_485",
+        "raw_image_data": "BASE64_JPEG_CAMERA_FRAME_SNAPPED_BY_RN_4401",
+    })
+    assert capture.document_type.value == "physician_order_485"
+    assert capture.extracted_entities["physician_npi"] == "1487293012"
+    assert "Auto-populated CMS-485 order draft" in capture.clinical_action_derived
+    assert len(capture.sha256_checksum) == 64

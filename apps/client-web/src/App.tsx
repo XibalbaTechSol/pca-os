@@ -4,6 +4,12 @@ import { VitalsQuickLog } from './components/VitalsQuickLog';
 import { ADLChecklist } from './components/ADLChecklist';
 import { VoiceAssistantBar } from './components/VoiceAssistantBar';
 import { EmergencyModal } from './components/EmergencyModal';
+import { FillablePDFESignModal } from './components/FillablePDFESignModal';
+import { CameraDocumentScannerModal } from './components/CameraDocumentScannerModal';
+import { SecureCallAndChatModal } from './components/SecureCallAndChatModal';
+import { UnifiedAgencyHubModal } from './components/UnifiedAgencyHubModal';
+import { AuthIdentityModal, UserSession } from './components/AuthIdentityModal';
+import { RegulatoryRAGModal } from './components/RegulatoryRAGModal';
 import { ActionSpaceZone, AgencyConfig, AgencyPreset, VitalRecord } from './types/clinical';
 import {
   AlertCircle,
@@ -20,6 +26,12 @@ import {
   Stethoscope,
   Sparkles,
   Repeat,
+  Camera,
+  PenTool,
+  Video,
+  Inbox,
+  Scale,
+  UserCheck,
 } from 'lucide-react';
 
 const AGENCY_PRESETS: Record<AgencyPreset, AgencyConfig> = {
@@ -90,6 +102,22 @@ export function App() {
   const [isHandoffOpen, setIsHandoffOpen] = useState<boolean>(false);
   const [is485TrackerOpen, setIs485TrackerOpen] = useState<boolean>(false);
   const [is485Signed, setIs485Signed] = useState<boolean>(false);
+  const [isFillablePDFOpen, setIsFillablePDFOpen] = useState<boolean>(false);
+  const [isCameraScannerOpen, setIsCameraScannerOpen] = useState<boolean>(false);
+  const [isCallAndChatOpen, setIsCallAndChatOpen] = useState<boolean>(false);
+  const [isUnifiedHubOpen, setIsUnifiedHubOpen] = useState<boolean>(false);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
+  const [isRegulatoryRAGOpen, setIsRegulatoryRAGOpen] = useState<boolean>(false);
+  const [currentSession, setCurrentSession] = useState<UserSession>({
+    role: 'pcw_caregiver',
+    provider: 'google',
+    name: 'Brenda Clark, PCW',
+    email: 'brenda.clark.care@gmail.com',
+    domain: 'gmail.com',
+    title: 'Certified Personal Care Worker (Field)',
+    did: 'did:integrity:68fed1331613937555a59398223e8e87520a87dd0305aac4fd7ecdc32a14a861',
+    authenticatedAt: '08:00 AM',
+  });
   const [routineAffirmed, setRoutineAffirmed] = useState<boolean>(false);
   const [probeAnswered, setProbeAnswered] = useState<string | null>(null);
   const [probeAlert, setProbeAlert] = useState<boolean>(false);
@@ -167,6 +195,70 @@ export function App() {
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setIsAuthModalOpen(true)}
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-teal-950/40 hover:bg-teal-900/50 text-teal-300 border border-teal-500/40 transition-all font-semibold"
+            >
+              <UserCheck className="w-3.5 h-3.5 text-teal-400" />
+              <span>
+                {currentSession.role === 'agency_rn'
+                  ? 'RN Case Mgr'
+                  : currentSession.role === 'pcw_caregiver'
+                  ? 'PCW Caregiver'
+                  : 'Client / Guardian'}
+                : <strong className="text-white">{currentSession.name.split(',')[0]}</strong>
+              </span>
+              <span className="text-[10px] bg-teal-500/20 px-1 rounded text-teal-300 font-mono">
+                {currentSession.provider === 'google' ? 'Google' : 'Email'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsRegulatoryRAGOpen(true)}
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-teal-300 border border-teal-500/30 transition-all font-semibold"
+            >
+              <Scale className="w-3.5 h-3.5 text-teal-400" />
+              <span>Regulatory RAG</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsUnifiedHubOpen(true)}
+              className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold transition-all shadow-md"
+            >
+              <Inbox className="w-3.5 h-3.5" />
+              <span>Unified Agency Hub</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsCallAndChatOpen(true)}
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-teal-300 border border-teal-500/30 transition-all font-semibold"
+            >
+              <Video className="w-3.5 h-3.5" />
+              <span>Telehealth & Chat (E2EE)</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsCameraScannerOpen(true)}
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-teal-950/60 hover:bg-teal-900/60 text-teal-300 border border-teal-500/40 transition-all font-semibold"
+            >
+              <Camera className="w-3.5 h-3.5 text-teal-400" />
+              <span>Scan Document (Camera)</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsFillablePDFOpen(true)}
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-all font-semibold"
+            >
+              <PenTool className="w-3.5 h-3.5 text-teal-400" />
+              <span>Fillable PDF & E-Sign</span>
+            </button>
+
             <button
               type="button"
               onClick={() => setIsHandoffOpen(true)}
@@ -790,9 +882,59 @@ export function App() {
       {/* Emergency Modal: always enabled */}
       <EmergencyModal supervisingRN={supervisingRN} patientToken={patientToken} />
 
+      {/* Fillable PDF Forms & E-Signature Modal */}
+      <FillablePDFESignModal
+        isOpen={isFillablePDFOpen}
+        onClose={() => setIsFillablePDFOpen(false)}
+        patientName="Eleanor M. Jenkins"
+        medicaidId="WI9840218843"
+      />
+
+      {/* Field Device Camera Document Scanner Modal */}
+      <CameraDocumentScannerModal
+        isOpen={isCameraScannerOpen}
+        onClose={() => setIsCameraScannerOpen(false)}
+        patientName="Eleanor M. Jenkins"
+        patientId="WI_LTC_9901"
+      />
+
+      {/* Secure WebRTC Video/Voice Telehealth & Encrypted Chat Modal */}
+      <SecureCallAndChatModal
+        isOpen={isCallAndChatOpen}
+        onClose={() => setIsCallAndChatOpen(false)}
+        clientName="Eleanor M. Jenkins"
+        supervisingRN="Rachel Vance, RN (Case Manager)"
+        pcwName="Brenda Thorne, PCW"
+      />
+
+      {/* Unified Agency Operations & Omnichannel Communications Hub Modal */}
+      <UnifiedAgencyHubModal
+        isOpen={isUnifiedHubOpen}
+        onClose={() => setIsUnifiedHubOpen(false)}
+        agencyName={config.agency_name}
+      />
+
+      {/* Role Sign-In & Authentication Modal (Agency RN / PCW / Client & Google vs Email) */}
+      <AuthIdentityModal
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
+        currentSession={currentSession}
+        onSessionChange={(newSession) => setCurrentSession(newSession)}
+      />
+
+      {/* Regulatory RAG Knowledge Base Modal (21st Century Cures Act & Wis DHS 105.17) */}
+      <RegulatoryRAGModal
+        isOpen={isRegulatoryRAGOpen}
+        onClose={() => setIsRegulatoryRAGOpen(false)}
+      />
+
       {/* Bottom Assistant: Interactive Voice Bar if enabled, else Static Secure Kiosk Footer */}
       {config.features.conversational_ai_chat ? (
-        <VoiceAssistantBar zone={zone} onSendMessage={handleSendMessage} />
+        <VoiceAssistantBar
+          zone={zone}
+          onSendMessage={handleSendMessage}
+          onOpenRegulatoryRAG={() => setIsRegulatoryRAGOpen(true)}
+        />
       ) : (
         <footer className="w-full bg-slate-900 border-t border-slate-800 py-3 px-6 text-center text-xs text-slate-400 font-mono">
           <span>🔒 Memory Care Kiosk Mode: Voice AI disabled for resident safety · Tap Emergency Call for RN assistance</span>

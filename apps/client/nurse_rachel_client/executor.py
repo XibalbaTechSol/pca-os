@@ -73,6 +73,7 @@ class GatedActionBroker:
         "report_supply_depletion": "conversational_ai_chat",
         "get_daily_clinical_probe": "conversational_ai_chat",
         "record_probe_response": "conversational_ai_chat",
+        "query_regulatory_rag": "conversational_ai_chat",
         "submit_sandata_alt_evv": "evv_cures_act_tracking",
         "generate_family_digest": "family_daily_digest",
         "emergency_911_dispatch": "emergency_911_modal",
@@ -581,6 +582,18 @@ class GatedActionBroker:
                     "status": "escalated",
                     "escalation_id": f"ESC_{hashlib.sha256(str(arguments).encode()).hexdigest()[:8].upper()}",
                     "urgency": validated_model.urgency.value,
+                }
+
+            elif action_name == "query_regulatory_rag":
+                from clinical_core.rag import RegulatoryRAGEngine
+                query = arguments.get("query", "")
+                rag_engine = RegulatoryRAGEngine()
+                rag_result = rag_engine.ground_prompt_with_regulation(query)
+                output = {
+                    "status": "success",
+                    "rag_grounding": rag_result,
+                    "query": query,
+                    "citations_count": rag_result.get("citations_found", 0),
                 }
 
             elif action_name == "query_care_plan":

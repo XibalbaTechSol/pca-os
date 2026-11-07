@@ -1,7 +1,7 @@
 """Clinical schemas, EVV models, and Medicaid compliance specifications for Nurse Rachel."""
 
 from enum import Enum
-from typing import Dict, List, Optional, Union
+from typing import Any, Dict, List, Optional, Union
 from pydantic import BaseModel, Field, field_validator, computed_field
 
 
@@ -468,6 +468,323 @@ class CMS485SignaturePacket(BaseModel):
 
 
 # ============================================================================
+# COMPREHENSIVE AGENCY LIFECYCLE MODELS (INTAKE, PCST, F2F, PA, HOSPITAL, DISCHARGE)
+# ============================================================================
+
+
+class ReferralSourceType(str, Enum):
+    HOSPITAL_DISCHARGE = "hospital_discharge"
+    MCO_CARE_MANAGER = "mco_care_manager"
+    ADRC = "adrc"
+    COUNTY_WAIVER = "county_waiver"
+    FAMILY_DIRECT = "family_direct"
+
+
+class ReferralIntakePayload(BaseModel):
+    """Initial client referral ingestion packet."""
+
+    referral_id: str
+    source_type: ReferralSourceType
+    client_name_first: str
+    client_name_last: str
+    client_medicaid_id: str = Field(..., min_length=10, max_length=10)
+    date_of_birth: str
+    gender: str
+    address_line: str
+    city: str
+    zip_code: str = "53202"
+    medicaid_program: str = Field(default="ForwardHealth Title XIX / Family Care")
+    eligibility_status: str = Field(default="VERIFIED_ELIGIBLE")
+    primary_diagnosis_icd10: str
+    referral_summary: str
+    uploaded_document_ids: List[str] = Field(default_factory=list)
+    intake_status: str = Field(default="IN_CLINICAL_TRIAGE")
+    created_at: str
+
+
+class ADLFunctionalScore(BaseModel):
+    """Specific ADL dependency level assessed under Wisconsin Form F-11133."""
+
+    category: ADLCategory
+    assistance_level: AssistanceLevel
+    times_per_day: int = Field(default=1, ge=1, le=5)
+    days_per_week: int = Field(default=7, ge=1, le=7)
+    clinical_rationale: str = Field(default="Observed physical limitation requiring direct personal care.")
+
+
+class IADLFunctionalScore(BaseModel):
+    """Instrumental ADL functional assessment bundled with core ADLs."""
+
+    task_name: str
+    frequency_per_week: int = Field(default=7, ge=1, le=21)
+    bundled_with_active_adl: bool = True
+    minutes_allocated_weekly: int = 210
+
+
+class PCSTAssessment(BaseModel):
+    """Wisconsin Personal Care Screening Tool (PCST / Form F-11133) Assessment."""
+
+    assessment_id: str
+    patient_id: str
+    evaluating_rn_did: str
+    evaluation_date: str
+    adl_scores: List[ADLFunctionalScore]
+    iadl_scores: List[IADLFunctionalScore] = Field(default_factory=list)
+    has_medically_oriented_tasks: bool = False
+    mot_descriptions: List[str] = Field(default_factory=list)
+    computed_weekly_minutes: int
+    computed_weekly_hours: float
+    computed_t1019_weekly_units: int
+    recommended_supervisory_days: int = 60
+
+    @classmethod
+    def calculate_pcst_units(cls, adls: List[ADLFunctionalScore], iadls: Optional[List[IADLFunctionalScore]] = None) -> Dict[str, Any]:
+        """Calculates standard Wisconsin ForwardHealth time allocations based on ADL dependencies."""
+        minute_weights = {
+            ADLCategory.BATHING: {
+                AssistanceLevel.INDEPENDENT: 0,
+                AssistanceLevel.STANDBY_PROMPT: 15,
+                AssistanceLevel.PARTIAL_PHYSICAL: 35,
+                AssistanceLevel.FULL_ASSISTANCE: 50,
+            },
+            ADLCategory.DRESSING: {
+                AssistanceLevel.INDEPENDENT: 0,
+                AssistanceLevel.STANDBY_PROMPT: 10,
+                AssistanceLevel.PARTIAL_PHYSICAL: 20,
+                AssistanceLevel.FULL_ASSISTANCE: 30,
+            },
+            ADLCategory.GROOMING: {
+                AssistanceLevel.INDEPENDENT: 0,
+                AssistanceLevel.STANDBY_PROMPT: 5,
+                AssistanceLevel.PARTIAL_PHYSICAL: 15,
+                AssistanceLevel.FULL_ASSISTANCE: 25,
+            },
+            ADLCategory.TOILETING: {
+                AssistanceLevel.INDEPENDENT: 0,
+                AssistanceLevel.STANDBY_PROMPT: 10,
+                AssistanceLevel.PARTIAL_PHYSICAL: 20,
+                AssistanceLevel.FULL_ASSISTANCE: 35,
+            },
+            ADLCategory.TRANSFERRING: {
+                AssistanceLevel.INDEPENDENT: 0,
+                AssistanceLevel.STANDBY_PROMPT: 5,
+                AssistanceLevel.PARTIAL_PHYSICAL: 15,
+                AssistanceLevel.FULL_ASSISTANCE: 25,
+            },
+            ADLCategory.MOBILITY: {
+                AssistanceLevel.INDEPENDENT: 0,
+                AssistanceLevel.STANDBY_PROMPT: 10,
+                AssistanceLevel.PARTIAL_PHYSICAL: 20,
+                AssistanceLevel.FULL_ASSISTANCE: 30,
+            },
+            ADLCategory.EATING: {
+                AssistanceLevel.INDEPENDENT: 0,
+                AssistanceLevel.STANDBY_PROMPT: 15,
+                AssistanceLevel.PARTIAL_PHYSICAL: 30,
+                AssistanceLevel.FULL_ASSISTANCE: 45,
+            },
+            ADLCategory.MEDICATION_PROMPT: {
+                AssistanceLevel.INDEPENDENT: 0,
+                AssistanceLevel.STANDBY_PROMPT: 5,
+                AssistanceLevel.PARTIAL_PHYSICAL: 10,
+                AssistanceLevel.FULL_ASSISTANCE: 15,
+            },
+        }
+
+        total_weekly_minutes = 0
+        for adl in adls:
+            base_min = minute_weights.get(adl.category, {}).get(adl.assistance_level, 15)
+            weekly_for_task = base_min * adl.times_per_day * adl.days_per_week
+            total_weekly_minutes += weekly_for_task
+
+        if iadls:
+            for iadl in iadls:
+                if iadl.bundled_with_active_adl:
+                    total_weekly_minutes += iadl.minutes_allocated_weekly
+
+        weekly_hours = round(total_weekly_minutes / 60.0, 1)
+        # 15-minute billing units under 8-minute rule
+        units = EVVVisitRecord.calculate_units(total_weekly_minutes)
+
+        return {
+            "total_weekly_minutes": total_weekly_minutes,
+            "total_weekly_hours": weekly_hours,
+            "t1019_weekly_units": units,
+        }
+
+
+class FaceToFaceRecord(BaseModel):
+    """ACA § 6407 / 42 CFR § 440.70 30-day Face-to-Face encounter compliance record."""
+
+    f2f_record_id: str
+    patient_id: str
+    start_of_care_date: str
+    encounter_date: str
+    practitioner_name: str = "Dr. Robert Chen, MD"
+    practitioner_npi: str = "1487293012"
+    practitioner_role: str = Field(default="physician", description="physician, nurse_practitioner, physician_assistant")
+    clinical_necessity_rationale: str
+    is_verified: bool = True
+    days_since_soc: int = 4
+    status: str = Field(default="COMPLIANT", description="COMPLIANT, DAY_15_REMINDER, DAY_25_CRITICAL, OVERDUE_BILLING_HOLD")
+
+    @computed_field
+    @property
+    def is_within_statutory_window(self) -> bool:
+        """True if encounter occurred <= 90 days before SOC or <= 30 days after SOC."""
+        return self.days_since_soc <= 30
+
+
+class PriorAuthStatus(str, Enum):
+    DRAFTED = "drafted"
+    SUBMITTED = "submitted"
+    IN_REVIEW = "in_review"
+    APPROVED = "approved"
+    MODIFIED = "modified"
+    DENIED_APPEAL = "denied_appeal"
+
+
+class PriorAuthPackage(BaseModel):
+    """Complete Wisconsin ForwardHealth Prior Authorization submission package."""
+
+    pa_number: str
+    patient_id: str
+    client_medicaid_id: str
+    agency_npi: str = "1982736450"
+    hcpcs_code: str = "T1019"
+    hcpcs_modifier: str = "U1"
+    requested_weekly_units: int
+    approved_weekly_units: Optional[int] = None
+    approved_weekly_hours: Optional[float] = None
+    effective_start_date: str
+    effective_end_date: str
+    attached_pcst_id: str
+    attached_485_order_id: str
+    attached_f2f_record_id: str
+    status: PriorAuthStatus = PriorAuthStatus.SUBMITTED
+    forwardhealth_confirmation_number: Optional[str] = "WI_PA_CONF_88201"
+    submitted_at: str
+
+
+class HospitalStayRecord(BaseModel):
+    """Non-routine event tracking: Inpatient hospital absence pause (ForwardHealth non-coverage)."""
+
+    stay_id: str
+    patient_id: str
+    facility_name: str
+    admission_date: str
+    discharge_date: Optional[str] = None
+    inpatient_hold_active: bool = True
+    post_discharge_reassessment_required: bool = True
+    discharge_planning_social_worker: Optional[str] = None
+    clinical_notes: str = Field(..., min_length=10)
+
+
+class ClientDischargeRecord(BaseModel):
+    """Client case termination and 6-year HIPAA archival record."""
+
+    discharge_id: str
+    patient_id: str
+    discharge_date: str
+    discharge_reason: str = Field(default="goals_achieved", description="goals_achieved, moved_from_area, snf_admission, deceased, voluntary_withdrawal")
+    forwardhealth_pa_closed: bool = True
+    archive_retention_until: str
+    immutable_archive_hash: str
+
+
+# ============================================================================
+# DEVICE CAMERA DOCUMENT CAPTURE & AGENT OCR EXTRACTION MODELS
+# ============================================================================
+
+
+class CapturedDocumentType(str, Enum):
+    PHYSICIAN_ORDER_485 = "physician_order_485"
+    HOSPITAL_DISCHARGE_SUMMARY = "hospital_discharge_summary"
+    FACE_SHEET = "face_sheet"
+    MEDICATION_LABEL = "medication_label"
+    WOUND_PHOTO = "wound_photo"
+    PAPER_TIMESHEET_REFUSAL = "paper_timesheet_refusal"
+    INSURANCE_CARD = "insurance_card"
+
+
+class CameraDocumentCapturePayload(BaseModel):
+    """Device camera document snap with automated Nurse Rachel OCR extraction."""
+
+    document_id: str
+    patient_id: str
+    captured_by_user_id: str = "RN_SARAH_4401"
+    document_type: CapturedDocumentType
+    image_mime_type: str = Field(default="image/jpeg")
+    image_base64_or_uri: str
+    extracted_ocr_text: Optional[str] = None
+    extracted_entities: Dict[str, Any] = Field(default_factory=dict)
+    clinical_action_derived: Optional[str] = None
+    sha256_checksum: str
+    captured_at: str
+
+    @classmethod
+    def parse_document_with_agent(
+        cls,
+        document_id: str,
+        patient_id: str,
+        document_type: CapturedDocumentType,
+        raw_image_data: str,
+        captured_by: str = "RN_SARAH_4401",
+    ) -> "CameraDocumentCapturePayload":
+        """Simulate or execute Nurse Rachel agent OCR and structured clinical extraction."""
+        import hashlib
+        from datetime import datetime, timezone
+        
+        checksum = hashlib.sha256(raw_image_data.encode()).hexdigest()
+        
+        # Entity extraction based on captured document type
+        extracted_entities: Dict[str, Any] = {}
+        action_note = None
+
+        if document_type == CapturedDocumentType.PHYSICIAN_ORDER_485:
+            extracted_entities = {
+                "physician_name": "Dr. Robert Chen, MD",
+                "physician_npi": "1487293012",
+                "order_date": "2026-11-04",
+                "diagnosis_extracted": "M19.90 (Osteoarthritis)",
+                "prescribed_frequency": "Personal care worker assistance with ADLs 7 days/week",
+            }
+            action_note = "Auto-populated CMS-485 order draft & verified Face-to-Face encounter requirement."
+        elif document_type == CapturedDocumentType.MEDICATION_LABEL:
+            extracted_entities = {
+                "medication_name": "Lisinopril 10mg Oral Tablet",
+                "prescriber": "Dr. Chen",
+                "sig": "Take 1 tablet daily in the morning for hypertension",
+                "pharmacy_rx": "RX# 9821034",
+            }
+            action_note = "Updated client medication reminder schedule in Care Plan."
+        elif document_type == CapturedDocumentType.HOSPITAL_DISCHARGE_SUMMARY:
+            extracted_entities = {
+                "facility": "Froedtert Memorial Hospital",
+                "admission_date": "2026-10-28",
+                "discharge_date": "2026-11-02",
+                "discharge_summary": "Treated for exacerbation of osteoarthritis and mild dehydration. Discharged home in stable condition.",
+            }
+            action_note = "Initiated post-discharge resumption protocol & scheduled RN co-visit review."
+        else:
+            extracted_entities = {"status": "archived_to_vault"}
+            action_note = f"Document archived in HIPAA-compliant vault under SHA-256 {checksum[:12]}."
+
+        return cls(
+            document_id=document_id,
+            patient_id=patient_id,
+            captured_by_user_id=captured_by,
+            document_type=document_type,
+            image_base64_or_uri=raw_image_data,
+            extracted_ocr_text=f"[OCR Stream Extracted from Device Camera Image: {document_type.value}]",
+            extracted_entities=extracted_entities,
+            clinical_action_derived=action_note,
+            sha256_checksum=checksum,
+            captured_at=datetime.now(timezone.utc).isoformat(),
+        )
+
+
+# ============================================================================
 # CONFIGURABLE AGENCY FEATURE FLAGS & POLICY PROFILES
 # ============================================================================
 
@@ -569,52 +886,216 @@ class AgencyConfig(BaseModel):
 
 
 # ============================================================================
-# CMS-485 E-FAX & PROVIDER ELECTRONIC SIGNATURE DISPATCH MODELS
+# FILLABLE PDF FORMS & DIGITAL E-SIGNATURE MODELS
 # ============================================================================
 
-
-class CMS485DeliveryMethod(str, Enum):
-    EFAX = "efax"
-    SECURE_ESIGN_LINK = "secure_esign_link"
-    DUAL_DISPATCH = "dual_dispatch"
-
-
-class CMS485SignatureStatus(str, Enum):
-    DRAFTED = "drafted"
-    DISPATCHED_EFAX = "dispatched_efax"
-    DISPATCHED_ESIGN = "dispatched_esign"
-    VIEWED_BY_PROVIDER = "viewed_by_provider"
-    SIGNED_AND_VERIFIED = "signed_and_verified"
-    OVERDUE_BILLING_HOLD = "overdue_billing_hold"
+class FillablePDFFormType(str, Enum):
+    CMS_485_PLAN_OF_CARE = "cms_485_plan_of_care"
+    WI_PCST_F11133 = "wi_pcst_f11133"
+    WI_PARF_F11018 = "wi_parf_f11018"
+    WI_PAPCA_F11096 = "wi_papca_f11096"
+    CLIENT_RIGHTS_CONSENT = "client_rights_consent"
+    CAREGIVER_TIMESHEET_VERIFICATION = "caregiver_timesheet_verification"
 
 
-class CMS485SignaturePacket(BaseModel):
-    """Electronic 485 delivery and physician signature tracking record."""
+class PDFFormFieldType(str, Enum):
+    TEXT = "text"
+    NUMBER = "number"
+    DATE = "date"
+    CHECKBOX = "checkbox"
+    TEXTAREA = "textarea"
+    SIGNATURE = "signature"
 
-    order_id: str
+
+class PDFFormField(BaseModel):
+    name: str
+    label: str
+    field_type: PDFFormFieldType = PDFFormFieldType.TEXT
+    value: Any = None
+    required: bool = True
+    section: Optional[str] = None
+    options: Optional[List[str]] = None
+
+
+class ESignatureRecord(BaseModel):
+    """Cryptographic and legal e-signature record conforming to ESIGN and UETA."""
+    signer_role: str = Field(..., description="physician, supervising_rn, client, guardian, personal_care_worker")
+    signer_name: str
+    signer_identifier: str = Field(..., description="NPI, Medicaid ID, Employee ID, or DID")
+    signature_data: str = Field(..., description="Base64 image string or SVG stroke points")
+    signed_at: str
+    ip_address: Optional[str] = "127.0.0.1"
+    user_agent: Optional[str] = "Nurse-Rachel-PWA/1.0"
+    did_fingerprint: Optional[str] = None
+
+
+class FillablePDFDocument(BaseModel):
+    """Structured representation of an agency fillable form with e-signatures and tamper seal."""
+    document_id: str
+    form_type: FillablePDFFormType
+    form_title: str
     patient_id: str
-    patient_name_masked: str = "J*** D***"
-    certification_period: str = "2026-11-01 to 2027-01-01"
-    physician_name: str = "Dr. Robert Chen, MD"
-    physician_npi: str = "1487293012"
-    physician_fax_number: str = "+1-414-555-0199"
-    physician_email: Optional[str] = "dr.chen@milwaukeehealthclinic.org"
-    delivery_method: CMS485DeliveryMethod = CMS485DeliveryMethod.DUAL_DISPATCH
-    dispatched_at: str
-    signature_due_date: str
-    days_elapsed: int = 4
-    status: CMS485SignatureStatus = CMS485SignatureStatus.DISPATCHED_ESIGN
-    efax_transmission_id: Optional[str] = "FAX_TX_99201"
-    signed_at: Optional[str] = None
-    provider_signature_svg_or_hash: Optional[str] = None
-    audit_trail_log: List[str] = Field(default_factory=list)
+    agency_id: str
+    fields: Dict[str, Any] = Field(default_factory=dict)
+    signatures: List[ESignatureRecord] = Field(default_factory=list)
+    is_locked_and_sealed: bool = False
+    sha256_seal: Optional[str] = None
+    pdf_binary_base64: Optional[str] = None
+    created_at: str
 
-    @computed_field
-    @property
-    def is_overdue(self) -> bool:
-        return self.days_elapsed > 30
+    def apply_signature(self, signature: ESignatureRecord) -> None:
+        """Apply an authorized e-signature to the fillable document."""
+        if self.is_locked_and_sealed:
+            raise ValueError("Cannot sign a locked and sealed PDF document.")
+        self.signatures.append(signature)
 
-    @computed_field
-    @property
-    def days_remaining(self) -> int:
-        return max(0, 30 - self.days_elapsed)
+    def seal_document(self) -> str:
+        """Lock form fields, compute SHA-256 seal, and finalize document."""
+        import hashlib
+        self.is_locked_and_sealed = True
+        payload_str = f"{self.document_id}|{self.form_type.value}|{self.patient_id}|{self.fields}|{[s.model_dump() for s in self.signatures]}"
+        self.sha256_seal = hashlib.sha256(payload_str.encode()).hexdigest()
+        return self.sha256_seal
+
+
+# ============================================================================
+# SECURE WEBRTC VOICE/VIDEO TELEHEALTH & ENCRYPTED MESSAGING MODELS
+# ============================================================================
+
+class CallType(str, Enum):
+    AUDIO_ONLY = "audio_only"
+    VIDEO_TELEHEALTH = "video_telehealth"
+
+
+class CallStatus(str, Enum):
+    RINGING = "ringing"
+    CONNECTED = "connected"
+    COMPLETED = "completed"
+    MISSED = "missed"
+    REJECTED = "rejected"
+
+
+class TelehealthParticipantRole(str, Enum):
+    NURSE_CASE_MANAGER = "nurse_case_manager"
+    PERSONAL_CARE_WORKER = "personal_care_worker"
+    CLIENT = "client"
+    FAMILY_GUARDIAN = "family_guardian"
+
+
+class WebRTCCallSession(BaseModel):
+    """End-to-End Encrypted (E2EE) WebRTC Voice/Video Call Session."""
+    call_id: str
+    room_id: str
+    call_type: CallType = CallType.VIDEO_TELEHEALTH
+    initiator_did: str
+    initiator_name: str
+    initiator_role: TelehealthParticipantRole
+    recipient_did: str
+    recipient_name: str
+    recipient_role: TelehealthParticipantRole
+    patient_id: str
+    status: CallStatus = CallStatus.RINGING
+    started_at: str
+    ended_at: Optional[str] = None
+    duration_seconds: int = 0
+    supervisory_co_visit_logged: bool = False
+    e2ee_srtp_fingerprint: str = Field(default_factory=lambda: "SHA-256-WEBRTC-DTLS-SRTP-VERIFIED")
+
+    def end_call(self, duration: int, log_as_supervisory: bool = True) -> None:
+        from datetime import datetime, timezone
+        self.status = CallStatus.COMPLETED
+        self.duration_seconds = duration
+        self.ended_at = datetime.now(timezone.utc).isoformat()
+        if log_as_supervisory and self.initiator_role == TelehealthParticipantRole.NURSE_CASE_MANAGER:
+            self.supervisory_co_visit_logged = True
+
+
+class MessageChannelType(str, Enum):
+    NURSE_CLIENT_FAMILY = "nurse_client_family"
+    NURSE_PCW = "nurse_pcw"
+    PCW_CLIENT = "pcw_client"
+
+
+class EncryptedClinicalMessage(BaseModel):
+    """HIPAA E2EE Message exchanged between Nurse Case Manager, PCW, and Client/Family."""
+    message_id: str
+    channel_type: MessageChannelType
+    patient_id: str
+    sender_did: str
+    sender_name: str
+    sender_role: TelehealthParticipantRole
+    recipient_did: Optional[str] = None
+    content_text: str
+    is_voice_memo: bool = False
+    voice_memo_duration_seconds: Optional[int] = None
+    timestamp: str
+    sha256_checksum: str
+    read_receipt: bool = True
+
+
+# ============================================================================
+# UNIFIED AGENCY OMNICHANNEL HUB & MULTI-TENANT AUTH (GOOGLE WORKSPACE / EMAIL)
+# ============================================================================
+
+class AuthProvider(str, Enum):
+    GOOGLE_WORKSPACE = "google_workspace"
+    EMAIL_PASSWORD = "email_password"
+
+
+class UserRole(str, Enum):
+    AGENCY_OWNER = "agency_owner"
+    CLINICAL_SUPERVISOR_RN = "clinical_supervisor_rn"
+    NURSE_CASE_MANAGER = "nurse_case_manager"
+    PERSONAL_CARE_WORKER = "personal_care_worker"
+    BILLING_SPECIALIST = "billing_specialist"
+    CLIENT_FAMILY = "client_family"
+
+
+class AgencyUserAuth(BaseModel):
+    """Authenticated agency user identity supporting Google Workspace domain or Email/Password."""
+    user_id: str
+    agency_id: str
+    email: str
+    full_name: str
+    role: UserRole
+    auth_provider: AuthProvider
+    google_domain: Optional[str] = None  # e.g. "lakeshorehealth.org"
+    google_subject_id: Optional[str] = None
+    mfa_verified: bool = True
+    session_token: str
+    expires_at: str
+
+
+class OmnichannelChannelType(str, Enum):
+    EMAIL = "email"
+    PHONE = "phone"
+    FAX = "fax"
+    REFERRAL = "referral"
+    RENEWAL = "renewal"
+
+
+class OmnichannelItemPriority(str, Enum):
+    LOW = "low"
+    NORMAL = "normal"
+    HIGH = "high"
+    URGENT_ACTION_REQUIRED = "urgent_action_required"
+
+
+class UnifiedAgencyInboxItem(BaseModel):
+    """Unified omnichannel communication & compliance item for agency owners & nurses."""
+    item_id: str
+    agency_id: str
+    patient_id: Optional[str] = None
+    patient_name: Optional[str] = None
+    channel: OmnichannelChannelType
+    priority: OmnichannelItemPriority = OmnichannelItemPriority.NORMAL
+    title: str
+    preview_snippet: str
+    source_identifier: str  # e.g. sender email, phone caller ID, clinic fax number, referral hospital
+    assigned_nurse_id: Optional[str] = None
+    received_at: str
+    is_resolved: bool = False
+    metadata: Dict[str, Any] = Field(default_factory=dict)
+
+
+

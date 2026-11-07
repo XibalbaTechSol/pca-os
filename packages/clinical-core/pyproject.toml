@@ -9,4 +9,6 @@ description = "Shared clinical schemas, ADL models, vitals bounds, and triage sp
 requires-python = ">=3.12"
 dependencies = [
     "pydantic>=2.10.0",
+    "pypdf>=7.0.0",
+    "reportlab>=5.1.0",
 ]

@@ -1,0 +1,425 @@
+"""Unit tests for Fillable PDF Forms, E-Signatures, and Healthcare Data Pipelines."""
+
+import pytest
+from datetime import datetime, timezone
+
+from clinical_core.models import (
+    FillablePDFFormType,
+    FillablePDFDocument,
+    ESignatureRecord,
+    SandataAltEVVVisit,
+    CMSReasonCode,
+    RecipientVerificationMethod,
+)
+from clinical_core.pdf_engine import PDFFormBuilder
+from clinical_core.integrations.forwardhealth_edi import (
+    EDI270EligibilityInquiry,
+    EDI271EligibilityResponse,
+)
+from clinical_core.integrations.sandata_connector import SandataAltEVVConnector
+from clinical_core.integrations.dual_channel_fax import (
+    DualChannelFaxManager,
+    InboundFaxWebhookPayload,
+)
+from clinical_core.integrations.magic_link_esign import MagicLinkManager
+from clinical_core.integrations.adt_sentinel import (
+    ADTSentinelProcessor,
+    HL7ADTPayload,
+)
+
+
+def test_pdf_form_builder_cms485_generation_and_seal():
+    """Verify CMS-485 creation, field population, PDF rendering, e-signature, and SHA-256 sealing."""
+    initial_data = {
+        "patient_name": "Eleanor M. Jenkins",
+        "medicaid_id": "WI9840218843",
+        "start_of_care_date": "2026-11-01",
+        "cert_period_from": "2026-11-01",
+        "cert_period_to": "2026-12-31",
+        "provider_name": "Lakeshore Health Services LLC",
+        "provider_npi": "1992014820",
+        "primary_icd10": "M19.90 (Osteoarthritis of unspecified site)",
+        "adl_orders": "Personal Care Worker assistance with Bathing, Dressing, Transfers 7 days/week",
+        "medications": "Lisinopril 10mg daily, Metformin 500mg BID",
+        "safety_measures": "Fall precautions, non-skid socks, shower chair",
+        "attending_physician_name": "Dr. Robert Chen, MD",
+        "physician_npi": "1487293012",
+    }
+
+    doc = PDFFormBuilder.create_document(
+        document_id="DOC_485_2026_01",
+        form_type=FillablePDFFormType.CMS_485_PLAN_OF_CARE,
+        patient_id="WI9840218843",
+        agency_id="AGENCY_LAKESHORE",
+        initial_fields=initial_data,
+    )
+
+    assert doc.form_title == "CMS-485 HOME HEALTH CERTIFICATION AND PLAN OF CARE"
+    assert doc.fields["patient_name"] == "Eleanor M. Jenkins"
+    assert not doc.is_locked_and_sealed
+
+    # Render initial PDF bytes without signature
+    raw_pdf = PDFFormBuilder.render_pdf_bytes(doc)
+    assert raw_pdf.startswith(b"%PDF")
+    assert len(raw_pdf) > 1000
+
+    # Apply Physician Electronic Signature
+    sig = ESignatureRecord(
+        signer_role="physician",
+        signer_name="Dr. Robert Chen, MD",
+        signer_identifier="NPI_1487293012",
+        signature_data="DATA_URL_BASE64_SIMULATED_STROKES",
+        signed_at=datetime.now(timezone.utc).isoformat(),
+        ip_address="172.56.21.90",
+        did_fingerprint="did:integrity:dr_chen_ed25519",
+    )
+
+    sealed_doc, signed_pdf_bytes = PDFFormBuilder.apply_signature_and_seal(doc, sig)
+
+    assert sealed_doc.is_locked_and_sealed
+    assert sealed_doc.sha256_seal is not None
+    assert len(sealed_doc.sha256_seal) == 64
+    assert sealed_doc.pdf_binary_base64 is not None
+    assert signed_pdf_bytes.startswith(b"%PDF")
+
+    # Tamper protection: cannot add signature once sealed
+    with pytest.raises(ValueError, match="Cannot sign a locked and sealed PDF document"):
+        sealed_doc.apply_signature(sig)
+
+
+def test_pdf_form_builder_pcst_form_f11133():
+    """Verify Wisconsin Form F-11133 (PCST) fillable form generation."""
+    pcst_data = {
+        "member_name": "Arthur Kowalski",
+        "medicaid_id": "WI3391028471",
+        "screening_date": "2026-11-04",
+        "assessor_rn_name": "Rachel Vance, RN (WI-RN-48192)",
+        "agency_name": "Lakeshore Health Services",
+        "bathing_score": 3,
+        "dressing_score": 3,
+        "toileting_score": 2,
+        "transferring_score": 2,
+        "eating_score": 1,
+        "authorized_weekly_units": 100,
+        "authorized_weekly_hours": 25.0,
+    }
+
+    doc = PDFFormBuilder.create_document(
+        document_id="DOC_PCST_9902",
+        form_type=FillablePDFFormType.WI_PCST_F11133,
+        patient_id="WI3391028471",
+        agency_id="AGENCY_LAKESHORE",
+        initial_fields=pcst_data,
+    )
+
+    pdf_bytes = PDFFormBuilder.render_pdf_bytes(doc)
+    assert pdf_bytes.startswith(b"%PDF")
+    assert len(pdf_bytes) > 1000
+
+
+def test_forwardhealth_edi_270_271_pipeline():
+    """Verify X12 270 generation and 271 eligibility response parsing."""
+    inquiry = EDI270EligibilityInquiry(
+        agency_npi="1992014820",
+        member_medicaid_id="9840218843",
+        member_dob="1942-05-14",
+        member_first_name="Eleanor",
+        member_last_name="Jenkins",
+    )
+
+    x12_text = inquiry.to_x12_5010_payload()
+    assert "ISA*00*" in x12_text
+    assert "NM1*IL*1*JENKINS*ELEANOR" in x12_text
+    assert "9840218843" in x12_text
+
+    response = EDI271EligibilityResponse.parse_mock_response(inquiry)
+    assert response.is_active_coverage is True
+    assert "T1019" in response.authorized_service_codes
+    assert response.spenddown_met is True
+
+
+def test_sandata_alt_evv_connector_transmission():
+    """Verify Sandata Alt-EVV REST connector authentication and visit batch submission."""
+    connector = SandataAltEVVConnector(
+        provider_id="WI_PCA_44910",
+        client_id="CLIENT_ID_SANDATA_SANDBOX",
+        client_secret="CLIENT_SECRET_SECURE",
+    )
+
+    token = connector.authenticate()
+    assert token.access_token.startswith("sandata_bearer_")
+
+    visit = SandataAltEVVVisit(
+        agency_npi="1982736450",
+        client_medicaid_id="0123456789",
+        caregiver_worker_id="PCW_BRENDA_102",
+        service_date="2026-11-07",
+        hcpcs_code="T1019",
+        hcpcs_modifier="U1",
+        clock_in_time="2026-11-07T08:00:00Z",
+        clock_out_time="2026-11-07T10:00:00Z",
+        call_in_latitude=43.0389,
+        call_in_longitude=-87.9065,
+        call_out_latitude=43.0389,
+        call_out_longitude=-87.9065,
+        device_kiosk_did="did:integrity:kiosk_01",
+        total_minutes=120,
+        billable_units=8,
+        verification_method=RecipientVerificationMethod.VOICE_ATTESTATION,
+    )
+
+    result = connector.transmit_visit_batch([visit])
+    assert result.status == "ACCEPTED"
+    assert result.accepted_visits_count == 1
+    assert len(result.sandata_confirmation_numbers) == 1
+    assert result.evv_claim_match_keys[0].startswith("CLM_")
+
+
+def test_dual_channel_fax_dispatch_and_inbound():
+    """Verify cloud eFax dispatch generation and inbound signed fax webhook handling."""
+    outbound = DualChannelFaxManager.dispatch_485_order_fax(
+        physician_name="Dr. Robert Chen, MD",
+        fax_number="414-555-0144",
+        clinic_name="Milwaukee Internal Medicine Clinic",
+        patient_id="WI_LTC_9901",
+        pdf_bytes_base64="BASE64_PDF_PAYLOAD_DUMMY",
+    )
+
+    assert outbound.status == "DELIVERED_TO_CARRIER"
+    assert outbound.barcode_tracking_id.startswith("TRK_FAX_")
+
+    inbound = InboundFaxWebhookPayload(
+        fax_id="FAX_IN_991823",
+        from_fax_number="414-555-0144",
+        pages_count=2,
+        received_at="2026-11-07T17:15:00Z",
+        raw_pdf_base64="SIGNED_PDF_BASE64_STREAM",
+        detected_barcode_id=outbound.barcode_tracking_id,
+    )
+
+    receipt = DualChannelFaxManager.handle_inbound_signed_fax(inbound)
+    assert receipt["auto_filed_to_vault"] is True
+    assert receipt["tracking_id"] == outbound.barcode_tracking_id
+
+
+def test_magic_link_esign_lifecycle():
+    """Verify cryptographic single-use magic link generation, expiration, and validation."""
+    mgr = MagicLinkManager(signing_secret="TEST_SECRET_KEY_12345")
+
+    url = mgr.generate_physician_magic_link(
+        order_id="ORD_485_01",
+        physician_npi="1487293012",
+        patient_id="WI_LTC_9901",
+        ttl_days=7,
+    )
+
+    assert "order=ORD_485_01" in url
+    assert "npi=1487293012" in url
+    assert "sig=" in url
+
+    # Parse query params from URL
+    import urllib.parse
+    parsed = urllib.parse.urlparse(url)
+    params = urllib.parse.parse_qs(parsed.query)
+
+    is_valid, err = mgr.validate_magic_link(
+        order_id=params["order"][0],
+        physician_npi=params["npi"][0],
+        patient_id=params["patient"][0],
+        expires_at_epoch=int(params["exp"][0]),
+        provided_signature=params["sig"][0],
+    )
+    assert is_valid is True
+    assert err is None
+
+    # Test tampering
+    tampered_valid, tampered_err = mgr.validate_magic_link(
+        order_id="ORD_TAMPERED",
+        physician_npi=params["npi"][0],
+        patient_id=params["patient"][0],
+        expires_at_epoch=int(params["exp"][0]),
+        provided_signature=params["sig"][0],
+    )
+    assert tampered_valid is False
+    assert "Invalid cryptographic token signature" in tampered_err
+
+
+def test_adt_hospital_admission_sentinel():
+    """Verify that incoming hospital admission triggers an automatic EVV shift freeze."""
+    admit_event = HL7ADTPayload(
+        message_type="ADT^A01",
+        patient_medicaid_id="9840218843",
+        patient_name="Eleanor M. Jenkins",
+        hospital_name="Froedtert Memorial Hospital",
+        admission_timestamp="2026-11-07T14:30:00Z",
+    )
+
+    result = ADTSentinelProcessor.process_adt_event(admit_event)
+    assert result["action"] == "INPATIENT_HOLD_ACTIVATED"
+    assert result["evv_shifts_frozen"] is True
+
+    discharge_event = HL7ADTPayload(
+        message_type="ADT^A03",
+        patient_medicaid_id="9840218843",
+        patient_name="Eleanor M. Jenkins",
+        hospital_name="Froedtert Memorial Hospital",
+        discharge_timestamp="2026-11-10T11:00:00Z",
+    )
+
+    discharge_result = ADTSentinelProcessor.process_adt_event(discharge_event)
+    assert discharge_result["action"] == "HOSPITAL_DISCHARGE_LOGGED"
+    assert discharge_result["reassessment_required"] is True
+
+
+def test_webrtc_telehealth_and_encrypted_messaging_lifecycle():
+    """Verify WebRTC video call session initiation, DHS 105.17 supervisory credit, and E2EE messaging."""
+    from hermes_agency.tools.agency_tools import AgencyTools
+    from clinical_core.models import CallStatus, CallType, TelehealthParticipantRole, MessageChannelType
+
+    # 1. Initiate WebRTC Video Telehealth Session between Nurse Case Manager and Client
+    call = AgencyTools.initiate_webrtc_call({
+        "call_type": "video_telehealth",
+        "initiator_name": "Rachel Vance, RN",
+        "initiator_role": "nurse_case_manager",
+        "recipient_name": "Eleanor Jenkins",
+        "recipient_role": "client",
+        "patient_id": "WI_LTC_9901",
+    })
+
+    assert call.status == CallStatus.CONNECTED
+    assert call.call_type == CallType.VIDEO_TELEHEALTH
+    assert call.room_id.startswith("ROOM_")
+    assert call.e2ee_srtp_fingerprint.startswith("SHA-256")
+
+    # 2. Complete Call and Credit 60-Day DHS 105.17 Supervisory Review
+    completed = AgencyTools.complete_webrtc_call(call, duration_seconds=900, log_as_supervisory=True)
+    assert completed.status == CallStatus.COMPLETED
+    assert completed.duration_seconds == 900
+    assert completed.supervisory_co_visit_logged is True
+    assert completed.ended_at is not None
+
+    # 3. Send Tri-Directional Encrypted Message between Nurse Case Manager and PCW
+    msg = AgencyTools.send_encrypted_clinical_message({
+        "channel_type": "nurse_pcw",
+        "patient_id": "WI_LTC_9901",
+        "sender_name": "Rachel Vance, RN",
+        "sender_role": "nurse_case_manager",
+        "content_text": "Brenda, please ensure Eleanor wears non-skid compression socks during morning ambulation.",
+        "is_voice_memo": False,
+    })
+
+    assert msg.channel_type == MessageChannelType.NURSE_PCW
+    assert msg.sender_role == TelehealthParticipantRole.NURSE_CASE_MANAGER
+    assert len(msg.sha256_checksum) == 64
+    assert msg.read_receipt is True
+
+
+def test_wisconsin_t19_insurance_verification():
+    """Verify Title XIX (T19) Standard Medicaid insurance coverage verification."""
+    from hermes_agency.tools.agency_tools import AgencyTools
+    from clinical_core.integrations import WisconsinMedicaidProgram
+
+    report = AgencyTools.verify_wisconsin_medicaid_insurance({
+        "agency_npi": "1992014820",
+        "member_medicaid_id": "9840218843",
+        "member_dob": "1942-05-14",
+        "first_name": "Eleanor",
+        "last_name": "Jenkins",
+    })
+
+    assert report.primary_program == WisconsinMedicaidProgram.T19_STANDARD
+    assert report.t19_details.is_t19_active is True
+    assert report.t19_details.t1019_personal_care_covered is True
+    assert report.is_billable_for_t1019 is True
+    assert report.eligibility_status == "ACTIVE_ELIGIBLE"
+    assert report.forwardhealth_trace_number.startswith("FWD_TRC_")
+
+
+def test_wisconsin_mapp_medicaid_purchase_plan_verification():
+    """Verify MAPP (Medicaid Purchase Plan) insurance verification, monthly premium, and work tracking."""
+    from hermes_agency.tools.agency_tools import AgencyTools
+    from clinical_core.integrations import WisconsinMedicaidProgram
+
+    # MAPP member test
+    report = AgencyTools.verify_wisconsin_medicaid_insurance({
+        "agency_npi": "1992014820",
+        "member_medicaid_id": "3391028471",  # Ends in 71 -> MAPP profile
+        "member_dob": "1955-08-20",
+        "first_name": "Arthur",
+        "last_name": "Kowalski",
+    })
+
+    assert report.primary_program == WisconsinMedicaidProgram.MAPP
+    assert report.mapp_details is not None
+    assert report.mapp_details.is_mapp_enrolled is True
+    assert report.mapp_details.monthly_premium_amount == 25.0
+    assert report.mapp_details.premium_paid_through_date == "2026-11-30"
+    assert report.mapp_details.premium_past_due is False
+    assert report.is_billable_for_t1019 is True
+
+    # Check dedicated MAPP premium status check helper
+    premium_status = AgencyTools.check_mapp_premium_status("3391028471")
+    assert premium_status["is_mapp"] is True
+    assert premium_status["premium_paid_current"] is True
+    assert premium_status["t1019_billable"] is True
+
+
+def test_agency_user_auth_google_workspace_and_password():
+    """Verify Google Workspace domain sign-in and standard email/password authentication."""
+    from hermes_agency.tools.agency_tools import AgencyTools
+    from clinical_core.models import AuthProvider, UserRole
+
+    # 1. Google Workspace Domain Authentication (e.g. lakeshorehealth.org)
+    google_user = AgencyTools.authenticate_agency_user({
+        "auth_provider": "google_workspace",
+        "email": "rachel@lakeshorehealth.org",
+        "full_name": "Rachel Vance, RN",
+        "role": "clinical_supervisor_rn",
+    })
+
+    assert google_user.auth_provider == AuthProvider.GOOGLE_WORKSPACE
+    assert google_user.google_domain == "lakeshorehealth.org"
+    assert google_user.google_subject_id is not None
+    assert google_user.session_token.startswith("sess_nurch_")
+    assert google_user.role == UserRole.CLINICAL_SUPERVISOR_RN
+
+    # 2. Standard Email/Password Authentication
+    email_user = AgencyTools.authenticate_agency_user({
+        "auth_provider": "email_password",
+        "email": "owner@conciergecare.com",
+        "full_name": "David Miller",
+        "role": "agency_owner",
+    })
+
+    assert email_user.auth_provider == AuthProvider.EMAIL_PASSWORD
+    assert email_user.google_domain is None
+    assert email_user.session_token.startswith("sess_nurch_")
+    assert email_user.role == UserRole.AGENCY_OWNER
+
+
+def test_unified_communications_inbox_omnichannel():
+    """Verify unified omnichannel agency hub (Email, Phone, Fax, Referral, Renewal)."""
+    from hermes_agency.tools.agency_tools import AgencyTools
+    from clinical_core.models import OmnichannelChannelType
+
+    # Fetch all items across all channels
+    all_items = AgencyTools.get_unified_communications_inbox("AGENCY_LAKESHORE_01")
+    assert len(all_items) == 5
+
+    channels_present = {item.channel for item in all_items}
+    assert OmnichannelChannelType.REFERRAL in channels_present
+    assert OmnichannelChannelType.FAX in channels_present
+    assert OmnichannelChannelType.PHONE in channels_present
+    assert OmnichannelChannelType.RENEWAL in channels_present
+    assert OmnichannelChannelType.EMAIL in channels_present
+
+    # Test channel filtering for referrals
+    referrals_only = AgencyTools.get_unified_communications_inbox(
+        "AGENCY_LAKESHORE_01", channel_filter=OmnichannelChannelType.REFERRAL
+    )
+    assert len(referrals_only) == 1
+    assert referrals_only[0].title == "New Inpatient Hospital Referral (Froedtert Memorial)"
+    assert referrals_only[0].metadata["icd10"] == "M19.90"
+
+
+

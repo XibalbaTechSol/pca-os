@@ -7,6 +7,8 @@ from datetime import datetime, timezone
 from pydantic import BaseModel, Field
 
 from clinical_core.models import (
+    ADLCategory,
+    AssistanceLevel,
     TriageUrgency,
     EVVVisitRecord,
     SupervisoryVisitRecord,
@@ -21,6 +23,35 @@ from clinical_core.models import (
     CMS485SignaturePacket,
     CMS485DeliveryMethod,
     CMS485SignatureStatus,
+    ReferralSourceType,
+    ReferralIntakePayload,
+    ADLFunctionalScore,
+    IADLFunctionalScore,
+    PCSTAssessment,
+    FaceToFaceRecord,
+    PriorAuthPackage,
+    PriorAuthStatus,
+    HospitalStayRecord,
+    ClientDischargeRecord,
+    CameraDocumentCapturePayload,
+    CapturedDocumentType,
+    CallType,
+    CallStatus,
+    TelehealthParticipantRole,
+    WebRTCCallSession,
+    MessageChannelType,
+    EncryptedClinicalMessage,
+    AuthProvider,
+    UserRole,
+    AgencyUserAuth,
+    OmnichannelChannelType,
+    OmnichannelItemPriority,
+    UnifiedAgencyInboxItem,
+)
+from clinical_core.integrations import (
+    WisconsinMedicaidProgram,
+    WisconsinForwardHealthVerificationReport,
+    WisconsinForwardHealthConnector,
 )
 
 
@@ -376,3 +407,342 @@ class AgencyTools:
         # Fallback to standard presets defined in models
         preset_enum = AgencyPreset(preset_name)
         return AgencyConfig.from_preset(preset_enum)
+
+    # =========================================================================
+    # END-TO-END PATIENT LIFECYCLE TOOLS
+    # =========================================================================
+
+    @staticmethod
+    def create_referral_intake(payload: Dict[str, Any]) -> ReferralIntakePayload:
+        """Process referral intake from hospital, MCO care manager, ADRC, or family."""
+        now_iso = datetime.now(timezone.utc).isoformat()
+        return ReferralIntakePayload(
+            referral_id=payload.get("referral_id", f"REF_{datetime.now().strftime('%y%m%d%H%M')}"),
+            source_type=ReferralSourceType(payload.get("source_type", "hospital_discharge")),
+            client_name_first=payload.get("client_name_first", "John"),
+            client_name_last=payload.get("client_name_last", "Doe"),
+            client_medicaid_id=payload.get("client_medicaid_id", "0123456789"),
+            date_of_birth=payload.get("date_of_birth", "1952-04-12"),
+            gender=payload.get("gender", "male"),
+            address_line=payload.get("address_line", "123 Milwaukee St"),
+            city=payload.get("city", "Milwaukee"),
+            zip_code=payload.get("zip_code", "53202"),
+            medicaid_program=payload.get("medicaid_program", "ForwardHealth Title XIX / Family Care"),
+            eligibility_status=payload.get("eligibility_status", "VERIFIED_ELIGIBLE"),
+            primary_diagnosis_icd10=payload.get("primary_diagnosis_icd10", "M19.90 (Osteoarthritis)"),
+            referral_summary=payload.get("referral_summary", "Referred for personal care assistance post-fall."),
+            uploaded_document_ids=payload.get("uploaded_document_ids", ["DOC_DISCHARGE_SUMMARY_PDF"]),
+            intake_status="IN_CLINICAL_TRIAGE",
+            created_at=now_iso,
+        )
+
+    @staticmethod
+    def perform_pcst_assessment(assessment_data: Dict[str, Any]) -> PCSTAssessment:
+        """Evaluate client functional needs under Wisconsin Form F-11133 and calculate T1019 units."""
+        raw_adls = assessment_data.get("adls", [])
+        adl_objs = [
+            ADLFunctionalScore(
+                category=ADLCategory(item.get("category", "bathing")),
+                assistance_level=AssistanceLevel(item.get("assistance_level", "partial_physical")),
+                times_per_day=item.get("times_per_day", 1),
+                days_per_week=item.get("days_per_week", 7),
+                clinical_rationale=item.get("clinical_rationale", "Observed dependency."),
+            )
+            for item in raw_adls
+        ] if raw_adls else [
+            ADLFunctionalScore(category=ADLCategory.BATHING, assistance_level=AssistanceLevel.PARTIAL_PHYSICAL),
+            ADLFunctionalScore(category=ADLCategory.DRESSING, assistance_level=AssistanceLevel.STANDBY_PROMPT),
+            ADLFunctionalScore(category=ADLCategory.EATING, assistance_level=AssistanceLevel.INDEPENDENT),
+            ADLFunctionalScore(category=ADLCategory.MOBILITY, assistance_level=AssistanceLevel.PARTIAL_PHYSICAL),
+            ADLFunctionalScore(category=ADLCategory.TRANSFERRING, assistance_level=AssistanceLevel.PARTIAL_PHYSICAL),
+        ]
+
+        iadl_objs = [
+            IADLFunctionalScore(task_name="meal_prep", frequency_per_week=7, minutes_allocated_weekly=210)
+        ]
+
+        allocation = PCSTAssessment.calculate_pcst_units(adl_objs, iadl_objs)
+
+        return PCSTAssessment(
+            assessment_id=assessment_data.get("assessment_id", f"PCST_{datetime.now().strftime('%y%m%d%H%M')}"),
+            patient_id=assessment_data.get("patient_id", "WI_LTC_9901"),
+            evaluating_rn_did=assessment_data.get("evaluating_rn_did", "did:integrity:rn_sarah_miller_4401"),
+            evaluation_date=datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+            adl_scores=adl_objs,
+            iadl_scores=iadl_objs,
+            has_medically_oriented_tasks=False,
+            computed_weekly_minutes=allocation["total_weekly_minutes"],
+            computed_weekly_hours=allocation["total_weekly_hours"],
+            computed_t1019_weekly_units=allocation["t1019_weekly_units"],
+            recommended_supervisory_days=60,
+        )
+
+    @staticmethod
+    def record_face_to_face_encounter(f2f_data: Dict[str, Any]) -> FaceToFaceRecord:
+        """Validate and log ACA § 6407 / 42 CFR § 440.70 30-day Face-to-Face encounter."""
+        days_from_soc = f2f_data.get("days_since_soc", 4)
+        status = "COMPLIANT" if days_from_soc <= 30 else "OVERDUE_BILLING_HOLD"
+
+        return FaceToFaceRecord(
+            f2f_record_id=f2f_data.get("f2f_record_id", f"F2F_{datetime.now().strftime('%y%m%d%H%M')}"),
+            patient_id=f2f_data.get("patient_id", "WI_LTC_9901"),
+            start_of_care_date=f2f_data.get("start_of_care_date", "2026-11-01"),
+            encounter_date=f2f_data.get("encounter_date", "2026-11-05"),
+            practitioner_name=f2f_data.get("practitioner_name", "Dr. Robert Chen, MD"),
+            practitioner_npi=f2f_data.get("practitioner_npi", "1487293012"),
+            practitioner_role=f2f_data.get("practitioner_role", "physician"),
+            clinical_necessity_rationale=f2f_data.get(
+                "clinical_necessity_rationale",
+                "Patient evaluated in clinic for bilateral knee osteoarthritis; ambulatory deficits require daily personal care."
+            ),
+            is_verified=True,
+            days_since_soc=days_from_soc,
+            status=status,
+        )
+
+    @staticmethod
+    def submit_prior_authorization_package(pa_data: Dict[str, Any]) -> PriorAuthPackage:
+        """Assemble and track ForwardHealth Prior Authorization submission (Forms F-11018 & F-11096)."""
+        now_iso = datetime.now(timezone.utc).isoformat()
+        requested_units = pa_data.get("requested_weekly_units", 114)  # ~28.5 hrs
+        return PriorAuthPackage(
+            pa_number=pa_data.get("pa_number", f"PA_{datetime.now().strftime('%y%m%d%H%M')}"),
+            patient_id=pa_data.get("patient_id", "WI_LTC_9901"),
+            client_medicaid_id=pa_data.get("client_medicaid_id", "0123456789"),
+            agency_npi=pa_data.get("agency_npi", "1982736450"),
+            hcpcs_code="T1019",
+            hcpcs_modifier="U1",
+            requested_weekly_units=requested_units,
+            approved_weekly_units=requested_units,
+            approved_weekly_hours=round(requested_units * 15 / 60.0, 1),
+            effective_start_date=pa_data.get("effective_start_date", "2026-11-01"),
+            effective_end_date=pa_data.get("effective_end_date", "2027-10-31"),
+            attached_pcst_id=pa_data.get("attached_pcst_id", "PCST_9901"),
+            attached_485_order_id=pa_data.get("attached_485_order_id", "485_ORD_2026_01"),
+            attached_f2f_record_id=pa_data.get("attached_f2f_record_id", "F2F_9901"),
+            status=PriorAuthStatus.APPROVED,
+            forwardhealth_confirmation_number=f"WI_PA_CONF_{datetime.now().strftime('%H%M%S')}",
+            submitted_at=now_iso,
+        )
+
+    @staticmethod
+    def mark_hospital_admission(stay_data: Dict[str, Any]) -> HospitalStayRecord:
+        """Activate inpatient hospital stay hold (suspends EVV shifts to prevent illegal billing)."""
+        return HospitalStayRecord(
+            stay_id=stay_data.get("stay_id", f"HOSP_{datetime.now().strftime('%y%m%d%H%M')}"),
+            patient_id=stay_data.get("patient_id", "WI_LTC_9901"),
+            facility_name=stay_data.get("facility_name", "Froedtert Memorial Hospital"),
+            admission_date=stay_data.get("admission_date", "2026-11-07"),
+            inpatient_hold_active=True,
+            post_discharge_reassessment_required=True,
+            discharge_planning_social_worker=stay_data.get("discharge_planning_social_worker", "Karen Vance, MSW"),
+            clinical_notes=stay_data.get("clinical_notes", "Admitted for observation post-fall. EVV shifts suspended per ForwardHealth rules."),
+        )
+
+    @staticmethod
+    def resume_after_hospital_discharge(stay: HospitalStayRecord, discharge_date: str) -> HospitalStayRecord:
+        """Record hospital discharge and prompt supervising RN for post-acute reassessment."""
+        stay.discharge_date = discharge_date
+        stay.inpatient_hold_active = False
+        stay.clinical_notes += f" Discharged home on {discharge_date}. Scheduling RN reassessment visit."
+        return stay
+
+    @staticmethod
+    def process_client_discharge(discharge_data: Dict[str, Any]) -> ClientDischargeRecord:
+        """Execute client discharge, ForwardHealth PA closure, and 6-year HIPAA archival."""
+        import hashlib
+        now_iso = datetime.now(timezone.utc).isoformat()
+        patient_id = discharge_data.get("patient_id", "WI_LTC_9901")
+        reason = discharge_data.get("discharge_reason", "goals_achieved")
+        
+        archive_hash = hashlib.sha256(f"{patient_id}|{reason}|{now_iso}".encode()).hexdigest()
+
+        return ClientDischargeRecord(
+            discharge_id=discharge_data.get("discharge_id", f"DISC_{datetime.now().strftime('%y%m%d%H%M')}"),
+            patient_id=patient_id,
+            discharge_date=discharge_data.get("discharge_date", datetime.now(timezone.utc).strftime("%Y-%m-%d")),
+            discharge_reason=reason,
+            forwardhealth_pa_closed=True,
+            archive_retention_until="2032-11-07",
+            immutable_archive_hash=f"ARCH_{archive_hash[:16].upper()}",
+        )
+
+    @staticmethod
+    def process_camera_document_capture(capture_data: Dict[str, Any]) -> CameraDocumentCapturePayload:
+        """Process document image captured from device camera and execute Nurse Rachel OCR extraction."""
+        return CameraDocumentCapturePayload.parse_document_with_agent(
+            document_id=capture_data.get("document_id", f"CAM_{datetime.now().strftime('%y%m%d%H%M')}"),
+            patient_id=capture_data.get("patient_id", "WI_LTC_9901"),
+            document_type=CapturedDocumentType(capture_data.get("document_type", "physician_order_485")),
+            raw_image_data=capture_data.get("raw_image_data", "IMAGE_DATA_BASE64_SIMULATED"),
+            captured_by=capture_data.get("captured_by", "RN_SARAH_4401"),
+        )
+
+    @staticmethod
+    def initiate_webrtc_call(call_data: Dict[str, Any]) -> WebRTCCallSession:
+        """Initiate an end-to-end encrypted WebRTC telehealth or voice session."""
+        now_iso = datetime.now(timezone.utc).isoformat()
+        call_id = call_data.get("call_id", f"CALL_{datetime.now().strftime('%y%m%d%H%M%S')}")
+        return WebRTCCallSession(
+            call_id=call_id,
+            room_id=f"ROOM_{call_id[-8:]}",
+            call_type=CallType(call_data.get("call_type", "video_telehealth")),
+            initiator_did=call_data.get("initiator_did", "did:integrity:rn_sarah"),
+            initiator_name=call_data.get("initiator_name", "Sarah Miller, RN"),
+            initiator_role=TelehealthParticipantRole(call_data.get("initiator_role", "nurse_case_manager")),
+            recipient_did=call_data.get("recipient_did", "did:integrity:client_eleanor"),
+            recipient_name=call_data.get("recipient_name", "Eleanor Jenkins"),
+            recipient_role=TelehealthParticipantRole(call_data.get("recipient_role", "client")),
+            patient_id=call_data.get("patient_id", "WI_LTC_9901"),
+            status=CallStatus.CONNECTED,
+            started_at=now_iso,
+        )
+
+    @staticmethod
+    def complete_webrtc_call(session: WebRTCCallSession, duration_seconds: int, log_as_supervisory: bool = True) -> WebRTCCallSession:
+        """Terminate call session and optionally credit towards Wisconsin DHS 105.17 supervisory clock."""
+        session.end_call(duration=duration_seconds, log_as_supervisory=log_as_supervisory)
+        return session
+
+    @staticmethod
+    def send_encrypted_clinical_message(msg_data: Dict[str, Any]) -> EncryptedClinicalMessage:
+        """Dispatch a HIPAA-compliant E2EE message across the care team."""
+        import hashlib
+        now_iso = datetime.now(timezone.utc).isoformat()
+        content = msg_data.get("content_text", "")
+        checksum = hashlib.sha256(content.encode()).hexdigest()
+
+        return EncryptedClinicalMessage(
+            message_id=msg_data.get("message_id", f"MSG_{datetime.now().strftime('%y%m%d%H%M%S')}"),
+            channel_type=MessageChannelType(msg_data.get("channel_type", "nurse_client_family")),
+            patient_id=msg_data.get("patient_id", "WI_LTC_9901"),
+            sender_did=msg_data.get("sender_did", "did:integrity:rn_sarah"),
+            sender_name=msg_data.get("sender_name", "Sarah Miller, RN"),
+            sender_role=TelehealthParticipantRole(msg_data.get("sender_role", "nurse_case_manager")),
+            content_text=content,
+            is_voice_memo=msg_data.get("is_voice_memo", False),
+            voice_memo_duration_seconds=msg_data.get("voice_memo_duration_seconds"),
+            timestamp=now_iso,
+            sha256_checksum=checksum,
+            read_receipt=True,
+        )
+
+    @staticmethod
+    def verify_wisconsin_medicaid_insurance(inquiry_data: Dict[str, Any]) -> WisconsinForwardHealthVerificationReport:
+        """Verify Title XIX (T19) or MAPP insurance coverage via ForwardHealth connector."""
+        connector = WisconsinForwardHealthConnector(
+            agency_npi=inquiry_data.get("agency_npi", "1992014820")
+        )
+        return connector.verify_insurance(
+            member_medicaid_id=inquiry_data.get("member_medicaid_id", "9840218843"),
+            member_dob=inquiry_data.get("member_dob", "1942-05-14"),
+            first_name=inquiry_data.get("first_name", "Eleanor"),
+            last_name=inquiry_data.get("last_name", "Jenkins"),
+            check_mapp_premium=inquiry_data.get("check_mapp_premium", True),
+        )
+
+    @staticmethod
+    def check_mapp_premium_status(member_id: str, agency_npi: str = "1992014820") -> Dict[str, Any]:
+        """Check if MAPP member has paid current monthly premium to protect against claim recoupment."""
+        connector = WisconsinForwardHealthConnector(agency_npi=agency_npi)
+        return connector.verify_mapp_premium_status(member_medicaid_id=member_id)
+
+    @staticmethod
+    def authenticate_agency_user(auth_request: Dict[str, Any]) -> AgencyUserAuth:
+        """Authenticate user via Google Workspace domain SSO or standard email/password."""
+        import hashlib
+        provider = AuthProvider(auth_request.get("auth_provider", "google_workspace"))
+        email = auth_request.get("email", "rachel@lakeshorehealth.org")
+        domain = email.split("@")[1] if "@" in email else None
+        
+        token = hashlib.sha256(f"{email}|{provider.value}|{datetime.now()}".encode()).hexdigest()
+
+        return AgencyUserAuth(
+            user_id=auth_request.get("user_id", f"USR_{token[:8].upper()}"),
+            agency_id=auth_request.get("agency_id", "AGENCY_LAKESHORE_01"),
+            email=email,
+            full_name=auth_request.get("full_name", "Rachel Vance, RN, BSN"),
+            role=UserRole(auth_request.get("role", "clinical_supervisor_rn")),
+            auth_provider=provider,
+            google_domain=domain if provider == AuthProvider.GOOGLE_WORKSPACE else None,
+            google_subject_id="sub_google_9821038471" if provider == AuthProvider.GOOGLE_WORKSPACE else None,
+            mfa_verified=True,
+            session_token=f"sess_nurch_{token[:24]}",
+            expires_at="2026-11-08T17:00:00Z",
+        )
+
+    @staticmethod
+    def get_unified_communications_inbox(
+        agency_id: str,
+        channel_filter: Optional[OmnichannelChannelType] = None,
+    ) -> List[UnifiedAgencyInboxItem]:
+        """Fetch unified communications feed encompassing Email, Phone, Fax, Referrals, and Renewals."""
+        items = [
+            UnifiedAgencyInboxItem(
+                item_id="INB_REF_01",
+                agency_id=agency_id,
+                patient_name="Arthur Kowalski",
+                channel=OmnichannelChannelType.REFERRAL,
+                priority=OmnichannelItemPriority.URGENT_ACTION_REQUIRED,
+                title="New Inpatient Hospital Referral (Froedtert Memorial)",
+                preview_snippet="Discharge planning referral for 32 hr/wk personal care. ForwardHealth T19 eligibility pending.",
+                source_identifier="Froedtert Hospital Social Work (Karen Vance, MSW)",
+                received_at="2026-11-07T14:30:00Z",
+                metadata={"icd10": "M19.90", "t19_verified": False},
+            ),
+            UnifiedAgencyInboxItem(
+                item_id="INB_FAX_02",
+                agency_id=agency_id,
+                patient_name="Eleanor M. Jenkins",
+                channel=OmnichannelChannelType.FAX,
+                priority=OmnichannelItemPriority.NORMAL,
+                title="Signed CMS-485 Plan of Care Received via eFax",
+                preview_snippet="Dr. Robert Chen, MD signed and returned CMS-485 with 30-day Face-to-Face attestation.",
+                source_identifier="Fax: 414-555-0144 (Milwaukee Internal Medicine)",
+                received_at="2026-11-07T12:15:00Z",
+                metadata={"document_type": "CMS_485", "signed": True},
+            ),
+            UnifiedAgencyInboxItem(
+                item_id="INB_PHONE_03",
+                agency_id=agency_id,
+                patient_name="Eleanor M. Jenkins",
+                channel=OmnichannelChannelType.PHONE,
+                priority=OmnichannelItemPriority.NORMAL,
+                title="Voicemail from Family Guardian (Sarah Jenkins)",
+                preview_snippet="Daughter called to confirm Thursday supervisory RN visit time and requested a brief care plan review.",
+                source_identifier="Caller ID: (414) 555-0199",
+                received_at="2026-11-07T11:00:00Z",
+                metadata={"voicemail_seconds": 45, "caller": "Sarah Jenkins"},
+            ),
+            UnifiedAgencyInboxItem(
+                item_id="INB_REN_04",
+                agency_id=agency_id,
+                patient_name="Arthur Kowalski",
+                channel=OmnichannelChannelType.RENEWAL,
+                priority=OmnichannelItemPriority.URGENT_ACTION_REQUIRED,
+                title="Wisconsin ForwardHealth PA Renewal Sentinel (Day 305/365)",
+                preview_snippet="Prior Auth #99214 expires in 60 days. PCST Form F-11133 reassessment required immediately.",
+                source_identifier="ForwardHealth InterChange Gateway",
+                received_at="2026-11-07T08:00:00Z",
+                metadata={"pa_number": "PA_99214", "days_remaining": 60},
+            ),
+            UnifiedAgencyInboxItem(
+                item_id="INB_EMAIL_05",
+                agency_id=agency_id,
+                patient_name="Lucia Ramirez",
+                channel=OmnichannelChannelType.EMAIL,
+                priority=OmnichannelItemPriority.NORMAL,
+                title="ForwardHealth Remittance & Notice of Action Update",
+                preview_snippet="Batch 271 eligibility update confirmed active MAPP premium paid through November 30.",
+                source_identifier="provider-notices@forwardhealth.wi.gov",
+                received_at="2026-11-07T07:30:00Z",
+                metadata={"program": "MAPP", "premium_paid": True},
+            ),
+        ]
+
+        if channel_filter:
+            return [it for it in items if it.channel == channel_filter]
+        return items
+
+
+

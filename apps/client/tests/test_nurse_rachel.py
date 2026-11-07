@@ -460,3 +460,43 @@ async def test_sandata_alt_evv_full_cures_act_submission(agent: NurseRachelAgent
     assert visit["billable_units"] == 10  # 150 mins / 15
     assert visit["aggregator_status"] == "VERIFIED"
     assert result.output_payload["evv_claim_match_key"].startswith("CLM_")
+
+
+@pytest.mark.asyncio
+async def test_regulatory_rag_cures_act_and_dhs_105_17_grounding(agent: NurseRachelAgent):
+    """Verify Nurse Rachel RAG retrieves statutory citations from 21st Century Cures Act & Wis. DHS 105.17."""
+    agent.start_patient_session("patient_wi_rag_test")
+
+    # 1. Query Cures Act EVV GPS requirements
+    evv_res = await agent.handle_tool_proposal(
+        "query_regulatory_rag",
+        {"query": "What are the six EVV requirements and GPS location rules under the 21st Century Cures Act?"}
+    )
+    assert evv_res.allowed is True
+    assert evv_res.output_payload["status"] == "success"
+    assert evv_res.output_payload["citations_count"] >= 1
+    rag_data = evv_res.output_payload["rag_grounding"]
+    assert any("Cures Act" in c["statute_or_code"] for c in rag_data["citations"])
+    assert any("Section 12006" in c["section"] for c in rag_data["citations"])
+
+    # 2. Query Wisconsin DHS 105.17 supervisory requirement
+    dhs_res = await agent.handle_tool_proposal(
+        "query_regulatory_rag",
+        {"query": "What is the supervisory RN review clock and mandate under Wisconsin DHS 105.17?"}
+    )
+    assert dhs_res.allowed is True
+    dhs_rag = dhs_res.output_payload["rag_grounding"]
+    assert any("DHS 105.17" in c["section"] for c in dhs_rag["citations"])
+    assert any("60-day" in c["effective_guidance"] or "60-day" in c["title"].lower() for c in dhs_rag["citations"])
+
+    # 3. Verify Regulatory RAG is permitted even when governor is in RED zone
+    agent.governor.update_ais(0.50)  # Trips into RED zone
+    assert agent.governor.current_zone == ActionSpaceZone.RED
+
+    red_zone_res = await agent.handle_tool_proposal(
+        "query_regulatory_rag",
+        {"query": "Can we bill T1019 during inpatient hospital stays under DHS 107.112?"}
+    )
+    assert red_zone_res.allowed is True
+    assert red_zone_res.zone == ActionSpaceZone.RED
+    assert red_zone_res.output_payload["status"] == "success"

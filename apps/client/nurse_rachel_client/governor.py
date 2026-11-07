@@ -33,12 +33,14 @@ class AISGovernor:
             "check_pa_budget",
             "generate_family_digest",
             "query_care_plan",
+            "query_regulatory_rag",
             "dispatch_rn_escalation",
             "draft_caregiver_note",
             "emergency_911_dispatch",
         },
         ActionSpaceZone.YELLOW: {
             "query_care_plan",
+            "query_regulatory_rag",
             "check_pa_budget",
             "generate_family_digest",
             "get_daily_clinical_probe",
@@ -50,6 +52,7 @@ class AISGovernor:
             "emergency_911_dispatch",
         },
         ActionSpaceZone.RED: {
+            "query_regulatory_rag",
             "dispatch_rn_escalation",
             "emergency_911_dispatch",
         },
