@@ -1,0 +1,33 @@
+[project]
+name = "nurse-rachel-workspace"
+version = "0.1.0"
+description = "Nurse Rachel Monorepo: Hardened Hermes Agency Admin (A) + Lightweight On-Device Client Kiosk (B)"
+readme = "README.md"
+requires-python = ">=3.12"
+
+dependencies = [
+    "clinical-core",
+    "nurse-rachel-client",
+    "nurse-rachel-agency",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.24.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = [
+    "packages/clinical-core",
+    "apps/client",
+    "apps/agency",
+]
+
+[tool.uv.sources]
+clinical-core = { workspace = true }
+nurse-rachel-client = { workspace = true }
+nurse-rachel-agency = { workspace = true }

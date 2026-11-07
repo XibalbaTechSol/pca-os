@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nurse-rachel-client"
+version = "0.1.0"
+description = "Lightweight on-device clinical sentinel and kiosk agent for personal care clients (Option B)"
+requires-python = ">=3.12"
+dependencies = [
+    "clinical-core",
+    "pydantic>=2.10.0",
+    "cryptography>=43.0.0",
+    "httpx>=0.27.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.24.0",
+]
+
+[tool.uv.sources]
+clinical-core = { workspace = true }
