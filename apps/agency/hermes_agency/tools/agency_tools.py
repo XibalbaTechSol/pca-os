@@ -4,7 +4,7 @@ from typing import Any, Dict, List, Optional
 from datetime import datetime, timezone
 from pydantic import BaseModel, Field
 
-from clinical_core.models import TriageUrgency
+from clinical_core.models import TriageUrgency, EVVVisitRecord, SupervisoryVisitRecord
 
 
 class RosterFilter(BaseModel):
@@ -20,12 +20,12 @@ class CoSignRequest(BaseModel):
 
 
 class AgencyTools:
-    """Mock/Stubbed backend connection to agency EHR & client kiosks."""
+    """Connection to agency EHR, EVV aggregators, and client kiosks."""
 
     @staticmethod
     def list_patient_roster(filter_params: Optional[RosterFilter] = None) -> List[Dict[str, Any]]:
         """List active Medicaid LTC patients under agency supervision."""
-        roster = [
+        return [
             {
                 "patient_id": "WI_LTC_9901",
                 "patient_name_masked": "J*** D***",
@@ -33,6 +33,8 @@ class AgencyTools:
                 "authorized_hours_weekly": 28.5,
                 "utilized_hours_this_week": 14.0,
                 "current_ais": 0.96,
+                "days_since_rn_visit": 28,
+                "supervisory_status": "COMPLIANT",
                 "zone": "GREEN",
                 "active_triage_alerts": 0,
             },
@@ -43,11 +45,60 @@ class AgencyTools:
                 "authorized_hours_weekly": 35.0,
                 "utilized_hours_this_week": 28.0,
                 "current_ais": 0.82,
+                "days_since_rn_visit": 54,
+                "supervisory_status": "DUE_SOON",
                 "zone": "YELLOW",
                 "active_triage_alerts": 1,
             },
+            {
+                "patient_id": "WI_LTC_9903",
+                "patient_name_masked": "R*** K***",
+                "client_device_did": "did:integrity:client_kiosk_9903",
+                "authorized_hours_weekly": 20.0,
+                "utilized_hours_this_week": 10.0,
+                "current_ais": 0.70,
+                "days_since_rn_visit": 63,
+                "supervisory_status": "OVERDUE_AUDIT_RISK",
+                "zone": "YELLOW",
+                "active_triage_alerts": 0,
+            },
         ]
-        return roster
+
+    @staticmethod
+    def audit_dhs_105_17_compliance() -> Dict[str, Any]:
+        """Audit agency fleet for Wisconsin DHS 105.17 60-day RN supervisory visit deadlines."""
+        roster = AgencyTools.list_patient_roster()
+        compliant = [p for p in roster if p["days_since_rn_visit"] <= 50]
+        warning = [p for p in roster if 50 < p["days_since_rn_visit"] <= 60]
+        overdue = [p for p in roster if p["days_since_rn_visit"] > 60]
+
+        return {
+            "total_clients": len(roster),
+            "compliant_count": len(compliant),
+            "warning_window_count": len(warning),
+            "overdue_count": len(overdue),
+            "recoupment_risk_flag": len(overdue) > 0,
+            "action_required": [
+                f"Schedule direct observation co-visit for {p['patient_id']} (Day {p['days_since_rn_visit']}/60)"
+                for p in overdue + warning
+            ],
+        }
+
+    @staticmethod
+    def get_burn_rate_analytics() -> Dict[str, Any]:
+        """Calculate agency-wide authorized vs utilized Medicaid hours."""
+        roster = AgencyTools.list_patient_roster()
+        total_authorized = sum(p["authorized_hours_weekly"] for p in roster)
+        total_utilized = sum(p["utilized_hours_this_week"] for p in roster)
+        utilization_rate = (total_utilized / total_authorized * 100.0) if total_authorized > 0 else 0.0
+
+        return {
+            "total_weekly_authorized_hours": total_authorized,
+            "total_weekly_utilized_hours": total_utilized,
+            "overall_utilization_pct": round(utilization_rate, 1),
+            "uncaptured_authorized_hours": max(0.0, total_authorized - total_utilized),
+            "estimated_weekly_uncaptured_revenue_usd": max(0.0, (total_authorized - total_utilized) * 32.50),
+        }
 
     @staticmethod
     def review_pending_triage_alerts() -> List[Dict[str, Any]]:

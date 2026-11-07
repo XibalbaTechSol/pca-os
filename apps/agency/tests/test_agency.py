@@ -2,7 +2,7 @@
 
 import pytest
 from hermes_agency.bridge import AgencyCoordinator
-from hermes_agency.tools.agency_tools import CoSignRequest, RosterFilter
+from hermes_agency.tools.agency_tools import AgencyTools, CoSignRequest, RosterFilter
 
 
 def test_agency_overview():
@@ -29,3 +29,18 @@ def test_medicaid_adl_summary():
     summary = coordinator.tools.generate_medicaid_adl_summary("WI_LTC_9901")
     assert "Wisconsin DHS 105.17" in summary["compliance_standard"]
     assert summary["adls_delivered"]["bathing"] == 24
+
+
+def test_audit_dhs_105_17_compliance():
+    audit = AgencyTools.audit_dhs_105_17_compliance()
+    assert audit["total_clients"] == 3
+    assert audit["overdue_count"] >= 1
+    assert audit["recoupment_risk_flag"] is True
+    assert len(audit["action_required"]) >= 1
+
+
+def test_burn_rate_analytics():
+    analytics = AgencyTools.get_burn_rate_analytics()
+    assert analytics["total_weekly_authorized_hours"] > 0
+    assert analytics["overall_utilization_pct"] > 0
+    assert analytics["estimated_weekly_uncaptured_revenue_usd"] > 0

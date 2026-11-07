@@ -1,7 +1,7 @@
-"""Clinical schemas and action models for Nurse Rachel."""
+"""Clinical schemas, EVV models, and Medicaid compliance specifications for Nurse Rachel."""
 
 from enum import Enum
-from typing import Optional
+from typing import List, Optional
 from pydantic import BaseModel, Field, field_validator
 
 
@@ -77,3 +77,72 @@ class DispatchRNEscalationAction(BaseModel):
     clinical_summary: str = Field(..., min_length=10, max_length=2000)
     vitals_snapshot: Optional[dict] = None
     suggested_nurse_followup: str = Field(..., max_length=500)
+
+
+# ============================================================================
+# HIGH-VALUE MEDICAID & AGENCY COMPLIANCE MODELS
+# ============================================================================
+
+
+class EVVVisitRecord(BaseModel):
+    """21st Century Cures Act compliant Electronic Visit Verification record."""
+
+    patient_token: str
+    caregiver_id: str
+    service_code: str = Field(default="T1019", description="HCPCS Code (T1019 = Personal Care per 15m)")
+    clock_in_time: str
+    clock_out_time: str
+    gps_latitude: float = Field(..., ge=-90.0, le=90.0)
+    gps_longitude: float = Field(..., ge=-180.0, le=180.0)
+    total_minutes: int = Field(..., ge=1, le=720)
+    medicaid_billing_units: int = Field(..., ge=1, description="Calculated 15-minute billing units")
+    adl_tasks_verified: List[ADLCategory]
+    client_signature_captured: bool = True
+
+    @classmethod
+    def calculate_units(cls, minutes: int) -> int:
+        """Calculate standard 15-minute Medicaid billing units (8-minute rule)."""
+        if minutes < 8:
+            return 0
+        return (minutes + 7) // 15
+
+
+class SupervisoryVisitRecord(BaseModel):
+    """Wis. Admin. Code § DHS 105.17(1n)(d) RN direct-observation compliance record."""
+
+    patient_token: str
+    supervising_rn_did: str
+    personal_care_worker_id: str
+    visit_date: str
+    days_since_last_supervisory_visit: int = Field(..., ge=0)
+    direct_observation_of_care_verified: bool = True
+    plan_of_care_reviewed: bool = True
+    client_satisfaction_confirmed: bool = True
+    clinical_notes: str = Field(..., min_length=10)
+
+
+class PriorAuthorizationBudget(BaseModel):
+    """Medicaid LTC prior authorization burn-rate tracker."""
+
+    patient_token: str
+    prior_auth_number: str
+    weekly_authorized_hours: float = Field(..., gt=0.0)
+    hours_logged_this_week: float = Field(default=0.0, ge=0.0)
+    current_burn_rate_pct: float = Field(default=0.0, ge=0.0)
+    pacing_status: str = Field(default="ON_PACE", description="ON_PACE, UNDER_UTILIZED, OVER_BUDGET")
+
+    def check_overage_risk(self, additional_hours: float) -> bool:
+        return (self.hours_logged_this_week + additional_hours) > self.weekly_authorized_hours
+
+
+class FamilyDigestPayload(BaseModel):
+    """HIPAA §164.502 de-identified daily summary for family members / authorized proxies."""
+
+    patient_token: str
+    date: str
+    caregiver_first_name: str
+    arrival_time: str
+    departure_time: str
+    completed_adls: List[str]
+    vitals_status_summary: str
+    overall_demeanor: str

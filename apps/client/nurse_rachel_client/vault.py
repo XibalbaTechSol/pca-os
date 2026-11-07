@@ -68,6 +68,36 @@ class PatientVault:
                 )
                 """
             )
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS evv_visits (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    clock_in_time TEXT NOT NULL,
+                    service_code TEXT NOT NULL,
+                    payload TEXT NOT NULL
+                )
+                """
+            )
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS supervisory_visits (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    visit_date TEXT NOT NULL,
+                    supervising_rn_did TEXT NOT NULL,
+                    payload TEXT NOT NULL
+                )
+                """
+            )
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS pa_budgets (
+                    prior_auth_number TEXT PRIMARY KEY,
+                    weekly_authorized_hours REAL NOT NULL,
+                    hours_logged_this_week REAL NOT NULL,
+                    updated_at TEXT NOT NULL
+                )
+                """
+            )
 
     def record_vitals(self, patient_id: str, vitals_payload: Dict[str, Any]):
         db_path = self._get_db_path(patient_id)
@@ -116,10 +146,106 @@ class PatientVault:
         finally:
             conn.close()
 
+    def record_evv_visit(self, patient_id: str, evv_payload: Dict[str, Any]):
+        db_path = self._get_db_path(patient_id)
+        conn = sqlite3.connect(db_path)
+        try:
+            self._init_db(conn)
+            with conn:
+                conn.execute(
+                    "INSERT INTO evv_visits (clock_in_time, service_code, payload) VALUES (?, ?, ?)",
+                    (
+                        evv_payload.get("clock_in_time", ""),
+                        evv_payload.get("service_code", "T1019"),
+                        json.dumps(evv_payload),
+                    ),
+                )
+        finally:
+            conn.close()
+
+    def record_supervisory_visit(self, patient_id: str, visit_payload: Dict[str, Any]):
+        db_path = self._get_db_path(patient_id)
+        conn = sqlite3.connect(db_path)
+        try:
+            self._init_db(conn)
+            with conn:
+                conn.execute(
+                    "INSERT INTO supervisory_visits (visit_date, supervising_rn_did, payload) VALUES (?, ?, ?)",
+                    (
+                        visit_payload.get("visit_date", ""),
+                        visit_payload.get("supervising_rn_did", ""),
+                        json.dumps(visit_payload),
+                    ),
+                )
+        finally:
+            conn.close()
+
+    def get_last_supervisory_visit_date(self, patient_id: str) -> Optional[str]:
+        db_path = self._get_db_path(patient_id)
+        if not db_path.exists():
+            return None
+        conn = sqlite3.connect(db_path)
+        try:
+            self._init_db(conn)
+            row = conn.execute(
+                "SELECT visit_date FROM supervisory_visits ORDER BY id DESC LIMIT 1"
+            ).fetchone()
+            return row[0] if row else None
+        finally:
+            conn.close()
+
+    def update_pa_hours(self, patient_id: str, pa_number: str, weekly_cap: float, additional_hours: float):
+        db_path = self._get_db_path(patient_id)
+        conn = sqlite3.connect(db_path)
+        try:
+            self._init_db(conn)
+            with conn:
+                row = conn.execute(
+                    "SELECT hours_logged_this_week FROM pa_budgets WHERE prior_auth_number = ?",
+                    (pa_number,),
+                ).fetchone()
+                current_hours = (row[0] if row else 0.0) + additional_hours
+                conn.execute(
+                    """
+                    INSERT INTO pa_budgets (prior_auth_number, weekly_authorized_hours, hours_logged_this_week, updated_at)
+                    VALUES (?, ?, ?, datetime('now'))
+                    ON CONFLICT(prior_auth_number) DO UPDATE SET
+                        hours_logged_this_week = excluded.hours_logged_this_week,
+                        updated_at = excluded.updated_at
+                    """,
+                    (pa_number, weekly_cap, current_hours),
+                )
+        finally:
+            conn.close()
+
+    def get_pa_status(self, patient_id: str, pa_number: str) -> Optional[Dict[str, Any]]:
+        db_path = self._get_db_path(patient_id)
+        if not db_path.exists():
+            return None
+        conn = sqlite3.connect(db_path)
+        try:
+            self._init_db(conn)
+            row = conn.execute(
+                "SELECT weekly_authorized_hours, hours_logged_this_week FROM pa_budgets WHERE prior_auth_number = ?",
+                (pa_number,),
+            ).fetchone()
+            if not row:
+                return None
+            cap, logged = row[0], row[1]
+            return {
+                "prior_auth_number": pa_number,
+                "weekly_authorized_hours": cap,
+                "hours_logged_this_week": logged,
+                "burn_rate_pct": (logged / cap * 100.0) if cap > 0 else 0.0,
+                "remaining_hours": max(0.0, cap - logged),
+            }
+        finally:
+            conn.close()
+
     def get_patient_history(self, patient_id: str) -> Dict[str, List[Dict[str, Any]]]:
         db_path = self._get_db_path(patient_id)
         if not db_path.exists():
-            return {"vitals": [], "adls": [], "escalations": []}
+            return {"vitals": [], "adls": [], "escalations": [], "evv_visits": [], "supervisory_visits": []}
 
         conn = sqlite3.connect(db_path)
         try:
@@ -136,6 +262,20 @@ class PatientVault:
                 json.loads(row[0])
                 for row in conn.execute("SELECT payload FROM escalations ORDER BY id DESC").fetchall()
             ]
-            return {"vitals": vitals, "adls": adls, "escalations": escalations}
+            evv_visits = [
+                json.loads(row[0])
+                for row in conn.execute("SELECT payload FROM evv_visits ORDER BY id DESC").fetchall()
+            ]
+            supervisory_visits = [
+                json.loads(row[0])
+                for row in conn.execute("SELECT payload FROM supervisory_visits ORDER BY id DESC").fetchall()
+            ]
+            return {
+                "vitals": vitals,
+                "adls": adls,
+                "escalations": escalations,
+                "evv_visits": evv_visits,
+                "supervisory_visits": supervisory_visits,
+            }
         finally:
             conn.close()
