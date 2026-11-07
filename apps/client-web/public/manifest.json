@@ -1,0 +1,17 @@
+{
+  "name": "Nurse Rachel Kiosk",
+  "short_name": "NurseRachel",
+  "description": "Autonomous Clinical Home Care Sentinel & Triage Kiosk",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "landscape-primary",
+  "background_color": "#0f172a",
+  "theme_color": "#1e293b",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    }
+  ]
+}
