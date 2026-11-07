@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 
+from clinical_core.models import AgencyConfig
 from nurse_rachel_client.governor import AISGovernor, ActionSpaceZone
 from nurse_rachel_client.vault import PatientVault
 from nurse_rachel_client.executor import GatedActionBroker, GateEvaluationResult
@@ -19,6 +20,7 @@ class NurseRachelAgent:
         vault: PatientVault,
         initial_ais: float = 1.0,
         trusted_baa_endpoints: Optional[set] = None,
+        agency_config: Optional[AgencyConfig] = None,
     ):
         self.agent_did = agent_did
         self.vault = vault
@@ -28,9 +30,18 @@ class NurseRachelAgent:
             vault=self.vault,
             agent_did=self.agent_did,
             trusted_baa_endpoints=trusted_baa_endpoints,
+            agency_config=agency_config,
         )
         self.active_patient_id: Optional[str] = None
         self.active_patient_token: Optional[str] = None
+
+    @property
+    def agency_config(self) -> AgencyConfig:
+        return self.broker.agency_config
+
+    def set_agency_config(self, config: AgencyConfig):
+        """Hot-swap agency configuration and feature flags."""
+        self.broker.update_agency_config(config)
 
     def start_patient_session(self, patient_id: str) -> str:
         """Bind agent to an active patient session and return de-identified token."""
@@ -52,9 +63,12 @@ class NurseRachelAgent:
         return {
             "agent_did": self.agent_did,
             "patient_token": self.active_patient_token,
+            "agency_id": self.agency_config.agency_id,
+            "agency_name": self.agency_config.agency_name,
             "current_ais": self.governor.current_ais,
             "action_space_zone": self.governor.current_zone.value,
             "allowed_tools": list(self.governor.get_allowed_actions()),
+            "enabled_features": self.agency_config.features.model_dump(),
             "recent_vitals": history["vitals"][:3],
             "recent_adls": history["adls"][:3],
             "instructions": (
@@ -86,7 +100,9 @@ class NurseRachelAgent:
     def format_patient_response(self, evaluation: GateEvaluationResult) -> str:
         """Render patient-facing dialogue conditioned on the active closed-loop zone."""
         if not evaluation.allowed:
-            if "Clinical boundary breach" in evaluation.reason:
+            if "disabled by agency policy profile" in evaluation.reason:
+                return "This service feature is not enabled for your agency care plan."
+            elif "Clinical boundary breach" in evaluation.reason:
                 return (
                     "I cannot provide medical advice, prescribe medications, or adjust dosages. "
                     "I am alerting your supervising Registered Nurse right now. If you are experiencing "

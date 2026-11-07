@@ -44,3 +44,104 @@ def test_burn_rate_analytics():
     assert analytics["total_weekly_authorized_hours"] > 0
     assert analytics["overall_utilization_pct"] > 0
     assert analytics["estimated_weekly_uncaptured_revenue_usd"] > 0
+
+
+def test_agency_preset_management():
+    presets = AgencyTools.list_available_presets()
+    assert "medicaid_ltc" in presets
+    assert "private_duty" in presets
+    assert "memory_care" in presets
+
+    medicaid_config = AgencyTools.load_agency_preset("medicaid_ltc")
+    assert medicaid_config.features.evv_tracking is True
+    assert medicaid_config.features.supervisory_clock_sentinel is True
+
+    private_duty_config = AgencyTools.load_agency_preset("private_duty")
+    assert private_duty_config.features.evv_tracking is False
+    assert private_duty_config.features.supervisory_clock_sentinel is False
+
+    memory_care_config = AgencyTools.load_agency_preset("memory_care")
+    assert memory_care_config.features.conversational_companion is False
+    assert memory_care_config.features.vitals_monitoring is False
+
+
+def test_generate_supervisory_dossier():
+    dossier = AgencyTools.generate_supervisory_dossier("WI_LTC_9901")
+    assert dossier.patient_id == "WI_LTC_9901"
+    assert dossier.supervisory_window_days == 60
+    assert dossier.adl_adherence_rate_pct > 90.0
+    assert "dhs_105_17_checklist" in dossier.model_dump()
+    assert dossier.dhs_105_17_checklist["direct_observation_of_care_documented"] is True
+
+
+def test_agency_supply_depletion_alert():
+    alert = AgencyTools.record_supply_depletion_alert({
+        "patient_token": "TOKEN_WI_LTC_9901",
+        "item_category": "gloves",
+        "item_description": "Nitrile exam gloves Size M",
+        "current_quantity_remaining": "Empty box",
+        "urgency": "urgent_weekend_risk",
+    })
+    assert alert.agency_order_status == "DISPATCH_SCHEDULED"
+    assert alert.item_category == "gloves"
+
+
+def test_agency_sandata_alt_evv_export():
+    alt_evv = AgencyTools.export_sandata_alt_evv_visit({
+        "agency_npi": "1982736450",
+        "client_medicaid_id": "0123456789",
+        "total_minutes": 180,
+        "verification_method": "voice_attestation",
+    })
+    assert alt_evv.agency_npi == "1982736450"
+    assert alt_evv.billable_units == 12  # 180 mins / 15
+    assert alt_evv.evv_claim_match_key.startswith("CLM_")
+    assert alt_evv.aggregator_status == "VERIFIED"
+
+
+def test_agency_visit_maintenance_audit_logging():
+    record = AgencyTools.log_visit_maintenance({
+        "visit_id": "VISIT_WI_2026_001",
+        "original_clock_in": "2026-11-07T08:15:00Z",
+        "adjusted_clock_in": "2026-11-07T08:00:00Z",
+        "reason_code": "RC02",
+        "justification_notes": "Caregiver forgot clock-in due to immediate assistance with patient transfer.",
+        "modified_by_supervisor_did": "did:integrity:rn_supervisor_4401",
+    })
+    assert record.reason_code.value == "RC02"
+    assert len(record.audit_hash) == 64
+    assert "immediate assistance" in record.justification_notes
+
+
+def test_list_and_track_pending_485_orders():
+    orders = AgencyTools.list_pending_485_orders()
+    assert len(orders) >= 2
+    ord1 = orders[0]
+    assert ord1.physician_npi == "1487293012"
+    assert ord1.days_remaining == 26
+    assert ord1.is_overdue is False
+    assert ord1.efax_transmission_id == "FAX_TX_99201"
+
+
+def test_dispatch_485_order_dual_channel():
+    dispatched = AgencyTools.dispatch_485_order(
+        order_id="485_ORD_TEST_99",
+        delivery_method="dual_dispatch",
+        fax_number="+1-414-555-8833",
+        email="dr.smith@clinic.org",
+    )
+    assert dispatched.order_id == "485_ORD_TEST_99"
+    assert dispatched.status.value in ["dispatched_esign", "dispatched_efax"]
+    assert dispatched.days_remaining == 30
+    assert len(dispatched.audit_trail_log) >= 1
+
+
+def test_physician_esign_485_order():
+    signed = AgencyTools.record_physician_esign(
+        order_id="485_ORD_2026_01",
+        signature_data="digital_canvas_stroke_data",
+        signer_npi="1487293012",
+    )
+    assert signed.status.value == "signed_and_verified"
+    assert signed.signed_at is not None
+    assert signed.provider_signature_svg_or_hash.startswith("SIG_")

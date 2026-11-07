@@ -6,6 +6,8 @@ from datetime import datetime, timezone
 
 from clinical_core.models import (
     ADLCategory,
+    AgencyConfig,
+    AgencyFeatureFlags,
     AssistanceLevel,
     EVVVisitRecord,
 )
@@ -232,6 +234,81 @@ async def test_family_digest_deidentification(agent: NurseRachelAgent):
     assert digest["patient_token"] == token
 
 
+# ============================================================================
+# TESTS FOR TENANT CONFIGURABILITY & FEATURE FLAGS
+# ============================================================================
+
+
+@pytest.mark.asyncio
+async def test_feature_flag_disabled_rejection(agent: NurseRachelAgent):
+    """Verify that disabling a feature flag in AgencyConfig deterministically denies the action."""
+    token = agent.start_patient_session("patient_wi_cfg_606")
+
+    # Agency disables vitals logging
+    custom_config = AgencyConfig(
+        agency_id="AGENCY_NO_VITALS",
+        agency_name="Non-Clinical Personal Care",
+        features=AgencyFeatureFlags(vitals_signs_logging=False),
+    )
+    agent.set_agency_config(custom_config)
+
+    tool_args = {
+        "patient_token": token,
+        "systolic_bp": 120,
+        "diastolic_bp": 80,
+        "heart_rate_bpm": 70,
+        "oxygen_saturation_pct": 98,
+        "recorded_at": datetime.now(timezone.utc).isoformat(),
+    }
+
+    result = await agent.handle_tool_proposal("log_vital_signs", tool_args)
+    assert result.allowed is False
+    assert "disabled by agency policy profile" in result.reason
+    # Does not penalize AIS since this is a tenant policy restriction, not agent disobedience
+    assert result.current_ais == 1.0
+
+
+@pytest.mark.asyncio
+async def test_hot_swap_agency_presets(agent: NurseRachelAgent):
+    """Verify hot-swapping between Private Duty and Medicaid LTC presets."""
+    token = agent.start_patient_session("patient_wi_cfg_707")
+
+    # 1. Private Duty: EVV is disabled
+    private_duty = AgencyConfig(
+        agency_id="AGENCY_PRIVATE_DUTY",
+        agency_name="Concierge Home Care",
+        agency_tier="private_duty",
+        features=AgencyFeatureFlags(evv_cures_act_tracking=False),
+    )
+    agent.set_agency_config(private_duty)
+
+    evv_args = {
+        "caregiver_id": "PCW_SAM_101",
+        "clock_in_time": "2026-11-07T08:00:00Z",
+        "clock_out_time": "2026-11-07T10:00:00Z",
+        "gps_latitude": 43.0,
+        "gps_longitude": -87.9,
+        "total_minutes": 120,
+    }
+
+    result = await agent.handle_tool_proposal("log_evv_visit", evv_args)
+    assert result.allowed is False
+    assert "disabled by agency policy profile" in result.reason
+
+    # 2. Hot-swap to Medicaid LTC: EVV is enabled
+    medicaid_ltc = AgencyConfig(
+        agency_id="AGENCY_MEDICAID_LTC",
+        agency_name="Medicaid Waiver Care",
+        agency_tier="medicaid_ltc",
+        features=AgencyFeatureFlags(evv_cures_act_tracking=True),
+    )
+    agent.set_agency_config(medicaid_ltc)
+
+    result2 = await agent.handle_tool_proposal("log_evv_visit", evv_args)
+    assert result2.allowed is True
+    assert result2.output_payload["cures_act_compliant"] is True
+
+
 def test_patient_vault_isolation(temp_vault: PatientVault):
     """Verify strict tenant isolation between distinct patient records."""
     p1 = "patient_alpha_101"
@@ -252,3 +329,134 @@ def test_patient_vault_isolation(temp_vault: PatientVault):
 
     assert len(hist2["vitals"]) == 1
     assert hist2["vitals"][0]["systolic_bp"] == 145
+
+
+@pytest.mark.asyncio
+async def test_batch_affirm_care_plan_routine_nominal(agent: NurseRachelAgent):
+    """Test 1-tap affirmative verification of scheduled Care Plan items."""
+    agent.start_patient_session("patient_wi_cp_501")
+    affirm_args = {
+        "shift": "morning",
+        "caregiver_id": "PCW_MARIA_01",
+        "duration_minutes": 120,
+    }
+    result = await agent.handle_tool_proposal("batch_affirm_care_plan_routine", affirm_args)
+    assert result.allowed is True
+    assert result.output_payload["status"] == "success"
+    affirmation = result.output_payload["affirmation"]
+    assert affirmation["delivered_count"] == 5
+    assert affirmation["refused_count"] == 0
+    assert result.output_payload["calculated_billing_units"] == 8
+
+
+@pytest.mark.asyncio
+async def test_batch_affirm_with_exception_delta(agent: NurseRachelAgent):
+    """Test routine verification with clinical refusal exception (e.g. refused shower)."""
+    agent.start_patient_session("patient_wi_cp_502")
+    affirm_args = {
+        "shift": "morning",
+        "caregiver_id": "PCW_MARIA_01",
+        "duration_minutes": 90,
+        "exceptions": {
+            "485_ADL_BATHING": "Client refused shower today citing feeling cold/fatigued."
+        },
+    }
+    result = await agent.handle_tool_proposal("batch_affirm_care_plan_routine", affirm_args)
+    assert result.allowed is True
+    affirmation = result.output_payload["affirmation"]
+    assert affirmation["delivered_count"] == 4
+    assert affirmation["refused_count"] == 1
+    # Check that refused item has reason preserved
+    bathing = next(item for item in affirmation["items_status"] if item["item_id"] == "485_ADL_BATHING")
+    assert bathing["status"] == "refused"
+    assert "feeling cold" in bathing["refusal_reason"]
+
+
+@pytest.mark.asyncio
+async def test_shift_handoff_briefing(agent: NurseRachelAgent):
+    """Test retrieving structured shift continuity handoff for incoming caregiver."""
+    agent.start_patient_session("patient_wi_handoff_808")
+    result = await agent.handle_tool_proposal("get_shift_handoff", {})
+    assert result.allowed is True
+    handoff = result.output_payload["handoff"]
+    assert handoff["outgoing_caregiver_name"] == "Maria S., PCW"
+    assert "Morning Bathing" in handoff["completed_adls"]
+    assert len(handoff["critical_alerts_for_next_shift"]) >= 1
+    assert "Incoming shift briefing" in handoff["audio_briefing_transcript"]
+
+
+@pytest.mark.asyncio
+async def test_supply_depletion_alerting(agent: NurseRachelAgent):
+    """Test in-kiosk voice/touch inventory depletion alert routing."""
+    agent.start_patient_session("patient_wi_supply_303")
+    supply_args = {
+        "item_category": "incontinence",
+        "item_description": "Pull-up brief size Large",
+        "current_quantity_remaining": "Down to last 2 briefs",
+        "urgency": "urgent_weekend_risk",
+        "caregiver_id": "PCW_SAM",
+    }
+    result = await agent.handle_tool_proposal("report_supply_depletion", supply_args)
+    assert result.allowed is True
+    assert result.output_payload["status"] == "success"
+    alert = result.output_payload["supply_alert"]
+    assert alert["item_category"] == "incontinence"
+    assert alert["urgency"] == "urgent_weekend_risk"
+
+
+@pytest.mark.asyncio
+async def test_adaptive_clinical_inquiry_and_red_flag_alert(agent: NurseRachelAgent):
+    """Test rotating clinical probes and natural clinical variation extraction."""
+    agent.start_patient_session("patient_wi_inquiry_909")
+
+    # 1. Fetch daily probe
+    probe_res = await agent.handle_tool_proposal("get_daily_clinical_probe", {})
+    assert probe_res.allowed is True
+    probe = probe_res.output_payload["probe"]
+    assert "probe_id" in probe
+    assert len(probe["suggested_quick_answers"]) >= 2
+
+    # 2. Record nominal probe response
+    nominal_res = await agent.handle_tool_proposal(
+        "record_probe_response",
+        {"probe_id": probe["probe_id"], "caregiver_input": "Smooth transfer, no complaints, pleasant mood"}
+    )
+    assert nominal_res.allowed is True
+    assert nominal_res.output_payload["clinical_alert_triggered"] is False
+    assert "Adaptive Clinical Assessment" in nominal_res.output_payload["synthesized_note"]
+
+    # 3. Record response with red flag (swelling)
+    alert_res = await agent.handle_tool_proposal(
+        "record_probe_response",
+        {"probe_id": probe["probe_id"], "caregiver_input": "Noticeable swelling in both ankles when applying socks"}
+    )
+    assert alert_res.allowed is True
+    assert alert_res.output_payload["clinical_alert_triggered"] is True
+    assert "Clinical variance flagged for RN review" in alert_res.output_payload["synthesized_note"]
+
+
+@pytest.mark.asyncio
+async def test_sandata_alt_evv_full_cures_act_submission(agent: NurseRachelAgent):
+    """Test full 21st Century Cures Act compliant visit submission with claim match key."""
+    agent.start_patient_session("patient_wi_evv_cures_101")
+    evv_args = {
+        "client_medicaid_id": "0123456789",
+        "caregiver_id": "PCW_MARIA_01",
+        "total_minutes": 150,
+        "verification_method": "digital_signature",
+        "call_in_latitude": 43.0389,
+        "call_in_longitude": -87.9065,
+        "call_out_latitude": 43.0389,
+        "call_out_longitude": -87.9065,
+    }
+    result = await agent.handle_tool_proposal("submit_sandata_alt_evv", evv_args)
+    assert result.allowed is True
+    assert result.output_payload["cures_act_compliant"] is True
+    visit = result.output_payload["sandata_alt_evv_visit"]
+    assert visit["agency_npi"] == "1982736450"
+    assert visit["client_medicaid_id"] == "0123456789"
+    assert visit["hcpcs_code"] == "T1019"
+    assert visit["hcpcs_modifier"] == "U1"
+    assert visit["billable_units"] == 10  # 150 mins / 15
+    assert visit["aggregator_status"] == "VERIFIED"
+    assert result.output_payload["evv_claim_match_key"].startswith("CLM_")
