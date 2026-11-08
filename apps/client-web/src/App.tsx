@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { HeaderAISStatus } from './components/HeaderAISStatus';
 import { VitalsQuickLog } from './components/VitalsQuickLog';
 import { ADLChecklist } from './components/ADLChecklist';
@@ -12,6 +12,8 @@ import { AuthIdentityModal, UserSession } from './components/AuthIdentityModal';
 import { RegulatoryRAGModal } from './components/RegulatoryRAGModal';
 import { EHRConsoleModal } from './components/EHRConsoleModal';
 import { CRMConsoleModal } from './components/CRMConsoleModal';
+import { NurseRachelCopilot } from './components/NurseRachelCopilot';
+import { PageContextProvider, usePageContext } from './context/PageContext';
 import { ActionSpaceZone, AgencyConfig, AgencyPreset, VitalRecord } from './types/clinical';
 import {
   AlertCircle,
@@ -90,6 +92,15 @@ const AGENCY_PRESETS: Record<AgencyPreset, AgencyConfig> = {
 };
 
 export function App() {
+  return (
+    <PageContextProvider>
+      <AppContent />
+    </PageContextProvider>
+  );
+}
+
+function AppContent() {
+  const { setPartialContext, registerAction } = usePageContext();
   const [selectedPreset, setSelectedPreset] = useState<AgencyPreset>('medicaid_ltc');
   const [config, setConfig] = useState<AgencyConfig>(AGENCY_PRESETS['medicaid_ltc']);
   const [isConfigDrawerOpen, setIsConfigDrawerOpen] = useState<boolean>(false);
@@ -129,6 +140,101 @@ export function App() {
   const [probeAlert, setProbeAlert] = useState<boolean>(false);
   const [voiceScribeText, setVoiceScribeText] = useState<string>('');
   const [scribedOutcome, setScribedOutcome] = useState<string | null>(null);
+
+  // Sync active view context with Nurse Rachel Copilot
+  useEffect(() => {
+    setPartialContext({
+      currentView: isEHROpen
+        ? 'ehr'
+        : isCRMOpen
+        ? 'crm'
+        : isUnifiedHubOpen
+        ? 'unified_hub'
+        : isCallAndChatOpen
+        ? 'telehealth'
+        : isFillablePDFOpen
+        ? 'pdf_esign'
+        : isRegulatoryRAGOpen
+        ? 'regulatory_rag'
+        : 'kiosk',
+      activeModal: isEHROpen
+        ? 'ehr'
+        : isCRMOpen
+        ? 'crm'
+        : isUnifiedHubOpen
+        ? 'unified_hub'
+        : isCallAndChatOpen
+        ? 'telehealth'
+        : isFillablePDFOpen
+        ? 'pdf_esign'
+        : isRegulatoryRAGOpen
+        ? 'regulatory_rag'
+        : null,
+      activeRole:
+        currentSession.role === 'agency_rn'
+          ? 'agency_admin'
+          : currentSession.role === 'pcw_caregiver'
+          ? 'pcw'
+          : 'client',
+      activeUser: {
+        name: currentSession.name,
+        email: currentSession.email,
+        role: currentSession.title,
+        agency: config.agency_name,
+      },
+      viewTitle: isEHROpen
+        ? 'Integrated Clinical EHR Chart'
+        : isCRMOpen
+        ? 'Agency CRM & Caregiver Matcher'
+        : isUnifiedHubOpen
+        ? 'Unified Agency Communications Hub'
+        : isCallAndChatOpen
+        ? 'Secure Telehealth Video & Chat'
+        : isFillablePDFOpen
+        ? 'Fillable PDF & CMS-485 E-Sign'
+        : isRegulatoryRAGOpen
+        ? 'Statutory Knowledge Base (Cures Act & DHS 105)'
+        : 'Client Home Kiosk & Care Dashboard',
+    });
+  }, [
+    isEHROpen,
+    isCRMOpen,
+    isUnifiedHubOpen,
+    isCallAndChatOpen,
+    isFillablePDFOpen,
+    isRegulatoryRAGOpen,
+    currentSession,
+    config.agency_name,
+    setPartialContext,
+  ]);
+
+  // Register modal navigation and kiosk actions
+  useEffect(() => {
+    const unregisterOpenModal = registerAction('openModal', (modalName: string) => {
+      if (modalName === 'ehr') setIsEHROpen(true);
+      if (modalName === 'crm') setIsCRMOpen(true);
+      if (modalName === 'unified_hub') setIsUnifiedHubOpen(true);
+      if (modalName === 'telehealth') setIsCallAndChatOpen(true);
+      if (modalName === 'pdf_esign') setIsFillablePDFOpen(true);
+      if (modalName === 'rag') setIsRegulatoryRAGOpen(true);
+      return { success: true };
+    });
+
+    const unregisterCloseModal = registerAction('closeModal', () => {
+      setIsEHROpen(false);
+      setIsCRMOpen(false);
+      setIsUnifiedHubOpen(false);
+      setIsCallAndChatOpen(false);
+      setIsFillablePDFOpen(false);
+      setIsRegulatoryRAGOpen(false);
+      return { success: true };
+    });
+
+    return () => {
+      unregisterOpenModal();
+      unregisterCloseModal();
+    };
+  }, [registerAction]);
 
   const patientToken = 'SUBJECT_WI_LTC_9901';
   const supervisingRN = 'Sarah Miller, RN (#4401)';
@@ -979,6 +1085,9 @@ export function App() {
           <span>🔒 Memory Care Kiosk Mode: Voice AI disabled for resident safety · Tap Emergency Call for RN assistance</span>
         </footer>
       )}
+
+      {/* Omnipresent Nurse Rachel AI Copilot with Dual-Modality Perception (Vision + Machine) */}
+      <NurseRachelCopilot />
     </div>
   );
 }

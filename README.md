@@ -192,6 +192,20 @@ flowchart TD
   - **Clients & Guardians:** Google sign-in and Email/Password on kiosk tablets.
 - **Ed25519 Keystore:** Every authenticated session is cryptographically bound to a local Ed25519 DID.
 
+### I. Omnipresent Dual-Modality AI Copilot (`NurseRachelCopilot` & `UIPerceptionEngine`)
+- **Universal Page Context:** Floating, dockable AI clinical copilot (`z-[100]`) accessible across every view and modal (Kiosk, EHR, CRM, PDF Studio, Omnichannel Hub).
+- **Dual-Modality UI Perception:**
+  - **Visual Sight (`captureVisualStateWithSoM`):** In-browser HTML5 Canvas rasterizer with Set-of-Marks (`[#1]`, `[#2]`) optical bounding boxes.
+  - **Machine Mind (`captureMachineState`):** Semantic DOM & React State graph extracting interactive inputs, labels, values, and coordinates.
+- **Bi-Directional Form Actuation:** Users can speak or type natural commands (e.g., *"Fill out the PARF F-11018 form"*, *"Auto-fill 60-day supervisory SOAP note"*, *"Advance Arthur Kowalski to Assessment Scheduled"*) to populate and highlight fields in real time.
+
+### J. Interactive PDF Autofill Studio (PA/RF F-11018, CMS-485, PCST F-11133 & Client Consent)
+- **Direct AcroForm Editing & One-Click AI Autofill:**
+  - **Wisconsin ForwardHealth PA/RF (Form F-11018):** Direct editing and AI synthesis of HCPCS `T1019` units, modifiers (`U1`/`TV`), primary/secondary ICD-10 diagnoses, and Wis. Admin. Code § DHS 107.112 medical necessity narratives.
+  - **CMS-485 Home Health Certification & Plan of Care:** Direct editing and AI autofill of certification periods, ACA § 6407 30-day Face-to-Face encounter dates, high-risk medication monitors, and ADL frequencies.
+  - **Wisconsin PCST (Form F-11133):** Direct editing and AI mapping of ADL functional scores (0–4 scale), Medically Oriented Tasks (MOT), and weekly unit allocations.
+  - **Client Rights, DNR & Cures Act EVV Consent:** Direct editing and e-signature with ESIGN / UETA SHA-256 tamper seals.
+
 ---
 
 ## 5. Planned Roadmap (Upcoming Releases)
@@ -219,6 +233,9 @@ All interface workflows have been generated using Google Stitch MCP under design
 | **Clinical Identity & Sign In Portal** | `/home/xibalba/Pictures/stitch_nurse_rachel_signin_onboarding.png` | 2560 × 2792 | Multi-role authentication (RN, PCW, Client), Google OAuth2 PKCE, TOTP MFA, and Wisconsin Provider NPI verification. |
 | **Integrated Clinical EHR Chart** | `/home/xibalba/Pictures/stitch_nurse_rachel_ehr_console.png` | 2560 × 2048 | Longitudinal EHR chart: ICD-10 diagnoses, active meds/black-box alerts, signed SOAP notes, wound care, and vitals. |
 | **Agency CRM & Caregiver Matcher** | `/home/xibalba/Pictures/stitch_nurse_rachel_crm_matcher.png` | 2560 × 4626 | 6-stage intake funnel Kanban, Haversine GPS caregiver matching algorithm, and family communication history. |
+| **Kanban Lifecycle & PDF Autofill Studio** | `/home/xibalba/Pictures/stitch_nurse_rachel_kanban_pdf_autofill.png` | 2560 × 2048 | End-to-end Title XIX Prior Authorization Kanban board with open ForwardHealth PA/RF (F-11018) & CMS-485 AI Autofill drawer. |
+| **Guardian & Client Mobile App** | `/home/xibalba/Pictures/stitch_nurse_rachel_client_mobile_app.png` | 780 × 3164 | Client/Guardian mobile portal with live EVV arrival telemetry, 1-tap PA/RF F-11018 & CMS-485 AI Autofill & E-Sign, and RN video call. |
+| **PCW Field Companion & Shift Kanban** | `/home/xibalba/Pictures/stitch_nurse_rachel_pcw_kanban_mobile_app.png` | 780 × 3366 | Caregiver mobile app with Cures Act GPS geofence banner, interactive Shift Kanban board, and Voice Scribe PDF Shift Attestation. |
 | **Omnichannel Communications & RAG Hub** | `/home/xibalba/Pictures/stitch_nurse_rachel_omnichannel_rag.png` | 2572 × 2764 | Cloud eFax queue, WebRTC telehealth with speech transcription HUD, tri-directional chat, and Regulatory RAG. |
 | **Agency Admin Console (Desktop)** | `/home/xibalba/Pictures/stitch_nurse_rachel_agency_admin_console.png` | 2560 × 2724 | Executive clinical supervisor command center with DHS 105.17 clock, burn-rate analytics, and visit maintenance. |
 | **Field Companion Mobile (Mobile)** | `/home/xibalba/Pictures/stitch_nurse_rachel_field_companion_mobile.png` | 780 × 3558 | Mobile-first caregiver workflow for GPS clock-in, 1-tap ADL affirmations, and hands-free voice scribing. |

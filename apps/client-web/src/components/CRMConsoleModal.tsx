@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   X,
   Users,
@@ -12,6 +12,7 @@ import {
   ShieldCheck,
   Building2,
 } from 'lucide-react';
+import { usePageContext } from '../context/PageContext';
 
 interface CRMConsoleModalProps {
   isOpen: boolean;
@@ -26,6 +27,7 @@ export const CRMConsoleModal: React.FC<CRMConsoleModalProps> = ({
   onClose,
   agencyName = 'Lakeshore Health Services LLC',
 }) => {
+  const { setPartialContext, registerAction, highlightFields } = usePageContext();
   const [activeTab, setActiveTab] = useState<CRMTab>('pipeline');
   const [leads, setLeads] = useState([
     {
@@ -78,9 +80,63 @@ export const CRMConsoleModal: React.FC<CRMConsoleModalProps> = ({
       stage: 'Active Admitted',
       stageIdx: 5,
       city: 'Milwaukee, WI (East Side)',
-      notes: 'Care active; Sandata Alt-EVV visit logging nominal; 60-day supervisory clock on track.',
+      notes: 'Admitted; 28.5 hr/wk T1019 personal care active with EVV caregiver Maria Rodriguez.',
     },
   ]);
+
+  // Sync page context with Nurse Rachel Copilot
+  useEffect(() => {
+    if (isOpen) {
+      setPartialContext({
+        currentView: 'crm',
+        activeModal: 'crm',
+        activeTab,
+        viewTitle: `Agency CRM: ${agencyName}`,
+        formState: {
+          leadsCount: leads.length,
+          activeTab,
+        },
+      });
+    }
+  }, [isOpen, activeTab, agencyName, leads.length, setPartialContext]);
+
+  // Register Copilot actions for CRM
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const unregisterAdvance = registerAction('advanceLead', (payload: any) => {
+      setActiveTab('pipeline');
+      setLeads((prevLeads) =>
+        prevLeads.map((l) =>
+          l.id === payload.leadId
+            ? {
+                ...l,
+                stage: payload.targetStage,
+                stageIdx:
+                  payload.targetStage === 'Assessment Scheduled'
+                    ? 2
+                    : payload.targetStage === 'Physician Order Pending'
+                    ? 3
+                    : 4,
+                notes: payload.notes || l.notes,
+              }
+            : l
+        )
+      );
+      highlightFields([`lead_${payload.leadId}`]);
+      return { success: true };
+    });
+
+    const unregisterMatcher = registerAction('filterCaregivers', () => {
+      setActiveTab('caregiver_matcher');
+      return { success: true };
+    });
+
+    return () => {
+      unregisterAdvance();
+      unregisterMatcher();
+    };
+  }, [isOpen, registerAction, highlightFields]);
 
   const [familyLogs] = useState([
     {

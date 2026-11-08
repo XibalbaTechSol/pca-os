@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   X,
   FileHeart,
@@ -10,7 +10,9 @@ import {
   Lock,
   Plus,
   Shield,
+  Sparkles,
 } from 'lucide-react';
+import { usePageContext } from '../context/PageContext';
 
 interface EHRConsoleModalProps {
   isOpen: boolean;
@@ -27,9 +29,48 @@ export const EHRConsoleModal: React.FC<EHRConsoleModalProps> = ({
   patientName = 'Eleanor M. Jenkins',
   medicaidId = 'WI9840218843',
 }) => {
+  const { setPartialContext, registerAction, context } = usePageContext();
   const [activeTab, setActiveTab] = useState<EHRTab>('overview');
   const [newSoapSubjective, setNewSoapSubjective] = useState('');
   const [newSoapAssessment, setNewSoapAssessment] = useState('');
+
+  // Synchronize EHR context with Nurse Rachel Copilot
+  useEffect(() => {
+    if (isOpen) {
+      setPartialContext({
+        currentView: 'ehr',
+        activeModal: 'ehr',
+        activeTab,
+        viewTitle: `EHR Chart: ${patientName}`,
+        formState: {
+          newSoapSubjective,
+          newSoapAssessment,
+        },
+      });
+    }
+  }, [isOpen, activeTab, patientName, newSoapSubjective, newSoapAssessment, setPartialContext]);
+
+  // Register Copilot machine actions for EHR
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const unregisterSOAP = registerAction('fillSOAPNote', (payload: any) => {
+      setActiveTab('soap_notes');
+      if (payload.subjective) setNewSoapSubjective(payload.subjective);
+      if (payload.assessment) setNewSoapAssessment(payload.assessment);
+      return { success: true };
+    });
+
+    const unregisterTab = registerAction('switchTab', (tab: EHRTab) => {
+      setActiveTab(tab);
+      return { success: true };
+    });
+
+    return () => {
+      unregisterSOAP();
+      unregisterTab();
+    };
+  }, [isOpen, registerAction]);
   const [soapList, setSoapList] = useState([
     {
       id: 'SOAP_4401',
@@ -345,20 +386,45 @@ export const EHRConsoleModal: React.FC<EHRConsoleModalProps> = ({
                   <span className="text-slate-500 text-[11px]">Author: Rachel Vance, RN</span>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <textarea
-                    placeholder="Subjective (client complaints, reported symptoms, caregiver input)..."
-                    value={newSoapSubjective}
-                    onChange={(e) => setNewSoapSubjective(e.target.value)}
-                    className="w-full rounded-xl border border-slate-700 bg-slate-900 p-2.5 text-slate-200 focus:border-teal-500 focus:outline-none h-20 text-xs"
-                    required
-                  />
-                  <textarea
-                    placeholder="Assessment & Plan (clinical evaluation, safety goals, order follow-ups)..."
-                    value={newSoapAssessment}
-                    onChange={(e) => setNewSoapAssessment(e.target.value)}
-                    className="w-full rounded-xl border border-slate-700 bg-slate-900 p-2.5 text-slate-200 focus:border-teal-500 focus:outline-none h-20 text-xs"
-                    required
-                  />
+                  <div className="relative">
+                    <textarea
+                      id="soap-subjective-input"
+                      placeholder="Subjective (client complaints, reported symptoms, caregiver input)..."
+                      value={newSoapSubjective}
+                      onChange={(e) => setNewSoapSubjective(e.target.value)}
+                      className={`w-full rounded-xl border bg-slate-900 p-2.5 text-slate-200 focus:border-teal-500 focus:outline-none h-20 text-xs transition-all ${
+                        context.lastAutofilledFields.includes('soapSubjective')
+                          ? 'border-teal-400 ring-2 ring-teal-400/50 bg-teal-500/10'
+                          : 'border-slate-700'
+                      }`}
+                      required
+                    />
+                    {context.lastAutofilledFields.includes('soapSubjective') && (
+                      <span className="absolute top-2 right-2 rounded-full bg-teal-500/20 px-2 py-0.5 text-[9px] font-mono font-bold text-teal-300 border border-teal-500/40 flex items-center gap-1 animate-pulse">
+                        <Sparkles className="h-2.5 w-2.5" /> Auto-filled by Nurse Rachel
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="relative">
+                    <textarea
+                      id="soap-assessment-input"
+                      placeholder="Assessment & Plan (clinical evaluation, safety goals, order follow-ups)..."
+                      value={newSoapAssessment}
+                      onChange={(e) => setNewSoapAssessment(e.target.value)}
+                      className={`w-full rounded-xl border bg-slate-900 p-2.5 text-slate-200 focus:border-teal-500 focus:outline-none h-20 text-xs transition-all ${
+                        context.lastAutofilledFields.includes('soapAssessment')
+                          ? 'border-teal-400 ring-2 ring-teal-400/50 bg-teal-500/10'
+                          : 'border-slate-700'
+                      }`}
+                      required
+                    />
+                    {context.lastAutofilledFields.includes('soapAssessment') && (
+                      <span className="absolute top-2 right-2 rounded-full bg-teal-500/20 px-2 py-0.5 text-[9px] font-mono font-bold text-teal-300 border border-teal-500/40 flex items-center gap-1 animate-pulse">
+                        <Sparkles className="h-2.5 w-2.5" /> Auto-filled by Nurse Rachel
+                      </span>
+                    )}
+                  </div>
                 </div>
                 <button
                   type="submit"
