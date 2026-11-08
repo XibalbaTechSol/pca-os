@@ -7,6 +7,7 @@
   <meta name="description" content="Nurse Rachel Agency Desktop Operating System: a single Nord-design workstation for Personal Care Agency case managers, billing, and HR — one navigation rail, one header." />
   <script src="shared/nord-boot.js"></script>
   <style>
+    *, *::before, *::after { box-sizing: border-box; }
     html, body { height: 100%; margin: 0; }
     .os { display: flex; height: 100vh; overflow: hidden; }
 
@@ -45,6 +46,42 @@
        so the profile dock below is the SOLE pinned bottom anchor. */
     .rail-scroll { flex: 1; overflow-y: auto; min-height: 0; }
     .nav { padding: 10px 8px; }
+    .nav-cat-group {
+      margin-bottom: 6px;
+    }
+    .nav-cat-toggle {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 8px; margin: 6px 0 2px; border: 0; border-radius: 6px;
+      background: transparent; color: var(--nord9, #81a1c1);
+      font-size: .64rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+      cursor: pointer; text-align: left; transition: background 0.15s, color 0.15s;
+    }
+    .nav-cat-toggle:hover {
+      background: rgba(255, 255, 255, 0.06); color: var(--nord8, #88c0d0);
+    }
+    .nav-cat-toggle .cat-title {
+      display: flex; align-items: center; gap: 6px; min-width: 0;
+    }
+    .nav-cat-toggle .cat-badge {
+      font-size: .58rem; padding: 1px 5px; border-radius: 999px;
+      background: rgba(216, 222, 233, 0.12); color: var(--nord4, #d8dee9); font-weight: 600;
+    }
+    .nav-cat-toggle .cat-caret {
+      width: 13px; height: 13px; transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      color: var(--nord3, #4c566a); flex-shrink: 0;
+    }
+    .nav-cat-toggle:hover .cat-caret {
+      color: var(--nord8, #88c0d0);
+    }
+    .nav-cat-group.collapsed .cat-caret {
+      transform: rotate(-90deg);
+    }
+    .nav-cat-group.collapsed .cat-items {
+      display: none;
+    }
+    .nav-cat-group .cat-items {
+      display: flex; flex-direction: column; gap: 2px;
+    }
     .nav-lbl {
       font-size: .64rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
       color: var(--nord9, #81a1c1); padding: 10px 10px 6px;
@@ -81,6 +118,17 @@
     .rail.collapsed .rail-collapse-btn svg { transform: rotate(180deg); }
     .rail.collapsed .nav {
       padding: 8px 6px; display: flex; flex-direction: column; align-items: center;
+    }
+    .rail.collapsed .nav-cat-group {
+      width: 100%; display: flex; flex-direction: column; align-items: center; margin-bottom: 2px;
+    }
+    .rail.collapsed .nav-cat-toggle {
+      width: 32px; height: 1px; margin: 8px auto 6px; padding: 0; background: rgba(216, 222, 233, 0.15);
+      font-size: 0; overflow: hidden; pointer-events: none; border: 0;
+    }
+    .rail.collapsed .nav-cat-toggle * { display: none; }
+    .rail.collapsed .nav-cat-group.collapsed .cat-items {
+      display: flex; flex-direction: column; align-items: center;
     }
     .rail.collapsed .nav-lbl {
       width: 32px; height: 1px; margin: 8px auto; padding: 0; background: rgba(216, 222, 233, 0.15);
@@ -370,9 +418,9 @@
       border-radius: 50%;
       background: var(--nord14, #a3be8c);
       position: absolute;
-      bottom: -1px;
-      right: -1px;
-      border: 2px solid var(--nord0, #2e3440);
+      bottom: 0px;
+      right: 0px;
+      border: 1.5px solid var(--nord0, #2e3440);
       box-shadow: 0 0 4px rgba(163, 190, 140, 0.8);
     }
     .user-info {
@@ -783,29 +831,98 @@
       localStorage.setItem("nr_enabled_modules", JSON.stringify(ids));
     }
 
+    function getCollapsedCategories() {
+      try {
+        const stored = localStorage.getItem("nr_nav_collapsed_cats");
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (Array.isArray(parsed)) return new Set(parsed);
+        }
+      } catch (err) {}
+      return new Set();
+    }
+
+    function saveCollapsedCategories(catSet) {
+      localStorage.setItem("nr_nav_collapsed_cats", JSON.stringify(Array.from(catSet)));
+    }
+
     function renderNav() {
       const nav = el("nav");
       const enabledIds = getEnabledModuleIds();
       const visibleModules = AGENCY_MODULES.filter((m) => enabledIds.includes(m.id));
+      const collapsedCats = getCollapsedCategories();
 
-      let currentCategory = "";
-      let html = "";
+      // Group modules by category preserving order
+      const categories = [];
+      const catMap = new Map();
       for (const m of visibleModules) {
         const cat = m.category || "Clinical & Care";
-        if (cat !== currentCategory) {
-          currentCategory = cat;
-          html += `<div class="nav-lbl" style="margin-top:${html ? '10px' : '0'};padding:4px 10px">${currentCategory}</div>`;
+        if (!catMap.has(cat)) {
+          catMap.set(cat, []);
+          categories.push(cat);
         }
+        catMap.get(cat).push(m);
+      }
+
+      let html = "";
+      for (const cat of categories) {
+        const mods = catMap.get(cat);
+        const hasActiveModule = mods.some((m) => m.id === activeModule.id);
+        // If this category contains the active module, force it open so active item is visible
+        if (hasActiveModule && collapsedCats.has(cat)) {
+          collapsedCats.delete(cat);
+          saveCollapsedCategories(collapsedCats);
+        }
+        const isCollapsed = collapsedCats.has(cat);
+
         html += `
-          <button type="button" data-module="${m.id}" title="${m.label} (${m.shortLabel})" ${m.id === activeModule.id ? 'aria-current="page"' : ""}>
-            ${icon(m.icon)}
-            <span class="lbl">${m.label}</span>
-            ${m.badge ? `<span class="tag">${m.badge}</span>` : ""}
-          </button>
+          <div class="nav-cat-group ${isCollapsed ? 'collapsed' : ''}" data-cat="${cat}">
+            <button type="button" class="nav-cat-toggle" data-cat-toggle="${cat}" aria-expanded="${!isCollapsed}" title="Click to collapse/expand ${cat}">
+              <span class="cat-title">
+                <span>${cat}</span>
+                <span class="cat-badge">${mods.length}</span>
+              </span>
+              <svg class="cat-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="cat-items">
+              ${mods.map((m) => `
+                <button type="button" data-module="${m.id}" title="${m.label} (${m.shortLabel})" ${m.id === activeModule.id ? 'aria-current="page"' : ""}>
+                  ${icon(m.icon)}
+                  <span class="lbl">${m.label}</span>
+                  ${m.badge ? `<span class="tag">${m.badge}</span>` : ""}
+                </button>
+              `).join("")}
+            </div>
+          </div>
         `;
       }
       nav.innerHTML = html;
+
+      // Wire module selections
       nav.querySelectorAll("[data-module]").forEach((b) => (b.onclick = () => setModule(b.getAttribute("data-module"))));
+
+      // Wire category collapse toggles
+      nav.querySelectorAll("[data-cat-toggle]").forEach((b) => {
+        b.onclick = (e) => {
+          e.stopPropagation();
+          const cat = b.getAttribute("data-cat-toggle");
+          const group = nav.querySelector(`.nav-cat-group[data-cat="${cat}"]`);
+          if (!group) return;
+          const currentCollapsed = getCollapsedCategories();
+          if (group.classList.contains("collapsed")) {
+            group.classList.remove("collapsed");
+            b.setAttribute("aria-expanded", "true");
+            currentCollapsed.delete(cat);
+          } else {
+            group.classList.add("collapsed");
+            b.setAttribute("aria-expanded", "false");
+            currentCollapsed.add(cat);
+          }
+          saveCollapsedCategories(currentCollapsed);
+        };
+      });
     }
 
     function initRailCollapse() {

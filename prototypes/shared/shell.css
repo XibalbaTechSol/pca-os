@@ -1,6 +1,10 @@
 /* App chrome: desktop console + mobile/tablet device frames.
  * Surfaces use Nord tokens so both themes render correctly. */
 
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   background: var(--n-color-background, #f4f5f7);
@@ -196,28 +200,146 @@ nord-badge, nord-button { max-width: 100%; white-space: normal; word-break: brea
 .nr-mob-nav-item svg { width: 18px; height: 18px; }
 .nr-mob-lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 
-/* ---- Per-App SSO / Google OAuth / Sign-In Modal ---- */
+/* ---- Per-App SSO / Google OAuth / Sign-In Modal (Reimagined for PWA & Desktop) ---- */
 .nr-modal-backdrop {
   position: fixed; inset: 0; z-index: 1000;
-  background: rgba(15, 23, 42, 0.58);
-  backdrop-filter: blur(3px);
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(4px);
   display: flex; align-items: center; justify-content: center;
   padding: 16px;
+  animation: nrFadeIn 0.2s ease-out;
+}
+@keyframes nrFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes nrSlideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes nrSpin {
+  to { transform: rotate(360deg); }
 }
 .nr-modal-card {
-  width: 580px; max-width: 100%; max-height: 92vh; overflow-y: auto;
-  background: var(--n-color-surface, #fff);
-  color: var(--n-color-text, #11181c);
-  border: 1px solid var(--n-color-border, #d5d9de);
-  border-radius: 10px;
-  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.35);
+  width: 460px; max-width: 100%; max-height: 90vh; overflow-y: auto;
+  background: #ffffff;
+  color: var(--nord0, #2e3440);
+  border: 1px solid var(--nord5, #e5e9f0);
+  border-radius: 18px;
+  box-shadow: 0 25px 60px -12px rgba(15, 23, 42, 0.35);
+  display: flex; flex-direction: column;
 }
+
+/* PWA Native Bottom Sheet for mobile screens */
+@media (max-width: 640px) {
+  .nr-modal-backdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .nr-modal-card {
+    width: 100%;
+    max-height: 85vh;
+    border-radius: 24px 24px 0 0;
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.25);
+    border-bottom: 0;
+    animation: nrSlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+}
+
+.nr-sheet-handle {
+  width: 38px; height: 4px; border-radius: 99px;
+  background: var(--nord4, #d8dee9);
+  margin: 10px auto 4px; flex-shrink: 0;
+}
+@media (min-width: 641px) {
+  .nr-sheet-handle { display: none; }
+}
+
 .nr-modal-head {
-  padding: 14px 18px;
-  border-bottom: 1px solid var(--n-color-border, #d5d9de);
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--nord5, #e5e9f0);
   display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
 }
-.nr-modal-body { padding: 16px 18px; }
+.nr-modal-body {
+  padding: 16px 20px 20px;
+  display: flex; flex-direction: column; gap: 14px;
+}
+
+/* Google GIS Identity Primary 1-Tap Button */
+.nr-google-primary-btn {
+  width: 100%; padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--nord4, #d8dee9);
+  background: #ffffff;
+  color: #3c4043;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 0.92rem; font-weight: 500;
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  cursor: pointer; transition: background 0.15s, box-shadow 0.15s, border-color 0.15s;
+  box-shadow: 0 1px 3px rgba(60, 64, 67, 0.08);
+}
+.nr-google-primary-btn:hover {
+  background: #f8fafd;
+  border-color: #dadce0;
+  box-shadow: 0 2px 6px rgba(60, 64, 67, 0.16);
+}
+.nr-google-primary-btn:active {
+  background: #f1f3f4;
+}
+
+/* Persona Account Cards */
+.nr-persona-card {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--nord5, #e5e9f0);
+  background: var(--nord6, #eceff4);
+  cursor: pointer; transition: all 0.15s ease;
+  text-align: left; width: 100%; font: inherit;
+}
+.nr-persona-card:hover {
+  background: #ffffff;
+  border-color: var(--nord9, #81a1c1);
+  box-shadow: 0 2px 8px rgba(94, 129, 172, 0.12);
+  transform: translateY(-1px);
+}
+.nr-persona-card.active-persona {
+  background: #ffffff;
+  border-color: var(--nord8, #88c0d0);
+  box-shadow: 0 0 0 2px rgba(136, 192, 208, 0.25);
+}
+.nr-persona-avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  display: grid; place-items: center;
+  color: #ffffff; font-weight: 700; font-size: 0.8rem;
+  flex-shrink: 0;
+}
+.nr-persona-info {
+  flex: 1; min-width: 0; margin: 0 10px;
+}
+.nr-persona-name {
+  font-weight: 600; font-size: 0.82rem; color: var(--nord0, #2e3440);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.nr-persona-email {
+  font-size: 0.72rem; color: var(--nord3, #4c566a);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.nr-persona-role {
+  font-size: 0.68rem; color: var(--nord10, #5e81ac); font-weight: 500;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.nr-divider-label {
+  margin: 6px 0; text-align: center;
+  font-size: 0.68rem; font-weight: 600; letter-spacing: 0.05em;
+  color: var(--nord3, #4c566a); text-transform: uppercase;
+  display: flex; align-items: center; gap: 8px;
+}
+.nr-divider-label::before, .nr-divider-label::after {
+  content: ""; flex: 1; height: 1px; background: var(--nord5, #e5e9f0);
+}
+
 .nr-session-pill {
   padding: 10px 12px;
   border-radius: 8px;
@@ -263,11 +385,6 @@ nord-badge, nord-button { max-width: 100%; white-space: normal; word-break: brea
   color: #fff;
 }
 .nr-oauth-btn:hover { opacity: 0.93; }
-.nr-divider-label {
-  margin: 14px 0 10px; text-align: center;
-  font-size: 0.68rem; font-weight: 600; letter-spacing: 0.05em;
-  color: var(--n-color-text-weaker, #6b7785);
-}
 .nr-form-grid {
   display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
 }

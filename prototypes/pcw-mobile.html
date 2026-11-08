@@ -12,6 +12,9 @@
   <meta name="theme-color" content="#2e3440" />
   <script src="shared/nord-boot.js"></script>
   <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
     html, body {
       height: 100%; margin: 0; padding: 0;
       background: var(--n-color-background, #eceff4);
@@ -53,6 +56,7 @@
     .mobile-bottom-bar {
       position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
       width: 100%; max-width: 520px; height: 62px; z-index: 60;
+      box-sizing: border-box;
       background: var(--n-color-surface, #ffffff);
       border-top: 1px solid var(--n-color-border, #d8dee9);
       display: flex; align-items: center; justify-content: space-around;
@@ -62,14 +66,14 @@
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       gap: 3px; flex: 1; height: 100%; text-decoration: none; border: 0; background: transparent;
       color: var(--n-color-text-weaker, #4c566a); font-size: 0.65rem; font-weight: 500; cursor: pointer;
-      border-radius: 8px; padding: 4px 2px;
+      border-radius: 8px; padding: 4px 2px; min-width: 0;
     }
     .mob-tab-btn:hover { color: var(--n-color-text, #2e3440); }
     .mob-tab-btn.active {
       color: var(--rachel-ai, #5e81ac); font-weight: 700; background: rgba(94, 129, 172, 0.12);
     }
     .mob-tab-btn svg { width: 19px; height: 19px; }
-    .mob-tab-lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mob-tab-lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 
     /* App Port Link Bar */
     .mobile-port-bar {

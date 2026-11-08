@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none">
+  <defs>
+    <!-- Rich Nord Gradient -->
+    <linearGradient id="markBgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#eceff4" />
+    </linearGradient>
+    <linearGradient id="heartRibbonGrad" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#88c0d0" />
+      <stop offset="50%" stop-color="#5e81ac" />
+      <stop offset="100%" stop-color="#2e3440" />
+    </linearGradient>
+    <linearGradient id="crossGradLarge" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#88c0d0" />
+      <stop offset="100%" stop-color="#5e81ac" />
+    </linearGradient>
+    <filter id="markShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#2e3440" flood-opacity="0.18" />
+    </filter>
+  </defs>
+
+  <!-- Squircle Base with Soft Shadow -->
+  <rect x="16" y="16" width="224" height="224" rx="54" fill="url(#markBgGrad)" stroke="#d8dee9" stroke-width="2.5" filter="url(#markShadow)" />
+
+  <!-- Outer Caring Ribbon (Cradling Heart Shape) -->
+  <path d="M 128 202 C 88 172 52 134 52 92 C 52 62 74 42 103 42 C 117 42 128 50 128 60 C 128 50 139 42 153 42 C 182 42 204 62 204 92 C 204 134 168 172 128 202 Z"
+        fill="none"
+        stroke="url(#heartRibbonGrad)"
+        stroke-width="12"
+        stroke-linecap="round"
+        stroke-linejoin="round" />
+
+  <!-- Supportive Lower Embrace Arc -->
+  <path d="M 70 128 C 64 156 94 192 128 208 C 162 192 192 156 186 128"
+        fill="none"
+        stroke="#4c566a"
+        stroke-width="7"
+        stroke-linecap="round"
+        opacity="0.6" />
+
+  <!-- Center Clinical Cross (Healthcare & RN Supervision) -->
+  <g transform="translate(128, 104)">
+    <!-- Vertical Bar -->
+    <rect x="-11" y="-35" width="22" height="70" rx="9" fill="url(#crossGradLarge)" />
+    <!-- Horizontal Bar -->
+    <rect x="-35" y="-11" width="70" height="22" rx="9" fill="url(#crossGradLarge)" />
+    <!-- Central Luminous White Dot -->
+    <circle cx="0" cy="0" r="6.5" fill="#ffffff" opacity="0.95" />
+  </g>
+</svg>

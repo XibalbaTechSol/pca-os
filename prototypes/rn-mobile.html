@@ -12,6 +12,7 @@
   <meta name="theme-color" content="#2e3440" />
   <script src="shared/nord-boot.js"></script>
   <style>
+    *, *::before, *::after { box-sizing: border-box; }
     html, body {
       height: 100%; margin: 0; padding: 0;
       background: var(--n-color-background, #eceff4);
@@ -28,6 +29,7 @@
     }
     /* Clean Mobile Top App Bar */
     .mobile-top-bar {
+      box-sizing: border-box;
       position: sticky; top: 0; z-index: 50;
       background: var(--n-color-surface, #ffffff);
       border-bottom: 1px solid var(--n-color-border, #d8dee9);
@@ -51,6 +53,7 @@
     }
     /* Single Sticky Bottom Navigation Bar */
     .mobile-bottom-bar {
+      box-sizing: border-box;
       position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
       width: 100%; max-width: 520px; height: 62px; z-index: 60;
       background: var(--n-color-surface, #ffffff);
@@ -69,7 +72,7 @@
       color: var(--rachel-ai, #5e81ac); font-weight: 700; background: rgba(94, 129, 172, 0.12);
     }
     .mob-tab-btn svg { width: 19px; height: 19px; }
-    .mob-tab-lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mob-tab-lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 
     /* App Port Link Bar */
     .mobile-port-bar {
