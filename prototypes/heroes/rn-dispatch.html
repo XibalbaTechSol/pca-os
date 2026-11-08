@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RN Route & Dispatch — Nord hero</title>
+  <script src="../shared/nord-boot.js"></script>
+  <style>
+    body { margin: 0; }
+    .wrap { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .head { display: flex; flex-direction: column; gap: 2px; }
+    .visit { display: flex; gap: 12px; align-items: flex-start; }
+    .when { font-variant-numeric: tabular-nums; font-weight: 600; width: 52px; flex: 0 0 52px; }
+    .meta { flex: 1; }
+    .sub { font-size: .75rem; color: var(--n-color-text-weaker,#6b7785); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="head">
+      <span class="badge-ai" data-icon="spark" style="align-self:flex-start;padding:3px 8px"></span>
+      <h1 style="margin:4px 0 0;font-size:1.15rem">Today's route</h1>
+      <span class="sub" id="who"></span>
+    </div>
+    <nord-banner variant="highlight" id="rachelNote"></nord-banner>
+    <div id="visits" style="display:flex;flex-direction:column;gap:10px"></div>
+  </div>
+
+  <script type="module">
+    import { visits, clientName, workerName } from "../shared/fixtures.js";
+    import { icon } from "../shared/icons.js";
+
+    document.getElementById("who").textContent = workerName("w-rachelrn") + " · 5 visits · 18.4 mi";
+    document.getElementById("rachelNote").innerHTML =
+      `Rachel pulled <strong>${clientName("c-arthur")}</strong>'s flagged visit to the top — EVV geofence drift this morning.`;
+
+    // geofence-flagged visit first, then by start time
+    const ordered = [...visits].sort((a, b) =>
+      (b.flag === "geofence-deviation") - (a.flag === "geofence-deviation") || a.start.localeCompare(b.start));
+
+    const badge = (v) =>
+      v.flag === "geofence-deviation" ? `<nord-badge variant="warning">Geofence ${v.evv.geofenceFt} ft</nord-badge>`
+      : v.flag === "60-day-supervisory" ? `<nord-badge variant="highlight">60-day supervisory</nord-badge>`
+      : v.status === "verified" ? `<nord-badge variant="success">Verified</nord-badge>`
+      : `<nord-badge>Scheduled</nord-badge>`;
+
+    document.getElementById("visits").innerHTML = ordered.map((v) =>
+      `<nord-card padding="m"><div class="visit">
+        <div class="when">${v.start.slice(11)}</div>
+        <div class="meta">
+          <div class="row between"><strong>${clientName(v.clientId)}</strong>${badge(v)}</div>
+          <div class="sub">PCW ${workerName(v.workerId)} · ${v.adls.length ? v.adls.join(", ") : "supervisory"}</div>
+        </div>
+      </div></nord-card>`).join("");
+
+    document.querySelectorAll("[data-icon]").forEach((s) => (s.innerHTML = icon(s.getAttribute("data-icon"))));
+  </script>
+</body>
+</html>

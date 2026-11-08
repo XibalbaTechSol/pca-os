@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Nurse Rachel PCW - Wisconsin Title XIX EVV</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind Script -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary-fixed": "#89f5e7",
+            "error-container": "#ffdad6",
+            "primary": "#00685f",
+            "on-background": "#0b1c30",
+            "on-secondary-fixed": "#131b2e",
+            "tertiary-fixed": "#e1e0ff",
+            "on-primary": "#ffffff",
+            "inverse-on-surface": "#eaf1ff",
+            "on-primary-fixed": "#00201d",
+            "error": "#ba1a1a",
+            "on-primary-container": "#f4fffc",
+            "inverse-surface": "#213145",
+            "on-tertiary-container": "#fffbff",
+            "on-surface-variant": "#3d4947",
+            "secondary-fixed": "#dae2fd",
+            "primary-fixed-dim": "#6bd8cb",
+            "surface-dim": "#cbdbf5",
+            "surface-container": "#e5eeff",
+            "on-surface": "#0b1c30",
+            "secondary": "#565e74",
+            "outline-variant": "#bcc9c6",
+            "background": "#f8f9ff",
+            "on-tertiary-fixed-variant": "#2f2ebe",
+            "inverse-primary": "#6bd8cb",
+            "on-secondary": "#ffffff",
+            "tertiary-fixed-dim": "#c0c1ff",
+            "on-secondary-container": "#5c647a",
+            "on-error": "#ffffff",
+            "tertiary-container": "#6063ee",
+            "tertiary": "#4648d4",
+            "surface-container-highest": "#d3e4fe",
+            "surface-bright": "#f8f9ff",
+            "on-error-container": "#93000a",
+            "surface-variant": "#d3e4fe",
+            "outline": "#6d7a77",
+            "surface-container-low": "#eff4ff",
+            "surface-tint": "#006a61",
+            "surface-container-lowest": "#ffffff",
+            "on-primary-fixed-variant": "#005049",
+            "secondary-container": "#dae2fd",
+            "surface": "#f8f9ff",
+            "primary-container": "#008378",
+            "on-secondary-fixed-variant": "#3f465c",
+            "surface-container-high": "#dce9ff",
+            "on-tertiary-fixed": "#07006c",
+            "secondary-fixed-dim": "#bec6e0",
+            "on-tertiary": "#ffffff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "gutter": "1rem",
+            "space-md": "0.75rem",
+            "space-xl": "1.5rem",
+            "margin": "1.5rem",
+            "space-lg": "1rem",
+            "space-xs": "0.25rem",
+            "margin-mobile": "0.75rem",
+            "gutter-compact": "0.5rem",
+            "space-sm": "0.375rem"
+          },
+          "fontFamily": {
+            "body-md": ["Inter"],
+            "body-lg": ["Inter"],
+            "headline-md": ["Geist"],
+            "headline-lg": ["Geist"],
+            "label-sm": ["Inter"],
+            "label-md": ["Inter"],
+            "tabular-data": ["JetBrains Mono"],
+            "headline-xl": ["Geist"],
+            "tabular-clock": ["JetBrains Mono"],
+            "body-sm": ["Inter"],
+            "headline-xl-mobile": ["Geist"]
+          },
+          "fontSize": {
+            "body-md": ["0.8125rem", { "lineHeight": "1.25rem", "fontWeight": "400" }],
+            "body-lg": ["0.9375rem", { "lineHeight": "1.375rem", "fontWeight": "400" }],
+            "headline-md": ["1rem", { "lineHeight": "1.375rem", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-lg": ["1.25rem", { "lineHeight": "1.625rem", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "label-sm": ["0.6875rem", { "lineHeight": "0.875rem", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "label-md": ["0.75rem", { "lineHeight": "1rem", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "tabular-data": ["0.8125rem", { "lineHeight": "1.125rem", "letterSpacing": "-0.01em", "fontWeight": "500" }],
+            "headline-xl": ["1.75rem", { "lineHeight": "2.25rem", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "tabular-clock": ["0.75rem", { "lineHeight": "1rem", "letterSpacing": "0", "fontWeight": "600" }],
+            "body-sm": ["0.75rem", { "lineHeight": "1.125rem", "fontWeight": "400" }],
+            "headline-xl-mobile": ["1.375rem", { "lineHeight": "1.75rem", "letterSpacing": "-0.015em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 1.125rem;
+      line-height: 1;
+    }
+    .material-symbols-outlined.fill-1 {
+      font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+    /* Clinical pulse effect */
+    @keyframes sonar-wave {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      50% { transform: scale(1.3); opacity: 0.2; }
+      100% { transform: scale(0.95); opacity: 0.8; }
+    }
+    .animate-sonar {
+      animation: sonar-wave 2s infinite ease-in-out;
+    }
+    /* Micro grid background for digital signature */
+    .signature-grid {
+      background-size: 14px 14px;
+      background-image: 
+        linear-gradient(to right, rgba(109, 122, 119, 0.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(109, 122, 119, 0.12) 1px, transparent 1px);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface font-body-md text-on-surface antialiased min-h-screen flex flex-col justify-between selection:bg-primary-fixed selection:text-on-primary-fixed pb-36">
+<!-- ================= TOP APP BAR & STATUS BAR WRAPPER ================= -->
+<header class="sticky top-0 z-40 bg-surface border-b border-outline-variant shadow-none w-full">
+<!-- OS Mobile Native Status Bar Simulation -->
+<div class="flex items-center justify-between px-margin-mobile pt-1.5 pb-0.5 text-secondary text-body-sm font-label-sm">
+<div class="flex items-center space-x-1.5">
+<span class="font-tabular-clock text-tabular-clock font-bold text-on-surface">10:14</span>
+<span class="text-[0.625rem] px-1 py-0.2 bg-surface-container-high text-primary font-semibold rounded">CDT</span>
+</div>
+<div class="flex items-center space-x-2">
+<span class="text-[0.625rem] font-bold text-secondary">5G UW</span>
+<span class="material-symbols-outlined text-[0.875rem] text-secondary" data-icon="wifi">wifi</span>
+<div class="flex items-center space-x-0.5">
+<span class="font-tabular-clock text-tabular-clock text-[0.6875rem]">98%</span>
+<span class="material-symbols-outlined text-[0.875rem] text-primary" data-icon="battery_full">battery_full</span>
+</div>
+</div>
+</div>
+<!-- TopAppBar Shared Component Blueprint Execution -->
+<div class="flex items-center justify-between px-margin-mobile h-12 bg-surface">
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-primary fill-1" data-icon="verified_user">verified_user</span>
+<div>
+<h1 class="text-headline-md font-headline-md font-bold text-on-surface tracking-tight leading-none">
+            Wisconsin Title XIX EVV
+          </h1>
+<span class="text-label-sm font-label-sm text-secondary">Nurse Rachel PCW Console</span>
+</div>
+</div>
+<div class="flex items-center space-x-1">
+<button class="p-1.5 rounded hover:bg-surface-container transition-colors active:opacity-80" title="Geofence Sync">
+<span class="material-symbols-outlined text-primary" data-icon="my_location">my_location</span>
+</button>
+</div>
+</div>
+<!-- Shift Active Clinical Persona Strip -->
+<div class="bg-surface-container-low px-margin-mobile py-1.5 border-t border-outline-variant flex items-center justify-between">
+<div class="flex items-center space-x-2">
+<span class="w-2 h-2 rounded-full bg-primary animate-ping"></span>
+<span class="text-label-sm font-label-sm font-bold text-primary tracking-wider">ONLINE · SHIFT LIVE</span>
+<span class="text-secondary text-body-sm">|</span>
+<span class="text-label-sm font-label-sm text-on-surface font-semibold">Brenda Thorne, PCW</span>
+</div>
+<span class="text-tabular-data font-tabular-data text-secondary text-label-sm bg-surface-container px-1.5 py-0.5 rounded border border-outline-variant">
+        #WI-PCW-4410
+      </span>
+</div>
+</header>
+<!-- ================= MAIN CONTENT WORKSPACE ================= -->
+<main class="w-full max-w-2xl mx-auto px-margin-mobile pt-3 space-y-4">
+<!-- 1. REGULATORY EVV § 12006 TOP BANNER -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md shadow-none relative overflow-hidden">
+<div class="flex items-start justify-between">
+<div class="flex items-start space-x-2.5">
+<!-- Pulse Radar Icon -->
+<div class="relative mt-0.5 flex items-center justify-center w-7 h-7 rounded bg-surface-container text-primary">
+<span class="absolute w-4 h-4 rounded-full bg-primary opacity-30 animate-sonar"></span>
+<span class="material-symbols-outlined text-primary fill-1" data-icon="fmd_good">fmd_good</span>
+</div>
+<div class="space-y-0.5">
+<div class="flex items-center space-x-1.5">
+<span class="text-label-sm font-label-sm uppercase bg-primary-fixed text-on-primary-fixed px-1.5 py-0.5 rounded font-bold">
+                Cures Act § 12006 EVV
+              </span>
+<span class="text-tabular-data font-tabular-data text-primary font-bold text-body-sm flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[0.75rem]" data-icon="lock">lock</span>
+                mTLS Sandata v3.4
+              </span>
+</div>
+<p class="text-body-md font-body-md text-on-surface font-medium leading-tight">
+              GPS Geofence Verified <span class="text-primary font-semibold">(38 ft from Eleanor Jenkins Home)</span>
+</p>
+<div class="text-body-sm font-body-sm text-secondary flex items-center space-x-2 pt-0.5">
+<span>HCPCS: <strong class="text-on-surface">T1019</strong> (114 Units/Wk)</span>
+<span>•</span>
+<span class="font-tabular-data font-tabular-data text-primary font-medium">Acc: ±8 ft</span>
+</div>
+</div>
+</div>
+<!-- Compliance Mini Clock -->
+<div class="text-right flex flex-col items-end">
+<span class="text-label-sm font-label-sm text-secondary">Elapsed Shift</span>
+<div class="font-tabular-clock text-tabular-clock font-bold text-headline-md text-primary mt-0.5">
+            02:14:32
+          </div>
+<div class="text-[0.625rem] text-secondary font-tabular-data font-tabular-data">
+            Goal: 04:00:00
+          </div>
+</div>
+</div>
+<!-- Live Shift Progress Micro-Bar -->
+<div class="mt-2.5 pt-2 border-t border-outline-variant flex items-center justify-between text-body-sm font-body-sm">
+<div class="flex items-center space-x-2 w-full pr-4">
+<div class="w-full bg-surface-container rounded-full h-1.5 overflow-hidden">
+<div class="bg-primary h-1.5 rounded-full" style="width: 56%;"></div>
+</div>
+</div>
+<span class="text-label-sm font-label-sm font-bold text-primary whitespace-nowrap">56% Completed</span>
+</div>
+</section>
+<!-- 2. MOBILE KANBAN SHIFT BOARD -->
+<section class="space-y-3">
+<!-- Section Header with View Selector & Progress -->
+<div class="flex items-center justify-between">
+<div>
+<h2 class="text-headline-md font-headline-md font-bold text-on-surface tracking-tight">
+            Today's Shift Kanban Board
+          </h2>
+<p class="text-label-sm font-label-sm text-secondary">
+            Wis. Admin Code § DHS 105.17 Approved Care Plan
+          </p>
+</div>
+<!-- Segmented Toggle -->
+<div class="bg-surface-container p-0.5 rounded flex items-center">
+<button class="px-2 py-1 text-label-sm font-label-sm rounded bg-surface-container-lowest text-primary font-bold shadow-sm flex items-center space-x-1">
+<span class="material-symbols-outlined text-[0.875rem]" data-icon="view_kanban">view_kanban</span>
+<span>Board</span>
+</button>
+<button class="px-2 py-1 text-label-sm font-label-sm rounded text-secondary hover:text-on-surface flex items-center space-x-1">
+<span class="material-symbols-outlined text-[0.875rem]" data-icon="format_list_bulleted">format_list_bulleted</span>
+<span>List</span>
+</button>
+</div>
+</div>
+<!-- Horizontal Swipe / Segmented Columns Container -->
+<div class="space-y-3">
+<!-- COLUMN 2: IN PROGRESS (High Acuity Hero Card) -->
+<div class="space-y-2">
+<div class="flex items-center justify-between px-1">
+<div class="flex items-center space-x-1.5">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span class="text-label-md font-label-md uppercase font-bold text-primary tracking-wide">
+                In Progress (1 Task Active)
+              </span>
+</div>
+<span class="text-label-sm font-label-sm bg-primary-fixed text-on-primary-fixed px-1.5 py-0.5 rounded font-bold">
+              Active Focus
+            </span>
+</div>
+<div class="bg-surface-container-lowest border-2 border-primary rounded-xl p-3.5 shadow-sm space-y-3 relative">
+<div class="flex items-start justify-between">
+<div>
+<span class="text-label-sm font-label-sm uppercase bg-surface-container text-primary font-bold px-1.5 py-0.5 rounded">
+                  Mobility &amp; Skin Integrity
+                </span>
+<h3 class="text-body-lg font-headline-md font-bold text-on-surface mt-1 leading-snug">
+                  Gait Belt Transfer &amp; Q2H Sacral Pressure Ulcer Offloading
+                </h3>
+<p class="text-body-sm font-body-sm text-secondary mt-1">
+                  Pivot transfer Eleanor from recliner to firm bed with gait belt. Inspect sacrum skin for non-blanching erythema (Braden Score 14).
+                </p>
+</div>
+<div class="flex flex-col items-end">
+<span class="flex items-center text-primary font-tabular-clock font-tabular-clock font-bold text-body-md bg-surface-container-low px-2 py-0.5 rounded border border-primary-fixed">
+<span class="material-symbols-outlined text-primary text-[0.875rem] mr-1" data-icon="timer">timer</span>
+                  18m
+                </span>
+<span class="text-[0.625rem] text-secondary mt-0.5">active elapsed</span>
+</div>
+</div>
+<!-- Clinical Micro Form / Checklist -->
+<div class="bg-surface-container-low border border-outline-variant rounded p-2.5 space-y-2">
+<div class="flex items-center justify-between text-body-sm font-body-sm text-on-surface">
+<span class="flex items-center space-x-1.5 font-medium">
+<span class="material-symbols-outlined text-primary text-base" data-icon="check_box_outline_blank">check_box_outline_blank</span>
+<span>Gait belt tightened securely at waist</span>
+</span>
+<span class="text-label-sm font-label-sm text-secondary">Req §105</span>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm text-on-surface">
+<span class="flex items-center space-x-1.5 font-medium">
+<span class="material-symbols-outlined text-primary text-base" data-icon="check_box_outline_blank">check_box_outline_blank</span>
+<span>30° Lateral tilt with foam wedge off sacrum</span>
+</span>
+<span class="text-label-sm font-label-sm text-secondary">Stage II Risk</span>
+</div>
+</div>
+<!-- Card Action Triggers -->
+<div class="grid grid-cols-2 gap-2 pt-1">
+<button class="h-8 rounded bg-surface-container hover:bg-surface-container-high text-on-surface text-label-md font-label-md font-semibold border border-outline-variant flex items-center justify-center space-x-1 transition-colors">
+<span class="material-symbols-outlined text-base text-secondary" data-icon="edit_note">edit_note</span>
+<span>Log Reposition</span>
+</button>
+<button class="h-8 rounded bg-primary hover:bg-primary-container text-on-primary text-label-md font-label-md font-semibold flex items-center justify-center space-x-1 transition-colors">
+<span class="material-symbols-outlined text-base text-on-primary fill-1" data-icon="check_circle">check_circle</span>
+<span>Mark Done</span>
+</button>
+</div>
+</div>
+</div>
+<!-- COLUMN 1: TO DO (Pending Verification) -->
+<div class="space-y-2">
+<div class="flex items-center justify-between px-1">
+<div class="flex items-center space-x-1.5">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="text-label-md font-label-md uppercase font-bold text-secondary tracking-wide">
+                To Do (2 Queued)
+              </span>
+</div>
+<span class="text-label-sm font-label-sm text-secondary font-tabular-data font-tabular-data">Est. 45m</span>
+</div>
+<div class="grid grid-cols-1 gap-2.5">
+<!-- Card 1 -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-3 flex items-start justify-between hover:bg-surface-container-low transition-colors">
+<div class="space-y-1">
+<div class="flex items-center space-x-1.5">
+<span class="text-label-sm font-label-sm bg-surface-container text-secondary font-bold px-1.5 py-0.2 rounded">ADL: Dressing</span>
+<span class="text-label-sm font-label-sm text-secondary">Wis. DHS § 105.17</span>
+</div>
+<h4 class="text-body-md font-headline-md font-semibold text-on-surface">
+                  Lower-Body Dressing &amp; Compression Stockings
+                </h4>
+<p class="text-body-sm font-body-sm text-secondary">
+                  Assist with gentle donning of prescribed 20-30 mmHg TED hose before ambulation.
+                </p>
+</div>
+<button class="p-1.5 rounded text-primary hover:bg-surface-container border border-outline-variant ml-2 shrink-0" title="Start Task">
+<span class="material-symbols-outlined" data-icon="play_arrow">play_arrow</span>
+</button>
+</div>
+<!-- Card 2 -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-3 flex items-start justify-between hover:bg-surface-container-low transition-colors">
+<div class="space-y-1">
+<div class="flex items-center space-x-1.5">
+<span class="text-label-sm font-label-sm bg-surface-container text-secondary font-bold px-1.5 py-0.2 rounded">Clinical Triage</span>
+<span class="text-label-sm font-label-sm text-error font-bold flex items-center">
+<span class="material-symbols-outlined text-[0.75rem] mr-0.5" data-icon="warning">warning</span>
+                    Report If Non-Blanching
+                  </span>
+</div>
+<h4 class="text-body-md font-headline-md font-semibold text-on-surface">
+                  Diabetic Foot &amp; Heel Inspection
+                </h4>
+<p class="text-body-sm font-body-sm text-secondary">
+                  Check bilateral heels &amp; plantar surfaces for fissures, redness, or heat. Notify RN Rachel if abnormal.
+                </p>
+</div>
+<button class="p-1.5 rounded text-primary hover:bg-surface-container border border-outline-variant ml-2 shrink-0" title="Start Task">
+<span class="material-symbols-outlined" data-icon="play_arrow">play_arrow</span>
+</button>
+</div>
+</div>
+</div>
+<!-- COLUMN 3: COMPLETED (3) -->
+<div class="space-y-2">
+<div class="flex items-center justify-between px-1">
+<div class="flex items-center space-x-1.5">
+<span class="material-symbols-outlined text-primary text-base fill-1" data-icon="check_circle">check_circle</span>
+<span class="text-label-md font-label-md uppercase font-bold text-on-surface tracking-wide">
+                Completed Tasks (3)
+              </span>
+</div>
+<span class="text-label-sm font-label-sm text-primary font-bold">Audited &amp; Logged</span>
+</div>
+<div class="space-y-2">
+<!-- Completed Card 1 -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-2.5 flex items-center justify-between text-body-sm opacity-90">
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-primary text-base" data-icon="task_alt">task_alt</span>
+<div>
+<span class="font-medium text-on-surface">Tub/Shower Bathing Assistance</span>
+<div class="text-[0.6875rem] text-secondary">08:45 AM · Shower bench &amp; nonskid mat verified</div>
+</div>
+</div>
+<span class="text-label-sm font-label-sm text-secondary font-tabular-clock">45m</span>
+</div>
+<!-- Completed Card 2 -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-2.5 flex items-center justify-between text-body-sm opacity-90">
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-primary text-base" data-icon="task_alt">task_alt</span>
+<div>
+<span class="font-medium text-on-surface">Morning Vital Signs</span>
+<div class="text-[0.6875rem] text-secondary">09:10 AM · BP 126/80 mmHg | HR 74 | SpO2 98%</div>
+</div>
+</div>
+<span class="text-label-sm font-label-sm bg-surface-container text-primary font-bold px-1.5 py-0.5 rounded font-tabular-data">Normative</span>
+</div>
+<!-- Completed Card 3 -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-2.5 flex items-center justify-between text-body-sm opacity-90">
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-primary text-base" data-icon="task_alt">task_alt</span>
+<div>
+<span class="font-medium text-on-surface">Meal Prep &amp; Hydration</span>
+<div class="text-[0.6875rem] text-secondary">09:40 AM · Low-sodium oatmeal + 16oz citrus water</div>
+</div>
+</div>
+<span class="text-label-sm font-label-sm text-secondary font-tabular-clock">25m</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 3. FILLABLE SHIFT PDF & CLIENT ATTESTATION CARD -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md space-y-3.5 shadow-none">
+<div class="flex items-start justify-between border-b border-outline-variant pb-2.5">
+<div>
+<div class="flex items-center space-x-1.5">
+<span class="material-symbols-outlined text-primary" data-icon="draw">draw</span>
+<h3 class="text-headline-md font-headline-md font-bold text-on-surface">
+              Fillable Shift PDF &amp; Client Attestation
+            </h3>
+</div>
+<p class="text-label-sm font-label-sm text-secondary mt-0.5">
+            Wisconsin DHS Form F-11049 (EVV) &amp; F-00366 Standards
+          </p>
+</div>
+<span class="text-label-sm font-label-sm bg-surface-container text-on-surface font-semibold px-2 py-0.5 rounded border border-outline-variant">
+          ForwardHealth Ready
+        </span>
+</div>
+<!-- Voice Scribe Interactive Trigger -->
+<div class="bg-surface-container-low border border-primary-fixed rounded-lg p-3 flex items-center justify-between">
+<div class="flex items-center space-x-2.5">
+<button class="w-9 h-9 rounded-full bg-primary hover:bg-primary-container text-on-primary flex items-center justify-center transition-transform active:scale-95 shadow-sm">
+<span class="material-symbols-outlined text-lg" data-icon="mic">mic</span>
+</button>
+<div>
+<div class="text-label-md font-label-md font-bold text-on-surface flex items-center">
+<span>Nurse Rachel Voice Scribe Autofill</span>
+<span class="ml-1.5 px-1 bg-tertiary-fixed text-on-tertiary-fixed-variant text-[0.625rem] rounded font-bold">AI Active</span>
+</div>
+<p class="text-body-sm font-body-sm text-secondary">
+              Tap to dictate observations or auto-summarize completed ADLs.
+            </p>
+</div>
+</div>
+<span class="material-symbols-outlined text-primary animate-pulse" data-icon="graphic_eq">graphic_eq</span>
+</div>
+<!-- Generated Shift Narrative Summary Chip / Area -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between">
+<label class="text-label-sm font-label-sm font-bold text-on-surface uppercase">
+            Clinical Shift Log Narrative (Autofilled)
+          </label>
+<span class="text-[0.6875rem] text-primary flex items-center">
+<span class="material-symbols-outlined text-[0.75rem] mr-0.5" data-icon="auto_awesome">auto_awesome</span>
+            Synthesized
+          </span>
+</div>
+<div class="p-2.5 bg-surface rounded border border-outline-variant text-body-sm font-body-sm text-on-surface leading-relaxed">
+          “Client Eleanor completed morning hygiene and nutrition without incident. Right knee mobility steady with gait belt. No skin breakdown observed on sacrum during 10:00 AM turn. Client ingested 16oz water; vitals within expected baseline limits.”
+        </div>
+</div>
+<!-- Client Touch Signature Box with Stylus Render Simulation -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between">
+<label class="text-label-sm font-label-sm font-bold text-on-surface uppercase">
+            Client / Authorized Representative Signature
+          </label>
+<button class="text-label-sm font-label-sm text-secondary hover:text-primary transition-colors flex items-center">
+<span class="material-symbols-outlined text-[0.75rem] mr-0.5" data-icon="refresh">refresh</span>
+            Clear Pad
+          </button>
+</div>
+<div class="relative h-28 bg-surface-container-low border border-dashed border-outline rounded-lg signature-grid flex flex-col justify-between p-2 overflow-hidden">
+<div class="flex items-center justify-between text-[0.625rem] text-secondary font-tabular-clock font-tabular-clock">
+<span>TOUCH PAD INTERFACE</span>
+<span>DATE: 2024-10-24 10:14:18 CDT</span>
+</div>
+<!-- Stylus Signature Graphic Rendering -->
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none px-6">
+<svg class="w-full h-16 text-primary" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewbox="0 0 320 80">
+<path d="M 20,55 C 35,20 45,15 55,40 C 65,65 75,50 90,30 C 105,10 120,45 135,35 C 145,25 155,45 170,40 C 185,35 195,55 210,30 C 220,15 235,50 250,45 C 265,40 280,30 300,35"></path>
+<path d="M 60,60 C 90,62 180,58 280,52"></path>
+</svg>
+</div>
+<div class="flex items-center justify-between z-10 pt-8">
+<span class="text-label-sm font-label-sm text-on-surface font-semibold">
+              Eleanor Jenkins (by Client)
+            </span>
+<span class="text-[0.625rem] text-secondary font-tabular-data font-tabular-data bg-surface-container px-1 py-0.5 rounded border border-outline-variant">
+              SHA-256: 7f83b1657ff1...verified
+            </span>
+</div>
+</div>
+</div>
+<!-- Transmission Action Button -->
+<button class="w-full h-11 bg-primary hover:bg-primary-container text-on-primary font-headline-md font-bold text-headline-md rounded-lg flex items-center justify-center space-x-2 transition-all duration-150 active:scale-[0.99] shadow-sm">
+<span class="material-symbols-outlined text-lg" data-icon="verified">verified</span>
+<span>Seal &amp; Transmit Shift to ForwardHealth MMIS</span>
+</button>
+<div class="text-center text-[0.6875rem] text-secondary flex items-center justify-center space-x-1">
+<span class="material-symbols-outlined text-[0.75rem] text-primary" data-icon="lock">lock</span>
+<span>HIPAA / HITECH Encrypted 256-bit EVV Telemetry</span>
+</div>
+</section>
+</main>
+<!-- ================= OMNIPRESENT BOTTOM FLOATING AI COPILOT & BAR ================= -->
+<div class="fixed bottom-14 left-0 w-full z-40 px-margin-mobile pointer-events-none">
+<div class="max-w-2xl mx-auto flex flex-col space-y-2 pointer-events-auto">
+<!-- AI Context Pill & Quick Actions -->
+<div class="bg-surface-container-lowest/95 backdrop-blur-md border border-outline-variant rounded-xl p-2.5 shadow-lg flex items-center justify-between">
+<div class="flex items-center space-x-2 overflow-hidden pr-2">
+<span class="w-2.5 h-2.5 rounded-full bg-tertiary-container shrink-0 animate-pulse"></span>
+<div class="truncate">
+<div class="text-[0.6875rem] font-bold text-tertiary uppercase flex items-center">
+<span class="material-symbols-outlined text-[0.875rem] mr-1" data-icon="smart_toy">smart_toy</span>
+              Nurse Rachel AI Copilot
+            </div>
+<p class="text-body-sm font-body-sm text-secondary truncate">
+              Eleanor Jenkins Care Plan v4.2 · Braden Alert
+            </p>
+</div>
+</div>
+<!-- One-Tap Action Chip -->
+<button class="shrink-0 bg-surface-container hover:bg-surface-container-high border border-outline-variant text-on-surface px-2.5 py-1 rounded text-label-sm font-label-sm font-bold flex items-center space-x-1 transition-colors">
+<span class="material-symbols-outlined text-primary text-[0.875rem]" data-icon="healing">healing</span>
+<span>Ulcer Protocol</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Voice Dictation Floating Action Button -->
+<div class="fixed bottom-16 right-4 z-40">
+<button class="w-12 h-12 rounded-full bg-primary-container text-on-primary-container hover:bg-primary shadow-xl border-2 border-primary-fixed flex items-center justify-center transition-transform active:scale-90" title="AI Voice Shift Dictation">
+<span class="material-symbols-outlined text-2xl fill-1" data-icon="mic">mic</span>
+</button>
+</div>
+<!-- ================= BOTTOM NAVIGATION BAR ================= -->
+<!-- BottomNavBar Shared Component Specification Execution -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center h-14 px-gutter-compact bg-surface border-t border-outline-variant">
+<!-- Tab 1: Shifts -->
+<a class="flex flex-col items-center justify-center text-secondary hover:text-primary transition-colors active:scale-95 duration-150" href="#shifts">
+<span class="material-symbols-outlined text-xl" data-icon="calendar_today">calendar_today</span>
+<span class="text-label-sm font-label-sm mt-0.5">Shifts</span>
+</a>
+<!-- Tab 2: Tasks (Active) -->
+<a class="flex flex-col items-center justify-center text-primary font-semibold hover:text-primary transition-colors active:scale-95 duration-150" href="#tasks">
+<span class="material-symbols-outlined text-xl fill-1" data-icon="fact_check">fact_check</span>
+<span class="text-label-sm font-label-sm mt-0.5">Tasks</span>
+</a>
+<!-- Tab 3: Attest -->
+<a class="flex flex-col items-center justify-center text-secondary hover:text-primary transition-colors active:scale-95 duration-150" href="#attest">
+<span class="material-symbols-outlined text-xl" data-icon="draw">draw</span>
+<span class="text-label-sm font-label-sm mt-0.5">Attest</span>
+</a>
+<!-- Tab 4: AI Copilot -->
+<a class="flex flex-col items-center justify-center text-secondary hover:text-primary transition-colors active:scale-95 duration-150" href="#copilot">
+<span class="material-symbols-outlined text-xl" data-icon="smart_toy">smart_toy</span>
+<span class="text-label-sm font-label-sm mt-0.5">AI Copilot</span>
+</a>
+</nav>
+<!-- Lightweight Micro-interaction Script for Tabular Clock & Quick UX Feedback -->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Small simulated clock tick for clinical precision
+      let seconds = 32;
+      let minutes = 14;
+      let hours = 2;
+
+      setInterval(() => {
+        seconds++;
+        if (seconds >= 60) {
+          seconds = 0;
+          minutes++;
+          if (minutes >= 60) {
+            minutes = 0;
+            hours++;
+          }
+        }
+        const formatted = 
+          String(hours).padStart(2, '0') + ':' + 
+          String(minutes).padStart(2, '0') + ':' + 
+          String(seconds).padStart(2, '0');
+        
+        const clockEls = document.querySelectorAll('.tabular-clock');
+        clockEls.forEach(el => {
+          if (el.textContent.includes(':') && el.textContent.length === 8) {
+            el.textContent = formatted;
+          }
+        });
+      }, 1000);
+    });
+  </script>
+</body></html>

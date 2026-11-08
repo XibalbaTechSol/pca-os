@@ -1,0 +1,503 @@
+<!DOCTYPE html><html class="h-full" lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"><meta content="mobile_tab" name="shell-type"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{width:100%;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "secondary": "#565e74", "outline": "#6d7a77", "secondary-fixed": "#dae2fd", "primary": "#00685f", "on-tertiary-fixed": "#07006c", "on-secondary": "#ffffff", "error-container": "#ffdad6", "on-surface-variant": "#3d4947", "surface-container": "#e5eeff", "surface-bright": "#f8f9ff", "surface": "#f8f9ff", "surface-tint": "#006a61", "primary-fixed-dim": "#6bd8cb", "on-tertiary": "#ffffff", "on-primary-fixed": "#00201d", "error": "#ba1a1a", "tertiary-fixed": "#e1e0ff", "on-error": "#ffffff", "surface-container-highest": "#d3e4fe", "inverse-surface": "#213145", "on-background": "#0b1c30", "surface-container-low": "#eff4ff", "surface-dim": "#cbdbf5", "primary-fixed": "#89f5e7", "on-surface": "#0b1c30", "on-secondary-fixed-variant": "#3f465c", "inverse-primary": "#6bd8cb", "surface-variant": "#d3e4fe", "background": "#f8f9ff", "outline-variant": "#bcc9c6", "inverse-on-surface": "#eaf1ff", "on-tertiary-fixed-variant": "#2f2ebe", "secondary-container": "#dae2fd", "secondary-fixed-dim": "#bec6e0", "on-secondary-fixed": "#131b2e", "tertiary": "#4648d4", "on-tertiary-container": "#fffbff", "on-error-container": "#93000a", "on-primary": "#ffffff", "surface-container-high": "#dce9ff", "tertiary-container": "#6063ee", "tertiary-fixed-dim": "#c0c1ff", "on-secondary-container": "#5c647a", "on-primary-fixed-variant": "#005049", "primary-container": "#008378", "on-primary-container": "#f4fffc", "surface-container-lowest": "#ffffff" }, borderRadius: { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, spacing: { "space-lg": "1rem", "space-md": "0.75rem", "margin": "1.5rem", "gutter": "1rem", "space-xl": "1.5rem", "gutter-compact": "0.5rem", "margin-mobile": "0.75rem", "space-sm": "0.375rem", "space-xs": "0.25rem" }, fontFamily: { "body-md": ["Inter"], "headline-xl-mobile": ["Geist"], "label-md": ["Inter"], "tabular-clock": ["JetBrains Mono"], "headline-lg": ["Geist"], "body-lg": ["Inter"], "headline-xl": ["Geist"], "label-sm": ["Inter"], "headline-md": ["Geist"], "tabular-data": ["JetBrains Mono"], "body-sm": ["Inter"] }, fontSize: { "body-md": ["0.8125rem", { "lineHeight": "1.25rem", "fontWeight": "400" }], "headline-xl-mobile": ["1.375rem", { "lineHeight": "1.75rem", "letterSpacing": "-0.015em", "fontWeight": "600" }], "label-md": ["0.75rem", { "lineHeight": "1rem", "letterSpacing": "0.02em", "fontWeight": "600" }], "tabular-clock": ["0.75rem", { "lineHeight": "1rem", "letterSpacing": "0", "fontWeight": "600" }], "headline-lg": ["1.25rem", { "lineHeight": "1.625rem", "letterSpacing": "-0.015em", "fontWeight": "600" }], "body-lg": ["0.9375rem", { "lineHeight": "1.375rem", "fontWeight": "400" }], "headline-xl": ["1.75rem", { "lineHeight": "2.25rem", "letterSpacing": "-0.02em", "fontWeight": "600" }], "label-sm": ["0.6875rem", { "lineHeight": "0.875rem", "letterSpacing": "0.04em", "fontWeight": "600" }], "headline-md": ["1rem", { "lineHeight": "1.375rem", "letterSpacing": "-0.01em", "fontWeight": "600" }], "tabular-data": ["0.8125rem", { "lineHeight": "1.125rem", "letterSpacing": "-0.01em", "fontWeight": "500" }], "body-sm": ["0.75rem", { "lineHeight": "1.125rem", "fontWeight": "400" }] } } } }</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  <style id="nord-theme">
+  body, main {
+    background-color: #fafbfb !important;
+    color: #0c1a3d !important;
+  }
+  
+  /* Text color hierarchy */
+  .text-on-surface, h1, h2, h3, .font-headline-md {
+    color: #0c1a3d !important;
+  }
+  .text-secondary, .text-on-surface-variant {
+    color: #36434a !important;
+  }
+  .text-label-sm, .font-label-sm, .text-tabular-clock {
+    color: #667680;
+  }
+
+  /* Cards & Merkle State Cards & Block Explorer Cards */
+  .bg-surface-container-lowest, 
+  .bg-surface-container-low, 
+  .block-card,
+  .relative.overflow-hidden.rounded-xl.bg-surface-container-low {
+    background-color: #ffffff !important;
+    border: 1px solid #d8dee4 !important;
+    border-radius: 5px !important;
+  }
+
+  /* Standardize all rounded corners to 5px */
+  .rounded-xl, .rounded-lg, .rounded, [class*="rounded-"] {
+    border-radius: 5px !important;
+  }
+  /* Keep circular icon badges/dots properly round */
+  .rounded-full {
+    border-radius: 9999px !important;
+  }
+
+  /* Primary accent & buttons */
+  .bg-primary, #verifyIntegrityBtn {
+    background-color: #3559c7 !important;
+    color: #ffffff !important;
+    border-radius: 5px !important;
+  }
+  .text-primary {
+    color: #3559c7 !important;
+  }
+  .hover\:text-on-primary-container:hover {
+    color: #24429e !important;
+  }
+
+  /* Validated / Consensus badge */
+  .font-headline-md.text-headline-md.text-primary.tracking-tight,
+  span:has(> .animate-pulse) + .text-primary {
+    color: #1d8633 !important;
+  }
+  .bg-surface-container-lowest:has(.text-primary.tracking-tight) {
+    background-color: #ebf9eb !important;
+    border: 1px solid #1d8633 !important;
+  }
+  .bg-surface-container-lowest:has(.text-primary.tracking-tight) .text-primary {
+    color: #1d8633 !important;
+  }
+  .bg-surface-container-lowest:has(.text-primary.tracking-tight) .material-symbols-outlined {
+    color: #1d8633 !important;
+  }
+
+  /* Sealed block and validation tags */
+  .px-1\.5.py-0\.2.rounded.bg-surface-container-high.text-primary {
+    background-color: #ebf9eb !important;
+    color: #1d8633 !important;
+    border: 1px solid #1d8633 !important;
+  }
+</style></head><body class="bg-surface font-body-md text-body-md text-on-surface min-h-full flex flex-col selection:bg-primary-fixed selection:text-on-primary-fixed"><header class="fixed top-0 w-full z-50 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe"><div class="h-16 px-margin-mobile flex items-center justify-between gap-space-xs"><div class="flex items-center gap-space-sm min-w-0 flex-1"><div class="flex flex-col min-w-0"><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-primary text-[15px]">verified_user</span><span class="font-label-sm text-label-sm uppercase tracking-wider text-primary truncate">WI Title XIX EVV</span><span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg bg-surface-container-high text-on-surface-variant font-tabular-clock text-tabular-clock"><span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>LIVE</span></div><h1 class="font-headline-md text-headline-md text-on-surface truncate tracking-tight">Crypto Audit</h1></div></div><div class="flex items-center gap-space-xs shrink-0"><div class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-surface-container-low text-on-surface-variant"><span class="material-symbols-outlined text-[16px] text-primary">sync</span><span class="font-tabular-clock text-tabular-clock text-on-surface-variant">SYNC OK</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-20 bg-surface"><div class="flex flex-col w-full pb-6 px-margin-mobile gap-space-md">
+<!-- Statutory Header & Enclave Badge Banner -->
+<div class="relative overflow-hidden rounded-xl bg-surface-container-low p-space-md shadow-sm">
+<div class="flex flex-col gap-1.5 relative z-10">
+<div class="flex items-center justify-between gap-space-xs">
+<div class="flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-surface-container-highest text-primary">
+<span class="material-symbols-outlined text-[14px]">shield_lock</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider">FIPS 140-3 Hardware Enclave</span>
+</div>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-fixed animate-ping"></span>
+          ENCLAVE SECURE
+        </span>
+</div>
+<div class="mt-1">
+<p class="font-headline-md text-headline-md text-on-surface">WI DHS 105.17 &amp; Cures Act Ledger</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">Cryptographic proof-of-care audit trail synced directly to Wisconsin ForwardHealth MMIS node repository.</p>
+</div>
+</div>
+<div class="absolute -right-4 -bottom-6 w-24 h-24 rounded-full bg-primary/5 pointer-events-none blur-xl"></div>
+</div>
+<!-- Top KPI 2x2 Grid -->
+<div class="grid grid-cols-2 gap-space-xs">
+<!-- Chain Status -->
+<div class="bg-surface-container-lowest p-space-sm rounded-lg shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-secondary">
+<span class="font-label-sm text-label-sm uppercase tracking-wider">Chain Status</span>
+<span class="material-symbols-outlined text-[16px] text-primary">check_circle</span>
+</div>
+<div class="mt-2 flex items-baseline gap-1.5">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse inline-block"></span>
+<span class="font-headline-md text-headline-md text-primary tracking-tight">VALIDATED</span>
+</div>
+<span class="font-tabular-clock text-tabular-clock text-on-surface-variant mt-0.5">Continuous Consensus</span>
+</div>
+<!-- Total Blocks Sealed -->
+<div class="bg-surface-container-lowest p-space-sm rounded-lg shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-secondary">
+<span class="font-label-sm text-label-sm uppercase tracking-wider">Sealed Blocks</span>
+<span class="material-symbols-outlined text-[16px]">dataset</span>
+</div>
+<div class="mt-2 flex items-baseline">
+<span class="font-headline-md text-headline-md text-on-surface font-tabular-data">14,892</span>
+</div>
+<span class="font-tabular-clock text-tabular-clock text-primary mt-0.5">+1 block / 42s</span>
+</div>
+<!-- Tamper Incidents -->
+<div class="bg-surface-container-lowest p-space-sm rounded-lg shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-secondary">
+<span class="font-label-sm text-label-sm uppercase tracking-wider">Tamper Flags</span>
+<span class="material-symbols-outlined text-[16px] text-primary">verified</span>
+</div>
+<div class="mt-2 flex items-baseline gap-1">
+<span class="font-headline-md text-headline-md text-on-surface font-tabular-data">0</span>
+<span class="font-label-sm text-label-sm text-primary">(100% Valid)</span>
+</div>
+<span class="font-tabular-clock text-tabular-clock text-on-surface-variant mt-0.5">Merkle Proof Zero-Gap</span>
+</div>
+<!-- State Anchor Node -->
+<div class="bg-surface-container-lowest p-space-sm rounded-lg shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-secondary">
+<span class="font-label-sm text-label-sm uppercase tracking-wider">State Anchor</span>
+<span class="material-symbols-outlined text-[16px] text-tertiary">account_tree</span>
+</div>
+<div class="mt-2 flex items-baseline">
+<span class="font-headline-md text-headline-md text-on-surface font-tabular-data truncate">MMIS #04</span>
+</div>
+<span class="font-tabular-clock text-tabular-clock text-secondary mt-0.5">Latency: 14ms (mTLS)</span>
+</div>
+</div>
+<!-- Merkle State Overview Card -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[18px]">hub</span>
+<h2 class="font-headline-md text-headline-md text-on-surface">Epoch Merkle State</h2>
+</div>
+<div class="px-2 py-0.5 rounded-lg bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">
+        FORWARDHEALTH DUAL-ESCROW
+      </div>
+</div>
+<!-- Merkle Root Hash Copier -->
+<div class="bg-surface-container-low rounded-lg p-space-sm flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase text-secondary">Active Epoch Merkle Root (SHA-256)</span>
+<button class="flex items-center gap-1 text-primary hover:text-on-primary-container text-label-sm font-label-sm cursor-pointer transition-colors" id="copyRootBtn" onclick="copyRootHash()">
+<span class="material-symbols-outlined text-[14px]" id="copyIcon">content_copy</span>
+<span id="copyLabel" class="">Tap to copy</span>
+</button>
+</div>
+<div class="font-tabular-data text-tabular-data text-on-surface font-semibold tracking-wide truncate select-all py-0.5">
+        0x9a8f43c8d19e02bb40aa112e7960fc04289bd19058b732e411424b21e8
+      </div>
+<div class="flex items-center gap-2 mt-0.5">
+<span class="font-tabular-clock text-tabular-clock text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px] text-primary">update</span> Block Height #14892 (Minted 42s ago)
+        </span>
+</div>
+</div>
+<!-- RN DID Signature & Escrow status -->
+<div class="grid grid-cols-1 gap-space-xs pt-1">
+<div class="flex items-start gap-2 p-2 rounded-lg bg-surface-container-low">
+<span class="material-symbols-outlined text-secondary text-[18px] mt-0.5">badge</span>
+<div class="flex flex-col min-w-0 flex-1">
+<span class="font-label-sm text-label-sm uppercase text-secondary">Ed25519 Supervising RN Decentralized ID</span>
+<span class="font-tabular-data text-tabular-data text-on-surface truncate">did:ion:nurse-rachel:secp256k1...9c12</span>
+</div>
+<span class="material-symbols-outlined text-primary text-[16px] shrink-0 self-center">verified</span>
+</div>
+<div class="flex items-center justify-between p-2 rounded-lg bg-surface-container-low">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary text-[18px]">key</span>
+<span class="font-body-sm text-body-sm text-on-surface">Wisconsin Dual-Key Escrow</span>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-surface-container-high text-primary font-semibold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+          ACTIVE
+        </span>
+</div>
+</div>
+</div>
+<!-- Search & Filter Ledger Filter Bar -->
+<div class="relative">
+<div class="relative flex items-center w-full bg-surface-container-lowest rounded-lg shadow-sm">
+<span class="material-symbols-outlined absolute left-3 text-secondary text-[18px]">search</span>
+<input class="w-full bg-transparent py-2.5 pl-10 pr-9 font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none" id="blockSearchInput" onkeyup="filterBlocks()" placeholder="Search Block Height, Hash or Transaction ID" type="text">
+<button class="hidden absolute right-3 text-secondary hover:text-on-surface" id="clearSearchBtn" onclick="clearSearch()">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+</div>
+<!-- Ledger Stream Title with Live Pulse -->
+<div class="flex items-center justify-between pt-1">
+<div class="flex items-center gap-2">
+<h3 class="font-headline-md text-headline-md text-on-surface">Ledger Stream</h3>
+<span class="px-1.5 py-0.5 rounded-lg bg-surface-container-high font-tabular-clock text-tabular-clock text-on-surface-variant">3 Recent Blocks</span>
+</div>
+<div class="flex items-center gap-1 text-primary font-tabular-clock text-tabular-clock">
+<span class="material-symbols-outlined text-[14px]">sensors</span>
+<span class="">REALTIME</span>
+</div>
+</div>
+<!-- Block Stream List Container -->
+<div class="flex flex-col gap-space-sm" id="blocksList">
+<!-- Block #14892 -->
+<div class="block-card bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-xs transition-all hover:bg-surface-container-low" data-query="14892 eleanor jenkins 7f83b165 brenda thorne t1019">
+<div class="flex items-start justify-between gap-2">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary text-[18px]">home_health</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-headline-md text-headline-md text-on-surface">Block #14892</span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container-high text-primary font-label-sm text-label-sm">SEALED</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">EVV In-Home Attestation Seal • Eleanor Jenkins</span>
+</div>
+</div>
+<span class="font-tabular-clock text-tabular-clock text-on-surface-variant shrink-0">42s ago</span>
+</div>
+<!-- Hash Badge Bar -->
+<div class="flex items-center justify-between bg-surface-container-low px-2 py-1.5 rounded-lg font-tabular-data text-tabular-data">
+<div class="flex items-center gap-1.5 truncate">
+<span class="material-symbols-outlined text-[14px] text-secondary">fingerprint</span>
+<span class="text-on-surface truncate">7f83b165d409e...99c2</span>
+</div>
+<button class="text-primary hover:text-on-primary-container text-label-sm font-label-sm ml-2 shrink-0" onclick="copySnippet('7f83b165d409e2105ca23789b14892c99c2', this)">Copy</button>
+</div>
+<!-- Block Details Breakdown -->
+<div class="grid grid-cols-1 gap-1 text-body-sm font-body-sm pt-1">
+<div class="flex items-center justify-between">
+<span class="text-secondary">Signers (Dual Auth):</span>
+<span class="text-on-surface font-medium truncate max-w-[210px] text-right">B. Thorne (PCW #4410) • S. Jenkins (POA)</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-secondary">Service &amp; Code:</span>
+<span class="text-on-surface font-tabular-data">16 Units • T1019 (Personal Care)</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-secondary">EVV GPS Geofence:</span>
+<span class="inline-flex items-center gap-1 text-primary font-tabular-data">
+<span class="material-symbols-outlined text-[14px]">pin_drop</span>
+            43.0389°N, 87.9065°W (±12ft)
+          </span>
+</div>
+</div>
+</div>
+<!-- Block #14891 -->
+<div class="block-card bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-xs transition-all hover:bg-surface-container-low" data-query="14891 837p wi-837p-2024-1028-09b 8f3c7a92 mmis 42850">
+<div class="flex items-start justify-between gap-2">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-lg bg-tertiary/10 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-tertiary text-[18px]">receipt_long</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-headline-md text-headline-md text-on-surface">Block #14891</span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container-high text-tertiary font-label-sm text-label-sm">MMIS ACK</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">ANSI X12 837P Batch Transmission</span>
+</div>
+</div>
+<span class="font-tabular-clock text-tabular-clock text-on-surface-variant shrink-0">3m ago</span>
+</div>
+<!-- Hash Badge Bar -->
+<div class="flex items-center justify-between bg-surface-container-low px-2 py-1.5 rounded-lg font-tabular-data text-tabular-data">
+<div class="flex items-center gap-1.5 truncate">
+<span class="material-symbols-outlined text-[14px] text-secondary">fingerprint</span>
+<span class="text-on-surface truncate">8f3c7a92b109e...44d0</span>
+</div>
+<button class="text-primary hover:text-on-primary-container text-label-sm font-label-sm ml-2 shrink-0" onclick="copySnippet('8f3c7a92b109e44d89001ba027814891', this)">Copy</button>
+</div>
+<!-- Block Details Breakdown -->
+<div class="grid grid-cols-1 gap-1 text-body-sm font-body-sm pt-1">
+<div class="flex items-center justify-between">
+<span class="text-secondary">Batch Identifier:</span>
+<span class="text-on-surface font-tabular-data">WI-837P-2024-1028-09B</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-secondary">Claim Volume:</span>
+<span class="text-on-surface font-tabular-data">6 Claims ($42,850.00 Total)</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-secondary">EDI Interchange Status:</span>
+<span class="inline-flex items-center gap-1 text-primary font-tabular-data">
+<span class="material-symbols-outlined text-[14px]">task_alt</span>
+            999 Ack TA1=000 (Accepted)
+          </span>
+</div>
+</div>
+</div>
+<!-- Block #14890 -->
+<div class="block-card bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-xs transition-all hover:bg-surface-container-low" data-query="14890 arthur kowalski 4e29c811 sarah al-mansoor f2f order watermark">
+<div class="flex items-start justify-between gap-2">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-lg bg-secondary/15 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-secondary text-[18px]">verified_user</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-headline-md text-headline-md text-on-surface">Block #14890</span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container-high text-secondary font-label-sm text-label-sm">mTLS SIGNED</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Post-Discharge F2F Clinical Order • Arthur Kowalski</span>
+</div>
+</div>
+<span class="font-tabular-clock text-tabular-clock text-on-surface-variant shrink-0">9m ago</span>
+</div>
+<!-- Hash Badge Bar -->
+<div class="flex items-center justify-between bg-surface-container-low px-2 py-1.5 rounded-lg font-tabular-data text-tabular-data">
+<div class="flex items-center gap-1.5 truncate">
+<span class="material-symbols-outlined text-[14px] text-secondary">fingerprint</span>
+<span class="text-on-surface truncate">4e29c811902ae...df01</span>
+</div>
+<button class="text-primary hover:text-on-primary-container text-label-sm font-label-sm ml-2 shrink-0" onclick="copySnippet('4e29c811902aedf017833012bb14890aa', this)">Copy</button>
+</div>
+<!-- Block Details Breakdown -->
+<div class="grid grid-cols-1 gap-1 text-body-sm font-body-sm pt-1">
+<div class="flex items-center justify-between">
+<span class="text-secondary">Certifying Physician:</span>
+<span class="text-on-surface truncate max-w-[210px] text-right font-medium">Dr. Sarah Al-Mansoor, MD</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-secondary">Physician NPI:</span>
+<span class="text-on-surface font-tabular-data">1992038112 (Direct mTLS)</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-secondary">Statutory Watermark:</span>
+<span class="inline-flex items-center gap-1 text-primary font-tabular-data">
+<span class="material-symbols-outlined text-[14px]">lock</span>
+            Cures Title II Compliant
+          </span>
+</div>
+</div>
+</div>
+</div>
+<!-- Empty state for search if no block found -->
+<div class="hidden flex-col items-center justify-center p-6 bg-surface-container-lowest rounded-xl text-center" id="noResults">
+<span class="material-symbols-outlined text-[36px] text-secondary mb-2">plagiarism</span>
+<span class="font-headline-md text-headline-md text-on-surface">No matching block found</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Check the block height, SHA-256 digest, or patient identifier.</p>
+</div>
+<!-- Primary Cryptographic Action Utilities -->
+<div class="flex flex-col gap-space-xs pt-2">
+<!-- Verify Integrity Button with verification micro-state -->
+<button class="w-full h-11 px-space-md rounded-lg bg-primary text-on-primary font-headline-md text-headline-md flex items-center justify-center gap-2 active:scale-[0.99] transition-all shadow-sm" id="verifyIntegrityBtn" onclick="runIntegrityVerification()">
+<span class="material-symbols-outlined text-[18px]" id="verifySpinner">enhanced_encryption</span>
+<span id="verifyText" class="">Verify Integrity Against State Root (SHA-256)</span>
+</button>
+<!-- Download Audit Certificate -->
+<button class="w-full h-11 px-space-md rounded-lg bg-surface-container-highest text-on-surface font-headline-md text-headline-md flex items-center justify-center gap-2 active:scale-[0.99] transition-all shadow-sm hover:bg-surface-container-high" onclick="downloadCertificate()">
+<span class="material-symbols-outlined text-[18px] text-primary">download</span>
+<span class="">Download Statutory Audit Certificate (PDF)</span>
+</button>
+</div>
+<!-- Realtime Verification Modal / Toast Notification -->
+<div class="fixed bottom-20 left-4 right-4 z-50 transform translate-y-32 opacity-0 transition-all duration-300 pointer-events-none" id="statusToast">
+<div class="bg-surface-container-lowest rounded-xl p-space-sm shadow-xl flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary text-[20px]" id="toastIcon">check_circle</span>
+</div>
+<div class="flex flex-col min-w-0 flex-1">
+<span class="font-headline-md text-headline-md text-on-surface" id="toastTitle">Ledger Consensus Matched</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate" id="toastSubtitle">Root hash matches WI DHS Anchor #04 with 0 gaps.</span>
+</div>
+</div>
+</div>
+</div>
+<script>
+  function showToast(title, subtitle, icon = 'check_circle') {
+    const toast = document.getElementById('statusToast');
+    const toastTitle = document.getElementById('toastTitle');
+    const toastSubtitle = document.getElementById('toastSubtitle');
+    const toastIcon = document.getElementById('toastIcon');
+
+    toastTitle.textContent = title;
+    toastSubtitle.textContent = subtitle;
+    toastIcon.textContent = icon;
+
+    toast.classList.remove('translate-y-32', 'opacity-0');
+    toast.classList.add('translate-y-0', 'opacity-100');
+
+    setTimeout(() => {
+      toast.classList.remove('translate-y-0', 'opacity-100');
+      toast.classList.add('translate-y-32', 'opacity-0');
+    }, 2800);
+  }
+
+  function copyRootHash() {
+    const rootHash = "0x9a8f43c8d19e02bb40aa112e7960fc04289bd19058b732e411424b21e8";
+    navigator.clipboard.writeText(rootHash).then(() => {
+      const copyLabel = document.getElementById('copyLabel');
+      const copyIcon = document.getElementById('copyIcon');
+      copyLabel.textContent = "Copied!";
+      copyIcon.textContent = "done";
+      showToast("Root Hash Copied", "SHA-256 digest placed in clipboard.", "content_paste");
+      setTimeout(() => {
+        copyLabel.textContent = "Tap to copy";
+        copyIcon.textContent = "content_copy";
+      }, 2000);
+    }).catch(() => {
+      showToast("Copied to Clipboard", rootHash.slice(0, 18) + '...');
+    });
+  }
+
+  function copySnippet(text, buttonEl) {
+    navigator.clipboard.writeText(text).then(() => {
+      const prev = buttonEl.textContent;
+      buttonEl.textContent = "Done";
+      showToast("Digest Copied", text.slice(0, 16) + '...', "fingerprint");
+      setTimeout(() => {
+        buttonEl.textContent = prev;
+      }, 1500);
+    });
+  }
+
+  function filterBlocks() {
+    const input = document.getElementById('blockSearchInput');
+    const filter = input.value.toLowerCase().trim();
+    const blocks = document.querySelectorAll('.block-card');
+    const clearBtn = document.getElementById('clearSearchBtn');
+    const noResults = document.getElementById('noResults');
+
+    if (filter.length > 0) {
+      clearBtn.classList.remove('hidden');
+    } else {
+      clearBtn.classList.add('hidden');
+    }
+
+    let visibleCount = 0;
+    blocks.forEach(card => {
+      const queryData = card.getAttribute('data-query') || '';
+      if (queryData.includes(filter)) {
+        card.style.display = 'flex';
+        visibleCount++;
+      } else {
+        card.style.display = 'none';
+      }
+    });
+
+    if (visibleCount === 0) {
+      noResults.classList.remove('hidden');
+      noResults.classList.add('flex');
+    } else {
+      noResults.classList.add('hidden');
+      noResults.classList.remove('flex');
+    }
+  }
+
+  function clearSearch() {
+    const input = document.getElementById('blockSearchInput');
+    input.value = '';
+    filterBlocks();
+  }
+
+  function runIntegrityVerification() {
+    const btn = document.getElementById('verifyIntegrityBtn');
+    const spinner = document.getElementById('verifySpinner');
+    const text = document.getElementById('verifyText');
+
+    btn.disabled = true;
+    spinner.textContent = "sync";
+    spinner.classList.add('animate-spin');
+    text.textContent = "Querying WI MMIS Node #04...";
+
+    setTimeout(() => {
+      spinner.classList.remove('animate-spin');
+      spinner.textContent = "verified";
+      text.textContent = "Merkle Tree Valid (14,892 Blocks)";
+      showToast("Cryptographic Proof Verified", "Epoch zero-gap proof confirmed by Wisconsin DHS.", "verified");
+
+      setTimeout(() => {
+        spinner.textContent = "enhanced_encryption";
+        text.textContent = "Verify Integrity Against State Root (SHA-256)";
+        btn.disabled = false;
+      }, 3000);
+    }, 1200);
+  }
+
+  function downloadCertificate() {
+    showToast("Generating PDF Certificate", "Compiled with Ed25519 RN Seal & ForwardHealth Timestamp", "picture_as_pdf");
+  }
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface/90 backdrop-blur-xl shadow-[0_-1px_8px_rgba(0,0,0,0.04)]" data-active-classes="text-primary font-semibold"><div class="flex justify-around items-center h-16 px-space-xs"><a class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] text-on-surface-variant transition-colors hover:text-on-surface" data-path="ehr-ledger" href="#"><span class="material-symbols-outlined text-[20px]">clinical_notes</span><span class="font-label-sm text-label-sm mt-0.5 tracking-tight">EHR Ledger</span></a><a aria-current="page" class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] transition-colors text-primary font-semibold" data-path="crypto-audit" href="#"><span class="material-symbols-outlined text-[20px]">security</span><span class="font-label-sm text-label-sm mt-0.5 tracking-tight">Crypto Audit</span></a><a class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] text-on-surface-variant transition-colors hover:text-on-surface" data-path="live-logs" href="#"><span class="material-symbols-outlined text-[20px]">terminal</span><span class="font-label-sm text-label-sm mt-0.5 tracking-tight">Live Logs</span></a><a class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] text-on-surface-variant transition-colors hover:text-on-surface" data-path="settings" href="#"><span class="material-symbols-outlined text-[20px]">tune</span><span class="font-label-sm text-label-sm mt-0.5 tracking-tight">Settings</span></a></div></nav>
+
+</body></html>

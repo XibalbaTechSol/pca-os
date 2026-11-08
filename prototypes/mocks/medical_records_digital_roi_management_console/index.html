@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Inter:wght@100..900&display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"outline":"#6d7a77","error-container":"#ffdad6","inverse-primary":"#6bd8cb","primary-fixed-dim":"#6bd8cb","surface-bright":"#f8f9ff","on-secondary-fixed":"#131b2e","on-primary":"#ffffff","on-tertiary-fixed-variant":"#2f2ebe","surface-dim":"#cbdbf5","on-primary-container":"#f4fffc","on-primary-fixed":"#00201d","primary":"#00685f","secondary-container":"#dae2fd","on-tertiary-fixed":"#07006c","on-background":"#0b1c30","on-surface-variant":"#3d4947","on-error-container":"#93000a","surface-container-high":"#dce9ff","inverse-on-surface":"#eaf1ff","primary-fixed":"#89f5e7","surface-variant":"#d3e4fe","tertiary-container":"#6063ee","tertiary-fixed-dim":"#c0c1ff","on-primary-fixed-variant":"#005049","on-error":"#ffffff","tertiary":"#4648d4","inverse-surface":"#213145","on-tertiary":"#ffffff","surface-tint":"#006a61","error":"#ba1a1a","surface-container-lowest":"#ffffff","background":"#f8f9ff","on-secondary-container":"#5c647a","secondary-fixed":"#dae2fd","on-tertiary-container":"#fffbff","surface-container-low":"#eff4ff","outline-variant":"#bcc9c6","secondary":"#565e74","surface":"#f8f9ff","surface-container":"#e5eeff","on-secondary-fixed-variant":"#3f465c","surface-container-highest":"#d3e4fe","on-surface":"#0b1c30","on-secondary":"#ffffff","tertiary-fixed":"#e1e0ff","secondary-fixed-dim":"#bec6e0","primary-container":"#008378"},"borderRadius":{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},"spacing":{"space-sm":"0.375rem","margin":"1.5rem","space-xl":"1.5rem","space-md":"0.75rem","margin-mobile":"0.75rem","space-xs":"0.25rem","space-lg":"1rem","gutter-compact":"0.5rem","gutter":"1rem"},"fontFamily":{"body-lg":["Inter"],"body-md":["Inter"],"headline-xl-mobile":["Geist"],"headline-md":["Geist"],"tabular-data":["JetBrains Mono"],"label-sm":["Inter"],"headline-lg":["Geist"],"headline-xl":["Geist"],"body-sm":["Inter"],"tabular-clock":["JetBrains Mono"],"label-md":["Inter"]},"fontSize":{"body-lg":["0.9375rem",{"lineHeight":"1.375rem","fontWeight":"400"}],"body-md":["0.8125rem",{"lineHeight":"1.25rem","fontWeight":"400"}],"headline-xl-mobile":["1.375rem",{"lineHeight":"1.75rem","letterSpacing":"-0.015em","fontWeight":"600"}],"headline-md":["1rem",{"lineHeight":"1.375rem","letterSpacing":"-0.01em","fontWeight":"600"}],"tabular-data":["0.8125rem",{"lineHeight":"1.125rem","letterSpacing":"-0.01em","fontWeight":"500"}],"label-sm":["0.6875rem",{"lineHeight":"0.875rem","letterSpacing":"0.04em","fontWeight":"600"}],"headline-lg":["1.25rem",{"lineHeight":"1.625rem","letterSpacing":"-0.015em","fontWeight":"600"}],"headline-xl":["1.75rem",{"lineHeight":"2.25rem","letterSpacing":"-0.02em","fontWeight":"600"}],"body-sm":["0.75rem",{"lineHeight":"1.125rem","fontWeight":"400"}],"tabular-clock":["0.75rem",{"lineHeight":"1rem","letterSpacing":"0","fontWeight":"600"}],"label-md":["0.75rem",{"lineHeight":"1rem","letterSpacing":"0.02em","fontWeight":"600"}]}}}};</script></head><body class="bg-background font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-low shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50 flex flex-col justify-between"><div class="flex flex-col"><div class="h-16 px-space-lg flex items-center gap-space-sm bg-surface-container"><div class="w-7 h-7 rounded-lg bg-primary flex items-center justify-center text-on-primary font-headline-md text-headline-md">L</div><div class="flex flex-col"><span class="font-headline-md text-headline-md leading-tight text-on-surface tracking-tight">Lakeshore Health</span><span class="font-label-sm text-label-sm text-primary font-semibold tracking-wider uppercase">Clinical Supervisor</span></div></div><div class="px-space-md py-space-sm"><div class="flex items-center justify-between px-space-sm py-space-xs bg-surface-container-highest rounded-lg text-on-surface-variant"><span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary">Portal Node</span><span class="font-tabular-clock text-tabular-clock text-primary font-bold">SECURE-WI-T19</span></div></div><nav class="flex flex-col gap-space-xs px-space-md py-space-sm" data-active-classes="bg-primary-container text-on-primary-container font-semibold rounded-lg"><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="command-overview" href="#"><span class="material-symbols-outlined text-[18px]">dashboard</span><span class="font-label-md text-label-md">Command Overview</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="dhs-105-17-roster" href="#"><span class="material-symbols-outlined text-[18px]">badge</span><span class="font-label-md text-label-md">DHS 105.17 Roster</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="prior-auth-packets" href="#"><span class="material-symbols-outlined text-[18px]">assignment</span><span class="font-label-md text-label-md">Prior-Auth Packets</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="physician-efax" href="#"><span class="material-symbols-outlined text-[18px]">fax</span><span class="font-label-md text-label-md">Physician eFax</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="medical-records-roi" href="#"><span class="material-symbols-outlined text-[18px]">folder_shared</span><span class="font-label-md text-label-md">Medical Records & ROI</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="evv-sandata-sync" href="#"><span class="material-symbols-outlined text-[18px]">sync_saved_locally</span><span class="font-label-md text-label-md">EVV Sandata Sync</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="settings" href="#"><span class="material-symbols-outlined text-[18px]">settings</span><span class="font-label-md text-label-md">Settings</span></a></nav></div><div class="p-space-md flex flex-col gap-space-sm bg-surface-container-low"><div class="p-space-sm rounded-lg bg-surface-container flex flex-col gap-space-xs"><div class="flex items-center gap-space-xs text-primary"><span class="material-symbols-outlined text-[16px]">lock</span><span class="font-label-sm text-label-sm font-semibold uppercase">HIPAA Encrypted</span></div><span class="font-tabular-clock text-tabular-clock text-on-surface-variant">TLS 1.3 / AES-256 Validated</span></div></div></aside><div class="pl-64"><header class="fixed top-0 left-64 right-0 h-16 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-space-lg"><div class="flex items-center gap-space-md flex-1 max-w-xl"><div class="relative w-full"><span class="material-symbols-outlined absolute left-space-md top-1/2 -translate-y-1/2 text-[18px] text-on-surface-variant">search</span><input class="w-full h-9 pl-10 pr-space-md bg-surface-container-low rounded-lg text-on-surface font-body-md text-body-md placeholder:text-on-surface-variant focus:outline-none focus:bg-surface-container-highest" placeholder="Search patient ID, Medicaid #, NPI, or clinical staff..." type="text"/></div></div><div class="flex items-center gap-space-md"><div class="hidden lg:flex items-center gap-space-xs px-space-sm py-space-xs rounded-full bg-secondary-container text-on-secondary-fixed"><span class="material-symbols-outlined text-[14px]">verified</span><span class="font-label-sm text-label-sm font-semibold tracking-wide uppercase">WI Title XIX Certified</span></div><div class="hidden md:flex items-center gap-space-xs px-space-sm py-space-xs rounded-full bg-surface-container-high text-on-surface-variant"><span class="material-symbols-outlined text-[14px] text-primary">security</span><span class="font-tabular-data text-tabular-data font-medium">FIPS 140-3 Node</span></div><div class="flex items-center gap-space-sm pl-space-md"><div class="flex flex-col text-right hidden sm:flex"><span class="font-label-md text-label-md font-semibold text-on-surface">Rachel Adams, RN</span><span class="font-label-sm text-label-sm text-on-surface-variant">RN Clinical Supervisor</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="relative pt-16 bg-surface min-h-screen px-space-lg py-space-md"><div class="flex flex-col w-full gap-space-lg pb-12">
+<!-- Executive Context Bar -->
+<div class="bg-surface-container-low rounded-xl p-space-lg shadow-sm">
+<div class="flex flex-col xl:flex-row items-start xl:items-center justify-between gap-space-md">
+<div class="flex flex-col gap-space-xs max-w-3xl">
+<div class="flex flex-wrap items-center gap-space-xs">
+<span class="px-space-sm py-0.5 rounded text-label-sm font-label-sm uppercase tracking-wider bg-primary-container text-on-primary-container">
+            Wisconsin DHS 105.17 & HIPAA 45 CFR § 164.524
+          </span>
+<span class="px-space-sm py-0.5 rounded text-label-sm font-label-sm font-medium bg-surface-container-highest text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-primary">verified_user</span>
+            Wis. Stat. § 146.83(1f) Exemption Engine Active
+          </span>
+<span class="px-space-sm py-0.5 rounded text-label-sm font-label-sm font-medium bg-secondary-container text-on-secondary-fixed">
+            Retention Node: 5-Year Regulatory Ledger
+          </span>
+</div>
+<h1 class="font-headline-xl text-headline-xl text-on-surface tracking-tight mt-1">
+          Medical Records & Digital Release of Information (ROI) Console
+        </h1>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+          Statutory medical record fulfillment, Wisconsin DHS Form F-00180 authorization processing, HIPAA 30-day compliance tracking, and automated PHI redaction engine.
+        </p>
+</div>
+<div class="flex flex-wrap items-center gap-space-sm self-stretch xl:self-auto">
+<button class="inline-flex items-center justify-center gap-space-xs h-9 px-space-md rounded-lg bg-surface-container-lowest text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-colors shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px]">file_download</span>
+<span>Statutory Log (PDF)</span>
+</button>
+<button class="inline-flex items-center justify-center gap-space-xs h-9 px-space-md rounded-lg bg-surface-container-lowest text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-colors shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px]">upload_file</span>
+<span>Upload Form F-00180</span>
+</button>
+<button class="inline-flex items-center justify-center gap-space-xs h-9 px-space-md rounded-lg bg-primary text-on-primary font-label-md text-label-md hover:bg-primary-container transition-colors shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px]">add_task</span>
+<span>+ New Digital ROI Request</span>
+</button>
+</div>
+</div>
+<!-- Live Compliance Status Strip -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-space-sm mt-space-md pt-space-md">
+<div class="flex items-center gap-space-xs text-on-surface">
+<span class="material-symbols-outlined text-primary text-[18px]">verified</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider">Fee Adjudication</span>
+<span class="font-body-sm text-body-sm font-semibold">Wis. Stat. § 146.83 Active</span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs text-on-surface">
+<span class="material-symbols-outlined text-primary text-[18px]">timer</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider">HIPAA 30-Day Limit</span>
+<span class="font-body-sm text-body-sm font-semibold text-primary">100% In-SLA (Avg 2.4d)</span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs text-on-surface">
+<span class="material-symbols-outlined text-primary text-[18px]">lock</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider">Security Transit</span>
+<span class="font-body-sm text-body-sm font-semibold">FIPS 140-3 / Cures Act Encrypted</span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs text-on-surface">
+<span class="material-symbols-outlined text-primary text-[18px]">history_edu</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider">Audit Protocol</span>
+<span class="font-body-sm text-body-sm font-semibold">5-Yr Retention (§ DHS 105.17(1)(w))</span>
+</div>
+</div>
+</div>
+</div>
+<!-- KPI Metrics Quad Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
+<!-- Card 1: Active Request Queue -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-on-surface-variant">
+<span class="font-label-sm text-label-sm uppercase tracking-wider font-semibold text-secondary">Active Request Queue</span>
+<span class="material-symbols-outlined text-[18px] text-primary">assignment_turned_in</span>
+</div>
+<div class="my-space-xs flex items-baseline gap-space-xs">
+<span class="font-headline-xl text-headline-xl font-semibold text-on-surface">14</span>
+<span class="font-label-md text-label-md text-primary font-medium">Pending Requests</span>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm pt-space-xs text-on-surface-variant">
+<div class="flex items-center gap-1.5">
+<span class="inline-block w-2 h-2 rounded-full bg-primary"></span>
+<span>8 In-Review</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="inline-block w-2 h-2 rounded-full bg-primary-fixed-dim"></span>
+<span>4 Ready</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="inline-block w-2 h-2 rounded-full bg-secondary"></span>
+<span>2 Awaiting POA</span>
+</div>
+</div>
+</div>
+<!-- Card 2: Fee Schedule Adjudication -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-on-surface-variant">
+<span class="font-label-sm text-label-sm uppercase tracking-wider font-semibold text-secondary">Wis. Fee Adjudication</span>
+<span class="material-symbols-outlined text-[18px] text-secondary">receipt_long</span>
+</div>
+<div class="my-space-xs flex items-baseline gap-space-xs">
+<span class="font-headline-xl text-headline-xl font-semibold text-on-surface">$1,482.50</span>
+<span class="font-label-sm text-label-sm text-secondary">YTD Legal / MCO</span>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm pt-space-xs">
+<span class="text-on-surface-variant">Client/Medicaid Direct:</span>
+<span class="font-tabular-data text-tabular-data font-bold text-primary">$0.00 (Exempt)</span>
+</div>
+</div>
+<!-- Card 3: Redaction Engine Parity -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-on-surface-variant">
+<span class="font-label-sm text-label-sm uppercase tracking-wider font-semibold text-secondary">Redaction Engine SLA</span>
+<span class="material-symbols-outlined text-[18px] text-tertiary">auto_fix_high</span>
+</div>
+<div class="my-space-xs flex items-baseline gap-space-xs">
+<span class="font-headline-xl text-headline-xl font-semibold text-on-surface">99.98%</span>
+<span class="font-label-sm text-label-sm text-primary font-medium">Sub-second Parity</span>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm pt-space-xs text-on-surface-variant">
+<span>42 CFR Part 2 + HIV Filter</span>
+<span class="font-label-sm text-label-sm font-semibold uppercase px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface">Compliant</span>
+</div>
+</div>
+<!-- Card 4: Delivery Parity -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-on-surface-variant">
+<span class="font-label-sm text-label-sm uppercase tracking-wider font-semibold text-secondary">Dispatch Security</span>
+<span class="material-symbols-outlined text-[18px] text-primary">security</span>
+</div>
+<div class="my-space-xs flex items-baseline gap-space-xs">
+<span class="font-headline-xl text-headline-xl font-semibold text-on-surface">100%</span>
+<span class="font-label-sm text-label-sm text-secondary">TLS 1.3 / E2E</span>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm pt-space-xs text-on-surface-variant">
+<span>ForwardHealth Direct Enclave</span>
+<span class="font-label-sm text-label-sm font-semibold uppercase px-1.5 py-0.5 rounded bg-surface-container text-primary">Validated</span>
+</div>
+</div>
+</div>
+<!-- Main Split Layout -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-space-md items-start">
+<!-- LEFT PANEL: Requests Ledger (~60% / 7 cols) -->
+<section class="xl:col-span-7 flex flex-col gap-space-md">
+<!-- Ledger Filter & Search -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-sm">
+<div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-space-sm">
+<!-- Filter Tabs -->
+<div class="flex items-center gap-1 overflow-x-auto p-1 bg-surface-container-low rounded-lg">
+<button class="px-space-sm py-1 rounded font-label-sm text-label-sm font-semibold bg-surface-container-lowest text-on-surface shadow-sm" type="button">
+              All (14)
+            </button>
+<button class="px-space-sm py-1 rounded font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors" type="button">
+              Client / POA (6)
+            </button>
+<button class="px-space-sm py-1 rounded font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors" type="button">
+              Legal / Subpoena (3)
+            </button>
+<button class="px-space-sm py-1 rounded font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors" type="button">
+              Payer Audit (4)
+            </button>
+<button class="px-space-sm py-1 rounded font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors" type="button">
+              Physician (1)
+            </button>
+</div>
+<!-- Search Input -->
+<div class="relative w-full sm:w-64">
+<span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-[16px] text-on-surface-variant">search</span>
+<input class="w-full h-8 pl-8 pr-2.5 bg-surface-container-low rounded-lg text-body-sm font-body-sm text-on-surface placeholder:text-secondary focus:outline-none focus:bg-surface-container-high" placeholder="Filter MRN, Request ID, Name..." type="text"/>
+</div>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm text-secondary px-1">
+<span class="flex items-center gap-1 font-label-sm text-label-sm uppercase tracking-wider">
+<span class="material-symbols-outlined text-[14px]">format_list_bulleted</span>
+            Active Wisconsin F-00180 Disclosure Log
+          </span>
+<span class="font-tabular-clock text-tabular-clock">Sort: Statutory Deadline (Ascending)</span>
+</div>
+</div>
+<!-- Ledger Table -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low text-secondary font-label-sm text-label-sm uppercase tracking-wider">
+<th class="py-2.5 px-space-md font-semibold">Request & Client</th>
+<th class="py-2.5 px-space-md font-semibold">Requester / Context</th>
+<th class="py-2.5 px-space-md font-semibold">Scope & Records</th>
+<th class="py-2.5 px-space-md font-semibold">Status / SLA</th>
+<th class="py-2.5 px-space-md font-semibold text-right">Statutory Fee</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container text-body-md font-body-md">
+<!-- Row 1: Selected (Eleanor M. Jenkins) -->
+<tr class="bg-surface-container-low/60 hover:bg-surface-container-high/60 cursor-pointer transition-colors relative" id="row-jenkins">
+<td class="py-3 px-space-md">
+<div class="flex items-center gap-space-xs">
+<div class="w-1.5 h-10 rounded-full bg-primary"></div>
+<div class="flex flex-col">
+<div class="flex items-center gap-1">
+<span class="font-tabular-data text-tabular-data font-bold text-primary">#ROI-2024-0892</span>
+<span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-primary text-on-primary uppercase">Active</span>
+</div>
+<span class="font-label-md text-label-md font-semibold text-on-surface">Eleanor M. Jenkins</span>
+<span class="font-tabular-data text-tabular-data text-secondary text-xs">MID: 9840218843 • Age 84</span>
+</div>
+</div>
+</td>
+<td class="py-3 px-space-md">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-medium text-on-surface">Sarah Jenkins</span>
+<span class="font-label-sm text-label-sm text-primary font-semibold">Designated DPOA-HC</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate max-w-[140px]">ADRC Milwaukee LTC Re-enrollment</span>
+</div>
+</td>
+<td class="py-3 px-space-md">
+<div class="flex flex-col gap-0.5">
+<span class="font-label-sm text-label-sm text-on-surface">12-Mo Plan of Care (F-00366)</span>
+<span class="font-label-sm text-label-sm text-secondary">RN 60-Day Notes + EVV Sandata</span>
+<span class="font-tabular-data text-[11px] text-tertiary">42 Redacted Pages Compiled</span>
+</div>
+</td>
+<td class="py-3 px-space-md">
+<div class="flex flex-col gap-1 items-start">
+<span class="px-2 py-0.5 rounded text-label-sm font-label-sm font-semibold uppercase bg-primary-container text-on-primary-container">
+                      Ready for Dispatch
+                    </span>
+<span class="font-tabular-clock text-tabular-clock text-primary flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">schedule</span> Day 4 of 30
+                    </span>
+</div>
+</td>
+<td class="py-3 px-space-md text-right">
+<div class="flex flex-col items-end">
+<span class="font-tabular-data text-tabular-data font-bold text-on-surface">$0.00</span>
+<span class="text-[10px] font-label-sm text-primary uppercase">Statutory Patient Exemption</span>
+</div>
+</td>
+</tr>
+<!-- Row 2: Arthur L. Kowalski -->
+<tr class="hover:bg-surface-container-high/40 cursor-pointer transition-colors">
+<td class="py-3 px-space-md">
+<div class="flex items-center gap-space-xs">
+<div class="w-1.5 h-10 rounded-full bg-secondary-container"></div>
+<div class="flex flex-col">
+<span class="font-tabular-data text-tabular-data font-bold text-secondary">#ROI-2024-0887</span>
+<span class="font-label-md text-label-md font-semibold text-on-surface">Arthur L. Kowalski</span>
+<span class="font-tabular-data text-tabular-data text-secondary text-xs">MID: 3391028471 • Age 72</span>
+</div>
+</div>
+</td>
+<td class="py-3 px-space-md">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-medium text-on-surface">Habush Habush & Rottier</span>
+<span class="font-label-sm text-label-sm text-secondary">Legal Counsel (Subpoena)</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate max-w-[140px]">Personal Injury Tort</span>
+</div>
+</td>
+<td class="py-3 px-space-md">
+<div class="flex flex-col gap-0.5">
+<span class="font-label-sm text-label-sm text-on-surface">Full Inpatient Records</span>
+<span class="font-label-sm text-label-sm text-secondary">PCW Daily ADL Logs</span>
+<span class="font-tabular-data text-[11px] text-secondary">118 Electronic Pages</span>
+</div>
+</td>
+<td class="py-3 px-space-md">
+<div class="flex flex-col gap-1 items-start">
+<span class="px-2 py-0.5 rounded text-label-sm font-label-sm font-semibold uppercase bg-secondary-container text-on-secondary-fixed">
+                      Redaction Verification
+                    </span>
+<span class="font-tabular-clock text-tabular-clock text-secondary flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">schedule</span> Day 11 of 30
+                    </span>
+</div>
+</td>
+<td class="py-3 px-space-md text-right">
+<div class="flex flex-col items-end">
+<span class="font-tabular-data text-tabular-data font-bold text-on-surface">$84.50</span>
+<span class="text-[10px] font-label-sm text-secondary uppercase">Paid (§ 146.83)</span>
+</div>
+</td>
+</tr>
+<!-- Row 3: Dorothy G. Zimmerman -->
+<tr class="hover:bg-surface-container-high/40 cursor-pointer transition-colors">
+<td class="py-3 px-space-md">
+<div class="flex items-center gap-space-xs">
+<div class="w-1.5 h-10 rounded-full bg-primary-fixed-dim"></div>
+<div class="flex flex-col">
+<span class="font-tabular-data text-tabular-data font-bold text-secondary">#ROI-2024-0879</span>
+<span class="font-label-md text-label-md font-semibold text-on-surface">Dorothy G. Zimmerman</span>
+<span class="font-tabular-data text-tabular-data text-secondary text-xs">MID: 4410294812 • Age 79</span>
+</div>
+</div>
+</td>
+<td class="py-3 px-space-md">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-medium text-on-surface">Froedtert Memorial Clinic</span>
+<span class="font-label-sm text-label-sm text-secondary">Cardiology (Dr. Al-Mansoor)</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate max-w-[140px]">Continuity of Care</span>
+</div>
+</td>
+<td class="py-3 px-space-md">
+<div class="flex flex-col gap-0.5">
+<span class="font-label-sm text-label-sm text-on-surface">CMS-485 Care Plan</span>
+<span class="font-label-sm text-label-sm text-secondary">Med List + Wound Staging</span>
+<span class="font-tabular-data text-[11px] text-primary">18 Pages Dispatched</span>
+</div>
+</td>
+<td class="py-3 px-space-md">
+<div class="flex flex-col gap-1 items-start">
+<span class="px-2 py-0.5 rounded text-label-sm font-label-sm font-semibold uppercase bg-surface-container-high text-on-surface">
+                      Direct Mail Dispatched
+                    </span>
+<span class="font-tabular-clock text-tabular-clock text-primary flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">check_circle</span> Completed (2h)
+                    </span>
+</div>
+</td>
+<td class="py-3 px-space-md text-right">
+<div class="flex flex-col items-end">
+<span class="font-tabular-data text-tabular-data font-bold text-on-surface">$0.00</span>
+<span class="text-[10px] font-label-sm text-secondary uppercase">Continuity Care</span>
+</div>
+</td>
+</tr>
+<!-- Row 4: Marcus Vance -->
+<tr class="hover:bg-surface-container-high/40 cursor-pointer transition-colors">
+<td class="py-3 px-space-md">
+<div class="flex items-center gap-space-xs">
+<div class="w-1.5 h-10 rounded-full bg-surface-container-highest"></div>
+<div class="flex flex-col">
+<span class="font-tabular-data text-tabular-data font-bold text-secondary">#ROI-2024-0874</span>
+<span class="font-label-md text-label-md font-semibold text-on-surface">Marcus Vance</span>
+<span class="font-tabular-data text-tabular-data text-secondary text-xs">MID: 1049283719 • Age 63</span>
+</div>
+</div>
+</td>
+<td class="py-3 px-space-md">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-medium text-on-surface">UnitedHealthcare Community</span>
+<span class="font-label-sm text-label-sm text-secondary">ForwardHealth MCO Audit</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate max-w-[140px]">HEDIS / PCST Review</span>
+</div>
+</td>
+<td class="py-3 px-space-md">
+<div class="flex flex-col gap-0.5">
+<span class="font-label-sm text-label-sm text-on-surface">6-Mo PCST F-11133 Scoring</span>
+<span class="font-label-sm text-label-sm text-secondary">RN Supervisory Log Sets</span>
+<span class="font-tabular-data text-[11px] text-secondary">29 Pages Queued</span>
+</div>
+</td>
+<td class="py-3 px-space-md">
+<div class="flex flex-col gap-1 items-start">
+<span class="px-2 py-0.5 rounded text-label-sm font-label-sm font-semibold uppercase bg-secondary-container text-on-secondary-container">
+                      Awaiting E-Sign
+                    </span>
+<span class="font-tabular-clock text-tabular-clock text-secondary flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">schedule</span> Day 8 of 30
+                    </span>
+</div>
+</td>
+<td class="py-3 px-space-md text-right">
+<div class="flex flex-col items-end">
+<span class="font-tabular-data text-tabular-data font-bold text-on-surface">$0.00</span>
+<span class="text-[10px] font-label-sm text-secondary uppercase">MCO Contractual</span>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Batch & Ledger Actions Toolbar -->
+<div class="p-space-md bg-surface-container-low flex flex-wrap items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-xs text-body-sm font-body-sm text-on-surface-variant">
+<input class="rounded bg-surface-container-lowest" id="select-all" type="checkbox"/>
+<label class="font-label-sm text-label-sm" for="select-all">Select 14 Records for Batch Compliance Export</label>
+</div>
+<div class="flex items-center gap-space-xs">
+<button class="px-space-sm py-1 rounded bg-surface-container text-on-surface font-label-sm text-label-sm hover:bg-surface-container-high transition-colors" type="button">
+              Verify Digital Hashes
+            </button>
+<button class="px-space-sm py-1 rounded bg-surface-container text-on-surface font-label-sm text-label-sm hover:bg-surface-container-high transition-colors" type="button">
+              Compile Batch ZIP (AES-256)
+            </button>
+</div>
+</div>
+</div>
+<!-- Quick Document Verification / Audit Strip -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<!-- Wisconsin Form F-00180 Status Card -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-semibold text-secondary uppercase tracking-wider">Statutory Form Standards</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-primary-container text-on-primary-container">Wisconsin DHS</span>
+</div>
+<div class="my-space-xs">
+<div class="font-headline-md text-headline-md text-on-surface">Form F-00180 (Rev. 08/19)</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+              Wisconsin statutory authorization for disclosure of medical & personal care records with mandatory 42 CFR sensitive designation toggles.
+            </p>
+</div>
+<div class="flex items-center justify-between pt-space-xs text-label-sm font-label-sm text-primary">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">verified</span>
+              14/14 Active Forms Authenticated
+            </span>
+<a class="font-semibold underline hover:text-primary-container" href="#">View State Spec</a>
+</div>
+</div>
+<!-- Redaction Sub-engine Metrics -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-semibold text-secondary uppercase tracking-wider">Automated Scrubber Node</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-tertiary-container text-on-tertiary-container">AI Redactor</span>
+</div>
+<div class="my-space-xs">
+<div class="font-headline-md text-headline-md text-on-surface">Safe Harbor Verification</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+              Deterministic redaction of non-authorized third-party names, caregiver private phone numbers, and unassigned secondary diagnostic notes.
+            </p>
+</div>
+<div class="flex items-center justify-between pt-space-xs text-label-sm font-label-sm text-on-surface-variant">
+<span class="font-tabular-clock text-tabular-clock">Rule: § 164.514(b)(2) Safe Harbor</span>
+<span class="font-semibold text-primary">0 Redaction Escapes YTD</span>
+</div>
+</div>
+</div>
+</section>
+<!-- RIGHT PANEL: Deep-Dive Inspector (~40% / 5 cols) -->
+<aside class="xl:col-span-5 flex flex-col gap-space-md">
+<!-- Inspector Header Card -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col">
+<div class="p-space-md bg-surface-container-low flex items-center justify-between">
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="font-tabular-data text-tabular-data font-bold text-primary">#ROI-2024-0892</span>
+<span class="px-2 py-0.5 rounded text-label-sm font-label-sm font-semibold uppercase bg-primary-container text-on-primary-container">
+                Ready for Dispatch
+              </span>
+</div>
+<span class="font-headline-md text-headline-md text-on-surface mt-0.5">Eleanor M. Jenkins</span>
+<span class="font-body-sm text-body-sm text-secondary">Medicaid ID: 9840218843 • DOB: 04/12/1940</span>
+</div>
+<div class="flex flex-col items-end">
+<span class="px-2 py-1 rounded bg-surface-container-highest text-primary font-tabular-clock text-tabular-clock font-bold">
+              SLA: 26 Days Left
+            </span>
+<span class="text-[10px] font-label-sm text-secondary mt-1">Received: 10/24/2024</span>
+</div>
+</div>
+<!-- Form F-00180 Interactive Authorization Spec -->
+<div class="p-space-md flex flex-col gap-space-md">
+<div class="p-space-sm rounded-lg bg-surface-container-low flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[18px] text-primary">description</span>
+<span class="font-label-md text-label-md font-semibold text-on-surface">WI DHS Form F-00180 Authorization</span>
+</div>
+<span class="text-[10px] font-label-sm uppercase tracking-wide bg-surface-container px-1.5 py-0.5 rounded text-secondary font-bold">Rev. 08/19</span>
+</div>
+<div class="grid grid-cols-2 gap-space-sm pt-space-xs text-body-sm font-body-sm">
+<div>
+<span class="text-secondary block font-label-sm text-label-sm">Authorized Recipient</span>
+<span class="font-semibold text-on-surface">Sarah Jenkins (Daughter)</span>
+<span class="text-[11px] text-primary block">Designated DPOA for Healthcare</span>
+</div>
+<div>
+<span class="text-secondary block font-label-sm text-label-sm">Statutory Expiration</span>
+<span class="font-semibold text-on-surface">10/24/2025</span>
+<span class="text-[11px] text-secondary block">1-Yr Standard Execution</span>
+</div>
+</div>
+<!-- Stylus Signature & Cryptographic Trail -->
+<div class="mt-space-xs pt-space-xs flex flex-col gap-1 bg-surface-container-lowest p-space-sm rounded">
+<div class="flex items-center justify-between text-label-sm font-label-sm">
+<span class="text-secondary flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-primary">draw</span>
+                  Verified Stylus E-Signature:
+                </span>
+<span class="text-primary font-semibold">Sarah Jenkins, POA</span>
+</div>
+<div class="flex items-center justify-between text-[11px] font-tabular-clock text-secondary">
+<span>SHA-256: 0x9f4c8b21...7710a3</span>
+<span>Audit: 10/24/2024 08:35 CST</span>
+</div>
+<span class="text-[10px] text-secondary">FIPS 140-3 Validated E-Signature Node (IP: 172.56.21.84 - Verified SMS MFA)</span>
+</div>
+</div>
+<!-- Scope Toggles (Statutory Inclusions) -->
+<div class="flex flex-col gap-space-xs">
+<span class="font-label-sm text-label-sm uppercase font-semibold text-secondary tracking-wider">
+              Statutory Record Scope Adjudication
+            </span>
+<div class="space-y-1.5">
+<div class="flex items-center justify-between p-2 rounded bg-surface-container-low text-body-sm font-body-sm">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-primary">check_box</span>
+<span class="font-medium text-on-surface">Personal Care Plans (F-00366)</span>
+</div>
+<span class="font-tabular-data text-tabular-data text-secondary">12 Months (14 pgs)</span>
+</div>
+<div class="flex items-center justify-between p-2 rounded bg-surface-container-low text-body-sm font-body-sm">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-primary">check_box</span>
+<span class="font-medium text-on-surface">Supervising RN 60-Day Notes</span>
+</div>
+<span class="font-tabular-data text-tabular-data text-secondary">6 Visits (18 pgs)</span>
+</div>
+<div class="flex items-center justify-between p-2 rounded bg-surface-container-low text-body-sm font-body-sm">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-primary">check_box</span>
+<span class="font-medium text-on-surface">EVV Sandata Verified Timesheets</span>
+</div>
+<span class="font-tabular-data text-tabular-data text-secondary">Q3-Q4 (10 pgs)</span>
+</div>
+<div class="flex items-center justify-between p-2 rounded bg-surface-container-low opacity-60 text-body-sm font-body-sm">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-secondary">check_box_outline_blank</span>
+<span class="text-on-surface-variant">Billing, Claims & Financials</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary uppercase font-semibold">Excluded</span>
+</div>
+<div class="flex items-center justify-between p-2 rounded bg-surface-container-high/60 text-body-sm font-body-sm">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-secondary">lock</span>
+<span class="text-on-surface font-medium">Psychotherapy / Mental Health</span>
+</div>
+<span class="font-label-sm text-label-sm uppercase font-bold text-secondary">Statutory Restricted</span>
+</div>
+</div>
+</div>
+<!-- Redaction Engine Audit Card -->
+<div class="p-space-sm rounded-lg bg-surface-container-low flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md font-semibold text-on-surface flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px] text-tertiary">security</span>
+                PHI Redaction Engine Result
+              </span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-primary text-on-primary">Pass</span>
+</div>
+<div class="text-body-sm font-body-sm text-on-surface-variant">
+              Automated compilation completed: <strong class="text-on-surface">42 Clean Pages</strong> generated.
+            </div>
+<div class="mt-1 p-2 bg-surface-container-lowest rounded text-body-sm font-body-sm flex flex-col gap-1">
+<div class="flex items-center justify-between text-secondary">
+<span>Third-Party Caregiver Identifiers</span>
+<span class="font-tabular-data text-primary font-bold">3 Redactions Applied</span>
+</div>
+<div class="flex items-center justify-between text-secondary">
+<span>Non-Party Social Security Redaction</span>
+<span class="font-tabular-data text-primary font-bold">1 Redaction Applied</span>
+</div>
+<div class="flex items-center justify-between text-secondary">
+<span>42 CFR Part 2 Behavioral Filter</span>
+<span class="font-tabular-data text-secondary">No Triggers Found</span>
+</div>
+</div>
+</div>
+<!-- Delivery & Transit Dispatch Selector -->
+<div class="flex flex-col gap-space-xs">
+<span class="font-label-sm text-label-sm uppercase font-semibold text-secondary tracking-wider">
+              Encrypted Transmission Channel
+            </span>
+<div class="space-y-2">
+<!-- Method 1: Portal Link (Default Active) -->
+<label class="flex items-start gap-space-xs p-space-sm rounded-lg bg-surface-container-low cursor-pointer hover:bg-surface-container-high transition-colors">
+<input checked="" class="mt-1" name="dispatch_channel" type="radio"/>
+<div class="flex flex-col flex-1">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md font-semibold text-on-surface">Secure Patient Portal Enclave</span>
+<span class="text-[10px] font-bold uppercase text-primary bg-primary-container px-1 rounded">Recommended</span>
+</div>
+<span class="text-body-sm font-body-sm text-on-surface-variant">SMS Multi-Factor Auth link to Sarah Jenkins: (414) 555-0199</span>
+</div>
+</label>
+<!-- Method 2: Direct Messaging -->
+<label class="flex items-start gap-space-xs p-space-sm rounded-lg bg-surface-container-low cursor-pointer hover:bg-surface-container-high transition-colors">
+<input class="mt-1" name="dispatch_channel" type="radio"/>
+<div class="flex flex-col flex-1">
+<span class="font-label-md text-label-md font-semibold text-on-surface">Direct Secure Messaging</span>
+<span class="text-body-sm font-body-sm text-on-surface-variant">s.jenkins@direct.lakeshorehealth.org (FIPS 140-3)</span>
+</div>
+</label>
+<!-- Method 3: Cloud eFax to ADRC -->
+<label class="flex items-start gap-space-xs p-space-sm rounded-lg bg-surface-container-low cursor-pointer hover:bg-surface-container-high transition-colors">
+<input class="mt-1" name="dispatch_channel" type="radio"/>
+<div class="flex flex-col flex-1">
+<span class="font-label-md text-label-md font-semibold text-on-surface">ADRC Certified Cloud eFax</span>
+<span class="text-body-sm font-body-sm text-on-surface-variant">Milwaukee County ADRC Liaison (Fax: 414-289-6000)</span>
+</div>
+</label>
+</div>
+</div>
+<!-- Action Trigger Buttons -->
+<div class="flex flex-col gap-space-xs pt-space-xs">
+<button class="w-full h-10 rounded-lg bg-primary text-on-primary font-label-md text-label-md font-semibold flex items-center justify-center gap-space-xs hover:bg-primary-container transition-all shadow-md" type="button">
+<span class="material-symbols-outlined text-[18px]">send</span>
+<span>Dispatch Encrypted Records Packet (42 Pages)</span>
+</button>
+<button class="w-full h-9 rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md font-semibold flex items-center justify-center gap-space-xs hover:bg-surface-container-high transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+<span>Preview Redacted PDF Document & Certificates</span>
+</button>
+</div>
+<!-- HIPAA Mandated Disclosure Accounting Ledger Footnote -->
+<div class="pt-space-xs flex flex-col gap-1 text-[11px] text-secondary">
+<div class="flex items-center gap-1 font-label-sm text-label-sm text-on-surface-variant uppercase font-semibold">
+<span class="material-symbols-outlined text-[14px] text-primary">bookmark</span>
+              45 CFR § 164.528 Accounting of Disclosure
+            </div>
+<p>
+              Dispatch will automatically append an immutable regulatory disclosure entry to Eleanor M. Jenkins's 6-year HIPAA master ledger, including date, recipient identity, statutory purpose, and cryptographic package hash.
+            </p>
+</div>
+</div>
+</div>
+<!-- State Compliance Quick Reference Panel -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col gap-space-xs">
+<span class="font-label-sm text-label-sm uppercase font-semibold text-secondary tracking-wider">
+          Wisconsin Fee Limits Reference (Wis. Stat. § 146.83)
+        </span>
+<div class="grid grid-cols-2 gap-space-xs text-body-sm font-body-sm">
+<div class="p-2 rounded bg-surface-container-low flex flex-col">
+<span class="text-secondary font-label-sm text-label-sm">Patient / DPOA Rate</span>
+<span class="font-tabular-data text-primary font-bold text-body-md">$0.00 Exempt</span>
+<span class="text-[10px] text-secondary">Medicaid/Self Access</span>
+</div>
+<div class="p-2 rounded bg-surface-container-low flex flex-col">
+<span class="text-secondary font-label-sm text-label-sm">Legal Subpoena Cap</span>
+<span class="font-tabular-data text-on-surface font-bold text-body-md">$0.45/pg (1-25)</span>
+<span class="text-[10px] text-secondary">+ $8.00 Retrieval Fee</span>
+</div>
+</div>
+</div>
+</aside>
+</div>
+</div></main></div></body></html>

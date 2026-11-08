@@ -1,0 +1,323 @@
+<!DOCTYPE html><html class="h-full" lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"><meta content="mobile_tab" name="shell-type"><title>Encrypted Comms - Nurse Rachel PCW Companion</title><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "secondary-fixed-dim": "#bec6e0", "on-primary-fixed": "#00201d", "on-error-container": "#93000a", "secondary-container": "#dae2fd", "primary-fixed-dim": "#6bd8cb", "on-surface-variant": "#3d4947", "on-primary-fixed-variant": "#005049", "secondary-fixed": "#dae2fd", "outline": "#6d7a77", "error-container": "#ffdad6", "on-secondary": "#ffffff", "tertiary-fixed-dim": "#c0c1ff", "surface-dim": "#cbdbf5", "inverse-primary": "#6bd8cb", "tertiary": "#4648d4", "on-surface": "#0b1c30", "on-tertiary-fixed-variant": "#2f2ebe", "surface-bright": "#f8f9ff", "on-tertiary": "#ffffff", "surface-tint": "#006a61", "primary": "#00685f", "on-secondary-fixed-variant": "#3f465c", "surface-container-high": "#dce9ff", "on-tertiary-container": "#fffbff", "on-primary-container": "#f4fffc", "error": "#ba1a1a", "surface": "#f8f9ff", "surface-container-lowest": "#ffffff", "on-tertiary-fixed": "#07006c", "surface-container-low": "#eff4ff", "surface-container": "#e5eeff", "on-secondary-fixed": "#131b2e", "tertiary-fixed": "#e1e0ff", "on-background": "#0b1c30", "on-primary": "#ffffff", "on-secondary-container": "#5c647a", "surface-variant": "#d3e4fe", "outline-variant": "#bcc9c6", "surface-container-highest": "#d3e4fe", "on-error": "#ffffff", "inverse-surface": "#213145", "primary-fixed": "#89f5e7", "tertiary-container": "#6063ee", "inverse-on-surface": "#eaf1ff", "background": "#f8f9ff", "primary-container": "#008378", "secondary": "#565e74" }, "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, "spacing": { "space-xl": "1.5rem", "space-md": "0.75rem", "gutter": "1rem", "gutter-compact": "0.5rem", "margin": "1.5rem", "space-sm": "0.375rem", "margin-mobile": "0.75rem", "space-lg": "1rem", "space-xs": "0.25rem" }, "fontFamily": { "headline-xl": ["Geist"], "label-sm": ["Inter"], "headline-xl-mobile": ["Geist"], "tabular-clock": ["JetBrains Mono"], "body-sm": ["Inter"], "body-lg": ["Inter"], "body-md": ["Inter"], "label-md": ["Inter"], "headline-md": ["Geist"], "tabular-data": ["JetBrains Mono"], "headline-lg": ["Geist"] }, "fontSize": { "headline-xl": ["1.75rem", { "lineHeight": "2.25rem", "letterSpacing": "-0.02em", "fontWeight": "600" }], "label-sm": ["0.6875rem", { "lineHeight": "0.875rem", "letterSpacing": "0.04em", "fontWeight": "600" }], "headline-xl-mobile": ["1.375rem", { "lineHeight": "1.75rem", "letterSpacing": "-0.015em", "fontWeight": "600" }], "tabular-clock": ["0.75rem", { "lineHeight": "1rem", "letterSpacing": "0", "fontWeight": "600" }], "body-sm": ["0.75rem", { "lineHeight": "1.125rem", "fontWeight": "400" }], "body-lg": ["0.9375rem", { "lineHeight": "1.375rem", "fontWeight": "400" }], "body-md": ["0.8125rem", { "lineHeight": "1.25rem", "fontWeight": "400" }], "label-md": ["0.75rem", { "lineHeight": "1rem", "letterSpacing": "0.02em", "fontWeight": "600" }], "headline-md": ["1rem", { "lineHeight": "1.375rem", "letterSpacing": "-0.01em", "fontWeight": "600" }], "tabular-data": ["0.8125rem", { "lineHeight": "1.125rem", "letterSpacing": "-0.01em", "fontWeight": "500" }], "headline-lg": ["1.25rem", { "lineHeight": "1.625rem", "letterSpacing": "-0.015em", "fontWeight": "600" }] } } } };</script><style>@layer base { html, body { width: 100%; margin: 0; padding: 0; } body { overscroll-behavior-y: none; } .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); } .pt-safe { padding-top: env(safe-area-inset-top, 0px); } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  <style id="nord-theme">
+  body, main {
+    background-color: #fafbfb !important;
+  }
+  .bg-surface-container-lowest,
+  .bg-primary:has(p),
+  .rounded-xl,
+  .rounded-lg:not(button):not(span) {
+    border-radius: 5px !important;
+  }
+  /* Card backgrounds, borders, radius */
+  .bg-surface-container-lowest {
+    background-color: #ffffff !important;
+    border: 1px solid #d8dee4 !important;
+    box-shadow: 0 1px 3px rgba(12, 26, 61, 0.04) !important;
+  }
+  /* Voice directive card container & input console */
+  .space-y-2.bg-surface-container-lowest,
+  div.bg-surface-container-lowest.shadow-md {
+    background-color: #ffffff !important;
+    border: 1px solid #d8dee4 !important;
+    border-radius: 5px !important;
+  }
+  /* Caregiver observation card override */
+  .bg-primary:has(p) {
+    background-color: #ffffff !important;
+    border: 1px solid #d8dee4 !important;
+    border-left: 4px solid #3559c7 !important;
+    color: #0c1a3d !important;
+    border-radius: 5px !important;
+  }
+  .bg-primary:has(p) p {
+    color: #36434a !important;
+  }
+  .bg-primary:has(p) .font-tabular-data {
+    color: #667680 !important;
+  }
+  .bg-primary:has(p) .bg-primary-container {
+    background-color: #dce1ff !important;
+    color: #00164f !important;
+    border-radius: 4px !important;
+  }
+  /* Primary accent elements and send button */
+  .bg-primary:not(:has(p)) {
+    background-color: #3559c7 !important;
+  }
+  button.bg-primary,
+  .bg-tertiary {
+    background-color: #3559c7 !important;
+    color: #ffffff !important;
+  }
+  .text-primary,
+  .text-tertiary {
+    color: #3559c7 !important;
+  }
+  /* Text hierarchy */
+  .text-on-surface,
+  .font-headline-md,
+  h1, h2, h3, h4 {
+    color: #0c1a3d !important;
+  }
+  p, .text-body-md, .text-body-sm, .text-on-surface-variant {
+    color: #36434a !important;
+  }
+  .text-tabular-clock,
+  .font-tabular-clock,
+  span.text-on-surface-variant:has-text, 
+  .font-tabular-clock {
+    color: #667680 !important;
+  }
+  /* Input fields and interactive controls */
+  input {
+    color: #0c1a3d !important;
+  }
+  input::placeholder {
+    color: #667680 !important;
+  }
+  /* Standardize borders */
+  .border, [class*="border-"] {
+    border-color: #d8dee4 !important;
+  }
+</style></head><body class="bg-surface text-on-surface antialiased min-h-screen flex flex-col"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-20 px-margin-mobile flex items-center justify-between gap-space-sm"><div class="flex flex-col min-w-0 justify-center flex-1"><div class="flex items-center gap-space-xs"><span class="flex h-2 w-2 relative"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span></span><span class="font-label-sm text-label-sm uppercase text-primary font-semibold tracking-wide truncate">CLOCKED IN • EVV GPS ACTIVE</span></div><div class="flex items-baseline gap-space-xs truncate"><span class="font-headline-md text-headline-md text-on-surface truncate">Eleanor Jenkins</span><span class="font-label-sm text-label-sm text-on-surface-variant font-medium shrink-0">#MED-8841</span></div></div><div class="flex items-center gap-space-xs shrink-0"><button aria-label="Voice Dictation Care Note" class="w-11 h-11 rounded-lg bg-surface-container-high hover:bg-surface-container flex items-center justify-center text-on-surface transition-colors"><span class="material-symbols-outlined text-[20px]">mic</span></button><button aria-label="SOS Clinical Alert" class="w-11 h-11 rounded-lg bg-error-container hover:bg-error/20 flex items-center justify-center text-on-error-container transition-colors"><span class="material-symbols-outlined text-[20px] font-bold">emergency</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center ml-space-xs shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full pt-20 pb-20 bg-surface px-margin-mobile"><div class="flex flex-col w-full pb-6 space-y-space-md">
+<!-- Client & Caregiver Context Ribbon (Clinical Density Card) -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-md flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<div class="relative w-9 h-9 rounded-full bg-secondary-container flex items-center justify-center shrink-0">
+<span class="font-headline-md text-headline-md text-on-secondary-container">EJ</span>
+<span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[8px] text-on-primary font-bold">verified</span>
+</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-space-xs">
+<span class="font-headline-md text-headline-md text-on-surface truncate">Eleanor M. Jenkins</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant shrink-0">84 yo</span>
+</div>
+<span class="font-tabular-data text-tabular-data text-on-surface-variant truncate">MID: 9840218843 • Medicaid WI</span>
+</div>
+</div>
+<div class="flex flex-col items-end shrink-0">
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-primary-container text-on-primary-container font-semibold tracking-wide flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-fixed animate-pulse"></span>
+          ACTIVE EVV
+        </span>
+<span class="font-tabular-clock text-tabular-clock text-on-surface-variant mt-0.5">Sandata v3.4 In-Fence</span>
+</div>
+</div>
+<!-- Active Caregiver Practitioner Banner -->
+<div class="bg-surface-container-low rounded-lg p-space-xs px-space-sm flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[18px]">badge</span>
+<span class="font-body-sm text-body-sm text-on-surface font-medium truncate">PCW Brenda Thorne <span class="text-on-surface-variant font-normal">(#WI-PCW-4410)</span></span>
+</div>
+<div class="flex items-center gap-1 text-primary">
+<span class="material-symbols-outlined text-[15px]">lock_clock</span>
+<span class="font-label-sm text-label-sm font-semibold">10:42 AM</span>
+</div>
+</div>
+</div>
+<!-- Channel Horizontal Pills Selector -->
+<div class="flex items-center gap-space-xs overflow-x-auto no-scrollbar py-0.5">
+<button class="px-space-md py-1.5 rounded-full bg-primary text-on-primary font-label-md text-label-md shrink-0 shadow-sm flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">groups</span>
+<span class="">Care Circle</span>
+<span class="w-4 h-4 rounded-full bg-on-primary text-primary text-[10px] flex items-center justify-center font-bold">3</span>
+</button>
+<button class="px-space-md py-1.5 rounded-full bg-surface-container-lowest text-on-surface-variant hover:text-on-surface font-label-md text-label-md shrink-0 shadow-sm flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-tertiary">stethoscope</span>
+<span class="">RN Rachel Vance</span>
+</button>
+<button class="px-space-md py-1.5 rounded-full bg-surface-container-lowest text-on-surface-variant hover:text-on-surface font-label-md text-label-md shrink-0 shadow-sm flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">family_restroom</span>
+<span class="">Sarah (POA)</span>
+</button>
+<button class="px-space-md py-1.5 rounded-full bg-surface-container-lowest text-on-surface-variant hover:text-on-surface font-label-md text-label-md shrink-0 shadow-sm flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">cell_tower</span>
+<span class="">Agency Dispatch</span>
+</button>
+</div>
+<!-- Security Compliance Banner -->
+<div class="bg-secondary-container/60 rounded-lg px-space-sm py-1.5 flex items-center justify-between shadow-sm">
+<div class="flex items-center gap-space-xs min-w-0">
+<span class="material-symbols-outlined text-secondary text-[16px] shrink-0">encrypted</span>
+<span class="font-label-sm text-label-sm text-on-secondary-container truncate font-medium">AES-256 HIPAA Enclave • State Audit Trail Active</span>
+</div>
+<span class="font-tabular-clock text-tabular-clock text-on-secondary-container shrink-0 font-bold ml-1">ID #9940</span>
+</div>
+<!-- Quick Action Chips for Fast Shift Reporting -->
+<div class="grid grid-cols-2 gap-space-xs">
+<button class="bg-surface-container-lowest hover:bg-surface-container text-on-surface p-2 rounded-lg shadow-sm flex items-center gap-space-xs transition-colors text-left">
+<span class="w-6 h-6 rounded bg-error-container text-on-error-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[15px]">report_problem</span>
+</span>
+<span class="font-label-sm text-label-sm font-semibold truncate">Report Incident</span>
+</button>
+<button class="bg-surface-container-lowest hover:bg-surface-container text-on-surface p-2 rounded-lg shadow-sm flex items-center gap-space-xs transition-colors text-left">
+<span class="w-6 h-6 rounded bg-tertiary-container text-on-tertiary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[15px]">clinical_notes</span>
+</span>
+<span class="font-label-sm text-label-sm font-semibold truncate">RN Supervision</span>
+</button>
+</div>
+<!-- Encrypted Thread Stream -->
+<div class="flex flex-col space-y-space-md pt-1">
+<!-- Thread Timestamp Divider -->
+<div class="flex items-center justify-center">
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-medium">
+        Today, Shift Cycle 08:00 - 12:00
+      </span>
+</div>
+<!-- Message 1: RN Rachel Vance Voice Instruction -->
+<div class="flex flex-col items-start max-w-[92%] space-y-1">
+<div class="flex items-center gap-space-xs ml-1">
+<div class="w-5 h-5 rounded-full bg-tertiary-container text-on-tertiary-container flex items-center justify-center text-[10px] font-bold">
+          RN
+        </div>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">Rachel Vance, BSN, RN</span>
+<span class="font-label-sm text-label-sm px-1 rounded bg-secondary-container text-on-secondary-container">Supervising</span>
+<span class="font-tabular-clock text-tabular-clock text-on-surface-variant">09:12 AM</span>
+</div>
+<!-- Audio Waveform Bubble -->
+<div class="bg-surface-container-lowest rounded-xl p-space-sm shadow-sm w-full space-y-2">
+<div class="flex items-center gap-space-xs">
+<button aria-label="Play Voice Note" class="w-9 h-9 rounded-full bg-tertiary text-on-tertiary flex items-center justify-center shadow-sm shrink-0 active:scale-95 transition-transform" id="voicePlayBtn">
+<span class="material-symbols-outlined text-[20px]" id="playIcon">play_arrow</span>
+</button>
+<div class="flex-1 flex flex-col justify-center min-w-0">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-sm text-label-sm font-semibold text-tertiary flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">mic</span> Voice Directive
+              </span>
+<span class="font-tabular-clock text-tabular-clock text-on-surface-variant" id="audioDuration">0:24</span>
+</div>
+<!-- Simulated Audio Bars -->
+<div class="flex items-center gap-[2px] h-4 w-full">
+<span class="w-1 bg-tertiary h-2 rounded-full"></span>
+<span class="w-1 bg-tertiary h-3 rounded-full"></span>
+<span class="w-1 bg-tertiary h-4 rounded-full"></span>
+<span class="w-1 bg-tertiary h-2 rounded-full"></span>
+<span class="w-1 bg-secondary-container h-3 rounded-full"></span>
+<span class="w-1 bg-secondary-container h-4 rounded-full"></span>
+<span class="w-1 bg-secondary-container h-1.5 rounded-full"></span>
+<span class="w-1 bg-secondary-container h-3 rounded-full"></span>
+<span class="w-1 bg-secondary-container h-2 rounded-full"></span>
+<span class="w-1 bg-secondary-container h-4 rounded-full"></span>
+<span class="w-1 bg-secondary-container h-2.5 rounded-full"></span>
+<span class="w-1 bg-secondary-container h-1 rounded-full"></span>
+<span class="w-1 bg-secondary-container h-3 rounded-full"></span>
+<span class="w-1 bg-secondary-container h-3.5 rounded-full"></span>
+<span class="w-1 bg-secondary-container h-1.5 rounded-full"></span>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-low rounded p-2 text-on-surface font-body-sm text-body-sm">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant block mb-0.5">Clinical Note Summary:</span>
+          “Check sacral dressing offloading before 11am shift conclusion.”
+        </div>
+</div>
+</div>
+<!-- Message 2: Clinical Observation (Brenda Thorne - Caregiver Outgoing) -->
+<div class="flex flex-col items-end max-w-[94%] self-end space-y-1">
+<div class="flex items-center gap-space-xs mr-1">
+<span class="font-tabular-clock text-tabular-clock text-on-surface-variant">10:15 AM</span>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">Brenda Thorne, PCW</span>
+<span class="material-symbols-outlined text-[14px] text-primary">done_all</span>
+</div>
+<div class="bg-primary text-on-primary rounded-xl p-space-sm shadow-sm space-y-space-xs text-left">
+<div class="flex items-center justify-between gap-space-sm">
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-semibold">
+            #ADL_Observation
+          </span>
+<span class="font-tabular-data text-tabular-data opacity-90 text-[11px]">BP: 124/80 mmHg</span>
+</div>
+<p class="font-body-md text-body-md leading-relaxed text-on-primary">
+          Eleanor has completed morning meal and sponge bath. Vitals normal (BP 124/80). Right knee stiffness resolved after light passive ROM.
+        </p>
+<!-- Attached Proof Photo Card -->
+<div class="relative rounded-lg overflow-hidden h-28 w-full bg-surface-container mt-1">
+<img class="w-full h-full object-cover" data-alt="A soft daylight photo of a neat, prepared breakfast tray on an elderly woman's bedside table with oatmeal, fresh blueberries, and a glass of water next to a neatly folded warm washcloth in a safe clean home care setting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDwKEsImVcXkPffT1SVq-pCORfxHuiZJIWtHwtq9fhbG_msbsWGueicN9Z0HPK5PCyh60qxeBgvKHew-1Hj02SgDfl24FBZxMsfKc7bVQMt-MWa28hRxn6kwl1_u8a1u5ICts23ZS3xux0jYIlbZZu-ZYHKB8y1yTg3ohrjf6ZYCIiIBOOLONpHAVyzFC7ybsw1qTubjK74RpOmZktuBVDFR6q1KOKBR1jzFpTn_-M">
+<div class="absolute bottom-1 right-1 bg-inverse-surface/85 px-1.5 py-0.5 rounded text-[10px] text-inverse-on-surface font-mono">
+            ADL_Vitals_Logged.jpg
+          </div>
+</div>
+</div>
+</div>
+<!-- Message 3: Family Reply (Sarah Jenkins - POA) -->
+<div class="flex flex-col items-start max-w-[90%] space-y-1">
+<div class="flex items-center gap-space-xs ml-1">
+<div class="w-5 h-5 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center text-[10px] font-bold">
+          SJ
+        </div>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">Sarah Jenkins</span>
+<span class="font-label-sm text-label-sm px-1 rounded bg-surface-container-high text-on-surface-variant">POA / Daughter</span>
+<span class="font-tabular-clock text-tabular-clock text-on-surface-variant">10:28 AM</span>
+</div>
+<div class="bg-surface-container-lowest rounded-xl p-space-sm shadow-sm text-on-surface space-y-1">
+<p class="font-body-md text-body-md">
+          Thank you Brenda! Left fresh towels in the linen cabinet. Mom mentioned she enjoyed the peach slices yesterday too.
+        </p>
+<div class="flex items-center justify-end gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[13px] text-primary">favorite</span>
+<span class="font-label-sm text-label-sm">Noted by Care Team</span>
+</div>
+</div>
+</div>
+<!-- Active Care Circle Typing Indicator / Status Dot -->
+<div class="flex items-center gap-space-xs px-2 text-on-surface-variant">
+<div class="flex gap-1 items-center">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-bounce"></span>
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-bounce" style="animation-delay: 150ms;"></span>
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-bounce" style="animation-delay: 300ms;"></span>
+</div>
+<span class="font-label-sm text-label-sm italic">RN Rachel Vance is reviewing observations...</span>
+</div>
+</div>
+<!-- Message Creation & Input Console (Sticky Field Ergonomics) -->
+<div class="bg-surface-container-lowest rounded-xl p-space-xs shadow-md space-y-space-xs">
+<div class="flex items-center gap-space-xs">
+<button aria-label="Attach Photo for Compliance" class="w-9 h-9 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-colors">
+<span class="material-symbols-outlined text-[20px]">add_a_photo</span>
+</button>
+<button aria-label="Voice Dictate Clinical Note" class="w-9 h-9 rounded-lg bg-surface-container-low hover:bg-surface-container text-primary flex items-center justify-center transition-colors">
+<span class="material-symbols-outlined text-[20px]">graphic_eq</span>
+</button>
+<div class="flex-1 bg-surface-container-low rounded-lg px-space-sm py-1.5 flex items-center">
+<input class="w-full bg-transparent border-0 focus:outline-none font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant" placeholder="Encrypted care update or observation..." type="text">
+</div>
+<button aria-label="Send Encrypted Message" class="w-9 h-9 rounded-lg bg-primary hover:bg-primary-container text-on-primary flex items-center justify-center shadow-sm active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[20px]">send</span>
+</button>
+</div>
+<!-- Bottom Compliance Metadata Bar -->
+<div class="flex items-center justify-between px-space-xs pt-0.5">
+<div class="flex items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[13px] text-primary">policy</span>
+<span class="font-label-sm text-label-sm">Wisconsin DHS Ch. 105 Compliant</span>
+</div>
+<span class="font-tabular-clock text-tabular-clock text-on-surface-variant">GPS Drift: ±6m</span>
+</div>
+</div>
+</div>
+<script>
+  // Simple Voice Note micro-interaction
+  const voicePlayBtn = document.getElementById('voicePlayBtn');
+  const playIcon = document.getElementById('playIcon');
+  let isPlaying = false;
+
+  if (voicePlayBtn && playIcon) {
+    voicePlayBtn.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      playIcon.textContent = isPlaying ? 'pause' : 'play_arrow';
+    });
+  }
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface/90 backdrop-blur-xl shadow-[0_-2px_12px_rgba(0,0,0,0.05)]" data-active-classes="text-primary font-semibold"><div class="h-16 px-gutter-compact flex items-center justify-around"><a class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] gap-space-xs text-on-surface-variant hover:text-on-surface transition-colors" data-path="care-shift" href="#"><span class="material-symbols-outlined text-[22px]">medical_services</span><span class="font-label-sm text-label-sm text-center">Care Shift</span></a><a aria-current="page" class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] gap-space-xs transition-colors text-primary font-semibold" data-path="encrypted-comms" href="#"><span class="material-symbols-outlined text-[22px]">forum</span><span class="font-label-sm text-label-sm text-center">Comms</span></a><a class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] gap-space-xs text-on-surface-variant hover:text-on-surface transition-colors" data-path="signatures-and-e-sign" href="#"><span class="material-symbols-outlined text-[22px]">draw</span><span class="font-label-sm text-label-sm text-center">E-Sign</span></a><a class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] gap-space-xs text-on-surface-variant hover:text-on-surface transition-colors" data-path="visit-history" href="#"><span class="material-symbols-outlined text-[22px]">history</span><span class="font-label-sm text-label-sm text-center">History</span></a></div></nav>
+
+</body></html>

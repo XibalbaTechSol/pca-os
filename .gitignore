@@ -38,3 +38,8 @@ htmlcov/
 *.db-wal
 .env
 .DS_Store
+
+# Raw Stitch mock exports (large binaries; extracted HTML lives in prototypes/mocks/)
+stitch_nurse_rachel_personal_care_agency_platform*.zip
+# Superpowers SDD workspace (git-ignored scratch)
+.superpowers/

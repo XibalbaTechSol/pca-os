@@ -1,0 +1,306 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"><meta content="mobile_tab" name="shell-type"><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style id="nord-design-system-theme">:root{--nord-blue:#3559c7;--nord-blue-hover:#2b4ba8;--nord-bg:#fafbfb;--nord-card:#ffffff;--nord-border:#d8dee4;--nord-text-primary:#0c1a3d;--nord-text-muted:#667680;--nord-radius:5px;}body,html{background-color:#fafbfb!important;color:#0c1a3d!important;font-family:'Inter',sans-serif!important;}header{background-color:rgba(255,255,255,0.92)!important;border-bottom:1px solid #d8dee4!important;box-shadow:0 1px 3px rgba(12,26,61,0.04)!important;}header *{color:inherit;}.bg-surface{background-color:#fafbfb!important;}.bg-surface-container-lowest{background-color:#ffffff!important;border:1px solid #d8dee4!important;box-shadow:0 1px 3px rgba(12,26,61,0.05)!important;border-radius:5px!important;}.bg-surface-container-low{background-color:#f6f8fa!important;border:1px solid #e1e7ec!important;border-radius:5px!important;}.bg-surface-container-high,.bg-surface-container{background-color:#eef2f6!important;border-color:#d8dee4!important;color:#0c1a3d!important;border-radius:5px!important;}.text-primary{color:#3559c7!important;}.bg-primary{background-color:#3559c7!important;color:#ffffff!important;border-radius:5px!important;}.bg-primary\/10,.bg-primary\/15,.bg-primary\/5{background-color:#f0f4ff!important;color:#3559c7!important;border:1px solid #dbe6fe!important;}.text-on-surface{color:#0c1a3d!important;}.text-on-surface-variant{color:#667680!important;}.rounded-xl,.rounded-lg,.rounded{border-radius:5px!important;}button.bg-primary{background-color:#3559c7!important;color:#ffffff!important;border:1px solid #2b4ba8!important;border-radius:5px!important;box-shadow:0 1px 2px rgba(53,89,199,0.2)!important;}button.bg-primary:hover{background-color:#2b4ba8!important;}button.bg-surface-container{background-color:#f6f8fa!important;border:1px solid #d8dee4!important;color:#0c1a3d!important;border-radius:5px!important;}button.bg-surface-container:hover{background-color:#ebf0f5!important;}.badge-ready{background-color:#ebf9eb!important;color:#1d8633!important;border:1px solid #c7ecc8!important;border-radius:5px!important;}.badge-bypassed{background-color:#fff0ee!important;color:#d24023!important;border:1px solid #fad2cb!important;border-radius:5px!important;}.badge-info{background-color:#f0f4ff!important;color:#3e63dd!important;border:1px solid #d5e2ff!important;border-radius:5px!important;}nav.fixed{background-color:rgba(255,255,255,0.96)!important;border-top:1px solid #d8dee4!important;box-shadow:0 -1px 4px rgba(12,26,61,0.04)!important;}nav a[aria-current="page"],nav a.text-primary{color:#3559c7!important;}.bg-inverse-surface{background-color:#1e2638!important;border:1px solid #2e3b52!important;border-radius:5px!important;box-shadow:0 4px 12px rgba(12,26,61,0.12)!important;}.bg-on-surface{background-color:#141a29!important;border:1px solid #253044!important;border-radius:5px!important;font-family:'JetBrains Mono',monospace!important;color:#a8c7fa!important;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-tertiary-container": "#fffbff", "inverse-surface": "#213145", "tertiary-container": "#6063ee", "on-surface": "#0b1c30", "inverse-primary": "#6bd8cb", "outline": "#6d7a77", "secondary-container": "#dae2fd", "on-surface-variant": "#3d4947", "surface-tint": "#006a61", "surface-container-highest": "#d3e4fe", "secondary-fixed": "#dae2fd", "primary": "#00685f", "primary-fixed": "#89f5e7", "surface-container-low": "#eff4ff", "surface-bright": "#f8f9ff", "tertiary": "#4648d4", "on-tertiary": "#ffffff", "outline-variant": "#bcc9c6", "on-secondary": "#ffffff", "surface": "#f8f9ff", "secondary-fixed-dim": "#bec6e0", "tertiary-fixed": "#e1e0ff", "on-tertiary-fixed": "#07006c", "surface-container-high": "#dce9ff", "on-primary-fixed-variant": "#005049", "on-primary": "#ffffff", "surface-variant": "#d3e4fe", "error": "#ba1a1a", "surface-dim": "#cbdbf5", "on-primary-container": "#f4fffc", "surface-container-lowest": "#ffffff", "on-error": "#ffffff", "on-secondary-fixed": "#131b2e", "on-secondary-container": "#5c647a", "on-background": "#0b1c30", "secondary": "#565e74", "background": "#f8f9ff", "on-tertiary-fixed-variant": "#2f2ebe", "on-primary-fixed": "#00201d", "on-error-container": "#93000a", "primary-fixed-dim": "#6bd8cb", "tertiary-fixed-dim": "#c0c1ff", "error-container": "#ffdad6", "primary-container": "#008378", "on-secondary-fixed-variant": "#3f465c", "inverse-on-surface": "#eaf1ff", "surface-container": "#e5eeff" }, "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, "spacing": { "space-sm": "0.375rem", "margin-mobile": "0.75rem", "gutter-compact": "0.5rem", "margin": "1.5rem", "space-md": "0.75rem", "gutter": "1rem", "space-xl": "1.5rem", "space-xs": "0.25rem", "space-lg": "1rem" }, "fontFamily": { "label-md": ["Inter"], "tabular-clock": ["JetBrains Mono"], "headline-lg": ["Geist"], "tabular-data": ["JetBrains Mono"], "headline-md": ["Geist"], "headline-xl": ["Geist"], "label-sm": ["Inter"], "headline-xl-mobile": ["Geist"], "body-sm": ["Inter"], "body-lg": ["Inter"], "body-md": ["Inter"] }, "fontSize": { "label-md": ["0.75rem", { "lineHeight": "1rem", "letterSpacing": "0.02em", "fontWeight": "600" }], "tabular-clock": ["0.75rem", { "lineHeight": "1rem", "letterSpacing": "0", "fontWeight": "600" }], "headline-lg": ["1.25rem", { "lineHeight": "1.625rem", "letterSpacing": "-0.015em", "fontWeight": "600" }], "tabular-data": ["0.8125rem", { "lineHeight": "1.125rem", "letterSpacing": "-0.01em", "fontWeight": "500" }], "headline-md": ["1rem", { "lineHeight": "1.375rem", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-xl": ["1.75rem", { "lineHeight": "2.25rem", "letterSpacing": "-0.02em", "fontWeight": "600" }], "label-sm": ["0.6875rem", { "lineHeight": "0.875rem", "letterSpacing": "0.04em", "fontWeight": "600" }], "headline-xl-mobile": ["1.375rem", { "lineHeight": "1.75rem", "letterSpacing": "-0.015em", "fontWeight": "600" }], "body-sm": ["0.75rem", { "lineHeight": "1.125rem", "fontWeight": "400" }], "body-lg": ["0.9375rem", { "lineHeight": "1.375rem", "fontWeight": "400" }], "body-md": ["0.8125rem", { "lineHeight": "1.25rem", "fontWeight": "400" }] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-body-md text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe"><div class="h-20 px-margin-mobile flex flex-col justify-center gap-space-xs"><div class="flex items-center justify-between"><div class="flex flex-col"><span class="font-label-sm text-label-sm text-primary uppercase font-bold tracking-wider">Wisconsin Title XIX Finance</span><h1 class="font-headline-md text-headline-md text-on-surface leading-tight">Claims 837P</h1></div><div class="flex items-center gap-space-sm"><div class="flex flex-col items-end pr-space-xs"><span class="font-label-md text-label-md text-on-surface leading-none">Nurse Rachel</span><span class="font-label-sm text-label-sm text-on-surface-variant font-medium">RN / Billing Officer</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div><div class="flex items-center gap-space-sm overflow-x-auto py-0.5"><div class="flex items-center gap-1 bg-surface-container-low px-2 py-0.5 rounded-full"><span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span><span class="font-label-sm text-label-sm text-on-surface-variant uppercase font-semibold">ForwardHealth EDI:</span><span class="font-tabular-clock text-tabular-clock text-primary font-semibold">LIVE 200 OK</span></div><div class="flex items-center gap-1 bg-surface-container-low px-2 py-0.5 rounded-full"><span class="w-1.5 h-1.5 rounded-full bg-primary"></span><span class="font-label-sm text-label-sm text-on-surface-variant uppercase font-semibold">Sandata EVV:</span><span class="font-tabular-clock text-tabular-clock text-on-surface font-semibold">SYNC 100%</span></div></div></div></header><main class="flex flex-col relative w-full px-margin-mobile pt-20 pb-24 bg-surface min-h-screen"><div class="flex flex-col w-full gap-space-md">
+<!-- Section 1: Regulatory Banner & Direct MMIS Clearinghouse Rail -->
+<section class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between gap-space-xs">
+<div class="flex flex-wrap items-center gap-1.5">
+<span class="bg-primary/10 text-primary font-label-sm text-label-sm px-2 py-0.5 rounded uppercase tracking-wider flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+          WI DHS 105.17
+        </span>
+<span class="bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm px-2 py-0.5 rounded uppercase tracking-wider">
+          ANSI X12 837P v5010A1
+        </span>
+</div>
+<div class="flex items-center gap-1 bg-surface-container-low px-2 py-0.5 rounded-full">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-ping"></span>
+<span class="font-tabular-clock text-tabular-clock text-primary">mTLS 1.3</span>
+</div>
+</div>
+<div class="flex items-center justify-between bg-surface-container-low p-space-sm rounded-lg">
+<div class="flex items-center gap-space-xs min-w-0">
+<span class="material-symbols-outlined text-primary text-[18px]">hub</span>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm text-on-surface truncate">ForwardHealth MMIS Rail</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">CONNECTED (14ms latency)</span>
+</div>
+</div>
+<span class="font-tabular-clock text-tabular-clock bg-surface-container-lowest text-primary px-2 py-0.5 rounded shadow-sm">
+        ACK-READY
+      </span>
+</div>
+<!-- Quick Action Ribbon -->
+<div class="grid grid-cols-3 gap-1.5 pt-space-xs">
+<button class="bg-primary hover:bg-primary-container text-on-primary font-label-sm text-label-sm py-2 px-1 rounded flex items-center justify-center gap-1 active:scale-[0.98] transition-all shadow-sm">
+<span class="material-symbols-outlined text-[15px]">add_circle</span>
+<span class="truncate">New Batch</span>
+</button>
+<button class="bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm py-2 px-1 rounded flex items-center justify-center gap-1 active:scale-[0.98] transition-all">
+<span class="material-symbols-outlined text-[15px] text-primary">rule</span>
+<span class="truncate">Pre-Scrubber</span>
+</button>
+<button class="bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm py-2 px-1 rounded flex items-center justify-center gap-1 active:scale-[0.98] transition-all">
+<span class="material-symbols-outlined text-[15px]">file_download</span>
+<span class="truncate">ANSI X12</span>
+</button>
+</div>
+</section>
+<!-- Section 2: Executive Claims KPI 2x2 Bento Grid -->
+<section class="grid grid-cols-2 gap-space-sm">
+<!-- KPI 1 -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Batch Total</span>
+<span class="material-symbols-outlined text-primary text-[18px]">payments</span>
+</div>
+<div class="mt-2 flex flex-col">
+<span class="font-headline-lg text-headline-lg text-on-surface font-tabular-data">$184,920<span class="text-on-surface-variant text-body-sm">.00</span></span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">28 Claims • 1,420 T1019</span>
+</div>
+</div>
+<!-- KPI 2 -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Scrub Parity</span>
+<span class="material-symbols-outlined text-primary text-[18px]">fact_check</span>
+</div>
+<div class="mt-2 flex flex-col">
+<span class="font-headline-lg text-headline-lg text-on-surface font-tabular-data">99.8%</span>
+<span class="font-body-sm text-body-sm text-primary font-medium mt-0.5">0 Recoupment Risk</span>
+</div>
+</div>
+<!-- KPI 3 -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">EVV Geofence</span>
+<span class="material-symbols-outlined text-primary text-[18px]">pin_drop</span>
+</div>
+<div class="mt-2 flex flex-col">
+<span class="font-headline-lg text-headline-lg text-on-surface font-tabular-data">100%</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">&lt;50ft Threshold Verified</span>
+</div>
+</div>
+<!-- KPI 4 -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Adjudication</span>
+<span class="material-symbols-outlined text-tertiary text-[18px]">schedule</span>
+</div>
+<div class="mt-2 flex flex-col">
+<span class="font-headline-lg text-headline-lg text-on-surface font-tabular-data">3.2 Days</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Direct EDI Remittance</span>
+</div>
+</div>
+</section>
+<!-- Section 3: Active Staged Batch Hero Card -->
+<section class="bg-surface-container-lowest p-space-md rounded-xl shadow-md flex flex-col gap-space-md relative overflow-hidden">
+<div class="absolute -right-6 -bottom-6 w-32 h-32 bg-primary/5 rounded-full pointer-events-none blur-xl"></div>
+<!-- Batch Metadata Header -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-tabular-clock text-tabular-clock text-primary bg-primary/10 px-2 py-0.5 rounded font-semibold">
+          BATCH #WI-837P-2024-1028-09B
+        </span>
+<span class="badge-ready font-label-sm text-label-sm px-2 py-0.5 rounded shadow-sm font-semibold">READY TO TRANSMIT</span>
+</div>
+<div class="flex items-baseline justify-between mt-space-xs">
+<span class="font-headline-xl-mobile text-headline-xl-mobile text-on-surface font-tabular-data">$42,850.00</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">6 Claims • 342 Units</span>
+</div>
+</div>
+<!-- Primary Claim Spotlight Drawer -->
+<div class="bg-surface-container-low p-space-sm rounded-lg flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Spotlight Lead Patient</span>
+<span class="font-label-sm text-label-sm bg-surface-container-lowest px-1.5 py-0.5 rounded text-primary font-medium">HCPCS T1019</span>
+</div>
+<div class="flex items-center gap-space-sm mt-1">
+<div class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary text-[22px]">elderly</span>
+</div>
+<div class="flex flex-col min-w-0">
+<h2 class="font-headline-md text-headline-md text-on-surface truncate">Eleanor M. Jenkins</h2>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">MID: 9840218843 • PA #WI-MED-994012</span>
+</div>
+</div>
+<!-- Detail Badges Strip -->
+<div class="grid grid-cols-2 gap-1.5 mt-1 pt-space-xs">
+<div class="bg-surface-container-lowest p-1.5 rounded flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[15px]">timer</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">32.0 hrs/wk Auth</span>
+</div>
+<div class="bg-surface-container-lowest p-1.5 rounded flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[15px]">badge</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">PCW: B. Thorne</span>
+</div>
+</div>
+<!-- Regulatory Seals -->
+<div class="flex flex-col gap-1 mt-1 pt-1">
+<div class="flex items-center gap-1.5 text-primary">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+<span class="font-label-sm text-label-sm text-on-surface">Wis. DHS 105.17 RN Supervision: <span class="font-bold text-primary">Attested</span></span>
+</div>
+<div class="flex items-center gap-1.5 text-primary">
+<span class="material-symbols-outlined text-[16px]">verified_user</span>
+<span class="font-label-sm text-label-sm text-on-surface">Sandata EVV Match: <span class="font-bold text-primary">Zero Overlap Confirmed</span></span>
+</div>
+</div>
+</div>
+<!-- Primary Action Trigger -->
+<button class="w-full bg-primary hover:bg-primary-container text-on-primary py-3 px-space-md rounded-lg font-headline-md text-headline-md flex items-center justify-center gap-2 active:scale-[0.98] transition-all shadow-md" id="transmitBtn">
+<span class="material-symbols-outlined text-[20px]">send_and_archive</span>
+<span class="">Transmit Batch to ForwardHealth MMIS</span>
+<span class="material-symbols-outlined text-[16px] text-on-primary/80">lock</span>
+</button>
+</section>
+<!-- Section 4: Line Items Triage Queue -->
+<section class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between px-1">
+<h3 class="font-headline-md text-headline-md text-on-surface">Batch Claim Queue (4 Items)</h3>
+<span class="font-label-sm text-label-sm text-on-surface-variant">ANSI 837P Ready</span>
+</div>
+<div class="flex flex-col gap-space-xs">
+<!-- Item 1: Eleanor Jenkins -->
+<div class="bg-surface-container-lowest p-space-sm rounded-lg flex items-center justify-between shadow-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary text-[18px]">person</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-headline-md text-headline-md text-on-surface truncate">Eleanor Jenkins</span>
+<span class="bg-primary/15 text-primary font-label-sm text-label-sm px-1.5 py-0.2 rounded font-semibold">128u</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">PA Verified • T1019 Personal Care</span>
+</div>
+</div>
+<div class="flex flex-col items-end shrink-0 pl-space-xs">
+<span class="font-headline-md text-headline-md text-on-surface font-tabular-data">$3,264.00</span>
+<span class="badge-ready font-label-sm text-label-sm px-1.5 py-0.5 rounded uppercase mt-0.5 font-semibold">Ready</span>
+</div>
+</div>
+<!-- Item 2: Arthur Kowalski -->
+<div class="bg-surface-container-lowest p-space-sm rounded-lg flex items-center justify-between shadow-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary text-[18px]">person</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-headline-md text-headline-md text-on-surface truncate">Arthur Kowalski</span>
+<span class="bg-primary/15 text-primary font-label-sm text-label-sm px-1.5 py-0.2 rounded font-semibold">160u</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Post-Discharge F2F Clinical Order Attached</span>
+</div>
+</div>
+<div class="flex flex-col items-end shrink-0 pl-space-xs">
+<span class="font-headline-md text-headline-md text-on-surface font-tabular-data">$4,080.00</span>
+<span class="badge-ready font-label-sm text-label-sm px-1.5 py-0.5 rounded uppercase mt-0.5 font-semibold">Ready</span>
+</div>
+</div>
+<!-- Item 3: Dorothy Zimmerman -->
+<div class="bg-surface-container-lowest p-space-sm rounded-lg flex items-center justify-between shadow-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary text-[18px]">person</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-headline-md text-headline-md text-on-surface truncate">Dorothy Zimmerman</span>
+<span class="bg-primary/15 text-primary font-label-sm text-label-sm px-1.5 py-0.2 rounded font-semibold">112u</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">RN Supervisory Visit Signed (Rachel Vance)</span>
+</div>
+</div>
+<div class="flex flex-col items-end shrink-0 pl-space-xs">
+<span class="font-headline-md text-headline-md text-on-surface font-tabular-data">$2,856.00</span>
+<span class="badge-ready font-label-sm text-label-sm px-1.5 py-0.5 rounded uppercase mt-0.5 font-semibold">Ready</span>
+</div>
+</div>
+<!-- Item 4: Marcus Bradley (Flagged / Shift Hold) -->
+<div class="bg-surface-container-lowest p-space-sm rounded-lg flex items-center justify-between shadow-sm opacity-90"><div class="flex items-center gap-space-sm min-w-0"><div class="w-8 h-8 rounded-full flex items-center justify-center shrink-0" style="background-color:#fff0ee;"><span class="material-symbols-outlined text-[18px]" style="color:#d24023;">pause_circle</span></div><div class="flex flex-col min-w-0"><div class="flex items-center gap-1.5"><span class="font-headline-md text-headline-md text-on-surface truncate">Marcus Bradley</span><span class="badge-bypassed font-label-sm text-label-sm px-1.5 py-0.2 rounded font-semibold">Excluded</span></div><span class="font-body-sm text-body-sm truncate font-medium" style="color:#d24023;">Shift Hold: Pending DOJ Caregiver Check</span></div></div><div class="flex flex-col items-end shrink-0 pl-space-xs"><span class="font-headline-md text-headline-md text-on-surface-variant font-tabular-data">$0.00</span><span class="badge-bypassed font-label-sm text-label-sm px-1.5 py-0.5 rounded uppercase mt-0.5 font-semibold">Bypassed</span></div></div>
+</div>
+</section>
+<!-- Section 5: EDI Telemetry & Cryptographic Payload Inspector -->
+<section class="bg-inverse-surface text-inverse-on-surface p-space-md rounded-xl shadow-md flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-inverse-primary text-[18px]">data_object</span>
+<span class="font-label-md text-label-md text-inverse-on-surface">ANSI X12 837P Interchange Preview</span>
+</div>
+<span class="bg-surface-container-highest/20 text-inverse-primary font-label-sm text-label-sm px-2 py-0.5 rounded">
+        v5010 Companion Guide
+      </span>
+</div>
+<!-- Code Block Telemetry -->
+<div class="bg-on-surface p-2.5 rounded font-tabular-data text-body-sm text-inverse-primary/90 overflow-x-auto whitespace-pre leading-relaxed select-all">
+ISA*00*          *00*          *ZZ*WI_MEDICAID   *ZZ*AGENCY_99401  *241028*1430*^*00501*000000491*0*P*:~
+GS*HC*AGENCY_99401*WI_MEDICAID*20241028*1430*491*X*005010X222A1~
+ST*837*0021*005010X222A1~
+BHT*0019*00*BATCH09B*20241028*1430*CH~
+NM1*41*2*NORTHSHORE PERSONAL CARE*****46*391823901~
+PER*IC*RACHEL VANCE RN*TE*4145550199~
+NM1*40*2*WISCONSIN FORWARDHEALTH*****46*WIMEDICAID~
+HL*1**20*1~
+PRV*BI*PXC*251E00000X~
+NM1*85*2*NORTHSHORE PERSONAL CARE*****XX*1942839201~
+N3*4812 W WISCONSIN AVE~
+N4*MILWAUKEE*WI*53208~
+REF*EI*391823901~
+HL*2*1*22*0~
+SBR*P**T1019******MC~
+NM1*IL*1*JENKINS*ELEANOR*M***MI*9840218843~
+CLM*9840218843-01*3264.00***11:B:1*Y*A*Y*Y~
+SV1*HC:T1019*3264.00*UN*128***1~
+DTP*472*RD8*20241001-20241007~
+REF*G1*WI-MED-994012~
+SE*22*0021~
+GE*1*491~
+IEA*1*000000491~</div>
+<!-- Cryptographic Integrity Stamp -->
+<div class="flex flex-col gap-1 pt-1">
+<div class="flex items-center justify-between text-body-sm text-surface-container-high">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-inverse-primary">fingerprint</span>
+          SHA-256 Digest:
+        </span>
+<span class="font-tabular-clock text-tabular-clock text-inverse-primary font-medium">8f3c7a92e...b109e44d0c11</span>
+</div>
+<div class="flex items-center justify-between text-body-sm text-surface-container-high/80">
+<span class="">ForwardHealth Companion Spec:</span>
+<span class="text-inverse-primary font-medium">CERTIFIED PASS (0 Errors)</span>
+</div>
+</div>
+</section>
+</div>
+<script>
+  (function() {
+    const transmitBtn = document.getElementById('transmitBtn');
+    if (transmitBtn) {
+      transmitBtn.addEventListener('click', function() {
+        const originalContent = transmitBtn.innerHTML;
+        transmitBtn.disabled = true;
+        transmitBtn.innerHTML = `
+          <span class="material-symbols-outlined text-[20px] animate-spin">sync</span>
+          <span>Transmitting 837P Interchange...</span>
+        `;
+        
+        setTimeout(() => {
+          transmitBtn.innerHTML = `
+            <span class="material-symbols-outlined text-[20px] text-on-primary">check_circle</span>
+            <span>MMIS Accepted: TA1 / 999 Functional Ack 200 OK</span>
+          `;
+          transmitBtn.classList.remove('bg-primary');
+          transmitBtn.classList.add('bg-primary-container');
+        }, 1800);
+      });
+    }
+  })();
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface/90 backdrop-blur-xl shadow-[0_-2px_12px_rgba(0,0,0,0.04)]" data-active-classes="text-primary font-semibold"><div class="flex items-center justify-around h-16 px-gutter-compact"><a aria-current="page" class="flex flex-col items-center justify-center w-16 h-full gap-0.5 transition-colors text-primary font-semibold" data-path="claims-837p" href="#"><span class="material-symbols-outlined text-[22px]">receipt_long</span><span class="font-label-sm text-label-sm text-center">Claims 837P</span></a><a class="flex flex-col items-center justify-center w-16 h-full gap-0.5 text-on-surface-variant hover:text-on-surface transition-colors" data-path="edi-999-ack" href="#"><span class="material-symbols-outlined text-[22px]">verified</span><span class="font-label-sm text-label-sm text-center">EDI 999 Ack</span></a><a class="flex flex-col items-center justify-center w-16 h-full gap-0.5 text-on-surface-variant hover:text-on-surface transition-colors" data-path="pcw-payroll" href="#"><span class="material-symbols-outlined text-[22px]">payments</span><span class="font-label-sm text-label-sm text-center">PCW Payroll</span></a><a class="flex flex-col items-center justify-center w-16 h-full gap-0.5 text-on-surface-variant hover:text-on-surface transition-colors" data-path="revenue-cycle" href="#"><span class="material-symbols-outlined text-[22px]">monitoring</span><span class="font-label-sm text-label-sm text-center">Revenue Cycle</span></a></div></nav>
+
+</body></html>

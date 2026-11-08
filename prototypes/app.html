@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nurse Rachel — App</title>
+  <script src="shared/nord-boot.js"></script>
+  <style>
+    html, body { height: 100%; }
+    .shell { display: flex; height: 100vh; }
+    .rail {
+      width: 264px; flex: 0 0 264px; display: flex; flex-direction: column;
+      border-right: 1px solid var(--n-color-border, #d5d9de);
+      background: var(--n-color-surface, #fff);
+    }
+    .rail .brand { padding: 12px 14px; border-bottom: 1px solid var(--n-color-border,#d5d9de); }
+    .rail .apps { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px;
+      border-bottom: 1px solid var(--n-color-border,#d5d9de); }
+    .rail .apps a { text-decoration: none; }
+    .rail .screens { overflow: auto; padding: 8px; flex: 1; }
+    .screens a {
+      display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 6px;
+      font-size: 0.8125rem; color: var(--n-color-text,#11181c); text-decoration: none; line-height: 1.2;
+    }
+    .screens a:hover { background: var(--n-color-surface-hover, #eef0f3); }
+    .screens a[aria-current="page"] {
+      background: var(--rachel-ai-bg); color: var(--rachel-ai); font-weight: 600;
+    }
+    .screens a svg { opacity: .6; flex: 0 0 auto; }
+    .work { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      display: flex; align-items: center; gap: 12px; padding: 10px 16px;
+      border-bottom: 1px solid var(--n-color-border,#d5d9de); background: var(--n-color-surface,#fff);
+    }
+    .topbar .title { font-weight: 600; font-size: 0.95rem; }
+    .rachel-host { padding: 10px 16px 0; }
+    .stage { flex: 1; overflow: auto; padding: 16px;
+      background:
+        radial-gradient(1200px 500px at 50% -10%, var(--rachel-ai-bg), transparent),
+        var(--n-color-background, #eef0f3);
+      display: flex; justify-content: center; align-items: flex-start; }
+    .stage.screen-desktop { justify-content: stretch; align-items: stretch; }
+    .screen-desktop .deskwrap { width: 100%; display: flex; }
+    iframe { border: 0; background: #fff; }
+    .screen-desktop iframe { width: 100%; min-height: calc(100vh - 150px); border-radius: 8px;
+      box-shadow: 0 10px 30px -12px rgba(0,0,0,.25); border: 1px solid var(--n-color-border,#d5d9de); }
+    .screen-phone .framebox { width: 390px; max-width: 100%; border-radius: 28px; overflow: hidden;
+      box-shadow: 0 18px 50px -12px rgba(0,0,0,.3); border: 1px solid var(--n-color-border,#d5d9de); background:#fff; }
+    .screen-phone iframe { width: 390px; height: 820px; }
+    .screen-tablet .framebox { width: 840px; max-width: 100%; border-radius: 18px; overflow: hidden;
+      box-shadow: 0 18px 50px -12px rgba(0,0,0,.3); border: 1px solid var(--n-color-border,#d5d9de); background:#fff; }
+    .screen-tablet iframe { width: 840px; height: 620px; }
+    @media (max-width: 760px) { .rail { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="rail">
+      <div class="brand row" style="gap:8px">
+        <span class="badge-ai" data-icon="spark" style="padding:4px 8px"></span>
+        <a href="index.html" style="font-weight:700;text-decoration:none;color:inherit">Nurse Rachel</a>
+      </div>
+      <div class="apps" id="apps"></div>
+      <nav class="screens" id="screens" aria-label="Screens"></nav>
+    </aside>
+    <div class="work">
+      <div class="topbar">
+        <span class="title" id="appTitle"></span>
+        <nord-badge id="devBadge" variant="highlight"></nord-badge>
+        <span class="muted" id="screenTitle" style="font-size:.8125rem"></span>
+        <span class="right"></span>
+        <a id="rawLink" class="muted" style="font-size:.75rem" target="_blank" rel="noopener">Open raw ↗</a>
+        <nord-button id="themeBtn" variant="plain" size="s"><span data-icon="settings"></span></nord-button>
+      </div>
+      <div class="rachel-host" id="rachelHost"></div>
+      <div class="stage" id="stage"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { APPS, APP_ORDER } from "./shared/manifest.js";
+    import { icon } from "./shared/icons.js";
+    import { rachelStrip, applyTheme, restoreTheme } from "./shared/app.js";
+
+    const qs = new URLSearchParams(location.search);
+    const appKey = APPS[qs.get("app")] ? qs.get("app") : "agency";
+    const app = APPS[appKey];
+    let idx = parseInt(qs.get("screen") || "0", 10);
+    if (isNaN(idx) || idx < 0 || idx >= app.screens.length) idx = 0;
+    const scr = app.screens[idx];
+    const device = scr.device || app.device;
+
+    // app switcher
+    const appsEl = document.getElementById("apps");
+    APP_ORDER.forEach((k) => {
+      const a = document.createElement("a");
+      a.href = `app.html?app=${k}&screen=0`;
+      a.innerHTML = `<nord-button size="s" variant="${k === appKey ? "primary" : "default"}">`
+        + `<span data-icon="${APPS[k].icon}"></span>&nbsp;${APPS[k].title.split(" ")[0]}</nord-button>`;
+      appsEl.appendChild(a);
+    });
+
+    // screen list
+    const list = document.getElementById("screens");
+    app.screens.forEach((s, i) => {
+      const a = document.createElement("a");
+      a.href = `app.html?app=${appKey}&screen=${i}`;
+      if (i === idx) a.setAttribute("aria-current", "page");
+      a.innerHTML = `<span data-icon="${s.hero ? "spark" : "doc"}"></span><span>${s.title}</span>`;
+      list.appendChild(a);
+    });
+
+    // header
+    document.getElementById("appTitle").textContent = app.title;
+    document.getElementById("devBadge").textContent = device;
+    document.getElementById("screenTitle").textContent = scr.title;
+    const src = scr.hero ? `heroes/${scr.hero}.html` : `mocks/${scr.slug}/index.html`;
+    document.getElementById("rawLink").href = src;
+
+    // rachel strip
+    document.getElementById("rachelHost").appendChild(
+      rachelStrip({
+        did: scr.hero ? "Nord hero" : "",
+        action: scr.rachel || `${scr.title} — preserved Stitch mock, framed in the Nord platform shell.`,
+      })
+    );
+
+    // staged iframe in the right device frame
+    const stage = document.getElementById("stage");
+    stage.className = "stage screen-" + device;
+    const frame = document.createElement("div");
+    frame.className = device === "desktop" ? "deskwrap" : "framebox";
+    frame.innerHTML = `<iframe src="${src}" title="${scr.title}" loading="lazy"></iframe>`;
+    stage.appendChild(frame);
+
+    // icons + theme
+    document.querySelectorAll("[data-icon]").forEach((s) => (s.innerHTML = icon(s.getAttribute("data-icon"))));
+    restoreTheme();
+    let dark = (document.documentElement.getAttribute("data-nr-theme") === "dark");
+    document.getElementById("themeBtn").addEventListener("click", () => { dark = !dark; applyTheme(dark ? "dark" : "light"); });
+  </script>
+</body>
+</html>

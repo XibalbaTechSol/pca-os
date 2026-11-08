@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Nurse Rachel · Field Clinical Console</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind Script -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "surface-bright": "#f8f9ff",
+            "on-tertiary": "#ffffff",
+            "surface-container-high": "#dce9ff",
+            "on-primary-container": "#f4fffc",
+            "on-secondary": "#ffffff",
+            "surface-variant": "#d3e4fe",
+            "secondary-fixed-dim": "#bec6e0",
+            "on-surface-variant": "#3d4947",
+            "secondary-container": "#dae2fd",
+            "surface-container": "#e5eeff",
+            "secondary": "#565e74",
+            "on-tertiary-fixed": "#07006c",
+            "inverse-on-surface": "#eaf1ff",
+            "on-secondary-fixed": "#131b2e",
+            "inverse-primary": "#6bd8cb",
+            "on-secondary-container": "#5c647a",
+            "primary-container": "#008378",
+            "primary": "#00685f",
+            "on-tertiary-fixed-variant": "#2f2ebe",
+            "on-tertiary-container": "#fffbff",
+            "surface-tint": "#006a61",
+            "background": "#f8f9ff",
+            "surface-container-highest": "#d3e4fe",
+            "surface-dim": "#cbdbf5",
+            "outline-variant": "#bcc9c6",
+            "on-surface": "#0b1c30",
+            "surface": "#f8f9ff",
+            "on-primary-fixed": "#00201d",
+            "error": "#ba1a1a",
+            "on-error-container": "#93000a",
+            "inverse-surface": "#213145",
+            "outline": "#6d7a77",
+            "secondary-fixed": "#dae2fd",
+            "on-secondary-fixed-variant": "#3f465c",
+            "primary-fixed-dim": "#6bd8cb",
+            "on-primary": "#ffffff",
+            "tertiary-container": "#6063ee",
+            "tertiary-fixed-dim": "#c0c1ff",
+            "tertiary-fixed": "#e1e0ff",
+            "primary-fixed": "#89f5e7",
+            "on-error": "#ffffff",
+            "error-container": "#ffdad6",
+            "on-background": "#0b1c30",
+            "tertiary": "#4648d4",
+            "surface-container-lowest": "#ffffff",
+            "on-primary-fixed-variant": "#005049",
+            "surface-container-low": "#eff4ff"
+          },
+          borderRadius: {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          spacing: {
+            "space-xs": "0.25rem",
+            "gutter-compact": "0.5rem",
+            "space-lg": "1rem",
+            "margin-mobile": "0.75rem",
+            "space-sm": "0.375rem",
+            "gutter": "1rem",
+            "margin": "1.5rem",
+            "space-xl": "1.5rem",
+            "space-md": "0.75rem"
+          },
+          fontFamily: {
+            "headline-lg": ["Geist"],
+            "headline-md": ["Geist"],
+            "label-sm": ["Inter"],
+            "label-md": ["Inter"],
+            "body-md": ["Inter"],
+            "body-lg": ["Inter"],
+            "tabular-clock": ["JetBrains Mono"],
+            "headline-xl-mobile": ["Geist"],
+            "body-sm": ["Inter"],
+            "tabular-data": ["JetBrains Mono"],
+            "headline-xl": ["Geist"]
+          },
+          fontSize: {
+            "headline-lg": ["1.25rem", { lineHeight: "1.625rem", letterSpacing: "-0.015em", fontWeight: "600" }],
+            "headline-md": ["1rem", { lineHeight: "1.375rem", letterSpacing: "-0.01em", fontWeight: "600" }],
+            "label-sm": ["0.6875rem", { lineHeight: "0.875rem", letterSpacing: "0.04em", fontWeight: "600" }],
+            "label-md": ["0.75rem", { lineHeight: "1rem", letterSpacing: "0.02em", fontWeight: "600" }],
+            "body-md": ["0.8125rem", { lineHeight: "1.25rem", fontWeight: "400" }],
+            "body-lg": ["0.9375rem", { lineHeight: "1.375rem", fontWeight: "400" }],
+            "tabular-clock": ["0.75rem", { lineHeight: "1rem", letterSpacing: "0", fontWeight: "600" }],
+            "headline-xl-mobile": ["1.375rem", { lineHeight: "1.75rem", letterSpacing: "-0.015em", fontWeight: "600" }],
+            "body-sm": ["0.75rem", { lineHeight: "1.125rem", fontWeight: "400" }],
+            "tabular-data": ["0.8125rem", { lineHeight: "1.125rem", letterSpacing: "-0.01em", fontWeight: "500" }],
+            "headline-xl": ["1.75rem", { lineHeight: "2.25rem", letterSpacing: "-0.02em", fontWeight: "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    .material-symbols-fill {
+      font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 20;
+    }
+    @keyframes pulse-subtle {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(1.15); }
+    }
+    .animate-pulse-live {
+      animation: pulse-subtle 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    @keyframes waveform {
+      0%, 100% { height: 6px; }
+      50% { height: 26px; }
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.45s; }
+    .wave-bar:nth-child(5) { animation-delay: 0.2s; }
+    .wave-bar:nth-child(6) { animation-delay: 0.35s; }
+    .wave-bar:nth-child(7) { animation-delay: 0.5s; }
+    .wave-bar:nth-child(8) { animation-delay: 0.25s; }
+    .wave-bar:nth-child(9) { animation-delay: 0.4s; }
+    .wave-bar:nth-child(10) { animation-delay: 0.1s; }
+    .wave-bar:nth-child(11) { animation-delay: 0.3s; }
+    .wave-bar:nth-child(12) { animation-delay: 0.5s; }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-[#0b1120] text-slate-100 antialiased font-body-md min-h-screen selection:bg-teal-500 selection:text-white pb-36">
+<!-- ================= TOP APP BAR (Shared Component Anchor) ================= -->
+<header class="fixed top-0 left-0 w-full z-40 flex items-center justify-between px-margin-mobile h-12 bg-surface dark:bg-on-background border-b border-outline-variant dark:border-outline shadow-none">
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-primary text-xl">verified_user</span>
+<h1 class="text-headline-md font-headline-md font-bold text-on-surface dark:text-inverse-on-surface tracking-tight">Wisconsin Title XIX EVV</h1>
+</div>
+<div class="flex items-center space-x-2">
+<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-tabular-clock font-semibold bg-emerald-950 text-emerald-400 border border-emerald-600/40">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1 animate-pulse-live"></span>
+        SANDATA-3.4
+      </span>
+<button class="p-1 text-primary hover:bg-surface-container dark:hover:bg-inverse-surface transition-colors rounded active:opacity-80">
+<span class="material-symbols-outlined text-lg">my_location</span>
+</button>
+</div>
+</header>
+<!-- Mobile iOS/Android Clinical Status Utility Bar -->
+<div class="pt-12 px-margin-mobile bg-[#0b1120]">
+<div class="flex items-center justify-between py-1 text-[11px] font-tabular-clock text-slate-400 tracking-tight border-b border-slate-800">
+<div class="flex items-center space-x-1.5">
+<span class="font-bold text-slate-200">09:41</span>
+<span class="text-slate-600">·</span>
+<span class="text-teal-400 font-semibold flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[13px] text-teal-400">gps_fixed</span>
+          GPS ±6ft
+        </span>
+</div>
+<div class="flex items-center space-x-2">
+<span class="text-slate-400 font-medium">5G UW</span>
+<span class="text-emerald-400 flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[13px]">battery_charging_full</span> 98%
+        </span>
+</div>
+</div>
+</div>
+<!-- Clinician Field Context Banner -->
+<section class="px-margin-mobile pt-3 pb-2 bg-[#0F172A] border-b border-slate-800/80">
+<div class="flex items-start justify-between">
+<div class="flex items-center space-x-2.5">
+<div class="relative">
+<div class="w-10 h-10 rounded border border-teal-500/50 bg-slate-800 flex items-center justify-center text-teal-300 font-headline-md font-bold shadow-inner">
+            RV
+          </div>
+<span class="absolute -bottom-1 -right-1 bg-teal-600 text-[9px] font-label-sm font-bold text-white px-1 rounded-sm border border-slate-900">
+            RN
+          </span>
+</div>
+<div>
+<div class="flex items-center space-x-1.5">
+<span class="text-headline-md font-headline-md text-white font-semibold tracking-tight">Rachel Vance, RN, BSN</span>
+<span class="material-symbols-outlined text-teal-400 text-sm material-symbols-fill" title="Wisconsin Verified RN">verified</span>
+</div>
+<p class="font-tabular-data text-[11px] text-slate-400 leading-tight">License: WI-RN-88412 · Area: Milwaukee North</p>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded bg-teal-950/70 border border-teal-500/40 text-teal-300 font-label-sm uppercase tracking-wider text-[10px]">
+        Field Mode
+      </span>
+</div>
+<!-- Active Physical Geofence Card -->
+<div class="mt-2.5 p-2 rounded bg-slate-900/90 border border-slate-800 flex items-start space-x-2 text-[11px] text-slate-300">
+<span class="material-symbols-outlined text-emerald-400 text-base mt-0.5">location_on</span>
+<div class="flex-1 min-w-0">
+<div class="font-semibold text-slate-200 truncate">Eleanor Jenkins Home · 2418 N Summit Ave, Milwaukee, WI</div>
+<div class="text-slate-400 text-[10px] flex items-center space-x-2 mt-0.5 font-tabular-clock">
+<span class="text-emerald-400 font-medium">Sandata Alt-EVV v3.4 Locked</span>
+<span>·</span>
+<span>Geofence ±6ft Radius</span>
+</div>
+</div>
+</div>
+<!-- Quick Action Chips -->
+<div class="flex items-center space-x-1.5 mt-2 overflow-x-auto pb-1 text-[11px]">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300 font-label-sm whitespace-nowrap">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5"></span>
+        Offline Cache Active
+      </span>
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300 font-label-sm whitespace-nowrap">
+<span class="w-1.5 h-1.5 rounded-full bg-teal-400 mr-1.5"></span>
+        DHS 105.17 Sentinel: Pass
+      </span>
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-400 font-label-sm whitespace-nowrap">
+        ForwardHealth Ready
+      </span>
+</div>
+</section>
+<!-- MAIN INTERACTIVE CANVAS -->
+<main class="px-margin-mobile space-y-4 pt-3">
+<!-- ================= SECTION 1: FIELD ROUTE KANBAN ================= -->
+<section class="space-y-2">
+<div class="flex items-center justify-between">
+<div class="flex items-center space-x-1.5">
+<span class="material-symbols-outlined text-teal-400 text-lg">alt_route</span>
+<h2 class="text-headline-md font-headline-md text-white font-bold tracking-tight">Today's RN Field Route Kanban</h2>
+</div>
+<div class="flex space-x-1">
+<span class="px-1.5 py-0.5 rounded text-[10px] font-label-sm font-bold bg-teal-950 text-teal-300 border border-teal-500/30">1 Active</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-label-sm font-bold bg-slate-800 text-slate-300 border border-slate-700">1 Up Next</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-label-sm font-bold bg-slate-800/60 text-slate-500 border border-slate-800">1 Done</span>
+</div>
+</div>
+<!-- Active Visit Card (Primary Focus) -->
+<div class="p-3 rounded-lg bg-[#111827] border-2 border-teal-500/80 shadow-lg shadow-teal-950/40 relative overflow-hidden">
+<div class="absolute top-0 right-0 bg-teal-500 text-slate-950 font-label-sm font-bold text-[9px] px-2 py-0.5 rounded-bl">
+          CURRENT PATIENT
+        </div>
+<div class="flex items-start justify-between pr-16">
+<div>
+<div class="text-[10px] uppercase font-label-sm tracking-wider text-teal-400 font-bold flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-teal-400 animate-pulse"></span>
+              Active Clinical Encounter
+            </div>
+<h3 class="text-headline-lg font-headline-lg text-white font-bold leading-tight mt-0.5">
+              Eleanor Jenkins <span class="text-slate-400 font-normal text-sm">(84yo · G20 Parkinson's)</span>
+</h3>
+</div>
+</div>
+<p class="text-body-sm text-slate-300 mt-1 font-medium">
+          Wis. DHS 105.17 60-Day Supervisory Review &amp; Sacral Wound Eval
+        </p>
+<!-- Acuity Badges Roster -->
+<div class="flex flex-wrap gap-1.5 mt-2.5">
+<span class="px-2 py-0.5 rounded bg-emerald-950/80 border border-emerald-500/50 text-emerald-300 font-label-sm text-[10px] flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">schedule</span>
+            In Progress · Elapsed 38m
+          </span>
+<span class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-200 font-label-sm text-[10px] flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px] text-teal-400">person_check</span>
+            PCW Brenda Thorne On-Site
+          </span>
+<span class="px-2 py-0.5 rounded bg-amber-950/60 border border-amber-600/50 text-amber-300 font-label-sm text-[10px] flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">notification_important</span>
+            Recert Due Day 58/60
+          </span>
+</div>
+<!-- Quick Context Actions -->
+<div class="grid grid-cols-2 gap-2 mt-3 pt-2.5 border-t border-slate-800 text-[11px]">
+<a class="flex items-center justify-center space-x-1.5 py-1.5 px-2 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium active:scale-[0.98] transition" href="tel:4145550192">
+<span class="material-symbols-outlined text-[14px] text-teal-400">call</span>
+<span>Dial POA (Sarah)</span>
+</a>
+<button class="flex items-center justify-center space-x-1.5 py-1.5 px-2 rounded bg-teal-900/40 hover:bg-teal-900/60 text-teal-200 border border-teal-700/50 font-medium active:scale-[0.98] transition">
+<span class="material-symbols-outlined text-[14px] text-teal-300">clinical_notes</span>
+<span>View Care Plan</span>
+</button>
+</div>
+</div>
+<!-- Secondary Visits Minimal Triage Accordion -->
+<div class="space-y-1.5 text-xs">
+<!-- Up Next Item -->
+<div class="p-2.5 rounded bg-slate-900/80 border border-slate-800 flex items-center justify-between">
+<div class="flex items-start space-x-2 min-w-0">
+<div class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 border border-slate-700 text-[10px] font-tabular-clock font-bold mt-0.5">
+              11:30 AM
+            </div>
+<div class="min-w-0">
+<div class="text-slate-200 font-semibold truncate">Dorothy Zimmerman (81yo)</div>
+<div class="text-[11px] text-slate-400 truncate">Start-of-Care Admission &amp; WI PCST F-11133 · Wauwatosa</div>
+</div>
+</div>
+<div class="text-right pl-2 flex-shrink-0">
+<span class="text-slate-400 font-tabular-clock text-[10px] block">14m drive</span>
+<span class="text-[9px] text-teal-400 font-medium">Route Nav Ready</span>
+</div>
+</div>
+<!-- Completed Item -->
+<div class="p-2.5 rounded bg-slate-900/40 border border-slate-800/60 flex items-center justify-between opacity-75">
+<div class="flex items-start space-x-2 min-w-0">
+<div class="px-1.5 py-0.5 rounded bg-emerald-950/60 text-emerald-400 border border-emerald-800/40 text-[10px] font-tabular-clock font-bold mt-0.5">
+              09:15 AM
+            </div>
+<div class="min-w-0">
+<div class="text-slate-300 font-medium truncate line-through">Arthur Kowalski (76yo)</div>
+<div class="text-[10px] text-slate-500 truncate">Froedtert Post-Discharge Med Rec · 40h/wk Care Plan Approved</div>
+</div>
+</div>
+<div class="text-right pl-2 flex-shrink-0">
+<span class="px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800 text-[9px] font-label-sm">
+              MMIS Synced
+            </span>
+</div>
+</div>
+</div>
+</section>
+<!-- ================= SECTION 2: ZERO-BURDEN AMBIENT SCRIBE ================= -->
+<section class="rounded-lg bg-gradient-to-b from-[#131f37] to-[#0e1726] border border-cyan-500/40 p-3 shadow-lg relative overflow-hidden">
+<!-- Ambient Header -->
+<div class="flex items-center justify-between border-b border-slate-800 pb-2">
+<div class="flex items-center space-x-2">
+<span class="relative flex h-2.5 w-2.5">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+</span>
+<h2 class="text-headline-md font-headline-md text-white font-bold tracking-tight">Ambient Visit Scribe (Active)</h2>
+</div>
+<span class="px-1.5 py-0.5 rounded bg-indigo-950/90 border border-indigo-500/50 text-indigo-300 font-label-sm text-[9px] flex items-center gap-1">
+<span class="material-symbols-outlined text-[10px]">auto_awesome</span>
+          Whisper Clinical AI v4.2
+        </span>
+</div>
+<!-- Real-Time Audio Visualizer Waveform Graphic -->
+<div class="my-3 p-2.5 rounded bg-slate-950/80 border border-slate-800">
+<div class="flex items-center justify-between text-[11px] mb-2 font-medium">
+<span class="text-teal-300 flex items-center gap-1">
+<span class="material-symbols-outlined text-sm text-teal-400">graphic_eq</span>
+            Listening to RN Rachel &amp; Eleanor Jenkins...
+          </span>
+<span class="text-[10px] text-slate-400 font-tabular-clock">24.1 kHz · 128 kbps</span>
+</div>
+<div class="flex items-center justify-center space-x-1 h-8 px-2 bg-[#080d1a] rounded border border-slate-900">
+<div class="wave-bar w-1 bg-teal-400 rounded-full h-2 animate-[waveform_1s_ease-in-out_infinite]"></div>
+<div class="wave-bar w-1 bg-cyan-400 rounded-full h-4 animate-[waveform_1.2s_ease-in-out_infinite]"></div>
+<div class="wave-bar w-1 bg-emerald-400 rounded-full h-6 animate-[waveform_0.9s_ease-in-out_infinite]"></div>
+<div class="wave-bar w-1 bg-teal-300 rounded-full h-3 animate-[waveform_1.1s_ease-in-out_infinite]"></div>
+<div class="wave-bar w-1 bg-cyan-300 rounded-full h-5 animate-[waveform_1.3s_ease-in-out_infinite]"></div>
+<div class="wave-bar w-1 bg-emerald-300 rounded-full h-7 animate-[waveform_0.8s_ease-in-out_infinite]"></div>
+<div class="wave-bar w-1 bg-teal-400 rounded-full h-4 animate-[waveform_1s_ease-in-out_infinite]"></div>
+<div class="wave-bar w-1 bg-cyan-400 rounded-full h-6 animate-[waveform_1.2s_ease-in-out_infinite]"></div>
+<div class="wave-bar w-1 bg-emerald-400 rounded-full h-3 animate-[waveform_0.7s_ease-in-out_infinite]"></div>
+<div class="wave-bar w-1 bg-teal-300 rounded-full h-5 animate-[waveform_1.1s_ease-in-out_infinite]"></div>
+<div class="wave-bar w-1 bg-cyan-300 rounded-full h-2 animate-[waveform_1s_ease-in-out_infinite]"></div>
+<div class="wave-bar w-1 bg-emerald-300 rounded-full h-4 animate-[waveform_0.9s_ease-in-out_infinite]"></div>
+</div>
+<p class="text-[10px] text-slate-400 text-center mt-1.5 italic font-sans">
+          Auto-filling 4 clinical &amp; billing forms simultaneously in background with state compliance validation
+        </p>
+</div>
+<!-- Live Clinical Transcript Snippet -->
+<div class="p-2 rounded bg-slate-900/90 border-l-2 border-teal-400 text-[11px] mb-3">
+<div class="flex items-center justify-between text-[10px] text-slate-400 font-label-sm uppercase mb-1">
+<span>Live Ambient Transcription Stream</span>
+<span class="text-teal-400">Auto-Mapped to Section 4</span>
+</div>
+<p class="text-slate-200 italic font-body-sm">
+          "Rachel: 'Let's inspect the sacral dressing... no erythema spreading, healing nicely with healthy pink bed.' → <span class="text-teal-300 font-semibold not-italic">Auto-mapped to Wound Eval &amp; SOAP Objective.</span>"
+        </p>
+</div>
+<!-- Real-Time Form Completion Badges (4 Modules) -->
+<div class="grid grid-cols-1 gap-1.5">
+<!-- Module 1 -->
+<div class="p-2 rounded bg-slate-950 border border-emerald-500/40 flex items-center justify-between text-xs">
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-emerald-400 text-base material-symbols-fill">task_alt</span>
+<div>
+<span class="font-semibold text-slate-100">[SOAP Progress Note]</span>
+<div class="text-[10px] text-slate-400">Subjective, Objective, Assessment, Plan populated</div>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-600/50 font-label-sm text-[10px] font-bold">
+            100% READY
+          </span>
+</div>
+<!-- Module 2 -->
+<div class="p-2 rounded bg-slate-950 border border-emerald-500/40 flex items-center justify-between text-xs">
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-emerald-400 text-base material-symbols-fill">calculate</span>
+<div>
+<span class="font-semibold text-slate-100">[WI PCST F-11133]</span>
+<div class="text-[10px] text-emerald-400 font-tabular-data">28.5 hrs/wk calculated &amp; scored</div>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-600/50 font-label-sm text-[10px] font-bold">
+            100% SCORED
+          </span>
+</div>
+<!-- Module 3 -->
+<div class="p-2 rounded bg-slate-950 border border-teal-500/30 flex items-center justify-between text-xs">
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-teal-400 text-base">verified_user</span>
+<div>
+<span class="font-semibold text-slate-100">[ForwardHealth PA/RF F-11018]</span>
+<div class="text-[10px] text-slate-400">24 of 25 statutory fields verified</div>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded bg-teal-950 text-teal-300 border border-teal-600/40 font-label-sm text-[10px] font-bold">
+            96% VERIFIED
+          </span>
+</div>
+<!-- Module 4 -->
+<div class="p-2 rounded bg-slate-950 border border-emerald-500/40 flex items-center justify-between text-xs">
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-emerald-400 text-base material-symbols-fill">assignment_turned_in</span>
+<div>
+<span class="font-semibold text-slate-100">[PCW Brenda Competency Co-Sign]</span>
+<div class="text-[10px] text-slate-400">5/5 Wisconsin delegated tasks passed</div>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-600/50 font-label-sm text-[10px] font-bold">
+            5/5 OBSERVED
+          </span>
+</div>
+</div>
+</section>
+<!-- ================= SECTION 3: AI VISION WOUND & MED SCANNER ================= -->
+<section class="space-y-2">
+<div class="flex items-center justify-between">
+<div class="flex items-center space-x-1.5">
+<span class="material-symbols-outlined text-cyan-400 text-lg">view_in_ar</span>
+<h2 class="text-headline-md font-headline-md text-white font-bold tracking-tight">AI Vision Wound &amp; Med Scanner</h2>
+</div>
+<span class="text-[10px] font-label-sm text-slate-400 uppercase tracking-wider">Clinical AR v2.1</span>
+</div>
+<div class="grid grid-cols-1 gap-2.5">
+<!-- Wound Inspection AR Card -->
+<div class="p-3 rounded-lg bg-[#111827] border border-slate-700/80 shadow">
+<div class="flex items-center justify-between mb-2">
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-rose-400 text-lg">adjust</span>
+<span class="text-sm font-headline-md font-bold text-white">Sacral Decubitus Ulcer (Coccyx)</span>
+</div>
+<span class="px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700/60 font-label-sm text-[10px] font-bold">
+              Stage 2 Controlled
+            </span>
+</div>
+<!-- Micro Reticle / Measurement Block -->
+<div class="grid grid-cols-2 gap-2 p-2 rounded bg-slate-950 border border-slate-800 text-[11px]">
+<div>
+<div class="text-[10px] text-slate-400 font-label-sm uppercase">Auto-Measured Area</div>
+<div class="font-tabular-data text-sm font-bold text-teal-300 mt-0.5">1.8 × 1.2 × 0.1 cm</div>
+<div class="text-[10px] text-emerald-400 flex items-center gap-0.5 font-medium">
+<span class="material-symbols-outlined text-[12px]">trending_down</span>
+                Contracted -14% vs day 30
+              </div>
+</div>
+<div>
+<div class="text-[10px] text-slate-400 font-label-sm uppercase">Tissue Morphology</div>
+<div class="font-bold text-slate-200 text-xs mt-0.5">95% Pink Granulation Bed</div>
+<div class="text-[10px] text-slate-400">Exudate: None / Serosanguinous min</div>
+</div>
+</div>
+<div class="mt-2.5 flex items-center justify-between text-[11px] pt-1">
+<span class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300 font-label-sm text-[10px]">
+              Protocol: Duoderm Hydrocolloid Q72H Affirmed
+            </span>
+<button class="text-teal-400 hover:text-teal-300 font-semibold text-xs flex items-center gap-0.5">
+<span>View Scan 3D</span>
+<span class="material-symbols-outlined text-sm">chevron_right</span>
+</button>
+</div>
+</div>
+<!-- High-Risk Medication Reconciliation Card -->
+<div class="p-3 rounded-lg bg-[#111827] border border-slate-700/80 shadow">
+<div class="flex items-center justify-between mb-2">
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-amber-400 text-lg">medication</span>
+<span class="text-sm font-headline-md font-bold text-white">Eliquis 5mg Oral Tab (Anticoagulant)</span>
+</div>
+<span class="px-1.5 py-0.5 rounded bg-teal-950 text-teal-300 border border-teal-700/50 font-label-sm text-[10px] font-bold">
+              Reconciled
+            </span>
+</div>
+<div class="p-2 rounded bg-slate-950 border border-slate-800 text-[11px] space-y-1">
+<div class="flex items-center justify-between text-slate-300">
+<span class="text-slate-400">Clinical Skin Inspection:</span>
+<span class="text-emerald-400 font-medium">Zero petechiae or ecchymosis observed</span>
+</div>
+<div class="flex items-center justify-between text-slate-300">
+<span class="text-slate-400">Delegated Oversight:</span>
+<span class="text-slate-200">PCW Brenda medication assistance verified</span>
+</div>
+<div class="flex items-center justify-between text-slate-300">
+<span class="text-slate-400">Dosing Frequency:</span>
+<span class="text-slate-200 font-tabular-clock">1 tab BID (08:00 / 20:00) with meals</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ================= SECTION 4: ONE-SWIPE VISIT SIGN-OFF & DISPATCH ================= -->
+<section class="p-3.5 rounded-lg bg-[#111827] border border-teal-500/40 shadow-xl space-y-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-teal-400 text-xl">draw</span>
+<h2 class="text-headline-md font-headline-md text-white font-bold tracking-tight">Clinical Attestation &amp; Dispatch</h2>
+</div>
+<span class="text-[10px] font-label-sm text-emerald-400 font-bold bg-emerald-950 px-1.5 py-0.5 rounded border border-emerald-800">
+          Sandata Validated
+        </span>
+</div>
+<!-- Touch Signature Panel -->
+<div class="grid grid-cols-2 gap-2 text-xs">
+<!-- Clinician Signature Canvas -->
+<div class="p-2 rounded bg-slate-950 border border-slate-800">
+<div class="flex justify-between items-center text-[10px] text-slate-400 mb-1">
+<span class="font-bold text-slate-300">Supervising RN Signature</span>
+<span class="text-emerald-400 text-[9px]">Captured 09:38</span>
+</div>
+<div class="h-12 bg-slate-900 rounded border border-dashed border-slate-700 flex items-center justify-center relative overflow-hidden">
+<!-- Simulated Signature Glyphs -->
+<span class="font-serif italic text-teal-300 text-base tracking-wide select-none">Rachel Vance, RN</span>
+<span class="absolute bottom-1 right-1 text-[8px] font-tabular-data text-slate-500">SHA256: 0x8f3c...</span>
+</div>
+</div>
+<!-- Patient / POA Touch Canvas -->
+<div class="p-2 rounded bg-slate-950 border border-slate-800">
+<div class="flex justify-between items-center text-[10px] text-slate-400 mb-1">
+<span class="font-bold text-slate-300">Eleanor Jenkins (POA)</span>
+<span class="text-emerald-400 text-[9px]">Touch Verified</span>
+</div>
+<div class="h-12 bg-slate-900 rounded border border-dashed border-slate-700 flex items-center justify-center relative overflow-hidden">
+<span class="font-serif italic text-teal-200 text-base tracking-wide select-none">Eleanor Jenkins</span>
+<span class="absolute bottom-1 right-1 text-[8px] font-tabular-data text-slate-500">SHA256: 0x7a91...</span>
+</div>
+</div>
+</div>
+<!-- Legal Disclaimer Micro Text -->
+<p class="text-[10px] text-slate-400 leading-tight">
+        By sealing, RN certifies in accordance with Wis. Admin. Code DHS 105.17 that all direct personal care services and supervisory duties meet Title XIX Medical Assistance conditions.
+      </p>
+<!-- Primary High-Contrast Execution Trigger -->
+<button class="w-full py-3 px-3 rounded bg-teal-600 hover:bg-teal-500 active:bg-teal-700 text-white font-headline-md font-bold text-sm tracking-tight shadow-lg shadow-teal-950 transition duration-150 flex flex-col items-center justify-center text-center">
+<span class="flex items-center gap-1.5 text-white">
+<span class="material-symbols-outlined text-lg">send</span>
+          Seal All 4 Forms &amp; eFax CMS-485 to MD
+        </span>
+<span class="text-[10px] font-normal text-teal-100 opacity-90 mt-0.5">
+          Dispatches signed orders to Dr. Robert Chen via eFax + Transmits EVV to Sandata &amp; ForwardHealth MMIS
+        </span>
+</button>
+<!-- Secondary Offline / Handoff Action -->
+<div class="text-center pt-1">
+<button class="text-xs text-slate-400 hover:text-slate-200 font-medium underline underline-offset-4 active:text-teal-400">
+          Save Offline Cache &amp; Proceed to Dorothy Z.
+        </button>
+</div>
+</section>
+</main>
+<!-- ================= FIXED CLINICAL COPILOT & BOTTOM SHELL ================= -->
+<div class="fixed bottom-0 left-0 w-full z-50">
+<!-- Floating AI Copilot Bar -->
+<div class="px-margin-mobile pb-1">
+<div class="p-2 rounded-lg bg-slate-900/95 backdrop-blur border border-teal-500/50 shadow-2xl flex items-center justify-between">
+<div class="flex items-center space-x-2 min-w-0">
+<div class="w-7 h-7 rounded bg-teal-950 border border-teal-500/60 flex items-center justify-center text-teal-300">
+<span class="material-symbols-outlined text-base">smart_toy</span>
+</div>
+<div class="min-w-0">
+<div class="text-[10px] font-label-sm font-bold text-teal-300 uppercase tracking-wide">Nurse Rachel AI Copilot</div>
+<div class="text-[11px] text-slate-300 truncate">Tap or speak: "Summarize wound delta for MD Chen"</div>
+</div>
+</div>
+<button class="w-7 h-7 rounded bg-teal-600 hover:bg-teal-500 text-white flex items-center justify-center flex-shrink-0 ml-2 shadow">
+<span class="material-symbols-outlined text-sm">mic</span>
+</button>
+</div>
+</div>
+<!-- BottomNavBar (Strict adherence to Shared Components JSON) -->
+<nav class="w-full flex justify-around items-center h-14 px-gutter-compact bg-surface dark:bg-on-background border-t border-outline-variant dark:border-outline shadow-none">
+<!-- 1. Shifts / Route -->
+<button class="flex flex-col items-center justify-center text-secondary dark:text-outline-variant hover:text-primary dark:hover:text-primary-fixed transition-colors active:scale-95 duration-150">
+<span class="material-symbols-outlined text-xl">calendar_today</span>
+<span class="text-label-sm font-label-sm mt-0.5">Shifts</span>
+</button>
+<!-- 2. Tasks (Active Encounter in this mobile session) -->
+<button class="flex flex-col items-center justify-center text-primary dark:text-primary-fixed font-semibold active:scale-95 duration-150">
+<span class="material-symbols-outlined text-xl material-symbols-fill">fact_check</span>
+<span class="text-label-sm font-label-sm mt-0.5">Tasks</span>
+</button>
+<!-- 3. Attest / Forms -->
+<button class="flex flex-col items-center justify-center text-secondary dark:text-outline-variant hover:text-primary dark:hover:text-primary-fixed transition-colors active:scale-95 duration-150">
+<span class="material-symbols-outlined text-xl">draw</span>
+<span class="text-label-sm font-label-sm mt-0.5">Attest</span>
+</button>
+<!-- 4. AI Copilot -->
+<button class="flex flex-col items-center justify-center text-secondary dark:text-outline-variant hover:text-primary dark:hover:text-primary-fixed transition-colors active:scale-95 duration-150">
+<span class="material-symbols-outlined text-xl">smart_toy</span>
+<span class="text-label-sm font-label-sm mt-0.5">AI Copilot</span>
+</button>
+</nav>
+</div>
+<!-- Inline Micro-interaction Script for Clinical Toggles -->
+<script>
+    // Lightweight tactile feedback simulation
+    document.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if ('vibrate' in navigator) {
+          navigator.vibrate(12);
+        }
+      });
+    });
+  </script>
+</body></html>

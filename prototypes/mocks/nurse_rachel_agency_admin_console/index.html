@@ -1,0 +1,576 @@
+<!DOCTYPE html><html class="" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Nurse Rachel Agency Admin Console - Lakeshore Health Services</title>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<!-- Fonts: Geist, Inter, JetBrains Mono -->
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<!-- Tailwind CSS with Forms and Container Queries -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {darkMode: "class", theme: {extend: {colors: {"tertiary-fixed": "#e1e0ff", surface: "#f8f9ff", "on-error": "#ffffff", "secondary-fixed": "#dae2fd", "surface-dim": "#cbdbf5", "on-secondary": "#ffffff", background: "#f8f9ff", "on-primary-fixed-variant": "#005049", "surface-variant": "#d3e4fe", "surface-bright": "#f8f9ff", "tertiary-fixed-dim": "#c0c1ff", "surface-container-highest": "#d3e4fe", "on-error-container": "#93000a", "secondary-fixed-dim": "#bec6e0", "on-secondary-container": "#5c647a", "on-tertiary-container": "#fffbff", "on-tertiary": "#ffffff", "on-primary-fixed": "#00201d", "surface-container-low": "#eff4ff", "on-primary": "#ffffff", secondary: "#565e74", "error-container": "#ffdad6", "inverse-primary": "#6bd8cb", "on-secondary-fixed-variant": "#3f465c", "surface-tint": "#006a61", "outline-variant": "#bcc9c6", "primary-container": "#008378", "primary-fixed": "#89f5e7", "primary-fixed-dim": "#6bd8cb", "tertiary-container": "#6063ee", "on-background": "#0b1c30", primary: "#00685f", "secondary-container": "#dae2fd", "on-secondary-fixed": "#131b2e", outline: "#6d7a77", "on-tertiary-fixed-variant": "#2f2ebe", "on-surface": "#0b1c30", "inverse-surface": "#213145", "inverse-on-surface": "#eaf1ff", tertiary: "#4648d4", "on-tertiary-fixed": "#07006c", "on-surface-variant": "#3d4947", "surface-container-high": "#dce9ff", "on-primary-container": "#f4fffc", "surface-container": "#e5eeff", error: "#ba1a1a", "surface-container-lowest": "#ffffff"}, borderRadius: {DEFAULT: "0.125rem", lg: "0.25rem", xl: "0.5rem", full: "0.75rem"}, spacing: {"gutter-compact": "0.5rem", "space-sm": "0.375rem", "space-xl": "1.5rem", "margin-mobile": "0.75rem", gutter: "1rem", "space-md": "0.75rem", "space-xs": "0.25rem", margin: "1.5rem", "space-lg": "1rem"}, fontFamily: {"label-md": ["Inter"], "body-sm": ["Inter"], "headline-md": ["Geist"], "body-md": ["Inter"], "headline-lg": ["Geist"], "tabular-data": ["JetBrains Mono"], "headline-xl-mobile": ["Geist"], "headline-xl": ["Geist"], "body-lg": ["Inter"], "label-sm": ["Inter"], "tabular-clock": ["JetBrains Mono"], headline: ["Geist"], display: ["Geist"], body: ["Inter"], label: ["JetBrains Mono"]}, fontSize: {"label-md": ["0.75rem", {lineHeight: "1rem", letterSpacing: "0.02em", fontWeight: "600"}], "body-sm": ["0.75rem", {lineHeight: "1.125rem", fontWeight: "400"}], "headline-md": ["1rem", {lineHeight: "1.375rem", letterSpacing: "-0.01em", fontWeight: "600"}], "body-md": ["0.8125rem", {lineHeight: "1.25rem", fontWeight: "400"}], "headline-lg": ["1.25rem", {lineHeight: "1.625rem", letterSpacing: "-0.015em", fontWeight: "600"}], "tabular-data": ["0.8125rem", {lineHeight: "1.125rem", letterSpacing: "-0.01em", fontWeight: "500"}], "headline-xl-mobile": ["1.375rem", {lineHeight: "1.75rem", letterSpacing: "-0.015em", fontWeight: "600"}], "headline-xl": ["1.75rem", {lineHeight: "2.25rem", letterSpacing: "-0.02em", fontWeight: "600"}], "body-lg": ["0.9375rem", {lineHeight: "1.375rem", fontWeight: "400"}], "label-sm": ["0.6875rem", {lineHeight: "0.875rem", letterSpacing: "0.04em", fontWeight: "600"}], "tabular-clock": ["0.75rem", {lineHeight: "1rem", letterSpacing: "0", fontWeight: "600"}]}}}}
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 1.125rem;
+      line-height: 1;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    .material-symbols-outlined.fill-icon {
+      font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+    /* Subtle scrollbars for high-density clinical panels */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 2px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex flex-col font-body-md text-body-md selection:bg-primary-container selection:text-on-primary-container">
+<!-- ========================================================================= -->
+<!-- 1. TOP NAV BAR (Derived from Shared Component: TopNavBar)                -->
+<!-- ========================================================================= -->
+<header class="bg-surface-container-lowest dark:bg-inverse-surface border-b border-outline-variant dark:border-outline fixed top-0 left-0 right-0 z-40 h-14 px-4 flex items-center justify-between shadow-none select-none">
+<!-- Left Section: Brand & Agency Identity -->
+<div class="flex items-center gap-3 shrink-0">
+<div class="flex items-center justify-center w-8 h-8 rounded-lg bg-primary-container text-on-primary-container">
+<span class="material-symbols-outlined fill-icon text-on-primary" data-icon="local_hospital">local_hospital</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="text-headline-md font-headline-md font-semibold text-on-surface dark:text-inverse-on-surface tracking-tight leading-none">
+            Lakeshore Health Services
+          </span>
+<span class="text-label-sm font-label-sm px-1.5 py-0.5 rounded bg-surface-container-high text-secondary border border-outline-variant">
+            WI-PCA-44910
+          </span>
+</div>
+<div class="text-[0.6875rem] leading-tight text-secondary">
+          Nurse Rachel Agency Admin Console • Supervisory Clinical Portal
+        </div>
+</div>
+</div>
+<!-- Tenant Selector Dropdown -->
+<div class="hidden xl:flex items-center gap-2 border-l border-r border-outline-variant px-3 py-1 bg-surface-container-low rounded-lg">
+<span class="material-symbols-outlined text-primary text-sm" data-icon="domain">domain</span>
+<div class="flex flex-col">
+<span class="text-[0.625rem] text-secondary font-semibold uppercase tracking-wider">Tenant / Payer Gateway</span>
+<div class="flex items-center gap-1 cursor-pointer">
+<span class="text-label-sm font-label-sm text-on-surface font-semibold">Medicaid LTC / ForwardHealth (Wisconsin Division of Medicaid)</span>
+<span class="material-symbols-outlined text-xs text-secondary" data-icon="expand_more">expand_more</span>
+</div>
+</div>
+</div>
+<!-- Telemetry & Sentinel Telemetry Indicators -->
+<div class="hidden lg:flex items-center gap-2">
+<!-- EVV Status Beacon -->
+<div class="flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-container border border-outline-variant">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+</span>
+<span class="text-label-sm font-label-sm text-primary font-semibold">Sandata Alt-EVV Active (mTLS 1.3)</span>
+<span class="text-tabular-clock font-tabular-clock text-secondary font-mono text-[0.6875rem] ml-1">42ms</span>
+</div>
+<!-- AI Sentinel Badge -->
+<div class="flex items-center gap-1.5 px-2.5 py-1 rounded bg-tertiary-fixed border border-tertiary-container/30 text-on-tertiary-fixed-variant">
+<span class="material-symbols-outlined text-tertiary text-sm" data-icon="smart_toy">smart_toy</span>
+<div class="flex flex-col">
+<span class="text-label-sm font-label-sm font-semibold leading-tight text-tertiary">Nurse Rachel AI: Triage Active</span>
+<span class="text-[0.625rem] leading-none text-secondary">Sentinel v4.2 Autonomous</span>
+</div>
+</div>
+</div>
+<!-- Navigation Links from Shared Component TopNavBar -->
+<nav class="hidden 2xl:flex items-center gap-5 text-label-md font-label-md">
+<a class="text-secondary hover:text-on-surface font-normal transition-colors" href="#">LTC ForwardHealth</a>
+<a class="text-primary border-b-2 border-primary pb-1 font-semibold" href="#">Sandata EVV Live</a>
+<a class="text-secondary hover:text-on-surface font-normal transition-colors" href="#">Compliance Roster</a>
+<a class="text-secondary hover:text-on-surface font-normal transition-colors" href="#">Billing &amp; Claims</a>
+<a class="text-secondary hover:text-on-surface font-normal transition-colors" href="#">Authorizations</a>
+</nav>
+<!-- Global Client Search Bar -->
+<div class="relative w-64 md:w-72">
+<span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-secondary text-base pointer-events-none" data-icon="search">search</span>
+<input class="w-full h-8 pl-8 pr-3 bg-surface-container-low rounded border border-outline-variant text-body-sm font-body-sm text-on-surface placeholder:text-secondary focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all" placeholder="Search client, 10-digit MID, PCW..." type="text">
+<kbd class="absolute right-2 top-1/2 -translate-y-1/2 hidden md:inline-block px-1 py-0.2 bg-surface-container text-[0.625rem] font-mono text-secondary rounded border border-outline-variant">⌘K</kbd>
+</div>
+<!-- Right Utility Items & Rachel Profile -->
+<div class="flex items-center gap-2 shrink-0">
+<!-- Sync Button -->
+<button aria-label="Toggle Light and Dark Mode" class="h-8 px-2.5 flex items-center gap-1.5 rounded border border-outline-variant bg-surface-container-low hover:bg-surface-container text-secondary hover:text-on-surface transition-colors" id="theme-toggle-btn" onclick="document.documentElement.classList.toggle('dark'); const icon = this.querySelector('[data-theme-icon]'); const text = this.querySelector('[data-theme-label]'); if (document.documentElement.classList.contains('dark')) { icon.textContent = 'dark_mode'; text.textContent = 'Dark'; } else { icon.textContent = 'light_mode'; text.textContent = 'Light'; }" title="Toggle Light / Dark Mode"><span class="material-symbols-outlined text-sm text-primary" data-icon="dark_mode" data-theme-icon="">dark_mode</span><span class="text-label-sm font-label-sm font-medium" data-theme-label="">Dark</span></button><button class="h-8 w-8 flex items-center justify-center rounded hover:bg-surface-container text-secondary hover:text-on-surface transition-colors" title="Sync Sandata &amp; ForwardHealth">
+<span class="material-symbols-outlined text-base" data-icon="sync">sync</span>
+</button>
+<!-- Notification Bell -->
+<button class="relative h-8 w-8 flex items-center justify-center rounded hover:bg-surface-container text-secondary hover:text-on-surface transition-colors" title="Pending Notifications">
+<span class="material-symbols-outlined text-base" data-icon="notifications">notifications</span>
+<span class="absolute 1 top-1 right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-error text-[0.5625rem] font-bold text-on-error">5</span>
+</button>
+<div class="h-5 w-px bg-outline-variant mx-1"></div>
+<!-- User Profile Card -->
+<div class="flex items-center gap-2 pl-1 cursor-pointer group">
+<div class="relative">
+<img class="w-8 h-8 rounded-full border border-outline-variant object-cover bg-surface-container-high" data-alt="Close-up professional photographic portrait of Nurse Rachel Vance RN in hospital-grade clinical scrubs, smiling with clinical supervisor credentials badge visible, photographed in a bright, clean, sterile hospital environment with soft high-key clinical lighting and calm slate background tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBjJqrpuKru2mnrQ0oR0X8ifp-KqsQbRw0v9fVLo5lG_9TAnS-ItKPE-XOvoPfxFB6tYbGAU3DlqIMTzryUWMgvCRg7xdI6FKkrxSOjCNsdpcp3-pQLBSaR61B5IfIDSqT7dtNbP17ukAJSmcuMXRcWCr8bCLw6atExK84KuMrC8EfN78M005-JVLEyeWUwkDwl0fsyhEKHSo3RlU7Uib4KAmcmkHmfUpDddZQXH1UYbOha8-KbSK8paKMVPRTDRX5cHy9rO7SSKIY">
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-primary ring-2 ring-surface-container-lowest"></span>
+</div>
+<div class="hidden sm:flex flex-col text-left">
+<span class="text-label-sm font-label-sm font-semibold text-on-surface leading-tight group-hover:text-primary transition-colors">Rachel Vance, RN, BSN</span>
+<span class="text-[0.625rem] text-secondary leading-none">Clinical Supervisor</span>
+</div>
+<span class="material-symbols-outlined text-secondary text-xs" data-icon="arrow_drop_down">arrow_drop_down</span>
+</div>
+</div>
+</header>
+<!-- ========================================================================= -->
+<!-- 2. SIDE RAIL (Derived from Shared Component: SideNavBar)                  -->
+<!-- ========================================================================= -->
+<aside class="fixed left-0 top-14 bottom-0 w-60 z-30 flex flex-col justify-between bg-surface-container-lowest dark:bg-inverse-surface border-r border-outline-variant dark:border-outline select-none">
+<!-- Top Sentinel Rail Header -->
+<div>
+<div class="p-3 border-b border-outline-variant/60 flex items-center gap-2.5 bg-surface-container-low">
+<div class="w-7 h-7 rounded bg-tertiary-fixed text-tertiary flex items-center justify-center font-bold text-xs">
+<span class="material-symbols-outlined text-sm" data-icon="smart_toy">smart_toy</span>
+</div>
+<div class="flex flex-col overflow-hidden">
+<div class="flex items-center gap-1.5">
+<span class="text-label-sm font-label-sm text-on-surface font-semibold truncate">Rachel AI Sentinel</span>
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary animate-pulse"></span>
+</div>
+<span class="text-[0.625rem] text-secondary truncate">Autonomous Clinical Triage</span>
+</div>
+</div>
+<!-- Action Trigger: Assemble PA Packet -->
+<div class="p-2.5">
+<button class="w-full h-8 px-3 rounded bg-primary text-on-primary text-label-sm font-label-sm flex items-center justify-center gap-1.5 hover:bg-primary-container active:scale-[0.98] transition-all shadow-none">
+<span class="material-symbols-outlined text-sm" data-icon="assignment_add">assignment_add</span>
+<span class="">Assemble PA Packet</span>
+</button>
+</div>
+<!-- Primary Rail Tabs (6 tabs from JSON) -->
+<nav class="space-y-0.5 px-2 mt-1">
+<!-- 1. Command Overview (Active) -->
+<a class="bg-surface-container dark:bg-surface-container-high text-primary dark:text-inverse-primary font-semibold border-l-2 border-primary dark:border-inverse-primary flex items-center gap-2.5 px-3 py-2 text-label-sm font-label-sm rounded-r transition-colors" href="#">
+<span class="material-symbols-outlined text-base" data-icon="dashboard">dashboard</span>
+<span class="">Command Overview</span>
+</a>
+<!-- 2. DHS 105.17 Roster -->
+<a class="text-secondary dark:text-secondary-fixed-dim hover:bg-surface-container-low dark:hover:bg-surface-container hover:text-on-surface flex items-center justify-between px-3 py-2 text-label-sm font-label-sm rounded transition-colors" href="#">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-base" data-icon="clinical_notes">clinical_notes</span>
+<span class="">DHS 105.17 Roster</span>
+</div>
+<span class="px-1.5 py-0.2 text-[0.625rem] rounded bg-error-container text-on-error-container font-mono font-bold">3 Due</span>
+</a>
+<!-- 3. Prior-Auth Packets -->
+<a class="text-secondary dark:text-secondary-fixed-dim hover:bg-surface-container-low dark:hover:bg-surface-container hover:text-on-surface flex items-center justify-between px-3 py-2 text-label-sm font-label-sm rounded transition-colors" href="#">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-base" data-icon="assignment_turned_in">assignment_turned_in</span>
+<span class="">Prior-Auth Packets</span>
+</div>
+<span class="px-1.5 py-0.2 text-[0.625rem] rounded bg-surface-container-highest text-secondary font-mono">11</span>
+</a>
+<!-- 4. Physician eFax Magic -->
+<a class="text-secondary dark:text-secondary-fixed-dim hover:bg-surface-container-low dark:hover:bg-surface-container hover:text-on-surface flex items-center justify-between px-3 py-2 text-label-sm font-label-sm rounded transition-colors" href="#">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-base" data-icon="send_and_archive">send_and_archive</span>
+<span class="">Physician eFax Magic</span>
+</div>
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+</a>
+<!-- 5. F2F Encounters -->
+<a class="text-secondary dark:text-secondary-fixed-dim hover:bg-surface-container-low dark:hover:bg-surface-container hover:text-on-surface flex items-center gap-2.5 px-3 py-2 text-label-sm font-label-sm rounded transition-colors" href="#">
+<span class="material-symbols-outlined text-base" data-icon="vital_signs">vital_signs</span>
+<span class="">F2F Encounters</span>
+</a>
+<!-- 6. AI Sentinel Logs -->
+<a class="text-secondary dark:text-secondary-fixed-dim hover:bg-surface-container-low dark:hover:bg-surface-container hover:text-on-surface flex items-center gap-2.5 px-3 py-2 text-label-sm font-label-sm rounded transition-colors" href="#">
+<span class="material-symbols-outlined text-base text-tertiary" data-icon="smart_toy">smart_toy</span>
+<span class="">AI Sentinel Logs</span>
+</a>
+</nav>
+</div>
+<!-- Rail Footer Links & Agency State -->
+<div class="p-2 border-t border-outline-variant space-y-1 bg-surface-container-lowest">
+<a class="text-secondary hover:bg-surface-container-low hover:text-on-surface flex items-center justify-between px-3 py-1.5 text-label-sm font-label-sm rounded transition-colors" href="#">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-sm text-primary" data-icon="cloud_done">cloud_done</span>
+<span class="">EVV Sandata Sync</span>
+</div>
+<span class="text-[0.625rem] text-primary font-mono font-semibold">LIVE</span>
+</a>
+<a class="text-secondary hover:bg-surface-container-low hover:text-on-surface flex items-center gap-2 px-3 py-1.5 text-label-sm font-label-sm rounded transition-colors" href="#">
+<span class="material-symbols-outlined text-sm" data-icon="settings">settings</span>
+<span class="">Agency Settings</span>
+</a>
+<!-- Compact Agency Compliance Verification Stamp -->
+<div class="mt-2 p-2 rounded bg-surface-container-low border border-outline-variant/50 text-[0.625rem] text-secondary">
+<div class="flex items-center justify-between font-semibold text-on-surface mb-0.5">
+<span class="">WI DHS 105.17 Compliant</span>
+<span class="material-symbols-outlined text-xs text-primary" data-icon="verified">verified</span>
+</div>
+<div class="">Supervisory Period: Q4 2024</div>
+<div class="text-primary font-mono text-[0.5625rem] mt-0.5">RN Lic: WI-RN-284910-30</div>
+</div>
+</div>
+</aside>
+<!-- ========================================================================= -->
+<!-- MAIN WORKSPACE CONTENT CONTAINER (Offset for Fixed Header & Sidebar)      -->
+<!-- ========================================================================= -->
+<main class="ml-60 mt-14 p-4 flex-1 flex flex-col space-y-4 min-w-0">
+<!-- ======================================================================= -->
+<!-- 2. EXECUTIVE METRICS BAR (KPI Summary Cards across top)                 -->
+<!-- ======================================================================= -->
+<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+<!-- Metric 1: Active Clients -->
+<div class="bg-surface-container-lowest p-3 rounded-lg border border-outline-variant shadow-none flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<span class="text-label-sm font-label-sm text-secondary uppercase tracking-wider">Active Clients</span>
+<span class="material-symbols-outlined text-primary text-base" data-icon="groups">groups</span>
+</div>
+<div class="mt-1">
+<div class="flex items-baseline gap-2">
+<span class="text-headline-xl font-headline-xl font-bold text-on-surface font-tabular-data leading-none">142</span>
+<span class="text-[0.6875rem] font-semibold text-primary px-1 rounded bg-surface-container">+4 New</span>
+</div>
+<p class="text-body-sm font-body-sm text-secondary mt-1 text-[0.6875rem] truncate">
+            134 Medicaid Title XIX • 8 Family Care/IRIS
+          </p>
+</div>
+<div class="mt-2 pt-2 border-t border-outline-variant/40 flex justify-between items-center text-[0.625rem] text-secondary">
+<span class="">Monthly Growth</span>
+<span class="font-mono text-primary font-semibold">98.2% Retention</span>
+</div>
+</div>
+<!-- Metric 2: 60-Day RN Clock Sentinel (Dual Alert) -->
+<div class="bg-surface-container-lowest p-3 rounded-lg border border-outline-variant shadow-none flex flex-col justify-between"><div class="flex items-start justify-between"><div class="flex items-center gap-1.5"><span class="text-label-sm font-label-sm text-secondary uppercase tracking-wider">60-Day RN Clock</span><span class="material-symbols-outlined text-xs text-primary animate-pulse" data-icon="alarm">alarm</span></div><span class="text-label-sm font-label-sm px-1.5 py-0.2 rounded bg-surface-container text-secondary font-mono">132 Compliant / Active</span></div><div class="mt-1 flex items-center gap-3"><div class="flex items-baseline gap-1"><span class="text-headline-xl font-headline-xl font-bold text-error font-tabular-data leading-none">2</span><span class="text-label-sm font-label-sm font-bold text-error uppercase">Overdue</span></div><div class="h-6 w-px bg-outline-variant"></div><div class="flex items-baseline gap-1"><span class="text-headline-xl font-headline-xl font-bold text-primary font-tabular-data leading-none">1</span><span class="text-label-sm font-label-sm font-bold text-primary uppercase">In-Transit</span></div><div class="h-6 w-px bg-outline-variant"></div><div class="flex items-baseline gap-1"><span class="text-headline-xl font-headline-xl font-bold text-secondary-container text-on-secondary-fixed font-tabular-data leading-none">8</span><span class="text-label-sm font-label-sm font-semibold text-secondary uppercase">&lt; 7 Days</span></div></div><div class="mt-2 pt-2 border-t border-outline-variant/40 flex justify-between items-center text-[0.625rem]"><span class="text-secondary">DHS 105.17 Recert</span><span class="text-primary font-semibold flex items-center gap-0.5"><span class="material-symbols-outlined text-[0.625rem]">verified_user</span> 1 RN En Route (Dorothy Z.)</span></div></div>
+<!-- Metric 3: Active Hospital Holds -->
+<div class="bg-surface-container-lowest p-3 rounded-lg border border-outline-variant shadow-none flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<span class="text-label-sm font-label-sm text-secondary uppercase tracking-wider">Active Hospital Holds</span>
+<span class="material-symbols-outlined text-secondary text-base" data-icon="local_hospital">local_hospital</span>
+</div>
+<div class="mt-1">
+<div class="flex items-baseline gap-2">
+<span class="text-headline-xl font-headline-xl font-bold text-on-surface font-tabular-data leading-none">2</span>
+<span class="text-[0.6875rem] font-semibold text-secondary-fixed-dim bg-secondary-fixed text-on-secondary-fixed px-1.5 py-0.2 rounded">EVV Billing Frozen</span>
+</div>
+<p class="text-body-sm font-body-sm text-secondary mt-1 text-[0.6875rem] truncate">
+            Discharge Tracker Active • 0 Overlap Flags
+          </p>
+</div>
+<div class="mt-2 pt-2 border-t border-outline-variant/40 flex justify-between items-center text-[0.625rem] text-secondary">
+<span class="">St. Luke's &amp; Froedtert</span>
+<span class="font-mono text-primary">Inpatient Monitored</span>
+</div>
+</div>
+<!-- Metric 4: Prior Auth (PA) Burn Rate -->
+<div class="bg-surface-container-lowest p-3 rounded-lg border border-outline-variant shadow-none flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<span class="text-label-sm font-label-sm text-secondary uppercase tracking-wider">PA Burn Rate</span>
+<span class="material-symbols-outlined text-primary text-base" data-icon="donut_large">donut_large</span>
+</div>
+<div class="mt-1">
+<div class="flex items-baseline gap-2">
+<span class="text-headline-xl font-headline-xl font-bold text-on-surface font-tabular-data leading-none">87%</span>
+<span class="text-[0.6875rem] text-secondary font-mono">10,831 / 12,450h</span>
+</div>
+<div class="w-full bg-surface-container h-1.5 rounded-full mt-2 overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 87%"></div>
+</div>
+</div>
+<div class="mt-2 pt-2 border-t border-outline-variant/40 flex justify-between items-center text-[0.625rem]"><span class="text-secondary">Submission Queue</span><span class="font-mono font-semibold text-primary flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-primary animate-ping"></span>10 In Queue • 1 In MMIS Clearance</span></div>
+</div>
+<!-- Metric 5: Clean Claim Parity -->
+<div class="bg-surface-container-lowest p-3 rounded-lg border border-outline-variant shadow-none flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<span class="text-label-sm font-label-sm text-secondary uppercase tracking-wider">Clean Claim Parity</span>
+<span class="material-symbols-outlined text-primary text-base" data-icon="check_circle">check_circle</span>
+</div>
+<div class="mt-1">
+<div class="flex items-baseline gap-2">
+<span class="text-headline-xl font-headline-xl font-bold text-primary font-tabular-data leading-none">100%</span>
+<span class="text-[0.6875rem] text-primary font-semibold px-1 rounded bg-surface-container">0 Rejections</span>
+</div>
+<p class="text-body-sm font-body-sm text-secondary mt-1 text-[0.6875rem] truncate">
+            EVV GPS Auto-Attested • Zero DHS Anomalies
+          </p>
+</div>
+<div class="mt-2 pt-2 border-t border-outline-variant/40 flex justify-between items-center text-[0.625rem] text-secondary">
+<span class="">MMIS Payer Audit</span>
+<span class="font-mono text-primary font-semibold">100% Pass Rate</span>
+</div>
+</div>
+</section>
+<!-- ======================================================================= -->
+<!-- 3. MAIN SPLIT WORKSPACE (Wide Table ~72% | AI Sentinel Rail ~28%)       -->
+<!-- ======================================================================= -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1 items-start">
+<!-- ===================================================================== -->
+<!-- LEFT PANEL: CLIENT CARE ROSTER (72% -> col-span-12 lg:col-span-8 2xl:col-span-9) -->
+<!-- ===================================================================== -->
+<section class="lg:col-span-8 2xl:col-span-9 bg-surface-container-lowest rounded-lg border border-outline-variant shadow-none flex flex-col overflow-hidden">
+<!-- Table Toolbar & Filters -->
+<div class="p-3 border-b border-outline-variant flex flex-wrap items-center justify-between gap-3 bg-surface-container-lowest">
+<!-- Category Tabs -->
+<div class="flex items-center gap-1 overflow-x-auto pb-1 sm:pb-0"><button class="px-2.5 py-1 rounded text-label-sm font-label-sm bg-surface-container-low text-secondary hover:text-on-surface hover:bg-surface-container transition-colors whitespace-nowrap">All Clients (142)</button><button class="px-2.5 py-1 rounded text-label-sm font-label-sm bg-primary text-on-primary font-semibold shadow-none whitespace-nowrap flex items-center gap-1.5"><span class="material-symbols-outlined text-xs">alarm</span><span class="">RN Supervision Due</span><span class="px-1.5 py-0.2 bg-error text-on-error rounded text-[0.5625rem] font-bold">11</span></button><button class="px-2.5 py-1 rounded text-label-sm font-label-sm bg-surface-container-low text-secondary hover:text-on-surface hover:bg-surface-container transition-colors whitespace-nowrap flex items-center gap-1"><span class="">Hospital Holds</span><span class="px-1 py-0.2 bg-secondary text-on-secondary rounded text-[0.5625rem] font-bold">2</span></button><button class="px-2.5 py-1 rounded text-label-sm font-label-sm bg-surface-container-low text-secondary hover:text-on-surface hover:bg-surface-container transition-colors whitespace-nowrap">PA Renewal Queue (14)</button><button class="px-2.5 py-1 rounded text-label-sm font-label-sm bg-surface-container-low text-secondary hover:text-on-surface hover:bg-surface-container transition-colors whitespace-nowrap">Pending F-11133 (6)</button></div>
+<!-- Quick Table Utility Buttons -->
+<div class="flex items-center gap-2">
+<button class="h-7 px-2 text-label-sm font-label-sm rounded border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-secondary flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-xs" data-icon="filter_list">filter_list</span>
+<span class="">Filter View</span>
+</button>
+<button class="h-7 px-2 text-label-sm font-label-sm rounded border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-secondary flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-xs" data-icon="download">download</span>
+<span class="">Export CSV</span>
+</button>
+<button class="h-7 px-2.5 text-label-sm font-label-sm rounded bg-surface-container text-on-surface hover:bg-surface-container-high flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-xs" data-icon="tune">tune</span>
+<span class="">Batch Actions</span>
+</button>
+</div>
+</div>
+<!-- High-Density Clinical Grid -->
+<div class="px-3.5 py-2.5 bg-primary-container text-on-primary-container border-b border-primary/20 flex flex-wrap items-center justify-between gap-2 text-xs"><div class="flex items-center gap-2.5"><div class="flex items-center justify-center w-6 h-6 rounded-full bg-primary text-on-primary shrink-0"><span class="material-symbols-outlined text-sm animate-pulse">directions_car</span></div><div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2"><span class="font-bold font-headline-md text-on-primary-container text-label-md flex items-center gap-1">RN In-Transit • Urgent Dispatch Executed <span class="px-1.5 py-0.2 rounded bg-primary text-on-primary text-[0.625rem] font-mono font-bold uppercase tracking-wider">Dorothy G. Zimmerman (MID: 9811402911)</span></span><span class="text-[0.6875rem] text-on-primary-container/90">Supervising RN Rachel Vance, BSN dispatched via Priority Transit • ETA 18 mins • Geofence lock &amp; Wis. Admin. Code § DHS 105.17(2)(b) attestation protocol armed</span></div></div><div class="flex items-center gap-2 shrink-0"><span class="font-mono font-semibold text-[0.625rem] px-2 py-0.5 rounded bg-surface-container-lowest text-primary flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-primary animate-ping"></span> LIVE TELEMETRY ACTIVE</span></div></div><div class="px-3 py-2 bg-error-container/20 border-b border-error/20 flex flex-wrap items-center justify-between gap-2"><div class="flex items-center gap-2"><span class="material-symbols-outlined text-error text-base">warning</span><div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2"><span class="font-semibold text-on-surface text-label-md">Overdue &amp; Critical 60-Day RN Clinical Supervision Queue (WI DHS 105.17)</span><span class="px-1.5 py-0.2 rounded bg-error text-on-error text-[0.625rem] font-bold font-mono">3 DHS Non-Compliant</span><span class="px-1.5 py-0.2 rounded bg-surface-container text-secondary text-[0.625rem] font-semibold font-mono">8 Warning (&lt;7d)</span></div></div><div class="text-[0.625rem] text-error font-medium flex items-center gap-1 font-mono"><span class="material-symbols-outlined text-xs">gavel</span>Mandatory Supervisory Visit Frequency: Every 60 Calendar Days</div></div><div class="overflow-x-auto">
+<table class="w-full text-left border-collapse text-body-md font-body-md">
+<thead>
+<tr class="h-8 bg-surface-container-low border-b border-outline-variant text-label-sm font-label-sm text-secondary uppercase tracking-wider select-none">
+<th class="px-3 py-1 w-6">
+<input class="rounded border-outline-variant text-primary focus:ring-0 w-3.5 h-3.5" type="checkbox">
+</th>
+<th class="px-3 py-1 font-semibold">Client Name &amp; Medicaid MID</th>
+<th class="px-3 py-1 font-semibold">Assigned PCW &amp; EVV Status</th>
+<th class="px-3 py-1 font-semibold">60-Day RN Clock (DHS 105.17)</th>
+<th class="px-3 py-1 font-semibold">Hospital Hold Status</th>
+<th class="px-3 py-1 font-semibold">Prior-Auth (PA) Expiration</th>
+<th class="px-3 py-1 font-semibold text-right">Quick Clinical Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/60"><!-- ROW 1: Dorothy G. Zimmerman (Overdue 64/60, 4d Overdue) --><tr class="h-11 bg-surface-container-low hover:bg-surface-container transition-colors group border-l-2 border-primary"><td class="px-3 py-1 text-center"><input class="rounded border-outline-variant text-primary focus:ring-0 w-3.5 h-3.5" type="checkbox" checked=""></td><td class="px-3 py-1"><div class="flex items-center gap-2"><div class="w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-xs font-mono shrink-0">DZ</div><div><div class="flex items-center gap-1.5"><span class="font-semibold text-on-surface leading-tight hover:text-primary cursor-pointer">Dorothy G. Zimmerman</span><span class="text-[0.625rem] text-secondary font-mono">79yo</span><span class="px-1.5 py-0.2 rounded bg-primary text-on-primary text-[0.5625rem] font-bold flex items-center gap-0.5"><span class="w-1 h-1 rounded-full bg-white animate-ping"></span>DISPATCHED • EN ROUTE</span></div><div class="flex items-center gap-2 text-[0.6875rem] text-secondary"><span class="font-mono text-tabular-data">MID: 9811402911</span><span class="text-outline-variant">•</span><span class="font-mono text-on-surface font-semibold">T1019 PCW 36h/wk</span></div></div></div></td><td class="px-3 py-1"><div class="flex flex-col"><span class="text-on-surface font-medium leading-tight">Elena Rostova, PCW</span><div class="flex items-center gap-1.5 mt-0.5"><span class="inline-flex items-center gap-1 text-[0.625rem] font-semibold uppercase tracking-wider px-1.5 py-0.2 rounded bg-surface-container text-primary border border-outline-variant">EVV On-Site</span><span class="text-[0.625rem] font-mono text-secondary">(414) 732-9011</span></div></div></td><td class="px-3 py-1"><div class="w-44"><div class="flex items-center justify-between text-[0.6875rem] font-mono leading-none mb-1"><span class="font-bold text-primary font-tabular-clock">RN Rachel Vance</span><span class="text-[0.625rem] font-bold px-1 rounded bg-primary text-on-primary">ETA 18 mins</span></div><div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden"><div class="bg-primary h-full rounded-full" style="width: 100%"></div></div><span class="text-[0.5625rem] text-primary font-bold mt-0.5 block">Arrival Est. 10:14 AM CST • Recoupment Lock</span></div></td><td class="px-3 py-1"><div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span><span class="text-label-sm font-label-sm text-primary font-semibold">Transit Locked</span></div><span class="text-[0.625rem] text-secondary block font-mono">DHS 105.17 Protocol Armed</span></td><td class="px-3 py-1"><div><span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[0.6875rem] font-label-sm bg-surface-container text-primary border border-outline-variant font-mono"><span class="material-symbols-outlined text-xs">check_circle</span>PA #92834 Active</span><span class="text-[0.625rem] text-secondary block mt-0.5 font-mono">Exp Mar 15, 2025</span></div></td><td class="px-3 py-1 text-right"><div class="flex items-center justify-end gap-1.5"><button class="h-7 px-2.5 rounded bg-surface-container-high border border-outline-variant text-primary text-label-sm font-label-sm flex items-center gap-1 hover:bg-surface-container transition-colors font-semibold shadow-none"><span class="material-symbols-outlined text-xs">navigation</span><span class="">Track RN GPS</span></button><button class="h-7 w-7 rounded flex items-center justify-center hover:bg-surface-container text-secondary"><span class="material-symbols-outlined text-sm">more_vert</span></button></div></td></tr><!-- ROW 2: Arthur Kowalski (Overdue 61/60 + Hospital Hold Active) --><tr class="h-11 bg-error-container/20 hover:bg-error-container/30 transition-colors group"><td class="px-3 py-1 text-center"><input class="rounded border-outline-variant text-primary focus:ring-0 w-3.5 h-3.5" type="checkbox"></td><td class="px-3 py-1"><div class="flex items-center gap-2"><div class="w-7 h-7 rounded-full bg-error-container flex items-center justify-center font-bold text-xs text-on-error-container font-mono shrink-0">AK</div><div><div class="flex items-center gap-1.5"><span class="font-semibold text-on-surface leading-tight hover:text-primary cursor-pointer">Arthur Kowalski</span><span class="text-[0.625rem] text-secondary font-mono">84yo</span><span class="px-1 py-0.2 rounded bg-error text-on-error text-[0.5625rem] font-bold">1d OVERDUE</span></div><div class="flex items-center gap-2 text-[0.6875rem] text-secondary"><span class="font-mono text-tabular-data">MID: 3391028471</span><span class="text-outline-variant">•</span><span class="font-mono text-on-surface font-semibold">T1019 PCW 40h/wk</span></div></div></div></td><td class="px-3 py-1"><div class="flex flex-col"><span class="text-on-surface font-medium leading-tight">Darius Miller, PCW</span><div class="flex items-center gap-1.5 mt-0.5"><span class="inline-flex items-center gap-1 text-[0.625rem] font-bold uppercase tracking-wider px-1.5 py-0.2 rounded bg-surface-container-highest text-secondary border border-outline-variant">Shift Suspended</span><span class="text-[0.625rem] font-mono text-secondary">(414) 229-7104</span></div></div></td><td class="px-3 py-1"><div class="w-44"><div class="flex items-center justify-between text-[0.6875rem] font-mono leading-none mb-1"><span class="font-bold text-error font-tabular-clock">Day 61/60</span><span class="text-[0.625rem] font-bold px-1 rounded bg-error text-on-error">1d Non-Compliant</span></div><div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden"><div class="bg-error h-full rounded-full" style="width: 100%"></div></div><span class="text-[0.5625rem] text-error font-semibold mt-0.5 block">Urgent Recoupment Risk</span></div></td><td class="px-3 py-1"><div class="flex flex-col"><div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-error animate-ping"></span><span class="text-label-sm font-label-sm text-error font-bold">Active Hold — EVV Frozen</span></div><span class="text-[0.625rem] text-on-surface font-medium">Aurora St. Luke's (Adm: 10/24)</span></div></td><td class="px-3 py-1"><div><span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[0.6875rem] font-label-sm bg-error-container text-on-error-container border border-error/30 font-mono"><span class="material-symbols-outlined text-xs">warning</span>Day 358/365 — Critical</span><span class="text-[0.625rem] text-secondary block mt-0.5 font-mono">PA #88190 exp 7 Days</span></div></td><td class="px-3 py-1 text-right"><div class="flex items-center justify-end gap-1.5"><button class="h-7 px-2 rounded bg-error text-on-error text-label-sm font-label-sm flex items-center gap-1 hover:bg-error/90 transition-colors font-semibold"><span class="material-symbols-outlined text-xs">phone_forwarded</span><span class="">Dispatch RN</span></button><button class="h-7 px-2 rounded bg-surface-container-lowest hover:bg-surface-container-low text-secondary text-label-sm font-label-sm flex items-center gap-1 border border-outline-variant" title="Hospital Discharge Tracking"><span class="material-symbols-outlined text-xs">clinical_notes</span></button></div></td></tr><!-- ROW 3: Mary Lou Hemphill (Overdue 62/60, 2d Overdue) --><tr class="h-11 bg-error-container/20 hover:bg-error-container/30 transition-colors group"><td class="px-3 py-1 text-center"><input class="rounded border-outline-variant text-primary focus:ring-0 w-3.5 h-3.5" type="checkbox"></td><td class="px-3 py-1"><div class="flex items-center gap-2"><div class="w-7 h-7 rounded-full bg-error text-on-error flex items-center justify-center font-bold text-xs font-mono shrink-0">MH</div><div><div class="flex items-center gap-1.5"><span class="font-semibold text-on-surface leading-tight hover:text-primary cursor-pointer">Mary Lou Hemphill</span><span class="text-[0.625rem] text-secondary font-mono">68yo</span><span class="px-1 py-0.2 rounded bg-error text-on-error text-[0.5625rem] font-bold">2d OVERDUE</span></div><div class="flex items-center gap-2 text-[0.6875rem] text-secondary"><span class="font-mono text-tabular-data">MID: 4410294812</span><span class="text-outline-variant">•</span><span class="font-mono text-on-surface font-semibold">T1019 PCW 30h/wk</span></div></div></div></td><td class="px-3 py-1"><div class="flex flex-col"><span class="text-on-surface font-medium leading-tight">Kofi Adjei, PCW</span><div class="flex items-center gap-1.5 mt-0.5"><span class="inline-flex items-center gap-1 text-[0.625rem] font-semibold uppercase tracking-wider px-1.5 py-0.2 rounded bg-surface-container text-primary border border-outline-variant">EVV Compliant</span><span class="text-[0.625rem] font-mono text-secondary">(414) 551-9920</span></div></div></td><td class="px-3 py-1"><div class="w-44"><div class="flex items-center justify-between text-[0.6875rem] font-mono leading-none mb-1"><span class="font-bold text-error font-tabular-clock">Day 62/60</span><span class="text-[0.625rem] font-bold px-1 rounded bg-error text-on-error">2d Non-Compliant</span></div><div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden"><div class="bg-error h-full rounded-full" style="width: 100%"></div></div><span class="text-[0.5625rem] text-error font-semibold mt-0.5 block">Physician F-11133 Pending</span></div></td><td class="px-3 py-1"><div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-primary"></span><span class="text-label-sm font-label-sm text-primary font-semibold">Home — Active</span></div><span class="text-[0.625rem] text-secondary block font-mono">Geofence Pass</span></td><td class="px-3 py-1"><div><span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[0.6875rem] font-label-sm bg-surface-container-low text-secondary border border-outline-variant font-mono">PA #77192 Active</span><span class="text-[0.625rem] text-secondary block mt-0.5 font-mono">Exp Jan 2025</span></div></td><td class="px-3 py-1 text-right"><div class="flex items-center justify-end gap-1.5"><button class="h-7 px-2.5 rounded bg-error text-on-error text-label-sm font-label-sm flex items-center gap-1 hover:bg-error/90 transition-colors font-semibold shadow-none"><span class="material-symbols-outlined text-xs">emergency_home</span><span class="">Dispatch RN</span></button><button class="h-7 w-7 rounded flex items-center justify-center hover:bg-surface-container text-secondary"><span class="material-symbols-outlined text-sm">more_vert</span></button></div></td></tr><!-- ROW 4: Eleanor M. Jenkins (Critical Amber 58/60, Due in 48h) --><tr class="h-11 hover:bg-surface-container-low/70 transition-colors group"><td class="px-3 py-1 text-center"><input class="rounded border-outline-variant text-primary focus:ring-0 w-3.5 h-3.5" type="checkbox"></td><td class="px-3 py-1"><div class="flex items-center gap-2"><div class="w-7 h-7 rounded-full bg-surface-container flex items-center justify-center font-bold text-xs text-primary font-mono shrink-0">EJ</div><div><div class="flex items-center gap-1.5"><span class="font-semibold text-on-surface hover:text-primary cursor-pointer leading-tight">Eleanor M. Jenkins</span><span class="text-[0.625rem] text-secondary font-mono">79yo</span><span class="px-1 py-0.2 rounded bg-error-container text-on-error-container text-[0.5625rem] font-bold">48h CRITICAL</span><span class="px-1.5 py-0.2 rounded bg-primary text-on-primary text-[0.5625rem] font-bold font-mono">EDI 278 TRANSMITTED</span></div><div class="flex items-center gap-2 text-[0.6875rem] text-secondary"><span class="font-mono text-tabular-data">MID: 9840218843</span><span class="text-outline-variant">•</span><span class="font-mono text-primary font-semibold">T1019 PCW 35h/wk</span></div></div></div></td><td class="px-3 py-1"><div class="flex flex-col"><span class="text-on-surface font-medium leading-tight">Brenda Thorne, PCW</span><div class="flex items-center gap-1.5 mt-0.5"><span class="inline-flex items-center gap-1 text-[0.625rem] font-bold uppercase tracking-wider px-1.5 py-0.2 rounded bg-surface-container text-primary border border-outline-variant"><span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span> Clocked In</span><span class="text-[0.625rem] font-mono text-secondary">(414) 890-2184</span></div></div></td><td class="px-3 py-1"><div class="w-44"><div class="flex items-center justify-between text-[0.6875rem] font-mono leading-none mb-1"><span class="font-bold text-on-surface font-tabular-clock">Day 58/60</span><span class="text-[0.625rem] font-semibold text-error">Visit Due in 48h</span></div><div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden"><div class="bg-error h-full rounded-full" style="width: 96%"></div></div><span class="text-[0.5625rem] text-secondary mt-0.5 block">Last Visit: Aug 28 (Rachel Vance, RN)</span></div></td><td class="px-3 py-1"><div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-primary"></span><span class="text-label-sm font-label-sm text-primary font-semibold">Home — EVV Active</span></div><span class="text-[0.625rem] text-secondary block font-mono">GPS: 43.0389° N (0.2 mi var)</span></td><td class="px-3 py-1"><div><span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[0.6875rem] font-label-sm bg-primary text-on-primary font-mono font-semibold"><span class="w-1 h-1 rounded-full bg-white animate-ping"></span>PA-RF Transmitted (#884912-TX)</span><span class="text-[0.625rem] text-primary block mt-0.5 font-mono font-medium">EDI 278 In MMIS Clearance</span></div></td><td class="px-3 py-1 text-right"><div class="flex items-center justify-end gap-1.5"><button class="h-7 px-2 rounded bg-primary text-on-primary text-label-sm font-label-sm flex items-center gap-1 hover:bg-primary-container transition-colors" title="Schedule Urgent RN Visit"><span class="material-symbols-outlined text-xs">event_available</span><span class="">Schedule Visit</span></button><button class="h-7 px-2 rounded bg-surface-container text-primary text-label-sm font-label-sm flex items-center gap-1 border border-outline-variant" title="Generate PCST F-11133"><span class="material-symbols-outlined text-xs">description</span><span class="hidden sm:inline">F-11133</span></button><button class="h-7 w-7 rounded flex items-center justify-center hover:bg-surface-container text-secondary"><span class="material-symbols-outlined text-sm">more_vert</span></button></div></td></tr><!-- ROW 5: Lucia Ramirez (Impending Warning Day 54/60, Due in 6 Days) --><tr class="h-11 hover:bg-surface-container-low/70 transition-colors group"><td class="px-3 py-1 text-center"><input class="rounded border-outline-variant text-primary focus:ring-0 w-3.5 h-3.5" type="checkbox"></td><td class="px-3 py-1"><div class="flex items-center gap-2"><div class="w-7 h-7 rounded-full bg-surface-container flex items-center justify-center font-bold text-xs text-primary font-mono shrink-0">LR</div><div><div class="flex items-center gap-1.5"><span class="font-semibold text-on-surface leading-tight hover:text-primary cursor-pointer">Lucia Ramirez</span><span class="text-[0.625rem] text-secondary font-mono">72yo</span><span class="px-1 py-0.2 rounded bg-secondary-container text-on-secondary-fixed text-[0.5625rem] font-bold">6d WARNING</span></div><div class="flex items-center gap-2 text-[0.6875rem] text-secondary"><span class="font-mono text-tabular-data">MID: 5592817203</span><span class="text-outline-variant">•</span><span class="font-mono text-primary font-semibold">T1019 PCW 28h/wk</span></div></div></div></td><td class="px-3 py-1"><div class="flex flex-col"><span class="text-on-surface font-medium leading-tight">Maria Santos, PCW</span><div class="flex items-center gap-1.5 mt-0.5"><span class="inline-flex items-center gap-1 text-[0.625rem] font-semibold uppercase tracking-wider px-1.5 py-0.2 rounded bg-surface-container-highest text-secondary border border-outline-variant">Missing Geofence</span><span class="text-[0.625rem] font-mono text-secondary">(414) 912-3841</span></div></div></td><td class="px-3 py-1"><div class="w-44"><div class="flex items-center justify-between text-[0.6875rem] font-mono leading-none mb-1"><span class="font-bold text-on-surface font-tabular-clock">Day 54/60</span><span class="text-[0.625rem] font-semibold text-secondary-container text-on-secondary-fixed">Due in 6 Days</span></div><div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden"><div class="bg-secondary-container h-full rounded-full" style="width: 90%"></div></div><span class="text-[0.5625rem] text-secondary mt-0.5 block">Target Visit: Monday Oct 28</span></div></td><td class="px-3 py-1"><div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-primary"></span><span class="text-label-sm font-label-sm text-primary font-semibold">Home — Active</span></div><span class="text-[0.625rem] text-secondary block font-mono">Manual GPS Attestation</span></td><td class="px-3 py-1"><div><span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[0.6875rem] font-label-sm bg-surface-container-low text-secondary border border-outline-variant font-mono">Day 210/365 — Active</span><span class="text-[0.625rem] text-secondary block mt-0.5 font-mono">PA #44129 exp Feb 2025</span></div></td><td class="px-3 py-1 text-right"><div class="flex items-center justify-end gap-1.5"><button class="h-7 px-2 rounded bg-surface-container-lowest hover:bg-surface-container text-secondary text-label-sm font-label-sm flex items-center gap-1 border border-outline-variant transition-colors"><span class="material-symbols-outlined text-xs">calendar_month</span><span class="">Book Visit</span></button><button class="h-7 w-7 rounded flex items-center justify-center hover:bg-surface-container text-secondary"><span class="material-symbols-outlined text-sm">more_vert</span></button></div></td></tr></tbody>
+</table>
+</div>
+<!-- Table Footer Pagination & Summary -->
+<div class="p-2.5 border-t border-outline-variant bg-surface-container-lowest flex items-center justify-between text-label-sm font-label-sm text-secondary">
+<div class="flex items-center gap-2"><span class="">Showing <span class="font-mono text-on-surface font-semibold">1-5</span> of <span class="font-mono text-on-surface font-semibold">11</span> supervision-due clients</span><span class="text-outline-variant">•</span><span class="text-primary font-semibold flex items-center gap-1"><span class="material-symbols-outlined text-xs">directions_car</span>1 RN In-Transit (Dorothy Z.)</span><span class="text-outline-variant">•</span><span class="text-error font-semibold flex items-center gap-1"><span class="material-symbols-outlined text-xs">warning</span>2 Non-Compliant (&gt;60 Days)</span></div>
+<div class="flex items-center gap-1">
+<button class="h-7 px-2 rounded border border-outline-variant text-secondary hover:text-on-surface disabled:opacity-40" disabled="">
+              Previous
+            </button>
+<button class="h-7 w-7 rounded bg-primary text-on-primary font-bold">1</button>
+<button class="h-7 w-7 rounded hover:bg-surface-container text-secondary">2</button>
+<button class="h-7 w-7 rounded hover:bg-surface-container text-secondary">3</button>
+<span class="px-1">...</span>
+<button class="h-7 w-7 rounded hover:bg-surface-container text-secondary">29</button>
+<button class="h-7 px-2 rounded border border-outline-variant text-secondary hover:text-on-surface">
+              Next
+            </button>
+</div>
+</div>
+</section>
+<!-- ===================================================================== -->
+<!-- RIGHT PANEL: NURSE RACHEL AI ADMINISTRATIVE SENTINEL (~28%)          -->
+<!-- ===================================================================== -->
+<aside class="lg:col-span-4 2xl:col-span-3 space-y-3 flex flex-col">
+<!-- Header Rail Card -->
+<div class="bg-surface-container-lowest p-3 rounded-lg border border-outline-variant shadow-none">
+<div class="flex items-center justify-between pb-2 border-b border-outline-variant/60">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded bg-tertiary-fixed text-tertiary flex items-center justify-center">
+<span class="material-symbols-outlined text-sm" data-icon="smart_toy">smart_toy</span>
+</div>
+<div>
+<h2 class="text-headline-md font-headline-md text-on-surface leading-tight text-sm font-bold">
+                  Nurse Rachel AI Sentinel
+                </h2>
+<div class="flex items-center gap-1 text-[0.625rem] text-secondary">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+<span class="">Monitoring 142 clients in real-time</span>
+</div>
+</div>
+</div>
+<span class="text-[0.625rem] font-mono px-1.5 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed-variant font-bold">
+              v4.2 PRO
+            </span>
+</div>
+<!-- Quick Telemetry Mini Stats -->
+<div class="grid grid-cols-2 gap-2 mt-2 pt-1 text-[0.6875rem]">
+<div class="bg-surface-container-low p-2 rounded">
+<div class="text-secondary text-[0.625rem]">eFax Turnaround</div>
+<div class="text-headline-md font-headline-md font-bold text-on-surface font-mono mt-0.5">3.4 hrs</div>
+<div class="text-[0.5625rem] text-primary">vs 14d industry avg</div>
+</div>
+<div class="bg-surface-container-low p-2 rounded">
+<div class="text-secondary text-[0.625rem]">ADL Scoring Parity</div>
+<div class="text-headline-md font-headline-md font-bold text-on-surface font-mono mt-0.5">99.8%</div>
+<div class="text-[0.5625rem] text-primary">DHS PCST Match</div>
+</div>
+</div>
+</div><div class="bg-surface-container-lowest p-3 rounded-lg border border-primary/30 shadow-none space-y-2"><div class="flex items-center justify-between"><div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-primary text-sm">bolt</span><span class="text-label-sm font-label-sm text-on-surface font-bold uppercase tracking-wider">Urgent Dispatch Logged</span></div><span class="text-[0.625rem] font-mono px-1.5 py-0.2 rounded bg-primary text-on-primary font-bold">10:02:14 CST</span></div><div class="p-2.5 rounded bg-surface-container-low border border-outline-variant/60 space-y-1.5"><div class="flex items-center gap-1.5 text-primary text-[0.6875rem] font-semibold"><span class="material-symbols-outlined text-xs">verified</span>Urgent Recertification Dispatch Locked</div><p class="text-body-sm font-body-sm text-secondary text-[0.6875rem] leading-relaxed">10:02:14 CST: Urgent Recertification Dispatch locked for Dorothy G. Zimmerman. SMS alert routed to primary caregiver and POA. Recoupment mitigation hold applied under Wisconsin Medicaid Title XIX.</p><div class="pt-1 border-t border-outline-variant/40 flex items-center justify-between text-[0.625rem]"><span class="font-mono text-primary font-semibold">Attestation #WI-RN-DISPATCH-9811</span><span class="text-secondary font-mono">DHS 105.17(2)(b)</span></div></div></div>
+<!-- Section A: Auto-Assembled ForwardHealth PA Packets -->
+<div class="bg-surface-container-lowest p-3 rounded-lg border border-outline-variant shadow-none space-y-2.5">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-tertiary text-sm" data-icon="auto_awesome">auto_awesome</span>
+<span class="text-label-sm font-label-sm text-on-surface font-bold uppercase tracking-wider">
+                Auto-Assembled PA Packets
+              </span>
+</div>
+<span class="text-[0.625rem] font-mono text-tertiary font-semibold">2 Ready</span>
+</div>
+<!-- Card 1: Eleanor Jenkins Packet -->
+<div class="p-2.5 rounded bg-surface-container-low border border-outline-variant/60 space-y-2"><div class="flex items-start justify-between"><div><span class="text-label-sm font-label-sm text-on-surface font-bold">Eleanor M. Jenkins</span><span class="text-[0.625rem] text-secondary block font-mono">Form PA-RF (F-11018) + F-11133 Attached</span></div><span class="px-1.5 py-0.2 rounded bg-primary text-on-primary text-[0.5625rem] font-bold uppercase flex items-center gap-1"><span class="w-1 h-1 rounded-full bg-white animate-ping"></span>TRANSMITTED • EDI 278</span></div><p class="text-body-sm font-body-sm text-secondary text-[0.6875rem] leading-relaxed">Signed by Sarah Jenkins (DPOA-HC) at 10:18:24 CST. MMIS Ref #WI-PA-2024-884912-TX. 35.0 h/wk T1019 + 2.5 h/wk T1001. Automated clearance pending (&lt;2h).</p><div class="flex items-center justify-between pt-1 border-t border-outline-variant/40"><span class="text-[0.625rem] text-primary font-mono font-semibold flex items-center gap-1"><span class="material-symbols-outlined text-xs">check_circle</span>MMIS Clearance Pending</span><button class="h-6 px-2 rounded bg-primary text-on-primary text-[0.6875rem] font-label-sm font-semibold hover:bg-primary-container transition-colors flex items-center gap-1"><span class="material-symbols-outlined text-xs animate-pulse">lan</span><span class="">Track EDI 278 Ref</span></button></div></div>
+<!-- Card 2: Marcus Vance Packet -->
+<div class="p-2.5 rounded bg-surface-container-low border border-outline-variant/60 space-y-2">
+<div class="flex items-start justify-between">
+<div>
+<span class="text-label-sm font-label-sm text-on-surface font-bold">Marcus Vance</span>
+<span class="text-[0.625rem] text-secondary block font-mono">Title XIX PA Renewal (35h/wk)</span>
+</div>
+<span class="px-1.5 py-0.2 rounded bg-surface-container text-secondary text-[0.5625rem] font-mono">
+                Drafted
+              </span>
+</div>
+<p class="text-body-sm font-body-sm text-secondary text-[0.6875rem] leading-relaxed">
+              Auto-filled utilization benchmarks from Sandata EVV historical hours. Ready for Rachel RN sign-off.
+            </p>
+<div class="flex items-center justify-between pt-1 border-t border-outline-variant/40">
+<span class="text-[0.625rem] text-secondary font-mono">Waiting RN Review</span>
+<button class="h-6 px-2 rounded bg-surface-container-lowest border border-outline-variant text-on-surface text-[0.6875rem] font-label-sm font-semibold hover:bg-surface-container transition-colors">
+                Approve Submission
+              </button>
+</div>
+</div>
+</div>
+<!-- Section B: Pending Physician eFax Magic Links -->
+<div class="bg-surface-container-lowest p-3 rounded-lg border border-outline-variant shadow-none space-y-2.5">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-sm" data-icon="send_and_archive">send_and_archive</span>
+<span class="text-label-sm font-label-sm text-on-surface font-bold uppercase tracking-wider">
+                Physician eFax Magic Links
+              </span>
+</div>
+<span class="text-[0.625rem] text-secondary font-mono">Active Gateway</span>
+</div>
+<!-- Item 1: Dr. Robert Chen (Pending) -->
+<div class="p-2 rounded bg-surface-container-low/60 border border-outline-variant/60 space-y-1.5">
+<div class="flex items-center justify-between">
+<span class="text-label-sm font-label-sm font-bold text-on-surface">Dr. Robert Chen, MD</span>
+<span class="text-[0.5625rem] font-mono text-secondary-container text-on-secondary-fixed bg-secondary-fixed px-1 rounded">18h Ago</span>
+</div>
+<div class="text-[0.6875rem] text-secondary leading-snug">
+              CMS-485 Plan of Care • Milwaukee Health Clinic
+            </div>
+<div class="flex items-center justify-between text-[0.625rem]">
+<span class="text-on-surface flex items-center gap-1">
+<span class="material-symbols-outlined text-xs text-primary" data-icon="visibility">visibility</span>
+                Opened &amp; Viewed — Sig Pending
+              </span>
+<button class="text-primary hover:underline font-semibold flex items-center gap-0.5">
+<span class="">Resend SMS Ping</span>
+<span class="material-symbols-outlined text-[0.625rem]" data-icon="arrow_forward">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- Item 2: Dr. Sarah Al-Mansoor (Signed & Filed) -->
+<div class="p-2 rounded bg-surface-container-low/60 border border-outline-variant/60 space-y-1.5">
+<div class="flex items-center justify-between">
+<span class="text-label-sm font-label-sm font-bold text-on-surface">Dr. Sarah Al-Mansoor, MD</span>
+<span class="text-[0.5625rem] font-mono text-primary font-bold bg-surface-container px-1 rounded">Signed</span>
+</div>
+<div class="text-[0.6875rem] text-secondary leading-snug">
+              Skilled RN Assessment Order • Froedtert Memorial
+            </div>
+<div class="flex items-center justify-between text-[0.625rem]">
+<span class="text-primary flex items-center gap-1 font-semibold">
+<span class="material-symbols-outlined text-xs" data-icon="check_circle">check_circle</span>
+                Returned 42m ago — Auto-filed
+              </span>
+<span class="text-secondary font-mono">F-11133 Attached</span>
+</div>
+</div>
+</div>
+<!-- Section C: 30-Day Face-to-Face (F2F) Encounter Warnings -->
+<div class="bg-surface-container-lowest p-3 rounded-lg border border-outline-variant shadow-none space-y-2">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-error text-sm" data-icon="vital_signs">vital_signs</span>
+<span class="text-label-sm font-label-sm text-on-surface font-bold uppercase tracking-wider">
+              30-Day F2F Encounter Alert
+            </span>
+</div>
+<div class="p-2.5 rounded bg-error-container/20 border border-error/20 space-y-1.5">
+<div class="flex items-center justify-between">
+<span class="text-label-sm font-label-sm font-bold text-on-surface">Arthur Kowalski</span>
+<span class="text-[0.5625rem] font-bold px-1.5 py-0.2 rounded bg-error text-on-error">
+                Lapses in 5 Days
+              </span>
+</div>
+<p class="text-[0.6875rem] text-secondary leading-relaxed">
+              Medicaid requirement: Physician Face-to-Face encounter documentation required prior to ForwardHealth submission.
+            </p>
+<div class="pt-1">
+<button class="w-full h-7 rounded bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-surface-container text-label-sm font-label-sm flex items-center justify-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-xs text-primary" data-icon="videocam">videocam</span>
+<span class="">Dispatch Telehealth Scheduling Link</span>
+</button>
+</div>
+</div>
+</div>
+</aside>
+</div>
+<!-- ======================================================================= -->
+<!-- 4. FOOTER / SYSTEM STATUS BAR                                           -->
+<!-- ======================================================================= -->
+<footer class="mt-auto py-2 px-3 bg-surface-container-lowest rounded-lg border border-outline-variant text-[0.6875rem] text-secondary flex flex-wrap items-center justify-between gap-3">
+<div class="flex items-center gap-4">
+<!-- Latency -->
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span class="">System Latency: <span class="font-mono text-on-surface font-semibold">18ms</span></span>
+</div>
+<!-- WebSocket -->
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-xs text-primary" data-icon="bolt">bolt</span>
+<span class="">Sandata Alt-EVV WebSocket: <span class="font-mono text-primary font-semibold">Connected (TLS 1.3)</span></span>
+</div>
+<!-- ForwardHealth Gateway -->
+<div class="hidden md:flex items-center gap-1.5">
+<span class="material-symbols-outlined text-xs text-primary" data-icon="lan">lan</span>
+<span class="">ForwardHealth Gateway: <span class="text-on-surface font-semibold">Online</span></span>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<!-- Security/HIPAA -->
+<div class="flex items-center gap-1 text-primary">
+<span class="material-symbols-outlined text-xs" data-icon="lock">lock</span>
+<span class="font-semibold">HIPAA BAA Verified</span>
+</div>
+<!-- Session Badge -->
+<span class="font-mono text-[0.625rem] text-secondary">
+          Session ID: 44910-RN-8820A
+        </span>
+</div>
+</footer>
+</main>
+
+
+
+
+
+
+</body></html>

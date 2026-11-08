@@ -1,0 +1,487 @@
+<!DOCTYPE html><html class="light" lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"><meta content="mobile_tab" name="shell-type"><title>Route &amp; Map</title><style id="nord-clinical-theme">
+  :root {
+    --n-bg-canvas: #fafbfb;
+    --n-card-bg: #ffffff;
+    --n-border: #d8dee4;
+    --n-text-primary: #0c1a3d;
+    --n-text-secondary: #36434a;
+    --n-text-muted: #667680;
+    --n-color-accent: #3559c7;
+    --n-accent-hover: #2948a8;
+    --n-radius: 5px;
+  }
+  body, main {
+    background-color: var(--n-bg-canvas) !important;
+    color: var(--n-text-primary) !important;
+  }
+  header, nav {
+    background-color: rgba(255, 255, 255, 0.95) !important;
+    border-color: var(--n-border) !important;
+  }
+  header span.text-primary, header .material-symbols-outlined.text-primary {
+    color: var(--n-color-accent) !important;
+  }
+  header div.rounded-full.bg-primary {
+    background-color: var(--n-color-accent) !important;
+  }
+  /* Cards & schedule stops */
+  .bg-surface-container-lowest, .bg-surface-container-lowest\/70 {
+    background-color: var(--n-card-bg) !important;
+    border: 1px solid var(--n-border) !important;
+    border-radius: var(--n-radius) !important;
+  }
+  .rounded-xl, .rounded-lg {
+    border-radius: var(--n-radius) !important;
+  }
+  /* Text colors */
+  h1, .font-headline-md, .font-headline-lg, .text-on-surface {
+    color: var(--n-text-primary) !important;
+  }
+  .text-on-surface-variant {
+    color: var(--n-text-secondary) !important;
+  }
+  .font-tabular-clock, .font-tabular-data {
+    color: var(--n-text-muted) !important;
+  }
+  /* Turn guidance and buttons */
+  .bg-inverse-surface {
+    background-color: #0c1a3d !important;
+    border-radius: var(--n-radius) !important;
+  }
+  #simulate-arrival-btn, button.bg-primary, .bg-primary {
+    background-color: var(--n-color-accent) !important;
+    border-radius: var(--n-radius) !important;
+    color: #ffffff !important;
+  }
+  #simulate-arrival-btn:hover {
+    background-color: var(--n-accent-hover) !important;
+  }
+  /* Top accent indicator */
+  .bg-gradient-to-r.from-primary {
+    background: linear-gradient(to right, #3559c7, #7090f5) !important;
+  }
+  /* Badges */
+  .bg-primary-fixed, .bg-primary-fixed-dim\/40 {
+    background-color: #f0f4ff !important;
+    color: #3e63dd !important;
+  }
+  .bg-error-container {
+    background-color: #fff0ee !important;
+    color: #d24023 !important;
+  }
+  .bg-amber-100 {
+    background-color: #fff8e6 !important;
+    color: #946900 !important;
+  }
+  .bg-red-100 {
+    background-color: #fff0ee !important;
+    color: #d24023 !important;
+  }
+  .bg-surface-container {
+    background-color: #f0f4f8 !important;
+    color: var(--n-text-secondary) !important;
+  }
+  /* Completed stop badge */
+  .bg-primary\/20 {
+    background-color: #ebf9eb !important;
+    color: #1d8633 !important;
+  }
+  /* Active stop highlight border */
+  .border-primary {
+    border-left-color: var(--n-color-accent) !important;
+  }
+  /* Active nav item */
+  nav a[data-path="route-and-map"] {
+    color: var(--n-color-accent) !important;
+    font-weight: 600 !important;
+  }
+  /* Buttons & actions */
+  button, a.rounded {
+    border-radius: var(--n-radius) !important;
+  }
+</style><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "primary-fixed": "#89f5e7", "on-error-container": "#93000a", "on-secondary": "#ffffff", "tertiary-fixed-dim": "#c0c1ff", "on-primary-fixed-variant": "#005049", "on-tertiary-container": "#fffbff", "surface-bright": "#f8f9ff", "surface-container-lowest": "#ffffff", "outline": "#6d7a77", "inverse-on-surface": "#eaf1ff", "on-tertiary-fixed": "#07006c", "secondary": "#565e74", "on-primary": "#ffffff", "secondary-container": "#dae2fd", "surface-container-highest": "#d3e4fe", "error-container": "#ffdad6", "surface-variant": "#d3e4fe", "surface-container": "#e5eeff", "on-error": "#ffffff", "background": "#f8f9ff", "primary": "#00685f", "outline-variant": "#bcc9c6", "on-tertiary": "#ffffff", "on-secondary-fixed": "#131b2e", "surface-container-low": "#eff4ff", "primary-fixed-dim": "#6bd8cb", "primary-container": "#008378", "error": "#ba1a1a", "on-secondary-fixed-variant": "#3f465c", "surface": "#f8f9ff", "secondary-fixed-dim": "#bec6e0", "tertiary": "#4648d4", "on-primary-fixed": "#00201d", "on-tertiary-fixed-variant": "#2f2ebe", "secondary-fixed": "#dae2fd", "surface-tint": "#006a61", "surface-dim": "#cbdbf5", "on-surface": "#0b1c30", "inverse-primary": "#6bd8cb", "on-background": "#0b1c30", "tertiary-container": "#6063ee", "on-secondary-container": "#5c647a", "on-primary-container": "#f4fffc", "on-surface-variant": "#3d4947", "inverse-surface": "#213145", "tertiary-fixed": "#e1e0ff", "surface-container-high": "#dce9ff" }, "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, "spacing": { "space-xl": "1.5rem", "margin-mobile": "0.75rem", "margin": "1.5rem", "space-xs": "0.25rem", "space-lg": "1rem", "gutter": "1rem", "space-md": "0.75rem", "gutter-compact": "0.5rem", "space-sm": "0.375rem" }, "fontFamily": { "label-md": ["Inter"], "tabular-clock": ["JetBrains Mono"], "headline-xl": ["Geist"], "headline-xl-mobile": ["Geist"], "tabular-data": ["JetBrains Mono"], "body-sm": ["Inter"], "headline-md": ["Geist"], "body-md": ["Inter"], "headline-lg": ["Geist"], "body-lg": ["Inter"], "label-sm": ["Inter"] }, "fontSize": { "label-md": ["0.75rem", { "lineHeight": "1rem", "letterSpacing": "0.02em", "fontWeight": "600" }], "tabular-clock": ["0.75rem", { "lineHeight": "1rem", "letterSpacing": "0", "fontWeight": "600" }], "headline-xl": ["1.75rem", { "lineHeight": "2.25rem", "letterSpacing": "-0.02em", "fontWeight": "600" }], "headline-xl-mobile": ["1.375rem", { "lineHeight": "1.75rem", "letterSpacing": "-0.015em", "fontWeight": "600" }], "tabular-data": ["0.8125rem", { "lineHeight": "1.125rem", "letterSpacing": "-0.01em", "fontWeight": "500" }], "body-sm": ["0.75rem", { "lineHeight": "1.125rem", "fontWeight": "400" }], "headline-md": ["1rem", { "lineHeight": "1.375rem", "letterSpacing": "-0.01em", "fontWeight": "600" }], "body-md": ["0.8125rem", { "lineHeight": "1.25rem", "fontWeight": "400" }], "headline-lg": ["1.25rem", { "lineHeight": "1.625rem", "letterSpacing": "-0.015em", "fontWeight": "600" }], "body-lg": ["0.9375rem", { "lineHeight": "1.375rem", "fontWeight": "400" }], "label-sm": ["0.6875rem", { "lineHeight": "0.875rem", "letterSpacing": "0.04em", "fontWeight": "600" }] } } } };</script><style>@layer base { html, body { width: 100vw; margin: 0; padding: 0; min-height: 100%; } body { overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent; } .pb-safe { padding-bottom: max(env(safe-area-inset-bottom, 0px), 0.75rem); } .pt-safe { padding-top: env(safe-area-inset-top, 0px); } } ::-webkit-scrollbar { display: none; }</style></head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 px-space-md flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="flex flex-col"><div class="flex items-center gap-space-xs"><span class="font-headline-md text-headline-md text-primary tracking-tight">DHS 105.17</span><span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-primary-fixed-dim/40 text-on-primary-fixed-variant">SUPERVISORY RN</span></div><span class="font-headline-lg text-headline-lg text-on-surface leading-tight truncate max-w-[170px]">Route &amp; Map</span></div></div><div class="flex items-center gap-space-sm"><div class="flex items-center gap-1 px-2 py-1 rounded bg-surface-container text-primary"><span class="material-symbols-outlined text-[16px] text-primary">pin_drop</span><span class="font-tabular-clock text-tabular-clock text-on-surface">GPS OK</span></div><div class="flex items-center gap-1 px-2 py-1 rounded bg-surface-container text-on-surface-variant"><span class="material-symbols-outlined text-[16px] text-primary">sync</span><span class="font-label-sm text-label-sm text-on-surface">SYNC</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-20 bg-surface min-h-screen"><div class="flex flex-col w-full pb-6">
+<!-- Top Real-time Navigation Banner -->
+<div class="px-space-md pt-2 pb-space-sm flex flex-col gap-2">
+<!-- Active Status Ribbon Card -->
+<div class="bg-surface-container-lowest rounded-xl p-3 shadow-md flex flex-col gap-2.5 relative overflow-hidden">
+<!-- Subtle Teal Indicator Gradient -->
+<div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary to-primary-fixed"></div>
+<div class="flex items-start justify-between gap-2">
+<div class="flex items-center gap-2 min-w-0">
+<div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[18px] text-on-primary">navigation</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="font-label-sm text-label-sm uppercase px-1.5 py-0.5 rounded bg-primary-fixed-dim/40 text-on-primary-fixed-variant">Stop 2 of 4</span>
+<span class="font-tabular-clock text-tabular-clock text-on-surface-variant">4.2 mi • 11m left</span>
+</div>
+<h1 class="font-headline-md text-headline-md text-on-surface truncate">Eleanor M. Jenkins</h1>
+</div>
+</div>
+<!-- HUD / Map Launcher Switcher -->
+<button class="px-2.5 py-1 rounded bg-surface-container-high text-on-surface flex items-center gap-1 text-label-sm font-label-sm active:scale-95 transition-transform shrink-0" id="toggle-hud-btn">
+<span class="material-symbols-outlined text-[16px] text-primary">map</span>
+<span class="">HUD</span>
+</button>
+</div>
+<!-- Traffic & Turn Summary Bar -->
+<div class="flex items-center justify-between text-body-sm font-body-sm bg-surface-container-low px-2.5 py-1.5 rounded">
+<div class="flex items-center gap-1.5 text-on-surface truncate">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+<span class="truncate font-medium">I-43 N to Lincoln Memorial Dr</span>
+</div>
+<span class="font-tabular-clock text-tabular-clock text-primary font-semibold shrink-0">ETA 10:14 AM</span>
+</div>
+<!-- DHS 105.17 Geofence Sentinel Status -->
+<div class="flex items-center justify-between text-label-sm font-label-sm px-2 py-1 bg-primary/10 rounded">
+<div class="flex items-center gap-1.5 text-primary">
+<span class="material-symbols-outlined text-[16px]">sensors</span>
+<span class="font-medium">DHS 105.17 Geofence Armed</span>
+</div>
+<span class="font-tabular-data text-tabular-data text-on-surface-variant">&lt;50ft auto-EVV</span>
+</div>
+</div>
+</div>
+<!-- Turn Guidance Banner -->
+<div class="px-space-md pb-2">
+<div class="bg-inverse-surface text-inverse-on-surface rounded-xl p-3 shadow-md flex items-center justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[26px]">turn_right</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-md text-headline-md leading-tight">In 450 ft</span>
+<span class="font-body-md text-body-md text-inverse-on-surface/80">Turn right onto E Bradford Ave</span>
+</div>
+</div>
+<div class="flex flex-col items-end shrink-0">
+<div class="flex items-center gap-1">
+<span class="w-1.5 h-3 rounded bg-primary-fixed"></span>
+<span class="w-1.5 h-3 rounded bg-surface-container-highest/40"></span>
+<span class="w-1.5 h-3 rounded bg-surface-container-highest/40"></span>
+</div>
+<span class="font-label-sm text-label-sm text-primary-fixed mt-1">Right lane</span>
+</div>
+</div>
+</div>
+<!-- Stylized Interactive Vector Map Viewport -->
+<div class="px-space-md pb-3">
+<div class="relative w-full h-80 rounded-xl overflow-hidden shadow-md bg-surface-container-lowest">
+<!-- Ambient Visual Background: Stylized Road Grid via SVG -->
+<svg class="absolute inset-0 w-full h-full" fill="none" viewBox="0 0 360 320" xmlns="http://www.w3.org/2000/svg"><rect fill="#f0f4f8" height="320" width="360"></rect>
+<!-- Lake Michigan Shoreline Silhouette -->
+<path d="M 270,0 C 260,80 290,140 280,220 C 270,270 300,320 310,320 L 360,320 L 360,0 Z" fill="#dbe6f5"></path>
+<text fill="#667680" font-family="Inter" font-size="9" font-weight="600" letter-spacing="1" transform="rotate(90 315,160)" x="315" y="160">LAKE MICHIGAN</text>
+<!-- Street Grid Network -->
+<g stroke="#d8dee4" stroke-linecap="round" stroke-width="1.5">
+<line x1="10" x2="260" y1="50" y2="50"></line>
+<line x1="10" x2="270" y1="110" y2="110"></line>
+<line x1="20" x2="260" y1="180" y2="180"></line>
+<line x1="10" x2="270" y1="250" y2="250"></line>
+<line x1="60" x2="60" y1="10" y2="310"></line>
+<line x1="130" x2="130" y1="10" y2="310"></line>
+<line x1="200" x2="200" y1="10" y2="310"></line>
+</g>
+<!-- Major Arterial (Lincoln Memorial Drive) -->
+<path d="M 235,320 C 220,240 240,160 215,80 L 205,0" fill="none" stroke="#c2cdd6" stroke-linecap="round" stroke-width="6"></path>
+<path d="M 235,320 C 220,240 240,160 215,80 L 205,0" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-width="3"></path>
+<!-- Completed Route Trail (Stop 1 to Current Position) in Nord muted green -->
+<path d="M 50,290 L 130,290 L 130,240 L 195,240" fill="none" opacity="0.75" stroke="#1d8633" stroke-dasharray="4 4" stroke-width="3"></path>
+<!-- Active Route Polyline in Nord Royal Blue #3559c7 -->
+<path d="M 195,240 L 210,180 L 175,180 L 175,90 L 140,90" fill="none" id="route-path" stroke="#3559c7" stroke-linecap="round" stroke-linejoin="round" stroke-width="5"></path>
+<!-- Route Pulse Glow Marker -->
+<circle cx="140" cy="90" fill="#3559c7" fill-opacity="0.15" r="26">
+<animate attributeName="r" dur="3s" repeatCount="indefinite" values="18;30;18"></animate>
+<animate attributeName="fill-opacity" dur="3s" repeatCount="indefinite" values="0.2;0.05;0.2"></animate>
+</circle>
+<!-- Waypoint 1: Completed Stop -->
+<g transform="translate(50, 290)">
+<circle cx="0" cy="0" fill="#1d8633" r="10"></circle>
+<path d="M -3.5,0 L -1,3 L 4,-3" fill="none" stroke="#FFFFFF" stroke-width="1.8"></path>
+</g>
+<text fill="#36434a" font-family="Inter" font-size="8" font-weight="600" text-anchor="middle" x="50" y="312">Stop 1: Arthur K. (Done)</text>
+<!-- Geofence 50ft Radius Overlay for Stop 2 Target -->
+<circle cx="140" cy="90" fill="#3e63dd" fill-opacity="0.15" r="28" stroke="#3559c7" stroke-dasharray="3 3" stroke-width="1.5"></circle>
+<!-- Waypoint 2: Current Target Destination Pin -->
+<g transform="translate(140, 90)">
+<circle cx="0" cy="0" fill="#3559c7" r="13"></circle>
+<circle cx="0" cy="0" fill="#FFFFFF" r="5"></circle>
+<path d="M 0,0 L 0,-20" stroke="#3559c7" stroke-width="2"></path>
+</g>
+<!-- Current Live Nurse Position (Pulsing Dot + Directional Arrow) in Nord Accent -->
+<g transform="translate(195, 240)">
+<!-- GPS Accuracy Circle (<15ft) -->
+<circle cx="0" cy="0" fill="#3e63dd" fill-opacity="0.2" r="16"></circle>
+<!-- Heading Cone -->
+<path d="M 0,-18 L 8,4 L -8,4 Z" fill="#3559c7" opacity="0.4" transform="rotate(-20)"></path>
+<!-- Position Core -->
+<circle cx="0" cy="0" fill="#3559c7" r="7" stroke="#FFFFFF" stroke-width="2"></circle>
+<circle cx="0" cy="0" fill="#FFFFFF" r="2"></circle>
+</g>
+<!-- Street Label Tags -->
+<rect fill="#FFFFFF" fill-opacity="0.95" height="13" rx="2.5" stroke="#d8dee4" stroke-width="0.5" width="68" x="145" y="168"></rect>
+<text fill="#0c1a3d" font-family="JetBrains Mono" font-size="7.5" font-weight="600" text-anchor="middle" x="179" y="177">E Bradford Ave</text>
+<rect fill="#FFFFFF" fill-opacity="0.95" height="13" rx="2.5" stroke="#d8dee4" stroke-width="0.5" width="66" x="68" y="78"></rect>
+<text fill="#0c1a3d" font-family="JetBrains Mono" font-size="7.5" font-weight="600" text-anchor="middle" x="101" y="87">N Summit Ave</text></svg>
+<!-- Map Floating Compass & Controls -->
+<div class="absolute top-2.5 right-2.5 flex flex-col gap-1.5 z-10">
+<button class="w-8 h-8 rounded-lg bg-surface-container-lowest/90 backdrop-blur shadow flex items-center justify-center text-on-surface hover:bg-surface-container active:scale-95" title="Re-center GPS">
+<span class="material-symbols-outlined text-[18px] text-primary">my_location</span>
+</button>
+<button class="w-8 h-8 rounded-lg bg-surface-container-lowest/90 backdrop-blur shadow flex items-center justify-center text-on-surface hover:bg-surface-container active:scale-95" title="Mute Audio">
+<span class="material-symbols-outlined text-[18px]">volume_up</span>
+</button>
+<button class="w-8 h-8 rounded-lg bg-surface-container-lowest/90 backdrop-blur shadow flex items-center justify-center text-on-surface hover:bg-surface-container active:scale-95" title="Recalculate Route">
+<span class="material-symbols-outlined text-[18px]">alt_route</span>
+</button>
+<button class="w-8 h-8 rounded-lg bg-surface-container-lowest/90 backdrop-blur shadow flex items-center justify-center text-on-surface hover:bg-surface-container active:scale-95" title="Traffic Layer">
+<span class="material-symbols-outlined text-[18px] text-primary">traffic</span>
+</button>
+</div>
+<!-- Live Speed & Bearing Float Pill -->
+<div class="absolute bottom-2.5 left-2.5 bg-surface-container-lowest/90 backdrop-blur rounded px-2.5 py-1 shadow flex items-center gap-2">
+<div class="flex items-center gap-1 font-tabular-clock text-tabular-clock text-on-surface font-semibold">
+<span class="material-symbols-outlined text-[14px] text-primary">speed</span>
+<span class="">28 MPH</span>
+</div>
+<span class="text-outline-variant text-[10px]">|</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">GPS ±9ft</span>
+</div>
+<!-- Destination Target Badge on Map -->
+<div class="absolute top-2.5 left-2.5 bg-surface-container-lowest/90 backdrop-blur rounded px-2 py-1 shadow flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">2418 N Summit Ave</span>
+</div>
+</div>
+</div>
+<!-- Primary Target Client Dossier Card -->
+<div class="px-space-md pb-3">
+<div class="bg-surface-container-lowest rounded-xl p-3.5 shadow-md flex flex-col gap-3">
+<!-- Client Header Line -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-11 h-11 rounded-lg overflow-hidden shrink-0 bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="A portrait of an elderly Caucasian woman with white hair wearing a soft knit cardigan, smiling gently in warm natural morning indoor lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCmDFJolinwiAuTKk5BUt92QqHxrhF6LcM6UcsQ9sfaqrse8YdDL-FZbp7hG_MczxAp9CaGTLe4kh5zIhDXwCQxWKiv8u4wSqKgkYuEpQm3m5-zkBs9W8r1RA-NexHC0xmplhaoLyg5RxEsOgMBEd5D5xglKVVBK8gf2uXc-bvyOBFGhEPWEvlBl1Ps9PKpleLxH6p1yjiXS_XQjUUAZ9XqCBU2_PJxdp2dbbtwG2s">
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-headline-md text-headline-md text-on-surface truncate font-semibold">Eleanor M. Jenkins</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded bg-surface-container text-on-surface-variant font-medium">84 F</span>
+</div>
+<span class="font-tabular-data text-tabular-data text-on-surface-variant">MID: 9840218843 • Medicaid T19</span>
+</div>
+</div>
+<!-- Recert Urgency Pill -->
+<span class="px-2 py-0.5 rounded bg-error-container text-on-error-container font-label-sm text-label-sm font-semibold uppercase shrink-0">
+          Day 58 of 60
+        </span>
+</div>
+<!-- Clinical Acuity Badges Row -->
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-label-sm text-label-sm font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">warning</span>
+          Fall Risk: Morse 65
+        </span>
+<span class="px-2 py-0.5 rounded bg-red-100 text-red-900 font-label-sm text-label-sm font-semibold">
+          Allergy: Penicillin
+        </span>
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface font-label-sm text-label-sm font-semibold">
+          DNR Confirmed
+        </span>
+<span class="px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-semibold">
+          DHS 105.17 Q4 Supv
+        </span>
+</div>
+<!-- Access & In-Home Personnel Strip -->
+<div class="grid grid-cols-1 gap-2 bg-surface-container-low p-2.5 rounded-lg">
+<!-- Lockbox & Entrance Notes -->
+<div class="flex items-start gap-2">
+<span class="material-symbols-outlined text-[18px] text-primary shrink-0 mt-0.5">key</span>
+<div class="flex flex-col text-body-sm font-body-sm">
+<div class="flex items-center gap-1.5">
+<span class="font-semibold text-on-surface">Lockbox Code: #7412</span>
+<button class="text-primary hover:text-on-primary-fixed-variant active:scale-95" id="copy-lockbox" title="Copy code">
+<span class="material-symbols-outlined text-[14px]">content_copy</span>
+</button>
+</div>
+<span class="text-on-surface-variant">Back porch entrance ramp. Golden retriever in backyard (friendly).</span>
+</div>
+</div>
+<!-- PCW On-Site Status -->
+<div class="flex items-start gap-2 pt-1.5 border-t border-surface-container-highest/60">
+<span class="material-symbols-outlined text-[18px] text-primary shrink-0 mt-0.5">badge</span>
+<div class="flex flex-col text-body-sm font-body-sm">
+<span class="text-on-surface font-semibold">Brenda Thorne, PCW (#WI-PCW-4410)</span>
+<span class="text-primary font-medium">On-Site Clocked In (08:00 AM • ADL Assistance Active)</span>
+</div>
+</div>
+</div>
+<!-- One-Touch Clinical Dispatch Actions -->
+<div class="flex items-center gap-2">
+<a class="flex-1 py-2 px-2.5 rounded bg-surface-container text-on-surface flex items-center justify-center gap-1.5 text-label-md font-label-md hover:bg-surface-container-high transition-colors" href="tel:4145550184">
+<span class="material-symbols-outlined text-[16px] text-primary">call</span>
+<span class="">Call POA (Sarah)</span>
+</a>
+<a class="flex-1 py-2 px-2.5 rounded bg-surface-container text-on-surface flex items-center justify-center gap-1.5 text-label-md font-label-md hover:bg-surface-container-high transition-colors" href="tel:4145550293">
+<span class="material-symbols-outlined text-[16px] text-primary">support_agent</span>
+<span class="">Call PCW Brenda</span>
+</a>
+</div>
+<!-- Primary Geofenced Arrival Simulation / EVV Lock Trigger -->
+<button class="w-full py-2.5 px-4 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-headline-md text-headline-md shadow flex items-center justify-center gap-2 active:scale-[0.99] transition-all" id="simulate-arrival-btn">
+<span class="material-symbols-outlined text-[20px]">how_to_reg</span>
+<span id="arrival-btn-text" class="">Arrive &amp; Trigger Sandata EVV Lock</span>
+</button>
+</div>
+</div>
+<!-- Today's Clinical Itinerary Roster -->
+<div class="px-space-md flex flex-col gap-2.5">
+<!-- Header with Compliance Metric -->
+<div class="flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-headline-md text-headline-md text-on-surface font-semibold">Today's Route Schedule</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">4 Visits • 18.6 mi total • 100% WI DHS Compliant</span>
+</div>
+<div class="flex items-center gap-1 px-2 py-0.5 rounded bg-primary-fixed text-on-primary-fixed-variant text-label-sm font-label-sm">
+<span class="material-symbols-outlined text-[14px]">offline_pin</span>
+<span class="">Offline Cached</span>
+</div>
+</div>
+<!-- Stop 1 (Completed) -->
+<div class="bg-surface-container-lowest/70 rounded-lg p-2.5 shadow-sm flex items-center justify-between opacity-75">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-7 h-7 rounded-full bg-primary/20 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[16px]">check</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-body-md text-body-md text-on-surface line-through truncate font-medium">Arthur Kowalski</span>
+<span class="font-tabular-clock text-tabular-clock text-on-surface-variant">09:30 AM</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant truncate">Froedtert Post-Discharge PCW Supervision</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-container text-on-surface-variant shrink-0">EVV Certified</span>
+</div>
+<!-- Stop 2 (Active Target) -->
+<div class="bg-surface-container-lowest rounded-lg p-3 shadow-md flex items-center justify-between border-l-4 border-primary">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0 font-label-md text-label-md font-bold">
+          2
+        </div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-body-md text-body-md text-on-surface font-semibold truncate">Eleanor M. Jenkins</span>
+<span class="font-label-sm text-label-sm px-1.5 rounded bg-error-container text-on-error-container font-semibold">Recert</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">2418 N Summit Ave • 10:15 AM - 11:15 AM</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-1 rounded bg-primary-fixed text-on-primary-fixed-variant font-semibold shrink-0 animate-pulse">En Route</span>
+</div>
+<!-- Stop 3 (Upcoming) -->
+<div class="bg-surface-container-lowest rounded-lg p-2.5 shadow-sm flex items-center justify-between">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-7 h-7 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center shrink-0 font-label-md text-label-md">
+          3
+        </div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-body-md text-body-md text-on-surface font-medium truncate">Dorothy Zimmerman</span>
+<span class="font-tabular-clock text-tabular-clock text-on-surface-variant">11:45 AM</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant truncate">Wauwatosa • 60-Day Recert Due (F-11133)</span>
+</div>
+</div>
+<button class="px-2 py-1 rounded bg-surface-container text-on-surface text-label-sm font-label-sm font-medium hover:bg-surface-container-high transition-colors shrink-0">
+        Queue
+      </button>
+</div>
+<!-- Stop 4 (Upcoming) -->
+<div class="bg-surface-container-lowest rounded-lg p-2.5 shadow-sm flex items-center justify-between">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-7 h-7 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center shrink-0 font-label-md text-label-md">
+          4
+        </div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-body-md text-body-md text-on-surface font-medium truncate">Harold Vance</span>
+<span class="font-tabular-clock text-tabular-clock text-on-surface-variant">01:15 PM</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant truncate">West Allis • Initial PCST &amp; Home Safety</span>
+</div>
+</div>
+<button class="px-2 py-1 rounded bg-surface-container text-on-surface text-label-sm font-label-sm font-medium hover:bg-surface-container-high transition-colors shrink-0">
+        Queue
+      </button>
+</div>
+</div>
+<!-- Micro Toast Modal for EVV Confirmation -->
+<div class="hidden fixed bottom-20 left-4 right-4 z-50 bg-inverse-surface text-inverse-on-surface p-3 rounded-xl shadow-xl flex items-center gap-3" id="evv-toast">
+<div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0 text-on-primary">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+</div>
+<div class="flex flex-col min-w-0 flex-1">
+<span class="font-headline-md text-headline-md leading-tight text-white">Sandata EVV Verified!</span>
+<span class="font-body-sm text-body-sm text-inverse-on-surface/80">Arrival GPS: 43.0612° N, -87.8812° W. Supervisory visit session started.</span>
+</div>
+</div>
+</div>
+<script>
+  (function() {
+    // Arrival Simulation & EVV Trigger Interactive Handling
+    const arrivalBtn = document.getElementById('simulate-arrival-btn');
+    const arrivalBtnText = document.getElementById('arrival-btn-text');
+    const evvToast = document.getElementById('evv-toast');
+    const copyLockbox = document.getElementById('copy-lockbox');
+    const hudBtn = document.getElementById('toggle-hud-btn');
+
+    let arrived = false;
+
+    if (arrivalBtn) {
+      arrivalBtn.addEventListener('click', function() {
+        if (!arrived) {
+          arrived = true;
+          arrivalBtnText.textContent = "EVV Clock Locked • In-Home Session Active";
+          arrivalBtn.classList.remove('bg-primary', 'hover:bg-primary-container');
+          arrivalBtn.classList.add('bg-tertiary', 'text-on-tertiary');
+          
+          if (evvToast) {
+            evvToast.classList.remove('hidden');
+            setTimeout(() => {
+              evvToast.classList.add('hidden');
+            }, 4500);
+          }
+        } else {
+          // Toggle visit care summary
+          window.location.hash = '#visit-care';
+        }
+      });
+    }
+
+    if (copyLockbox) {
+      copyLockbox.addEventListener('click', function(e) {
+        e.stopPropagation();
+        navigator.clipboard?.writeText("7412");
+        const icon = copyLockbox.querySelector('.material-symbols-outlined');
+        if (icon) {
+          icon.textContent = 'check';
+          setTimeout(() => { icon.textContent = 'content_copy'; }, 2000);
+        }
+      });
+    }
+
+    if (hudBtn) {
+      hudBtn.addEventListener('click', function() {
+        hudBtn.classList.toggle('bg-primary');
+        hudBtn.classList.toggle('text-on-primary');
+        hudBtn.classList.toggle('bg-surface-container-high');
+        hudBtn.classList.toggle('text-on-surface');
+      });
+    }
+  })();
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface/90 backdrop-blur-xl shadow-[0_-1px_8px_rgba(0,0,0,0.04)]" data-active-classes="text-primary font-bold"><div class="h-16 px-space-xs flex items-center justify-around"><a class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] gap-0.5 text-on-surface-variant transition-colors" data-path="route-and-map" href="#" style="color: rgb(53, 89, 199); font-weight: 600;"><span class="material-symbols-outlined text-[22px]">map</span><span class="font-label-sm text-label-sm">Route &amp; Map</span></a><a class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] gap-0.5 text-on-surface-variant transition-colors" data-path="schedule" href="#"><span class="material-symbols-outlined text-[22px]">calendar_today</span><span class="font-label-sm text-label-sm">Schedule</span></a><a class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] gap-0.5 text-on-surface-variant transition-colors" data-path="visit-care" href="#"><span class="material-symbols-outlined text-[22px]">medical_services</span><span class="font-label-sm text-label-sm">Visit Care</span></a><a class="flex flex-col items-center justify-center min-w-[64px] min-h-[44px] gap-0.5 text-on-surface-variant transition-colors" data-path="profile-and-evv" href="#"><span class="material-symbols-outlined text-[22px]">verified_user</span><span class="font-label-sm text-label-sm">Profile &amp; EVV</span></a></div></nav>
+
+</body></html>

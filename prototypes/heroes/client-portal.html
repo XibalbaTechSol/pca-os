@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Guardian Portal — Nord hero</title>
+  <script src="../shared/nord-boot.js"></script>
+  <style>
+    body { margin: 0; }
+    .wrap { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .sub { font-size: .75rem; color: var(--n-color-text-weaker,#6b7785); }
+    .vitals { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+    .vital { text-align: center; }
+    .vital .n { font-size: 1.35rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div>
+      <div class="sub">Care for</div>
+      <h1 style="margin:2px 0 0;font-size:1.35rem" id="client"></h1>
+    </div>
+
+    <nord-card padding="m">
+      <div class="row between">
+        <div class="row" style="gap:10px">
+          <nord-avatar id="av" size="s"></nord-avatar>
+          <div><strong id="pcw"></strong><div class="sub">Personal care worker</div></div>
+        </div>
+        <span class="evv-pulse" data-state="ok"><span class="dot"></span>On site</span>
+      </div>
+      <div class="sub" id="arr" style="margin-top:8px"></div>
+    </nord-card>
+
+    <nord-card>
+      <strong slot="header">Today's vitals</strong>
+      <div class="vitals">
+        <div class="vital"><div class="n">128/76</div><div class="sub">BP</div></div>
+        <div class="vital"><div class="n">72</div><div class="sub">HR</div></div>
+        <div class="vital"><div class="n">98%</div><div class="sub">SpO₂</div></div>
+      </div>
+    </nord-card>
+
+    <nord-banner variant="warning" id="consent"></nord-banner>
+
+    <nord-card padding="m">
+      <div class="row between">
+        <strong>Secure care circle</strong>
+        <nord-badge variant="highlight">3 members</nord-badge>
+      </div>
+      <div class="sub" style="margin-top:6px">Patricia Nolan, RN · Lakeshore agency · you (guardian)</div>
+      <nord-button size="s" style="margin-top:8px"><span data-icon="chat"></span>&nbsp;Message care team</nord-button>
+    </nord-card>
+  </div>
+
+  <script type="module">
+    import { visits, byId, clientName, workerName } from "../shared/fixtures.js";
+    import { authorizations } from "../shared/fixtures.js";
+    import { icon } from "../shared/icons.js";
+
+    const v = byId(visits, "v-ellie-0900");
+    document.getElementById("client").textContent = clientName(v.clientId);
+    document.getElementById("pcw").textContent = workerName(v.workerId);
+    document.getElementById("av").setAttribute("name", workerName(v.workerId));
+    document.getElementById("arr").innerHTML =
+      `Clocked in <strong>${v.evv.clockIn}</strong> · geofence verified ${v.evv.geofenceFt} ft · ${v.adls.join(", ")}`;
+
+    const pend = authorizations.find((a) => a.clientId === v.clientId);
+    document.getElementById("consent").innerHTML =
+      `<strong>1 consent awaiting signature</strong> — ${pend.form} expires in ${pend.daysLeft} days.
+       <nord-button slot="action" size="s">Review &amp; sign</nord-button>`;
+
+    document.querySelectorAll("[data-icon]").forEach((s) => (s.innerHTML = icon(s.getAttribute("data-icon"))));
+  </script>
+</body>
+</html>

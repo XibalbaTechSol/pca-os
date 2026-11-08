@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nurse Rachel — Platform</title>
+  <meta name="description" content="Nurse Rachel personal-care-agency platform: four apps, one operating system." />
+  <script src="shared/nord-boot.js"></script>
+</head>
+<body>
+  <div class="console">
+    <nord-header slot="header">
+      <h1 slot="title" class="row" style="gap:10px;margin:0">
+        <span class="badge-ai" data-icon="spark" style="padding:4px 8px"></span>
+        Nurse&nbsp;Rachel
+      </h1>
+      <nord-button slot="end" id="themeBtn" variant="plain" size="s">
+        <span data-icon="settings"></span>&nbsp;Toggle theme
+      </nord-button>
+    </nord-header>
+
+    <main style="max-width:1120px;margin:0 auto;padding:24px 20px 48px">
+      <nord-stack gap="l">
+        <div>
+          <p class="muted" style="margin:0 0 4px;letter-spacing:.04em;text-transform:uppercase;font-size:.6875rem">
+            Personal Care Agency Operating System · Lakeshore Health Services
+          </p>
+          <h2 style="margin:0 0 6px;font-size:1.75rem;letter-spacing:-.02em">One platform. Four surfaces. Almost no admin.</h2>
+          <p class="muted" style="margin:0;max-width:62ch">
+            Rachel — the agency's AI nurse — runs eligibility, scheduling, EVV, documentation,
+            and Medicaid billing in the background, bounded by Xibalba Shield and recorded on
+            the Integrity Protocol. Each app below shows, on every screen, exactly what she
+            automated — and the <strong>same</strong> visit and claim flow across all four.
+          </p>
+        </div>
+
+        <div data-rachel="Cleared 271 eligibility, matched a PCW, drafted the F-11133, and queued the 837P for today's 142-client census — 0 staff touches."
+             data-rachel-did="This morning"></div>
+
+        <div class="grid cols-2">
+          <a href="app.html?app=agency&screen=0" style="text-decoration:none;color:inherit">
+            <nord-card padding="l">
+              <h3 slot="header" class="row"><span data-icon="dashboard"></span>&nbsp;Agency web console</h3>
+              <p class="muted" style="margin:0">Desktop operations: census, referral &amp; 271 eligibility,
+              caregiver dispatch, Title&nbsp;XIX revenue cycle, 837P/999 batches, day-61 lockout rescue.</p>
+              <nord-badge slot="footer" variant="highlight">6 screens · desktop</nord-badge>
+            </nord-card>
+          </a>
+          <a href="app.html?app=rn&screen=0" style="text-decoration:none;color:inherit">
+            <nord-card padding="l">
+              <h3 slot="header" class="row"><span data-icon="route"></span>&nbsp;RN nurse mobile</h3>
+              <p class="muted" style="margin:0">Supervising-nurse field companion: route dispatch, ambient
+              scribe &amp; SOAP, 60-day supervisory, wound CDS exception.</p>
+              <nord-badge slot="footer" variant="highlight">4 screens · mobile</nord-badge>
+            </nord-card>
+          </a>
+          <a href="app.html?app=pcw&screen=0" style="text-decoration:none;color:inherit">
+            <nord-card padding="l">
+              <h3 slot="header" class="row"><span data-icon="pin"></span>&nbsp;PCW EVV / field</h3>
+              <p class="muted" style="margin:0">Caregiver handheld: GPS geofence &amp; T1019 rounding, ADL
+              checklist, shift kanban, Sandata geofence exception, payroll.</p>
+              <nord-badge slot="footer" variant="highlight">4 screens · mobile</nord-badge>
+            </nord-card>
+          </a>
+          <a href="app.html?app=client&screen=0" style="text-decoration:none;color:inherit">
+            <nord-card padding="l">
+              <h3 slot="header" class="row"><span data-icon="heart"></span>&nbsp;Client &amp; guardian</h3>
+              <p class="muted" style="margin:0">Family-facing: live PCW arrival &amp; vitals, kiosk, emergency
+              911 rapid-RN dispatch, consents &amp; e-signatures, secure care circle.</p>
+              <nord-badge slot="footer" variant="highlight">5 screens · mobile + kiosk</nord-badge>
+            </nord-card>
+          </a>
+        </div>
+
+        <nord-card padding="m">
+          <h3 slot="header" class="row"><span data-icon="route"></span>&nbsp;Follow one visit across the platform</h3>
+          <p class="muted" style="margin:0 0 8px">Arthur Kowalski's 10:00 visit drifts past the EVV geofence.
+          Watch the same record move:</p>
+          <nord-stack direction="horizontal" gap="s" wrap>
+            <a href="app.html?app=pcw&screen=0"><nord-button size="s">1 · PCW active visit</nord-button></a>
+            <a href="app.html?app=pcw&screen=2"><nord-button size="s">2 · Geofence exception</nord-button></a>
+            <a href="app.html?app=rn&screen=0"><nord-button size="s">3 · RN sees it</nord-button></a>
+            <a href="app.html?app=agency&screen=0"><nord-button size="s">4 · Agency console</nord-button></a>
+            <a href="app.html?app=client&screen=0"><nord-button size="s">5 · Guardian portal</nord-button></a>
+          </nord-stack>
+        </nord-card>
+
+        <nord-stack direction="horizontal" gap="m" wrap class="muted" style="font-size:.8125rem">
+          <a href="../docs/superpowers/specs/2026-11-08-nurse-rachel-platform-mockups-design.md">Design spec</a>
+          <a href="../docs/superpowers/specs/2026-11-08-backend-gap-matrix.md">Backend gap matrix</a>
+          <a href="../">Raw Stitch mock gallery (zips in repo root)</a>
+        </nord-stack>
+      </nord-stack>
+    </main>
+  </div>
+
+  <script type="module">
+    import { applyTheme } from "./shared/app.js";
+    let dark = false;
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      dark = !dark; applyTheme(dark ? "dark" : "light");
+    });
+  </script>
+</body>
+</html>

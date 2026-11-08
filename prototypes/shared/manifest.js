@@ -1,0 +1,117 @@
+/* Platform manifest: the 71 preserved Stitch mocks grouped into the four apps.
+ * device: 'desktop' | 'phone' | 'tablet' (overrides the app default per screen)
+ * hero:   id of a Nord-rebuilt hero page in heroes/ shown instead of the raw mock
+ * rachel: the "Nurse Rachel just did X" line for this screen (optional) */
+const M = (slug, title, extra = {}) => ({ slug, title, ...extra });
+
+export const APPS = {
+  agency: {
+    title: "Agency Web Console",
+    tag: "Agency operations · revenue cycle · compliance",
+    device: "desktop",
+    icon: "dashboard",
+    screens: [
+      M("nurse_rachel_agency_admin_console", "Admin console (hub)", { hero: "agency-console", rachel: "Rolled up today's 142-client census, flagged 7 overdue 60-day RN clocks, and pre-built claim packets — no staff touches." }),
+      M("referral_intake_271_eligibility_clearance_pipeline", "Referral intake + 271 eligibility", { rachel: "Ran X12 270/271 on every new referral and cleared eligibility before intake staff opened the queue." }),
+      M("nurse_rachel_agency_crm_caregiver_matcher", "CRM + caregiver matcher"),
+      M("caregiver_matcher_matrix_proximity_dispatch", "Caregiver matcher & proximity dispatch", { rachel: "Matched Arthur Kowalski to the nearest cleared PCW (Dana Whitfield, 1.2 mi) by proximity + competency." }),
+      M("nurse_rachel_executive_financial_oversight_title_xix_revenue_cycle_console", "Executive revenue cycle (Title XIX)", { rachel: "Held the $2,856 day-61 claim and surfaced it for review before it recouped." }),
+      M("forwardhealth_837p_professional_claim_batch_generation", "ForwardHealth 837P batch"),
+      M("forwardhealth_999_functional_ack_mmis_transmission", "ForwardHealth 999 functional ack"),
+      M("wisconsin_pcst_f_11133_generation_title_xix_claims_billing_console", "PCST F-11133 generation & billing"),
+      M("wisconsin_title_xix_pcw_payroll_evv_wage_reconciliation_console", "PCW payroll & EVV wage reconciliation"),
+      M("day_61_recertification_recoupment_lockout_emergency_waiver_console", "Day-61 recert lockout + emergency waiver", { rachel: "Caught Arthur's PA-RF expiring in 1 day ($2,856 at risk) and opened an emergency telehealth waiver + route intercept." }),
+      M("active_patient_census_caseload_directory", "Active patient census & caseload"),
+      M("clinical_worklist_priority_queue", "Clinical worklist & priority queue"),
+      M("e_mar_medication_reconciliation_console", "e-MAR & medication reconciliation"),
+      M("nurse_rachel_clinical_ehr_chart_console", "Clinical EHR chart console"),
+      M("eleanor_jenkins_ehr_longitudinal_ledger_claims_adjudication", "Eleanor Jenkins — EHR ledger & claims"),
+      M("arthur_kowalski_longitudinal_ehr_ledger_claims_adjudication_40h_wk_care_plan", "Arthur Kowalski — EHR ledger (40h/wk)"),
+      M("arthur_kowalski_30_day_post_discharge_physician_face_to_face_f2f_documentation", "Arthur — 30-day post-discharge F2F"),
+      M("inpatient_discharge_adt_a03_reconciliation_30_day_transition_care_console", "Inpatient discharge ADT-A03 reconciliation"),
+      M("cms_485_e_prescribe_physician_efax_transmission", "CMS-485 e-prescribe & physician eFax"),
+      M("nurse_rachel_clinical_enterprise_kanban_pdf_autofill_studio", "Enterprise kanban & PDF autofill studio"),
+      M("medical_records_digital_roi_management_console", "Medical records & digital ROI"),
+      M("omnichannel_clinical_communications_regulatory_rag_hub", "Omnichannel comms & regulatory RAG hub"),
+      M("nurse_rachel_secure_omnichannel_communications_telehealth_console", "Secure omnichannel & telehealth console"),
+      M("state_surveyor_digital_audit_pdf_binder_eleanor_jenkins_day_58_supervisory", "State surveyor audit PDF binder"),
+      M("wisconsin_pcw_background_check_id_capture_console_1", "PCW background check & ID capture (1)"),
+      M("wisconsin_pcw_background_check_id_capture_console_2", "PCW background check & ID capture (2)"),
+      M("wisconsin_pcw_background_check_live_id_scanner_ocr_in_progress_state", "PCW live ID scanner & OCR"),
+      M("nurse_rachel_clinical_identity_agency_onboarding_portal", "Clinical identity & onboarding portal"),
+      M("60_day_supervisory_schedule_f_11133_crosswalk", "60-day supervisory schedule & F-11133 crosswalk"),
+      M("yearly_title_xix_recertification_client_rights_f_00366_renewal_station", "Yearly Title XIX recertification (F-00366)"),
+      M("settings_page", "Settings"),
+      M("real_time_log_console", "Real-time log console"),
+      M("cryptographic_audit_module", "Cryptographic audit module"),
+      M("nurse_rachel_enterprise_clinical_platform", "Enterprise clinical platform (overview)"),
+      M("nurse_rachel_enterprise_personal_care_agency_platform_subscription", "Platform & subscription (marketing)"),
+      // agency-admin mobile companions
+      M("nurse_rachel_mobile_executive_revenue_cycle", "Mobile: executive revenue cycle", { device: "phone" }),
+      M("nurse_rachel_mobile_forwardhealth_837p_claims", "Mobile: 837P claims", { device: "phone" }),
+      M("nurse_rachel_mobile_forwardhealth_999_edi_ack", "Mobile: 999 EDI ack", { device: "phone" }),
+      M("nurse_rachel_mobile_agency_system_settings", "Mobile: agency & system settings", { device: "phone" }),
+      M("nurse_rachel_mobile_real_time_log_console", "Mobile: real-time log console", { device: "phone" }),
+      M("nurse_rachel_mobile_cryptographic_audit_module", "Mobile: cryptographic audit", { device: "phone" }),
+    ],
+  },
+
+  rn: {
+    title: "RN Nurse Mobile",
+    tag: "Supervising-nurse field companion",
+    device: "phone",
+    icon: "route",
+    screens: [
+      M("nurse_rachel_rn_mobile_route_visit_dispatch", "Route & visit dispatch", { hero: "rn-dispatch", rachel: "Sequenced today's 5 visits by drive time and pulled Arthur's geofence-flagged visit to the top." }),
+      M("nurse_rachel_rn_field_visit_ambient_scribe_companion", "Ambient scribe → SOAP", { rachel: "Transcribed the visit with Whisper and drafted the SOAP note for one-tap Ed25519 seal." }),
+      M("nurse_rachel_rn_mobile_60_day_visit_companion", "60-day supervisory visit companion"),
+      M("nurse_rachel_rn_mobile_60_day_pcw_competency_checklist", "60-day PCW competency checklist"),
+      M("nurse_rachel_rn_mobile_ambient_ai_wound_cds_exception_modal", "Wound CDS exception", { rachel: "Detected Stage 2→3 wound deterioration and revoked PCW dressing delegation under DHS 105.17." }),
+      M("nurse_rachel_mobile_ai_clinical_notes_hub", "AI clinical notes hub"),
+      M("nurse_rachel_mobile_60_day_supervisory_schedule", "60-day supervisory schedule"),
+      M("nurse_rachel_mobile_cms_485_physician_efax", "CMS-485 physician eFax"),
+      M("wisconsin_pcst_f_11133_initial_bedside_assessment_console", "PCST F-11133 bedside assessment", { device: "desktop" }),
+      M("arthur_kowalski_longitudinal_ehr_ledger_mobile", "Arthur — EHR ledger (mobile)"),
+    ],
+  },
+
+  pcw: {
+    title: "PCW EVV / Field",
+    tag: "Caregiver handheld · Cures Act EVV",
+    device: "phone",
+    icon: "pin",
+    screens: [
+      M("nurse_rachel_field_companion_mobile", "Active visit (geofence + T1019 + ADL)", { hero: "pcw-active-visit", rachel: "Verified the geofence, started the 8-minute T1019 rounding clock, and loaded Arthur's ADL care plan." }),
+      M("nurse_rachel_pcw_field_companion_shift_kanban", "Shift kanban"),
+      M("nurse_rachel_pcw_mobile_sandata_evv_geofence_deviation_exception", "Sandata geofence-deviation exception", { rachel: "Flagged a 64 ft geofence drift on Arthur's 10:00 visit and opened the Sandata IVR fallback." }),
+      M("nurse_rachel_pcw_mobile_offline_mode_local_cache_sync_state", "Offline mode & local cache sync"),
+      M("nurse_rachel_pcw_mobile_signatures_attestation", "Signatures & attestation"),
+      M("nurse_rachel_pcw_mobile_encrypted_comms", "Encrypted comms"),
+      M("pcw_shift_history_attestation_ledger", "Shift history & attestation ledger"),
+      M("nurse_rachel_mobile_title_xix_pcw_payroll", "Title XIX PCW payroll"),
+      M("nurse_rachel_mobile_pcw_background_id_capture", "Background & ID capture"),
+    ],
+  },
+
+  client: {
+    title: "Client & Guardian",
+    tag: "Care recipient · family · legal guardian",
+    device: "phone",
+    icon: "heart",
+    screens: [
+      M("nurse_rachel_guardian_client_mobile_portal", "Guardian portal home", { hero: "client-portal", rachel: "Showed Eleanor's PCW live arrival, today's vitals, and the one consent awaiting signature." }),
+      M("nurse_rachel_client_family_kiosk", "Family kiosk", { device: "tablet" }),
+      M("nurse_rachel_client_kiosk_emergency_911_rapid_rn_dispatch_state", "Emergency 911 rapid-RN dispatch", { device: "tablet", rachel: "Detected a fall, started the 45s CAD countdown, opened the supervisor WebRTC link, and surfaced the lockbox PIN + DNR/anticoagulant alert." }),
+      M("client_guardian_digital_signatures_consents", "Digital signatures & consents", { device: "desktop" }),
+      M("nurse_rachel_client_mobile_legal_e_signatures_attestations", "Legal e-signatures & attestations"),
+      M("nurse_rachel_client_mobile_pa_rf_f_11018_signed_forwardhealth_transmitted", "PA-RF F-11018 signed & transmitted"),
+      M("nurse_rachel_client_mobile_secure_nurse_agency_communications", "Secure nurse/agency communications"),
+      M("nurse_rachel_secure_care_circle_mobile_companion", "Secure care-circle companion"),
+      M("nurse_rachel_guardian_mobile_expired_consent_signature_renewal_modal", "Expired consent renewal"),
+      M("client_family_secure_communications_portal", "Family secure comms portal", { device: "desktop" }),
+      M("nurse_rachel_mobile_digital_roi_records", "Digital ROI & records"),
+    ],
+  },
+};
+
+export const APP_ORDER = ["agency", "rn", "pcw", "client"];

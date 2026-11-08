@@ -1,0 +1,558 @@
+<!DOCTYPE html><html class="" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Nurse Rachel Client &amp; Family Kiosk | Lakeshore Health Services</title>
+<!-- Google Fonts: Geist, Inter, JetBrains Mono -->
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<!-- Tailwind CSS with Forms and Container Queries -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {darkMode: "class", theme: {extend: {colors: {"surface-bright": "#f8f9ff", background: "#f8f9ff", secondary: "#565e74", "on-primary-container": "#f4fffc", "secondary-fixed-dim": "#bec6e0", "secondary-fixed": "#dae2fd", "surface-container-low": "#eff4ff", "primary-container": "#008378", "on-secondary-container": "#5c647a", "on-surface": "#0b1c30", "primary-fixed": "#89f5e7", "on-surface-variant": "#3d4947", "surface-dim": "#cbdbf5", "on-tertiary-fixed": "#07006c", "surface-variant": "#d3e4fe", "on-secondary-fixed-variant": "#3f465c", "on-secondary": "#ffffff", "tertiary-container": "#6063ee", "on-tertiary": "#ffffff", "surface-container-high": "#dce9ff", surface: "#f8f9ff", primary: "#00685f", "error-container": "#ffdad6", "on-secondary-fixed": "#131b2e", "inverse-on-surface": "#eaf1ff", "outline-variant": "#bcc9c6", "tertiary-fixed": "#e1e0ff", "surface-tint": "#006a61", "on-primary-fixed": "#00201d", "surface-container": "#e5eeff", "on-tertiary-fixed-variant": "#2f2ebe", "on-error": "#ffffff", tertiary: "#4648d4", "on-tertiary-container": "#fffbff", "inverse-primary": "#6bd8cb", "primary-fixed-dim": "#6bd8cb", "tertiary-fixed-dim": "#c0c1ff", "secondary-container": "#dae2fd", "on-primary-fixed-variant": "#005049", "on-background": "#0b1c30", "inverse-surface": "#213145", "surface-container-lowest": "#ffffff", "on-error-container": "#93000a", error: "#ba1a1a", outline: "#6d7a77", "on-primary": "#ffffff", "surface-container-highest": "#d3e4fe"}, borderRadius: {DEFAULT: "0.125rem", lg: "0.25rem", xl: "0.5rem", full: "0.75rem"}, spacing: {"margin-mobile": "0.75rem", "space-xl": "1.5rem", gutter: "1rem", "space-xs": "0.25rem", "gutter-compact": "0.5rem", "space-sm": "0.375rem", "space-lg": "1rem", margin: "1.5rem", "space-md": "0.75rem"}, fontFamily: {"body-sm": ["Inter"], "tabular-clock": ["JetBrains Mono"], "body-lg": ["Inter"], "label-md": ["Inter"], "headline-md": ["Geist"], "tabular-data": ["JetBrains Mono"], "body-md": ["Inter"], "headline-lg": ["Geist"], "label-sm": ["Inter"], "headline-xl-mobile": ["Geist"], "headline-xl": ["Geist"], headline: ["Geist"], display: ["Geist"], body: ["Inter"], label: ["JetBrains Mono"]}, fontSize: {"body-sm": ["0.75rem", {lineHeight: "1.125rem", fontWeight: "400"}], "tabular-clock": ["0.75rem", {lineHeight: "1rem", letterSpacing: "0", fontWeight: "600"}], "body-lg": ["0.9375rem", {lineHeight: "1.375rem", fontWeight: "400"}], "label-md": ["0.75rem", {lineHeight: "1rem", letterSpacing: "0.02em", fontWeight: "600"}], "headline-md": ["1rem", {lineHeight: "1.375rem", letterSpacing: "-0.01em", fontWeight: "600"}], "tabular-data": ["0.8125rem", {lineHeight: "1.125rem", letterSpacing: "-0.01em", fontWeight: "500"}], "body-md": ["0.8125rem", {lineHeight: "1.25rem", fontWeight: "400"}], "headline-lg": ["1.25rem", {lineHeight: "1.625rem", letterSpacing: "-0.015em", fontWeight: "600"}], "label-sm": ["0.6875rem", {lineHeight: "0.875rem", letterSpacing: "0.04em", fontWeight: "600"}], "headline-xl-mobile": ["1.375rem", {lineHeight: "1.75rem", letterSpacing: "-0.015em", fontWeight: "600"}], "headline-xl": ["1.75rem", {lineHeight: "2.25rem", letterSpacing: "-0.02em", fontWeight: "600"}]}}}}
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-family: 'Material Symbols Outlined';
+      font-weight: normal;
+      font-style: normal;
+      font-size: 24px;
+      line-height: 1;
+      letter-spacing: normal;
+      text-transform: none;
+      display: inline-block;
+      white-space: nowrap;
+      word-wrap: normal;
+      direction: ltr;
+      -webkit-font-feature-settings: 'liga';
+      -webkit-font-smoothing: antialiased;
+    }
+    /* Signature Pad Styling */
+    .sig-canvas-wrap {
+      background-image: radial-gradient(#bcc9c6 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+    @keyframes pulse-subtle {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .status-pulse {
+      animation: pulse-subtle 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+  </style>
+<style id="nord-clinical-theme">
+body { background-color: #fafbfb !important; color: #36434a !important; font-family: 'Inter', -apple-system, sans-serif !important; }
+.bg-background { background-color: #fafbfb !important; }
+header { background-color: #ffffff !important; border-color: #d8dee4 !important; }
+.bg-surface-container-lowest, .bg-surface-container, .bg-surface { background-color: #ffffff !important; }
+.bg-surface-container-low { background-color: #f6f8f8 !important; }
+.border-outline-variant { border-color: #d8dee4 !important; }
+.text-on-surface { color: #0c1a3d !important; }
+.text-secondary, .text-on-surface-variant { color: #667680 !important; }
+.text-primary, [data-icon].text-primary { color: #3559c7 !important; }
+.bg-primary { background-color: #3559c7 !important; color: #ffffff !important; }
+.bg-primary-container { background-color: #3559c7 !important; color: #ffffff !important; }
+.border-primary { border-color: #3559c7 !important; }
+.rounded, .rounded-lg, .rounded-xl { border-radius: 5px !important; }
+.bg-emerald-50 { background-color: #ebf9eb !important; border-color: #c7ebcb !important; }
+.text-emerald-700, .text-emerald-800 { color: #1d8633 !important; }
+.bg-amber-50 { background-color: #fffbe1 !important; border-color: #fce79f !important; }
+.text-amber-800 { color: #946900 !important; }
+.bg-error { background-color: #d24023 !important; }
+</style></head>
+<body class="bg-background text-on-surface antialiased min-h-screen flex flex-col font-body-md selection:bg-primary selection:text-on-primary">
+<!-- ========================================================================= -->
+<!-- SHARED COMPONENT 1: TopNavBar (Kiosk Accessible Header)                    -->
+<!-- ========================================================================= -->
+<header class="w-full flex items-center justify-between px-margin py-space-sm bg-surface-container-lowest dark:bg-inverse-surface border-b border-outline-variant dark:border-outline sticky top-0 z-50">
+<!-- Brand Anchor & Product Identity -->
+<div class="flex items-center gap-space-md">
+<div class="w-10 h-10 rounded-lg bg-primary-container text-on-primary-container flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined" data-icon="local_hospital">local_hospital</span>
+</div>
+<div>
+<div class="flex items-center gap-space-xs">
+<span class="font-headline-lg text-headline-lg font-bold text-primary dark:text-primary-fixed tracking-tight">Nurse Rachel Care Kiosk</span>
+<span class="bg-surface-container text-on-surface font-label-sm text-label-sm px-1.5 py-0.5 rounded border border-outline-variant font-semibold">WI DHS 105.17</span>
+</div>
+<p class="font-body-sm text-body-sm text-secondary">Lakeshore Health Services • ForwardHealth Personal Care Oversight</p>
+</div>
+</div>
+<!-- Universal Navigation Links (From JSON Anchor) -->
+<nav aria-label="Kiosk Navigation" class="hidden xl:flex items-center gap-space-lg">
+<a class="text-primary dark:text-primary-fixed border-b-2 border-primary dark:border-primary-fixed font-headline-md text-headline-md pb-1 flex items-center gap-1" href="#home">
+<span class="material-symbols-outlined text-[20px]" data-icon="home">home</span> Home
+      </a>
+<a class="text-secondary dark:text-secondary-fixed-dim hover:text-on-surface dark:hover:text-surface-bright font-headline-md text-headline-md transition-colors flex items-center gap-1" href="#care-tracker">
+<span class="material-symbols-outlined text-[20px]" data-icon="clinical_notes">clinical_notes</span> Care Tracker
+      </a>
+<a class="text-secondary dark:text-secondary-fixed-dim hover:text-on-surface dark:hover:text-surface-bright font-headline-md text-headline-md transition-colors flex items-center gap-1" href="#recert">
+<span class="material-symbols-outlined text-[20px]" data-icon="draw">draw</span> Recertification
+      </a>
+<a class="text-secondary dark:text-secondary-fixed-dim hover:text-on-surface dark:hover:text-surface-bright font-headline-md text-headline-md transition-colors flex items-center gap-1" href="#chat">
+<span class="material-symbols-outlined text-[20px]" data-icon="forum">forum</span> RN &amp; Family Chat
+      </a>
+</nav>
+<!-- Trailing Kiosk Actions & Accessibility Controls -->
+<div class="flex items-center gap-space-sm">
+<!-- Accessibility Toolbar Chips -->
+<div class="hidden md:flex items-center bg-surface-container-low rounded-lg p-1 border border-outline-variant">
+<button class="p-2 text-secondary hover:text-on-surface hover:bg-surface-container rounded transition-colors" id="tts-btn" title="Read Screen Aloud">
+<span class="material-symbols-outlined" data-icon="volume_up">volume_up</span>
+</button>
+<button class="p-2 text-secondary hover:text-on-surface hover:bg-surface-container rounded transition-colors" id="contrast-toggle" title="Toggle High Contrast">
+<span class="material-symbols-outlined" data-icon="contrast">contrast</span>
+</button><button aria-label="Toggle Dark or Light Mode" class="p-2 text-secondary hover:text-on-surface hover:bg-surface-container rounded transition-colors flex items-center justify-center" id="theme-mode-toggle" onclick="document.documentElement.classList.toggle('dark');" title="Toggle Dark / Light Mode"><span class="material-symbols-outlined dark:hidden" data-icon="dark_mode">dark_mode</span><span class="material-symbols-outlined hidden dark:block" data-icon="light_mode">light_mode</span></button>
+<button class="p-2 text-secondary hover:text-on-surface hover:bg-surface-container rounded transition-colors" id="text-size-btn" title="Larger Kiosk Text (+A)">
+<span class="material-symbols-outlined" data-icon="accessibility_new">accessibility_new</span>
+</button>
+</div>
+<!-- Secondary Kiosk Trailing Action: Call Supervisor -->
+<button class="hidden lg:flex items-center gap-1.5 px-3 py-2 bg-surface-container-lowest border border-outline text-on-surface font-label-md text-label-md rounded hover:bg-surface-container active:scale-[0.98] transition-transform">
+<span class="material-symbols-outlined text-[18px]" data-icon="phone_in_talk">phone_in_talk</span>
+        Call Supervisor
+      </button>
+<!-- Primary Kiosk Trailing Action: Emergency Help -->
+<button class="flex items-center gap-2 px-4 py-2.5 bg-error text-on-error font-headline-md text-headline-md rounded shadow-sm hover:opacity-95 active:scale-[0.98] transition-all border-2 border-red-700">
+<span class="material-symbols-outlined animate-pulse" data-icon="emergency">emergency</span>
+<span class="font-bold tracking-wide">Emergency Help</span>
+</button>
+</div>
+</header>
+<!-- ========================================================================= -->
+<!-- CLIENT HERO BANNER & VOICE ASSISTANT BAR                                  -->
+<!-- ========================================================================= -->
+<section class="bg-surface-container-lowest border-b border-outline-variant px-margin py-space-md">
+<div class="max-w-[1400px] mx-auto flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-space-lg">
+<!-- Left: Client Profile Badge -->
+<div class="flex items-center gap-space-md">
+<div class="relative">
+<img alt="Client Eleanor M. Jenkins profile badge" class="w-16 h-16 rounded-full object-cover border-2 border-primary ring-2 ring-primary-fixed" data-alt="Close-up warm photographic portrait of an eighty-four year old grandmother named Eleanor Jenkins smiling peacefully in a bright, sunlit domestic living room, rendered with crisp natural tones, gentle depth of field, high clinical dignity, and soft morning daylight." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC3ZImVf3CuaFMD7-aakzsezdk29kSBvaTQoqV24EZmMqHfvxHWknUKHiTMF6_9PliaT_tnM-0OtilWQ4icrbNZPdl9cG3GaYcntlAHHI7dmVJiCJfMQNA-S9x932-rKtvEELVZGHv_TgkxXuE-Ukp4F0dq1hxeT9Fq4w5-uXPQbgZC9tGJ4JlU6v4OsGLcc8aoD6Wc0fFlU-1l69AQTp2C4RpYQ-DRGgI5eM4UtUhIXm8zH8YkhgumBuhT3yNIM6RUe5CIYfPH640">
+<span class="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-primary-container border-2 border-surface-container-lowest" title="Active Medicaid Recertification"></span>
+</div>
+<div>
+<div class="flex flex-wrap items-center gap-2">
+<h1 class="font-headline-xl text-headline-xl text-on-surface">Welcome, Eleanor Jenkins</h1>
+<span class="font-label-sm text-label-sm bg-surface-container px-2 py-0.5 rounded text-secondary font-semibold uppercase tracking-wider">Age 84</span>
+<span class="font-tabular-data text-tabular-data bg-primary-fixed text-on-primary-fixed px-2 py-0.5 rounded font-mono font-bold">Medicaid #9402831</span>
+</div>
+<!-- Clear Emergency Contact Details -->
+<div class="flex items-center gap-2 mt-1 text-on-surface-variant font-body-md text-body-md">
+<span class="material-symbols-outlined text-[18px] text-error" data-icon="contact_phone">contact_phone</span>
+<span class="font-semibold text-on-surface">Emergency Contact:</span>
+<span class="">Daughter Sarah Jenkins (Primary Guardian)</span>
+<a class="font-tabular-clock font-bold text-primary underline underline-offset-2 ml-1" href="tel:4145550199">414-555-0199</a>
+</div>
+</div>
+</div>
+<!-- Right: Nurse Rachel AI Voice Assistant Touch Bar & Critical Alert Bar -->
+<div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-space-md">
+<!-- Interactive Voice Companion Trigger -->
+<button class="flex items-center gap-space-md p-2.5 pr-4 bg-tertiary-container text-on-tertiary-container rounded-lg shadow-sm hover:opacity-95 active:scale-[0.98] transition-all border border-tertiary text-left">
+<div class="w-11 h-11 rounded-full bg-tertiary flex items-center justify-center text-on-tertiary shadow-inner">
+<span class="material-symbols-outlined text-[24px]" data-icon="mic">mic</span>
+</div>
+<div>
+<div class="font-headline-md text-headline-md font-bold flex items-center gap-1">
+              Talk to Nurse Rachel
+              <span class="text-xs bg-white/20 px-1.5 py-0.2 rounded text-white font-normal">AI Companion</span>
+</div>
+<div class="font-body-sm text-body-sm text-on-tertiary-container/90">"Tap to Speak: How are you feeling today, Eleanor?"</div>
+</div>
+</button>
+<!-- High-Acuity Emergency 911 Direct Touch Button -->
+<button class="h-14 px-5 bg-error text-on-error rounded-lg flex items-center justify-center gap-2 font-headline-md text-headline-md font-bold shadow-md hover:bg-red-800 active:scale-[0.98] transition-all">
+<span class="material-symbols-outlined text-[26px]" data-icon="crisis_alert">crisis_alert</span>
+<span class="leading-none text-left">
+<span class="block text-[11px] font-normal uppercase tracking-wider text-error-container">Immediate Dispatch</span>
+            911 / Agency RN Call
+          </span>
+</button>
+</div>
+</div>
+</section>
+<!-- ========================================================================= -->
+<!-- MAIN WORKSPACE: BENTO GRID WITH CLINICAL OVERSIGHT CARDS                  -->
+<!-- ========================================================================= -->
+<main class="flex-1 max-w-[1400px] w-full mx-auto p-margin grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+<!-- ----------------------------------------------------------------------- -->
+<!-- COLUMN 1 (6 COLS): ACTIVE CAREGIVER & SHIFT TRACKER (WISCONSIN ADLs)    -->
+<!-- ----------------------------------------------------------------------- -->
+<section class="lg:col-span-6 flex flex-col gap-space-md">
+<!-- Caregiver Status Card -->
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant p-space-md shadow-sm">
+<!-- Header Roster Bar -->
+<div class="flex items-start justify-between pb-space-sm border-b border-outline-variant">
+<div class="flex items-center gap-space-md">
+<div class="relative">
+<img alt="Caregiver Brenda Thorne certified PCW" class="w-14 h-14 rounded-full object-cover border border-outline" data-alt="Professional clinical headshot of a friendly female certified personal care worker in standard teal scrubs, smiling warmly against a clean modern clinic background, soft natural lighting, high fidelity." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA3UyeHZwHoEjz51QevnJqwyuoR_QAMiTVwP3y6GgxGOLe33z_cj40rwDvzd1Xl47DPzYRtpXgVebfaix9clNQpJrdEBeK-wM5C0Wg9ww8UY3Gpe_8ezN_4lnLCj6FXxfMCQJWHWEOwmAK6-ljAfLBJc96pM7zrYRix9Edw5iDMRKailuaMnlRukzaZ21pMhTZjLmxTpGkbHA0gPY1xA_jv38tm7GmydYyU8FoZrim90QAv-TRrb7hevYsWLuISKls5JAZWPsk-Z1Y">
+<span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white status-pulse"></span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h2 class="font-headline-lg text-headline-lg font-bold text-on-surface">Brenda Thorne</h2>
+<span class="bg-surface-container text-primary font-label-sm text-label-sm px-2 py-0.5 rounded font-semibold border border-outline-variant">Certified PCW #4812</span>
+</div>
+<div class="flex items-center gap-2 mt-0.5">
+<span class="inline-flex items-center gap-1 font-label-md text-label-md text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 font-semibold">
+<span class="w-2 h-2 rounded-full bg-emerald-600 status-pulse"></span>
+                  Currently in Home Assisting
+                </span>
+<span class="font-body-sm text-body-sm text-secondary">Assigned via ForwardHealth</span>
+</div>
+</div>
+</div>
+<!-- Intercom Action -->
+<button class="flex items-center gap-1.5 px-3 py-2 bg-surface-container-low text-primary border border-outline-variant font-label-md text-label-md rounded hover:bg-surface-container active:scale-[0.98] transition-transform">
+<span class="material-symbols-outlined text-[18px]" data-icon="phone_forwarded">phone_forwarded</span>
+            Call Brenda's Handheld
+          </button>
+</div>
+<!-- Shift Clock & Schedule Row -->
+<div class="grid grid-cols-2 gap-space-sm my-space-md bg-surface-container-low p-space-sm rounded-lg border border-outline-variant">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-secondary uppercase font-semibold">Shift Window</span>
+<span class="font-tabular-clock text-headline-md font-bold text-on-surface">08:00 AM - 12:00 PM</span>
+<span class="font-body-sm text-body-sm text-secondary">4.0 Hours Authorized Today</span>
+</div>
+<div class="flex flex-col border-l border-outline-variant pl-space-md">
+<span class="font-label-sm text-label-sm text-secondary uppercase font-semibold">Active EVV Elapsed</span>
+<span class="font-tabular-clock text-headline-md font-bold text-primary">01:42:19</span>
+<span class="font-body-sm text-body-sm text-emerald-700 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]" data-icon="pin_drop">pin_drop</span> GPS Verified: &lt; 25ft in-home
+            </span>
+</div>
+</div>
+<!-- WI DHS 105.17 ADL Task List Header -->
+<div class="flex items-center justify-between pt-1 pb-2">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[20px]" data-icon="task_alt">task_alt</span>
+<h3 class="font-headline-md text-headline-md font-bold text-on-surface">Today's Completed Support (Wisconsin DHS 105.17 ADLs)</h3>
+</div>
+<span class="font-label-sm text-label-sm text-secondary">3 of 5 Completed</span>
+</div>
+<!-- ADL Interactive Item Group -->
+<div class="space-y-2">
+<!-- ADL 1: Completed -->
+<div class="flex items-center justify-between p-3 bg-surface-container-lowest border border-outline-variant rounded-lg hover:border-primary transition-colors">
+<div class="flex items-center gap-3">
+<div class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]" data-icon="check">check</span>
+</div>
+<div>
+<span class="font-body-lg text-body-lg font-semibold text-on-surface block">Morning Bed Bath &amp; Personal Hygiene</span>
+<span class="font-body-sm text-body-sm text-secondary">Assisted with warm sponge bath and dental care</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-label-sm text-label-sm font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Completed 08:24 AM</span>
+</div>
+</div>
+<!-- ADL 2: Completed -->
+<div class="flex items-center justify-between p-3 bg-surface-container-lowest border border-outline-variant rounded-lg hover:border-primary transition-colors">
+<div class="flex items-center gap-3">
+<div class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]" data-icon="check">check</span>
+</div>
+<div>
+<span class="font-body-lg text-body-lg font-semibold text-on-surface block">Assisted Dressing &amp; Compression Socks</span>
+<span class="font-body-sm text-body-sm text-secondary">Bilateral 20-30 mmHg prescribed compression wear</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-label-sm text-label-sm font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Completed 08:50 AM</span>
+</div>
+</div>
+<!-- ADL 3: Completed -->
+<div class="flex items-center justify-between p-3 bg-surface-container-lowest border border-outline-variant rounded-lg hover:border-primary transition-colors">
+<div class="flex items-center gap-3">
+<div class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]" data-icon="check">check</span>
+</div>
+<div>
+<span class="font-body-lg text-body-lg font-semibold text-on-surface block">Transfer to Wheelchair &amp; Hydration</span>
+<span class="font-body-sm text-body-sm text-secondary">Safe two-person pivot transfer + 16oz lemon water</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-label-sm text-label-sm font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Completed 09:30 AM</span>
+</div>
+</div>
+<!-- ADL 4: In Progress -->
+<div class="flex items-center justify-between p-3 bg-amber-50/60 border border-amber-300 rounded-lg">
+<div class="flex items-center gap-3">
+<div class="w-7 h-7 rounded-full bg-amber-200 text-amber-900 flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]" data-icon="soup_kitchen">soup_kitchen</span>
+</div>
+<div>
+<span class="font-body-lg text-body-lg font-semibold text-on-surface block">Low-Sodium Lunch &amp; Nutrition Prep</span>
+<span class="font-body-sm text-body-sm text-amber-900">Steamed carrots, grilled chicken breast &amp; apple slices</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-label-sm text-label-sm font-semibold text-amber-900 bg-amber-100 px-2 py-0.5 rounded border border-amber-300">In Progress • ETA 11:15 AM</span>
+</div>
+</div>
+<!-- ADL 5: Scheduled -->
+<div class="flex items-center justify-between p-3 bg-surface-container-low border border-outline-variant rounded-lg opacity-85">
+<div class="flex items-center gap-3">
+<div class="w-7 h-7 rounded-full bg-surface-container text-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]" data-icon="fitness_center">fitness_center</span>
+</div>
+<div>
+<span class="font-body-lg text-body-lg font-medium text-on-surface block">Range of Motion Gentle Exercises</span>
+<span class="font-body-sm text-body-sm text-secondary">Physical therapy maintenance under RN care plan</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-label-sm text-label-sm font-medium text-secondary bg-surface-container px-2 py-0.5 rounded">Scheduled 11:30 AM</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ----------------------------------------------------------------------- -->
+<!-- COLUMN 2 (6 COLS): FILLABLE FORM & TOUCH E-SIGNATURE STATION            -->
+<!-- ----------------------------------------------------------------------- -->
+<section class="lg:col-span-6 flex flex-col gap-space-md">
+<!-- Document Signing Station Card -->
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant p-space-md shadow-sm flex flex-col justify-between">
+<!-- Header & Compliance Notice -->
+<div>
+<div class="flex items-start justify-between gap-2 pb-2 border-b border-outline-variant">
+<div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[22px]" data-icon="contract_edit">contract_edit</span>
+<h3 class="font-headline-lg text-headline-lg font-bold text-on-surface">Client E-Signature Station</h3>
+</div>
+<p class="font-body-sm text-body-sm text-secondary">Wisconsin ForwardHealth Form F-11049 Compliance</p>
+</div>
+<!-- Alert Badge for Expiring Agreement -->
+<span class="font-label-sm text-label-sm bg-amber-100 text-amber-900 border border-amber-300 px-2 py-1 rounded font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]" data-icon="schedule">schedule</span>
+              Action Required (Expires in 14 Days)
+            </span>
+</div>
+<!-- Document Meta Box -->
+<div class="mt-3 p-3 bg-surface-container-low rounded-lg border border-outline-variant">
+<div class="flex items-center justify-between">
+<span class="font-headline-md text-headline-md font-bold text-on-surface">Personal Care Client Bill of Rights &amp; Service Agreement</span>
+<button class="font-label-sm text-label-sm text-primary underline flex items-center gap-0.5 font-bold">
+<span class="material-symbols-outlined text-[16px]" data-icon="visibility">visibility</span> View PDF
+              </button>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+              Client &amp; Guardian affirmation: "I, Eleanor M. Jenkins, certify that the personal care services listed above were provided per the physician order and DHS 105.17 personal care regulations. I acknowledge receipt of my client grievance rights and supervisory contact info."
+            </p>
+<div class="mt-2 flex flex-wrap gap-2 text-xs font-mono text-secondary">
+<span class="">Agency: Lakeshore Health Services #0294</span>
+<span class="">•</span>
+<span class="">Supervising RN: Rachel Vance, BSN, RN</span>
+</div>
+</div>
+<!-- Interactive Signature Canvas Area -->
+<div class="mt-4">
+<div class="flex items-center justify-between mb-1.5">
+<label class="font-headline-md text-headline-md font-bold text-on-surface flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[20px] text-primary" data-icon="draw">draw</span>
+                Sign with Finger or Stylus within Box Below:
+              </label>
+<span class="font-body-sm text-body-sm text-secondary">ESIGN Validated</span>
+</div>
+<!-- Visual Touch Screen Pad -->
+<div class="relative w-full h-36 bg-surface-container-lowest border-2 border-dashed border-outline-variant rounded-lg sig-canvas-wrap flex flex-col justify-end p-3 overflow-hidden cursor-crosshair group hover:border-primary transition-colors" id="signature-container">
+<!-- Watermark Instruction -->
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-25">
+<span class="font-body-lg text-body-lg text-secondary flex items-center gap-2">
+<span class="material-symbols-outlined text-[32px]" data-icon="fingerprint">fingerprint</span>
+                  Eleanor M. Jenkins or Designated Guardian
+                </span>
+</div>
+<!-- Simulated Cursive Signature SVG Demonstration -->
+<svg class="w-full h-20 text-primary pointer-events-none z-10" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 500 100">
+<path d="M 40 70 Q 70 20 90 60 T 130 50 T 160 70 T 200 40 T 240 70 M 270 30 Q 290 80 310 40 T 350 65 T 390 35 T 440 60"></path>
+</svg>
+<!-- Stylized Baseline Indicator -->
+<div class="w-full border-b border-primary/50 flex justify-between items-center text-[10px] text-secondary font-mono pt-1">
+<span class="">X__________________________________________________________________</span>
+<span class="bg-surface-container px-1 py-0.5 rounded text-on-surface">DATE: TODAY (10:15 AM)</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Signature Action Buttons -->
+<div class="mt-4 pt-3 border-t border-outline-variant">
+<div class="flex items-center justify-between gap-3">
+<button class="px-4 py-2.5 bg-surface-container-low text-secondary border border-outline font-label-md text-label-md rounded hover:bg-surface-container hover:text-on-surface active:scale-[0.98] transition-all flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px]" data-icon="restart_alt">restart_alt</span>
+              Clear Signature
+            </button>
+<button class="flex-1 py-3 px-6 bg-primary text-on-primary font-headline-md text-headline-md font-bold rounded shadow hover:bg-primary-container active:scale-[0.98] transition-all flex items-center justify-center gap-2 border border-primary-fixed">
+<span class="material-symbols-outlined text-[20px]" data-icon="verified">verified</span>
+              Confirm &amp; Seal Signature
+            </button>
+</div>
+<!-- Encryption & Legal Compliance Footer -->
+<div class="mt-2.5 text-center">
+<p class="font-tabular-clock text-xs text-secondary flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-emerald-700" data-icon="lock">lock</span>
+              Digitally Sealed &amp; Encrypted per ESIGN Act &amp; 42 CFR § 440.70 • Audit Hash: <span class="font-mono text-on-surface">WI-7729-ELN-2024</span>
+</p>
+</div>
+</div>
+</div>
+</section>
+<!-- ----------------------------------------------------------------------- -->
+<!-- SECTION 3 (12 COLS): SECURE TRI-DIRECTIONAL FAMILY & RN MESSAGING       -->
+<!-- ----------------------------------------------------------------------- -->
+<section class="lg:col-span-12 bg-surface-container-lowest rounded-xl border border-outline-variant p-space-md shadow-sm">
+<!-- Chat Header & Channel Navigation -->
+<div class="flex flex-col md:flex-row md:items-center justify-between pb-space-md border-b border-outline-variant gap-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[24px]" data-icon="shield_lock">shield_lock</span>
+<div>
+<h3 class="font-headline-lg text-headline-lg font-bold text-on-surface">Secure Care Circle Chat</h3>
+<span class="font-body-sm text-body-sm text-secondary">HIPAA &amp; ForwardHealth Encrypted Channel • Eleanor M. Jenkins Household</span>
+</div>
+</div>
+<!-- 3 Tri-Directional Channel Pills -->
+<div class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
+<!-- Channel 1: RN Rachel (Active) -->
+<button class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary text-on-primary font-label-md text-label-md shadow-sm border border-primary-fixed">
+<span class="material-symbols-outlined text-[18px]" data-icon="stethoscope">stethoscope</span>
+<span class="">Supervising RN (Rachel Vance, RN)</span>
+<span class="bg-primary-fixed text-on-primary-fixed font-bold text-xs px-1.5 py-0.2 rounded-full">1 New</span>
+</button>
+<!-- Channel 2: Caregiver Brenda -->
+<button class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-container-low text-secondary border border-outline-variant hover:bg-surface-container hover:text-on-surface font-label-md text-label-md transition-colors">
+<span class="material-symbols-outlined text-[18px]" data-icon="support_agent">support_agent</span>
+<span class="">Caregiver (Brenda Thorne, PCW)</span>
+</button>
+<!-- Channel 3: Family Sarah -->
+<button class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-container-low text-secondary border border-outline-variant hover:bg-surface-container hover:text-on-surface font-label-md text-label-md transition-colors">
+<span class="material-symbols-outlined text-[18px]" data-icon="family_restroom">family_restroom</span>
+<span class="">Family / Guardian (Sarah Jenkins - Daughter)</span>
+</button>
+</div>
+</div>
+<!-- Messages Stream -->
+<div class="py-space-md space-y-space-md max-h-72 overflow-y-auto pr-1">
+<!-- Message 1: RN Rachel Vance (High Legibility for Elderly Client) -->
+<div class="flex items-start gap-space-md bg-surface-container-low p-4 rounded-xl border border-outline-variant">
+<div class="relative">
+<img alt="Nurse Rachel Vance BSN RN" class="w-12 h-12 rounded-full object-cover border border-outline" data-alt="Professional medical portrait of Supervising Registered Nurse Rachel Vance in modern navy scrubs wearing an agency badge and stethoscope, looking welcoming and authoritative in an executive clinical office." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB6QIarRONDdMW4G4jixuxyrUoZJOSAxiPnxInk_G_7O42eIdMt54fPqg_w8aF5X6PLpFL9sGonVQ3xVpsJ5DigJM_wel4EoA-kdCdV_G1uEE1cl7SiYsuHxgkn5B4_qH-TCEQZkocC8hrUk7TFb6Cr2HVFrVf5RXy0NM4h-Fvmlf5ytABoKdn0rOuIV_q3lvmxXNP05aA1e6imW-xISmaQMYTL-ozyenVxCokS34yZcSgezL0imPacSsnnsQdnSY9V2asGxClsnbg">
+<span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 border border-white"></span>
+</div>
+<div class="flex-1">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="font-headline-md text-headline-md font-bold text-on-surface">Rachel Vance, BSN, RN</span>
+<span class="font-label-sm text-label-sm bg-primary/10 text-primary font-bold px-2 py-0.5 rounded">Supervising Nurse</span>
+</div>
+<span class="font-tabular-clock text-body-sm text-secondary">Today at 09:45 AM</span>
+</div>
+<p class="font-body-lg text-body-lg text-on-surface mt-1.5 leading-relaxed bg-surface-container-lowest p-3 rounded-lg border border-outline-variant">
+              "Hi Eleanor, I reviewed your knee stiffness notes logged by Brenda this morning. I will stop by Thursday at 10:00 AM for our scheduled 60-day supervisory visit. Please let me or Brenda know if you need anything before then!"
+            </p>
+</div>
+</div>
+<!-- Message 2: Daughter Sarah Jenkins Confirmation -->
+<div class="flex items-start gap-space-md bg-surface-container-lowest p-3 rounded-xl border border-outline-variant/80 ml-8">
+<div class="w-10 h-10 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-bold">
+            SJ
+          </div>
+<div class="flex-1">
+<div class="flex items-center justify-between">
+<span class="font-headline-md text-headline-md font-bold text-on-surface">Sarah Jenkins (Daughter)</span>
+<span class="font-tabular-clock text-body-sm text-secondary">Today at 10:02 AM</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface mt-1">
+              "Thanks Rachel! I have Thursday marked on my calendar. I'll make sure mom has her morning tea before you arrive."
+            </p>
+</div>
+</div>
+</div>
+<!-- Quick Reply Touch Chips (High-Contrast, Large Touch Targets for Seniors) -->
+<div class="pt-2 pb-3 border-t border-outline-variant flex flex-wrap items-center gap-2">
+<span class="font-label-sm text-label-sm text-secondary uppercase font-bold mr-1">Quick Touch Answers:</span>
+<button class="px-4 py-2 bg-surface-container text-on-surface border border-outline-variant rounded-full font-label-md text-label-md hover:bg-primary hover:text-on-primary transition-colors flex items-center gap-1 active:scale-95">
+<span class="">Thank you Rachel, see you Thursday 👍</span>
+</button>
+<button class="px-4 py-2 bg-surface-container text-on-surface border border-outline-variant rounded-full font-label-md text-label-md hover:bg-primary hover:text-on-primary transition-colors flex items-center gap-1 active:scale-95">
+<span class="">Can we reschedule to 11 AM?</span>
+</button>
+<button class="px-4 py-2 bg-surface-container text-on-surface border border-outline-variant rounded-full font-label-md text-label-md hover:bg-primary hover:text-on-primary transition-colors flex items-center gap-1 active:scale-95">
+<span class="">I need a prescription refill</span>
+</button>
+</div>
+<!-- Input Message Toolbar with Large Touch Target Voice & Send Controls -->
+<div class="flex items-center gap-2 pt-2">
+<!-- Voice Dictation Reply Button -->
+<button class="h-12 w-12 rounded-lg bg-tertiary-container text-on-tertiary-container flex items-center justify-center border border-tertiary hover:opacity-90 active:scale-95 transition-all shadow-sm" title="Tap to Speak Message">
+<span class="material-symbols-outlined text-[24px]" data-icon="mic">mic</span>
+</button>
+<!-- Large Legible Input -->
+<div class="flex-1 relative">
+<input class="w-full h-12 px-4 rounded-lg bg-surface-container-lowest border border-outline font-body-lg text-body-lg focus:border-primary focus:ring-2 focus:ring-primary/20 text-on-surface placeholder:text-secondary" placeholder="Type or speak a message to RN Rachel &amp; Family..." type="text">
+</div>
+<!-- Send Message Trigger -->
+<button class="h-12 px-6 bg-primary text-on-primary font-headline-md text-headline-md font-bold rounded-lg flex items-center gap-2 hover:bg-primary-container active:scale-95 transition-all shadow-sm">
+<span class="">Send</span>
+<span class="material-symbols-outlined text-[20px]" data-icon="send">send</span>
+</button>
+</div>
+</section>
+</main>
+<!-- ========================================================================= -->
+<!-- FOOTER & REGULATORY RECERTIFICATION COMPLIANCE BANNER                     -->
+<!-- ========================================================================= -->
+<footer class="w-full bg-surface-container-low border-t border-outline-variant px-margin py-3 text-secondary">
+<div class="max-w-[1400px] mx-auto flex flex-col md:flex-row items-center justify-between text-xs gap-2">
+<div class="flex items-center gap-4">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-primary" data-icon="verified_user">verified_user</span>
+          Wisconsin Department of Health Services Certified
+        </span>
+<span class="">•</span>
+<span class="">Electronic Visit Verification (EVV) Compliant</span>
+<span class="">•</span>
+<span class="">ForwardHealth Portal v4.2.1</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="">Lakeshore Health Services Support: 1-800-555-LAKE</span>
+<span class="">•</span>
+<button class="underline hover:text-on-surface">Guardian Access Portal</button>
+</div>
+</div>
+</footer>
+<!-- ========================================================================= -->
+<!-- ACCESSIBILITY & INTERACTION SCRIPT                                        -->
+<!-- ========================================================================= -->
+<script>
+    // High-Contrast Mode Toggle
+    const contrastBtn = document.getElementById('contrast-toggle');
+    contrastBtn.addEventListener('click', () => {
+      document.body.classList.toggle('contrast-more');
+      alert("High-contrast mode toggled for tablet accessibility.");
+    });
+
+    // Text Size Toggle
+    const textSizeBtn = document.getElementById('text-size-btn');
+    let isEnlarged = false;
+    textSizeBtn.addEventListener('click', () => {
+      isEnlarged = !isEnlarged;
+      document.documentElement.style.fontSize = isEnlarged ? '18px' : '16px';
+    });
+
+    // Audio TTS Simulation
+    const ttsBtn = document.getElementById('tts-btn');
+    ttsBtn.addEventListener('click', () => {
+      alert("Reading aloud: 'Welcome Eleanor Jenkins. Brenda Thorne is currently in home assisting. Low sodium lunch in progress.'");
+    });
+  </script>
+
+
+</body></html>

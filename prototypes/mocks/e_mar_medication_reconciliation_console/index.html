@@ -1,0 +1,720 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_dashboard" name="shell-type"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base { html, body { margin: 0; padding: 0; } body { overscroll-behavior: none; } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "inverse-on-surface": "#f0f1f1", "primary-fixed-dim": "#b6c4ff", "on-error-container": "#93000a", "surface-container-lowest": "#ffffff", "on-surface": "#191c1c", "on-background": "#191c1c", "secondary-fixed-dim": "#bbc9d1", "error": "#ba1a1a", "error-container": "#ffdad6", "tertiary": "#005619", "surface-bright": "#f8f9f9", "on-error": "#ffffff", "outline-variant": "#c4c5d5", "secondary": "#536068", "on-primary-fixed-variant": "#0c3cab", "tertiary-fixed": "#94f997", "surface-container-low": "#f3f4f4", "on-secondary-fixed": "#101d24", "on-tertiary-fixed": "#002105", "background": "#f8f9f9", "on-tertiary-container": "#8ef391", "on-primary-container": "#d5dcff", "on-surface-variant": "#444653", "tertiary-fixed-dim": "#78dc7d", "surface-container-highest": "#e1e3e3", "surface-tint": "#3156c4", "on-secondary-container": "#57656c", "surface-variant": "#e1e3e3", "secondary-container": "#d4e2ea", "inverse-surface": "#2e3131", "surface-container": "#edeeee", "secondary-fixed": "#d7e5ed", "surface": "#f8f9f9", "primary-container": "#3559c7", "tertiary-container": "#007124", "outline": "#747685", "on-primary": "#ffffff", "surface-container-high": "#e7e8e8", "primary": "#133fae", "on-tertiary": "#ffffff", "on-tertiary-fixed-variant": "#005318", "primary-fixed": "#dce1ff", "on-primary-fixed": "#00164f", "on-secondary": "#ffffff", "inverse-primary": "#b6c4ff", "surface-dim": "#d9dada", "on-secondary-fixed-variant": "#3c4950" }, "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, "spacing": { "margin-desktop": "2rem", "space-xl": "1.5rem", "gutter": "1rem", "space-xs": "0.25rem", "gutter-desktop": "1.5rem", "space-md": "0.75rem", "space-sm": "0.5rem", "space-lg": "1rem", "margin": "1rem" }, "fontFamily": { "headline-sm": ["Inter"], "headline-xl-mobile": ["Inter"], "body-sm": ["Inter"], "label-sm": ["Inter"], "headline-md": ["Inter"], "label-md": ["Inter"], "code-md": ["JetBrains Mono"], "body-lg": ["Inter"], "body-md": ["Inter"], "headline-xl": ["Inter"], "headline-lg": ["Inter"] }, "fontSize": { "headline-sm": ["16px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "600" }], "headline-xl-mobile": ["26px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "body-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "400" }], "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "600" }], "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "label-md": ["13px", { "lineHeight": "18px", "letterSpacing": "0.005em", "fontWeight": "500" }], "code-md": ["13px", { "lineHeight": "18px", "letterSpacing": "0em", "fontWeight": "400" }], "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400" }], "body-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400" }], "headline-xl": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }] } } } }</script></head><body class="bg-background font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50 flex flex-col justify-between"><div class="flex flex-col"><div class="h-14 px-space-lg flex items-center gap-space-sm bg-surface-container-lowest"><span class="material-symbols-outlined text-primary text-[24px]">local_hospital</span><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-primary tracking-tight">NordClinical</span><span class="font-label-sm text-label-sm text-secondary uppercase">Agency EHR Suite</span></div></div><div class="px-space-md py-space-sm bg-surface-container-low mx-space-sm rounded-xl my-space-xs"><div class="flex items-center gap-space-sm"><div class="w-2 h-2 rounded-full bg-tertiary-container"></div><span class="font-label-sm text-label-sm text-secondary uppercase">Active Patient File</span></div><div class="font-headline-sm text-headline-sm text-on-surface truncate">Eleanor Vance, RN-CC</div><div class="font-code-md text-code-md text-secondary">MRN-90214 • Room 304B</div></div><nav class="flex flex-col gap-space-xs px-space-sm mt-space-sm" data-active-classes="bg-primary-container text-on-primary font-headline-sm"><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="summary-and-demographics" href="#"><span class="material-symbols-outlined text-[20px]">person</span><span class="font-label-md text-label-md">Summary &amp; Demographics</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="orders-and-vitals" href="#"><span class="material-symbols-outlined text-[20px]">vital_signs</span><span class="font-label-md text-label-md">Orders &amp; Vitals</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="care-plan" href="#"><span class="material-symbols-outlined text-[20px]">clinical_notes</span><span class="font-label-md text-label-md">Care Plan</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-xl hover:bg-surface-container-high hover:text-on-surface transition-colors bg-primary-container text-on-primary" data-path="e-mar-and-meds" href="#"><span class="material-symbols-outlined text-[20px]">medication</span><span class="font-label-md text-label-md">e-MAR &amp; Meds</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="evv-visits-and-telehealth" href="#"><span class="material-symbols-outlined text-[20px]">video_call</span><span class="font-label-md text-label-md">EVV Visits &amp; Telehealth</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="audit-and-crypto-log" href="#"><span class="material-symbols-outlined text-[20px]">lock_clock</span><span class="font-label-md text-label-md">Audit &amp; Crypto Log</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="caregiver-matcher" href="#"><span class="material-symbols-outlined text-[20px]">group_add</span><span class="font-label-md text-label-md">Caregiver Matcher</span></a></nav></div><div class="p-space-md bg-surface-container-lowest"><div class="p-space-sm bg-surface-container-low rounded-xl flex items-center justify-between"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-tertiary text-[18px]">verified_user</span><span class="font-label-sm text-label-sm text-on-surface">MN DHS Compliant</span></div><span class="font-code-md text-code-md text-secondary">v4.2</span></div></div></aside><div class="pl-64"><header class="fixed top-0 left-64 right-0 h-14 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 px-space-xl flex items-center justify-between"><div class="flex items-center gap-space-xl"><nav class="flex items-center gap-space-xs" data-active-classes="bg-surface-container-high text-primary font-headline-sm rounded-xl"><a class="px-space-md py-space-xs font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors rounded-xl" data-path="worklist" href="#">Worklist</a><a class="px-space-md py-space-xs font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors rounded-xl" data-path="census" href="#">Census</a><a class="px-space-md py-space-xs font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors rounded-xl" data-path="attestation-queue" href="#">Attestation Queue</a><a class="px-space-md py-space-xs font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors rounded-xl" data-path="dhs-105-17-audits" href="#">DHS 105.17 Audits</a></nav></div><div class="flex items-center gap-space-lg"><div class="flex items-center gap-space-xs bg-surface-container-low px-space-md py-space-xs rounded-xl"><span class="material-symbols-outlined text-secondary text-[18px]">search</span><input class="bg-transparent font-body-sm text-body-sm text-on-surface focus:outline-none w-56 placeholder:text-secondary" placeholder="Search EHR records, MRN, orders..." type="text"></div><div class="flex items-center gap-space-sm"><button class="w-9 h-9 flex items-center justify-center rounded-xl bg-surface-container-low text-secondary hover:text-on-surface hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined text-[20px]">notifications</span></button><button class="w-9 h-9 flex items-center justify-center rounded-xl bg-surface-container-low text-secondary hover:text-on-surface hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined text-[20px]">emergency</span></button></div><div class="flex items-center gap-space-md pl-space-sm"><div class="flex flex-col text-right"><span class="font-headline-sm text-headline-sm text-on-surface leading-tight">Rachel Sterling, RN</span><span class="font-label-sm text-label-sm text-secondary uppercase">Clinical Supervisor</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-14 px-gutter-desktop min-h-screen bg-background"><div class="flex flex-col w-full pb-margin-desktop">
+<!-- Toast Notification Container -->
+<div class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none flex items-center gap-space-sm bg-inverse-surface text-inverse-on-surface px-space-lg py-space-md rounded-xl shadow-xl" id="toastNotification">
+<span class="material-symbols-outlined text-tertiary-fixed text-[20px]">task_alt</span>
+<span class="font-body-md text-body-md" id="toastMessage">Action completed successfully</span>
+</div>
+<!-- PATIENT CLINICAL BANNER (Header Anchor) -->
+<div class="relative bg-surface-container-lowest rounded-xl shadow-sm p-space-lg mb-space-lg border-surface-container-lowest">
+<div class="flex flex-col xl:flex-row xl:items-center justify-between gap-space-lg">
+<!-- Patient Identity & Demographics -->
+<div class="flex items-start sm:items-center gap-space-md min-w-0">
+<div class="relative">
+<div class="w-14 h-14 rounded-xl overflow-hidden bg-surface-container-high flex-shrink-0 shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Close-up clinical portrait of an 84-year-old Scandinavian-descent woman, Eleanor, calm and warm expression, soft natural ambient clinic lighting, medical chart portrait with cool slate and soft ivory background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCSWk7ok5gp3-MfF-iOh0GeQqiwwwo_12nn2sLS6QBCNhM-8_enbzrsXIWajdgunNC6y4a-7hKBn5tdLxqx6Fc8eZssWCBKTw-Uir22eyy9J7mBq27dCRKwg7y_xy_cySunXc7jWZcpOdKl5009DHohixMClP_7pCEvmqI2J2iEz9ENd3fotMja68gW2V8NMmZ6Iw1HWwhHjNKfyopwlbsCDgKbUBFEw4zIRrLsb88">
+</div>
+<span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-tertiary border-2 border-surface-container-lowest" title="Active In-Home Roster"></span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-space-sm flex-wrap">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight truncate">Eleanor M. Jenkins</h1>
+<span class="font-label-sm text-label-sm px-space-sm py-0.5 rounded-full bg-error-container text-on-error-container font-semibold uppercase tracking-wider">High-Alert Anticoagulant</span>
+<span class="font-label-sm text-label-sm px-space-sm py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-medium">DNR Confirmed</span>
+</div>
+<div class="flex items-center gap-space-md flex-wrap mt-space-xs font-body-sm text-body-sm text-secondary">
+<span class="">84 yo Female (DOB: 03/14/1940)</span>
+<span class="text-outline-variant">•</span>
+<span class="font-code-md text-code-md">MRN-90281</span>
+<span class="text-outline-variant">•</span>
+<span class="font-code-md text-code-md">MID: #9840218843</span>
+<span class="text-outline-variant">•</span>
+<span class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[15px] text-primary">stethoscope</span>
+<strong class="font-label-md text-label-md text-on-surface">Dr. Robert Chen, MD</strong>
+</span>
+</div>
+</div>
+</div>
+<!-- Critical Warnings & Quick Stat Indicators -->
+<div class="flex items-center gap-space-sm flex-wrap bg-surface-container-low p-space-sm rounded-xl">
+<!-- Allergy Alert Pill -->
+<div class="flex items-center gap-space-xs px-space-md py-space-xs bg-error-container/80 rounded-lg">
+<span class="material-symbols-outlined text-on-error-container text-[18px]">warning</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-error-container uppercase font-bold">Documented Allergies</span>
+<span class="font-body-sm text-body-sm text-on-error-container font-semibold">Penicillin, Sulfa</span>
+</div>
+</div>
+<!-- Last Administration Vitals -->
+<div class="flex items-center gap-space-xs px-space-md py-space-xs bg-surface-container-lowest rounded-lg shadow-sm">
+<span class="material-symbols-outlined text-primary text-[18px]">favorite</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-secondary uppercase">Pre-Dose BP (Today)</span>
+<span class="font-code-md text-code-md text-on-surface font-semibold">128/78 <span class="font-body-sm text-body-sm text-tertiary">mmHg (Normal)</span></span>
+</div>
+</div>
+<!-- Compliance Rate -->
+<div class="flex items-center gap-space-xs px-space-md py-space-xs bg-surface-container-lowest rounded-lg shadow-sm">
+<span class="material-symbols-outlined text-tertiary text-[18px]">verified</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-secondary uppercase">7-Day Adherence</span>
+<span class="font-code-md text-code-md text-tertiary font-semibold">98.2% (1 Missed)</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- CLINICAL WORKFLOW ACTION BAR -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md mb-space-lg bg-surface-container-lowest p-space-md rounded-xl shadow-sm">
+<div class="flex items-center gap-space-xs flex-wrap">
+<div class="flex items-center gap-space-xs px-space-md py-space-xs bg-surface-container-low rounded-lg text-secondary">
+<span class="material-symbols-outlined text-[16px]">schedule</span>
+<span class="font-body-sm text-body-sm font-medium">Session Cycle: <strong class="text-on-surface">Week 42 (Oct 21 - Oct 27)</strong></span>
+</div>
+<div class="flex items-center gap-space-xs px-space-md py-space-xs bg-surface-container-low rounded-lg text-secondary">
+<span class="material-symbols-outlined text-[16px]">verified_user</span>
+<span class="font-body-sm text-body-sm">e-Prescribe Sync: <span class="text-tertiary font-medium">Active WI-Surescripts</span></span>
+</div>
+</div>
+<!-- Primary Action Buttons -->
+<div class="flex items-center gap-space-sm flex-wrap">
+<button class="flex items-center gap-space-xs px-space-md h-9 bg-primary-container text-on-primary rounded-lg font-label-md text-label-md shadow-sm hover:opacity-95 transition-opacity" onclick="triggerAction('Record RN Med Pass initiated. Verifying clinician biometric PIN...')">
+<span class="material-symbols-outlined text-[18px]">vaccines</span>
+<span class="">Record RN Med Pass</span>
+</button>
+<button class="flex items-center gap-space-xs px-space-md h-9 bg-secondary-container text-on-secondary-container rounded-lg font-label-md text-label-md hover:bg-secondary-fixed transition-colors" onclick="triggerAction('Delegated PCW Prompt dispatched to Brenda Thorne (Mobile Caregiver App)')">
+<span class="material-symbols-outlined text-[18px]">send_to_mobile</span>
+<span class="">Delegate PCW Med Prompt</span>
+</button>
+<button class="flex items-center gap-space-xs px-space-md h-9 bg-surface-container-low text-on-surface rounded-lg font-label-md text-label-md hover:bg-surface-container-high transition-colors" onclick="triggerAction('Compiling cryptographic e-MAR 7-Day Audit Sheet PDF with SHA-256 seal...')">
+<span class="material-symbols-outlined text-[18px]">print</span>
+<span class="">Print MAR Sheet (PDF)</span>
+</button>
+<button class="flex items-center gap-space-xs px-space-md h-9 bg-surface-container-low text-primary rounded-lg font-label-md text-label-md hover:bg-primary-fixed hover:text-on-primary-fixed-variant transition-colors" onclick="triggerAction('Refill transmission packet dispatched to Walgreens #4192 (Milwaukee, WI)')">
+<span class="material-symbols-outlined text-[18px]">local_pharmacy</span>
+<span class="">Transmit Rx Refill</span>
+</button>
+</div>
+</div>
+<!-- MAIN 2-COLUMN CLINICAL DASHBOARD -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg mb-space-lg">
+<!-- LEFT COLUMN: ACTIVE REGIMEN & HIGH ALERT PROTOCOLS (7 Cols) -->
+<div class="lg:col-span-7 flex flex-col gap-space-lg">
+<!-- Active Medication Regimen Panel -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">
+<div class="p-space-lg bg-surface-container-low/60 flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[22px]">medication</span>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Active Medication Regimen</h2>
+<p class="font-body-sm text-body-sm text-secondary">4 Prescribed Therapies • Controlled Dispense Schedule</p>
+</div>
+</div>
+<span class="font-code-md text-code-md px-space-sm py-space-xs bg-surface-container rounded-lg text-secondary">NDIC-Verified</span>
+</div>
+<div class="p-space-lg flex flex-col gap-space-md">
+<!-- Med 1: Eliquis (High-Alert Anticoagulant) -->
+<div class="p-space-md rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors">
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-space-sm">
+<div class="flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-error-container text-on-error-container flex items-center justify-center flex-shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[20px]">warning</span>
+</div>
+<div>
+<div class="flex items-center gap-space-xs flex-wrap">
+<span class="font-headline-sm text-headline-sm text-on-surface">Eliquis (Apixaban)</span>
+<span class="font-label-md text-label-md px-space-xs py-0.5 rounded bg-surface-container-highest text-on-surface font-semibold">5 mg Oral Tab</span>
+<span class="font-label-sm text-label-sm px-space-sm py-0.5 rounded-full bg-error-container text-on-error-container font-semibold">HIGH-ALERT ANTICOAGULANT</span>
+</div>
+<div class="font-body-sm text-body-sm text-secondary mt-space-xs">
+                    Dosage: <strong class="text-on-surface">1 tablet Twice Daily (BID)</strong> • Schedule: 08:00 AM, 20:00 PM
+                  </div>
+</div>
+</div>
+<div class="text-left sm:text-right flex sm:flex-col items-center sm:items-end justify-between gap-space-xs">
+<span class="font-label-sm text-label-sm px-space-sm py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-semibold uppercase">Administered</span>
+<span class="font-body-sm text-body-sm text-secondary">Today 08:00 AM</span>
+</div>
+</div>
+<!-- Delegated PCW Protocol Callout -->
+<div class="mt-space-md p-space-sm rounded-lg bg-surface-container-lowest flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[18px] mt-0.5">shield_person</span>
+<div class="flex-1 font-body-sm text-body-sm text-on-surface">
+<span class="font-label-sm text-label-sm uppercase text-primary font-bold">Delegated PCW Assistance Protocol:</span>
+                Affirm skin check for petechiae, acute hematoma, or unusual bruising prior to prompt. 
+                <div class="mt-space-xs flex items-center gap-space-sm text-secondary font-label-md text-label-md">
+<span class="flex items-center gap-1 text-tertiary">
+<span class="material-symbols-outlined text-[15px]">check_circle</span>
+                    Skin check signed off by Brenda Thorne, PCW
+                  </span>
+<span class="text-outline-variant">•</span>
+<span class="font-code-md text-code-md">Badge ID: #PCW-4402</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Med 2: Sinemet (Carbidopa-Levodopa) -->
+<div class="p-space-md rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors">
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-space-sm">
+<div class="flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-primary-container text-on-primary flex items-center justify-center flex-shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[20px]">psychology</span>
+</div>
+<div>
+<div class="flex items-center gap-space-xs flex-wrap">
+<span class="font-headline-sm text-headline-sm text-on-surface">Sinemet (Carbidopa-Levodopa)</span>
+<span class="font-label-md text-label-md px-space-xs py-0.5 rounded bg-surface-container-highest text-on-surface font-semibold">25 / 100 mg Oral Tab</span>
+<span class="font-label-sm text-label-sm px-space-sm py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-semibold">PARKINSON'S</span>
+</div>
+<div class="font-body-sm text-body-sm text-secondary mt-space-xs">
+                    Dosage: <strong class="text-on-surface">1 tablet TID with meals</strong> • Schedule: 08:00 AM, 13:00 PM, 18:00 PM
+                  </div>
+<div class="font-body-sm text-body-sm text-secondary mt-0.5">
+                    Instruction: Must administer with low-protein snack to optimize GI absorption and reduce motor fluctuations.
+                  </div>
+</div>
+</div>
+<div class="text-left sm:text-right flex sm:flex-col items-center sm:items-end justify-between gap-space-xs">
+<span class="font-label-sm text-label-sm px-space-sm py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-semibold uppercase">Administered</span>
+<span class="font-body-sm text-body-sm text-secondary">Today 13:00 PM</span>
+</div>
+</div>
+</div>
+<!-- Med 3: Lisinopril -->
+<div class="p-space-md rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors">
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-space-sm">
+<div class="flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center flex-shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[20px]">monitor_heart</span>
+</div>
+<div>
+<div class="flex items-center gap-space-xs flex-wrap">
+<span class="font-headline-sm text-headline-sm text-on-surface">Lisinopril</span>
+<span class="font-label-md text-label-md px-space-xs py-0.5 rounded bg-surface-container-highest text-on-surface font-semibold">10 mg Oral Tab</span>
+<span class="font-label-sm text-label-sm px-space-sm py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-semibold">ANTIHYPERTENSIVE</span>
+</div>
+<div class="font-body-sm text-body-sm text-secondary mt-space-xs">
+                    Dosage: <strong class="text-on-surface">1 tablet Daily Morning</strong> • Schedule: 08:00 AM
+                  </div>
+<div class="font-body-sm text-body-sm text-on-error font-medium mt-0.5 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">error_outline</span>
+                    Vital Parameter Rule: Hold dose if Systolic BP &lt; 100 mmHg. Check pulse rhythm.
+                  </div>
+</div>
+</div>
+<div class="text-left sm:text-right flex sm:flex-col items-center sm:items-end justify-between gap-space-xs">
+<span class="font-label-sm text-label-sm px-space-sm py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-semibold uppercase">Administered</span>
+<span class="font-body-sm text-body-sm text-secondary">Today 08:00 AM (BP 128/78)</span>
+</div>
+</div>
+</div>
+<!-- Med 4: Ergocalciferol -->
+<div class="p-space-md rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors">
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-space-sm">
+<div class="flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container-highest text-on-surface flex items-center justify-center flex-shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[20px]">wb_sunny</span>
+</div>
+<div>
+<div class="flex items-center gap-space-xs flex-wrap">
+<span class="font-headline-sm text-headline-sm text-on-surface">Ergocalciferol (Vitamin D2)</span>
+<span class="font-label-md text-label-md px-space-xs py-0.5 rounded bg-surface-container-highest text-on-surface font-semibold">50,000 IU Oral Cap</span>
+<span class="font-label-sm text-label-sm px-space-sm py-0.5 rounded-full bg-surface-container-highest text-secondary font-semibold">WEEKLY SUPPLEMENT</span>
+</div>
+<div class="font-body-sm text-body-sm text-secondary mt-space-xs">
+                    Dosage: <strong class="text-on-surface">1 capsule Weekly every Sunday</strong> • Schedule: 08:00 AM
+                  </div>
+</div>
+</div>
+<div class="text-left sm:text-right flex sm:flex-col items-center sm:items-end justify-between gap-space-xs">
+<span class="font-label-sm text-label-sm px-space-sm py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-semibold uppercase">Due Sun 10/27</span>
+<span class="font-body-sm text-body-sm text-secondary">Pre-dispensed in Box</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- DRUG-DRUG INTERACTION & CLINICAL SENTINEL SCREENING -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-lg">
+<div class="flex items-center justify-between pb-space-sm mb-space-md">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[22px]">policy</span>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Clinical Sentinel &amp; DDI Matrix</h3>
+<p class="font-body-sm text-body-sm text-secondary">Lexicomp® Clinical Database Engine v24.8.1</p>
+</div>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="w-2.5 h-2.5 rounded-full bg-tertiary"></span>
+<span class="font-label-sm text-label-sm text-tertiary font-semibold uppercase">0 Severe Contraindications</span>
+</div>
+</div>
+<!-- Sentinel Interaction Card -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[20px]">info</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold">Moderate Interaction Monitored: Apixaban + OTC NSAIDs / Salicylates</span>
+</div>
+<span class="font-label-sm text-label-sm px-space-sm py-0.5 rounded-full bg-secondary-container text-on-secondary-container uppercase font-semibold">Class C: Monitor</span>
+</div>
+<p class="font-body-sm text-body-sm text-secondary">
+            Concomitant use with oral NSAIDs (Ibuprofen, Naproxen) increases major GI hemorrhage risk by 2.4x. Caregiver instructions: PRN pain relief restricted to Acetaminophen max 2g/day. All OTC access vetted by visiting RN.
+          </p>
+<div class="flex items-center justify-between pt-space-xs text-secondary font-code-md text-code-md">
+<span class="">Verified by: Robert Chen, MD (Attested 10/12/2024)</span>
+<span class="text-tertiary font-medium">Clearance ID: DDI-991204</span>
+</div>
+</div>
+</div>
+</div>
+<!-- RIGHT COLUMN: PAPER RX OCR SCANNER & PHARMACY VERIFICATION (5 Cols) -->
+<div class="lg:col-span-5 flex flex-col gap-space-lg">
+<!-- AI Paper Rx Extraction Tile -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-lg flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between pb-space-sm mb-space-md">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[22px]">document_scanner</span>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Paper Rx Scanner &amp; AI Extraction</h3>
+<p class="font-body-sm text-body-sm text-secondary">Vision AI Label Extraction &amp; Surescripts Crosscheck</p>
+</div>
+</div>
+<span class="font-label-sm text-label-sm px-space-sm py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-semibold uppercase">Auto-Reconciled</span>
+</div>
+<!-- Pill Bottle Photo Preview Card -->
+<div class="relative rounded-xl overflow-hidden bg-surface-container-high h-44 mb-space-md shadow-inner">
+<img class="w-full h-full object-cover" data-alt="Macro clinical photograph of an amber prescription medicine bottle with white printed pharmacy label showing Eliquis Apixaban 5mg, crisp barcodes and Dr. Robert Chen NPI clearly visible on a clean medical countertop" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCn4P6wtrnxRMNSuR2GXil0yatHzrAseu_a-ltS8QSEiakmNrUGTLys4mmUyIvXjp38d8ofuwWIe4TyJ0lRuZV2gY6hUVSpwo84jczyu1PoQp6Z-ZkhPee7xRCQeOS6lbn6w3TiB_2b6OZ2Wz_1IOB6QpeIHmi3OUXr2cWSyZu_V-nAN_IHe_noV8QxIazDAPEFeFtfMhpG_vLM3Enj8ArI-lR5jgD-rV0yhmdNszQ">
+<div class="absolute inset-0 bg-gradient-to-t from-inverse-surface/80 via-transparent to-transparent flex items-end p-space-md">
+<div class="flex items-center justify-between w-full text-inverse-on-surface">
+<span class="font-label-sm text-label-sm flex items-center gap-1 font-mono">
+<span class="material-symbols-outlined text-[16px] text-tertiary-fixed">qr_code_scanner</span>
+                  OCR Engine: 99.4% Confidence Match
+                </span>
+<span class="font-code-md text-code-md text-inverse-on-surface/80">Batch: #WLG-9921</span>
+</div>
+</div>
+</div>
+<!-- Extracted Label Metadata List -->
+<div class="flex flex-col gap-space-xs bg-surface-container-low p-space-md rounded-xl font-body-sm text-body-sm mb-space-md">
+<div class="flex justify-between items-center py-1">
+<span class="text-secondary">Prescribing Physician:</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold">Robert Chen, MD</span>
+</div>
+<div class="flex justify-between items-center py-1">
+<span class="text-secondary">Provider NPI Registry:</span>
+<span class="font-code-md text-code-md text-on-surface font-medium">1487293012 (Active)</span>
+</div>
+<div class="flex justify-between items-center py-1">
+<span class="text-secondary">Dispensing Pharmacy:</span>
+<span class="font-label-md text-label-md text-on-surface">Walgreens #4192 (Milwaukee, WI)</span>
+</div>
+<div class="flex justify-between items-center py-1">
+<span class="text-secondary">Dispensed Rx Number:</span>
+<span class="font-code-md text-code-md text-on-surface">RX-8402911-A</span>
+</div>
+<div class="flex justify-between items-center py-1">
+<span class="text-secondary">Last Filled Date:</span>
+<span class="font-code-md text-code-md text-on-surface">Oct 18, 2024 (60 Tablets)</span>
+</div>
+<div class="flex justify-between items-center py-1">
+<span class="text-secondary">Refills Remaining:</span>
+<span class="font-code-md text-code-md text-tertiary font-semibold">3 Refills (Exp: 09/2025)</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-space-sm pt-space-xs">
+<button class="flex-1 flex items-center justify-center gap-space-xs h-9 bg-surface-container-high text-on-surface rounded-lg font-label-md text-label-md hover:bg-surface-container-highest transition-colors" onclick="triggerAction('Initializing high-resolution camera for bottle scanner...')">
+<span class="material-symbols-outlined text-[18px]">photo_camera</span>
+<span class="">Scan New Bottle Label</span>
+</button>
+<button class="flex items-center justify-center w-9 h-9 bg-surface-container-high text-secondary hover:text-on-surface rounded-lg transition-colors" onclick="triggerAction('Re-syncing metadata with Wisconsin DHS e-Prescribe Clearinghouse...')" title="Sync Clearinghouse">
+<span class="material-symbols-outlined text-[18px]">sync</span>
+</button>
+</div>
+</div>
+<!-- Compliance Sentinel & PCW Delegation Overview -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-lg">
+<div class="flex items-center gap-space-sm mb-space-md">
+<span class="material-symbols-outlined text-primary text-[22px]">assignment_turned_in</span>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Delegation Compliance</h3>
+<p class="font-body-sm text-body-sm text-secondary">Wis. Admin. Code § DHS 105.17 Home Health Care</p>
+</div>
+</div>
+<div class="space-y-space-sm">
+<div class="p-space-sm rounded-lg bg-surface-container-low flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-tertiary text-[18px]">verified</span>
+<div>
+<div class="font-label-md text-label-md text-on-surface">RN Supervisory Oversight</div>
+<div class="font-body-sm text-body-sm text-secondary">60-Day Re-assessment Due: Nov 14, 2024</div>
+</div>
+</div>
+<span class="font-code-md text-code-md text-tertiary">Compliant</span>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-low flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-tertiary text-[18px]">verified</span>
+<div>
+<div class="font-label-md text-label-md text-on-surface">PCW Competency Check</div>
+<div class="font-body-sm text-body-sm text-secondary">Brenda Thorne: Oral Med Assist certified</div>
+</div>
+</div>
+<span class="font-code-md text-code-md text-tertiary">Valid</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- WEEKLY e-MAR ADMINISTRATION GRID (Monday through Sunday) -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden mb-space-lg">
+<div class="p-space-lg bg-surface-container-low/50 flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div>
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[22px]">calendar_view_week</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Weekly e-MAR Administration Grid</h2>
+<span class="font-label-sm text-label-sm px-space-sm py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-semibold">Cycle 42</span>
+</div>
+<p class="font-body-sm text-body-sm text-secondary mt-0.5">Interactive administration log for Eleanor Jenkins (MRN-90281) • Mon 10/21 – Sun 10/27</p>
+</div>
+<!-- Legend Indicator Badges -->
+<div class="flex items-center gap-space-sm flex-wrap font-label-sm text-label-sm">
+<span class="flex items-center gap-1.5 px-space-sm py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-semibold">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span> Administered &amp; Verified
+        </span>
+<span class="flex items-center gap-1.5 px-space-sm py-1 rounded-full bg-primary-fixed text-on-primary-fixed font-semibold">
+<span class="w-2 h-2 rounded-full bg-primary"></span> Delegated PCW Prompt
+        </span>
+<span class="flex items-center gap-1.5 px-space-sm py-1 rounded-full bg-secondary-container text-on-secondary-container font-semibold">
+<span class="w-2 h-2 rounded-full bg-secondary"></span> Due Next
+        </span>
+<span class="flex items-center gap-1.5 px-space-sm py-1 rounded-full bg-error-container text-on-error-container font-semibold">
+<span class="w-2 h-2 rounded-full bg-error"></span> Missed / Refused
+        </span>
+</div>
+</div>
+<!-- Responsive Scrollable Data Grid -->
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse min-w-[980px]">
+<thead>
+<tr class="bg-surface-container-low font-label-md text-label-md text-secondary uppercase tracking-wider">
+<th class="py-space-md px-space-lg w-64">Medication &amp; Dose</th>
+<th class="py-space-md px-space-sm text-center">Mon 10/21</th>
+<th class="py-space-md px-space-sm text-center">Tue 10/22</th>
+<th class="py-space-md px-space-sm text-center">Wed 10/23</th>
+<th class="py-space-md px-space-sm text-center bg-surface-container">Thu 10/24 (Today)</th>
+<th class="py-space-md px-space-sm text-center">Fri 10/25</th>
+<th class="py-space-md px-space-sm text-center">Sat 10/26</th>
+<th class="py-space-md px-space-sm text-center">Sun 10/27</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container font-body-sm text-body-sm">
+<!-- ROW 1: Eliquis 08:00 AM -->
+<tr class="hover:bg-surface-container-low/40 transition-colors">
+<td class="py-space-md px-space-lg">
+<div class="font-headline-sm text-headline-sm text-on-surface">Eliquis 5mg</div>
+<div class="font-code-md text-code-md text-secondary">08:00 AM • Morning Dose</div>
+</td>
+<td class="py-space-sm px-space-xs text-center">
+<button class="w-full py-1.5 px-1 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed font-code-md text-code-md font-semibold hover:opacity-80" onclick="cellClick('Eliquis', 'Mon 08:00', 'Administered by R. Sterling RN')">
+                08:02 ✓
+              </button>
+</td>
+<td class="py-space-sm px-space-xs text-center">
+<button class="w-full py-1.5 px-1 rounded-lg bg-primary-fixed text-on-primary-fixed font-code-md text-code-md font-semibold hover:opacity-80" onclick="cellClick('Eliquis', 'Tue 08:00', 'Prompted by B. Thorne PCW')">
+                08:05 ⚑
+              </button>
+</td>
+<td class="py-space-sm px-space-xs text-center">
+<button class="w-full py-1.5 px-1 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed font-code-md text-code-md font-semibold hover:opacity-80" onclick="cellClick('Eliquis', 'Wed 08:00', 'Administered by R. Sterling RN')">
+                08:00 ✓
+              </button>
+</td>
+<!-- Today -->
+<td class="py-space-sm px-space-xs text-center bg-surface-container/40">
+<button class="w-full py-1.5 px-1 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed font-code-md text-code-md font-semibold hover:opacity-80" onclick="cellClick('Eliquis', 'Thu 08:00', 'Verified by B. Thorne PCW. Skin petechiae check clear.')">
+                08:00 ✓
+              </button>
+</td>
+<td class="py-space-sm px-space-xs text-center">
+<span class="inline-block w-full py-1.5 px-1 rounded-lg bg-surface-container text-secondary font-code-md text-code-md">
+                Scheduled
+              </span>
+</td>
+<td class="py-space-sm px-space-xs text-center">
+<span class="inline-block w-full py-1.5 px-1 rounded-lg bg-surface-container text-secondary font-code-md text-code-md">
+                Scheduled
+              </span>
+</td>
+<td class="py-space-sm px-space-xs text-center">
+<span class="inline-block w-full py-1.5 px-1 rounded-lg bg-surface-container text-secondary font-code-md text-code-md">
+                Scheduled
+              </span>
+</td>
+</tr>
+<!-- ROW 2: Eliquis 20:00 PM -->
+<tr class="hover:bg-surface-container-low/40 transition-colors">
+<td class="py-space-md px-space-lg">
+<div class="font-headline-sm text-headline-sm text-on-surface">Eliquis 5mg</div>
+<div class="font-code-md text-code-md text-secondary">20:00 PM • Evening Dose</div>
+</td>
+<td class="py-space-sm px-space-xs text-center">
+<button class="w-full py-1.5 px-1 rounded-lg bg-primary-fixed text-on-primary-fixed font-code-md text-code-md font-semibold hover:opacity-80" onclick="cellClick('Eliquis', 'Mon 20:00', 'Prompted by B. Thorne PCW')">
+                20:10 ⚑
+              </button>
+</td>
+<td class="py-space-sm px-space-xs text-center">
+<button class="w-full py-1.5 px-1 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed font-code-md text-code-md font-semibold hover:opacity-80" onclick="cellClick('Eliquis', 'Tue 20:00', 'Administered by R. Sterling RN')">
+                20:00 ✓
+              </button>
+</td>
+<td class="py-space-sm px-space-xs text-center">
+<button class="w-full py-1.5 px-1 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed font-code-md text-code-md font-semibold hover:opacity-80" onclick="cellClick('Eliquis', 'Wed 20:00', 'Administered by R. Sterling RN')">
+                20:04 ✓
+              </button>
+</td>
+<!-- Today Due Next -->
+<td class="py-space-sm px-space-xs text-center bg-surface-container/40">
+<button class="w-full py-1.5 px-1 rounded-lg bg-secondary-container text-on-secondary-container font-code-md text-code-md font-bold hover:bg-secondary-fixed transition-colors" onclick="cellClick('Eliquis', 'Thu 20:00', 'Due next at 20:00 tonight. Skin integrity affirmation queued.')">
+                Due 20:00
+              </button>
+</td>
+<td class="py-space-sm px-space-xs text-center">
+<span class="inline-block w-full py-1.5 px-1 rounded-lg bg-surface-container text-secondary font-code-md text-code-md">
+                Scheduled
+              </span>
+</td>
+<td class="py-space-sm px-space-xs text-center">
+<span class="inline-block w-full py-1.5 px-1 rounded-lg bg-surface-container text-secondary font-code-md text-code-md">
+                Scheduled
+              </span>
+</td>
+<td class="py-space-sm px-space-xs text-center">
+<span class="inline-block w-full py-1.5 px-1 rounded-lg bg-surface-container text-secondary font-code-md text-code-md">
+                Scheduled
+              </span>
+</td>
+</tr>
+<!-- ROW 3: Sinemet 08:00 AM -->
+<tr class="hover:bg-surface-container-low/40 transition-colors">
+<td class="py-space-md px-space-lg">
+<div class="font-headline-sm text-headline-sm text-on-surface">Sinemet 25/100mg</div>
+<div class="font-code-md text-code-md text-secondary">08:00 AM • Breakfast</div>
+</td>
+<td class="py-space-sm px-space-xs text-center">
+<button class="w-full py-1.5 px-1 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed font-code-md text-code-md font-semibold hover:opacity-80" onclick="cellClick('Sinemet', 'Mon 08:00', 'Administered with breakfast meal.')">
+                08:15 ✓
+              </button>
+</td>
+<td class="py-space-sm px-space-xs text-center">
+<button class="w-full py-1.5 px-1 rounded-lg bg-primary-fixed text-on-primary-fixed font-code-md text-code-md font-semibold hover:opacity-80" onclick="cellClick('Sinemet', 'Tue 08:00', 'Prompted by B. Thorne PCW')">
+                08:10 ⚑
+              </button>
+</td>
+<td class="py-space-sm px-space-xs text-center">
+<button class="w-full py-1.5 px-1 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed font-code-md text-code-md font-semibold hover:opacity-80" onclick="cellClick('Sinemet', 'Wed 08:00', 'Administered with oatmeal.')">
+                08:02 ✓
+              </button>
+</td>
+<td class="py-space-sm px-space-xs text-center bg-surface-container/40">
+<button class="w-full py-1.5 px-1 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed font-code-md text-code-md font-semibold hover:opacity-80" onclick="cellClick('Sinemet', 'Thu 08:00', 'Administered by B. Thorne PCW.')">
+                08:00 ✓
+              </button>
+</td>
+<td class="py-space-sm px-space-xs text-center">
+<span class="inline-block w-full py-1.5 px-1 rounded-lg bg-surface-container text-secondary font-code-md text-code-md">Scheduled</span>
+</td>
+<td class="py-space-sm px-space-xs text-center">
+<span class="inline-block w-full py-1.5 px-1 rounded-lg bg-surface-container text-secondary font-code-md text-code-md">Scheduled</span>
+</td>
+<td class="py-space-sm px-space-xs text-center">
+<span class="inline-block w-full py-1.5 px-1 rounded-lg bg-surface-container text-secondary font-code-md text-code-md">Scheduled</span>
+</td>
+</tr>
+<!-- ROW 4: Sinemet 13:00 PM -->
+<tr class="hover:bg-surface-container-low/40 transition-colors">
+<td class="py-space-md px-space-lg">
+<div class="font-headline-sm text-headline-sm text-on-surface">Sinemet 25/100mg</div>
+<div class="font-code-md text-code-md text-secondary">13:00 PM • Lunch</div>
+</td>
+<td class="py-space-sm px-space-xs text-center">
+<button class="w-full py-1.5 px-1 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed font-code-md text-code-md font-semibold hover:opacity-80" onclick="cellClick('Sinemet', 'Mon 13:00', 'Patient took with low protein toast.')">
+                13:00 ✓
+              </button>
+</td>
+<!-- Example Missed/Refused -->
+<td class="py-space-sm px-space-xs text-center">
+<button class="w-full py-1.5 px-1 rounded-lg bg-error-container text-on-error-container font-code-md text-code-md font-bold hover:opacity-80" onclick="cellClick('Sinemet', 'Tue 13:00', 'MISSED: Patient was at ophthalmology specialist appointment. Rescheduled to 14:30.')">
+                Missed ✕
+              </button>
+</td>
+<td class="py-space-sm px-space-xs text-center">
+<button class="w-full py-1.5 px-1 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed font-code-md text-code-md font-semibold hover:opacity-80" onclick="cellClick('Sinemet', 'Wed 13:00', 'Administered on schedule.')">
+                13:05 ✓
+              </button>
+</td>
+<td class="py-space-sm px-space-xs text-center bg-surface-container/40">
+<button class="w-full py-1.5 px-1 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed font-code-md text-code-md font-semibold hover:opacity-80" onclick="cellClick('Sinemet', 'Thu 13:00', 'Verified by B. Thorne PCW.')">
+                13:00 ✓
+              </button>
+</td>
+<td class="py-space-sm px-space-xs text-center">
+<span class="inline-block w-full py-1.5 px-1 rounded-lg bg-surface-container text-secondary font-code-md text-code-md">Scheduled</span>
+</td>
+<td class="py-space-sm px-space-xs text-center">
+<span class="inline-block w-full py-1.5 px-1 rounded-lg bg-surface-container text-secondary font-code-md text-code-md">Scheduled</span>
+</td>
+<td class="py-space-sm px-space-xs text-center">
+<span class="inline-block w-full py-1.5 px-1 rounded-lg bg-surface-container text-secondary font-code-md text-code-md">Scheduled</span>
+</td>
+</tr>
+<!-- ROW 5: Sinemet 18:00 PM -->
+<tr class="hover:bg-surface-container-low/40 transition-colors">
+<td class="py-space-md px-space-lg">
+<div class="font-headline-sm text-headline-sm text-on-surface">Sinemet 25/100mg</div>
+<div class="font-code-md text-code-md text-secondary">18:00 PM • Dinner</div>
+</td>
+<td class="py-space-sm px-space-xs text-center">
+<button class="w-full py-1.5 px-1 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed font-code-md text-code-md font-semibold hover:opacity-80" onclick="cellClick('Sinemet', 'Mon 18:00', 'Administered by B. Thorne PCW')">
+                18:10 ✓
+              </button>
+</td>
+<td class="py-space-sm px-space-xs text-center">
+<button class="w-full py-1.5 px-1 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed font-code-md text-code-md font-semibold hover:opacity-80" onclick="cellClick('Sinemet', 'Tue 18:00', 'Administered by B. Thorne PCW')">
+                18:02 ✓
+              </button>
+</td>
+<td class="py-space-sm px-space-xs text-center">
+<button class="w-full py-1.5 px-1 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed font-code-md text-code-md font-semibold hover:opacity-80" onclick="cellClick('Sinemet', 'Wed 18:00', 'Administered by B. Thorne PCW')">
+                18:00 ✓
+              </button>
+</td>
+<!-- Today Due Next -->
+<td class="py-space-sm px-space-xs text-center bg-surface-container/40">
+<button class="w-full py-1.5 px-1 rounded-lg bg-secondary-container text-on-secondary-container font-code-md text-code-md font-bold hover:bg-secondary-fixed transition-colors" onclick="cellClick('Sinemet', 'Thu 18:00', 'Due today at dinner (18:00).')">
+                Due 18:00
+              </button>
+</td>
+<td class="py-space-sm px-space-xs text-center">
+<span class="inline-block w-full py-1.5 px-1 rounded-lg bg-surface-container text-secondary font-code-md text-code-md">Scheduled</span>
+</td>
+<td class="py-space-sm px-space-xs text-center">
+<span class="inline-block w-full py-1.5 px-1 rounded-lg bg-surface-container text-secondary font-code-md text-code-md">Scheduled</span>
+</td>
+<td class="py-space-sm px-space-xs text-center">
+<span class="inline-block w-full py-1.5 px-1 rounded-lg bg-surface-container text-secondary font-code-md text-code-md">Scheduled</span>
+</td>
+</tr>
+<!-- ROW 6: Lisinopril 08:00 AM -->
+<tr class="hover:bg-surface-container-low/40 transition-colors">
+<td class="py-space-md px-space-lg">
+<div class="font-headline-sm text-headline-sm text-on-surface">Lisinopril 10mg</div>
+<div class="font-code-md text-code-md text-secondary">08:00 AM • Daily Morning</div>
+</td>
+<td class="py-space-sm px-space-xs text-center">
+<button class="w-full py-1.5 px-1 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed font-code-md text-code-md font-semibold hover:opacity-80" onclick="cellClick('Lisinopril', 'Mon 08:00', 'BP 132/80 mmHg (&gt;100 safe threshold). Verified.')">
+                08:02 ✓
+              </button>
+</td>
+<td class="py-space-sm px-space-xs text-center">
+<button class="w-full py-1.5 px-1 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed font-code-md text-code-md font-semibold hover:opacity-80" onclick="cellClick('Lisinopril', 'Tue 08:00', 'BP 126/78 mmHg. Verified.')">
+                08:05 ✓
+              </button>
+</td>
+<td class="py-space-sm px-space-xs text-center">
+<button class="w-full py-1.5 px-1 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed font-code-md text-code-md font-semibold hover:opacity-80" onclick="cellClick('Lisinopril', 'Wed 08:00', 'BP 130/82 mmHg. Verified.')">
+                08:00 ✓
+              </button>
+</td>
+<td class="py-space-sm px-space-xs text-center bg-surface-container/40">
+<button class="w-full py-1.5 px-1 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed font-code-md text-code-md font-semibold hover:opacity-80" onclick="cellClick('Lisinopril', 'Thu 08:00', 'BP 128/78 mmHg. Dose given by B. Thorne PCW.')">
+                08:00 ✓
+              </button>
+</td>
+<td class="py-space-sm px-space-xs text-center">
+<span class="inline-block w-full py-1.5 px-1 rounded-lg bg-surface-container text-secondary font-code-md text-code-md">Scheduled</span>
+</td>
+<td class="py-space-sm px-space-xs text-center">
+<span class="inline-block w-full py-1.5 px-1 rounded-lg bg-surface-container text-secondary font-code-md text-code-md">Scheduled</span>
+</td>
+<td class="py-space-sm px-space-xs text-center">
+<span class="inline-block w-full py-1.5 px-1 rounded-lg bg-surface-container text-secondary font-code-md text-code-md">Scheduled</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- e-MAR Footer Attestation Meta -->
+<div class="p-space-md bg-surface-container-low flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm text-secondary font-body-sm text-body-sm">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[18px] text-tertiary">lock</span>
+<span class="">Cryptographic Hash: <code class="font-code-md text-code-md text-on-surface">sha256:7f08b2c41890ea...9481</code></span>
+</div>
+<div class="flex items-center gap-space-md">
+<span class="">Clinical Reviewer: <strong class="text-on-surface">Rachel Sterling, RN-CC</strong></span>
+<span class="">Next Physical Re-assessment: <strong class="text-on-surface">Oct 29, 2024</strong></span>
+</div>
+</div>
+</div>
+<!-- INTERACTION MODAL DIALOG (Hidden by default) -->
+<div class="fixed inset-0 z-50 bg-inverse-surface/40 backdrop-blur-sm hidden flex items-center justify-center p-space-md" id="medModal">
+<div class="bg-surface-container-lowest rounded-xl max-w-md w-full shadow-2xl p-space-lg flex flex-col gap-space-md">
+<div class="flex items-center justify-between pb-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[24px]">verified</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface" id="modalTitle">Medication Verification</h3>
+</div>
+<button class="w-8 h-8 rounded-lg bg-surface-container-low flex items-center justify-center text-secondary hover:text-on-surface" onclick="closeModal()">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<div class="bg-surface-container-low p-space-md rounded-xl flex flex-col gap-space-xs">
+<div class="font-label-sm text-label-sm uppercase text-secondary">Slot &amp; Drug:</div>
+<div class="font-headline-sm text-headline-sm text-on-surface font-semibold" id="modalSlot">Eliquis 5mg • Thu 08:00 AM</div>
+<div class="font-label-sm text-label-sm uppercase text-secondary mt-space-sm">Clinical Note / Audit Trail:</div>
+<div class="font-body-md text-body-md text-on-surface" id="modalNote">Verified by Brenda Thorne, PCW. Pre-dose skin check confirmed no bruising.</div>
+</div>
+<div class="flex items-center justify-end gap-space-sm pt-space-xs">
+<button class="px-space-md h-9 rounded-lg bg-surface-container-high text-on-surface font-label-md text-label-md" onclick="closeModal()">Close</button>
+<button class="px-space-md h-9 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md" onclick="triggerAction('Audit attestation confirmed and signed.'); closeModal();">Affirm Attestation</button>
+</div>
+</div>
+</div>
+<!-- INLINE INTERACTION LOGIC -->
+<script>
+    function triggerAction(message) {
+      const toast = document.getElementById('toastNotification');
+      const msg = document.getElementById('toastMessage');
+      if (toast && msg) {
+        msg.textContent = message;
+        toast.classList.remove('opacity-0', 'translate-y-24', 'pointer-events-none');
+        setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-24', 'pointer-events-none');
+        }, 3200);
+      }
+    }
+
+    function cellClick(med, slot, note) {
+      const modal = document.getElementById('medModal');
+      const modalSlot = document.getElementById('modalSlot');
+      const modalNote = document.getElementById('modalNote');
+      if (modal && modalSlot && modalNote) {
+        modalSlot.textContent = med + ' • ' + slot;
+        modalNote.textContent = note;
+        modal.classList.remove('hidden');
+      }
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('medModal');
+      if (modal) {
+        modal.classList.add('hidden');
+      }
+    }
+  </script>
+</div></main></div>
+
+</body></html>

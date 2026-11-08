@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PCW Active Visit — Nord hero</title>
+  <script src="../shared/nord-boot.js"></script>
+  <style>
+    body { margin: 0; }
+    .wrap { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .big { font-size: 2.1rem; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+    .sub { font-size: .75rem; color: var(--n-color-text-weaker,#6b7785); }
+    .adl { display: flex; align-items: center; gap: 10px; padding: 9px 2px; border-bottom: 1px solid var(--n-color-border,#e5e8eb); }
+    .adl:last-child { border-bottom: 0; }
+    .dot { width: 20px; height: 20px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center;
+           border: 1.5px solid var(--n-color-border,#c3c9cf); color: #fff; }
+    .adl.done .dot { background: var(--clock-ok); border-color: var(--clock-ok); }
+    .adl.done .dot svg { width: 13px; height: 13px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="row between">
+      <div>
+        <div class="sub">Active visit</div>
+        <h1 style="margin:2px 0 0;font-size:1.25rem" id="client"></h1>
+      </div>
+      <span class="evv-pulse" id="evv" data-state="drift"><span class="dot"></span><span id="evvtxt"></span></span>
+    </div>
+
+    <nord-card padding="m">
+      <div class="row between">
+        <div><div class="sub">T1019 rounding</div><div class="big" id="units"></div></div>
+        <div style="text-align:right"><div class="sub">Clock-in</div><div class="big tnum" id="cin"></div></div>
+      </div>
+      <div class="sub" id="geo" style="margin-top:6px"></div>
+    </nord-card>
+
+    <nord-banner variant="warning" id="geoAlert"></nord-banner>
+
+    <nord-card>
+      <strong slot="header">Care plan ADLs</strong>
+      <div id="adls"></div>
+    </nord-card>
+
+    <nord-button variant="primary" expand><span data-icon="signature"></span>&nbsp;Capture client signature &amp; seal</nord-button>
+  </div>
+
+  <script type="module">
+    import { visits, byId, clientName } from "../shared/fixtures.js";
+    import { icon } from "../shared/icons.js";
+
+    const v = byId(visits, "v-arthur-1000");
+    document.getElementById("client").textContent = clientName(v.clientId);
+    document.getElementById("units").textContent = v.evv.t1019Units + " u";
+    document.getElementById("cin").textContent = v.evv.clockIn;
+    document.getElementById("evvtxt").textContent = v.evv.geofenceFt + " ft";
+    document.getElementById("geo").innerHTML = `GPS variance <strong>${v.evv.geofenceFt} ft</strong> · Sandata Alt-EVV v3.4`;
+    document.getElementById("geoAlert").innerHTML =
+      `Geofence drift &gt; 50 ft — Rachel opened the Sandata IVR fallback. Confirm you are at the client's home.`;
+
+    // first 2 ADLs done, rest pending (illustrative in-progress state)
+    document.getElementById("adls").innerHTML = v.adls.map((a, i) =>
+      `<div class="adl ${i < 2 ? "done" : ""}"><span class="dot">${i < 2 ? icon("check") : ""}</span><span>${a}</span></div>`).join("");
+
+    document.querySelectorAll("[data-icon]").forEach((s) => (s.innerHTML = icon(s.getAttribute("data-icon"))));
+  </script>
+</body>
+</html>

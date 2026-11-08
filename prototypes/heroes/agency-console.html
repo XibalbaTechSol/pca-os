@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agency Admin Console — Nord hero</title>
+  <script src="../shared/nord-boot.js"></script>
+  <style>
+    body { padding: 18px 20px 40px; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    @media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+    .v { font-size: 1.9rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.05; }
+    .k { font-size: .6875rem; text-transform: uppercase; letter-spacing: .04em; color: var(--n-color-text-weaker,#6b7785); }
+    table { width: 100%; border-collapse: collapse; font-size: .8125rem; }
+    th { text-align: left; font-size: .6875rem; text-transform: uppercase; letter-spacing: .04em;
+         color: var(--n-color-text-weaker,#6b7785); padding: 8px 10px; border-bottom: 1px solid var(--n-color-border,#d5d9de); }
+    td { padding: 9px 10px; border-bottom: 1px solid var(--n-color-border,#e5e8eb); }
+    .tnum { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <nord-stack gap="l">
+    <div class="row between">
+      <div>
+        <div class="k" id="agencyTag"></div>
+        <h1 style="margin:2px 0 0;font-size:1.5rem;letter-spacing:-.02em">Agency Admin Console</h1>
+      </div>
+      <nord-button variant="primary" size="s"><span data-icon="doc"></span>&nbsp;Generate claim packet</nord-button>
+    </div>
+
+    <div id="alert"></div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <nord-card padding="none">
+      <div class="row between" style="padding:12px 14px">
+        <strong style="font-size:.95rem">Today's visits</strong>
+        <nord-badge variant="success" id="evvBadge">EVV live</nord-badge>
+      </div>
+      <table>
+        <thead><tr><th>Client</th><th>PCW</th><th>Window</th><th>EVV</th><th>Status</th></tr></thead>
+        <tbody id="visitRows"></tbody>
+      </table>
+    </nord-card>
+
+    <nord-card>
+      <strong slot="header">Authorizations — compliance clocks</strong>
+      <table>
+        <thead><tr><th>Client</th><th>Form</th><th>Expires</th><th>Time left</th></tr></thead>
+        <tbody id="authRows"></tbody>
+      </table>
+    </nord-card>
+  </nord-stack>
+
+  <script type="module">
+    import { agency, clients, visits, authorizations, claims, clientName, workerName, money } from "../shared/fixtures.js";
+    import { icon } from "../shared/icons.js";
+    import { startClock } from "../shared/app.js";
+
+    document.getElementById("agencyTag").textContent = agency.name + " · Title XIX Personal Care";
+
+    const kpis = [
+      { k: "Active census", v: agency.census },
+      { k: "Clean claim rate", v: (agency.cleanClaimRate * 100).toFixed(1) + "%" },
+      { k: "PA burn", v: (agency.paBurnPct * 100).toFixed(0) + "%" },
+      { k: "Overdue 60-day RN clocks", v: agency.overdue60dClocks, crit: true },
+    ];
+    document.getElementById("kpis").innerHTML = kpis.map((x) =>
+      `<nord-card padding="m"><div class="k">${x.k}</div>
+       <div class="v" ${x.crit ? 'style="color:var(--clock-crit)"' : ""}>${x.v}</div></nord-card>`).join("");
+
+    const day61 = claims.find((c) => c.note);
+    document.getElementById("alert").innerHTML =
+      `<nord-banner variant="danger"><strong>Day-61 recoupment risk.</strong>
+       ${clientName(day61.clientId)}'s claim ${money(day61.total)} is held at AR day ${day61.arAgeDays}.
+       Rachel opened an emergency telehealth waiver.
+       <nord-button slot="action" size="s">Open waiver console</nord-button></nord-banner>`;
+
+    const statusBadge = (v) => {
+      if (v.flag === "geofence-deviation") return `<nord-badge variant="warning">Geofence drift ${v.evv.geofenceFt} ft</nord-badge>`;
+      if (v.status === "verified") return `<nord-badge variant="success">Verified</nord-badge>`;
+      if (v.status === "in-progress") return `<nord-badge variant="highlight">In progress</nord-badge>`;
+      return `<nord-badge>Scheduled</nord-badge>`;
+    };
+    document.getElementById("visitRows").innerHTML = visits.map((v) =>
+      `<tr><td><strong>${clientName(v.clientId)}</strong></td>
+        <td>${workerName(v.workerId)}</td>
+        <td class="tnum">${v.start.slice(11)}–${v.end.slice(11)}</td>
+        <td class="tnum">${v.evv.clockIn || "—"} / ${v.evv.clockOut || "—"}</td>
+        <td>${statusBadge(v)}</td></tr>`).join("");
+
+    document.getElementById("authRows").innerHTML = authorizations.map((a, i) =>
+      `<tr><td>${clientName(a.clientId)}</td><td>${a.form}</td>
+        <td class="tnum">${a.expires}</td>
+        <td><span class="compliance-clock" id="clk${i}"></span></td></tr>`).join("");
+    authorizations.forEach((a, i) => startClock(document.getElementById("clk" + i), a.daysLeft * 24));
+
+    document.querySelectorAll("[data-icon]").forEach((s) => (s.innerHTML = icon(s.getAttribute("data-icon"))));
+  </script>
+</body>
+</html>

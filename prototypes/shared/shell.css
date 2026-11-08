@@ -1,0 +1,88 @@
+/* App chrome: desktop console + mobile/tablet device frames.
+ * Surfaces use Nord tokens so both themes render correctly. */
+
+body {
+  margin: 0;
+  background: var(--n-color-background, #f4f5f7);
+  color: var(--n-color-text, #11181c);
+  font-family: var(--n-font-family, "Inter", system-ui, sans-serif);
+}
+
+/* ---- Desktop console (agency) ---- */
+.console { min-height: 100vh; }
+.console main { padding: var(--n-space-l, 20px); }
+.console .page-title { margin: 0 0 var(--n-space-m, 12px); }
+.grid { display: grid; gap: var(--n-space-m, 12px); }
+.grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1024px) {
+  .grid.cols-3, .grid.cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .grid.cols-2, .grid.cols-3, .grid.cols-4 { grid-template-columns: 1fr; }
+}
+
+/* KPI stat tile */
+.stat { display: flex; flex-direction: column; gap: 4px; }
+.stat .v { font-size: 1.75rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
+.stat .k { font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.04em;
+           color: var(--n-color-text-weaker, #6b7785); }
+
+/* ---- Mobile / tablet device frames ---- */
+.device-stage {
+  min-height: 100vh;
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: 24px 16px;
+  background:
+    radial-gradient(1200px 600px at 50% -10%,
+      color-mix(in srgb, var(--rachel-ai) 8%, transparent), transparent),
+    var(--n-color-background, #eef0f3);
+}
+.frame-phone {
+  width: 390px; max-width: 100%;
+  background: var(--n-color-surface, #fff);
+  border: 1px solid var(--n-color-border, #d5d9de);
+  border-radius: 28px;
+  box-shadow: 0 18px 50px -12px rgba(0,0,0,.28);
+  overflow: hidden;
+  display: flex; flex-direction: column;
+  min-height: 780px;
+}
+.frame-tablet { width: 840px; border-radius: 20px; min-height: 620px; }
+.frame-phone .app-head, .frame-tablet .app-head {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--n-color-border, #d5d9de);
+  display: flex; align-items: center; gap: 10px;
+}
+.frame-phone .app-body, .frame-tablet .app-body {
+  padding: 14px 16px; display: flex; flex-direction: column;
+  gap: var(--n-space-m, 12px); flex: 1; overflow: auto;
+}
+.frame-phone .app-tabbar {
+  border-top: 1px solid var(--n-color-border, #d5d9de);
+  display: flex; justify-content: space-around; padding: 8px 4px;
+  background: var(--n-color-surface, #fff);
+}
+.app-tabbar a {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  font-size: 0.625rem; color: var(--n-color-text-weaker, #6b7785);
+  text-decoration: none;
+}
+.app-tabbar a[aria-current="page"] { color: var(--rachel-ai); font-weight: 600; }
+.app-tabbar svg { width: 20px; height: 20px; }
+
+/* Full-bleed on real phones: drop the frame chrome below 480px */
+@media (max-width: 480px) {
+  .device-stage { padding: 0; }
+  .frame-phone, .frame-tablet {
+    width: 100%; min-height: 100vh; border: 0; border-radius: 0; box-shadow: none;
+  }
+}
+
+/* generic helpers */
+.row { display: flex; align-items: center; gap: var(--n-space-s, 8px); }
+.row.between { justify-content: space-between; }
+.muted { color: var(--n-color-text-weaker, #6b7785); }
+.right { margin-left: auto; }
+svg.ic { width: 18px; height: 18px; vertical-align: middle; }

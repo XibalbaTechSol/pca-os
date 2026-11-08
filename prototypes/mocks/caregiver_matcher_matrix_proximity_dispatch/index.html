@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base { html, body { margin: 0; padding: 0; } body { overscroll-behavior: none; } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "inverse-on-surface": "#f0f1f1", "primary-fixed-dim": "#b6c4ff", "on-error-container": "#93000a", "surface-container-lowest": "#ffffff", "on-surface": "#191c1c", "on-background": "#191c1c", "secondary-fixed-dim": "#bbc9d1", "error": "#ba1a1a", "error-container": "#ffdad6", "tertiary": "#005619", "surface-bright": "#f8f9f9", "on-error": "#ffffff", "outline-variant": "#c4c5d5", "secondary": "#536068", "on-primary-fixed-variant": "#0c3cab", "tertiary-fixed": "#94f997", "surface-container-low": "#f3f4f4", "on-secondary-fixed": "#101d24", "on-tertiary-fixed": "#002105", "background": "#f8f9f9", "on-tertiary-container": "#8ef391", "on-primary-container": "#d5dcff", "on-surface-variant": "#444653", "tertiary-fixed-dim": "#78dc7d", "surface-container-highest": "#e1e3e3", "surface-tint": "#3156c4", "on-secondary-container": "#57656c", "surface-variant": "#e1e3e3", "secondary-container": "#d4e2ea", "inverse-surface": "#2e3131", "surface-container": "#edeeee", "secondary-fixed": "#d7e5ed", "surface": "#f8f9f9", "primary-container": "#3559c7", "tertiary-container": "#007124", "outline": "#747685", "on-primary": "#ffffff", "surface-container-high": "#e7e8e8", "primary": "#133fae", "on-tertiary": "#ffffff", "on-tertiary-fixed-variant": "#005318", "primary-fixed": "#dce1ff", "on-primary-fixed": "#00164f", "on-secondary": "#ffffff", "inverse-primary": "#b6c4ff", "surface-dim": "#d9dada", "on-secondary-fixed-variant": "#3c4950" }, "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, "spacing": { "margin-desktop": "2rem", "space-xl": "1.5rem", "gutter": "1rem", "space-xs": "0.25rem", "gutter-desktop": "1.5rem", "space-md": "0.75rem", "space-sm": "0.5rem", "space-lg": "1rem", "margin": "1rem" }, "fontFamily": { "headline-sm": ["Inter"], "headline-xl-mobile": ["Inter"], "body-sm": ["Inter"], "label-sm": ["Inter"], "headline-md": ["Inter"], "label-md": ["Inter"], "code-md": ["JetBrains Mono"], "body-lg": ["Inter"], "body-md": ["Inter"], "headline-xl": ["Inter"], "headline-lg": ["Inter"] }, "fontSize": { "headline-sm": ["16px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "600" }], "headline-xl-mobile": ["26px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "body-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "400" }], "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "600" }], "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "label-md": ["13px", { "lineHeight": "18px", "letterSpacing": "0.005em", "fontWeight": "500" }], "code-md": ["13px", { "lineHeight": "18px", "letterSpacing": "0em", "fontWeight": "400" }], "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400" }], "body-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400" }], "headline-xl": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }] } } } }</script></head><body class="bg-background font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50 flex flex-col justify-between"><div class="flex flex-col"><div class="h-14 px-space-lg flex items-center gap-space-sm bg-surface-container-lowest"><span class="material-symbols-outlined text-primary text-[24px]">local_hospital</span><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-primary tracking-tight">NordClinical</span><span class="font-label-sm text-label-sm text-secondary uppercase">Agency EHR Suite</span></div></div><div class="px-space-md py-space-sm bg-surface-container-low mx-space-sm rounded-xl my-space-xs"><div class="flex items-center gap-space-sm"><div class="w-2 h-2 rounded-full bg-tertiary-container"></div><span class="font-label-sm text-label-sm text-secondary uppercase">Active Patient File</span></div><div class="font-headline-sm text-headline-sm text-on-surface truncate">Eleanor Vance, RN-CC</div><div class="font-code-md text-code-md text-secondary">MRN-90214 • Room 304B</div></div><nav class="flex flex-col gap-space-xs px-space-sm mt-space-sm" data-active-classes="bg-primary-container text-on-primary font-headline-sm"><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="summary-and-demographics" href="#"><span class="material-symbols-outlined text-[20px]">person</span><span class="font-label-md text-label-md">Summary &amp; Demographics</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="orders-and-vitals" href="#"><span class="material-symbols-outlined text-[20px]">vital_signs</span><span class="font-label-md text-label-md">Orders &amp; Vitals</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="care-plan" href="#"><span class="material-symbols-outlined text-[20px]">clinical_notes</span><span class="font-label-md text-label-md">Care Plan</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="e-mar-and-meds" href="#"><span class="material-symbols-outlined text-[20px]">medication</span><span class="font-label-md text-label-md">e-MAR &amp; Meds</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="evv-visits-and-telehealth" href="#"><span class="material-symbols-outlined text-[20px]">video_call</span><span class="font-label-md text-label-md">EVV Visits &amp; Telehealth</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="audit-and-crypto-log" href="#"><span class="material-symbols-outlined text-[20px]">lock_clock</span><span class="font-label-md text-label-md">Audit &amp; Crypto Log</span></a><a aria-current="page" class="flex items-center gap-space-md px-space-md py-space-sm rounded-xl transition-colors bg-primary-container text-on-primary font-headline-sm" data-path="caregiver-matcher" href="#"><span class="material-symbols-outlined text-[20px]">group_add</span><span class="font-label-md text-label-md">Caregiver Matcher</span></a></nav></div><div class="p-space-md bg-surface-container-lowest"><div class="p-space-sm bg-surface-container-low rounded-xl flex items-center justify-between"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-tertiary text-[18px]">verified_user</span><span class="font-label-sm text-label-sm text-on-surface">MN DHS Compliant</span></div><span class="font-code-md text-code-md text-secondary">v4.2</span></div></div></aside><div class="pl-64"><header class="fixed top-0 left-64 right-0 h-14 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 px-space-xl flex items-center justify-between"><div class="flex items-center gap-space-xl"><nav class="flex items-center gap-space-xs" data-active-classes="bg-surface-container-high text-primary font-headline-sm rounded-xl"><a class="px-space-md py-space-xs font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors rounded-xl" data-path="worklist" href="#">Worklist</a><a class="px-space-md py-space-xs font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors rounded-xl" data-path="census" href="#">Census</a><a class="px-space-md py-space-xs font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors rounded-xl" data-path="attestation-queue" href="#">Attestation Queue</a><a class="px-space-md py-space-xs font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors rounded-xl" data-path="dhs-105-17-audits" href="#">DHS 105.17 Audits</a></nav></div><div class="flex items-center gap-space-lg"><div class="flex items-center gap-space-xs bg-surface-container-low px-space-md py-space-xs rounded-xl"><span class="material-symbols-outlined text-secondary text-[18px]">search</span><input class="bg-transparent font-body-sm text-body-sm text-on-surface focus:outline-none w-56 placeholder:text-secondary" placeholder="Search EHR records, MRN, orders..." type="text"/></div><div class="flex items-center gap-space-sm"><button class="w-9 h-9 flex items-center justify-center rounded-xl bg-surface-container-low text-secondary hover:text-on-surface hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined text-[20px]">notifications</span></button><button class="w-9 h-9 flex items-center justify-center rounded-xl bg-surface-container-low text-secondary hover:text-on-surface hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined text-[20px]">emergency</span></button></div><div class="flex items-center gap-space-md pl-space-sm"><div class="flex flex-col text-right"><span class="font-headline-sm text-headline-sm text-on-surface leading-tight">Rachel Sterling, RN</span><span class="font-label-sm text-label-sm text-secondary uppercase">Clinical Supervisor</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-14 px-gutter-desktop min-h-screen bg-background"><div class="flex flex-col w-full pb-margin-desktop">
+<!-- Top Banner / Patient Profile Anchor -->
+<section class="w-full bg-surface-container-lowest p-space-lg rounded-xl shadow-sm mb-space-lg">
+<div class="flex flex-col xl:flex-row xl:items-center justify-between gap-space-lg">
+<div class="flex items-start sm:items-center gap-space-md">
+<div class="relative w-14 h-14 rounded-full bg-secondary-container flex items-center justify-center shrink-0 overflow-hidden shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Portrait of an elderly woman Eleanor Jenkins with silver hair in soft natural daylight, peaceful dignified expression, calm clinical home setting with soft blue and neutral undertones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAx1Be1C51PppQP-AY2RRNDkxvzNpGYgf0-_TGhUW6vNYyfc9V6dp8zeYfxyzRmw7jROaOGHDs7Fb_vgFFHXUY5xKbXOnSj9QvD_ueeVBF_EaQ0OS3NxG8PU5kGf8a1Ki2Gv7Wz7ltmxunOkfhpEyas49EpZGQLwtqpd8392ZLGHPLTDEeYLusSuQbXQOlK412_RoJC_TlCstvc06OiFl8Bk1U1SsKQ2FNP4OiagOE"/>
+<span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-tertiary border-2 border-surface-container-lowest" title="Active Plan of Care"></span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex flex-wrap items-center gap-space-xs mb-0.5">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary">Target Client Selector</span>
+<span class="text-outline-variant">•</span>
+<span class="font-code-md text-code-md text-primary font-semibold">MRN-77402-WI</span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm">Authorized: 32 Hrs/Wk</span>
+</div>
+<div class="flex flex-wrap items-center gap-space-sm">
+<h1 class="font-headline-md text-headline-md text-on-surface">Eleanor M. Jenkins</h1>
+<span class="font-body-md text-body-md text-secondary">Wauwatosa, WI (Milwaukee County)</span>
+</div>
+<div class="flex flex-wrap items-center gap-space-xs mt-1">
+<span class="px-2 py-0.5 rounded-md bg-error-container text-on-error-container font-label-sm text-label-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">warning</span> Hoyer 2-Person Transfer
+            </span>
+<span class="px-2 py-0.5 rounded-md bg-secondary-container text-on-secondary-container font-label-sm text-label-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">psychology</span> Dementia / Alzheimer's Protocol
+            </span>
+<span class="px-2 py-0.5 rounded-md bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">wb_sunny</span> Morning ADLs (07:30 - 11:30)
+            </span>
+</div>
+</div>
+</div>
+<!-- Quick Switcher and Status Badges -->
+<div class="flex flex-wrap items-center gap-space-sm xl:self-center">
+<div class="flex items-center gap-2 bg-surface-container-low px-3 py-2 rounded-xl">
+<span class="material-symbols-outlined text-secondary text-[18px]">lock_clock</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-secondary uppercase">DHS 105.17 Match Status</span>
+<span class="font-headline-sm text-headline-sm text-tertiary flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span> Compliant (Coverage Confirmed)
+            </span>
+</div>
+</div>
+<button class="h-9 px-3 bg-surface-container text-on-surface font-label-md text-label-md rounded-lg hover:bg-surface-container-high flex items-center gap-1.5 transition-colors">
+<span class="material-symbols-outlined text-[18px]">swap_horiz</span>
+          Switch Client
+        </button>
+</div>
+</div>
+</section>
+<!-- Filter & Optimization Bar -->
+<section class="w-full bg-surface-container-lowest p-space-lg rounded-xl shadow-sm mb-space-lg">
+<div class="flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">tune</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Proximity &amp; Clinical Skill Filter Controls</span>
+</div>
+<button class="text-primary hover:text-on-primary-fixed-variant font-label-md text-label-md flex items-center gap-1 transition-colors" id="reset-filters">
+<span class="material-symbols-outlined text-[16px]">restart_alt</span> Reset Defaults
+        </button>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-space-lg items-center">
+<!-- Proximity Slider -->
+<div class="lg:col-span-3 flex flex-col gap-1.5 bg-surface-container-low p-3 rounded-lg">
+<div class="flex justify-between items-center">
+<label class="font-label-md text-label-md text-on-surface flex items-center gap-1" for="proximity-slider">
+<span class="material-symbols-outlined text-[16px] text-secondary">near_me</span>
+              Max Proximity Radius
+            </label>
+<span class="font-code-md text-code-md font-semibold text-primary" id="radius-val">5.0 mi</span>
+</div>
+<input class="w-full h-1.5 bg-surface-container-highest rounded-lg appearance-none cursor-pointer accent-primary" id="proximity-slider" max="25" min="1" step="0.5" type="range" value="5.0"/>
+<div class="flex justify-between text-secondary font-label-sm text-label-sm">
+<span>1 mi</span>
+<span>12 mi</span>
+<span>25 mi</span>
+</div>
+</div>
+<!-- Required Skills Multi-select / Checkboxes -->
+<div class="lg:col-span-5 flex flex-col gap-1.5">
+<span class="font-label-sm text-label-sm text-secondary uppercase font-semibold">Mandatory Clinical Competencies</span>
+<div class="flex flex-wrap gap-1.5">
+<label class="cursor-pointer flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-primary-container text-on-primary text-label-sm font-label-sm shadow-sm select-none">
+<input checked="" class="hidden" type="checkbox"/>
+<span class="material-symbols-outlined text-[14px]">check</span>
+              Hoyer Lift 2P
+            </label>
+<label class="cursor-pointer flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-primary-container text-on-primary text-label-sm font-label-sm shadow-sm select-none">
+<input checked="" class="hidden" type="checkbox"/>
+<span class="material-symbols-outlined text-[14px]">check</span>
+              Dementia/Alzheimer's
+            </label>
+<label class="cursor-pointer flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-surface-container-high text-on-surface-variant hover:bg-secondary-container text-label-sm font-label-sm select-none transition-colors">
+<input class="hidden" type="checkbox"/>
+<span>+ Diabetic Foot Care</span>
+</label>
+<label class="cursor-pointer flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-surface-container-high text-on-surface-variant hover:bg-secondary-container text-label-sm font-label-sm select-none transition-colors">
+<input class="hidden" type="checkbox"/>
+<span>+ G-Tube / Ostomy</span>
+</label>
+<label class="cursor-pointer flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-surface-container-high text-on-surface-variant hover:bg-secondary-container text-label-sm font-label-sm select-none transition-colors">
+<input class="hidden" type="checkbox"/>
+<span>+ Bilingual (ES/RU)</span>
+</label>
+</div>
+</div>
+<!-- Min EVV Reliability -->
+<div class="lg:col-span-2 flex flex-col gap-1.5 bg-surface-container-low p-3 rounded-lg">
+<label class="font-label-sm text-label-sm text-secondary uppercase font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-tertiary">verified</span>
+            Min EVV Score
+          </label>
+<select class="bg-surface-container-lowest text-on-surface font-body-sm text-body-sm rounded-md px-2 py-1 shadow-sm focus:outline-none">
+<option selected="">&gt; 95% (Sandata Gold)</option>
+<option>&gt; 98% (Pinnacle Tier)</option>
+<option>&gt; 90% (DHS Acceptable)</option>
+</select>
+</div>
+<!-- Availability Windows -->
+<div class="lg:col-span-2 flex flex-col gap-1.5">
+<span class="font-label-sm text-label-sm text-secondary uppercase font-semibold">Shift Window</span>
+<div class="grid grid-cols-2 gap-1 text-center">
+<span class="px-2 py-1 bg-primary text-on-primary rounded font-label-sm text-label-sm font-semibold">Morning</span>
+<span class="px-2 py-1 bg-surface-container-high text-on-surface-variant rounded font-label-sm text-label-sm">Afternoon</span>
+<span class="px-2 py-1 bg-surface-container-high text-on-surface-variant rounded font-label-sm text-label-sm">Overnight</span>
+<span class="px-2 py-1 bg-surface-container-high text-on-surface-variant rounded font-label-sm text-label-sm">Weekend</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Main Split Layout: 12 Columns -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg items-start">
+<!-- LEFT & CENTER: Core Match Matrix (Cards + High-Scannability Comparative Roster) -->
+<div class="xl:col-span-8 flex flex-col gap-space-lg">
+<!-- Roster View Switcher & Counter -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="font-headline-sm text-headline-sm text-on-surface">Qualified Caregiver Roster</span>
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-code-md text-code-md font-semibold">4 Candidates Found</span>
+</div>
+<div class="flex items-center gap-1 bg-surface-container-low p-1 rounded-lg">
+<button class="px-2.5 py-1 rounded bg-surface-container-lowest shadow-sm text-primary font-label-md text-label-md flex items-center gap-1" id="view-card-btn">
+<span class="material-symbols-outlined text-[16px]">grid_view</span> Cards
+          </button>
+<button class="px-2.5 py-1 rounded text-secondary hover:text-on-surface font-label-md text-label-md flex items-center gap-1" id="view-table-btn">
+<span class="material-symbols-outlined text-[16px]">table_rows</span> Dense Matrix
+          </button>
+</div>
+</div>
+<!-- CARDS VIEW (Interactive) -->
+<div class="flex flex-col gap-space-md" id="cards-container">
+<!-- CARD 1: Brenda Thorne (98% Top Match - Assigned) -->
+<article class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+<div class="absolute top-0 left-0 bottom-0 w-1.5 bg-primary"></div>
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-space-md mb-space-md">
+<div class="flex items-center gap-space-md">
+<div class="relative w-12 h-12 rounded-full overflow-hidden bg-surface-container-high shrink-0 shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Professional clinical headshot of Brenda Thorne, female caregiver with warm smile, wearing navy scrub uniform, soft clean background with medical facility hints." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCCxZEfZpAnJBsS5xWJ8515Kwc2lyEUkLdPi4BaQcQz2ctFqvjoUh3I1uWJ4b4tUGU3SbtzqcsIHwy8v03Z9qlfMuafzTGi727_thiX89TNY3oFjc3ZoZ7zOFGulb_XblzeQ0Aq3H-0I0SRJX36TAWMc_q86OTr3oNzY0U_x0Ge75kWGz-8gXME_mp4JQ6YEiMD-SoT82e_eTi3jifL6ybV01vwez4iJlxnzY1BWUk"/>
+<span class="absolute top-0 right-0 w-3 h-3 rounded-full bg-tertiary"></span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Brenda Thorne, PCW</h3>
+<span class="font-code-md text-code-md text-secondary">#WI-PCW-4410</span>
+</div>
+<div class="flex items-center gap-2 font-label-sm text-label-sm text-secondary">
+<span class="flex items-center gap-0.5 text-tertiary font-semibold">
+<span class="material-symbols-outlined text-[14px]">verified</span> CBRF Certified
+                  </span>
+<span>•</span>
+<span>CPR/BLS Current</span>
+<span>•</span>
+<span>WI DOJ Cleared (2024)</span>
+</div>
+</div>
+</div>
+<!-- Match Score Pill & Assigned Status -->
+<div class="flex items-center gap-space-md self-end md:self-auto">
+<div class="text-right">
+<div class="font-code-md text-code-md text-primary font-bold text-headline-sm leading-none">98%</div>
+<span class="font-label-sm text-label-sm text-secondary uppercase">Match Factor</span>
+</div>
+<span class="px-3 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm uppercase font-semibold flex items-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-[14px]">check_circle</span> Assigned (Active)
+              </span>
+</div>
+</div>
+<!-- Metrics Bar inside Card -->
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 py-2 px-3 bg-surface-container-low rounded-lg mb-space-md">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-secondary uppercase">Proximity</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-primary text-[16px]">directions_car</span> 1.8 mi
+              </span>
+<span class="font-body-sm text-body-sm text-secondary">Wauwatosa Geofence</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-secondary uppercase">Sandata EVV</span>
+<span class="font-headline-sm text-headline-sm text-tertiary font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">schedule</span> 99.4%
+              </span>
+<span class="font-body-sm text-body-sm text-secondary">Gold Reliability</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-secondary uppercase">Availability</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold">Mon–Fri AM</span>
+<span class="font-body-sm text-body-sm text-secondary">07:00 – 12:00 Slot</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-secondary uppercase">Avg Response</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold">3 mins</span>
+<span class="font-body-sm text-body-sm text-secondary">Telehealth / App</span>
+</div>
+</div>
+<!-- Bottom Card Badges & Action -->
+<div class="flex flex-wrap items-center justify-between gap-space-sm pt-2">
+<div class="flex flex-wrap gap-1">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm">Hoyer Lift Certified</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm">Dementia Specialty</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm">Morning Routine ADL</span>
+</div>
+<div class="flex items-center gap-2">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">phone</span> Call PCW
+              </button>
+<button class="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">event_repeat</span> Manage Schedule
+              </button>
+</div>
+</div>
+</article>
+<!-- CARD 2: Elena Rostova (94% Match - Backup Candidate) -->
+<article class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-space-md mb-space-md">
+<div class="flex items-center gap-space-md">
+<div class="relative w-12 h-12 rounded-full overflow-hidden bg-surface-container-high shrink-0 shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Portrait of Elena Rostova, blonde female healthcare worker in teal clinical attire with focused gentle demeanor against warm clinic setting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCiuKU4EzIIB-bbMrQwM0ACnETEf7dPoqwk-v4LTbFfBqAlK1aaDtc87MNMSRQ8whHgT8-sgES4kqmcAt9LbAPv6WVqyW_KPTbUec_8pSOq2Bf41MTVKvuR2G0FKUNiTI2Sgurtdt5LsSXJHPNOR1yZPncCL3_P-xF7iceArkUojpalF3hFlNCDXvIuaeaiJRKliQNqiwu3DnLv1MyGXkNJBgiRLdJ9tzmeLO-_RBM"/>
+<span class="absolute top-0 right-0 w-3 h-3 rounded-full bg-tertiary"></span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Elena Rostova, PCW</h3>
+<span class="font-code-md text-code-md text-secondary">#WI-PCW-7740</span>
+</div>
+<div class="flex items-center gap-2 font-label-sm text-label-sm text-secondary">
+<span class="flex items-center gap-0.5 text-tertiary font-semibold">
+<span class="material-symbols-outlined text-[14px]">verified</span> CBRF Certified
+                  </span>
+<span>•</span>
+<span>Bilingual EN/RU</span>
+<span>•</span>
+<span>Medication Reminders</span>
+</div>
+</div>
+</div>
+<!-- Match Score Pill & Status -->
+<div class="flex items-center gap-space-md self-end md:self-auto">
+<div class="text-right">
+<div class="font-code-md text-code-md text-primary font-bold text-headline-sm leading-none">94%</div>
+<span class="font-label-sm text-label-sm text-secondary uppercase">Match Factor</span>
+</div>
+<button class="px-3 py-1.5 rounded-lg bg-secondary-container text-on-secondary-container hover:bg-primary hover:text-on-primary font-label-md text-label-md font-semibold flex items-center gap-1 shadow-sm transition-colors">
+<span class="material-symbols-outlined text-[16px]">person_add</span> Select as Backup
+              </button>
+</div>
+</div>
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 py-2 px-3 bg-surface-container-low rounded-lg mb-space-md">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-secondary uppercase">Proximity</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-primary text-[16px]">directions_car</span> 3.2 mi
+              </span>
+<span class="font-body-sm text-body-sm text-secondary">West Allis Geofence</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-secondary uppercase">Sandata EVV</span>
+<span class="font-headline-sm text-headline-sm text-tertiary font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">schedule</span> 98.8%
+              </span>
+<span class="font-body-sm text-body-sm text-secondary">Verified On-Time</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-secondary uppercase">Availability</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold">40h Flex</span>
+<span class="font-body-sm text-body-sm text-secondary">Open Mornings</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-secondary uppercase">Transit Time</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold">9 mins</span>
+<span class="font-body-sm text-body-sm text-secondary">Via I-94 W</span>
+</div>
+</div>
+<div class="flex flex-wrap items-center justify-between gap-space-sm pt-2">
+<div class="flex flex-wrap gap-1">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm">Bilingual English/Russian</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm">Dementia Tier-1</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm">Diabetic Monitoring</span>
+</div>
+<button class="text-primary hover:underline font-label-md text-label-md flex items-center gap-1">
+              View Detailed Timesheets <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</button>
+</div>
+</article>
+<!-- CARD 3: Kofi Adjei (89% Match) -->
+<article class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-space-md mb-space-md">
+<div class="flex items-center gap-space-md">
+<div class="relative w-12 h-12 rounded-full overflow-hidden bg-surface-container-high shrink-0 shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Portrait of Kofi Adjei, male clinical healthcare aide in charcoal scrubs with stethoscope and warm professional expression in hospital corridor." src="https://lh3.googleusercontent.com/aida-public/AB6AXuABhOhZtAPTYjDTY0On_urLzWZ3FxzF977i_SzOc_j3lyyIsivSKku8fEHI54fDs9Gu3q-MqXMgnbggXubUlHGX4qWKqe7lBYFU3ilIe65ZRuSbcsGr9hIkbxFLbNQGaFsOMD7TUjxseqUffNs2fS25jCLBgQDmXghXu7xb0EcFm8jGatZM7obXnrIec439vlhVjMk7ynND-2le_6i1Q-cZ1sj0dOncjfC1LcUw6Zc"/>
+<span class="absolute top-0 right-0 w-3 h-3 rounded-full bg-tertiary"></span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Kofi Adjei, PCW</h3>
+<span class="font-code-md text-code-md text-secondary">#WI-PCW-5519</span>
+</div>
+<div class="flex items-center gap-2 font-label-sm text-label-sm text-secondary">
+<span class="flex items-center gap-0.5 text-tertiary font-semibold">
+<span class="material-symbols-outlined text-[14px]">verified</span> CBRF Certified
+                  </span>
+<span>•</span>
+<span>Hoyer Master Certified</span>
+<span>•</span>
+<span>CPR/First Aid</span>
+</div>
+</div>
+</div>
+<!-- Match Score Pill & Status -->
+<div class="flex items-center gap-space-md self-end md:self-auto">
+<div class="text-right">
+<div class="font-code-md text-code-md text-primary font-bold text-headline-sm leading-none">89%</div>
+<span class="font-label-sm text-label-sm text-secondary uppercase">Match Factor</span>
+</div>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container text-on-surface hover:bg-primary hover:text-on-primary font-label-md text-label-md font-semibold flex items-center gap-1 shadow-sm transition-colors">
+<span class="material-symbols-outlined text-[16px]">touch_app</span> Select Candidate
+              </button>
+</div>
+</div>
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 py-2 px-3 bg-surface-container-low rounded-lg mb-space-md">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-secondary uppercase">Proximity</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-primary text-[16px]">directions_car</span> 4.5 mi
+              </span>
+<span class="font-body-sm text-body-sm text-secondary">Milwaukee North</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-secondary uppercase">Sandata EVV</span>
+<span class="font-headline-sm text-headline-sm text-tertiary font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">schedule</span> 99.1%
+              </span>
+<span class="font-body-sm text-body-sm text-secondary">Zero Violations</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-secondary uppercase">Availability</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold">Weekends + PM</span>
+<span class="font-body-sm text-body-sm text-secondary">Substitute AM</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-secondary uppercase">Transit Time</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold">12 mins</span>
+<span class="font-body-sm text-body-sm text-secondary">Capitol Dr Route</span>
+</div>
+</div>
+<div class="flex flex-wrap items-center justify-between gap-space-sm pt-2">
+<div class="flex flex-wrap gap-1">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm">Hoyer 2-Person Expert</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm">Mobility Rehabilitation</span>
+</div>
+<span class="font-body-sm text-body-sm text-secondary">Available for shift trades &amp; emergency relief</span>
+</div>
+</article>
+<!-- CARD 4: Maria Santos (85% Match) -->
+<article class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-space-md mb-space-md">
+<div class="flex items-center gap-space-md">
+<div class="relative w-12 h-12 rounded-full overflow-hidden bg-surface-container-high shrink-0 shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Portrait of Maria Santos, Hispanic female personal care worker with hair neatly tied back, in bright cobalt blue clinical top with reassuring smile." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBmUutM_OvhRgN6JLuQUK1qOIH2h96raD45DzCLu5P0jcNpPZUHVApmi7jF4vjxtnn3HTN4G7cqcVefzYL8hFmgNGB-nWbsIPzk_IE2xuc_vXbkWo24KGCB1FyhymeP4Jr2T_w0fYCp1v-D7U-IUVLNp7L3V7VhS7WveWK3-FIZNVP6vkq-ZPOmYpxjf1RDgE36q01CgQlp1YxVIr0Cs_ufA1Oj4rhUurZnvExTcL8"/>
+<span class="absolute top-0 right-0 w-3 h-3 rounded-full bg-tertiary"></span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Maria Santos, PCW</h3>
+<span class="font-code-md text-code-md text-secondary">#WI-PCW-9123</span>
+</div>
+<div class="flex items-center gap-2 font-label-sm text-label-sm text-secondary">
+<span class="flex items-center gap-0.5 text-tertiary font-semibold">
+<span class="material-symbols-outlined text-[14px]">verified</span> CBRF Certified
+                  </span>
+<span>•</span>
+<span>Bilingual Spanish</span>
+<span>•</span>
+<span>Post-Op Care</span>
+</div>
+</div>
+</div>
+<!-- Match Score Pill & Status -->
+<div class="flex items-center gap-space-md self-end md:self-auto">
+<div class="text-right">
+<div class="font-code-md text-code-md text-primary font-bold text-headline-sm leading-none">85%</div>
+<span class="font-label-sm text-label-sm text-secondary uppercase">Match Factor</span>
+</div>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high font-label-md text-label-md font-semibold flex items-center gap-1 shadow-sm transition-colors">
+<span class="material-symbols-outlined text-[16px]">visibility</span> View Profile
+              </button>
+</div>
+</div>
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 py-2 px-3 bg-surface-container-low rounded-lg mb-space-md">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-secondary uppercase">Proximity</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-secondary text-[16px]">directions_car</span> 5.1 mi
+              </span>
+<span class="font-body-sm text-body-sm text-secondary">W Allis / Greenfield</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-secondary uppercase">Sandata EVV</span>
+<span class="font-headline-sm text-headline-sm text-tertiary font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">schedule</span> 96.2%
+              </span>
+<span class="font-body-sm text-body-sm text-secondary">Acceptable Tier</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-secondary uppercase">Availability</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold">Afternoon Flex</span>
+<span class="font-body-sm text-body-sm text-secondary">11:00 – 17:00</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-secondary uppercase">Transit Time</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold">14 mins</span>
+<span class="font-body-sm text-body-sm text-secondary">Via Highway 100</span>
+</div>
+</div>
+<div class="flex flex-wrap items-center justify-between gap-space-sm pt-2">
+<div class="flex flex-wrap gap-1">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm">Fluent Spanish/English</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm">Nutritional Meal Prep</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary">Proximity exceeds 5.0 mi radius by 0.1 mi</span>
+</div>
+</article>
+</div>
+<!-- DENSE TABLE MATRIX VIEW (Toggleable) -->
+<div class="hidden bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden" id="table-container">
+<div class="overflow-x-auto">
+<table class="w-full text-left font-body-sm text-body-sm">
+<thead class="bg-surface-container-low text-secondary font-label-sm text-label-sm uppercase">
+<tr>
+<th class="px-4 py-3">Caregiver / ID</th>
+<th class="px-3 py-3">Match</th>
+<th class="px-3 py-3">Proximity</th>
+<th class="px-3 py-3">Sandata EVV</th>
+<th class="px-3 py-3">Key Skills</th>
+<th class="px-3 py-3">Shift Window</th>
+<th class="px-4 py-3 text-right">Action</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container">
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="px-4 py-3 font-semibold text-on-surface">
+                  Brenda Thorne <span class="font-code-md text-code-md text-secondary block font-normal">#WI-PCW-4410</span>
+</td>
+<td class="px-3 py-3 font-code-md text-code-md font-bold text-primary">98%</td>
+<td class="px-3 py-3 text-on-surface">1.8 mi <span class="text-secondary block font-label-sm">Wauwatosa</span></td>
+<td class="px-3 py-3 font-semibold text-tertiary">99.4% (Gold)</td>
+<td class="px-3 py-3 text-secondary">Hoyer 2P, Dementia, ADLs</td>
+<td class="px-3 py-3 text-on-surface">Mon–Fri AM</td>
+<td class="px-4 py-3 text-right">
+<span class="px-2 py-1 rounded bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-semibold">Active</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="px-4 py-3 font-semibold text-on-surface">
+                  Elena Rostova <span class="font-code-md text-code-md text-secondary block font-normal">#WI-PCW-7740</span>
+</td>
+<td class="px-3 py-3 font-code-md text-code-md font-bold text-primary">94%</td>
+<td class="px-3 py-3 text-on-surface">3.2 mi <span class="text-secondary block font-label-sm">West Allis</span></td>
+<td class="px-3 py-3 font-semibold text-tertiary">98.8% (Gold)</td>
+<td class="px-3 py-3 text-secondary">Bilingual EN/RU, Meds</td>
+<td class="px-3 py-3 text-on-surface">40h Flex</td>
+<td class="px-4 py-3 text-right">
+<button class="px-2 py-1 rounded bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold">Backup</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="px-4 py-3 font-semibold text-on-surface">
+                  Kofi Adjei <span class="font-code-md text-code-md text-secondary block font-normal">#WI-PCW-5519</span>
+</td>
+<td class="px-3 py-3 font-code-md text-code-md font-bold text-primary">89%</td>
+<td class="px-3 py-3 text-on-surface">4.5 mi <span class="text-secondary block font-label-sm">Milw North</span></td>
+<td class="px-3 py-3 font-semibold text-tertiary">99.1% (Gold)</td>
+<td class="px-3 py-3 text-secondary">Hoyer 2P, Rehab</td>
+<td class="px-3 py-3 text-on-surface">Weekends/PM</td>
+<td class="px-4 py-3 text-right">
+<button class="px-2 py-1 rounded bg-surface-container text-on-surface font-label-sm text-label-sm font-semibold">Select</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="px-4 py-3 font-semibold text-on-surface">
+                  Maria Santos <span class="font-code-md text-code-md text-secondary block font-normal">#WI-PCW-9123</span>
+</td>
+<td class="px-3 py-3 font-code-md text-code-md font-bold text-primary">85%</td>
+<td class="px-3 py-3 text-on-surface">5.1 mi <span class="text-secondary block font-label-sm">Greenfield</span></td>
+<td class="px-3 py-3 font-semibold text-secondary">96.2%</td>
+<td class="px-3 py-3 text-secondary">Bilingual ES, Meals</td>
+<td class="px-3 py-3 text-on-surface">Afternoons</td>
+<td class="px-4 py-3 text-right">
+<button class="px-2 py-1 rounded bg-surface-container text-on-surface font-label-sm text-label-sm font-semibold">Profile</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<!-- RIGHT: Side Panel - Route Map & Proximity Radar -->
+<div class="xl:col-span-4 flex flex-col gap-space-lg">
+<!-- Map & Radar Card -->
+<section class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">share_location</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Proximity Radar &amp; Geofences</span>
+</div>
+<span class="font-code-md text-code-md text-secondary">GPS Live</span>
+</div>
+<!-- Google Maps Static Pipeline Trigger Container -->
+<div class="relative w-full h-72 rounded-xl overflow-hidden shadow-inner">
+<div class="w-full h-full bg-cover bg-center" data-location="Wauwatosa, WI" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBuv_RBMp5bkYMnID08biz_mIR7A1EPWt1sCBIlvMqMBbQoCY5zj8SLQtpFwOVsT5MzZLTCPsF-6Yam-PC9-e4MA4A-Ett7TQaersvL8-cg_ddxM8r5FPUBA3GwnDBgTwU-uDRzwRIDbEl6UDPSdsaQud8TEJgt4LpQSIL9-rafR-AFYCnjtBHaSa3wc6IuBzARn0UcFiH-uojp7eHbCFPlrEl7w4S_mk2wfuwViTw')">
+<!-- Simulated Radar Overlay Rings -->
+<div class="absolute inset-0 bg-primary/10 flex items-center justify-center pointer-events-none">
+<div class="w-60 h-60 rounded-full border border-primary/30 flex items-center justify-center animate-pulse">
+<div class="w-40 h-40 rounded-full border border-primary/40 flex items-center justify-center">
+<div class="w-20 h-20 rounded-full border border-primary/60 flex items-center justify-center bg-primary/10">
+<!-- Client Target Pin -->
+<div class="w-4 h-4 rounded-full bg-error ring-4 ring-error/30 flex items-center justify-center" title="Target: Eleanor Jenkins">
+<span class="w-1.5 h-1.5 rounded-full bg-surface-container-lowest"></span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Overlaid Pin Badges -->
+<div class="absolute top-8 left-12 bg-surface-container-lowest/90 backdrop-blur-sm px-2 py-1 rounded shadow-sm flex items-center gap-1 font-label-sm text-label-sm text-on-surface">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+              Brenda (1.8m)
+            </div>
+<div class="absolute bottom-12 right-10 bg-surface-container-lowest/90 backdrop-blur-sm px-2 py-1 rounded shadow-sm flex items-center gap-1 font-label-sm text-label-sm text-on-surface">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+              Elena (3.2m)
+            </div>
+<div class="absolute top-14 right-16 bg-surface-container-lowest/90 backdrop-blur-sm px-2 py-1 rounded shadow-sm flex items-center gap-1 font-label-sm text-label-sm text-on-surface">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+              Kofi (4.5m)
+            </div>
+</div>
+</div>
+<!-- Transit & Geofence Diagnostics -->
+<div class="flex flex-col gap-2">
+<div class="flex justify-between items-center text-body-sm font-body-sm py-1 border-b border-surface-container">
+<span class="text-secondary flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-tertiary">check_circle</span>
+              Eleanor M. Jenkins Home Geofence
+            </span>
+<span class="font-code-md text-code-md text-on-surface font-semibold">Active (0.25 mi radius)</span>
+</div>
+<div class="flex justify-between items-center text-body-sm font-body-sm py-1 border-b border-surface-container">
+<span class="text-secondary flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-primary">traffic</span>
+              Current Traffic Impact
+            </span>
+<span class="text-on-surface font-semibold">Minimal (+2 min I-94)</span>
+</div>
+<div class="flex justify-between items-center text-body-sm font-body-sm py-1">
+<span class="text-secondary flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-secondary">wifi</span>
+              EVV GPS Telemetry Link
+            </span>
+<span class="font-code-md text-code-md text-tertiary font-semibold">99.8% Synchronized</span>
+</div>
+</div>
+</section>
+<!-- Sandata EVV Historical Punctuality Sparklines / Stats -->
+<section class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary text-[20px]">analytics</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Sandata Arrival Analytics</span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-semibold">90-Day Trend</span>
+</div>
+<div class="flex flex-col gap-space-sm">
+<!-- Sparkline row 1 -->
+<div class="flex items-center justify-between gap-2">
+<div class="flex flex-col">
+<span class="font-body-sm text-body-sm font-semibold text-on-surface">Brenda Thorne</span>
+<span class="font-label-sm text-label-sm text-secondary">34 Consecutive On-Time Visits</span>
+</div>
+<!-- Minimal SVG Sparkline chart under 2KB -->
+<svg class="w-24 h-6 text-tertiary shrink-0" fill="none" viewbox="0 0 100 24">
+<path d="M0 20 L20 18 L40 15 L60 8 L80 10 L100 4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+</svg>
+<span class="font-code-md text-code-md font-semibold text-tertiary w-12 text-right">99.4%</span>
+</div>
+<!-- Sparkline row 2 -->
+<div class="flex items-center justify-between gap-2 pt-2 border-t border-surface-container">
+<div class="flex flex-col">
+<span class="font-body-sm text-body-sm font-semibold text-on-surface">Elena Rostova</span>
+<span class="font-label-sm text-label-sm text-secondary">28 Consecutive On-Time Visits</span>
+</div>
+<svg class="w-24 h-6 text-tertiary shrink-0" fill="none" viewbox="0 0 100 24">
+<path d="M0 16 L20 14 L40 16 L60 10 L80 8 L100 6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+</svg>
+<span class="font-code-md text-code-md font-semibold text-tertiary w-12 text-right">98.8%</span>
+</div>
+<!-- Sparkline row 3 -->
+<div class="flex items-center justify-between gap-2 pt-2 border-t border-surface-container">
+<div class="flex flex-col">
+<span class="font-body-sm text-body-sm font-semibold text-on-surface">Kofi Adjei</span>
+<span class="font-label-sm text-label-sm text-secondary">19 Consecutive On-Time Visits</span>
+</div>
+<svg class="w-24 h-6 text-primary shrink-0" fill="none" viewbox="0 0 100 24">
+<path d="M0 18 L20 19 L40 12 L60 14 L80 8 L100 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+</svg>
+<span class="font-code-md text-code-md font-semibold text-primary w-12 text-right">99.1%</span>
+</div>
+</div>
+<div class="bg-surface-container-low p-2.5 rounded-lg flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[18px]">verified_user</span>
+<p class="font-body-sm text-body-sm text-secondary leading-snug">
+            All records validated with Wisconsin ForwardHealth &amp; Sandata Aggregator v4.2 standards.
+          </p>
+</div>
+</section>
+</div>
+</div>
+<!-- STICKY BOTTOM ACTION DISPATCH BAR -->
+<aside class="sticky bottom-4 mt-space-xl w-full bg-surface-container-lowest/95 backdrop-blur-xl p-space-md rounded-xl shadow-lg border border-surface-container flex flex-col md:flex-row items-center justify-between gap-space-md z-30">
+<div class="flex items-center gap-space-md w-full md:w-auto">
+<div class="w-10 h-10 rounded-lg bg-primary-fixed flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[24px]">assignment_turned_in</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface">Caregiver Allocation Ready</span>
+<span class="font-body-sm text-body-sm text-secondary">Primary: Brenda Thorne, PCW • Backup: Elena Rostova, PCW</span>
+</div>
+</div>
+<div class="flex flex-wrap items-center gap-space-sm w-full md:w-auto justify-end">
+<!-- Secondary Action: Export -->
+<button class="h-10 px-3.5 bg-surface-container text-on-surface hover:bg-surface-container-high font-label-md text-label-md rounded-lg flex items-center gap-1.5 transition-colors">
+<span class="material-symbols-outlined text-[18px]">picture_as_pdf</span>
+        Export Allocation Matrix (PDF)
+      </button>
+<!-- Secondary Action: Broadcast -->
+<button class="h-10 px-3.5 bg-secondary-container text-on-secondary-container hover:bg-surface-container-high font-label-md text-label-md rounded-lg flex items-center gap-1.5 transition-colors">
+<span class="material-symbols-outlined text-[18px]">cell_tower</span>
+        Broadcast Open Shift to Qualified PCWs
+      </button>
+<!-- Primary Action: 1-Click Match & Dispatch -->
+<button class="h-10 px-4 bg-primary text-on-primary hover:bg-on-primary-fixed-variant font-label-md text-label-md font-semibold rounded-lg flex items-center gap-2 shadow-md transition-colors" id="dispatch-btn">
+<span class="material-symbols-outlined text-[18px]">send_and_archive</span>
+        1-Click Match &amp; Dispatch Schedule
+      </button>
+</div>
+</aside>
+<!-- Interactive Client-side Script -->
+<script>
+    // Proximity slider live indicator
+    const proxSlider = document.getElementById('proximity-slider');
+    const radiusVal = document.getElementById('radius-val');
+    if (proxSlider && radiusVal) {
+      proxSlider.addEventListener('input', (e) => {
+        radiusVal.textContent = parseFloat(e.target.value).toFixed(1) + ' mi';
+      });
+    }
+
+    // Toggle between Cards and Dense Table View
+    const cardBtn = document.getElementById('view-card-btn');
+    const tableBtn = document.getElementById('view-table-btn');
+    const cardsContainer = document.getElementById('cards-container');
+    const tableContainer = document.getElementById('table-container');
+
+    if (cardBtn && tableBtn && cardsContainer && tableContainer) {
+      cardBtn.addEventListener('click', () => {
+        cardsContainer.classList.remove('hidden');
+        tableContainer.classList.add('hidden');
+        cardBtn.classList.add('bg-surface-container-lowest', 'text-primary', 'shadow-sm');
+        cardBtn.classList.remove('text-secondary');
+        tableBtn.classList.remove('bg-surface-container-lowest', 'text-primary', 'shadow-sm');
+        tableBtn.classList.add('text-secondary');
+      });
+
+      tableBtn.addEventListener('click', () => {
+        cardsContainer.classList.add('hidden');
+        tableContainer.classList.remove('hidden');
+        tableBtn.classList.add('bg-surface-container-lowest', 'text-primary', 'shadow-sm');
+        tableBtn.classList.remove('text-secondary');
+        cardBtn.classList.remove('bg-surface-container-lowest', 'text-primary', 'shadow-sm');
+        cardBtn.classList.add('text-secondary');
+      });
+    }
+
+    // Interactive Dispatch Toast Feedback
+    const dispatchBtn = document.getElementById('dispatch-btn');
+    if (dispatchBtn) {
+      dispatchBtn.addEventListener('click', () => {
+        const originalContent = dispatchBtn.innerHTML;
+        dispatchBtn.innerHTML = '<span class="material-symbols-outlined text-[18px] animate-spin">refresh</span> Dispatching...';
+        dispatchBtn.disabled = true;
+        setTimeout(() => {
+          dispatchBtn.innerHTML = '<span class="material-symbols-outlined text-[18px]">task_alt</span> Shift Dispatched &amp; EVV Geofence Locked';
+          dispatchBtn.classList.remove('bg-primary');
+          dispatchBtn.classList.add('bg-tertiary-container', 'text-on-tertiary');
+          setTimeout(() => {
+            dispatchBtn.innerHTML = originalContent;
+            dispatchBtn.classList.remove('bg-tertiary-container', 'text-on-tertiary');
+            dispatchBtn.classList.add('bg-primary');
+            dispatchBtn.disabled = false;
+          }, 3500);
+        }, 1200);
+      });
+    }
+  </script>
+</div></main></div></body></html>

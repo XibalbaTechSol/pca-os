@@ -1,0 +1,450 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"><meta content="mobile_tab" name="shell-type"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&amp;family=Inter:wght@100..900&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "background": "#f8f9ff", "outline-variant": "#bcc9c6", "secondary-fixed-dim": "#bec6e0", "on-primary-container": "#f4fffc", "on-primary": "#ffffff", "outline": "#6d7a77", "surface-container-lowest": "#ffffff", "on-secondary-container": "#5c647a", "tertiary-fixed": "#e1e0ff", "surface-variant": "#d3e4fe", "secondary-fixed": "#dae2fd", "tertiary-container": "#6063ee", "primary-container": "#008378", "on-secondary-fixed-variant": "#3f465c", "inverse-primary": "#6bd8cb", "surface-dim": "#cbdbf5", "on-error-container": "#93000a", "on-tertiary-container": "#fffbff", "on-primary-fixed": "#00201d", "on-secondary-fixed": "#131b2e", "primary-fixed": "#89f5e7", "inverse-on-surface": "#eaf1ff", "on-tertiary-fixed-variant": "#2f2ebe", "on-primary-fixed-variant": "#005049", "tertiary": "#4648d4", "primary-fixed-dim": "#6bd8cb", "surface-tint": "#006a61", "primary": "#00685f", "surface-container": "#e5eeff", "secondary-container": "#dae2fd", "on-secondary": "#ffffff", "surface-container-low": "#eff4ff", "inverse-surface": "#213145", "on-background": "#0b1c30", "error-container": "#ffdad6", "secondary": "#565e74", "surface": "#f8f9ff", "on-error": "#ffffff", "tertiary-fixed-dim": "#c0c1ff", "error": "#ba1a1a", "surface-bright": "#f8f9ff", "on-tertiary": "#ffffff", "on-surface": "#0b1c30", "surface-container-high": "#dce9ff", "surface-container-highest": "#d3e4fe", "on-surface-variant": "#3d4947", "on-tertiary-fixed": "#07006c" }, "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, "spacing": { "space-xs": "0.25rem", "space-lg": "1rem", "margin": "1.5rem", "space-xl": "1.5rem", "margin-mobile": "0.75rem", "gutter-compact": "0.5rem", "space-sm": "0.375rem", "space-md": "0.75rem", "gutter": "1rem" }, "fontFamily": { "tabular-data": ["JetBrains Mono"], "label-md": ["Inter"], "headline-lg": ["Geist"], "body-md": ["Inter"], "headline-xl": ["Geist"], "headline-xl-mobile": ["Geist"], "label-sm": ["Inter"], "body-lg": ["Inter"], "headline-md": ["Geist"], "tabular-clock": ["JetBrains Mono"], "body-sm": ["Inter"] }, "fontSize": { "tabular-data": ["0.8125rem", { "lineHeight": "1.125rem", "letterSpacing": "-0.01em", "fontWeight": "500" }], "label-md": ["0.75rem", { "lineHeight": "1rem", "letterSpacing": "0.02em", "fontWeight": "600" }], "headline-lg": ["1.25rem", { "lineHeight": "1.625rem", "letterSpacing": "-0.015em", "fontWeight": "600" }], "body-md": ["0.8125rem", { "lineHeight": "1.25rem", "fontWeight": "400" }], "headline-xl": ["1.75rem", { "lineHeight": "2.25rem", "letterSpacing": "-0.02em", "fontWeight": "600" }], "headline-xl-mobile": ["1.375rem", { "lineHeight": "1.75rem", "letterSpacing": "-0.015em", "fontWeight": "600" }], "label-sm": ["0.6875rem", { "lineHeight": "0.875rem", "letterSpacing": "0.04em", "fontWeight": "600" }], "body-lg": ["0.9375rem", { "lineHeight": "1.375rem", "fontWeight": "400" }], "headline-md": ["1rem", { "lineHeight": "1.375rem", "letterSpacing": "-0.01em", "fontWeight": "600" }], "tabular-clock": ["0.75rem", { "lineHeight": "1rem", "letterSpacing": "0", "fontWeight": "600" }], "body-sm": ["0.75rem", { "lineHeight": "1.125rem", "fontWeight": "400" }] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  <style id="nord-theme">
+  body, main {
+    background-color: #fafbfb !important;
+    color: #36434a !important;
+  }
+  h1, h2, .font-headline-md, .font-headline-lg {
+    color: #0c1a3d !important;
+  }
+  .text-secondary, .text-on-surface-variant {
+    color: #667680 !important;
+  }
+  /* Card styling with #ffffff, 1px #d8dee4 border, and 5px border-radius */
+  .rounded-xl, .rounded-lg, .rounded {
+    border-radius: 5px !important;
+  }
+  .bg-surface-container-high, .bg-surface-container-lowest, .bg-surface-container {
+    background-color: #ffffff !important;
+    border: 1px solid #d8dee4 !important;
+  }
+  /* Primary accent buttons and CTA */
+  button.bg-primary, .bg-primary {
+    background-color: #3559c7 !important;
+    color: #ffffff !important;
+  }
+  .text-primary {
+    color: #3559c7 !important;
+  }
+  .bg-primary-fixed {
+    background-color: #eaf0ff !important;
+    color: #3559c7 !important;
+  }
+  /* Cleared Badges: #ebf9eb with #1d8633 text and border */
+  span.bg-primary-fixed.text-on-primary-fixed,
+  span.bg-primary.text-on-primary,
+  span:contains("CLEARED"), span:contains("ACTIVE"), span:contains("NEGATIVE"), span:contains("CERTIFIED"), span:contains("MATCHED") {
+    background-color: #ebf9eb !important;
+    color: #1d8633 !important;
+    border: 1px solid #1d8633 !important;
+  }
+  /* Specific cleared badges by class combination */
+  .bg-primary-fixed.text-on-primary-fixed,
+  span.bg-primary-fixed {
+    background-color: #ebf9eb !important;
+    color: #1d8633 !important;
+    border: 1px solid rgba(29, 134, 51, 0.25) !important;
+  }
+  /* Hold / Pending Badges: #fff0ee with #d24023 text and border */
+  .bg-error-container {
+    background-color: #fff0ee !important;
+    color: #d24023 !important;
+    border: 1px solid #d24023 !important;
+  }
+  .bg-error {
+    background-color: #d24023 !important;
+    color: #ffffff !important;
+  }
+  /* Preserve camera reticle dark container */
+  .bg-inverse-surface {
+    background-color: #213145 !important;
+    border: 1px solid #334458 !important;
+    border-radius: 5px !important;
+  }
+  .bg-inverse-surface * {
+    border-color: #89f5e7 !important;
+  }
+  .bg-inverse-surface .bg-primary-fixed {
+    background-color: transparent !important;
+    color: #89f5e7 !important;
+    border-color: #89f5e7 !important;
+  }
+  .bg-surface-container-low {
+    background-color: #f6f8fa !important;
+    border: 1px solid #e1e6eb !important;
+  }
+</style></head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 px-space-md flex items-center justify-between gap-space-sm"><div class="flex flex-col min-w-0 flex-1"><div class="flex items-center gap-space-xs"><div class="flex items-center gap-1 px-1.5 py-0.5 rounded bg-primary-fixed text-on-primary-fixed"><span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span><span class="font-label-sm text-label-sm uppercase tracking-wider font-semibold">WI Title XIX EVV</span></div><span class="text-outline font-label-sm text-label-sm">•</span><span class="font-tabular-clock text-tabular-clock text-secondary font-medium truncate">DHS-0628 Active</span></div><div class="flex items-center gap-space-xs mt-0.5"><h1 class="font-headline-md text-headline-md text-on-surface truncate">Credentials</h1></div></div><div class="flex items-center gap-space-xs shrink-0"><div class="flex items-center justify-center min-w-[44px] min-h-[44px]"><div class="px-2 py-1 rounded bg-surface-container-high flex items-center gap-1"><span class="material-symbols-outlined text-primary text-[16px]">verified_user</span><span class="font-label-sm text-label-sm text-on-surface font-semibold uppercase">RN Oversight</span></div></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-20 bg-surface min-h-screen"><div class="flex flex-col w-full px-margin-mobile pb-space-xl gap-space-md">
+<!-- REGULATORY MANDATE BANNER -->
+<div class="flex flex-col bg-surface-container-high rounded-xl p-space-md gap-space-xs shadow-sm">
+<div class="flex items-center justify-between gap-space-xs">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="material-symbols-outlined text-primary text-[18px]">verified</span>
+<span class="font-label-sm text-label-sm font-semibold tracking-wider text-primary uppercase truncate">
+          Wis. Admin. Code § DHS 12 &amp; DHS 105.17
+        </span>
+</div>
+<span class="px-1.5 py-0.5 rounded bg-primary text-on-primary font-tabular-clock text-tabular-clock font-bold">
+        ACTIVE
+      </span>
+</div>
+<!-- Live Gateways Strip -->
+<div class="flex items-center gap-1.5 overflow-x-auto py-1 scrollbar-none">
+<div class="flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container-lowest text-on-surface text-[10px] font-medium shrink-0">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+<span class="font-tabular-data text-tabular-data">WI DOJ IBIS: 0.28s</span>
+</div>
+<div class="flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container-lowest text-on-surface text-[10px] font-medium shrink-0">
+<span class="material-symbols-outlined text-[12px] text-primary">shield</span>
+<span class="font-label-sm text-label-sm">OIG/SAM: 100% Shield</span>
+</div>
+<div class="flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container-lowest text-on-surface text-[10px] font-medium shrink-0">
+<span class="material-symbols-outlined text-[12px] text-primary">sync</span>
+<span class="font-label-sm text-label-sm">DHS Reg Synced</span>
+</div>
+</div>
+<!-- Quick Action Triggers -->
+<div class="grid grid-cols-3 gap-1.5 pt-1">
+<button class="flex items-center justify-center gap-1 py-1.5 px-2 bg-primary text-on-primary rounded font-label-sm text-label-sm font-semibold shadow-sm active:scale-95 transition-transform" type="button">
+<span class="material-symbols-outlined text-[14px]">bolt</span>
+<span class="truncate">DOJ e-Check</span>
+</button>
+<button class="flex items-center justify-center gap-1 py-1.5 px-2 bg-surface-container-lowest text-on-surface rounded font-label-sm text-label-sm font-semibold shadow-sm active:scale-95 transition-transform" type="button">
+<span class="material-symbols-outlined text-[14px] text-primary">document_scanner</span>
+<span class="truncate">Scan ID</span>
+</button>
+<button class="flex items-center justify-center gap-1 py-1.5 px-2 bg-surface-container-lowest text-on-surface rounded font-label-sm text-label-sm font-semibold shadow-sm active:scale-95 transition-transform" type="button">
+<span class="material-symbols-outlined text-[14px] text-secondary">file_download</span>
+<span class="truncate">Export</span>
+</button>
+</div>
+</div>
+<!-- COMPLIANCE METRICS 2x2 GRID -->
+<div class="grid grid-cols-2 gap-space-sm">
+<!-- Metric 1 -->
+<div class="flex flex-col p-space-sm bg-surface-container-lowest rounded-xl shadow-sm gap-0.5">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-secondary truncate">PCW Roster Comp.</span>
+<span class="material-symbols-outlined text-primary text-[16px]">groups</span>
+</div>
+<div class="flex items-baseline gap-1 mt-0.5">
+<span class="font-headline-lg text-headline-lg font-bold text-on-surface">97.1%</span>
+<span class="font-tabular-clock text-tabular-clock text-primary font-semibold">33/34</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant truncate">T1019 Cleared &amp; Active</span>
+</div>
+<!-- Metric 2 -->
+<div class="flex flex-col p-space-sm bg-surface-container-lowest rounded-xl shadow-sm gap-0.5">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-secondary truncate">WI DOJ CIB</span>
+<span class="material-symbols-outlined text-primary text-[16px]">policy</span>
+</div>
+<div class="flex items-baseline gap-1 mt-0.5">
+<span class="font-headline-lg text-headline-lg font-bold text-on-surface">32</span>
+<span class="font-tabular-clock text-tabular-clock text-secondary font-semibold">/ 2 In-Proc</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant truncate">All § DHS 12 Valid</span>
+</div>
+</div>
+<!-- Metric 3 -->
+<div class="flex flex-col p-space-sm bg-surface-container-lowest rounded-xl shadow-sm gap-0.5">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-secondary truncate">REAL ID &amp; W-4</span>
+<span class="material-symbols-outlined text-secondary text-[16px]">badge</span>
+</div>
+<div class="flex items-baseline gap-1 mt-0.5">
+<span class="font-headline-lg text-headline-lg font-bold text-on-surface">0 Exp</span>
+<span class="font-tabular-clock text-tabular-clock text-secondary font-semibold">1 &lt;30d</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant truncate">1 Renew Window Open</span>
+</div>
+<!-- Metric 4 -->
+<div class="flex flex-col p-space-sm bg-surface-container-lowest rounded-xl shadow-sm gap-0.5">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-secondary truncate">DHS 12 Barred</span>
+<span class="material-symbols-outlined text-primary text-[16px]">gavel</span>
+</div>
+<div class="flex items-baseline gap-1 mt-0.5">
+<span class="font-headline-lg text-headline-lg font-bold text-on-surface">$0.00</span>
+</div>
+<span class="font-label-sm text-label-sm text-primary font-semibold truncate">Zero Recoupment Risk</span>
+</div>
+</div>
+<!-- ACTIVE MOBILE ID STUDIO & RETICLE SCANNER -->
+<div class="flex flex-col bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">
+<!-- Studio Header -->
+<div class="flex items-center justify-between p-space-sm bg-surface-container-low">
+<div class="flex items-center gap-space-xs min-w-0">
+<div class="w-7 h-7 rounded-full bg-primary flex items-center justify-center text-on-primary font-semibold text-xs shrink-0">
+          BT
+        </div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1">
+<span class="font-headline-md text-headline-md font-bold text-on-surface truncate">Brenda Thorne</span>
+<span class="px-1.5 py-0.2 rounded bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm">Lead PCW</span>
+</div>
+<span class="font-tabular-data text-tabular-data text-secondary truncate">EMP-8842 • WI Title XIX Caregiver</span>
+</div>
+</div>
+<div class="flex items-center gap-1 bg-surface-container px-2 py-1 rounded">
+<span class="material-symbols-outlined text-primary text-[14px]">auto_awesome</span>
+<span class="font-tabular-clock text-tabular-clock font-bold text-primary">OCR 99.8%</span>
+</div>
+</div>
+<!-- Scanner Reticle Card Container -->
+<div class="relative w-full aspect-[16/10] bg-inverse-surface flex items-center justify-center overflow-hidden">
+<!-- Simulated Camera Feed / License Graphic -->
+<div class="absolute inset-2 rounded bg-surface-container-lowest/15 backdrop-blur-sm p-3 flex flex-col justify-between text-on-primary">
+<div class="flex justify-between items-start">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm font-bold tracking-widest text-primary-fixed">WISCONSIN USA</span>
+<span class="text-[10px] font-semibold text-inverse-on-surface opacity-80 uppercase">Driver License • REAL ID</span>
+</div>
+<div class="flex items-center gap-1 bg-primary/80 px-1.5 py-0.5 rounded text-[9px] font-bold">
+<span class="material-symbols-outlined text-[10px]">star</span>
+<span class="">REAL ID</span>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<div class="w-12 h-16 bg-surface-container-highest/30 rounded flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-inverse-on-surface text-[28px]">account_circle</span>
+</div>
+<div class="flex flex-col gap-0.5 text-[11px] min-w-0 font-tabular-data text-tabular-data">
+<span class="text-inverse-on-surface font-semibold truncate">DL: T562-4410-8805-02</span>
+<span class="text-inverse-on-surface/90 text-[10px]">DOB: 05/14/1988</span>
+<span class="text-primary-fixed text-[10px] font-semibold">EXP: 05/14/2028</span>
+<span class="text-inverse-on-surface/80 text-[9px] truncate">3824 W National Ave, Milwaukee</span>
+</div>
+</div>
+<!-- PDF-417 Barcode Track Simulation -->
+<div class="flex items-center justify-between pt-1 opacity-70">
+<div class="h-2 w-32 bg-gradient-to-r from-on-primary via-on-primary/40 to-on-primary rounded-xs"></div>
+<span class="text-[9px] font-tabular-clock font-bold text-primary-fixed">AAMVA PDF-417: VALID</span>
+</div>
+</div>
+<!-- Reticle Optical Corner Markers -->
+<div class="absolute top-3 left-3 w-4 h-4 border-t-2 border-l-2 border-primary-fixed pointer-events-none"></div>
+<div class="absolute top-3 right-3 w-4 h-4 border-t-2 border-r-2 border-primary-fixed pointer-events-none"></div>
+<div class="absolute bottom-3 left-3 w-4 h-4 border-b-2 border-l-2 border-primary-fixed pointer-events-none"></div>
+<div class="absolute bottom-3 right-3 w-4 h-4 border-b-2 border-r-2 border-primary-fixed pointer-events-none"></div>
+<!-- Pulsing Scanner Laser Bar -->
+<div class="absolute inset-x-4 h-0.5 bg-primary-fixed shadow-[0_0_8px_#89f5e7] animate-pulse pointer-events-none"></div>
+</div>
+<!-- Verification Metadata Pills -->
+<div class="p-space-sm flex flex-col gap-space-xs bg-surface-container-lowest">
+<div class="flex items-center justify-between text-body-sm font-body-sm text-secondary">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-primary text-[14px]">location_on</span>
+<span class="truncate">Geofence: &lt;15ft Variance (Milwaukee Central)</span>
+</div>
+<span class="px-1.5 py-0.5 rounded bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-semibold">
+          MATCHED
+        </span>
+</div>
+<!-- Action Button Group -->
+<div class="grid grid-cols-3 gap-1.5 pt-1">
+<button class="flex items-center justify-center gap-1 py-1.5 px-2 bg-surface-container text-on-surface rounded font-label-sm text-label-sm font-semibold active:bg-surface-container-high transition-colors" type="button">
+<span class="material-symbols-outlined text-[14px]">refresh</span>
+<span class="">Re-Scan</span>
+</button>
+<button class="flex items-center justify-center gap-1 py-1.5 px-2 bg-surface-container text-on-surface rounded font-label-sm text-label-sm font-semibold active:bg-surface-container-high transition-colors" type="button">
+<span class="material-symbols-outlined text-[14px]">photo_camera</span>
+<span class="">Retake</span>
+</button>
+<button class="flex items-center justify-center gap-1 py-1.5 px-2 bg-primary text-on-primary rounded font-label-sm text-label-sm font-semibold shadow-sm active:scale-95 transition-transform" type="button">
+<span class="material-symbols-outlined text-[14px]">verified</span>
+<span class="">DOT Check</span>
+</button>
+</div>
+</div>
+</div>
+<!-- STATUTORY CLEARANCE PIPELINE CHECKLIST -->
+<div class="flex flex-col bg-surface-container-lowest rounded-xl p-space-sm shadow-sm gap-space-xs">
+<div class="flex items-center justify-between pb-1">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[18px]">fact_check</span>
+<h2 class="font-headline-md text-headline-md font-bold text-on-surface">Statutory Clearance Pipeline</h2>
+</div>
+<span class="font-tabular-clock text-tabular-clock text-primary font-bold">5 / 5 CLEARED</span>
+</div>
+<!-- Step 1: DOJ CIB -->
+<div class="flex items-center justify-between p-2 rounded bg-surface-container-low">
+<div class="flex items-start gap-2 min-w-0">
+<span class="material-symbols-outlined text-primary text-[18px] mt-0.5 shrink-0">check_circle</span>
+<div class="flex flex-col min-w-0">
+<span class="font-body-md text-body-md font-semibold text-on-surface truncate">1. WI DOJ Criminal History (CIB)</span>
+<span class="font-tabular-data text-tabular-data text-secondary text-[11px] truncate">Cert #WI-CIB-2024-88491 • 0 CCAP Records</span>
+</div>
+</div>
+<span class="px-1.5 py-0.5 rounded bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-bold shrink-0">
+        CLEARED
+      </span>
+</div>
+<!-- Step 2: OIG & SAM -->
+<div class="flex items-center justify-between p-2 rounded bg-surface-container-low">
+<div class="flex items-start gap-2 min-w-0">
+<span class="material-symbols-outlined text-primary text-[18px] mt-0.5 shrink-0">check_circle</span>
+<div class="flex flex-col min-w-0">
+<span class="font-body-md text-body-md font-semibold text-on-surface truncate">2. HHS OIG LEIE &amp; SAM.gov</span>
+<span class="font-tabular-data text-tabular-data text-secondary text-[11px] truncate">Monthly Audit • Zero Active Exclusions</span>
+</div>
+</div>
+<span class="px-1.5 py-0.5 rounded bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-bold shrink-0">
+        CLEARED
+      </span>
+</div>
+<!-- Step 3: DHS Caregiver Registry -->
+<div class="flex items-center justify-between p-2 rounded bg-surface-container-low">
+<div class="flex items-start gap-2 min-w-0">
+<span class="material-symbols-outlined text-primary text-[18px] mt-0.5 shrink-0">check_circle</span>
+<div class="flex flex-col min-w-0">
+<span class="font-body-md text-body-md font-semibold text-on-surface truncate">3. DHS Caregiver &amp; Nurse Aide</span>
+<span class="font-tabular-data text-tabular-data text-secondary text-[11px] truncate">DQA Registry #NA-90214 • CBRF/PCW</span>
+</div>
+</div>
+<span class="px-1.5 py-0.5 rounded bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-bold shrink-0">
+        ACTIVE
+      </span>
+</div>
+<!-- Step 4: TB Clearance -->
+<div class="flex items-center justify-between p-2 rounded bg-surface-container-low">
+<div class="flex items-start gap-2 min-w-0">
+<span class="material-symbols-outlined text-primary text-[18px] mt-0.5 shrink-0">check_circle</span>
+<div class="flex flex-col min-w-0">
+<span class="font-body-md text-body-md font-semibold text-on-surface truncate">4. Tuberculosis (TB) Clearance</span>
+<span class="font-tabular-data text-tabular-data text-secondary text-[11px] truncate">2-Step Mantoux Negative • Exp Aug 2025</span>
+</div>
+</div>
+<span class="px-1.5 py-0.5 rounded bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-bold shrink-0">
+        NEGATIVE
+      </span>
+</div>
+<!-- Step 5: RN Competency -->
+<div class="flex items-center justify-between p-2 rounded bg-surface-container-low">
+<div class="flex items-start gap-2 min-w-0">
+<span class="material-symbols-outlined text-primary text-[18px] mt-0.5 shrink-0">check_circle</span>
+<div class="flex flex-col min-w-0">
+<span class="font-body-md text-body-md font-semibold text-on-surface truncate">5. RN Competency (DHS 105.17(2))</span>
+<span class="font-tabular-data text-tabular-data text-secondary text-[11px] truncate">Gait belt, Hoyer lift, Alt-EVV verified</span>
+</div>
+</div>
+<span class="px-1.5 py-0.5 rounded bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-bold shrink-0">
+        CERTIFIED
+      </span>
+</div>
+</div>
+<!-- CAREGIVER ROSTER RECENT AUDIT LIST -->
+<div class="flex flex-col bg-surface-container-lowest rounded-xl p-space-sm shadow-sm gap-space-xs">
+<div class="flex items-center justify-between pb-1">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-secondary text-[18px]">group_add</span>
+<h2 class="font-headline-md text-headline-md font-bold text-on-surface">Field Roster Status</h2>
+</div>
+<span class="font-label-sm text-label-sm text-secondary">5 Recent Field PCWs</span>
+</div>
+<div class="flex flex-col gap-1.5">
+<!-- Caregiver 1 -->
+<div class="flex items-center justify-between p-2 rounded bg-surface hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-2 min-w-0">
+<div class="w-7 h-7 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center font-bold text-xs shrink-0">
+            BT
+          </div>
+<div class="flex flex-col min-w-0">
+<span class="font-body-md text-body-md font-semibold text-on-surface truncate">Brenda Thorne</span>
+<span class="font-tabular-data text-tabular-data text-[11px] text-secondary truncate">T1019 Active • Milwaukee South</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded bg-primary text-on-primary font-label-sm text-label-sm font-semibold shrink-0">
+          CLEARED
+        </span>
+</div>
+<!-- Caregiver 2 -->
+<div class="flex items-center justify-between p-2 rounded bg-surface hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-2 min-w-0">
+<div class="w-7 h-7 rounded-full bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center font-bold text-xs shrink-0">
+            DM
+          </div>
+<div class="flex flex-col min-w-0">
+<span class="font-body-md text-body-md font-semibold text-on-surface truncate">Darius Miller</span>
+<span class="font-tabular-data text-tabular-data text-[11px] text-secondary truncate">T1019 Active • Racine County</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded bg-primary text-on-primary font-label-sm text-label-sm font-semibold shrink-0">
+          CLEARED
+        </span>
+</div>
+<!-- Caregiver 3 -->
+<div class="flex items-center justify-between p-2 rounded bg-surface hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-2 min-w-0">
+<div class="w-7 h-7 rounded-full bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center font-bold text-xs shrink-0">
+            ER
+          </div>
+<div class="flex flex-col min-w-0">
+<span class="font-body-md text-body-md font-semibold text-on-surface truncate">Elena Rostova</span>
+<span class="font-tabular-data text-tabular-data text-[11px] text-secondary truncate">T1019 Active • Waukesha West</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded bg-primary text-on-primary font-label-sm text-label-sm font-semibold shrink-0">
+          CLEARED
+        </span>
+</div>
+<!-- Caregiver 4 -->
+<div class="flex items-center justify-between p-2 rounded bg-surface hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-2 min-w-0">
+<div class="w-7 h-7 rounded-full bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center font-bold text-xs shrink-0">
+            KA
+          </div>
+<div class="flex flex-col min-w-0">
+<span class="font-body-md text-body-md font-semibold text-on-surface truncate">Kofi Adjei</span>
+<span class="font-tabular-data text-tabular-data text-[11px] text-secondary truncate">T1019 Active • Kenosha</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded bg-primary text-on-primary font-label-sm text-label-sm font-semibold shrink-0">
+          CLEARED
+        </span>
+</div>
+<!-- Caregiver 5: Action Required -->
+<div class="flex items-center justify-between p-2 rounded bg-error-container text-on-error-container">
+<div class="flex items-center gap-2 min-w-0">
+<div class="w-7 h-7 rounded-full bg-error text-on-error flex items-center justify-center font-bold text-xs shrink-0">
+            MB
+          </div>
+<div class="flex flex-col min-w-0">
+<span class="font-body-md text-body-md font-semibold truncate">Marcus Bradley</span>
+<span class="font-tabular-data text-tabular-data text-[11px] opacity-85 truncate">Shift Hold • Pending DOJ IBIS</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded bg-error text-on-error font-label-sm text-label-sm font-bold shrink-0">
+          HOLD
+        </span>
+</div>
+</div>
+</div>
+<!-- SUPERVISORY ACTION DOCKET -->
+<div class="flex flex-col bg-surface-container-high rounded-xl p-space-md gap-space-sm shadow-sm">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">assignment_turned_in</span>
+<div class="flex flex-col">
+<span class="font-headline-md text-headline-md font-bold text-on-surface">Sign &amp; Certify Roster Docket</span>
+<span class="font-label-sm text-label-sm text-secondary">WI DHS 105.17 Biennial Re-Certification</span>
+</div>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm pt-1">
+<span class="text-on-surface-variant">Supervising RN: J. Kowalski, RN BSN</span>
+<span class="font-tabular-clock text-tabular-clock font-semibold text-primary">NPI 189200421</span>
+</div>
+<button class="w-full py-2.5 px-space-md bg-primary text-on-primary rounded font-label-md text-label-md font-bold uppercase tracking-wider shadow-sm active:scale-[0.98] transition-transform flex items-center justify-center gap-2" type="button">
+<span class="material-symbols-outlined text-[18px]">draw</span>
+<span class="">Attest DHS 12 Compliance</span>
+</button>
+</div>
+</div></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface/90 backdrop-blur-xl shadow-[0_-1px_8px_rgba(0,0,0,0.04)]" data-active-classes="text-primary font-semibold"><div class="flex items-center justify-around h-16 px-space-xs"><a class="flex flex-col items-center justify-center flex-1 h-full min-h-[44px] min-w-[44px] text-on-surface-variant hover:text-on-surface transition-colors" data-path="roi-records" href="#"><span class="material-symbols-outlined text-[22px]">folder_shared</span><span class="font-label-sm text-label-sm mt-0.5 tracking-tight">ROI Records</span></a><a aria-current="page" class="flex flex-col items-center justify-center flex-1 h-full min-h-[44px] min-w-[44px] transition-colors text-primary font-semibold" data-path="credentials" href="#"><span class="material-symbols-outlined text-[22px]">badge</span><span class="font-label-sm text-label-sm mt-0.5 tracking-tight">Credentials</span></a><a class="flex flex-col items-center justify-center flex-1 h-full min-h-[44px] min-w-[44px] text-on-surface-variant hover:text-on-surface transition-colors" data-path="supervisory" href="#"><span class="material-symbols-outlined text-[22px]">event_note</span><span class="font-label-sm text-label-sm mt-0.5 tracking-tight">Supervisory</span></a><a class="flex flex-col items-center justify-center flex-1 h-full min-h-[44px] min-w-[44px] text-on-surface-variant hover:text-on-surface transition-colors" data-path="physician-orders" href="#"><span class="material-symbols-outlined text-[22px]">medical_services</span><span class="font-label-sm text-label-sm mt-0.5 tracking-tight">Physician Orders</span></a></div></nav>
+
+</body></html>
