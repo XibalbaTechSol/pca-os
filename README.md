@@ -206,6 +206,26 @@ flowchart TD
   - **Wisconsin PCST (Form F-11133):** Direct editing and AI mapping of ADL functional scores (0–4 scale), Medically Oriented Tasks (MOT), and weekly unit allocations.
   - **Client Rights, DNR & Cures Act EVV Consent:** Direct editing and e-signature with ESIGN / UETA SHA-256 tamper seals.
 
+### K. Zero-Burden RN Case Manager Field Mobile App (`RNFieldMobileModal`)
+- **Daily Field Route Kanban Board:** Tracks scheduled in-home supervisory visits across `Upcoming Drive`, `On-Site / Active`, and `Signed & Synced` with live DHS 105.17 60-day countdown badges and 1-tap GPS turn-by-turn navigation.
+- **Simultaneous 4-Form Ambient Visit Scribe:** One hands-free clinical voice dictation simultaneously populates:
+  1. **RN Supervisory SOAP Note** (Subjective, Objective, Assessment, Plan).
+  2. **Wisconsin PCST (Form F-11133)** ADL & MOT functional allocation deltas.
+  3. **Wisconsin ForwardHealth PA/RF (Form F-11018)** medical necessity justification.
+  4. **DHS 105.17(2)(b) PCW Co-Signature & Competency Evaluation**.
+- **AI Vision Wound & Skin Scanner:** Captures wound photography, automatically measures length × width × depth (cm), estimates tissue composition (granulation vs. slough), and appends directly to the longitudinal EHR wound tracker.
+- **1-Tap Seal & Multi-Channel Dispatch:** Applies an Ed25519 RN cryptographic signature (`SIG_RN_FIELD_...`), resets the 60-day DHS 105.17 clock to `Day 0 / 60`, syncs the Sandata Alt-EVV visit, and dispatches eFax/Magic Link packets.
+
+### L. Signed Policy Pack (`nurse-rachel-wi-medicaid@1.0.0`) & Closed-Loop AIS Reward Engine
+- **Cryptographically Signed Policy Pack (`packages/clinical-core/clinical_core/packs/nurse-rachel-wi-medicaid/`):**
+  - Compiled and signed under `integrity.pack/1` (`pack_hash: sha256:47ccbd08a52d4c1136e77d75fb96ba8c43403cb76799e291a838463e916fb053`, Ed25519 signer `z6MkvnoTtbKg6ESy786ixtdsMYsu6gQGgsaijYyftyMPtTdA`).
+  - Deterministically evaluates all 7 statutory healthcare controls (`US-CURES-12006(a)`, `WI-DHS-105.17(2)(b)`, `WI-DHS-107.112(4)`, `WI-DHS-107.112(1)-(3)`, `US-ACA-6407-42CFR440.70`, `WI-NPA-441.06`, and `HIPAA-164.312(b)-164.502(e)`).
+- **Closed-Loop AIS Control & Native Reward Function (`packages/clinical-core/clinical_core/policy_pack.py`):**
+  - Implements the canonical `ais/v1-geometric-1` 4-axis geometric mean ($S_E, S_G, S_S, S_C \in [0, 1000]$) with all-zero annihilation when any positive-weight axis drops to $0$.
+  - Computes the step-level RL / GRPO / DPO reward with potential-based shaping and multiplicative compliance gating:
+    $$R_{\text{total}}(t) = R_{\text{task}}^{\text{eff}}(t) + \lambda_{\text{ais}}\left(\frac{\text{AIS}_t}{1000}\right) + w_\Phi\left(\gamma\Phi(\text{AIS}_t) - \Phi(\text{AIS}_{t-1})\right) - \kappa_{\text{deny}}$$
+  - Cross-repo integration across `integrity-core` (`integrity_sdk.core.ais_reward`), `xibalba-shield` (`shield.nurse_rachel.policy_pack`), `xibalba-cortex` (`xibalba_cortex.ais_trajectory_reward`), and `integrity-console` (`AISClosedLoopRewardCard.tsx`).
+
 ---
 
 ## 5. Planned Roadmap (Upcoming Releases)
@@ -262,12 +282,13 @@ rootdir: /home/xibalba/Projects/nurse-rachel
 configfile: pyproject.toml
 plugins: asyncio-1.4.1.post1, anyio-4.16.0
 
-apps/agency/tests/test_agency.py ....................                    [ 36%]
-apps/agency/tests/test_ehr_crm.py ....                                   [ 43%]
-apps/agency/tests/test_pdf_and_integrations.py ............              [ 65%]
+apps/agency/tests/test_agency.py ....................                    [ 35%]
+apps/agency/tests/test_ehr_crm.py ....                                   [ 42%]
+apps/agency/tests/test_pdf_and_integrations.py ............              [ 63%]
+apps/agency/tests/test_policy_pack_and_ais_reward.py ..                  [ 66%]
 apps/client/tests/test_nurse_rachel.py ...................               [100%]
 
-============================== 55 passed in 1.85s ==============================
+============================== 57 passed in 0.97s ==============================
 ```
 
 ### Building the Web Client Application
@@ -275,7 +296,7 @@ apps/client/tests/test_nurse_rachel.py ...................               [100%]
 cd apps/client-web
 npm run build
 ```
-Built cleanly in Vite + TypeScript with zero errors or warnings (dist output: 319 kB bundle).
+Built cleanly in Vite + TypeScript with zero errors or warnings (dist output: 393 kB bundle).
 
 ---
 
