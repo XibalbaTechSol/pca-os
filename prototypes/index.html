@@ -1356,7 +1356,10 @@ input[type="range"]::-moz-range-thumb {
         </p>
         <div class="flex items-center gap-2 text-xs text-secondary font-medium">
           <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-          <span>ForwardHealth MMIS Clearinghouse Certified · WI-PCA-44910</span>
+          <a href="https://www.forwardhealth.wi.gov/" target="_blank" rel="noopener noreferrer" class="hover:text-primary transition-colors inline-flex items-center gap-1 group">
+            <span>ForwardHealth MMIS Clearinghouse Certified · WI-PCA-44910</span>
+            <span class="material-symbols-outlined text-[13px] opacity-60 group-hover:opacity-100 transition-opacity">open_in_new</span>
+          </a>
         </div>
       </div>
 
@@ -1389,12 +1392,54 @@ input[type="range"]::-moz-range-thumb {
       <div class="lg:col-span-3 flex flex-col gap-3">
         <h4 class="font-bold text-xs uppercase tracking-wider text-primary">Wisconsin Legal &amp; HIPAA</h4>
         <ul class="space-y-2 text-xs text-secondary">
-          <li><a href="#compliance" class="hover:text-primary transition-colors">Wis. Admin. Code § DHS 105.17</a></li>
-          <li><a href="#compliance" class="hover:text-primary transition-colors">Wis. Admin. Code § DHS 107.112</a></li>
-          <li><a href="#compliance" class="hover:text-primary transition-colors">21st Century Cures Act § 12006</a></li>
-          <li><a href="#compliance" class="hover:text-primary transition-colors">Wis. Stat. § 50.065 Caregiver Law</a></li>
-          <li><a href="#compliance" class="hover:text-primary transition-colors">HIPAA 45 CFR § 164.312 BAA</a></li>
-          <li><span class="text-on-surface-variant font-medium">Ed25519 Hardware Keystore Bound</span></li>
+          <li>
+            <a href="https://docs.legis.wisconsin.gov/code/admin_code/dhs/101/105/17" target="_blank" rel="noopener noreferrer" class="hover:text-primary transition-colors inline-flex items-center gap-1 group">
+              <span>Wis. Admin. Code § DHS 105.17</span>
+              <span class="material-symbols-outlined text-[13px] opacity-60 group-hover:opacity-100 transition-opacity">open_in_new</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://docs.legis.wisconsin.gov/code/admin_code/dhs/101/107/112" target="_blank" rel="noopener noreferrer" class="hover:text-primary transition-colors inline-flex items-center gap-1 group">
+              <span>Wis. Admin. Code § DHS 107.112</span>
+              <span class="material-symbols-outlined text-[13px] opacity-60 group-hover:opacity-100 transition-opacity">open_in_new</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://docs.legis.wisconsin.gov/document/statutes/50.065" target="_blank" rel="noopener noreferrer" class="hover:text-primary transition-colors inline-flex items-center gap-1 group">
+              <span>Wis. Stat. § 50.065 Caregiver Law</span>
+              <span class="material-symbols-outlined text-[13px] opacity-60 group-hover:opacity-100 transition-opacity">open_in_new</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://docs.legis.wisconsin.gov/document/statutes/49.45" target="_blank" rel="noopener noreferrer" class="hover:text-primary transition-colors inline-flex items-center gap-1 group">
+              <span>Wis. Stat. § 49.45 Audit Defense</span>
+              <span class="material-symbols-outlined text-[13px] opacity-60 group-hover:opacity-100 transition-opacity">open_in_new</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.dhs.wisconsin.gov/evv/index.htm" target="_blank" rel="noopener noreferrer" class="hover:text-primary transition-colors inline-flex items-center gap-1 group">
+              <span>Wisconsin DHS EVV Mandate</span>
+              <span class="material-symbols-outlined text-[13px] opacity-60 group-hover:opacity-100 transition-opacity">open_in_new</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.law.cornell.edu/uscode/text/42/1396b#l" target="_blank" rel="noopener noreferrer" class="hover:text-primary transition-colors inline-flex items-center gap-1 group">
+              <span>21st Century Cures Act § 12006</span>
+              <span class="material-symbols-outlined text-[13px] opacity-60 group-hover:opacity-100 transition-opacity">open_in_new</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-C/section-164.312" target="_blank" rel="noopener noreferrer" class="hover:text-primary transition-colors inline-flex items-center gap-1 group">
+              <span>HIPAA Security (45 CFR § 164.312)</span>
+              <span class="material-symbols-outlined text-[13px] opacity-60 group-hover:opacity-100 transition-opacity">open_in_new</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.504" target="_blank" rel="noopener noreferrer" class="hover:text-primary transition-colors inline-flex items-center gap-1 group">
+              <span>HIPAA BAA (45 CFR § 164.504)</span>
+              <span class="material-symbols-outlined text-[13px] opacity-60 group-hover:opacity-100 transition-opacity">open_in_new</span>
+            </a>
+          </li>
         </ul>
       </div>
     </div>
@@ -1406,10 +1451,23 @@ input[type="range"]::-moz-range-thumb {
         <span>·</span>
         <span class="text-primary font-medium">How Personal Care Should Be</span>
       </div>
-      <div class="flex items-center gap-4">
-        <a href="#compliance" class="hover:text-primary transition-colors">Privacy Policy</a>
-        <a href="#compliance" class="hover:text-primary transition-colors">Business Associate Agreement (BAA)</a>
-        <a href="#compliance" class="hover:text-primary transition-colors">Terms of Service</a>
+      <div class="flex flex-wrap items-center gap-4">
+        <a href="https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E" target="_blank" rel="noopener noreferrer" class="hover:text-primary transition-colors inline-flex items-center gap-1">
+          <span>HIPAA Privacy Standards</span>
+          <span class="material-symbols-outlined text-[12px]">open_in_new</span>
+        </a>
+        <a href="https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.504" target="_blank" rel="noopener noreferrer" class="hover:text-primary transition-colors inline-flex items-center gap-1">
+          <span>Business Associate Agreement (BAA)</span>
+          <span class="material-symbols-outlined text-[12px]">open_in_new</span>
+        </a>
+        <a href="https://docs.legis.wisconsin.gov/code/admin_code/dhs/101/105/17" target="_blank" rel="noopener noreferrer" class="hover:text-primary transition-colors inline-flex items-center gap-1">
+          <span>DHS 105.17 Statute</span>
+          <span class="material-symbols-outlined text-[12px]">open_in_new</span>
+        </a>
+        <a href="https://www.forwardhealth.wi.gov/" target="_blank" rel="noopener noreferrer" class="hover:text-primary transition-colors inline-flex items-center gap-1">
+          <span>ForwardHealth Portal</span>
+          <span class="material-symbols-outlined text-[12px]">open_in_new</span>
+        </a>
       </div>
     </div>
   </div>
