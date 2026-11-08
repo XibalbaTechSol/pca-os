@@ -35,6 +35,12 @@ but the external effect is simulated in-process (no live network/persistence).
 | **Persistence** (Postgres) beyond the on-device vault | **MISSING** | — | Services operate on in-memory models; no shared DB. |
 | Real-time / push / offline sync | **MISSING** | — | PCW offline cache + kiosk sync are mocked in UI only. |
 
+> **Prototype note (2026-11-08):** the Agency Desktop mock
+> (`prototypes/shared/modules/billing.js`) now surfaces the **837P → 999 → Day-61** loop
+> interactively — Generate 837P, Fetch 999, and a Day-61 *Rescue & Resubmit* with a session
+> EDI log. It is the front-end counterpart of the **SIM** row above and adds **no** backend
+> transport (no clearinghouse call, no persistence); classifications in the table are unchanged.
+
 **Headline:** the *clinical and governance core is real* (governor, policy pack, vault,
 PDF engine, EHR/CRM/RAG logic, EDI/X12 builders). What's missing to turn the four
 mockups into a product is the **integration transport** (real Sandata/ForwardHealth/eFax

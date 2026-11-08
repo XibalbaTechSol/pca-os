@@ -248,12 +248,23 @@ flowchart TD
 ### Navigable Nord prototype (`prototypes/`)
 
 A static, visual-only prototype of all four apps rebuilt in the Nordhealth **Nord**
-design system lives in [`prototypes/`](prototypes/). It preserves all 71 original Stitch
-mocks verbatim and adds 18 Nord-native hero screens, per-app SSO sign-in mocks, and a
-Nurse Rachel clinical avatar. There is **no backend** — the UI is driven entirely by the
-shared fixture dataset in `prototypes/shared/fixtures.js` (see the
-[backend gap matrix](docs/superpowers/specs/2026-11-08-backend-gap-matrix.md) for what a
-real deployment would need to wire up). Run it with the bundled server:
+design system lives in [`prototypes/`](prototypes/). The **Agency Desktop OS**
+(port 7001, `desktop-os.html`) is a registry-driven single-shell operating system
+(`shared/modules/index.js`) assembling **17 operational modules** across Clinical & Care,
+Communications, and Operations & Compliance — including an EHR patient roster (client list)
++ longitudinal chart, Client CRM and a Contacts Directory, Document Vault, ROI/e-sign,
+HIPAA Email with Voice/Video/secure Messaging, **LTC Claims Billing** with a working
+837P → 999 → Day-61 recoupment EDI *simulation*, Sandata EVV, Caregiver Background, HR &
+Credentialing (WI DOJ F-82064, I-9/W-2, Ed25519 workforce identity), and the DHS regulatory
+RAG — under a persistent Hermes-HIPAA AIS strip and a left rail whose sole bottom anchor is
+the user profile dock. The mobile apps (ports 7002–7004) and the Platform Hub (7000) preserve
+the 71 original Stitch mocks verbatim and add Nord-native hero screens, per-app SSO sign-in
+mocks, and a Nurse Rachel clinical avatar. There is **no backend** — the UI is driven entirely
+by the shared fixture dataset in `prototypes/shared/fixtures.js` and `localStorage` OS state
+(see the [backend gap matrix](docs/superpowers/specs/2026-11-08-backend-gap-matrix.md) for what
+a real deployment would need to wire up, and
+[Amendment D of the mockups design spec](docs/superpowers/specs/2026-11-08-nurse-rachel-platform-mockups-design.md)
+for the Desktop-OS as-built record). Run it with the bundled server:
 
 ```bash
 node prototypes/serve-apps.mjs   # Hub :7000 · Agency :7001 · RN :7002 · PCW :7003 · Client :7004

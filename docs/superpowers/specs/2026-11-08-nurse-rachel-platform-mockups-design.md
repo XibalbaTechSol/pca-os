@@ -8,6 +8,73 @@
 
 ---
 
+## Amendment D — Registry-driven Agency Desktop OS, module suite & nav refinement (2026-11-08, as-built)
+
+The Agency Desktop (port 7001) was rebuilt from the Amendment-B iframe/workspace viewer
+(`shared/os-workspaces.js`, 8 grouped domains over the 41 Agency Stitch mocks) into a
+**registry-driven single-shell operating system** (`prototypes/desktop-os.html`). This
+amendment is authoritative for the Agency Desktop where it conflicts with Amendment B.
+
+1. **Module registry architecture (`shared/modules/index.js` + `shared/modules/*.js`)** —
+   the shell builds its entire left rail and stage from one exported `AGENCY_MODULES` array
+   (`getModule(idOrTabId)` resolver). Each module is a self-contained
+   `{id, tabId, label, shortLabel, icon, badge, category, render(container, ctx)}` record in
+   its own file. **17 modules** across three categories:
+   - *Clinical & Care (7):* Referrals & Prior Auth, Care Maximizer & PDF Auto-Fill, Clinical
+     EHR Chart, Client CRM & Care Team, Document Vault, ROI & E-Signatures, Contacts Directory.
+   - *Communications (5):* eFax Center, HIPAA Email, Voice & Voicemail, Video Calls,
+     Messaging & SMS.
+   - *Operations & Compliance (5):* LTC Claims Billing, Sandata EVV & GPS, Caregiver
+     Background, HR & Credentialing, Governance & DHS RAG.
+   State persists through `shared/os-state.js` (`getOSState`/`updateOSState`; `localStorage`
+   key `nr_cloud_os_state_v4` — mutate a snapshot, then copy it back inside `updateOSState`).
+   (commit `9378aac`.)
+
+2. **Standard list / directory views** (user-requested "client list for EHR, Contacts for
+   CRM") — the EHR module (`shared/modules/ehr.js`) opens on a **searchable patient roster**
+   (name, DOB, MID, program, primary Dx, PCW, status chip + count filters) and drills into the
+   existing chart; a dedicated **Contacts Directory** (`shared/modules/contacts.js`) provides a
+   searchable care-team directory with category filters and inline add-contact. (commit `db50603`.)
+
+3. **Email + secure-comms modules** — HIPAA Email plus the Voice / Video / Messaging
+   secure-comms set are first-class registry modules (previously absent).
+
+4. **HR & Security expansion (`shared/modules/hr-security.js`)** — WI DOJ Caregiver Background
+   Check (F-82064), USCIS I-9 / IRS W-2 vault, a computed credential-expiration tracker
+   (≤90-day due-soon, seeded non-vacuously), an Ed25519 workforce device-identity card, and an
+   inline onboarding checklist (no `prompt`/`alert`). (commit `8c489c5`.)
+
+5. **LTC Claims Billing — working EDI flow (`shared/modules/billing.js`)** — the revenue-cycle
+   screen now runs the 837P → 999 → Day-61 loop as a client-side **UI simulation** (no
+   backend): *Generate 837P* transmits "Ready to Transmit" claims to "999 Pending", *Fetch
+   999* acknowledges them to "999 Accepted", a **Day-61 Recoupment Watch** card lists claims
+   aging ≥50 days with a *Rescue & Resubmit* action, and a session EDI transmission log records
+   each step. All metrics are derived, not hardcoded; the old `alert()` stubs are gone. This is
+   the front-end counterpart of the `integrations/forwardhealth_edi.py` **SIM** row in the gap
+   matrix. (commit `49381f8`.)
+
+6. **Text-overflow elimination** — a repo-wide headless-CDP overflow audit found 84
+   overflowing elements (flex/grid `min-width:auto`; plus long labels trapped inside Nord's
+   *closed* shadow DOM, unreachable by CSS). Fixed content-level in `shared/shell.css`
+   (`min-width:0` flex children, a `.chip` wrapping class replacing long
+   `nord-badge`/`nord-button` sentences, `minmax(0,1fr)` grids) → **0 overflow** verified at
+   1280×900.
+
+7. **Navigation rail — profile dock as sole bottom anchor** — the left rail is a flex column
+   of `brand → .rail-scroll (module nav + collapsible "Switch app" <details>) → .rail-user`.
+   The user profile dock (avatar initials, name, chevron → Settings / Switch account / Theme /
+   Lock & Sign-out flyout) is the single pinned element at the very bottom; the app-switcher
+   moved into the scroll region. Icon-collapsed rail (Ctrl+B) forces the switcher open so app
+   icons stay visible. The obsolete top-bar `.sso-pill` CSS was removed. (commits `d3868fd`,
+   `5d1244d`.)
+
+**Verification (headless Chrome CDP + Node):** `validate-ports.mjs` 6/6; the billing EDI flow
+asserted 5/5 (837P→999→rescue state transitions + log growth) with no console errors and no
+blocking dialogs; expanded and collapsed rails and the billing initial/after states
+screenshotted.
+
+---
+
 ## Amendment C — Multi-Port Decoupling & Mobile Single-Nav Architecture (2026-11-08)
 
 Eliminated duplicate / stacked navigation bars in mobile views and decoupled the monolithic viewer into dedicated, individually served applications running on independent ports:
