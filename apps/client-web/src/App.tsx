@@ -12,6 +12,7 @@ import { AuthIdentityModal, UserSession } from './components/AuthIdentityModal';
 import { RegulatoryRAGModal } from './components/RegulatoryRAGModal';
 import { EHRConsoleModal } from './components/EHRConsoleModal';
 import { CRMConsoleModal } from './components/CRMConsoleModal';
+import { RNFieldMobileModal } from './components/RNFieldMobileModal';
 import { NurseRachelCopilot } from './components/NurseRachelCopilot';
 import { PageContextProvider, usePageContext } from './context/PageContext';
 import { ActionSpaceZone, AgencyConfig, AgencyPreset, VitalRecord } from './types/clinical';
@@ -125,6 +126,7 @@ function AppContent() {
   const [isRegulatoryRAGOpen, setIsRegulatoryRAGOpen] = useState<boolean>(false);
   const [isEHROpen, setIsEHROpen] = useState<boolean>(false);
   const [isCRMOpen, setIsCRMOpen] = useState<boolean>(false);
+  const [isRNFieldMobileOpen, setIsRNFieldMobileOpen] = useState<boolean>(false);
   const [currentSession, setCurrentSession] = useState<UserSession>({
     role: 'pcw_caregiver',
     provider: 'google',
@@ -342,6 +344,15 @@ function AppContent() {
             >
               <Compass className="w-3.5 h-3.5" />
               <span>Agency CRM</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsRNFieldMobileOpen(true)}
+              className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold transition-all shadow-md"
+            >
+              <Stethoscope className="w-3.5 h-3.5" />
+              <span>RN Field Mobile</span>
             </button>
 
             <button
@@ -1057,6 +1068,12 @@ function AppContent() {
         isOpen={isCRMOpen}
         onClose={() => setIsCRMOpen(false)}
         agencyName={config.agency_name}
+      />
+
+      {/* Zero-Burden RN Case Manager Field Mobile App Modal */}
+      <RNFieldMobileModal
+        isOpen={isRNFieldMobileOpen}
+        onClose={() => setIsRNFieldMobileOpen(false)}
       />
 
       {/* Role Sign-In & Authentication Modal (Agency RN / PCW / Client & Google vs Email) */}
