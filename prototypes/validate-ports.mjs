@@ -41,15 +41,22 @@ const TESTS = [
   },
   {
     port: 7001,
-    name: "Agency Desktop Cloud OS (:7001)",
+    name: "Agency Desktop OS (:7001)",
     assert: (res) => {
       if (res.statusCode !== 200) throw new Error(`Expected 200 OK, got ${res.statusCode}`);
-      if (!res.body.includes("Agency Desktop Cloud OS")) throw new Error("Missing Agency Desktop OS title");
-      if (!res.body.includes("desktop-topbar")) throw new Error("Missing pure desktop topbar");
-      if (!res.body.includes("deskwrap")) throw new Error("Missing desktop workstation wrapper");
-      // Must NOT contain mobile frame or duplicate mobile navigation
-      if (res.body.includes("mobile-os-device")) throw new Error("Desktop OS must not render mobile device frame");
-      if (res.body.includes("mob-spec-bottom-bar")) throw new Error("Desktop OS must not render mobile bottom bar");
+      const b = res.body;
+      if (!b.includes("Agency Desktop OS")) throw new Error("Missing Agency Desktop OS title");
+      // Exactly ONE header + ONE navigation rail + ONE workspace stage
+      if (!b.includes("desktop-topbar")) throw new Error("Missing the single desktop header");
+      if (!b.includes('class="rail"') || !b.includes('id="nav"')) throw new Error("Missing the single navigation rail");
+      if (!b.includes('id="stage"')) throw new Error("Missing the desktop workspace stage");
+      // The reimagined single-nav shell must NOT reintroduce the removed chrome
+      if (b.includes("rachel-host") || b.includes('id="rachelHost"')) throw new Error("Desktop OS must not render the Rachel status strip");
+      if (b.includes("nr-seg-tabs") || b.includes("modeStitchBtn")) throw new Error("Desktop OS must not render view-mode toggles (one Nord version only)");
+      if (b.includes("desk-nav-row2")) throw new Error("Desktop OS must not render a duplicate domain-tab row");
+      // No mobile phone frames on the desktop
+      if (b.includes("mobile-os-device")) throw new Error("Desktop OS must not render mobile device frame");
+      if (b.includes("mob-spec-bottom-bar")) throw new Error("Desktop OS must not render mobile bottom bar");
     },
   },
   {

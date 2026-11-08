@@ -56,6 +56,11 @@ export function renderNurseRachelAvatarSVG(size = 80) {
 
 /** Render the Screen Switcher Strip for the current Tab (shows all Stitch Mocks & Nord Heroes in this tab) */
 function renderTabScreenGallery(appKey, tabId, onOpenMock) {
+  // Each operational domain surfaces exactly ONE module — its Nord workspace.
+  // The alternate Stitch-mock designs are preserved on disk but no longer shown
+  // as a duplicate per-section gallery. Return nothing.
+  return "";
+  // eslint-disable-next-line no-unreachable
   const app = APPS[appKey];
   const tabScreens = app.screens
     .map((s, idx) => ({ ...s, idx }))
@@ -120,7 +125,6 @@ export function renderAgencyWorkspace(container, tabId, callbacks = {}) {
   // TAB 1: REFERRAL -> PRIOR AUTH APPROVAL KANBAN + MODULAR COMMAND HUB
   // --------------------------------------------------------------------------
   if (tabId === "kanban-pa" || tabId === "command-hub") {
-    const enabledMods = s.desktopConfig.modules.filter((m) => m.enabled);
     container.innerHTML = `
       <div style="${wrapStyle}">
         <nord-stack gap="m">
@@ -129,9 +133,7 @@ export function renderAgencyWorkspace(container, tabId, callbacks = {}) {
             <div class="row between" style="flex-wrap:wrap;gap:10px">
               <div>
                 <div class="row" style="gap:8px;flex-wrap:wrap">
-                  <span class="badge-ai">${icon("grid")} ${isMobileParity ? "Agency Manager Mobile (100% Desktop Parity)" : "Agency Desktop Cloud OS · Referral → PA Kanban"}</span>
-                  <nord-badge variant="success">Preset: ${s.desktopConfig.preset.toUpperCase()}</nord-badge>
-                  <nord-badge variant="highlight">Hermes-HIPAA: ${s.aisZone} (${s.aisScore.toFixed(2)})</nord-badge>
+                  <span class="badge-ai">${icon("grid")} ${isMobileParity ? "Agency Manager Mobile (100% Desktop Parity)" : "Referral → Prior Auth Approval Pipeline"}</span>
                 </div>
                 <h2 style="margin:4px 0 2px;font-size:${isMobileParity ? "1.05rem" : "1.25rem"}">
                   End-to-End Referral → ForwardHealth 271 → Initial RN → 30d MD F2F &amp; ROI → PA Approval Kanban
@@ -141,15 +143,7 @@ export function renderAgencyWorkspace(container, tabId, callbacks = {}) {
                 </p>
               </div>
               <div class="row" style="gap:6px;flex-wrap:wrap">
-                <select id="nr-preset-select" class="nr-input" style="width:auto;font-weight:600;font-size:.75rem">
-                  <option value="rn-case-manager" ${s.desktopConfig.preset === "rn-case-manager" ? "selected" : ""}>Preset: RN Case Manager (Full OS)</option>
-                  <option value="billing-revenue" ${s.desktopConfig.preset === "billing-revenue" ? "selected" : ""}>Preset: Title XIX Billing &amp; 837P</option>
-                  <option value="intake-dispatch" ${s.desktopConfig.preset === "intake-dispatch" ? "selected" : ""}>Preset: Intake, 271, ROI &amp; PA</option>
-                  <option value="executive-compliance" ${s.desktopConfig.preset === "executive-compliance" ? "selected" : ""}>Preset: Executive &amp; State Auditor</option>
-                </select>
                 <nord-button size="s" id="nr-toggle-new-referral" variant="primary">${icon("plus")}&nbsp;New Client Referral</nord-button>
-                <nord-button size="s" id="nr-toggle-customizer">${icon("settings")}&nbsp;Pods (${enabledMods.length}/${s.desktopConfig.modules.length})</nord-button>
-                <nord-button size="s" id="nr-open-agency-sso">${icon("google")}&nbsp;SSO</nord-button>
               </div>
             </div>
 
@@ -171,22 +165,6 @@ export function renderAgencyWorkspace(container, tabId, callbacks = {}) {
                 <span class="muted" style="font-size:.73rem">Automatically creates EHR chart, queues 30-day Physician F2F &amp; ROI packet.</span>
               </div>
             </form>
-
-            <!-- Modular Workspace Customizer -->
-            <div id="nr-module-customizer" hidden style="margin-top:12px;padding-top:12px;border-top:1px solid var(--n-color-border,#d5d9de)">
-              <div class="row between" style="margin-bottom:8px">
-                <strong style="font-size:.82rem">Modular Workspace Customizer — Toggle &amp; Size Office Pods</strong>
-                <span class="muted" style="font-size:.75rem">Changes sync across Desktop &amp; Mobile Parity</span>
-              </div>
-              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px">
-                ${s.desktopConfig.modules.map((m, i) => `
-                  <label style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border:1px solid var(--n-color-border,#d5d9de);border-radius:6px;font-size:.76rem;cursor:pointer">
-                    <span><input type="checkbox" data-mod-toggle="${i}" ${m.enabled ? "checked" : ""}/> <strong>${m.title}</strong></span>
-                    <button type="button" class="nr-sso-trigger-pill" data-mod-span="${i}">${m.span === 12 ? "Full 12c" : "Half 6c"}</button>
-                  </label>
-                `).join("")}
-              </div>
-            </div>
           </nord-card>
 
           <!-- Executive KPI Strip -->
@@ -246,25 +224,25 @@ export function renderAgencyWorkspace(container, tabId, callbacks = {}) {
                         <strong style="font-size:.77rem">${stg.title}</strong>
                         <nord-badge variant="${stg.id === "pa_approved" ? "success" : "highlight"}">${cards.length}</nord-badge>
                       </div>
-                      <div class="muted" style="font-size:.68rem">${stg.sub}</div>
+                      <div class="muted" style="font-size:.68rem">${stg.desc}</div>
                     </div>
 
                     ${cards.map((c) => `
                       <div style="background:var(--n-color-surface,#fff);border:1px solid var(--n-color-border,#d5d9de);border-radius:7px;padding:9px;font-size:.74rem;display:flex;flex-direction:column;gap:5px;box-shadow:0 2px 5px rgba(0,0,0,.04)">
                         <div class="row between">
-                          <strong style="font-size:.82rem">${c.client}</strong>
-                          <span class="muted tnum" style="font-size:.68rem">MID ${c.mid}</span>
+                          <strong style="font-size:.82rem">${c.name}</strong>
+                          <span class="muted tnum" style="font-size:.68rem">MID ${c.medicaidId}</span>
                         </div>
                         <div class="muted" style="font-size:.7rem"><strong>Referral:</strong> ${c.referralSource}</div>
                         <div style="font-size:.7rem">
-                          <span style="display:block"><strong>271 Ins:</strong> <span style="color:var(--clock-ok)">${c.insuranceStatus}</span></span>
-                          <span style="display:block"><strong>RN PCST:</strong> ${c.rnAssessment}</span>
+                          <span style="display:block"><strong>271 Ins:</strong> <span style="color:var(--clock-ok)">${c.insurance271Status}</span></span>
+                          <span style="display:block"><strong>RN PCST:</strong> ${c.initialAssessmentDate}</span>
                           <span style="display:block"><strong>30d MD F2F:</strong> <span style="color:${c.f2fStatus.includes("URGENT") ? "var(--clock-crit)" : "inherit"}">${c.f2fStatus}</span></span>
                           <span style="display:block"><strong>ROI / EHR:</strong> ${c.roiStatus}</span>
-                          <span style="display:block"><strong>PA / Units:</strong> <strong class="tnum" style="color:var(--rachel-ai)">${c.paNumber} (${c.hoursAuthorized})</strong></span>
+                          <span style="display:block"><strong>PA / Units:</strong> <strong class="tnum" style="color:var(--rachel-ai)">${c.paNumber} (${c.weeklyHours} hrs/wk · ${c.weeklyUnits} u)</strong></span>
                         </div>
                         <div style="font-size:.69rem;padding:4px 6px;border-radius:4px;background:var(--rachel-ai-bg);color:var(--rachel-ai)">
-                          <strong>Next:</strong> ${c.nextAction}
+                          <strong>Next:</strong> ${stgIdx < KANBAN_STAGES.length - 1 ? "Advance to " + KANBAN_STAGES[stgIdx + 1].title : "Maintain PA & recertify at Day 60"}
                         </div>
                         <div class="row" style="flex-wrap:wrap;gap:4px;margin-top:3px">
                           ${stgIdx < KANBAN_STAGES.length - 1 ? `
@@ -284,11 +262,6 @@ export function renderAgencyWorkspace(container, tabId, callbacks = {}) {
               }).join("")}
             </div>
           </nord-card>
-
-          <!-- Modular Configurable Office Pods -->
-          <div style="display:grid;grid-template-columns:repeat(${isMobileParity ? 1 : 12},minmax(0,1fr));gap:12px">
-            ${enabledMods.map((mod) => renderAgencyModPod(mod, s, isMobileParity)).join("")}
-          </div>
 
           ${renderTabScreenGallery(surfaceKey, "kanban-pa", callbacks.onOpenMock)}
         </nord-stack>
@@ -312,10 +285,11 @@ export function renderAgencyWorkspace(container, tabId, callbacks = {}) {
     let bonusHrs = 0;
     TURBOTAX_QUESTIONS.forEach((q) => {
       const ans = wiz.answers[q.id];
-      const opt = q.options.find((o) => o.value === ans) || q.options[0];
+      const opt = q.options[ans] || q.options[0];
       if (opt) bonusHrs += opt.bonusHours;
     });
-    const maxHours = +(wiz.baselineHours + bonusHrs).toFixed(1);
+    const baseline = +(wiz.baselineHours ?? wiz.baseHours ?? 22.0);
+    const maxHours = +(baseline + bonusHrs).toFixed(1);
     const maxUnits = Math.round(maxHours * 4);
 
     container.innerHTML = `
@@ -353,13 +327,13 @@ export function renderAgencyWorkspace(container, tabId, callbacks = {}) {
                 <div class="muted" style="font-size:.75rem">Every clinical risk factor captured below adds statutorily justified minutes on DHS Form F-11133 &amp; PA/RF F-11018</div>
               </div>
               <div class="row" style="gap:8px;flex-wrap:wrap">
-                <nord-badge>Baseline: ${wiz.baselineHours.toFixed(1)} hrs/wk (88 u)</nord-badge>
+                <nord-badge>Baseline: ${baseline.toFixed(1)} hrs/wk (88 u)</nord-badge>
                 <nord-badge variant="highlight">TurboTax AI Bonus: +${bonusHrs.toFixed(1)} hrs/wk</nord-badge>
                 <nord-badge variant="success">Maximized Total: ${maxHours} hrs/wk (${maxUnits} Units/wk · T1019)</nord-badge>
               </div>
             </div>
             <div style="height:12px;background:var(--n-color-background,#e5e8eb);border-radius:999px;overflow:hidden;display:flex">
-              <div style="width:${Math.min(100, (wiz.baselineHours / 45) * 100)}%;background:#64748b" title="Baseline Hours"></div>
+              <div style="width:${Math.min(100, (baseline / 45) * 100)}%;background:#64748b" title="Baseline Hours"></div>
               <div style="width:${Math.min(100, (bonusHrs / 45) * 100)}%;background:var(--rachel-ai)" title="TurboTax AI Justified Add-On Hours"></div>
             </div>
           </nord-card>
@@ -377,12 +351,12 @@ export function renderAgencyWorkspace(container, tabId, callbacks = {}) {
                   const currentVal = wiz.answers[q.id];
                   return `
                     <div style="padding:10px;border:1px solid var(--n-color-border,#d5d9de);border-radius:8px;background:var(--n-color-background,#f4f5f7)">
-                      <div style="font-size:.7rem;font-weight:700;color:var(--rachel-ai);text-transform:uppercase">${idx + 1}. ${q.category}</div>
+                      <div style="font-size:.7rem;font-weight:700;color:var(--rachel-ai);text-transform:uppercase">${q.step}</div>
                       <strong style="font-size:.82rem;display:block;margin:2px 0 4px">${q.question}</strong>
-                      <div class="muted" style="font-size:.71rem;margin-bottom:6px">💡 <em>${q.statuteHint}</em></div>
+                      <div class="muted" style="font-size:.71rem;margin-bottom:6px">💡 <em>${q.statutoryHint}</em></div>
                       <select class="nr-input" data-tt-question="${q.id}" style="font-size:.76rem;font-weight:600">
-                        ${q.options.map((opt) => `
-                          <option value="${opt.value}" ${opt.value === currentVal ? "selected" : ""}>
+                        ${q.options.map((opt, oi) => `
+                          <option value="${oi}" ${String(oi) === String(currentVal) ? "selected" : ""}>
                             ${opt.label}
                           </option>
                         `).join("")}
@@ -402,7 +376,7 @@ export function renderAgencyWorkspace(container, tabId, callbacks = {}) {
                 <textarea id="nr-raw-nurse-note" class="nr-input" rows="3" style="font-size:.75rem;margin-bottom:8px">${selectedClient.rawNurseNotes}</textarea>
                 <label style="font-size:.72rem;font-weight:600;display:block;margin-bottom:3px;color:var(--rachel-ai)">AI-Generated DHS 107.112 Medical Necessity Summary (Auto-Fills Box 24 of PA/RF &amp; Box 18A of CMS-485):</label>
                 <div style="padding:9px;border-radius:6px;background:var(--rachel-ai-bg);border:1px solid var(--n-color-border,#cbd5e1);font-size:.76rem;line-height:1.4">
-                  ${selectedClient.aiSummarizedNote}
+                  ${selectedClient.aiSummarizedNarrative}
                 </div>
               </div>
             </nord-card>
@@ -438,7 +412,7 @@ export function renderAgencyWorkspace(container, tabId, callbacks = {}) {
                   <div><strong>ForwardHealth MID:</strong> <code class="tnum">${selectedClient.mid}</code></div>
                   <div><strong>DOB / Program:</strong> ${selectedClient.dob} · ${selectedClient.program}</div>
                   <div><strong>Billing Provider NPI:</strong> <code class="tnum">${agency.npi}</code></div>
-                  <div><strong>Ordering Physician:</strong> ${selectedClient.pcp}</div>
+                  <div><strong>Ordering Physician:</strong> ${selectedClient.physician}</div>
                   <div><strong>30-Day MD F2F Date:</strong> ${selectedClient.f2fDate} (${selectedClient.f2fStatus})</div>
                 </div>
 
@@ -462,13 +436,13 @@ export function renderAgencyWorkspace(container, tabId, callbacks = {}) {
                     <strong class="tnum" style="color:var(--rachel-ai)">${maxHours} hrs/wk (${maxUnits} units/wk)</strong>
                   </div>
                   <div style="margin-top:4px;font-size:.73rem;line-height:1.35">
-                    <strong>Box 24 / 18A Medical Necessity Justification:</strong> ${selectedClient.aiSummarizedNote}
+                    <strong>Box 24 / 18A Medical Necessity Justification:</strong> ${selectedClient.aiSummarizedNote || selectedClient.aiSummarizedNarrative || "Medically necessary personal care services under Wis. Admin. Code § DHS 107.112."}
                   </div>
                 </div>
 
                 <div class="row between" style="padding-top:6px;border-top:1px solid var(--n-color-border,#d5d9de);font-size:.71rem">
-                  <span><strong>RN Preparer Signature:</strong> ${user.name} (${user.did.slice(0, 22)}…)</span>
-                  <span class="tnum">SHA-256: 0x${selectedClient.mid.slice(-4)}9f4c…e81a</span>
+                  <span><strong>RN Preparer Signature:</strong> ${user.name} (${(user.did || "did:integrity:agency-admin").slice(0, 22)}…)</span>
+                  <span class="tnum">SHA-256: 0x${(selectedClient.mid || selectedClient.medicaidId || "4490112940").slice(-4)}9f4c…e81a</span>
                 </div>
               </div>
 
@@ -539,22 +513,22 @@ export function renderAgencyWorkspace(container, tabId, callbacks = {}) {
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:.76rem;padding:10px;border-radius:6px;background:var(--n-color-background,#f4f5f7);margin-bottom:10px">
                 <div><strong>ForwardHealth MID:</strong> <code class="tnum">${rec.mid}</code></div>
                 <div><strong>Program / Payer:</strong> ${rec.program}</div>
-                <div><strong>X12 270/271 Verified:</strong> <span class="tnum" style="color:var(--clock-ok)">${rec.payer271Verified}</span></div>
+                <div><strong>X12 270/271 Verified:</strong> <span class="tnum" style="color:var(--clock-ok)">${rec.payer271}</span></div>
                 <div><strong>Referral Source:</strong> ${rec.referralSource}</div>
                 <div><strong>Address:</strong> ${rec.address}</div>
                 <div><strong>Client / Family Phone:</strong> <span class="tnum">${rec.phone}</span></div>
-                <div><strong>Guardian / POA:</strong> ${rec.guardian}</div>
+                <div><strong>Guardian / POA:</strong> ${rec.emergencyContact}</div>
                 <div><strong>Assigned PCW:</strong> <strong>${rec.assignedPcw}</strong> (${rec.pcwPhone})</div>
-                <div><strong>Ordering Physician:</strong> ${rec.pcp} (${rec.pcpFax})</div>
+                <div><strong>Ordering Physician:</strong> ${rec.physician} (${rec.pcpFax})</div>
                 <div><strong>30-Day MD F2F Visit:</strong> <strong style="color:var(--rachel-ai)">${rec.f2fDate} (${rec.f2fStatus})</strong></div>
               </div>
 
               <strong style="font-size:.8rem;display:block;margin-bottom:4px">ICD-10-CM Clinical Diagnoses:</strong>
               <div style="display:flex;flex-direction:column;gap:4px;margin-bottom:10px">
-                ${rec.diagnoses.map((d) => `
+                ${rec.diagnoses.map((d, i) => `
                   <div class="row between" style="padding:5px 8px;border:1px solid var(--n-color-border,#d5d9de);border-radius:5px;font-size:.75rem">
                     <span><strong class="tnum">${d.code}</strong> — ${d.desc}</span>
-                    <nord-badge variant="${d.primary ? "highlight" : "default"}">${d.primary ? "Primary Dx" : "Secondary"}</nord-badge>
+                    <nord-badge variant="${i === 0 ? "highlight" : "default"}">${i === 0 ? "Primary Dx" : "Secondary"}</nord-badge>
                   </div>
                 `).join("")}
               </div>
@@ -564,7 +538,7 @@ export function renderAgencyWorkspace(container, tabId, callbacks = {}) {
                 ${rec.medications.map((m) => `
                   <div class="row between" style="padding:5px 8px;border:1px solid var(--n-color-border,#d5d9de);border-radius:5px;font-size:.75rem">
                     <span><strong>${m.name}</strong> · ${m.schedule}</span>
-                    <nord-badge variant="${m.highRisk ? "danger" : "success"}">${m.note}</nord-badge>
+                    <nord-badge variant="${/HIGH-RISK/i.test(m.alert) ? "danger" : "success"}">${m.alert}</nord-badge>
                   </div>
                 `).join("")}
               </div>
@@ -583,7 +557,7 @@ export function renderAgencyWorkspace(container, tabId, callbacks = {}) {
                   <span class="tnum">BP ${rec.vitals.bp} · HR ${rec.vitals.hr} · SpO2 ${rec.vitals.spo2} · Wt ${rec.vitals.weight}</span>
                 </div>
                 <div style="margin-bottom:4px"><strong>Raw RN Bedside Note:</strong> <span class="muted">${rec.rawNurseNotes}</span></div>
-                <div style="color:var(--rachel-ai)"><strong>Nurse Rachel AI Medical Necessity Summary:</strong> ${rec.aiSummarizedNote}</div>
+                <div style="color:var(--rachel-ai)"><strong>Nurse Rachel AI Medical Necessity Summary:</strong> ${rec.aiSummarizedNarrative}</div>
               </div>
 
               <div class="row between" style="margin-bottom:6px">
@@ -607,9 +581,9 @@ export function renderAgencyWorkspace(container, tabId, callbacks = {}) {
                   <tbody>
                     ${rec.savedFiles.map((f) => `
                       <tr style="border-top:1px solid var(--n-color-border,#e5e8eb)">
-                        <td style="padding:6px 8px"><strong>${f.title}</strong><div class="muted tnum" style="font-size:.68rem">${f.date}</div></td>
+                        <td style="padding:6px 8px"><strong>${f.name}</strong><div class="muted tnum" style="font-size:.68rem">${f.date}</div></td>
                         <td style="padding:6px 8px"><nord-badge variant="highlight">${f.type}</nord-badge></td>
-                        <td style="padding:6px 8px">${f.source}<br/><nord-badge variant="success">${f.status}</nord-badge></td>
+                        <td style="padding:6px 8px">${f.source}<br/><nord-badge variant="success">Sealed in EHR</nord-badge></td>
                         <td class="tnum" style="padding:6px 8px;font-weight:600">${f.hash}</td>
                       </tr>
                     `).join("")}
@@ -755,9 +729,9 @@ export function renderAgencyWorkspace(container, tabId, callbacks = {}) {
                 ${s.smsAndNotificationsLog.map((log) => `
                   <div style="padding:8px 10px;border:1px solid var(--n-color-border,#d5d9de);border-radius:6px;font-size:.74rem;background:var(--n-color-surface,#fff)">
                     <div class="row between">
-                      <strong>To: ${log.to}</strong>
+                      <strong>To: ${log.recipient}</strong>
                       <div class="row" style="gap:4px">
-                        <nord-badge variant="highlight">${log.channel}</nord-badge>
+                        <nord-badge variant="highlight">${log.trigger}</nord-badge>
                         <nord-badge variant="success">${log.status}</nord-badge>
                       </div>
                     </div>
@@ -923,10 +897,6 @@ function wireKanbanAndHubHandlers(container, tabId, callbacks, surfaceKey) {
   const ssoBtn = container.querySelector("#nr-open-agency-sso");
   if (ssoBtn) ssoBtn.onclick = () => openAppSSOModal(surfaceKey, () => renderAgencyWorkspace(container, tabId, callbacks));
 
-  const custBtn = container.querySelector("#nr-toggle-customizer");
-  const custBox = container.querySelector("#nr-module-customizer");
-  if (custBtn && custBox) custBtn.onclick = () => { custBox.hidden = !custBox.hidden; };
-
   const newRefBtn = container.querySelector("#nr-toggle-new-referral");
   const newRefForm = container.querySelector("#nr-new-referral-form");
   if (newRefBtn && newRefForm) {
@@ -946,20 +916,20 @@ function wireKanbanAndHubHandlers(container, tabId, callbacks, surfaceKey) {
         st.intakeKanban.unshift({
           id: "kb-" + Date.now().toString().slice(-4),
           clientId: newClientId,
-          client: name,
-          mid,
+          name,
+          medicaidId: mid,
           stage: "referral",
           referralSource: source,
           referralDate: today,
-          insuranceStatus: "271 Verified: Title XIX Active ($0 Copay)",
-          rnAssessment: "Initial RN PCST F-11133 Scheduled",
+          insurance271Status: "271 Verified: Title XIX Active ($0 Copay)",
+          initialAssessmentDate: "Initial RN PCST F-11133 Scheduled",
           f2fStatus: `Pending (<30d window with ${pcp})`,
           roiStatus: `HIPAA ROI queued for ${pcp}`,
           paNumber: "Pending PA/RF",
-          hoursAuthorized: "TBD (Run TurboTax Wizard)",
+          weeklyHours: 0,
+          weeklyUnits: 0,
           assignedRn: "Patricia Nolan, RN",
           assignedPcw: "Pending Match",
-          nextAction: "Advance to ForwardHealth 271 & Initial RN Assessment",
         });
         st.ehrCrmRecords[newClientId] = {
           clientId: newClientId,
@@ -967,11 +937,11 @@ function wireKanbanAndHubHandlers(container, tabId, callbacks, surfaceKey) {
           dob: "1951-06-18",
           mid,
           program: "Title XIX Fee-for-Service (T1019)",
-          payer271Verified: `${today} (Active · $0 Copay)`,
+          payer271: `${today} (Active · $0 Copay)`,
           address: "Milwaukee County, WI",
           phone: "+1 (414) 555-0199",
-          guardian: "Self / Family Portal",
-          pcp,
+          emergencyContact: "Self / Family Portal",
+          physician: pcp,
           pcpFax: "(414) 555-0177",
           f2fDate: "Scheduled within 30 days",
           f2fStatus: "Pending Physician Encounter (ACA § 6407)",
@@ -980,19 +950,18 @@ function wireKanbanAndHubHandlers(container, tabId, callbacks, surfaceKey) {
           pcwPhone: "+1 (414) 555-0148",
           crmStatus: "New Referral · 271 Verified",
           referralSource: source,
-          diagnoses: [{ code: dx.split(" ")[0] || "G20.A1", desc: dx, primary: true }],
-          medications: [{ name: "Pending RN Med Reconciliation", schedule: "Daily", highRisk: false, note: "Capture at Initial Assessment" }],
+          diagnoses: [{ code: dx.split(" ")[0] || "G20.A1", desc: dx }],
+          medications: [{ name: "Pending RN Med Reconciliation", schedule: "Daily", alert: "Capture at Initial Assessment" }],
           vitals: { bp: "Pending", hr: "--", spo2: "--", weight: "--", temp: "--" },
           rawNurseNotes: `New referral for ${name} from ${source}. Primary Dx: ${dx}. Ordering MD: ${pcp}.`,
-          aiSummarizedNote: `Initial Medical Necessity Draft (${name}, MID ${mid}): Referred via ${source} for personal care worker (T1019) services under ${pcp}.`,
+          aiSummarizedNarrative: `Initial Medical Necessity Draft (${name}, MID ${mid}): Referred via ${source} for personal care worker (T1019) services under ${pcp}.`,
           savedFiles: [
             {
               id: "ef-" + Date.now().toString().slice(-4),
-              title: `Referral Packet & X12 271 Eligibility (${source})`,
+              name: `Referral Packet & X12 271 Eligibility (${source})`,
               type: "Referral / 271",
               date: today,
               source: source,
-              status: "Saved in EHR",
               hash: "0x7c12…9a04",
             },
           ],
@@ -1006,45 +975,6 @@ function wireKanbanAndHubHandlers(container, tabId, callbacks, surfaceKey) {
       renderAgencyWorkspace(container, tabId, callbacks);
     };
   }
-
-  const presetSel = container.querySelector("#nr-preset-select");
-  if (presetSel) {
-    presetSel.onchange = (e) => {
-      const preset = e.target.value;
-      updateOSState((st) => {
-        st.desktopConfig.preset = preset;
-        st.desktopConfig.modules.forEach((m) => {
-          if (preset === "billing-revenue") {
-            m.enabled = ["mod-revenue-837p", "mod-sandata-evv", "mod-census-60d", "mod-dhs-rag"].includes(m.id);
-          } else if (preset === "intake-dispatch") {
-            m.enabled = ["mod-census-60d", "mod-sandata-evv", "mod-adt-hospital", "mod-hermes-harness"].includes(m.id);
-          } else {
-            m.enabled = true;
-          }
-        });
-      });
-      renderAgencyWorkspace(container, tabId, callbacks);
-    };
-  }
-
-  container.querySelectorAll("[data-mod-toggle]").forEach((cb) => {
-    cb.onchange = () => {
-      const idx = parseInt(cb.getAttribute("data-mod-toggle"), 10);
-      updateOSState((st) => { st.desktopConfig.modules[idx].enabled = cb.checked; });
-      renderAgencyWorkspace(container, tabId, callbacks);
-    };
-  });
-
-  container.querySelectorAll("[data-mod-span]").forEach((b) => {
-    b.onclick = (e) => {
-      e.preventDefault();
-      const idx = parseInt(b.getAttribute("data-mod-span"), 10);
-      updateOSState((st) => {
-        st.desktopConfig.modules[idx].span = st.desktopConfig.modules[idx].span === 12 ? 6 : 12;
-      });
-      renderAgencyWorkspace(container, tabId, callbacks);
-    };
-  });
 
   // Kanban Advance Stage button
   container.querySelectorAll("[data-kanban-advance]").forEach((btn) => {
@@ -1186,13 +1116,13 @@ function wireTurboTaxAndPdfHandlers(container, tabId, callbacks, surfaceKey, sel
   container.querySelectorAll("[data-tt-question]").forEach((sel) => {
     sel.onchange = () => {
       const qId = sel.getAttribute("data-tt-question");
-      const val = sel.value;
+      const val = parseInt(sel.value, 10);
       updateOSState((st) => {
         st.turboTaxWizard.answers[qId] = val;
         // Recompute maximized hours
         let bonus = 0;
         TURBOTAX_QUESTIONS.forEach((q) => {
-          const opt = q.options.find((o) => o.value === st.turboTaxWizard.answers[q.id]) || q.options[0];
+          const opt = q.options[st.turboTaxWizard.answers[q.id]] || q.options[0];
           if (opt) bonus += opt.bonusHours;
         });
         st.turboTaxWizard.maximizedHours = +(st.turboTaxWizard.baselineHours + bonus).toFixed(1);
@@ -1442,120 +1372,6 @@ function wireRoiAndSmsHandlers(container, tabId, callbacks) {
   }
 }
 
-function renderAgencyModPod(mod, s, isMobileParity = false) {
-  const style = isMobileParity ? "grid-column: span 1;" : `grid-column: span ${mod.span || 6};`;
-  if (mod.id === "mod-census-60d") {
-    return `
-      <nord-card padding="m" style="${style}">
-        <div class="row between" style="margin-bottom:8px">
-          <strong>${mod.title}</strong>
-          <nord-badge variant="warning">Wis. Admin. Code § DHS 105.17</nord-badge>
-        </div>
-        <table style="width:100%;border-collapse:collapse;font-size:.78rem">
-          <thead><tr style="text-align:left;border-bottom:1px solid var(--n-color-border,#d5d9de)"><th>Client</th><th>Form</th><th>Expires</th><th>Status</th></tr></thead>
-          <tbody>
-            ${authorizations.map((a) => `
-              <tr style="border-bottom:1px solid var(--n-color-border,#e5e8eb)">
-                <td style="padding:6px 4px"><strong>${clientName(a.clientId)}</strong></td>
-                <td style="padding:6px 4px">${a.form}</td>
-                <td class="tnum" style="padding:6px 4px">${a.expires}</td>
-                <td style="padding:6px 4px"><nord-badge variant="${a.state === "crit" ? "danger" : a.state === "warn" ? "warning" : "success"}">${a.daysLeft}d left</nord-badge></td>
-              </tr>
-            `).join("")}
-          </tbody>
-        </table>
-      </nord-card>
-    `;
-  }
-  if (mod.id === "mod-hermes-harness") {
-    return `
-      <nord-card padding="m" style="${style}">
-        <div class="row between" style="margin-bottom:8px">
-          <strong>${mod.title}</strong>
-          <nord-badge variant="success">AIS ${s.aisScore.toFixed(2)} (${s.aisZone})</nord-badge>
-        </div>
-        <p class="muted" style="margin:0 0 8px;font-size:.76rem">
-          Forked from Hermes (<code class="tnum">${s.hermes.forkVersion}</code>) · PHI De-ID Tokenizer (${s.phiTokensScrubbed} tokens scrubbed) · BAA Enclave Locked.
-        </p>
-        <div style="font-size:.75rem;display:flex;flex-direction:column;gap:5px">
-          ${s.hermes.receipts.slice(0, 3).map((r) => `
-            <div style="padding:5px 8px;border-radius:5px;background:var(--n-color-background,#f4f5f7);display:flex;justify-content:space-between;gap:8px">
-              <span><strong class="tnum">${r.id}</strong> [${r.app}] ${r.detail}</span>
-              <nord-badge variant="${r.status === "PERMITTED" ? "success" : "danger"}">${r.status}</nord-badge>
-            </div>
-          `).join("")}
-        </div>
-      </nord-card>
-    `;
-  }
-  if (mod.id === "mod-sandata-evv") {
-    return `
-      <nord-card padding="m" style="${style}">
-        <div class="row between" style="margin-bottom:8px">
-          <strong>${mod.title}</strong>
-          <nord-badge variant="success">Sandata v3.4 Live</nord-badge>
-        </div>
-        <div style="font-size:.76rem;margin-bottom:8px">
-          <strong>Active Shift (Arthur Kowalski · PCW Dana Whitfield):</strong> Clocked in <span class="tnum">${s.pcwPortal.clockInTime}</span> ·
-          Units: <strong class="tnum">${s.pcwPortal.billableUnits} u (T1019)</strong> ·
-          Geofence: <nord-badge variant="${s.pcwPortal.geofenceResolved ? "success" : "warning"}">${s.pcwPortal.geofenceResolved ? "Verified via Kiosk BLE (18 ft)" : "64 ft Drift"}</nord-badge>
-        </div>
-        <div class="muted" style="font-size:.73rem">
-          <strong>Latest Local AI ADL Narrative (Rachel-Micro 1.8B):</strong>
-          "${s.pcwPortal.localAgentAdls.find((a) => a.completed)?.generatedVariance || "In progress..."}"
-        </div>
-      </nord-card>
-    `;
-  }
-  if (mod.id === "mod-dhs-rag") {
-    const lastAns = [...s.ragChat].reverse().find((m) => m.role === "assistant");
-    return `
-      <nord-card padding="m" style="${style}">
-        <div class="row between" style="margin-bottom:8px">
-          <strong>${mod.title}</strong>
-          <span class="badge-ai">${icon("spark")} Statutory RAG</span>
-        </div>
-        <div style="font-size:.76rem;line-height:1.4;max-height:95px;overflow:auto;padding:6px 8px;background:var(--n-color-background,#f4f5f7);border-radius:6px">
-          ${(lastAns ? lastAns.text : "").slice(0, 260)}...
-        </div>
-      </nord-card>
-    `;
-  }
-  if (mod.id === "mod-adt-hospital") {
-    return `
-      <nord-card padding="m" style="${style}">
-        <div class="row between" style="margin-bottom:8px">
-          <strong>${mod.title}</strong>
-          <nord-badge variant="highlight">${s.clientPortal.reportedEvents.length} Client Updates</nord-badge>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:6px;font-size:.76rem">
-          ${s.clientPortal.reportedEvents.slice(0, 3).map((ev) => `
-            <div style="padding:6px 8px;border:1px solid var(--n-color-border,#d5d9de);border-radius:6px">
-              <div class="row between"><strong>${ev.type} (${ev.date})</strong><nord-badge variant="warning">${ev.adtStatus}</nord-badge></div>
-              <div class="muted" style="margin-top:2px">${ev.detail}</div>
-            </div>
-          `).join("")}
-        </div>
-      </nord-card>
-    `;
-  }
-  return `
-    <nord-card padding="m" style="${style}">
-      <div class="row between" style="margin-bottom:8px">
-        <strong>${mod.title}</strong>
-        <nord-badge variant="danger">$2,856.00 Protected</nord-badge>
-      </div>
-      <div style="font-size:.76rem">
-        Arthur Kowalski's 12-line 837P batch (<strong class="tnum">$2,856.00</strong>) held at Day 61 to prevent recoupment; emergency telehealth waiver active.
-        Client PA-RF F-11018 E-Signature status:
-        <nord-badge variant="${s.clientPortal.consents[0].signed ? "success" : "warning"}">
-          ${s.clientPortal.consents[0].signed ? "Signed by Client/Guardian (" + s.clientPortal.consents[0].hash + ")" : "Awaiting Client Signature"}
-        </nord-badge>
-      </div>
-    </nord-card>
-  `;
-}
-
 function renderAgencyTabInteractiveSummary(tabId, s) {
   if (tabId === "ltc-billing" || tabId === "sandata-evv") {
     return `
@@ -1577,10 +1393,10 @@ function renderAgencyTabInteractiveSummary(tabId, s) {
                   <tr style="border-bottom:1px solid var(--n-color-border,#e5e8eb)">
                     <td class="tnum" style="padding:6px;font-weight:600">${c.id}</td>
                     <td style="padding:6px">${clientName(c.clientId)}</td>
-                    <td style="padding:6px">${c.payer}</td>
-                    <td class="tnum" style="padding:6px">${c.units} u</td>
-                    <td class="tnum" style="padding:6px;font-weight:700">${money(c.amount)}</td>
-                    <td style="padding:6px"><nord-badge variant="${c.state === "held" ? "danger" : "success"}">${c.status} (${c.gate})</nord-badge></td>
+                    <td style="padding:6px">${c.payer || "ForwardHealth Title XIX"}</td>
+                    <td class="tnum" style="padding:6px">${c.lines * 8 || 96} u</td>
+                    <td class="tnum" style="padding:6px;font-weight:700">${money(c.total || c.amount || 0)}</td>
+                    <td style="padding:6px"><nord-badge variant="${c.p837Status === "held" ? "danger" : "success"}">${(c.p837Status || "batched").toUpperCase()} (AR ${c.arAgeDays || 0}d)</nord-badge></td>
                   </tr>
                 `).join("")}
               </tbody>

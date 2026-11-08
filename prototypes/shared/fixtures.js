@@ -3,6 +3,7 @@
 
 export const agency = {
   name: "Lakeshore Health Services",
+  npi: "1831492057",
   census: 142,
   cleanClaimRate: 0.971,
   paBurnPct: 0.68,
@@ -70,4 +71,4 @@ export const byId = (arr, id) => arr.find((x) => x.id === id);
 export const clientName = (id) => (byId(clients, id) || {}).name || id;
 export const workerName = (id) => (byId(workers, id) || {}).name || id;
 export const money = (n) =>
-  "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  "$" + (Number(n) || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
