@@ -86,3 +86,410 @@ body {
 .muted { color: var(--n-color-text-weaker, #6b7785); }
 .right { margin-left: auto; }
 svg.ic { width: 18px; height: 18px; vertical-align: middle; }
+
+/* ---- Spec-Defined Nav Bars (Desktop & Mobile) ---- */
+.nr-hero-spec-navbar {
+  position: sticky; top: 0; z-index: 40;
+  background: var(--n-color-surface, #fff);
+  border-bottom: 1px solid var(--n-color-border, #d5d9de);
+  padding: 8px 12px;
+  margin-bottom: 10px;
+}
+.nr-spec-top-inner {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+}
+.nr-spec-top-tabs {
+  display: flex; align-items: center; gap: 4px; overflow-x: auto; max-width: 100%;
+}
+.nr-spec-tab {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 9px; border-radius: 5px;
+  font-size: 0.75rem; font-weight: 500;
+  color: var(--n-color-text-weaker, #6b7785);
+  text-decoration: none; white-space: nowrap;
+  border: 1px solid transparent;
+}
+.nr-spec-tab:hover {
+  background: var(--n-color-surface-hover, #eef0f3);
+  color: var(--n-color-text, #11181c);
+}
+.nr-spec-tab.active {
+  background: var(--rachel-ai-bg);
+  color: var(--rachel-ai);
+  border-color: color-mix(in srgb, var(--rachel-ai) 35%, transparent);
+  font-weight: 600;
+}
+.nr-spec-tab svg { width: 14px; height: 14px; }
+
+.nr-sso-trigger-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 9999px;
+  background: var(--n-color-surface-raised, #f4f5f7);
+  border: 1px solid var(--n-color-border, #d5d9de);
+  color: var(--n-color-text, #11181c);
+  font-size: 0.72rem; font-weight: 600; cursor: pointer;
+}
+.nr-sso-trigger-pill:hover {
+  border-color: var(--rachel-ai);
+  color: var(--rachel-ai);
+}
+.nr-sso-trigger-pill svg { width: 13px; height: 13px; }
+
+.nr-mobile-bottom-navbar {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
+  height: 58px;
+  background: var(--n-color-surface, #fff);
+  border-top: 1px solid var(--n-color-border, #d5d9de);
+  display: flex; align-items: center; justify-content: space-around;
+  padding: 2px 4px;
+  box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.06);
+}
+.nr-mob-nav-item {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px; flex: 1; min-width: 0; padding: 4px 2px;
+  text-decoration: none;
+  color: var(--n-color-text-weaker, #6b7785);
+  font-size: 0.65rem; font-weight: 500;
+  border-radius: 6px;
+  background: transparent; border: 0; cursor: pointer;
+}
+.nr-mob-nav-item.active {
+  color: var(--rachel-ai);
+  font-weight: 700;
+  background: var(--rachel-ai-bg);
+}
+.nr-mob-nav-item svg { width: 18px; height: 18px; }
+.nr-mob-lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+/* ---- Per-App SSO / Google OAuth / Sign-In Modal ---- */
+.nr-modal-backdrop {
+  position: fixed; inset: 0; z-index: 1000;
+  background: rgba(15, 23, 42, 0.58);
+  backdrop-filter: blur(3px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px;
+}
+.nr-modal-card {
+  width: 580px; max-width: 100%; max-height: 92vh; overflow-y: auto;
+  background: var(--n-color-surface, #fff);
+  color: var(--n-color-text, #11181c);
+  border: 1px solid var(--n-color-border, #d5d9de);
+  border-radius: 10px;
+  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.35);
+}
+.nr-modal-head {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--n-color-border, #d5d9de);
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+}
+.nr-modal-body { padding: 16px 18px; }
+.nr-session-pill {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--rachel-ai-bg);
+  border: 1px solid color-mix(in srgb, var(--rachel-ai) 30%, transparent);
+}
+.nr-avatar-circle {
+  width: 36px; height: 36px; border-radius: 9999px;
+  background: var(--rachel-ai); color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 0.82rem; flex: 0 0 36px;
+}
+.nr-seg-tabs {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+  background: var(--n-color-background, #eef0f3);
+  padding: 3px; border-radius: 7px;
+  border: 1px solid var(--n-color-border, #d5d9de);
+}
+.nr-seg-tabs button {
+  padding: 7px 10px; border: 0; border-radius: 5px;
+  background: transparent; color: var(--n-color-text-weaker, #6b7785);
+  font-size: 0.78rem; font-weight: 600; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+.nr-seg-tabs button.active {
+  background: var(--n-color-surface, #fff);
+  color: var(--rachel-ai);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.nr-oauth-btn {
+  width: 100%; padding: 10px 12px;
+  border-radius: 7px;
+  border: 1px solid var(--n-color-border, #d5d9de);
+  background: var(--n-color-surface, #fff);
+  color: var(--n-color-text, #11181c);
+  font-size: 0.8125rem; font-weight: 600;
+  display: flex; align-items: center; gap: 10px;
+  cursor: pointer; text-align: left;
+}
+.nr-oauth-btn.primary {
+  background: var(--rachel-ai);
+  border-color: var(--rachel-ai);
+  color: #fff;
+}
+.nr-oauth-btn:hover { opacity: 0.93; }
+.nr-divider-label {
+  margin: 14px 0 10px; text-align: center;
+  font-size: 0.68rem; font-weight: 600; letter-spacing: 0.05em;
+  color: var(--n-color-text-weaker, #6b7785);
+}
+.nr-form-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+}
+@media (max-width: 540px) { .nr-form-grid { grid-template-columns: 1fr; } }
+.nr-lbl {
+  display: block; font-size: 0.72rem; font-weight: 600;
+  margin-bottom: 4px; color: var(--n-color-text-weaker, #6b7785);
+}
+.nr-input {
+  width: 100%; box-sizing: border-box;
+  padding: 7px 9px; border-radius: 5px;
+  border: 1px solid var(--n-color-border, #d5d9de);
+  background: var(--n-color-surface, #fff);
+  color: var(--n-color-text, #11181c);
+  font-size: 0.8125rem; font-family: inherit;
+}
+
+/* ---- Nurse Rachel Professional Clinical Avatar ---- */
+.nr-clinical-avatar-stage {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--rachel-ai) 14%, var(--n-color-surface, #fff)), var(--n-color-surface, #fff));
+  border: 1px solid color-mix(in srgb, var(--rachel-ai) 35%, transparent);
+}
+.nr-avatar-portrait {
+  position: relative;
+  width: 84px; height: 84px; flex: 0 0 84px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 50% 35%, #eef2ff, #c7d2fe);
+  border: 2.5px solid var(--rachel-ai);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--rachel-ai) 18%, transparent);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.nr-avatar-status-dot {
+  position: absolute; bottom: 4px; right: 4px;
+  width: 14px; height: 14px; border-radius: 9999px;
+  background: var(--clock-ok);
+  border: 2px solid #fff;
+}
+.nr-voice-bars {
+  display: inline-flex; align-items: center; gap: 2px; height: 14px;
+}
+.nr-voice-bars span {
+  width: 3px; border-radius: 2px; background: var(--rachel-ai);
+  animation: nr-wave 1.1s ease-in-out infinite;
+}
+.nr-voice-bars span:nth-child(1) { height: 6px; animation-delay: 0s; }
+.nr-voice-bars span:nth-child(2) { height: 13px; animation-delay: 0.2s; }
+.nr-voice-bars span:nth-child(3) { height: 9px; animation-delay: 0.4s; }
+.nr-voice-bars span:nth-child(4) { height: 14px; animation-delay: 0.1s; }
+@keyframes nr-wave {
+  0%, 100% { transform: scaleY(0.55); }
+  50% { transform: scaleY(1.1); }
+}
+
+/* ---- Enterprise Clinical Design System Extensions ---- */
+.clinical-patient-banner {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  color: #f8fafc;
+  border-radius: 10px;
+  padding: 14px 18px;
+  border: 1px solid #334155;
+  box-shadow: 0 8px 20px -8px rgba(15, 23, 42, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.clinical-patient-banner .cpb-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.clinical-patient-banner .cpb-name {
+  font-size: 1.18rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+}
+.clinical-patient-banner .cpb-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 0.76rem;
+  color: #cbd5e1;
+  border-top: 1px solid rgba(148, 163, 184, 0.22);
+  padding-top: 8px;
+}
+.clinical-patient-banner .cpb-alert-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  background: rgba(239, 68, 68, 0.22);
+  color: #fca5a5;
+  border: 1px solid rgba(248, 113, 113, 0.45);
+}
+.clinical-patient-banner .cpb-ok-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  background: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+  border: 1px solid rgba(52, 211, 153, 0.4);
+}
+
+/* Bedside Telemetry Vital Sign Grid */
+.clinical-vital-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+}
+.clinical-vital-tile {
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: var(--n-color-surface, #fff);
+  border: 1px solid var(--n-color-border, #d5d9de);
+  border-top: 3px solid var(--clock-ok);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.clinical-vital-tile.warn { border-top-color: var(--clock-warn); }
+.clinical-vital-tile.crit { border-top-color: var(--clock-crit); }
+.clinical-vital-tile .cvt-lbl {
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--n-color-text-weaker, #6b7785);
+}
+.clinical-vital-tile .cvt-val {
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--n-color-text, #11181c);
+}
+.clinical-vital-tile .cvt-sub {
+  font-size: 0.65rem;
+  color: var(--n-color-text-weaker, #6b7785);
+}
+
+/* Clinical Pipeline Kanban */
+.clinical-kanban-col {
+  background: var(--n-color-background, #f4f5f7);
+  border: 1px solid var(--n-color-border, #d5d9de);
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-height: 360px;
+}
+.clinical-kanban-card {
+  background: var(--n-color-surface, #fff);
+  border: 1px solid var(--n-color-border, #d5d9de);
+  border-left: 3.5px solid var(--rachel-ai);
+  border-radius: 8px;
+  padding: 10px 11px;
+  font-size: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.clinical-kanban-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.09);
+}
+.clinical-kanban-card.stage-approved {
+  border-left-color: var(--clock-ok);
+}
+.clinical-kanban-card.stage-urgent {
+  border-left-color: var(--clock-crit);
+}
+
+/* Official Clinical AcroForm Document Sheet */
+.clinical-acroform-sheet {
+  border: 2px solid #1e293b;
+  border-radius: 8px;
+  background: var(--n-color-surface, #fff);
+  overflow: hidden;
+  box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.16);
+}
+.clinical-acroform-banner {
+  background: #1e293b;
+  color: #f8fafc;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.clinical-acroform-body {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 0.75rem;
+}
+.clinical-box-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.clinical-box-cell {
+  padding: 6px 8px;
+  border: 1px solid var(--n-color-border, #cbd5e1);
+  border-radius: 5px;
+  background: var(--n-color-background, #f8fafc);
+}
+.clinical-box-cell .cb-num {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #64748b;
+  display: block;
+}
+
+/* Clinical Data Table */
+.clinical-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.76rem;
+}
+.clinical-table th {
+  background: var(--n-color-background, #f4f5f7);
+  color: var(--n-color-text-weaker, #475569);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--n-color-border, #d5d9de);
+}
+.clinical-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--n-color-border, #e5e8eb);
+  vertical-align: middle;
+}
+.clinical-table tr:hover td {
+  background: color-mix(in srgb, var(--rachel-ai) 4%, transparent);
+}

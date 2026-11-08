@@ -3,92 +3,220 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Nurse Rachel — Platform</title>
-  <meta name="description" content="Nurse Rachel personal-care-agency platform: four apps, one operating system." />
+  <title>Nurse Rachel — Complete Agency Cloud Operating System</title>
+  <meta name="description" content="Nurse Rachel personal-care-agency cloud operating system: four unified applications, spec-defined navigation bars, per-app SSO/Google OAuth, Hermes-HIPAA agent harness, and all 71 mock screens." />
   <script src="shared/nord-boot.js"></script>
 </head>
 <body>
   <div class="console">
+    <!-- Global Cloud OS Header -->
     <nord-header slot="header">
-      <h1 slot="title" class="row" style="gap:10px;margin:0">
+      <h1 slot="title" class="row" style="gap:10px;margin:0;font-size:1.1rem">
         <span class="badge-ai" data-icon="spark" style="padding:4px 8px"></span>
-        Nurse&nbsp;Rachel
+        Nurse&nbsp;Rachel&nbsp;Cloud&nbsp;OS
+        <nord-badge variant="success">Hermes-HIPAA Enclave Active</nord-badge>
+        <nord-badge variant="highlight">All 71 Mocks + 4 Unified Apps</nord-badge>
       </h1>
-      <nord-button slot="end" id="themeBtn" variant="plain" size="s">
-        <span data-icon="settings"></span>&nbsp;Toggle theme
-      </nord-button>
+      <div slot="end" class="row" style="gap:8px">
+        <nord-button id="ssoOverviewBtn" size="s" variant="primary">
+          <span data-icon="google"></span>&nbsp;Global SSO / Sign In
+        </nord-button>
+        <nord-button id="themeBtn" variant="plain" size="s">
+          <span data-icon="settings"></span>&nbsp;Toggle theme
+        </nord-button>
+      </div>
     </nord-header>
 
-    <main style="max-width:1120px;margin:0 auto;padding:24px 20px 48px">
+    <main style="max-width:1240px;margin:0 auto;padding:24px 20px 56px">
       <nord-stack gap="l">
-        <div>
-          <p class="muted" style="margin:0 0 4px;letter-spacing:.04em;text-transform:uppercase;font-size:.6875rem">
-            Personal Care Agency Operating System · Lakeshore Health Services
-          </p>
-          <h2 style="margin:0 0 6px;font-size:1.75rem;letter-spacing:-.02em">One platform. Four surfaces. Almost no admin.</h2>
-          <p class="muted" style="margin:0;max-width:62ch">
-            Rachel — the agency's AI nurse — runs eligibility, scheduling, EVV, documentation,
-            and Medicaid billing in the background, bounded by Xibalba Shield and recorded on
-            the Integrity Protocol. Each app below shows, on every screen, exactly what she
-            automated — and the <strong>same</strong> visit and claim flow across all four.
-          </p>
+        <!-- Hero Banner with Nurse Rachel Clinical Avatar -->
+        <div class="nr-clinical-avatar-stage" style="padding:18px 20px">
+          <div class="nr-avatar-portrait" id="heroAvatarHost"></div>
+          <div style="flex:1">
+            <p class="muted" style="margin:0 0 4px;letter-spacing:.04em;text-transform:uppercase;font-size:.6875rem">
+              Personal Care Agency Cloud Operating System · Lakeshore Health Services (WI-PCA-44910)
+            </p>
+            <h2 style="margin:0 0 6px;font-size:1.65rem;letter-spacing:-.02em">
+              One Unified Agency Cloud OS. Four Spec-Navigated Applications. Zero Admin Burden.
+            </h2>
+            <p class="muted" style="margin:0;font-size:.86rem;line-height:1.45">
+              Powered by a proprietary agent harness forked from <strong>Hermes</strong> and hardened for HIPAA &amp; Wisconsin DHS 105.17 / 107.112.
+              <strong>Nurse Rachel</strong> unifies the configurable Office Desktop, RN Field Companion, PCW Handheld Portal (with on-device <code class="tnum">Rachel-Micro 1.8B</code> natural ADL variance &amp; Sandata painpoint resolution), and Client/Family Care Portal with a clinical avatar.
+            </p>
+          </div>
         </div>
 
-        <div data-rachel="Cleared 271 eligibility, matched a PCW, drafted the F-11133, and queued the 837P for today's 142-client census — 0 staff touches."
-             data-rachel-did="This morning"></div>
+        <div data-rachel="Cleared 271 eligibility, matched a PCW, drafted the F-11133, resolved a 64 ft Sandata geofence drift via Kiosk BLE, and queued the 837P for today's 142-client census — 0 staff touches."
+             data-rachel-did="Hermes-HIPAA Sentinel"></div>
 
+        <!-- Multi-Port Independent Apps Banner -->
+        <nord-card padding="m" style="border-left:4px solid var(--rachel-ai);background:var(--n-color-surface-raised,#f8fafc)">
+          <div class="row between" style="flex-wrap:wrap;gap:10px">
+            <div>
+              <div class="row" style="gap:6px">
+                <span class="badge-ai" data-icon="spark"></span>
+                <strong style="font-size:.9rem">Independent Applications Running on Dedicated Ports</strong>
+                <nord-badge variant="success">Zero Double Nav Bars</nord-badge>
+              </div>
+              <p class="muted" style="margin:4px 0 0;font-size:.78rem">
+                Each application is built as an independent, single-purpose system with its own dedicated port, clean navigation, and optimized viewport:
+              </p>
+            </div>
+            <div class="row" style="gap:8px;flex-wrap:wrap">
+              <a href="http://localhost:7001/desktop-os.html" target="_blank" rel="noopener">
+                <nord-button size="s" variant="primary"><span data-icon="dashboard"></span>&nbsp;Desktop OS (:7001)</nord-button>
+              </a>
+              <a href="http://localhost:7002/rn-mobile.html" target="_blank" rel="noopener">
+                <nord-button size="s"><span data-icon="route"></span>&nbsp;RN Field (:7002)</nord-button>
+              </a>
+              <a href="http://localhost:7003/pcw-mobile.html" target="_blank" rel="noopener">
+                <nord-button size="s"><span data-icon="pin"></span>&nbsp;PCW Portal (:7003)</nord-button>
+              </a>
+              <a href="http://localhost:7004/client-mobile.html" target="_blank" rel="noopener">
+                <nord-button size="s"><span data-icon="heart"></span>&nbsp;Client Care (:7004)</nord-button>
+              </a>
+            </div>
+          </div>
+        </nord-card>
+
+        <!-- The 5 Unified Surfaces (Desktop Webapp + Anywhere Staff Mobile Parity + RN + PCW + Client) -->
         <div class="grid cols-2">
-          <a href="app.html?app=agency&screen=0" style="text-decoration:none;color:inherit">
-            <nord-card padding="l">
-              <h3 slot="header" class="row"><span data-icon="dashboard"></span>&nbsp;Agency web console</h3>
-              <p class="muted" style="margin:0">Desktop operations: census, referral &amp; 271 eligibility,
-              caregiver dispatch, Title&nbsp;XIX revenue cycle, 837P/999 batches, day-61 lockout rescue.</p>
-              <nord-badge slot="footer" variant="highlight">6 screens · desktop</nord-badge>
-            </nord-card>
-          </a>
-          <a href="app.html?app=rn&screen=0" style="text-decoration:none;color:inherit">
-            <nord-card padding="l">
-              <h3 slot="header" class="row"><span data-icon="route"></span>&nbsp;RN nurse mobile</h3>
-              <p class="muted" style="margin:0">Supervising-nurse field companion: route dispatch, ambient
-              scribe &amp; SOAP, 60-day supervisory, wound CDS exception.</p>
-              <nord-badge slot="footer" variant="highlight">4 screens · mobile</nord-badge>
-            </nord-card>
-          </a>
-          <a href="app.html?app=pcw&screen=0" style="text-decoration:none;color:inherit">
-            <nord-card padding="l">
-              <h3 slot="header" class="row"><span data-icon="pin"></span>&nbsp;PCW EVV / field</h3>
-              <p class="muted" style="margin:0">Caregiver handheld: GPS geofence &amp; T1019 rounding, ADL
-              checklist, shift kanban, Sandata geofence exception, payroll.</p>
-              <nord-badge slot="footer" variant="highlight">4 screens · mobile</nord-badge>
-            </nord-card>
-          </a>
-          <a href="app.html?app=client&screen=0" style="text-decoration:none;color:inherit">
-            <nord-card padding="l">
-              <h3 slot="header" class="row"><span data-icon="heart"></span>&nbsp;Client &amp; guardian</h3>
-              <p class="muted" style="margin:0">Family-facing: live PCW arrival &amp; vitals, kiosk, emergency
-              911 rapid-RN dispatch, consents &amp; e-signatures, secure care circle.</p>
-              <nord-badge slot="footer" variant="highlight">5 screens · mobile + kiosk</nord-badge>
-            </nord-card>
-          </a>
+          <!-- 1. Agency Desktop Cloud OS -->
+          <nord-card padding="l">
+            <div slot="header" class="row between" style="width:100%">
+              <h3 class="row" style="margin:0"><span data-icon="dashboard"></span>&nbsp;1. Agency Desktop Cloud OS (Office Webapp)</h3>
+              <nord-button size="s" data-open-sso="agency"><span data-icon="google"></span>&nbsp;Agency SSO</nord-button>
+            </div>
+            <p class="muted" style="margin:0 0 10px;font-size:.82rem">
+              <strong>Complete Office Staff &amp; Nurse Case Manager Workstation:</strong>
+              Features the <strong>6-Stage Referral → Prior Auth Approval Kanban</strong> (Referral Intake, ForwardHealth 270/271 Insurance Verification, Initial RN Assessment, 30-Day MD Face-to-Face &amp; HIPAA ROI, PA Compilation, PA Approval + Client/PCW SMS), <strong>TurboTax-Style Care Maximizer &amp; Dynamic PDF Auto-Filler</strong> (PA/RF F-11018, CMS-485, PCST F-11133), <strong>Dedicated Integrated EHR &amp; CRM + Saved EHR File Vault</strong>, and the <strong>Hermes-HIPAA Agent Harness + DHS/ForwardHealth RAG</strong>.
+            </p>
+            <div style="font-size:.73rem;margin-bottom:10px">
+              <strong>Spec-Defined Desktop TopNavBar:</strong>
+              <code>Kanban &amp; PA</code> · <code>TurboTax PDF</code> · <code>EHR &amp; CRM</code> · <code>ROI &amp; SMS</code> · <code>Rachel RAG</code> · <code>837P &amp; EVV</code> · <code>HR &amp; Audit</code>
+            </div>
+            <div slot="footer" class="row between" style="width:100%;flex-wrap:wrap;gap:6px">
+              <nord-badge variant="highlight">35 Desktop Screens + Full OS</nord-badge>
+              <div class="row" style="gap:6px;flex-wrap:wrap">
+                <a href="desktop-os.html"><nord-button size="s" variant="primary">Launch Desktop OS (:7001) →</nord-button></a>
+                <a href="app.html?app=agency&tab=turbotax-pdf&view=os"><nord-button size="s">TurboTax PDF</nord-button></a>
+                <a href="app.html?app=agency&tab=ehr-crm&view=os"><nord-button size="s">EHR &amp; CRM</nord-button></a>
+              </div>
+            </div>
+          </nord-card>
+
+          <!-- 2. Agency Manager Mobile App (Anywhere-in-the-World Parity) -->
+          <nord-card padding="l">
+            <div slot="header" class="row between" style="width:100%">
+              <h3 class="row" style="margin:0"><span data-icon="phone"></span>&nbsp;2. Agency Manager Mobile (Anywhere Parity)</h3>
+              <nord-button size="s" data-open-sso="agency_mobile"><span data-icon="google"></span>&nbsp;Staff Mobile SSO</nord-button>
+            </div>
+            <p class="muted" style="margin:0 0 10px;font-size:.82rem">
+              <strong>100% Feature Parity with the Agency Desktop Webapp</strong> so Nurse Case Managers and office staff can manage their agency from anywhere in the world on mobile. Approve Prior Authorizations on the <strong>Referral → PA Kanban</strong>, run the <strong>TurboTax Care Maximizer &amp; PDF Auto-Filler</strong>, inspect the <strong>Integrated EHR &amp; CRM File Vault</strong>, receive signed <strong>ROIs</strong>, and send <strong>SMS/Push notifications</strong> to Clients and PCWs on the go.
+            </p>
+            <div style="font-size:.73rem;margin-bottom:10px">
+              <strong>Spec-Defined Mobile Parity NavBar:</strong>
+              <code>Kanban &amp; PA</code> · <code>TurboTax PDF</code> · <code>EHR &amp; CRM</code> · <code>ROI &amp; SMS</code> · <code>Rachel RAG</code> · <code>837P &amp; EVV</code> · <code>HR &amp; Audit</code>
+            </div>
+            <div slot="footer" class="row between" style="width:100%;flex-wrap:wrap;gap:6px">
+              <nord-badge variant="highlight">6 Mobile Admin Screens + 100% Desktop Parity</nord-badge>
+              <div class="row" style="gap:6px;flex-wrap:wrap">
+                <a href="app.html?app=agency_mobile&tab=roi-sms-esign&view=os"><nord-button size="s">Mobile ROI &amp; SMS</nord-button></a>
+                <a href="app.html?app=agency_mobile&tab=kanban-pa&view=os"><nord-button size="s" variant="primary">Launch Mobile Parity →</nord-button></a>
+              </div>
+            </div>
+          </nord-card>
+
+          <!-- 3. RN Nurse Companion Field Mobile App -->
+          <nord-card padding="l">
+            <div slot="header" class="row between" style="width:100%">
+              <h3 class="row" style="margin:0"><span data-icon="route"></span>&nbsp;3. RN Field Companion Mobile App</h3>
+              <nord-button size="s" data-open-sso="rn"><span data-icon="google"></span>&nbsp;RN SSO</nord-button>
+            </div>
+            <p class="muted" style="margin:0 0 10px;font-size:.82rem">
+              <strong>Eliminates Administrative Burden</strong> by digitizing the entire Nurse visit ecosystem:
+              <strong>Initial Bedside Assessments (WI PCST F-11133)</strong>, <strong>60-Day Supervisory Visits (DHS 105.17)</strong>, <strong>Yearly Renewals (F-00366 / PA-RF F-11018)</strong>, and <strong>all Nurse-Client contacts</strong>. Features 4-Forms-in-1 Whisper Ambient Scribe &amp; AI Vision Wound CDS.
+            </p>
+            <div style="font-size:.73rem;margin-bottom:10px">
+              <strong>Spec-Defined Mobile BottomNavBar:</strong>
+              <code>Route &amp; Map</code> · <code>Visits &amp; 60d</code> · <code>AI Scribe (4-in-1)</code> · <code>Client Contact</code> · <code>SSO &amp; Screens</code>
+            </div>
+            <div slot="footer" class="row between" style="width:100%">
+              <nord-badge variant="highlight">10 Screens + Visit Ecosystem · Mobile</nord-badge>
+              <div class="row" style="gap:6px">
+                <a href="rn-mobile.html"><nord-button size="s" variant="primary">Launch RN App (:7002) →</nord-button></a>
+                <a href="app.html?app=rn&tab=ambient-scribe&view=os"><nord-button size="s">4-in-1 Scribe</nord-button></a>
+              </div>
+            </div>
+          </nord-card>
+
+          <!-- 4. PCW Field & Job Portal Mobile App -->
+          <nord-card padding="l">
+            <div slot="header" class="row between" style="width:100%">
+              <h3 class="row" style="margin:0"><span data-icon="pin"></span>&nbsp;4. PCW Field &amp; Job Portal Mobile App</h3>
+              <nord-button size="s" data-open-sso="pcw"><span data-icon="google"></span>&nbsp;PCW SSO</nord-button>
+            </div>
+            <p class="muted" style="margin:0 0 10px;font-size:.82rem">
+              Streamlines ADLs via a <strong>small-resource on-device local agent (<code class="tnum">Rachel-Micro 1.8B</code>)</strong> that asks specific questions to check off Care Plan ADLs and introduce <strong>natural clinical variance</strong> for stress-free audits. Solves all <strong>Sandata EVV painpoints</strong>, and serves as the complete PCW portal for <strong>Education Videos &amp; Quizzes, I-9, W-2, ID OCR, WI DOJ Background Checks, Payroll Checkstubs, and Client/Office Comms</strong>.
+            </p>
+            <div style="font-size:.73rem;margin-bottom:10px">
+              <strong>Spec-Defined Mobile BottomNavBar:</strong>
+              <code>EVV &amp; Shift</code> · <code>AI ADL Tasks</code> · <code>Academy &amp; Quizzes</code> · <code>HR, I-9, W-2 &amp; Pay</code> · <code>Comms &amp; SSO</code>
+            </div>
+            <div slot="footer" class="row between" style="width:100%">
+              <nord-badge variant="highlight">9 Screens + Local AI + HR/Academy · Mobile</nord-badge>
+              <div class="row" style="gap:6px">
+                <a href="pcw-mobile.html"><nord-button size="s" variant="primary">Launch PCW App (:7003) →</nord-button></a>
+                <a href="app.html?app=pcw&tab=local-ai-adl&view=os"><nord-button size="s">Local AI ADLs</nord-button></a>
+              </div>
+            </div>
+          </nord-card>
+
+          <!-- 5. Client & Family Care Portal App -->
+          <nord-card padding="l" style="grid-column: 1 / -1">
+            <div slot="header" class="row between" style="width:100%">
+              <h3 class="row" style="margin:0"><span data-icon="heart"></span>&nbsp;5. Client &amp; Family Care Portal App (Mobile &amp; Home Kiosk)</h3>
+              <nord-button size="s" data-open-sso="client"><span data-icon="google"></span>&nbsp;Client SSO</nord-button>
+            </div>
+            <p class="muted" style="margin:0 0 10px;font-size:.82rem">
+              Features the <strong>Nurse Rachel AI Agent with a Professional Clinical Avatar</strong> to show and explain the Care Plan in plain language. Clients &amp; families can <strong>securely message their PCW or Nurse, request a Video Session or Voice Call with a Nurse, electronically sign ROIs &amp; PA-RF documents (auto-saved to EHR), view appointments/notifications, and log Hospital Visits or LTC Enrollment updates</strong>.
+            </p>
+            <div style="font-size:.73rem;margin-bottom:10px">
+              <strong>Spec-Defined Mobile BottomNavBar:</strong>
+              <code>Care Portal</code> · <code>Nurse Rachel Avatar</code> · <code>Plan &amp; Sign</code> · <code>Call &amp; Chat</code> · <code>Hospital/LTC &amp; SSO</code>
+            </div>
+            <div slot="footer" class="row between" style="width:100%">
+              <nord-badge variant="highlight">11 Screens + Clinical Avatar · Mobile &amp; Kiosk</nord-badge>
+              <div class="row" style="gap:6px">
+                <a href="client-mobile.html"><nord-button size="s" variant="primary">Launch Client App (:7004) →</nord-button></a>
+                <a href="app.html?app=client&tab=rachel-avatar&view=os"><nord-button size="s">Clinical Avatar</nord-button></a>
+              </div>
+            </div>
+          </nord-card>
         </div>
 
+        <!-- Unified Cross-App Live Walkthrough -->
         <nord-card padding="m">
-          <h3 slot="header" class="row"><span data-icon="route"></span>&nbsp;Follow one visit across the platform</h3>
-          <p class="muted" style="margin:0 0 8px">Arthur Kowalski's 10:00 visit drifts past the EVV geofence.
-          Watch the same record move:</p>
+          <h3 slot="header" class="row"><span data-icon="route"></span>&nbsp;Follow Live Unified Workflows Across All Applications</h3>
+          <p class="muted" style="margin:0 0 8px;font-size:.82rem">
+            Every action in one app immediately updates the shared Cloud OS state, saves signed documents to the Client EHR Vault, and emits a signed Behavioral Commitment Chain (BCC) receipt across all surfaces:
+          </p>
           <nord-stack direction="horizontal" gap="s" wrap>
-            <a href="app.html?app=pcw&screen=0"><nord-button size="s">1 · PCW active visit</nord-button></a>
-            <a href="app.html?app=pcw&screen=2"><nord-button size="s">2 · Geofence exception</nord-button></a>
-            <a href="app.html?app=rn&screen=0"><nord-button size="s">3 · RN sees it</nord-button></a>
-            <a href="app.html?app=agency&screen=0"><nord-button size="s">4 · Agency console</nord-button></a>
-            <a href="app.html?app=client&screen=0"><nord-button size="s">5 · Guardian portal</nord-button></a>
+            <a href="app.html?app=agency&tab=kanban-pa&view=os"><nord-button size="s">1 · Referral → PA Approval Kanban</nord-button></a>
+            <a href="app.html?app=agency&tab=turbotax-pdf&view=os"><nord-button size="s">2 · TurboTax Care Maximizer &amp; PDF Auto-Fill</nord-button></a>
+            <a href="app.html?app=agency&tab=ehr-crm&view=os"><nord-button size="s">3 · Integrated EHR &amp; CRM + File Vault</nord-button></a>
+            <a href="app.html?app=agency&tab=roi-sms-esign&view=os"><nord-button size="s">4 · ROI, E-Sign &amp; Client/PCW SMS</nord-button></a>
+            <a href="app.html?app=agency_mobile&tab=kanban-pa&view=os"><nord-button size="s">5 · Staff Mobile App (100% Parity)</nord-button></a>
+            <a href="app.html?app=rn&tab=ambient-scribe&view=os"><nord-button size="s">6 · RN 4-in-1 Ambient Scribe</nord-button></a>
+            <a href="app.html?app=pcw&tab=local-ai-adl&view=os"><nord-button size="s">7 · PCW Local Agent ADL Q&amp;A</nord-button></a>
+            <a href="app.html?app=client&tab=rachel-avatar&view=os"><nord-button size="s">8 · Client Nurse Rachel Avatar</nord-button></a>
           </nord-stack>
         </nord-card>
 
         <nord-stack direction="horizontal" gap="m" wrap class="muted" style="font-size:.8125rem">
           <a href="../docs/superpowers/specs/2026-11-08-nurse-rachel-platform-mockups-design.md">Design spec</a>
           <a href="../docs/superpowers/specs/2026-11-08-backend-gap-matrix.md">Backend gap matrix</a>
-          <a href="../">Raw Stitch mock gallery (zips in repo root)</a>
+          <a href="app.html?app=agency&screen=0&view=stitch">Browse all 71 Preserved Stitch Mock Pages</a>
         </nord-stack>
       </nord-stack>
     </main>
@@ -96,9 +224,20 @@
 
   <script type="module">
     import { applyTheme } from "./shared/app.js";
+    import { openAppSSOModal } from "./shared/navbars.js";
+    import { renderNurseRachelAvatarSVG } from "./shared/os-workspaces.js";
+
+    const avHost = document.getElementById("heroAvatarHost");
+    if (avHost) avHost.innerHTML = renderNurseRachelAvatarSVG(80) + '<span class="nr-avatar-status-dot"></span>';
+
     let dark = false;
     document.getElementById("themeBtn").addEventListener("click", () => {
       dark = !dark; applyTheme(dark ? "dark" : "light");
+    });
+
+    document.getElementById("ssoOverviewBtn").addEventListener("click", () => openAppSSOModal("agency"));
+    document.querySelectorAll("[data-open-sso]").forEach((btn) => {
+      btn.addEventListener("click", () => openAppSSOModal(btn.getAttribute("data-open-sso")));
     });
   </script>
 </body>

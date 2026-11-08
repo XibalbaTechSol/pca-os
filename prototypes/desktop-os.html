@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nurse Rachel — Agency Desktop Cloud OS (Port 7001)</title>
+  <meta name="description" content="Nurse Rachel Agency Desktop Cloud Operating System: Dedicated Office & Nurse Case Manager Workstation running independently on Port 7001." />
+  <script src="shared/nord-boot.js"></script>
+  <style>
+    html, body { height: 100%; margin: 0; }
+    .shell { display: flex; height: 100vh; overflow: hidden; }
+    .rail {
+      width: 280px; flex: 0 0 280px; display: flex; flex-direction: column;
+      border-right: 1px solid var(--n-color-border, #d5d9de);
+      background: var(--n-color-surface, #fff);
+    }
+    .rail .brand { padding: 12px 14px; border-bottom: 1px solid var(--n-color-border, #d5d9de); }
+    .rail .port-switcher {
+      padding: 8px 12px; background: var(--n-color-surface-raised, #f8fafc);
+      border-bottom: 1px solid var(--n-color-border, #d5d9de);
+      font-size: 0.72rem; display: flex; flex-direction: column; gap: 4px;
+    }
+    .rail .port-switcher a {
+      color: var(--n-color-text-weaker, #475569); text-decoration: none;
+      display: flex; align-items: center; justify-content: space-between; padding: 3px 6px; border-radius: 4px;
+    }
+    .rail .port-switcher a:hover { background: var(--n-color-surface-hover, #eef0f3); color: var(--n-color-text, #0f172a); }
+    .rail .port-switcher a.active {
+      font-weight: 700; color: var(--rachel-ai); background: var(--rachel-ai-bg);
+    }
+    .rail .screens { overflow-y: auto; padding: 8px; flex: 1; }
+    .rail-group-lbl {
+      font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--n-color-text-weaker, #6b7785); padding: 8px 8px 4px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .screens a {
+      display: flex; align-items: center; gap: 7px; padding: 6px 8px; border-radius: 6px;
+      font-size: 0.78rem; color: var(--n-color-text, #11181c); text-decoration: none; line-height: 1.25;
+    }
+    .screens a:hover { background: var(--n-color-surface-hover, #eef0f3); }
+    .screens a[aria-current="page"] {
+      background: var(--rachel-ai-bg); color: var(--rachel-ai); font-weight: 600;
+    }
+    .screens a svg { opacity: .65; flex: 0 0 auto; width: 15px; height: 15px; }
+
+    .work { flex: 1; display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+
+    /* Pure Desktop Top NavBar */
+    .desktop-topbar {
+      background: var(--n-color-surface, #fff);
+      border-bottom: 1px solid var(--n-color-border, #d5d9de);
+      padding: 10px 16px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .desk-nav-row1 {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .desk-nav-row2 {
+      display: flex; align-items: center; gap: 4px; overflow-x: auto; max-width: 100%;
+      border-top: 1px solid var(--n-color-border, #e5e8eb); padding-top: 8px;
+    }
+    .desk-tab-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 11px; border-radius: 6px;
+      border: 1px solid transparent; background: transparent;
+      color: var(--n-color-text-weaker, #6b7785);
+      font-size: 0.78rem; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .desk-tab-btn:hover {
+      background: var(--n-color-surface-hover, #eef0f3);
+      color: var(--n-color-text, #11181c);
+    }
+    .desk-tab-btn.active {
+      background: var(--rachel-ai-bg);
+      color: var(--rachel-ai);
+      border-color: color-mix(in srgb, var(--rachel-ai) 38%, transparent);
+    }
+    .desk-tab-btn svg { width: 14px; height: 14px; }
+
+    .rachel-host { padding: 8px 16px 0; }
+
+    .stage {
+      flex: 1; overflow-y: auto; padding: 14px 16px 28px;
+      background:
+        radial-gradient(1200px 500px at 50% -10%, var(--rachel-ai-bg), transparent),
+        var(--n-color-background, #eef0f3);
+    }
+    .deskwrap { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+
+    iframe {
+      width: 100%; min-height: calc(100vh - 210px); border-radius: 8px;
+      box-shadow: 0 10px 30px -12px rgba(0,0,0,.22);
+      border: 1px solid var(--n-color-border, #d5d9de); background: #fff;
+    }
+
+    @media (max-width: 820px) { .rail { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- Left Navigation Rail (8 Operational Domains + 41 Agency Stitch Mocks) -->
+    <aside class="rail">
+      <div class="brand row between">
+        <div class="row" style="gap:8px">
+          <span class="badge-ai" data-icon="spark" style="padding:4px 8px"></span>
+          <div>
+            <strong style="font-size:.9rem;display:block">Nurse Rachel OS</strong>
+            <small class="muted" style="font-size:.68rem">Agency Desktop · Port 7001</small>
+          </div>
+        </div>
+        <nord-badge variant="success">Desktop</nord-badge>
+      </div>
+
+      <div class="port-switcher">
+        <div class="muted" style="font-size:.65rem;font-weight:700;text-transform:uppercase">Independent Apps &amp; Ports</div>
+        <a href="http://localhost:7001/desktop-os.html" class="active">
+          <span><strong data-icon="dashboard"></strong> Agency Desktop OS</span>
+          <span class="tnum">:7001</span>
+        </a>
+        <a href="http://localhost:7002/rn-mobile.html">
+          <span><strong data-icon="route"></strong> RN Field Companion</span>
+          <span class="tnum">:7002</span>
+        </a>
+        <a href="http://localhost:7003/pcw-mobile.html">
+          <span><strong data-icon="pin"></strong> PCW Field &amp; Job Portal</span>
+          <span class="tnum">:7003</span>
+        </a>
+        <a href="http://localhost:7004/client-mobile.html">
+          <span><strong data-icon="heart"></strong> Client Care Portal</span>
+          <span class="tnum">:7004</span>
+        </a>
+        <a href="http://localhost:7000/index.html">
+          <span><strong data-icon="spark"></strong> Platform Hub</span>
+          <span class="tnum">:7000</span>
+        </a>
+      </div>
+
+      <nav class="screens" id="screens" aria-label="Agency Domains and Mocks"></nav>
+    </aside>
+
+    <!-- Main Desktop Workstation Surface -->
+    <div class="work">
+      <header class="desktop-topbar" id="specNavbar"></header>
+      <div class="rachel-host" id="rachelHost"></div>
+      <main class="stage" id="stage"></main>
+    </div>
+  </div>
+
+  <script type="module">
+    import { APPS } from "./shared/manifest.js";
+    import { icon } from "./shared/icons.js";
+    import { rachelStrip, applyTheme } from "./shared/app.js";
+    import { getOSState } from "./shared/os-state.js";
+    import { openAppSSOModal } from "./shared/navbars.js";
+    import { renderAgencyWorkspace } from "./shared/os-workspaces.js";
+
+    const appKey = "agency";
+    const app = APPS.agency;
+    const qs = new URLSearchParams(location.search);
+
+    let idx = parseInt(qs.get("screen") || "0", 10);
+    if (isNaN(idx) || idx < 0 || idx >= app.screens.length) idx = 0;
+
+    let activeTabId = qs.get("tab") || app.screens[idx]?.tab || app.navBarSpec.tabs[0].id;
+    let viewMode = qs.get("view") || "os";
+
+    function renderAll() {
+      if (idx < 0 || idx >= app.screens.length) idx = 0;
+      const scr = app.screens[idx];
+      const state = getOSState();
+      const authUser = state.auth[appKey] || app.ssoSpec.defaultUser;
+
+      // 1. Left Rail Navigation grouped by the 8 Operational Domains
+      const list = document.getElementById("screens");
+      list.innerHTML = "";
+      app.navBarSpec.tabs.forEach((tab) => {
+        const hdr = document.createElement("div");
+        hdr.className = "rail-group-lbl";
+        hdr.innerHTML = `<span>${tab.shortLabel}</span><span>${tab.badge || ""}</span>`;
+        list.appendChild(hdr);
+
+        // Interactive OS Workspace for this tab
+        const osLink = document.createElement("a");
+        osLink.href = `desktop-os.html?tab=${tab.id}&view=os`;
+        if (viewMode === "os" && activeTabId === tab.id) osLink.setAttribute("aria-current", "page");
+        osLink.innerHTML = `${icon("spark")}<span><strong>Interactive: ${tab.shortLabel}</strong></span>`;
+        osLink.onclick = (e) => {
+          e.preventDefault();
+          activeTabId = tab.id;
+          const firstIdx = app.screens.findIndex((s) => s.tab === tab.id);
+          if (firstIdx >= 0) idx = firstIdx;
+          viewMode = "os";
+          syncUrl();
+          renderAll();
+        };
+        list.appendChild(osLink);
+
+        // Preserved Stitch Mocks for this domain
+        app.screens.forEach((s, i) => {
+          if (s.tab !== tab.id) return;
+          const a = document.createElement("a");
+          a.href = `desktop-os.html?tab=${tab.id}&screen=${i}&view=stitch`;
+          if (viewMode !== "os" && i === idx) a.setAttribute("aria-current", "page");
+          a.innerHTML = `${icon("doc")}<span>${s.title}</span>`;
+          a.onclick = (e) => {
+            e.preventDefault();
+            idx = i;
+            activeTabId = tab.id;
+            viewMode = "stitch";
+            syncUrl();
+            renderAll();
+          };
+          list.appendChild(a);
+        });
+      });
+
+      // 2. Pure Desktop Top Bar (Clean single top bar with tabs)
+      const navEl = document.getElementById("specNavbar");
+      const rawSrc = viewMode === "hero" && scr.hero
+        ? `heroes/${scr.hero}.html`
+        : `mocks/${scr.slug}/index.html`;
+
+      navEl.innerHTML = `
+        <div class="desk-nav-row1">
+          <div class="row" style="gap:10px;flex-wrap:wrap">
+            <span class="badge-ai">${icon(app.icon)} ${app.title}</span>
+            <strong style="font-size:.9rem">${app.navBarSpec.brandTitle}</strong>
+            <nord-badge variant="highlight">WI-PCA-44910</nord-badge>
+            <nord-badge variant="success">Hermes-HIPAA · AIS ${state.aisScore.toFixed(2)} (${state.aisZone})</nord-badge>
+            <span class="muted" style="font-size:.78rem">${viewMode === "os" ? `Interactive Workspace · ${activeTabId}` : scr.title}</span>
+          </div>
+          <div class="row" style="gap:6px;flex-wrap:wrap">
+            <div class="nr-seg-tabs" style="grid-template-columns:repeat(3,auto)">
+              <button type="button" class="${viewMode === "os" ? "active" : ""}" id="modeOsBtn">${icon("spark")} Interactive OS</button>
+              <button type="button" class="${viewMode === "stitch" ? "active" : ""}" id="modeStitchBtn">${icon("doc")} Stitch Mock</button>
+              ${scr.hero ? `<button type="button" class="${viewMode === "hero" ? "active" : ""}" id="modeHeroBtn">${icon("shield")} Nord Hero</button>` : ""}
+            </div>
+            <button type="button" class="nr-sso-trigger-pill" id="topSsoBtn" title="Enterprise SSO, Google Workspace OAuth & Identity">
+              ${icon("google")} <span>${authUser.name.split(",")[0]} · SSO</span>
+            </button>
+            <a id="rawLink" href="${rawSrc}" class="muted" style="font-size:.73rem" target="_blank" rel="noopener">Raw ↗</a>
+            <nord-button id="themeBtn" variant="plain" size="s" title="Toggle Light/Dark Theme">${icon("settings")}</nord-button>
+          </div>
+        </div>
+        <div class="desk-nav-row2" role="tablist" aria-label="Agency Operational Domains">
+          ${app.navBarSpec.tabs.map((t) => `
+            <button type="button" class="desk-tab-btn ${t.id === activeTabId ? "active" : ""}" data-top-tab="${t.id}">
+              ${icon(t.icon)}
+              <span>${t.label}</span>
+              ${t.badge ? `<nord-badge variant="${t.id === activeTabId ? "highlight" : "default"}">${t.badge}</nord-badge>` : ""}
+            </button>
+          `).join("")}
+        </div>
+      `;
+
+      navEl.querySelector("#topSsoBtn").onclick = () => openAppSSOModal(appKey, () => renderAll());
+      navEl.querySelector("#modeOsBtn").onclick = () => { viewMode = "os"; syncUrl(); renderAll(); };
+      navEl.querySelector("#modeStitchBtn").onclick = () => { viewMode = "stitch"; syncUrl(); renderAll(); };
+      const heroBtn = navEl.querySelector("#modeHeroBtn");
+      if (heroBtn) heroBtn.onclick = () => { viewMode = "hero"; syncUrl(); renderAll(); };
+
+      navEl.querySelector("#themeBtn").onclick = () => {
+        const isDark = document.documentElement.getAttribute("data-nr-theme") === "dark";
+        applyTheme(isDark ? "light" : "dark");
+      };
+
+      navEl.querySelectorAll("[data-top-tab]").forEach((b) => {
+        b.onclick = () => {
+          activeTabId = b.getAttribute("data-top-tab");
+          const firstIdx = app.screens.findIndex((s) => s.tab === activeTabId);
+          if (firstIdx >= 0) idx = firstIdx;
+          viewMode = "os";
+          syncUrl();
+          renderAll();
+        };
+      });
+
+      // 3. Persistent Nurse Rachel Agent Status Strip
+      const rachelHost = document.getElementById("rachelHost");
+      rachelHost.innerHTML = "";
+      const latestReceipt = state.hermes.receipts[0];
+      rachelHost.appendChild(
+        rachelStrip({
+          did: `${authUser.did.slice(0, 26)}…`,
+          action: viewMode === "os"
+            ? `${scr.rachel || app.tag} · Latest BCC Receipt [${latestReceipt.id}]: ${latestReceipt.detail}`
+            : scr.rachel || `${scr.title} — integrated into the Nurse Rachel Agency Cloud OS.`,
+          evidenceHref: `desktop-os.html?tab=hermes-rag&view=os`,
+        })
+      );
+
+      // 4. Desktop Stage (Full Responsive Workspace, Zero Phone Frames)
+      const stage = document.getElementById("stage");
+      stage.innerHTML = "";
+      const wrap = document.createElement("div");
+      wrap.className = "deskwrap";
+      stage.appendChild(wrap);
+
+      const callbacks = {
+        appKey,
+        onOpenMock: (screenIndex, mode = "stitch") => {
+          idx = screenIndex;
+          activeTabId = app.screens[idx]?.tab || activeTabId;
+          viewMode = mode;
+          syncUrl();
+          renderAll();
+        },
+        onSwitchTab: (nextTabId) => {
+          activeTabId = nextTabId;
+          viewMode = "os";
+          syncUrl();
+          renderAll();
+        },
+      };
+
+      if (viewMode === "os") {
+        renderAgencyWorkspace(wrap, activeTabId, callbacks);
+      } else {
+        const iframe = document.createElement("iframe");
+        iframe.src = rawSrc;
+        iframe.title = scr.title;
+        wrap.appendChild(iframe);
+      }
+
+      document.querySelectorAll("[data-icon]").forEach((s) => (s.innerHTML = icon(s.getAttribute("data-icon"))));
+    }
+
+    function syncUrl() {
+      const u = new URL(location);
+      u.searchParams.set("tab", activeTabId);
+      u.searchParams.set("screen", idx);
+      u.searchParams.set("view", viewMode);
+      history.replaceState(null, "", u.toString());
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>

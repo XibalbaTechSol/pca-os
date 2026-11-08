@@ -10,6 +10,14 @@
 > `heroes/` set; Task 6 (consistency) shipped as `consistency-check.mjs`; Task 7 (gap matrix)
 > shipped as-written. Full rationale and rulings in
 > `.superpowers/sdd/2026-11-08-nurse-rachel-platform-mockups/progress.md`.
+>
+> **Later expansion (see spec Amendments B & C):** the hero set grew to 18, and the
+> single monolithic `app.html` viewer was decoupled into four independently-served
+> applications on dedicated ports (`desktop-os.html` :7001, `rn-mobile.html` :7002,
+> `pcw-mobile.html` :7003, `client-mobile.html` :7004, hub `index.html` :7000) via
+> `prototypes/serve-apps.mjs`, with per-app spec-defined nav bars, SSO sign-in mocks,
+> and a Nurse Rachel clinical avatar. Single-nav structure is asserted by
+> `prototypes/validate-ports.mjs` (counts exactly one top/bottom bar per mobile app).
 
 **Goal:** Build a static, navigable, visual-only prototype of the Nurse Rachel platform — four apps (Agency web, RN mobile, PCW EVV, Client/guardian) rebuilt in the Nordhealth Nord design system from the existing Stitch mocks, plus a backend gap-matrix doc.
 

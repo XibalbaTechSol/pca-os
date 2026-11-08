@@ -1,5 +1,6 @@
 /* Shared behavior for all screens. ES module. */
 import { icon } from "./icons.js";
+import { mountStandaloneHeroNav } from "./navbars.js";
 
 /** Build the "Rachel just did X" strip. Returns an HTMLElement. */
 export function rachelStrip({ did, action, evidenceHref = "#evidence" }) {
@@ -14,6 +15,7 @@ export function rachelStrip({ did, action, evidenceHref = "#evidence" }) {
 
 /** Mount a Rachel strip into [data-rachel] on the page, reading its attributes. */
 export function mountShell() {
+  mountStandaloneHeroNav();
   document.querySelectorAll("[data-rachel]").forEach((host) => {
     host.replaceChildren(
       rachelStrip({

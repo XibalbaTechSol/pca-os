@@ -245,7 +245,26 @@ flowchart TD
 
 ## 6. High-Fidelity UI Gallery (Google Stitch MCP Designs)
 
-All interface workflows have been generated using Google Stitch MCP under design system *"Clinical Slate Intelligence"* (Project ID: `15929626789951413616`) and saved locally to `/home/xibalba/Pictures/`:
+### Navigable Nord prototype (`prototypes/`)
+
+A static, visual-only prototype of all four apps rebuilt in the Nordhealth **Nord**
+design system lives in [`prototypes/`](prototypes/). It preserves all 71 original Stitch
+mocks verbatim and adds 18 Nord-native hero screens, per-app SSO sign-in mocks, and a
+Nurse Rachel clinical avatar. There is **no backend** — the UI is driven entirely by the
+shared fixture dataset in `prototypes/shared/fixtures.js` (see the
+[backend gap matrix](docs/superpowers/specs/2026-11-08-backend-gap-matrix.md) for what a
+real deployment would need to wire up). Run it with the bundled server:
+
+```bash
+node prototypes/serve-apps.mjs   # Hub :7000 · Agency :7001 · RN :7002 · PCW :7003 · Client :7004
+node prototypes/validate-ports.mjs   # structural single-nav / content checks (server must be running)
+node prototypes/consistency-check.mjs   # cross-app fixture-consistency check
+# Fallback static server: python3 -m http.server 8791  (then open /prototypes/index.html)
+```
+
+### Source Stitch renders
+
+All interface workflows were originally generated using Google Stitch MCP under design system *"Clinical Slate Intelligence"* (Project ID: `15929626789951413616`) and saved locally to `/home/xibalba/Pictures/`:
 
 | Screen Name | File Path | Resolution | Description |
 |---|---|---|---|

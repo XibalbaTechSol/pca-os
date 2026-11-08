@@ -31,7 +31,7 @@ but the external effect is simulated in-process (no live network/persistence).
 | Ambient scribe / wound OCR | **SIM** | `models.py:734` ("Simulate or execute… OCR"); `agency_tools.py:602` `IMAGE_DATA_BASE64_SIMULATED` | Pipeline shape present; vision/transcription not executed. |
 | Hermes **Nurse Rachel** agent (agency) | **EXISTS (orchestration)** | `apps/agency/hermes_agency/{bridge.py:37, tools/agency_tools.py:907 LOC}` | Tool orchestration over the above modules. |
 | **Multi-tenant HTTP API** serving the 4 apps | **MISSING** | — | No FastAPI/service layer exposing the object graph to clients. |
-| **Identity / auth / session** | **MISSING** | — | No federated identity, tenant membership, scoped sessions, rotation/revocation. |
+| **Identity / auth / session** | **MISSING** | — | No federated identity, tenant membership, scoped sessions, rotation/revocation. The per-app sign-in screens (Google Workspace / Okta-SAML / ForwardHealth / passkey SSO in each app's `ssoSpec`) are UI-only mocks — no OAuth/OIDC flow, no token exchange. |
 | **Persistence** (Postgres) beyond the on-device vault | **MISSING** | — | Services operate on in-memory models; no shared DB. |
 | Real-time / push / offline sync | **MISSING** | — | PCW offline cache + kiosk sync are mocked in UI only. |
 

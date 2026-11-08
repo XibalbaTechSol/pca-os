@@ -38,6 +38,11 @@
   mod.crossOrigin = "anonymous";
   document.head.appendChild(mod);
 
+  var appMod = document.createElement("script");
+  appMod.type = "module";
+  appMod.src = base + "app.js";
+  document.head.appendChild(appMod);
+
   // expose the theme base so app.js can swap light/dark without re-deriving it
   window.__nordThemeBase = { path: path, JSDELIVR: JSDELIVR };
 })();
