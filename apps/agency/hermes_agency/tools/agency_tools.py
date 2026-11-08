@@ -48,6 +48,31 @@ from clinical_core.models import (
     OmnichannelItemPriority,
     UnifiedAgencyInboxItem,
 )
+from clinical_core.ehr import (
+    EHRChart,
+    EHRService,
+    SOAPNote,
+    DiagnosisRecord,
+    DiagnosisSeverity,
+    MedicationOrder,
+    AllergyRecord,
+    ClinicalIncidentReport,
+    IncidentType,
+    WoundAssessmentRecord,
+    WoundStaging,
+)
+from clinical_core.crm import (
+    CRMService,
+    ReferralLead,
+    ReferralLeadStage,
+    CRMReferralSourceType,
+    PayerProgram,
+    CaregiverProfile,
+    CaregiverSkill,
+    FamilyCommunicationLogEntry,
+    FamilyCommunicationChannel,
+    FamilyCommunicationDirection,
+)
 from clinical_core.integrations import (
     WisconsinMedicaidProgram,
     WisconsinForwardHealthVerificationReport,
@@ -743,6 +768,140 @@ class AgencyTools:
         if channel_filter:
             return [it for it in items if it.channel == channel_filter]
         return items
+
+    # =========================================================================
+    # MODULAR EHR (ELECTRONIC HEALTH RECORD) TOOLS
+    # =========================================================================
+
+    _ehr_service: Optional[EHRService] = None
+
+    @classmethod
+    def get_ehr_service(cls) -> EHRService:
+        if cls._ehr_service is None:
+            cls._ehr_service = EHRService()
+        return cls._ehr_service
+
+    @classmethod
+    def create_or_update_patient_ehr_chart(cls, chart_payload: Dict[str, Any]) -> Dict[str, Any]:
+        """Store or update a patient EHR chart with immutable SHA-256 seal."""
+        ehr = cls.get_ehr_service()
+        chart = EHRChart(**chart_payload)
+        saved = ehr.save_chart(chart)
+        return {
+            "status": "success",
+            "patient_id": saved.patient_id,
+            "patient_name": f"{saved.first_name} {saved.last_name}",
+            "integrity_seal": saved.integrity_seal_hash,
+            "active_diagnoses_count": len(saved.active_diagnoses),
+            "medications_count": len(saved.medications),
+            "last_updated": saved.last_updated_at,
+        }
+
+    @classmethod
+    def append_rn_soap_note(cls, patient_id: str, note_payload: Dict[str, Any]) -> Dict[str, Any]:
+        """Record an RN signed SOAP progress note into the patient EHR."""
+        ehr = cls.get_ehr_service()
+        note = SOAPNote(**note_payload)
+        saved_note = ehr.add_soap_note(patient_id, note)
+        return {
+            "status": "success",
+            "note_id": saved_note.note_id,
+            "patient_id": patient_id,
+            "cryptographic_seal": saved_note.cryptographic_seal,
+            "author_rn": saved_note.author_rn_name,
+            "encounter_date": saved_note.encounter_date,
+        }
+
+    @classmethod
+    def record_ehr_incident_report(cls, incident_payload: Dict[str, Any]) -> Dict[str, Any]:
+        """Log a clinical incident and verify if Wisconsin DHS 105 state reporting is triggered."""
+        ehr = cls.get_ehr_service()
+        incident = ClinicalIncidentReport(**incident_payload)
+        result = ehr.record_incident_report(incident)
+        return result
+
+    # =========================================================================
+    # MODULAR CRM (CLIENT & CAREGIVER RELATIONSHIP MANAGEMENT) TOOLS
+    # =========================================================================
+
+    _crm_service: Optional[CRMService] = None
+
+    @classmethod
+    def get_crm_service(cls) -> CRMService:
+        if cls._crm_service is None:
+            cls._crm_service = CRMService()
+        return cls._crm_service
+
+    @classmethod
+    def manage_referral_crm_lead(
+        cls, lead_payload: Dict[str, Any], action: str = "create"
+    ) -> Dict[str, Any]:
+        """Manage intake lead lifecycle across the CRM funnel."""
+        crm = cls.get_crm_service()
+        if action == "create":
+            lead = ReferralLead(**lead_payload)
+            saved = crm.create_or_update_lead(lead)
+            return {
+                "status": "created",
+                "lead_id": saved.lead_id,
+                "client_name": saved.client_name,
+                "stage": saved.stage.value,
+                "payer_program": saved.payer_program.value,
+                "source_org": saved.referral_source_org,
+            }
+        elif action == "transition":
+            lead_id = lead_payload.get("lead_id", "")
+            new_stage = ReferralLeadStage(lead_payload.get("new_stage", "eligibility_verified"))
+            note = lead_payload.get("note")
+            updated = crm.transition_lead_stage(lead_id, new_stage, note)
+            return {
+                "status": "transitioned",
+                "lead_id": updated.lead_id,
+                "new_stage": updated.stage.value,
+                "latest_note": updated.notes[-1] if updated.notes else None,
+            }
+        else:
+            lead_id = lead_payload.get("lead_id", "")
+            lead = crm.get_lead(lead_id)
+            if not lead:
+                return {"status": "not_found", "lead_id": lead_id}
+            return {"status": "found", "lead": lead.model_dump()}
+
+    @classmethod
+    def match_caregivers_for_client(
+        cls, client_coords: tuple[float, float], needed_skills: List[str], hours_needed: int = 20
+    ) -> List[Dict[str, Any]]:
+        """Intelligently match nearby caregivers based on GPS proximity, credentials, and skills."""
+        crm = cls.get_crm_service()
+        skills = [CaregiverSkill(s) for s in needed_skills]
+        evaluations = crm.match_caregivers(
+            client_coords=client_coords,
+            needed_skills=skills,
+            hours_needed=hours_needed,
+        )
+        return [e.model_dump() for e in evaluations]
+
+    @classmethod
+    def log_family_crm_communication(cls, comm_payload: Dict[str, Any]) -> Dict[str, Any]:
+        """Record an omnichannel touchpoint with a client's family or guardian."""
+        crm = cls.get_crm_service()
+        entry = FamilyCommunicationLogEntry(**comm_payload)
+        saved = crm.log_family_communication(entry)
+        return {
+            "status": "success",
+            "entry_id": saved.entry_id,
+            "client_id": saved.client_id,
+            "channel": saved.channel.value,
+            "direction": saved.direction.value,
+            "sentiment": saved.sentiment,
+        }
+
+    @classmethod
+    def get_agency_pipeline_analytics(cls) -> Dict[str, Any]:
+        """Fetch CRM intake pipeline metrics and caregiver capacity."""
+        crm = cls.get_crm_service()
+        return crm.get_pipeline_analytics()
+
 
 
 

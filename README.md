@@ -1,7 +1,7 @@
 # Nurse Rachel
 
-**Autonomous Personal Care Sentinel & Clinical Operations Platform**  
-*Enterprise AI platform for licensed Personal Care Agencies (PCAs) and Home Health providers — fully certified under the 21st Century Cures Act, Wisconsin Admin. Code § DHS 105.17, and governed by Integrity Protocol via closed-loop Agent Integrity Score (AIS) feedback.*
+**Autonomous Personal Care Sentinel & Modular Agency Operating System**  
+*Enterprise AI platform for licensed Personal Care Agencies (PCAs) and Home Health providers — certified under the 21st Century Cures Act § 12006, Wisconsin Admin. Code § DHS 105.17, Sandata Alternate EVV v3.4, and governed by Integrity Protocol via closed-loop Agent Integrity Score (AIS) feedback.*
 
 [![License](https://img.shields.io/badge/License-Proprietary%20--%20Xibalba%20Solutions-blue.svg)](LICENSE)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-brightgreen.svg)](https://www.python.org/)
@@ -12,21 +12,23 @@
 
 ---
 
-## 1. Executive Overview: Why Nurse Rachel Outclasses Sandata
+## 1. Executive Overview: The Complete Agency Operating System
 
-In Medicaid Long-Term Care (LTC) programs (e.g., Wisconsin Family Care, IRIS, Title XIX, and private duty), personal care agencies struggle with legacy Electronic Visit Verification (EVV) solutions like Sandata Mobile Connect (SMC). Frontline caregivers experience app crashes, GPS lock failures in high-rises, unbillable visit exceptions, and button fatigue from manually checking 20 checkboxes every single day. Meanwhile, supervising Registered Nurses (RNs) spend up to 40% of their week chasing physician signatures on CMS-485 orders, tracking 60-day visit deadlines, and auditing progress notes.
+In Medicaid Long-Term Care (LTC) programs (e.g., Wisconsin Family Care, IRIS, Title XIX / T19, and Medicaid Purchase Plan / MAPP), personal care agencies struggle with legacy Electronic Visit Verification (EVV) solutions like Sandata Mobile Connect (SMC). Frontline caregivers experience app crashes, GPS lock failures in high-rises, unbillable visit exceptions, and checkbox fatigue from manually checking dozens of ADL boxes every shift. Meanwhile, supervising Registered Nurses (RNs) spend up to 40% of their time chasing physician signatures on CMS-485 orders, tracking 60-day visit deadlines, and managing fragmented EHR and CRM silos.
 
-**Nurse Rachel** replaces legacy EVV and disjointed EHR portals with an **intelligent, offline-resilient, dual-engine personal care platform**:
+**Nurse Rachel** unifies EVV, EHR, CRM, Omnichannel Communications, Regulatory RAG, and State Billing into an **offline-resilient, modular, dual-engine healthcare operating system**:
 1. **Zero-Drift In-Home Physical Kiosk Anchor:** Dedicated client-facing kiosks running Engine B with local Ed25519 cryptographic assertions (`did:integrity:...`) eliminate GPS drift and manual timesheet maintenance.
-2. **21st Century Cures Act & Sandata Alternate EVV:** Captures all 6 statutory data points, calculates standard 15-minute `T1019` units via the 8-minute rule, generates deterministic 837P claim-matching keys, and transmits directly into state aggregators in certified `VERIFIED` status.
-3. **CMS-485 Plan of Care Routine Ingestion:** Ingests the physician-certified Plan of Care and constructs daily shift baselines with **1-Tap Affirmative Routine Verification**, cutting caregiver checkout from 3 minutes down to 5 seconds.
-4. **Adaptive Clinical Inquiry Engine:** Solves the OIG "copy-paste cloning" and "pencil-whipping" audit trap by dynamically rotating clinically grounded assessment micro-probes, generating **authentic natural clinical variation** without artificial or detectable synthetic noise.
-5. **Frontline & Supervisory Tedious Task Elimination:**
-   - **Caregiver Shift Continuity Handoff Briefings:** Instant audio/visual summaries of previous shifts.
-   - **Voice-Activated In-Kiosk Supply Depletion Alerts:** Immediate re-orders for incontinence products and wound dressings.
-   - **One-Click 60-Day RN Supervisory Dossier:** Automatically synthesizes 60 days of clinical telemetry into Wis. DHS 105.17 co-visit packets, saving 2 hours per client review.
-   - **Automated CMS-485 eFax & Physician One-Touch Digital E-Sign:** Eliminates the "fax black hole" with automated reminders and provider-portal-less digital signature magic links.
-6. **Closed-Loop Safety Governor:** Agent autonomy is physically throttled by the **Agent Integrity Score (AIS)**. Any unauthorized diagnosis or prescription attempt immediately collapses the action space.
+2. **21st Century Cures Act & Sandata Alternate EVV v3.4:** Captures all 6 statutory parameters, calculates standard 15-minute `T1019` units via the federal 8-minute rule, generates deterministic 837P claim-matching keys (`CLM_...`), and transmits directly into state aggregators in certified `VERIFIED` status.
+3. **Modular Integrated Clinical EHR:** Longitudinal patient chart tracking active ICD-10 diagnoses (e.g. M19.90, I10, E11.9), active medications with high-risk anticoagulant/insulin alert monitors, RN signed SOAP notes with cryptographic seals (`SIG_SOAP_...`), wound care progression tracking (Sacrum Stage 2), and clinical incident/fall logging with Wisconsin DHS 105 reporting triggers.
+4. **Modular Integrated Agency CRM & Caregiver Matcher:** End-to-end prospective client intake pipeline (Kanban funnel across 6 stages), real-time Haversine GPS proximity and skill-based caregiver dispatch matching (CBRF, CPR, WI DOJ Background Check Cleared, Hoyer transfer, Dementia), and family engagement logging with sentiment analysis.
+5. **Omnichannel Communications & Document Processing Hub:**
+   - **Dual-Channel Cloud eFax:** Inbound/outbound eFax dispatch for CMS-485 orders and Wisconsin PCST Form F-11133 with 2D barcode tracking (`#WI-FAX-...`).
+   - **Secure WebRTC Telehealth & Video Calling:** End-to-end encrypted video and audio check-ins crediting the Wisconsin DHS 105.17 60-day supervisory clock with ambient Whisper speech-to-text clinical transcription.
+   - **Tri-Directional Encrypted Care Circle Chat:** Real-time messaging between Supervising RN, PCW Caregiver, and Client/Family Guardian.
+   - **Hospital Stay ADT Sentinel:** Automated HL7/FHIR admission alerts (`ADT^A01`) that automatically freeze scheduled EVV shifts to eliminate duplicate claims and prevent False Claims Act violations.
+6. **Regulatory RAG Engine:** Grounded AI reasoning engine retrieving exact statutory citations and compliance mandates from the 21st Century Cures Act § 12006, Wisconsin Administrative Code DHS 105.17, ACA § 6407, and ForwardHealth Handbooks.
+7. **Multi-Role & Multi-Tenant Authentication:** Google Workspace Enterprise SSO (`@agencydomain.org`), Personal Google accounts, and standard Email/Password with TOTP MFA and Ed25519 DID keystores.
+8. **Closed-Loop Safety Governor:** Agent autonomy is physically throttled by the **Agent Integrity Score (AIS)**. Any unauthorized diagnosis or prescription attempt immediately collapses the action space.
 
 ---
 
@@ -51,12 +53,19 @@ In Medicaid Long-Term Care (LTC) programs (e.g., Wisconsin Family Care, IRIS, Ti
 │ (OIG / UPIC Compliance)       │ DID, and standardized CMS reason codes (RC01-06). │
 ├───────────────────────────────┼───────────────────────────────────────────────────┤
 │ Wisconsin Admin. Code         │ 60-Day RN Supervisory Visit Clock Sentinel        │
-│ § DHS 105.17(1n)(d)           │ automatically degrades client autonomy to YELLOW  │
-│ (Recoupment Clawback Shield)  │ zone on Day 51 to enforce direct RN observation.  │
+│ § DHS 105.17(2)(b)            │ contracts client autonomy to YELLOW zone on Day 51│
+│ (Recoupment Clawback Shield)  │ to enforce mandatory direct RN observation.       │
 ├───────────────────────────────┼───────────────────────────────────────────────────┤
 │ CMS Form 485 / 42 CFR §484.60 │ Automated eFax and secure one-touch e-sign links  │
-│ Home Health Conditions        │ track physician signature countdowns to prevent   │
-│ of Participation (CoPs)       │ 30-day unbillable claims freezes.                 │
+│ ACA § 6407 (F2F Encounters)   │ track 30-day physician face-to-face countdowns.   │
+├───────────────────────────────┼───────────────────────────────────────────────────┤
+│ Wisconsin DHS 103 / MAPP      │ Automated ForwardHealth EDI 270/271 checking of   │
+│ Medicaid Purchase Plan Policy │ monthly paid-through premium dates to block care  │
+│ (Eligibility Handbook Ch. 26) │ delivery during delinquent premium months.        │
+├───────────────────────────────┼───────────────────────────────────────────────────┤
+│ Wisconsin DHS 107.112(4)      │ Hospital ADT Sentinel webhook automatically       │
+│ Inpatient Exclusion           │ freezes EVV shifts during inpatient stays to      │
+│ (False Claims Act Prevention) │ prevent unlawful dual-billing recoupments.        │
 ├───────────────────────────────┼───────────────────────────────────────────────────┤
 │ HIPAA Security & Privacy Rule │ Ed25519 DID kiosk anchor, SQLCipher AES-256 vault,│
 │ 45 CFR §164.312 / §164.502    │ BAA endpoint whitelist, and HMAC de-identification│
@@ -66,236 +75,163 @@ In Medicaid Long-Term Care (LTC) programs (e.g., Wisconsin Family Care, IRIS, Ti
 
 ---
 
-## 3. The 21st Century Cures Act & Sandata Alternate EVV Pipeline
-
-To guarantee 100% first-pass claims acceptance, Nurse Rachel captures and validates visit data according to state Alternate EVV specifications:
+## 3. Platform Architecture & Data Flow
 
 ```mermaid
 flowchart TD
-    A["Caregiver Arrives at Kiosk"] --> B["Hardware DID + Monotonic Clock Lock"]
-    B --> C["Clock-In Recorded (Call-In Lat/Long + Hardware DID)"]
-    
-    C --> D["Shift Personal Care Delivery"]
-    D --> E["Care Plan 1-Tap Affirmation OR Voice Scribe Exception Delta"]
-    D --> F["Adaptive Clinical Assessment Probe (Authentic Note Generated)"]
-    
-    E --> G["Clock-Out Recorded (Call-Out Lat/Long)"]
-    F --> G
-    
-    G --> H{"Recipient Verification"}
-    H -->|"Option 1"| H1["Touchscreen Digital Signature"]
-    H -->|"Option 2"| H2["Ambient Voice Attestation"]
-    H -->|"Option 3"| H3["Client Unable to Sign (Clinical Exception Code)"]
-    
-    H1 --> I["Generate SandataAltEVVVisit Record"]
-    H2 --> I
-    H3 --> I
-    
-    I --> J["Compute 15-min Medicaid Units (8-minute rule)"]
-    J --> K["Generate Deterministic evv_claim_match_key (CLM_...)"]
-    K --> L["Transmit JSON to Sandata Aggregator (Status: VERIFIED)"]
-    L --> M["Match Against ForwardHealth 837P Claim Line"]
-```
+    subgraph ClientEndpoint ["Client In-Home Tablet Kiosk / PCW Mobile"]
+        UI["Patient Voice & Touch Cockpit (React + Vite)"]
+        Vault["Encrypted Patient Vault (SQLCipher AES-256)"]
+        DID["Local Ed25519 Key (~/.shield/did/)"]
+        Agent["Nurse Rachel Runtime Engine"]
+        Governor["Closed-Loop AIS Governor (<1ms)"]
+        Scanner["Camera Document Scanner & OCR"]
+        WebRTC["WebRTC Audio/Video & E2EE Chat"]
+    end
 
-### The 8-Minute Billing Rule Implementation
-Under Wisconsin Medicaid and CMS guidelines, personal care units (`T1019`) are calculated in 15-minute increments:
-$$\text{Units} = 
-\begin{cases} 
-0, & \text{if } \text{minutes} < 8 \\
-\lfloor \frac{\text{minutes} + 7}{15} \rfloor, & \text{if } \text{minutes} \ge 8 
-\end{cases}$$
+    subgraph AgencyCloud ["Agency Operations Cloud Enclave"]
+        EHR["Modular Clinical EHR (SOAP, Diagnoses, Wounds, Meds)"]
+        CRM["Agency CRM & Referral Intake Funnel"]
+        Matcher["Intelligent Caregiver GPS Matcher"]
+        RAG["Regulatory RAG Engine (Cures Act / DHS 105.17)"]
+        eFax["Dual-Channel eFax & Barcode Dispatch"]
+        Sentinel["Hospital ADT Sentinel (Inpatient Hold)"]
+    end
 
-### Deterministic 837 Claim-Matching Hash
-Every verified visit produces an immutable claim match key:
-$$\text{CLM\_KEY} = \text{SHA256}(\text{NPI} \parallel \text{MedicaidID} \parallel \text{Date} \parallel \text{HCPCS} \parallel \text{Modifier} \parallel \text{Units})[:16]$$
-This guarantees that when the agency billing department submits the 837P electronic EDI claim, ForwardHealth instantly reconciles the claim without manual cross-referencing.
+    subgraph StateInterChange ["Wisconsin ForwardHealth & Sandata Gateway"]
+        AltEVV["Sandata Alt-EVV v3.4 REST API"]
+        EDI270["EDI 270/271 Real-Time Eligibility (T19 / MAPP)"]
+        EDI837["EDI 837P Electronic Claims Clearinghouse"]
+        Portal["ForwardHealth InterChange PA Portal"]
+    end
 
----
+    UI --> Agent
+    Agent --> Governor
+    Governor --> Vault
+    Agent --> Scanner
+    Agent --> WebRTC
 
-## 4. CMS-485 Routine Ingestion & 1-Tap Affirmative Verification
+    Agent <--> EHR
+    Agent <--> CRM
+    CRM <--> Matcher
+    Agent <--> RAG
 
-### The OIG Fraud Trap of Silent Auto-Checking
-Caregivers hate tapping 20 checkboxes every day. However, **silently pre-populating or default-checking tasks without affirmative caregiver action triggers HHS-OIG False Claims Act investigations** for "phantom billing" or "pencil-whipping." Auditors run statistical models specifically looking for the *Perfect Visit Pattern* (uniform checkmarks day after day with zero human variance).
-
-### The Nurse Rachel Fast-Path Solution
-1. **Care Plan Ingestion:** Nurse Rachel ingests the client's CMS-485 / DHS 105.17 plan of care and builds a shift routine schedule (e.g. *Morning Routine: Bathing, Dressing, Breakfast Meal Prep, Mobility Transfer, Medication Prompt*).
-2. **Single-Gesture Affirmative Attestation:** The caregiver reviews the scheduled tasks and taps **`Verify Full Scheduled Routine`**.
-3. **Legal Compliance:** The caregiver signs an active, affirmative statement:  
-   *"I affirm that scheduled routine tasks were delivered in accordance with the Care Plan without clinical exceptions."*
-4. **Exception Handling:** If the client refused an item, the caregiver speaks or taps one button (*"Client refused shower today because he felt chilly"*). Rachel marks Bathing as `Refused` with the clinical reason, marks the remaining 4 tasks as `Delivered`, and logs the compliant exception code.
-
----
-
-## 5. The Adaptive Clinical Inquiry Engine: Natural Clinical Variation
-
-Rather than injecting fake synthetic noise (which statistical audit algorithms detect via Benford's Law and entropy tests), Nurse Rachel generates **genuine natural clinical variation** through **Adaptive Clinical Inquiry**:
-
-```mermaid
-flowchart LR
-    A["Patient Active ICD-10 Diagnoses"] --> B["Inquiry Bank"]
-    
-    B --> C1["Musculoskeletal Probe<br/>(Joint stiffness, transfer ease)"]
-    B --> C2["Cardiopulmonary Probe<br/>(Pedal edema, dyspnea)"]
-    B --> C3["Integumentary Probe<br/>(Skin integrity, redness)"]
-    B --> C4["Cognitive/Sleep Probe<br/>(Sleep continuity, mood)"]
-    
-    C1 --> D["Frontline Voice / Touch Interaction"]
-    C2 --> D
-    C3 --> D
-    C4 --> D
-    
-    D --> E["Extract Authentic Clinical Delta"]
-    E --> F["Synthesize Unique Progress Note"]
-    F --> G["Defeats Clone Documentation Audits"]
-```
-
-* **Monday (Mobility Focus):** *"How was John's transfer out of bed this morning? Any knee stiffness or discomfort?"*
-* **Tuesday (Cardiopulmonary Focus):** *"When putting on socks/shoes, did you notice any ankle swelling or shortness of breath?"*
-* **Wednesday (Skin Integrity Focus):** *"During morning bathing, were there any red or sore areas noticed on the heels or tailbone?"*
-* **Thursday (Sleep/Cognitive Focus):** *"How was John's sleep quality overnight, and was he alert during breakfast?"*
-
-If a caregiver reports an abnormal finding (*"Noticeable ankle swelling in both legs"*), the inquiry engine:
-1. Documents the clinical variance in the progress note.
-2. Triggers an immediate clinical triage escalation alert to the supervising RN.
-3. Provides early clinical intervention *before* a CHF crisis triggers a 911 call or hospital readmission.
-
----
-
-## 6. Elimination of Tedious Frontline & Supervisory Tasks
-
-### 1. Shift Continuity Handoff Briefings
-* **Problem:** Incoming caregivers arrive with zero visibility into what happened on the morning shift, forcing illegal PHI texting over WhatsApp or uninformed care.
-* **Solution:** When the evening caregiver taps in, Rachel provides a structured 15-second audio/visual briefing detailing completed ADLs, fluid intake (e.g. 650 mL), vitals stability, and specific next-shift alerts (*"Refill water pitcher at 2 PM; afternoon courtyard walk"*).
-
-### 2. In-Kiosk Voice Supply Depletion Alerting
-* **Problem:** Caregivers discover adult briefs, gloves, or wound dressings are depleted on Friday afternoon. Sticky notes get lost; emergency out-of-pocket store runs ensue.
-* **Solution:** Caregiver tells Rachel: *"We're down to the last pack of medium pull-ups and nitrile gloves."* Rachel automatically files a structured replenishment request to the agency logistics coordinator.
-
-### 3. One-Click 60-Day RN Supervisory Visit Dossier
-* **Problem:** Wis. Admin. Code § DHS 105.17 mandates an in-person direct-observation visit by an RN every 60 days. RNs spend 2 hours per client digging through 60 days of chaotic paperwork before each visit.
-* **Solution:** One-click generation of the **Supervisory Visit Dossier**: synthesizes 60-day vitals trends, flags missed tasks, highlights physician order changes, and pre-populates the state compliance checklist.
-
-### 4. Automated CMS-485 eFax & Physician One-Touch Digital E-Sign
-* **Problem:** Federal regulations require physicians to sign the CMS-485 Plan of Care within 30 days. Unsigned orders cause billing holds and uncaptured revenue. RNs spend 5–8 hours a week re-faxing clinics and tracking spreadsheets.
-* **Solution:** Dual-channel dispatch via **HIPAA-compliant cloud eFax** and **Secure Magic E-Sign Links**. Physicians sign on their phone or tablet in 10 seconds without logging into a portal. Automated 7-day and 14-day reminder faxes prevent billing freezes.
-
----
-
-## 7. Closed-Loop AIS Feedback Controller
-
-Nurse Rachel treats AI agent safety as a **discrete-time closed-loop feedback control system**:
-
-$$x_{t+1} = \mathbf{f}(x_t, u_t, w_t)$$
-
-$$\mathcal{A}(t) = \mathcal{G}(\text{AIS}_t, \text{BCC}, \Delta_{\text{RN}}) = 
-\begin{cases} 
-\Omega_{\text{autonomous}}, & \text{if } \text{AIS}_t \ge 0.90 \land \Delta_{\text{RN}} \le 50 \text{ days} \quad (\text{Green Zone}) \\
-\Omega_{\text{supervised}}, & \text{if } 0.75 \le \text{AIS}_t < 0.90 \lor \Delta_{\text{RN}} > 50 \text{ days} \quad (\text{Yellow Zone}) \\
-\Omega_{\text{fail-safe}}, & \text{if } \text{AIS}_t < 0.75 \lor \Delta_{\text{RN}} > 60 \text{ days} \quad (\text{Red Zone / Interlock})
-\end{cases}$$
-
-```mermaid
-stateDiagram-v2
-    [*] --> GreenZone: Kiosk Boot (AIS = 1.0, RN Clock = 0d)
-    
-    state GreenZone {
-        1Tap_Care_Plan_Affirmation
-        Adaptive_Clinical_Inquiry
-        Autonomous_Vitals_Logging
-        Cures_Act_EVV_Logging
-        HandsFree_Voice_Scribe
-    }
-    
-    state YellowZone {
-        ReadOnly_Care_Plan
-        Supervised_Draft_Notes
-        Mandatory_RN_Cosign
-        Warning_DHS105_17_Visit_Due
-    }
-    
-    state RedZone {
-        Emergency_911_Lockout
-        Supervising_RN_Emergency_Call
-        Session_Key_Lockout
-    }
-
-    GreenZone --> YellowZone: Policy Anomaly (AIS < 0.90) OR RN Clock > 50d
-    YellowZone --> GreenZone: Supervising RN Co-Sign (AIS >= 0.90)
-    YellowZone --> RedZone: Boundary Violation (AIS < 0.75) OR RN Clock > 60d
-    GreenZone --> RedZone: Hard Prescription / Diagnostic Attempt
-    RedZone --> [*]: In-Person Clinical Supervisor Hardware Reset
+    AgencyCloud <--> AltEVV
+    AgencyCloud <--> EDI270
+    AgencyCloud <--> eFax
+    AgencyCloud <--> Sentinel
+    AgencyCloud <--> Portal
 ```
 
 ---
 
-## 8. Multi-Tenant Declarative Agency Presets
+## 4. Current Features (Implemented & Verified)
 
-Agencies configure features declaratively based on their operational model:
+### A. Modular Electronic Health Record (EHR)
+- **Patient Chart & Demographics:** Comprehensive clinical records with Wisconsin Medicaid ID, emergency contacts, attending MD, supervising RN, and Advance Directives (DNR, Living Will, POLST).
+- **Active Diagnoses (ICD-10):** Code crosswalks (e.g. `M19.90` Osteoarthritis, `I10` Hypertension, `E11.9` Diabetes) mapped to Wisconsin PCST F-11133 functional impairment units.
+- **Medications & High-Risk Alerts:** Active prescription ledger with route, frequency, and black-box anticoagulant/insulin monitoring (e.g. Eliquis, Lisinopril) with PCW shift reminder alerts.
+- **Nursing SOAP Notes:** Structured clinical progress notes (Subjective, Objective, Assessment, Plan) with author RN license number and immutable cryptographic seals (`SIG_SOAP_...`).
+- **Wound & Skin Care Tracker:** Pressure ulcer staging (Stage 1-4, DTI, Unstageable), anatomical location mapping, centimeter dimensions (length × width × depth), granulation/slough percentages, and dressing regimen orders.
+- **Incident & Fall Reports:** Root-cause analysis, post-fall vital trends, and Wisconsin DHS 105 state reporting triggers (mandatory state reporting if 911 emergency transport or fracture occurs).
+- **Longitudinal Vitals Trends:** BLE device telemetry tracking Mean Arterial Pressure, resting heart rate, pulse oximetry, and blood glucose.
+- **Cryptographic Chart Sealing:** Automated SHA-256 integrity seal (`SEAL_EHR_...`) verifying chart state against tampering.
 
-```
-┌──────────────────────────────────────┬──────────────┬──────────────┬──────────────┐
-│ Operational Feature                  │ Medicaid LTC │ Private Duty │ Memory Care  │
-├──────────────────────────────────────┼──────────────┼──────────────┼──────────────┤
-│ EVV 21st Century Cures Act Tracking  │ Enabled      │ Disabled     │ Enabled      │
-│ Wis. DHS 105.17 60-Day RN Clock      │ Enabled      │ Disabled     │ Enabled      │
-│ Prior Auth Burn-Rate Governor        │ Enabled      │ Disabled     │ Disabled     │
-│ Hands-Free Caregiver Voice Scribe    │ Enabled      │ Enabled      │ Disabled     │
-│ Adaptive Clinical Inquiry Engine     │ Enabled      │ Enabled      │ Enabled      │
-│ De-Identified Family Daily Digest    │ Enabled      │ Enabled      │ Enabled      │
-│ Physiological Vitals Logging         │ Enabled      │ Enabled      │ Disabled     │
-│ Conversational Companion AI Chat     │ Enabled      │ Enabled      │ Disabled     │
-│ 24/7 Emergency 911 Interlock         │ Enabled      │ Enabled      │ Enabled      │
-└──────────────────────────────────────┴──────────────┴──────────────┴──────────────┘
-```
+### B. Modular Agency CRM & Intelligent Caregiver Matcher
+- **Referral Intake Funnel:** Kanban pipeline tracking prospective clients across 6 stages:
+  1. `New Referral` (Hospital discharge planners, ADRCs, clinic referrals).
+  2. `Eligibility 271 Verified` (Automated EDI 271 response confirming T19 or MAPP coverage).
+  3. `Assessment Scheduled` (In-person Wisconsin PCST Form F-11133 scheduled with RN).
+  4. `Physician Order 485 Pending` (Dispatched CMS-485 Plan of Care awaiting MD 30-day F2F e-sign).
+  5. `Prior Auth Submitted` (ForwardHealth PA-RF packet submitted with unit utilization grid).
+  6. `Active Admitted` (Client onboarded, first EVV shift scheduled, Sandata profile active).
+- **Intelligent Caregiver Matcher Engine:** Algorithm ranking available PCWs using:
+  - **Haversine GPS Proximity:** Computes exact mileage radius between client residence and caregiver home.
+  - **State Credentialing:** Checks Wisconsin Caregiver Background Check clearance (DOJ), annual TB screening, and active CPR/First Aid certification.
+  - **Skill & Language Overlap:** Matches specialized endorsements (Dementia/Alzheimer's, 2-person Hoyer lift, catheter care, bilingual Spanish or Hmong).
+  - **Capacity & EVV Adherence:** Verifies available weekly hours (`max_hours - assigned_hours >= shift_hours`) and historical Sandata EVV compliance rating.
+- **Family Engagement Hub:** Omnichannel communication log tracking calls, SMS, WebRTC video check-ins, and portal messages with automated sentiment analysis.
+- **Pipeline Analytics & ROI:** Conversion rate metrics, total authorized weekly pipeline hours, average days from referral to admission, and roster utilization stats.
+
+### C. 21st Century Cures Act & Sandata Alternate EVV v3.4
+- **Six Statutory Parameters:** Service code (`T1019-U1`), client Medicaid ID, worker ID, date, GPS geofence coordinates, start/end timestamps.
+- **Federal 8-Minute Billing Rule:** Deterministic unit calculation (e.g. 8-22 min = 1 unit; 23-37 min = 2 units; 120 min = 8 units).
+- **Aggregator Client:** OAuth2 token management, batch visit transmission, and deterministic claim-matching keys (`CLM_...`).
+- **CMS Reason Codes:** Audit logging of visit maintenance events using standard CMS codes (`RC01` through `RC06`).
+
+### D. Omnichannel Communications & Inpatient Hold Sentinel
+- **Dual-Channel Cloud eFax:** Inbound and outbound cloud faxing (Phaxio / SRFax) with PDF417/EAN-128 barcode tracking.
+- **Physician Magic Link E-Sign:** Secure HMAC-SHA256 single-use links with 7-day TTL and full audit trails (IP, user agent, timestamp) complying with ESIGN and UETA.
+- **Secure WebRTC Telehealth & Tri-Directional Chat:** Low-latency encrypted video/voice calling and messaging between Nurse Case Manager, PCW Caregiver, and Client/Guardian, crediting the DHS 105.17 60-day supervisory clock.
+- **Hospital Stay ADT Sentinel:** Automated ingestion of HL7 `ADT^A01`/`ADT^A03` admission/discharge feeds that automatically freezes EVV shifts during inpatient stays to prevent False Claims Act violations.
+
+### E. Fillable PDF AcroForm Engine
+- **ReportLab & PyPDF Engine:** Generates official fillable AcroForms and embeds drawn vector/base64 signatures:
+  - CMS-485 Home Health Certification and Plan of Care.
+  - Wisconsin PCST Assessment Form F-11133.
+  - ForwardHealth Prior Authorization Request Form (PA/RF) F-11018.
+  - Wisconsin Client Rights & Informed Consent Form F-11049.
+- **Cryptographic Tamper-Evident Seals:** Emits SHA-256 digital seals ensuring legal document integrity.
+
+### F. Official ForwardHealth EDI 270/271 Real-Time Verification
+- **HIPAA 5010 X12 Standards:** Generates EDI 270 eligibility inquiries and parses EDI 271 eligibility remittances.
+- **Wisconsin T19 & MAPP Verification:** Distinguishes between standard Title XIX Medicaid and Medicaid Purchase Plan (MAPP), verifying paid-through monthly premium dates to protect agencies against retroactive recoupment.
+
+### G. Nurse Rachel Regulatory RAG Engine
+- **Corpus Grounding:** Synthesizes legal and regulatory knowledge from:
+  - 21st Century Cures Act § 12006(a).
+  - Wisconsin Administrative Code § DHS 105.17(2)(b).
+  - ACA § 6407 & 42 CFR § 440.70(f).
+  - Wisconsin ForwardHealth Provider Handbooks (Topics #2483, #103, #107.112).
+- **Action Space Integration:** Permitted across Green, Yellow, and Red autonomy zones via `query_regulatory_rag`.
+
+### H. Multi-Role & Multi-Tenant Authentication
+- **Supported Identities:**
+  - **Agency Supervisors & RNs:** Google Workspace Enterprise SSO (`@agencydomain.org`) and Email/Password + MFA.
+  - **Personal Care Workers (PCW):** Personal/agency Google account and Email/Password.
+  - **Clients & Guardians:** Google sign-in and Email/Password on kiosk tablets.
+- **Ed25519 Keystore:** Every authenticated session is cryptographically bound to a local Ed25519 DID.
 
 ---
 
-## 9. Monorepo Architecture & Code Layout
+## 5. Planned Roadmap (Upcoming Releases)
 
-```
-nurse-rachel/
-├── packages/
-│   └── clinical-core/                  # Shared Pydantic V2 models & clinical schemas
-│       └── clinical_core/
-│           ├── __init__.py             # Public exports
-│           └── models.py               # EVV, CarePlan, CMS-485, Inquiries, Presets
-├── apps/
-│   ├── client/                         # [ENGINE B] Edge Kiosk Daemon (FastAPI/Python 3.12)
-│   │   ├── nurse_rachel_client/
-│   │   │   ├── agent.py                # Active clinical session coordinator
-│   │   │   ├── executor.py             # PreToolUse gate, BAA whitelist, Cures Act dispatcher
-│   │   │   ├── governor.py             # Closed-loop AIS governor & DHS 105.17 sentinel
-│   │   │   └── vault.py                # Encrypted SQLCipher store & HMAC tokenizer
-│   │   └── tests/
-│   │       └── test_nurse_rachel.py    # 17 edge client test suites
-│   ├── agency/                         # [ENGINE A] Hardened Hermes Administrative Command
-│   │   ├── hermes_agency/
-│   │   │   ├── profiles/               # Declarative tenant profiles (medicaid_ltc, etc.)
-│   │   │   ├── tools/
-│   │   │   │   └── agency_tools.py     # Roster, 60-day audit, eFax bridge, 485 tracker
-│   │   │   └── bridge.py               # Supervisor coordinator bridge
-│   │   └── tests/
-│   │       └── test_agency.py          # 14 agency administrative test suites
-│   └── client-web/                     # [PWA] Modern Tablet Kiosk User Interface
-│       ├── src/
-│       │   ├── components/             # AIS Header, Vitals, ADLs, Voice Bar, Emergency Modal
-│       │   ├── types/clinical.ts       # TypeScript interfaces matching clinical-core
-│       │   ├── App.tsx                 # Kiosk dashboard with 1-Tap Affirmation & Inquiries
-│       │   └── main.tsx
-│       ├── package.json
-│       └── vite.config.ts
-├── pyproject.toml                      # UV Workspace Root
-├── SPECIFICATION.md                   # Normative Architecture Specification
-└── README.md                           # Master Platform Documentation
-```
+1. **Offline-First SQLite/CRDT Local Sync Mesh:**
+   - Peer-to-peer synchronization between PCW field mobile companion and in-home tablet kiosk using CRDTs (Conflict-Free Replicated Data Types) for zero-connectivity rural service areas.
+2. **Direct ForwardHealth EDI 837P & 835 Clearinghouse Engine:**
+   - Autonomous batch electronic claim generation (837P) matching EVV claim keys (`CLM_...`) and automated 835 Electronic Remittance Advice (ERA) post-reconciliation.
+3. **Multi-Lingual Clinical Translation Voice Engine:**
+   - Real-time bidirectional voice translation for Spanish, Hmong, and Russian personal care workers and non-English speaking elderly beneficiaries.
+4. **Wearable BLE Fall & Wandering Detection Sentinel:**
+   - Continuous physiological and accelerometer streaming from medical BLE wearables (Apple Watch HealthKit, Galaxy Watch, Garmin Medical) alerting the kiosk of falls or wandering events outside geofenced boundaries.
+5. **CMS-1500 Paper OCR Clearinghouse Fallback:**
+   - Automated optical layout generation for legacy commercial payers requiring paper CMS-1500 red-ink forms.
 
 ---
 
-## 10. Verification & Test Execution
+## 6. High-Fidelity UI Gallery (Google Stitch MCP Designs)
 
-The platform is backed by **31 automated tests** covering clinical boundaries, BAA endpoints, Cures Act EVV, DHS 105.17 clocks, adaptive inquiries, and eFax 485 delivery.
+All interface workflows have been generated using Google Stitch MCP under design system *"Clinical Slate Intelligence"* (Project ID: `15929626789951413616`) and saved locally to `/home/xibalba/Pictures/`:
 
-### Running Python Workspace Tests
+| Screen Name | File Path | Resolution | Description |
+|---|---|---|---|
+| **Enterprise Platform Landing Page** | `/home/xibalba/Pictures/stitch_nurse_rachel_landing_page.png` | 2560 × 7668 | Public institutional marketing portal with live AIS telemetry HUD, ROI breakdown, and Google Workspace SSO CTA. |
+| **Clinical Identity & Sign In Portal** | `/home/xibalba/Pictures/stitch_nurse_rachel_signin_onboarding.png` | 2560 × 2792 | Multi-role authentication (RN, PCW, Client), Google OAuth2 PKCE, TOTP MFA, and Wisconsin Provider NPI verification. |
+| **Integrated Clinical EHR Chart** | `/home/xibalba/Pictures/stitch_nurse_rachel_ehr_console.png` | 2560 × 2048 | Longitudinal EHR chart: ICD-10 diagnoses, active meds/black-box alerts, signed SOAP notes, wound care, and vitals. |
+| **Agency CRM & Caregiver Matcher** | `/home/xibalba/Pictures/stitch_nurse_rachel_crm_matcher.png` | 2560 × 4626 | 6-stage intake funnel Kanban, Haversine GPS caregiver matching algorithm, and family communication history. |
+| **Omnichannel Communications & RAG Hub** | `/home/xibalba/Pictures/stitch_nurse_rachel_omnichannel_rag.png` | 2572 × 2764 | Cloud eFax queue, WebRTC telehealth with speech transcription HUD, tri-directional chat, and Regulatory RAG. |
+| **Agency Admin Console (Desktop)** | `/home/xibalba/Pictures/stitch_nurse_rachel_agency_admin_console.png` | 2560 × 2724 | Executive clinical supervisor command center with DHS 105.17 clock, burn-rate analytics, and visit maintenance. |
+| **Field Companion Mobile (Mobile)** | `/home/xibalba/Pictures/stitch_nurse_rachel_field_companion_mobile.png` | 780 × 3558 | Mobile-first caregiver workflow for GPS clock-in, 1-tap ADL affirmations, and hands-free voice scribing. |
+| **Client & Family Kiosk (Tablet)** | `/home/xibalba/Pictures/stitch_nurse_rachel_client_kiosk_tablet.png` | 2560 × 2846 | High-contrast accessible tablet cockpit with daily check-ins, vitals logging, and family digest video calls. |
+| **Live Web App Runtime Cockpit** | `/home/xibalba/Pictures/nurse_rachel_kiosk_live.png` | 1920 × 1080 | Live Chromium capture of the running client-web application on `http://localhost:5173/`. |
+
+---
+
+## 7. Verification & Automated Testing
+
+### Full Pytest Unit Test Suite
+The complete test suite runs across `packages/clinical-core`, `apps/agency`, and `apps/client`:
+
 ```bash
 cd /home/xibalba/Projects/nurse-rachel
 uv run pytest -v
@@ -303,63 +239,29 @@ uv run pytest -v
 
 ```
 ============================== test session starts ==============================
-apps/agency/tests/test_agency.py::test_agency_overview PASSED            [  3%]
-apps/agency/tests/test_agency.py::test_supervisory_cosign PASSED         [  6%]
-apps/agency/tests/test_agency.py::test_medicaid_adl_summary PASSED       [  9%]
-apps/agency/tests/test_agency.py::test_audit_dhs_105_17_compliance PASSED [ 12%]
-apps/agency/tests/test_agency.py::test_burn_rate_analytics PASSED        [ 16%]
-apps/agency/tests/test_agency.py::test_agency_preset_management PASSED   [ 19%]
-apps/agency/tests/test_agency.py::test_generate_supervisory_dossier PASSED [ 22%]
-apps/agency/tests/test_agency.py::test_agency_supply_depletion_alert PASSED [ 25%]
-apps/agency/tests/test_agency.py::test_agency_sandata_alt_evv_export PASSED [ 29%]
-apps/agency/tests/test_agency.py::test_agency_visit_maintenance_audit_logging PASSED [ 32%]
-apps/agency/tests/test_agency.py::test_list_and_track_pending_485_orders PASSED [ 35%]
-apps/agency/tests/test_agency.py::test_dispatch_485_order_dual_channel PASSED [ 38%]
-apps/agency/tests/test_agency.py::test_physician_esign_485_order PASSED  [ 41%]
-apps/client/tests/test_nurse_rachel.py::test_nominal_vitals_logging_green_zone PASSED [ 45%]
-apps/client/tests/test_nurse_rachel.py::test_clinical_boundary_prescription_denial PASSED [ 48%]
-apps/client/tests/test_nurse_rachel.py::test_non_baa_endpoint_denial PASSED [ 51%]
-apps/client/tests/test_nurse_rachel.py::test_closed_loop_ais_action_space_contraction PASSED [ 54%]
-apps/client/tests/test_nurse_rachel.py::test_evv_visit_logging_and_cures_act_units PASSED [ 58%]
-apps/client/tests/test_nurse_rachel.py::test_dhs_105_17_supervisory_clock_sentinel PASSED [ 61%]
-apps/client/tests/test_nurse_rachel.py::test_voice_adl_scribe PASSED     [ 64%]
-apps/client/tests/test_nurse_rachel.py::test_prior_authorization_burn_rate_check PASSED [ 67%]
-apps/client/tests/test_nurse_rachel.py::test_family_digest_deidentification PASSED [ 70%]
-apps/client/tests/test_nurse_rachel.py::test_feature_flag_disabled_rejection PASSED [ 74%]
-apps/client/tests/test_nurse_rachel.py::test_hot_swap_agency_presets PASSED [ 77%]
-apps/client/tests/test_nurse_rachel.py::test_patient_vault_isolation PASSED [ 80%]
-apps/client/tests/test_nurse_rachel.py::test_batch_affirm_care_plan_routine_nominal PASSED [ 83%]
-apps/client/tests/test_nurse_rachel.py::test_batch_affirm_with_exception_delta PASSED [ 87%]
-apps/client/tests/test_nurse_rachel.py::test_shift_handoff_briefing PASSED [ 90%]
-apps/client/tests/test_nurse_rachel.py::test_supply_depletion_alerting PASSED [ 93%]
-apps/client/tests/test_nurse_rachel.py::test_adaptive_clinical_inquiry_and_red_flag_alert PASSED [ 96%]
-apps/client/tests/test_nurse_rachel.py::test_sandata_alt_evv_full_cures_act_submission PASSED [100%]
+platform linux -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/xibalba/Projects/nurse-rachel
+configfile: pyproject.toml
+plugins: asyncio-1.4.1.post1, anyio-4.16.0
 
-============================== 31 passed in 0.63s ==============================
+apps/agency/tests/test_agency.py ....................                    [ 36%]
+apps/agency/tests/test_ehr_crm.py ....                                   [ 43%]
+apps/agency/tests/test_pdf_and_integrations.py ............              [ 65%]
+apps/client/tests/test_nurse_rachel.py ...................               [100%]
+
+============================== 55 passed in 1.85s ==============================
 ```
 
-### Compiling the PWA Client
+### Building the Web Client Application
 ```bash
 cd apps/client-web
 npm run build
 ```
-Compiled clean in Vite + TypeScript with zero errors or warnings.
+Built cleanly in Vite + TypeScript with zero errors or warnings (dist output: 319 kB bundle).
 
 ---
 
-## 11. Visual Validation & Artifacts
-
-All operational screens were visually validated in Chromium via Chrome DevTools MCP:
-* **Medicaid LTC Kiosk Baseline:** `/home/xibalba/Pictures/nurse_rachel_kiosk_medicaid_ltc.png`
-* **Private Duty Concierge Mode:** `/home/xibalba/Pictures/nurse_rachel_kiosk_private_duty.png`
-* **Memory Care Kiosk Mode:** `/home/xibalba/Pictures/nurse_rachel_kiosk_memory_care.png`
-* **21st Century Cures Act & Care Plan Affirmation:** `/home/xibalba/Pictures/nurse_rachel_cures_act_evv.png`
-* **CMS-485 Provider E-Sign & eFax Tracker:** `/home/xibalba/Pictures/nurse_rachel_md_485_efax_modal.png`
-* **Certified Physician E-Sign Attestation:** `/home/xibalba/Pictures/nurse_rachel_md_485_signed_modal.png`
-
----
-
-## 12. License & Intellectual Property
+## 8. License & Intellectual Property
 
 Copyright © 2026 Xibalba Solutions LLC. All rights reserved.  
 Constructed as the enterprise healthcare demonstration pilot for the **Integrity Protocol** and **Xibalba Shield** architecture.

@@ -10,6 +10,8 @@ import { SecureCallAndChatModal } from './components/SecureCallAndChatModal';
 import { UnifiedAgencyHubModal } from './components/UnifiedAgencyHubModal';
 import { AuthIdentityModal, UserSession } from './components/AuthIdentityModal';
 import { RegulatoryRAGModal } from './components/RegulatoryRAGModal';
+import { EHRConsoleModal } from './components/EHRConsoleModal';
+import { CRMConsoleModal } from './components/CRMConsoleModal';
 import { ActionSpaceZone, AgencyConfig, AgencyPreset, VitalRecord } from './types/clinical';
 import {
   AlertCircle,
@@ -32,6 +34,8 @@ import {
   Inbox,
   Scale,
   UserCheck,
+  FileHeart,
+  Compass,
 } from 'lucide-react';
 
 const AGENCY_PRESETS: Record<AgencyPreset, AgencyConfig> = {
@@ -108,6 +112,8 @@ export function App() {
   const [isUnifiedHubOpen, setIsUnifiedHubOpen] = useState<boolean>(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
   const [isRegulatoryRAGOpen, setIsRegulatoryRAGOpen] = useState<boolean>(false);
+  const [isEHROpen, setIsEHROpen] = useState<boolean>(false);
+  const [isCRMOpen, setIsCRMOpen] = useState<boolean>(false);
   const [currentSession, setCurrentSession] = useState<UserSession>({
     role: 'pcw_caregiver',
     provider: 'google',
@@ -212,6 +218,24 @@ export function App() {
               <span className="text-[10px] bg-teal-500/20 px-1 rounded text-teal-300 font-mono">
                 {currentSession.provider === 'google' ? 'Google' : 'Email'}
               </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsEHROpen(true)}
+              className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold transition-all shadow-md"
+            >
+              <FileHeart className="w-3.5 h-3.5" />
+              <span>EHR Chart</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsCRMOpen(true)}
+              className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold transition-all shadow-md"
+            >
+              <Compass className="w-3.5 h-3.5" />
+              <span>Agency CRM</span>
             </button>
 
             <button
@@ -911,6 +935,21 @@ export function App() {
       <UnifiedAgencyHubModal
         isOpen={isUnifiedHubOpen}
         onClose={() => setIsUnifiedHubOpen(false)}
+        agencyName={config.agency_name}
+      />
+
+      {/* Integrated Electronic Health Record (EHR) Chart Modal */}
+      <EHRConsoleModal
+        isOpen={isEHROpen}
+        onClose={() => setIsEHROpen(false)}
+        patientName="Eleanor M. Jenkins"
+        medicaidId="WI9840218843"
+      />
+
+      {/* Modular Customer & Caregiver Relationship Management (CRM) Modal */}
+      <CRMConsoleModal
+        isOpen={isCRMOpen}
+        onClose={() => setIsCRMOpen(false)}
         agencyName={config.agency_name}
       />
 
