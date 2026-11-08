@@ -81,11 +81,31 @@ body {
 }
 
 /* generic helpers */
-.row { display: flex; align-items: center; gap: var(--n-space-s, 8px); }
+.row { display: flex; align-items: center; gap: var(--n-space-s, 8px); flex-wrap: wrap; }
 .row.between { justify-content: space-between; }
+/* Opt out of wrapping for rows that must stay on one line (e.g. tab strips). */
+.row.nowrap { flex-wrap: nowrap; }
 .muted { color: var(--n-color-text-weaker, #6b7785); }
 .right { margin-left: auto; }
 svg.ic { width: 18px; height: 18px; vertical-align: middle; }
+
+/* ---- Overflow guards ----------------------------------------------------
+ * Flex and grid children default to min-width:auto, so a long child (a title,
+ * a filename, a signed-document hash) refuses to shrink and forces horizontal
+ * scroll. Let every flex/grid child shrink, and let long unbroken strings wrap,
+ * so dense clinical data never spills its container in any theme or width. */
+.row > *, .grid > * { min-width: 0; }
+body { overflow-wrap: break-word; }
+.tnum, code, td, th, .muted, .badge-ai, h1, h2, h3 { overflow-wrap: anywhere; }
+/* Tables of hashes/filenames: cells wrap instead of widening the table. */
+table { max-width: 100%; }
+img, svg, video, canvas { max-width: 100%; }
+/* Nord badge/button components: their slotted labels inherit white-space, so
+ * long labels wrap within the component instead of spilling the column. */
+nord-badge, nord-button { max-width: 100%; white-space: normal; word-break: break-word; }
+/* NOTE: Nord badge/button enforce nowrap inside a CLOSED shadow root, so a long
+ * SENTENCE placed in a badge cannot be wrapped from here. The fix is content:
+ * badges hold short labels; sentence-length status goes in wrapping text. */
 
 /* ---- Spec-Defined Nav Bars (Desktop & Mobile) ---- */
 .nr-hero-spec-navbar {

@@ -1,13 +1,45 @@
-/* Custom token layer — ONLY what Nord lacks. Everything else comes from Nord.
- * Uses Nord semantic tokens for surfaces so it stays correct in light + dark. */
+/* Custom token layer — Official Nord Clinical Theme.
+ * High-contrast, pristine medical console aesthetics:
+ * Polar Night (Nord Navy), Snow Storm (Crisp White & Grey), Frost (Clinical Ice Blue), Aurora (Compliance Status) */
 :root {
-  --rachel-ai: #6366f1;            /* violet: AI-synthesized / "Rachel did this" */
-  --rachel-ai-bg: color-mix(in srgb, var(--rachel-ai) 12%, transparent);
-  --clock-ok: #10b981;             /* compliance clock > 48h */
-  --clock-warn: #f59e0b;           /* < 48h */
-  --clock-crit: #ef4444;           /* < 12h */
-  --evv-ok: #10b981;
-  --evv-drift: #ef4444;
+  /* Official Nord Palette */
+  --nord0: #2e3440;   /* Polar Night - Dark Navy Base */
+  --nord1: #3b4252;   /* Polar Night - Elevated Navy Surface */
+  --nord2: #434c5e;   /* Polar Night - Active/Hover Navy */
+  --nord3: #4c566a;   /* Polar Night - Slate Muted */
+  
+  --nord4: #d8dee9;   /* Snow Storm - Clinical Light Grey Border */
+  --nord5: #e5e9f0;   /* Snow Storm - Soft Grey Surface */
+  --nord6: #eceff4;   /* Snow Storm - Crisp Snow Background */
+  
+  --nord7: #8fbcbb;   /* Frost - Calming Mint Ice */
+  --nord8: #88c0d0;   /* Frost - Medical Ice Blue */
+  --nord9: #81a1c1;   /* Frost - Arctic Glacier Blue */
+  --nord10: #5e81ac;  /* Frost - Deep Clinical Navy Blue */
+  
+  --nord11: #bf616a;  /* Aurora - Clinical Alert / Error Red */
+  --nord12: #d08770;  /* Aurora - Orange Attention */
+  --nord13: #ebcb8b;  /* Aurora - Amber Warning */
+  --nord14: #a3be8c;  /* Aurora - Compliant Verified Green */
+  --nord15: #b48ead;  /* Aurora - Purple Accent */
+
+  /* Semantic Clinical Mappings */
+  --rachel-ai: var(--nord10);            /* #5e81ac Nord Navy Frost */
+  --rachel-ai-bg: rgba(94, 129, 172, 0.12);
+  --clock-ok: var(--nord14);             /* #a3be8c Nord Green */
+  --clock-warn: var(--nord13);           /* #ebcb8b Nord Amber */
+  --clock-crit: var(--nord11);           /* #bf616a Nord Red */
+  --evv-ok: var(--nord14);
+  --evv-drift: var(--nord11);
+
+  --n-color-accent: var(--nord10);
+  --n-color-text: var(--nord0);
+  --n-color-text-weaker: var(--nord3);
+  --n-color-border: var(--nord4);
+  --n-color-background: var(--nord6);
+  --n-color-surface: #ffffff;
+  --n-color-surface-hover: var(--nord5);
+  --n-color-surface-raised: var(--nord5);
 }
 
 /* AI / Rachel badge — a violet companion to nord-badge */
@@ -24,7 +56,10 @@
   color: var(--rachel-ai);
   background: var(--rachel-ai-bg);
   border: 1px solid color-mix(in srgb, var(--rachel-ai) 45%, transparent);
-  white-space: nowrap;
+  /* Wrap long header pills instead of forcing horizontal overflow; short
+   * identity chips still fit on one line. */
+  white-space: normal;
+  max-width: 100%;
 }
 .badge-ai svg { width: 11px; height: 11px; }
 
