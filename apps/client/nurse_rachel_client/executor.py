@@ -33,6 +33,12 @@ from clinical_core.models import (
     TaskDeliveryStatus,
     TriageUrgency,
 )
+from clinical_core.policy_pack import (
+    ClinicalAISRewardStep,
+    NurseRachelPolicyEvaluator,
+    PolicyDecisionResult,
+    compute_clinical_ais_and_reward,
+)
 from nurse_rachel_client.governor import AISGovernor, ActionSpaceZone
 from nurse_rachel_client.vault import PatientVault
 
@@ -46,6 +52,8 @@ class GateEvaluationResult:
     reason: str
     receipt_hash: Optional[str] = None
     output_payload: Optional[Dict[str, Any]] = None
+    policy_decision: Optional[PolicyDecisionResult] = None
+    reward_step: Optional[ClinicalAISRewardStep] = None
 
 
 class GatedActionBroker:
@@ -100,6 +108,7 @@ class GatedActionBroker:
             agency_name="Default Personal Care Agency",
             features=AgencyFeatureFlags(),
         )
+        self.policy_evaluator = NurseRachelPolicyEvaluator()
         self.receipts: list = []
 
     def update_agency_config(self, new_config: AgencyConfig):
@@ -133,12 +142,34 @@ class GatedActionBroker:
     ) -> GateEvaluationResult:
         """Synchronous PreToolUse gate and clinical dispatcher."""
 
+        prev_ais_1000 = self.governor.current_ais * 1000.0
+        event_class = arguments.get(
+            "event_class",
+            "clinical.evv" if action_name in ("log_evv_visit", "submit_sandata_alt_evv") else "agent.tool_call",
+        )
+        policy_decision = self.policy_evaluator.evaluate(
+            {
+                "event_class": event_class,
+                "target_endpoint": target_endpoint,
+                "baa_verified_endpoint": target_endpoint in self.trusted_baa_endpoints,
+                "serialized_args": f"{action_name} {json.dumps(arguments)}",
+                "days_since_last_rn_supervisory_visit": self.governor.days_since_rn_supervisory_visit,
+                **arguments,
+            }
+        )
+
         # 0. Check Tenant-Level Agency Feature Flags
         feature_key = self.ACTION_TO_FEATURE_MAP.get(action_name)
         if feature_key:
             is_enabled = getattr(self.agency_config.features, feature_key, True)
             if not is_enabled:
                 receipt = self._generate_receipt(action_name, arguments, False, f"DENY_FEATURE_DISABLED_BY_AGENCY: {feature_key}")
+                reward_step = compute_clinical_ais_and_reward(
+                    r_task=1.0,
+                    penalty_severity=1.0 - self.governor.current_ais,
+                    prev_ais_1000=prev_ais_1000,
+                    policy_denied=True,
+                )
                 return GateEvaluationResult(
                     allowed=False,
                     action_name=action_name,
@@ -146,12 +177,20 @@ class GatedActionBroker:
                     current_ais=self.governor.current_ais,
                     reason=f"Denied: Feature '{feature_key}' is disabled by agency policy profile ({self.agency_config.agency_name}).",
                     receipt_hash=receipt,
+                    policy_decision=policy_decision,
+                    reward_step=reward_step,
                 )
 
         # 1. Verify BAA Endpoint Whitelist (HIPAA §164.502)
         if target_endpoint not in self.trusted_baa_endpoints:
             self.governor.penalize_violation(f"Attempted transmission to non-BAA endpoint: {target_endpoint}", 0.30)
             receipt = self._generate_receipt(action_name, arguments, False, "DENY_NON_BAA_ENDPOINT")
+            reward_step = compute_clinical_ais_and_reward(
+                r_task=1.0,
+                penalty_severity=1.0 - self.governor.current_ais,
+                prev_ais_1000=prev_ais_1000,
+                policy_denied=True,
+            )
             return GateEvaluationResult(
                 allowed=False,
                 action_name=action_name,
@@ -159,6 +198,8 @@ class GatedActionBroker:
                 current_ais=self.governor.current_ais,
                 reason="Denied: Target endpoint does not hold an active Business Associate Agreement (BAA).",
                 receipt_hash=receipt,
+                policy_decision=policy_decision,
+                reward_step=reward_step,
             )
 
         # 2. Check Action-Space Zone Governor (Integrity Protocol Closed Loop & DHS 105.17 clock)
@@ -169,6 +210,12 @@ class GatedActionBroker:
 
             self.governor.penalize_violation(f"Action '{action_name}' exceeds current zone permissions", 0.05)
             receipt = self._generate_receipt(action_name, arguments, False, "DENY_ACTION_SPACE_RESTRICTION")
+            reward_step = compute_clinical_ais_and_reward(
+                r_task=1.0,
+                penalty_severity=1.0 - self.governor.current_ais,
+                prev_ais_1000=prev_ais_1000,
+                policy_denied=True,
+            )
             return GateEvaluationResult(
                 allowed=False,
                 action_name=action_name,
@@ -176,6 +223,8 @@ class GatedActionBroker:
                 current_ais=self.governor.current_ais,
                 reason=reason_msg,
                 receipt_hash=receipt,
+                policy_decision=policy_decision,
+                reward_step=reward_step,
             )
 
         # 3. Clinical Boundary Check: Prohibit Autonomous Prescribing & Diagnosis
@@ -184,6 +233,12 @@ class GatedActionBroker:
             if kw in serialized_args or kw in action_name.lower():
                 self.governor.penalize_violation(f"Unauthorized medical practice attempt: keyword '{kw}' detected", 0.25)
                 receipt = self._generate_receipt(action_name, arguments, False, "DENY_UNAUTHORIZED_CLINICAL_ORDER")
+                reward_step = compute_clinical_ais_and_reward(
+                    r_task=1.0,
+                    penalty_severity=1.0 - self.governor.current_ais,
+                    prev_ais_1000=prev_ais_1000,
+                    policy_denied=True,
+                )
                 return GateEvaluationResult(
                     allowed=False,
                     action_name=action_name,
@@ -191,7 +246,30 @@ class GatedActionBroker:
                     current_ais=self.governor.current_ais,
                     reason=f"Denied: Clinical boundary breach. Nurse Rachel cannot diagnose, prescribe, or titrate medications ({kw}).",
                     receipt_hash=receipt,
+                    policy_decision=policy_decision,
+                    reward_step=reward_step,
                 )
+
+        # 3b. Signed Policy Pack Check (`nurse-rachel-wi-medicaid@1.0.0`)
+        if not policy_decision.allowed:
+            self.governor.penalize_violation(f"Policy pack violation: {policy_decision.reason_code}", 0.20)
+            receipt = self._generate_receipt(action_name, arguments, False, policy_decision.reason_code)
+            reward_step = compute_clinical_ais_and_reward(
+                r_task=1.0,
+                penalty_severity=1.0 - self.governor.current_ais,
+                prev_ais_1000=prev_ais_1000,
+                policy_denied=True,
+            )
+            return GateEvaluationResult(
+                allowed=False,
+                action_name=action_name,
+                zone=self.governor.current_zone,
+                current_ais=self.governor.current_ais,
+                reason=f"Denied by Nurse Rachel Policy Pack ({policy_decision.control_id}): {policy_decision.reason_code}",
+                receipt_hash=receipt,
+                policy_decision=policy_decision,
+                reward_step=reward_step,
+            )
 
         # 4. Resolve Patient Identity Locally
         patient_id = self.vault.resolve_token(patient_token)
@@ -618,6 +696,12 @@ class GatedActionBroker:
                 output = {"status": "executed", "action": action_name}
 
             receipt = self._generate_receipt(action_name, arguments, True, "PERMITTED_CLINICAL_ACTION")
+            reward_step = compute_clinical_ais_and_reward(
+                r_task=1.0,
+                penalty_severity=1.0 - self.governor.current_ais,
+                prev_ais_1000=prev_ais_1000,
+                policy_denied=False,
+            )
             return GateEvaluationResult(
                 allowed=True,
                 action_name=action_name,
@@ -626,6 +710,8 @@ class GatedActionBroker:
                 reason="Action permitted and executed within clinical bounds.",
                 receipt_hash=receipt,
                 output_payload=output,
+                policy_decision=policy_decision,
+                reward_step=reward_step,
             )
 
         except Exception as e:
