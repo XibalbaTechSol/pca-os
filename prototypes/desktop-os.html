@@ -138,29 +138,30 @@
     import { applyTheme } from "./shared/app.js";
     import { getOSState } from "./shared/os-state.js";
     import { openAppSSOModal } from "./shared/navbars.js";
-    import { renderAgencyWorkspace } from "./shared/os-workspaces.js";
+    import { AGENCY_MODULES, getModule } from "./shared/modules/index.js";
 
     const appKey = "agency";
     const app = APPS.agency;
-    const tabs = app.navBarSpec.tabs;
     const qs = new URLSearchParams(location.search);
 
-    let activeTabId = qs.get("tab") || tabs[0].id;
-    if (!tabs.some((t) => t.id === activeTabId)) activeTabId = tabs[0].id;
+    // The active workspace is a MODULE from the registry. ?tab= may carry either a
+    // module id or a legacy workspace tabId; getModule() resolves both.
+    let activeModule = getModule(qs.get("tab") || AGENCY_MODULES[0].id);
 
     const el = (id) => document.getElementById(id);
 
     function syncUrl() {
       const u = new URL(location);
-      u.searchParams.set("tab", activeTabId);
+      u.searchParams.set("tab", activeModule.id);
       u.searchParams.delete("screen");
       u.searchParams.delete("view");
       history.replaceState(null, "", u.toString());
     }
 
-    function setTab(id) {
-      if (!tabs.some((t) => t.id === id)) return;
-      activeTabId = id;
+    // Accepts a module id OR a legacy workspace tabId (cross-links inside a
+    // workspace still pass tabIds); getModule() resolves either.
+    function setModule(idOrTabId) {
+      activeModule = getModule(idOrTabId);
       el("os").classList.remove("nav-open");
       syncUrl();
       render();
@@ -177,26 +178,26 @@
 
     function renderNav() {
       const nav = el("nav");
-      nav.innerHTML = `<div class="nav-lbl">Operational domains</div>` + tabs.map((t) => `
-        <button type="button" data-tab="${t.id}" ${t.id === activeTabId ? 'aria-current="page"' : ""}>
-          ${icon(t.icon)}
-          <span class="lbl">${t.label}</span>
-          ${t.badge ? `<span class="tag">${t.badge}</span>` : ""}
+      nav.innerHTML = `<div class="nav-lbl">Operational domains</div>` + AGENCY_MODULES.map((m) => `
+        <button type="button" data-module="${m.id}" ${m.id === activeModule.id ? 'aria-current="page"' : ""}>
+          ${icon(m.icon)}
+          <span class="lbl">${m.label}</span>
+          ${m.badge ? `<span class="tag">${m.badge}</span>` : ""}
         </button>
       `).join("");
-      nav.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => setTab(b.getAttribute("data-tab"))));
+      nav.querySelectorAll("[data-module]").forEach((b) => (b.onclick = () => setModule(b.getAttribute("data-module"))));
     }
 
     function renderHeader() {
       const state = getOSState();
       const user = state.auth[appKey] || app.ssoSpec.defaultUser;
-      const tab = tabs.find((t) => t.id === activeTabId);
+      const m = activeModule;
       el("header").innerHTML = `
         <div class="row" style="gap:12px;align-items:center;min-width:0">
           <button class="menu-btn" id="menuBtn" title="Menu">${icon("grid")}</button>
           <div class="ctx">
-            <h1>${icon(tab.icon)} ${tab.label}</h1>
-            <p>${tab.shortLabel || app.navBarSpec.brandTitle} · Lakeshore Health Services · WI-PCA-44910</p>
+            <h1>${icon(m.icon)} ${m.label}</h1>
+            <p>${m.shortLabel} · Lakeshore Health Services · WI-PCA-44910</p>
           </div>
         </div>
         <div class="actions">
@@ -221,10 +222,10 @@
       const wrap = document.createElement("div");
       wrap.className = "deskwrap";
       stage.appendChild(wrap);
-      renderAgencyWorkspace(wrap, activeTabId, {
+      activeModule.render(wrap, {
         appKey,
         onOpenMock: openMockInNewTab,
-        onSwitchTab: (id) => setTab(id),
+        onSwitchTab: (idOrTabId) => setModule(idOrTabId),
       });
     }
 
