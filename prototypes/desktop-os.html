@@ -109,45 +109,217 @@
     .rail.collapsed .nav button svg {
       width: 20px; height: 20px;
     }
-    .rail.collapsed .apps {
-      padding: 10px 6px 12px;
+    /* Switch App Dropdown */
+    .app-dropdown-dock {
+      position: relative;
+      border-top: 1px solid rgba(216, 222, 233, 0.1);
+      padding: 8px 10px;
+      flex-shrink: 0;
     }
-    .rail.collapsed .apps > summary { display: none; }
-    .rail.collapsed .apps-list {
-      display: flex; flex-direction: column; align-items: center;
+    .app-dropdown-btn {
+      width: 100%;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(216, 222, 233, 0.12);
+      color: var(--nord4, #d8dee9);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: left;
     }
-    .rail.collapsed .apps a span.app-title {
+    .app-dropdown-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: var(--nord8, #88c0d0);
+      color: #ffffff;
+    }
+    .app-dropdown-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: rgba(136, 192, 208, 0.15);
+      color: var(--nord8, #88c0d0);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .app-dropdown-icon svg { width: 14px; height: 14px; }
+    .app-dropdown-text {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+    .app-dropdown-lbl {
+      font-size: 0.62rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--nord9, #81a1c1);
+      font-weight: 700;
+    }
+    .app-dropdown-val {
+      font-size: 0.78rem;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .app-dropdown-chevron {
+      color: var(--nord4, #d8dee9);
+      display: grid;
+      place-items: center;
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+    .app-dropdown-chevron svg { width: 13px; height: 13px; }
+    .app-dropdown-dock.open .app-dropdown-chevron {
+      transform: rotate(180deg);
+    }
+    .app-dropdown-menu {
       display: none;
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 8px;
+      right: 8px;
+      background: var(--nord0, #2e3440);
+      border: 1px solid var(--nord2, #434c5e);
+      border-radius: 10px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+      padding: 6px;
+      z-index: 100;
+      flex-direction: column;
+      gap: 3px;
     }
-    .rail.collapsed .apps a {
-      width: 48px; height: 38px; margin: 2px 0; padding: 0;
-      justify-content: center; border-radius: 8px;
+    .app-dropdown-dock.open .app-dropdown-menu {
+      display: flex;
     }
-    .rail.collapsed .apps a:hover {
-      background: rgba(255, 255, 255, 0.12);
+    .app-dropdown-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      font-size: 0.64rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--nord9, #81a1c1);
+      border-bottom: 1px solid rgba(216, 222, 233, 0.1);
+      margin-bottom: 2px;
     }
-    .rail.collapsed .apps a svg {
-      width: 18px; height: 18px;
+    .app-dropdown-badge {
+      background: rgba(136, 192, 208, 0.2);
+      color: var(--nord8, #88c0d0);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.58rem;
+    }
+    .app-dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 9px;
+      border-radius: 7px;
+      text-decoration: none;
+      color: var(--nord4, #d8dee9);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .app-dropdown-item:hover {
+      background: var(--nord1, #3b4252);
+      color: #ffffff;
+    }
+    .app-dropdown-item.active {
+      background: rgba(136, 192, 208, 0.12);
+      border-left: 3px solid var(--nord8, #88c0d0);
+      color: #ffffff;
+    }
+    .app-dropdown-item .item-lead {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.06);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: var(--nord9, #81a1c1);
+    }
+    .app-dropdown-item.active .item-lead {
+      color: var(--nord8, #88c0d0);
+      background: rgba(136, 192, 208, 0.2);
+    }
+    .app-dropdown-item .item-lead svg { width: 13px; height: 13px; }
+    .app-dropdown-item .item-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+    .app-dropdown-item .item-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .app-dropdown-item strong {
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+    .app-dropdown-item small {
+      font-size: 0.65rem;
+      color: var(--nord3, #4c566a);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .app-dropdown-item:hover small {
+      color: var(--nord4, #d8dee9);
+    }
+    .port-tag {
+      font-size: 0.62rem;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--nord9, #81a1c1);
+      background: rgba(129, 161, 193, 0.15);
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+    .port-tag.active-tag {
+      color: var(--nord14, #a3be8c);
+      background: rgba(163, 190, 140, 0.18);
+      font-weight: 600;
+    }
+    .app-dropdown-sep {
+      height: 1px;
+      background: rgba(216, 222, 233, 0.1);
+      margin: 3px 0;
     }
 
-    /* secondary: switch to the other apps (collapsible, not a second domain nav) */
-    .rail .apps { border-top: 1px solid rgba(216, 222, 233, 0.1); padding: 8px 8px 10px; }
-    .apps > summary {
-      list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px;
-      padding: 2px 10px 6px; font-size: .64rem; font-weight: 700; text-transform: uppercase;
-      letter-spacing: .06em; color: var(--nord9, #81a1c1); user-select: none;
+    /* Collapsed mode styles */
+    .rail.collapsed .app-dropdown-dock {
+      padding: 8px 6px;
+      display: flex;
+      justify-content: center;
     }
-    .apps > summary::-webkit-details-marker { display: none; }
-    .apps > summary:hover { color: #fff; }
-    .apps-caret { display: inline-grid; place-items: center; transition: transform .18s; }
-    .apps-caret svg { width: 11px; height: 11px; }
-    .apps:not([open]) .apps-caret { transform: rotate(-90deg); }
-    .rail .apps a {
-      display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 7px;
-      font-size: .74rem; color: var(--nord4, #d8dee9); text-decoration: none;
+    .rail.collapsed .app-dropdown-btn {
+      width: 48px;
+      height: 42px;
+      padding: 0;
+      justify-content: center;
     }
-    .rail .apps a:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
-    .rail .apps a svg { width: 15px; height: 15px; opacity: .8; color: var(--nord9, #81a1c1); }
+    .rail.collapsed .app-dropdown-text,
+    .rail.collapsed .app-dropdown-chevron {
+      display: none;
+    }
+    .rail.collapsed .app-dropdown-dock .app-dropdown-menu {
+      position: fixed;
+      left: 74px;
+      bottom: 74px;
+      width: 290px;
+      right: auto;
+    }
 
     /* Lower-left User Profile Pill & Flyout Menu */
     .rail-user {
@@ -423,18 +595,81 @@
       </div>
       <div class="rail-scroll" id="railScroll">
         <nav class="nav" id="nav" aria-label="Agency operational domains"></nav>
-        <details class="apps" id="apps" open>
-          <summary>
-            <span class="apps-caret"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></span>
-            <span class="app-title">Switch app</span>
-          </summary>
-          <div class="apps-list">
-            <a href="http://localhost:7002/rn-mobile.html" title="RN Field Companion"><span data-icon="route"></span> <span class="app-title">RN Field Companion</span></a>
-            <a href="http://localhost:7003/pcw-mobile.html" title="PCW Field &amp; Job Portal"><span data-icon="pin"></span> <span class="app-title">PCW Field &amp; Job Portal</span></a>
-            <a href="http://localhost:7004/client-mobile.html" title="Client &amp; Family Portal"><span data-icon="heart"></span> <span class="app-title">Client &amp; Family Portal</span></a>
-            <a href="http://localhost:7000/index.html" title="Platform Hub"><span data-icon="grid"></span> <span class="app-title">Platform Hub</span></a>
+      </div>
+
+      <!-- SWITCH APP DROPDOWN -->
+      <div class="app-dropdown-dock" id="appDropdownDock">
+        <button type="button" class="app-dropdown-btn" id="appDropdownBtn" title="Switch Nurse Rachel Application" aria-haspopup="true" aria-expanded="false">
+          <div class="app-dropdown-icon">
+            <span data-icon="grid"></span>
           </div>
-        </details>
+          <div class="app-dropdown-text">
+            <span class="app-dropdown-lbl">Switch App</span>
+            <strong class="app-dropdown-val">Agency Desktop (:7001)</strong>
+          </div>
+          <span class="app-dropdown-chevron">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </span>
+        </button>
+
+        <!-- Popover Menu -->
+        <div class="app-dropdown-menu" id="appDropdownMenu" role="menu">
+          <div class="app-dropdown-header">
+            <span>Nurse Rachel Apps</span>
+            <span class="app-dropdown-badge">Port Network</span>
+          </div>
+          <a href="http://localhost:7001/desktop-os.html" class="app-dropdown-item active" role="menuitem">
+            <div class="item-lead"><span data-icon="spark"></span></div>
+            <div class="item-info">
+              <div class="item-title-row">
+                <strong>Agency Desktop OS</strong>
+                <span class="port-tag active-tag">:7001 · Active</span>
+              </div>
+              <small>Clinical EHR, Billing &amp; Alt-EVV Operations</small>
+            </div>
+          </a>
+          <a href="http://localhost:7002/rn-mobile.html" class="app-dropdown-item" role="menuitem">
+            <div class="item-lead"><span data-icon="route"></span></div>
+            <div class="item-info">
+              <div class="item-title-row">
+                <strong>RN Field Companion</strong>
+                <span class="port-tag">:7002</span>
+              </div>
+              <small>60-Day Visits, Assessments &amp; Scribe</small>
+            </div>
+          </a>
+          <a href="http://localhost:7003/pcw-mobile.html" class="app-dropdown-item" role="menuitem">
+            <div class="item-lead"><span data-icon="pin"></span></div>
+            <div class="item-info">
+              <div class="item-title-row">
+                <strong>PCW Field &amp; Job Portal</strong>
+                <span class="port-tag">:7003</span>
+              </div>
+              <small>EVV GPS Clock-In &amp; Care Logs</small>
+            </div>
+          </a>
+          <a href="http://localhost:7004/client-mobile.html" class="app-dropdown-item" role="menuitem">
+            <div class="item-lead"><span data-icon="heart"></span></div>
+            <div class="item-info">
+              <div class="item-title-row">
+                <strong>Client &amp; Family Portal</strong>
+                <span class="port-tag">:7004</span>
+              </div>
+              <small>Care Circle, E-Signing &amp; AI Rachel</small>
+            </div>
+          </a>
+          <div class="app-dropdown-sep"></div>
+          <a href="http://localhost:7000/index.html" class="app-dropdown-item" role="menuitem">
+            <div class="item-lead"><span data-icon="grid"></span></div>
+            <div class="item-info">
+              <div class="item-title-row">
+                <strong>Platform Overview Hub</strong>
+                <span class="port-tag">:7000</span>
+              </div>
+              <small>Enterprise Architecture &amp; Wisconsin RAG</small>
+            </div>
+          </a>
+        </div>
       </div>
 
       <!-- SOLE bottom dock: user profile + Settings/Logout flyout -->
@@ -625,13 +860,39 @@
         </div>
         <div class="actions">
           <nord-badge variant="success">Hermes-HIPAA · AIS ${state.aisScore.toFixed(2)} (${state.aisZone})</nord-badge>
-          <nord-button id="btnHeaderConfig" variant="plain" size="s" title="Configure Modules">
-            ${icon("settings")}&nbsp;Configure Modules
+          <nord-button id="btnHeaderConfig" variant="plain" size="s" title="Open Settings &amp; Module Preferences">
+            ${icon("settings")}&nbsp;Settings
           </nord-button>
         </div>
       `;
       el("menuBtn").onclick = () => el("os").classList.toggle("nav-open");
-      el("btnHeaderConfig").onclick = () => openModuleConfigModal();
+      el("btnHeaderConfig").onclick = () => setModule("settings");
+    }
+
+    function initAppSwitcherDropdown() {
+      const dock = el("appDropdownDock");
+      const btn = el("appDropdownBtn");
+      if (!dock || !btn) return;
+
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        const isOpen = dock.classList.toggle("open");
+        btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      };
+
+      document.addEventListener("click", (e) => {
+        if (!dock.contains(e.target)) {
+          dock.classList.remove("open");
+          btn.setAttribute("aria-expanded", "false");
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          dock.classList.remove("open");
+          btn.setAttribute("aria-expanded", "false");
+        }
+      });
     }
 
     function initUserProfileAndMenu() {
@@ -676,7 +937,7 @@
       if (itemSettings) {
         itemSettings.onclick = () => {
           menu.classList.remove("open");
-          openModuleConfigModal();
+          setModule("settings");
         };
       }
 
@@ -716,61 +977,7 @@
     }
 
     function openModuleConfigModal() {
-      const modal = el("moduleConfigModal");
-      const container = el("moduleCheckboxesContainer");
-      const enabledIds = getEnabledModuleIds();
-
-      const categories = ["Clinical & Care", "Communications", "Operations & Compliance"];
-      let html = "";
-      for (const cat of categories) {
-        const catModules = AGENCY_MODULES.filter((m) => (m.category || "Clinical & Care") === cat);
-        html += `
-          <div style="border:1px solid var(--nord4,#d8dee9);border-radius:8px;padding:12px;background:var(--nord6,#eceff4)">
-            <strong style="font-size:.82rem;display:block;margin-bottom:8px;color:var(--nord1,#3b4252)">${cat} (${catModules.length} Modules)</strong>
-            <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));gap:8px">
-              ${catModules.map((m) => `
-                <label style="display:flex;align-items:flex-start;gap:8px;padding:8px 10px;background:#ffffff;border:1px solid var(--nord5,#e5e9f0);border-radius:6px;cursor:pointer">
-                  <input type="checkbox" class="nr-mod-check" value="${m.id}" ${enabledIds.includes(m.id) ? "checked" : ""} style="margin-top:2px" />
-                  <div style="font-size:.76rem;line-height:1.3">
-                    <strong style="display:block;color:var(--nord0,#2e3440)">${m.label}</strong>
-                    <span class="muted" style="font-size:.7rem">${m.shortLabel}</span>
-                  </div>
-                </label>
-              `).join("")}
-            </div>
-          </div>
-        `;
-      }
-      container.innerHTML = html;
-      modal.classList.add("open");
-
-      el("btnCloseModuleModal").onclick = () => modal.classList.remove("open");
-      el("btnCancelModuleConfig").onclick = () => modal.classList.remove("open");
-
-      el("btnSelectAllModules").onclick = () => {
-        container.querySelectorAll(".nr-mod-check").forEach((cb) => (cb.checked = true));
-      };
-
-      el("btnResetModuleDefaults").onclick = () => {
-        container.querySelectorAll(".nr-mod-check").forEach((cb) => (cb.checked = true));
-      };
-
-      el("btnSaveModuleConfig").onclick = () => {
-        const selected = [];
-        container.querySelectorAll(".nr-mod-check:checked").forEach((cb) => selected.push(cb.value));
-        if (selected.length === 0) {
-          alert("Please select at least one module to display.");
-          return;
-        }
-        saveEnabledModuleIds(selected);
-        modal.classList.remove("open");
-
-        if (!selected.includes(activeModule.id)) {
-          activeModule = getModule(selected[0]);
-          syncUrl();
-        }
-        render();
-      };
+      setModule("settings");
     }
 
     function renderStage() {
@@ -797,35 +1004,11 @@
     render();
     initUserProfileAndMenu();
     initRailCollapse();
+    initAppSwitcherDropdown();
+
+    // Expose helpers for settings.js hot updates
+    window.nrReRenderNav = renderNav;
+    window.nrSetModule = setModule;
   </script>
-
-  <!-- Module Configuration Modal Dialog -->
-  <div class="nr-modal-backdrop" id="moduleConfigModal">
-    <div class="nr-modal-box">
-      <div class="row between" style="border-bottom:1px solid var(--nord4,#d8dee9);padding-bottom:12px">
-        <div>
-          <span class="badge-ai"><span data-icon="settings"></span> Agency OS Preferences</span>
-          <h2 style="margin:4px 0 2px;font-size:1.25rem;color:var(--nord0,#2e3440)">Configure Operational Modules</h2>
-          <p class="muted" style="margin:0;font-size:.78rem;color:var(--nord3,#4c566a)">
-            Customize which operational modules appear in the navigation rail. Changes are saved to your profile.
-          </p>
-        </div>
-        <nord-button size="s" variant="plain" id="btnCloseModuleModal">Close</nord-button>
-      </div>
-
-      <div id="moduleCheckboxesContainer" style="display:flex;flex-direction:column;gap:16px;margin:8px 0"></div>
-
-      <div class="row between" style="border-top:1px solid var(--nord4,#d8dee9);padding-top:14px;flex-wrap:wrap;gap:8px">
-        <div class="row" style="gap:8px">
-          <nord-button size="s" variant="plain" id="btnSelectAllModules">Select All</nord-button>
-          <nord-button size="s" variant="plain" id="btnResetModuleDefaults">Reset Defaults</nord-button>
-        </div>
-        <div class="row" style="gap:8px">
-          <nord-button size="s" variant="plain" id="btnCancelModuleConfig">Cancel</nord-button>
-          <nord-button size="s" variant="primary" id="btnSaveModuleConfig">Save &amp; Apply</nord-button>
-        </div>
-      </div>
-    </div>
-  </div>
 </body>
 </html>

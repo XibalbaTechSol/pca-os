@@ -27,6 +27,7 @@ import evv from "./evv.js";
 import background from "./background.js";
 import hrSecurity from "./hr-security.js";
 import governance from "./governance.js";
+import settings from "./settings.js";
 
 import ehrCrm from "./ehr-crm.js";
 import roiComms from "./roi-comms.js";
@@ -54,6 +55,9 @@ export const AGENCY_MODULES = [
   background,
   hrSecurity,
   governance,
+
+  // System & Settings
+  settings,
 ];
 
 /** Resolve a module by its own id, or by the legacy workspace tabId it renders. */
@@ -95,6 +99,7 @@ export {
   background,
   hrSecurity,
   governance,
+  settings,
   ehrCrm,
   roiComms,
 };
