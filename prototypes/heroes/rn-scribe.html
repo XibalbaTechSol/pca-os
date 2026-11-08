@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ambient Scribe → SOAP — Nord hero</title>
+  <script src="../shared/nord-boot.js"></script>
+  <style>
+    body{ margin:0;} .wrap{ padding:14px; display:flex; flex-direction:column; gap:12px;}
+    .sub{ font-size:.75rem; color:var(--n-color-text-weaker,#6b7785);}
+    .rec{ display:flex; align-items:center; gap:8px; font-weight:600; color:var(--clock-crit);}
+    .rec .dot{ width:10px;height:10px;border-radius:9999px;background:var(--clock-crit);animation:blink 1.2s infinite;}
+    @keyframes blink{ 50%{ opacity:.3;} }
+    .soap{ display:flex; gap:8px; } .soap .lbl{ font-weight:700; width:16px; color:var(--rachel-ai);}
+    .soap p{ margin:0 0 10px; font-size:.8125rem; line-height:1.35;}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="row between">
+      <div><div class="sub">Visit note</div><h1 style="margin:2px 0 0;font-size:1.2rem" id="client"></h1></div>
+      <span class="rec"><span class="dot"></span>REC 06:12</span>
+    </div>
+    <span class="badge-ai" data-icon="spark" style="align-self:flex-start;padding:3px 8px">&nbsp;Whisper ambient</span>
+    <nord-card padding="m">
+      <div class="sub" style="margin-bottom:6px">Live transcript</div>
+      <p style="margin:0;font-size:.8125rem;line-height:1.4" class="sub">“…blood pressure one twenty-eight over seventy-six, no edema today, patient ambulating with walker, wound on left heel looks improved…”</p>
+    </nord-card>
+    <nord-card>
+      <strong slot="header">Auto-drafted SOAP</strong>
+      <div class="soap"><span class="lbl">S</span><p>Patient reports improved mobility; denies new pain.</p></div>
+      <div class="soap"><span class="lbl">O</span><p>BP 128/76, HR 72, SpO₂ 98%. Gait steady with walker. L-heel wound granulating.</p></div>
+      <div class="soap"><span class="lbl">A</span><p>Stable. Stage 2 pressure injury improving.</p></div>
+      <div class="soap"><span class="lbl">P</span><p>Continue care plan; PCW dressing change per order; RN re-eval in 7d.</p></div>
+    </nord-card>
+    <nord-button variant="primary" expand><span data-icon="shield"></span>&nbsp;Seal note · Ed25519</nord-button>
+  </div>
+  <script type="module">
+    import { visits, byId, clientName } from "../shared/fixtures.js";
+    import { icon } from "../shared/icons.js";
+    document.getElementById("client").textContent = clientName(byId(visits,"v-ellie-0900").clientId);
+    document.querySelectorAll("[data-icon]").forEach((s)=> s.innerHTML=icon(s.getAttribute("data-icon")));
+  </script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Referral + 271 Eligibility — Nord hero</title>
+  <script src="../shared/nord-boot.js"></script>
+  <style>
+    body { padding: 18px 20px 40px; }
+    .kpis { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; }
+    @media (max-width: 900px){ .kpis{ grid-template-columns: repeat(2,1fr);} }
+    .v{ font-size:1.8rem; font-weight:600; letter-spacing:-.02em; }
+    .k{ font-size:.6875rem; text-transform:uppercase; letter-spacing:.04em; color:var(--n-color-text-weaker,#6b7785);}
+    .board{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+    @media (max-width: 1100px){ .board{ grid-template-columns:repeat(2,1fr);} }
+    .col h3{ margin:0 0 8px; font-size:.75rem; text-transform:uppercase; letter-spacing:.04em; color:var(--n-color-text-weaker,#6b7785);}
+    .sub{ font-size:.75rem; color:var(--n-color-text-weaker,#6b7785);}
+  </style>
+</head>
+<body>
+  <nord-stack gap="l">
+    <div>
+      <div class="k">Clinical intake & authorizations</div>
+      <h1 style="margin:2px 0 0;font-size:1.5rem;letter-spacing:-.02em">Referral Intake & 271 Eligibility Pipeline</h1>
+    </div>
+    <div class="kpis">
+      <nord-card padding="m"><div class="k">Active inbound</div><div class="v">18</div><div class="sub">in queue</div></nord-card>
+      <nord-card padding="m"><div class="k">271 clearance</div><div class="v" style="color:var(--clock-ok)">100%</div><div class="sub">real-time OK</div></nord-card>
+      <nord-card padding="m"><div class="k">Medicaid payer mix</div><div class="v">62%</div><div class="sub">Title XIX FFS</div></nord-card>
+      <nord-card padding="m"><div class="k">SLA to RN bedside</div><div class="v">3.2d</div><div class="sub">77% faster</div></nord-card>
+    </div>
+    <nord-banner variant="highlight" id="note"></nord-banner>
+    <div class="board" id="board"></div>
+  </nord-stack>
+
+  <script type="module">
+    import { clients, byId } from "../shared/fixtures.js";
+    import { icon } from "../shared/icons.js";
+    document.getElementById("note").innerHTML =
+      "Rachel ran X12 270/271 on every inbound referral and cleared eligibility before intake staff opened the queue.";
+    const cols = [
+      { h: "1 · Inbound triage", items: [{c:"c-arthur", b:'<nord-badge variant="danger">SLA 3h</nord-badge>'},{c:"c-ellie", b:'<nord-badge>Intake</nord-badge>'}] },
+      { h: "2 · 270/271 check", items: [{c:"c-maria", b:'<nord-badge variant="success">271 clean</nord-badge>'}] },
+      { h: "3 · F2F physician sign", items: [{c:"c-sam", b:'<nord-badge variant="warning">F2F recv</nord-badge>'}] },
+      { h: "4 · Bedside & scheduled", items: [{c:"c-ellie", b:'<nord-badge variant="highlight">Admitted</nord-badge>'}] },
+    ];
+    document.getElementById("board").innerHTML = cols.map((col) =>
+      `<div class="col"><h3>${col.h}</h3>${col.items.map((it) => {
+        const cl = byId(clients, it.c);
+        return `<nord-card padding="m" style="margin-bottom:10px">
+          <div class="row between"><strong>${cl.name}</strong>${it.b}</div>
+          <div class="sub">${cl.program} · DOB ${cl.dob}</div></nord-card>`;
+      }).join("")}</div>`).join("");
+    document.querySelectorAll("[data-icon]").forEach((s)=> s.innerHTML=icon(s.getAttribute("data-icon")));
+  </script>
+</body>
+</html>

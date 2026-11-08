@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Emergency 911 Dispatch — Nord hero</title>
+  <script src="../shared/nord-boot.js"></script>
+  <style>
+    body{ margin:0; background:#1a0608; color:#fff; }
+    .wrap{ padding:20px; display:flex; flex-direction:column; gap:14px; min-height:100vh; box-sizing:border-box; }
+    .hdr{ display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:.02em; }
+    .count{ font-size:4rem; font-weight:800; font-variant-numeric:tabular-nums; text-align:center;
+      color:#ff5b5b; letter-spacing:-.03em; line-height:1; }
+    .panel{ background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.14); border-radius:12px; padding:16px; }
+    .sub{ font-size:.8125rem; color:#f3c9cc; }
+    .pin{ font-size:2rem; font-weight:800; letter-spacing:.3em; font-variant-numeric:tabular-nums; }
+    .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    nord-button::part(button){ font-weight:700; }
+    .big-btn{ display:block; text-align:center; padding:18px; border-radius:12px; font-weight:800; font-size:1.05rem;
+      background:#e5111b; color:#fff; border:0; width:100%; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hdr"><span data-icon="alert"></span>&nbsp;EMERGENCY — FALL DETECTED</div>
+    <div class="panel" style="text-align:center">
+      <div class="sub">CAD dispatch auto-sends in</div>
+      <div class="count" id="count">0:45</div>
+      <div class="sub" id="who"></div>
+    </div>
+    <button class="big-btn">Cancel — I'm OK</button>
+    <div class="grid2">
+      <div class="panel"><div class="sub">Lockbox PIN</div><div class="pin">4 7 2 9</div></div>
+      <div class="panel"><div class="sub">Supervisor link</div>
+        <div style="font-weight:700;margin-top:4px">Patricia Nolan, RN</div>
+        <div class="sub">WebRTC connecting…</div></div>
+    </div>
+    <div class="panel" style="border-color:#ff8a8a">
+      <div class="sub">Critical alerts for responders</div>
+      <div style="font-weight:700;margin-top:4px">⚠ DNR on file · On anticoagulant (Eliquis)</div>
+    </div>
+  </div>
+  <script type="module">
+    import { clientName } from "../shared/fixtures.js";
+    import { icon } from "../shared/icons.js";
+    import { startCountdown } from "../shared/app.js";
+    document.getElementById("who").textContent = clientName("c-ellie") + " · in-home kiosk";
+    document.querySelectorAll("[data-icon]").forEach((s)=> s.innerHTML=icon(s.getAttribute("data-icon")));
+    startCountdown(document.getElementById("count"), 45, () => {
+      document.getElementById("count").textContent = "SENT";
+    });
+  </script>
+</body>
+</html>

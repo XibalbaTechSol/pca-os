@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wound CDS Exception — Nord hero</title>
+  <script src="../shared/nord-boot.js"></script>
+  <style>
+    body{ margin:0;} .wrap{ padding:14px; display:flex; flex-direction:column; gap:12px;}
+    .sub{ font-size:.75rem; color:var(--n-color-text-weaker,#6b7785);}
+    .stage{ display:flex; align-items:center; gap:10px;}
+    .chip{ padding:4px 10px; border-radius:9999px; font-weight:700; font-size:.8125rem;}
+    .s2{ background:var(--rachel-ai-bg); color:var(--rachel-ai);}
+    .s3{ background:color-mix(in srgb,var(--clock-crit) 15%,transparent); color:var(--clock-crit);}
+    .arrow{ color:var(--clock-crit); font-weight:700;}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nord-banner variant="danger"><strong>CDS exception — unmonitored wound deterioration.</strong></nord-banner>
+    <nord-card padding="l">
+      <div class="sub">Clinical decision support · ambient AI</div>
+      <h1 style="margin:4px 0 10px;font-size:1.2rem" id="client"></h1>
+      <div class="stage">
+        <span class="chip s2">Stage 2</span><span class="arrow">→</span><span class="chip s3">Stage 3</span>
+        <span class="sub" style="margin-left:auto">L heel · 72h</span>
+      </div>
+      <p style="font-size:.85rem;line-height:1.45;margin:12px 0 0">
+        Rachel detected progression beyond delegated scope. Under <strong>WI DHS 105.17</strong>,
+        PCW dressing delegation is <strong>revoked</strong> pending RN assessment.
+      </p>
+    </nord-card>
+    <nord-card padding="m">
+      <div class="row between"><span>PCW dressing delegation</span><nord-badge variant="danger">Revoked</nord-badge></div>
+      <div class="row between" style="margin-top:8px"><span>RN bedside assessment</span><nord-badge variant="warning">Required &lt; 24h</nord-badge></div>
+    </nord-card>
+    <nord-stack gap="s">
+      <nord-button variant="primary" expand><span data-icon="route"></span>&nbsp;Accept &amp; add to today's route</nord-button>
+      <nord-button expand><span data-icon="phone"></span>&nbsp;Call supervising physician</nord-button>
+    </nord-stack>
+  </div>
+  <script type="module">
+    import { clientName } from "../shared/fixtures.js";
+    import { icon } from "../shared/icons.js";
+    document.getElementById("client").textContent = clientName("c-arthur");
+    document.querySelectorAll("[data-icon]").forEach((s)=> s.innerHTML=icon(s.getAttribute("data-icon")));
+  </script>
+</body>
+</html>

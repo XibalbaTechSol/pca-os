@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Shift Kanban — Nord hero</title>
+  <script src="../shared/nord-boot.js"></script>
+  <style>
+    body{ margin:0;} .wrap{ padding:14px; display:flex; flex-direction:column; gap:12px;}
+    .sub{ font-size:.75rem; color:var(--n-color-text-weaker,#6b7785);}
+    .col h3{ margin:0 0 6px; font-size:.7rem; text-transform:uppercase; letter-spacing:.04em; color:var(--n-color-text-weaker,#6b7785);}
+    .task{ display:flex; align-items:center; gap:10px; padding:10px 2px; border-bottom:1px solid var(--n-color-border,#e5e8eb);}
+    .task:last-child{ border-bottom:0;}
+    .box{ width:20px;height:20px;border-radius:6px;border:1.5px solid var(--n-color-border,#c3c9cf);
+      display:inline-flex;align-items:center;justify-content:center;color:#fff;flex:0 0 auto;}
+    .task.done .box{ background:var(--clock-ok);border-color:var(--clock-ok);} .task.done .box svg{width:13px;height:13px;}
+    .task.now .box{ border-color:var(--rachel-ai);}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="row between">
+      <div><div class="sub">Shift · Arthur Kowalski</div><h1 style="margin:2px 0 0;font-size:1.2rem">Care tasks</h1></div>
+      <nord-badge variant="highlight" class="tnum">4 / 6 u</nord-badge>
+    </div>
+    <span class="badge-ai" data-icon="spark" style="align-self:flex-start;padding:3px 8px">&nbsp;Voice ADL autofill on</span>
+    <nord-card padding="m"><div class="col"><h3>In progress</h3>
+      <div class="task now"><span class="box"></span><span>Ambulation assist — walker to kitchen</span></div></div></nord-card>
+    <nord-card padding="m"><div class="col"><h3>Done</h3>
+      <div class="task done"><span class="box" data-icon="check"></span><span>Bathing</span></div>
+      <div class="task done"><span class="box" data-icon="check"></span><span>Dressing</span></div></div></nord-card>
+    <nord-card padding="m"><div class="col"><h3>To do</h3>
+      <div class="task"><span class="box"></span><span>Meal prep</span></div>
+      <div class="task"><span class="box"></span><span>Toileting</span></div></div></nord-card>
+    <nord-button variant="primary" expand><span data-icon="signature"></span>&nbsp;Seal shift &amp; client signature</nord-button>
+  </div>
+  <script type="module">
+    import { icon } from "../shared/icons.js";
+    document.querySelectorAll("[data-icon]").forEach((s)=> s.innerHTML=icon(s.getAttribute("data-icon")));
+  </script>
+</body>
+</html>
