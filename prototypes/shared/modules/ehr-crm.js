@@ -9,6 +9,7 @@ export default {
   shortLabel: "Client chart, e-MAR & vault",
   icon: "vitals",
   badge: "Unified",
+  category: "Clinical & Care",
   render(container, ctx) {
     renderAgencyWorkspace(container, this.tabId, ctx);
   },

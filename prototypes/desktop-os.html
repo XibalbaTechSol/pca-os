@@ -10,88 +10,381 @@
     html, body { height: 100%; margin: 0; }
     .os { display: flex; height: 100vh; overflow: hidden; }
 
-    /* ---- The ONE navigation rail (operational domains) ---- */
+    /* ---- The ONE navigation rail (Nord Navy & Snow White) ---- */
     .rail {
-      width: 264px; flex: 0 0 264px; display: flex; flex-direction: column;
-      border-right: 1px solid var(--n-color-border, #d5d9de);
-      background: var(--n-color-surface, #fff);
+      width: 256px; flex: 0 0 256px; display: flex; flex-direction: column;
+      border-right: 1px solid var(--nord1, #3b4252);
+      background: var(--nord0, #2e3440);
+      color: var(--nord6, #eceff4);
+      transition: width 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
     }
     .rail .brand {
-      display: flex; align-items: center; gap: 10px;
-      padding: 14px 16px; border-bottom: 1px solid var(--n-color-border, #d5d9de);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 16px; border-bottom: 1px solid rgba(216, 222, 233, 0.1);
+    }
+    .rail .brand .brand-info {
+      display: flex; align-items: center; gap: 10px; min-width: 0;
     }
     .rail .brand .logo {
-      width: 34px; height: 34px; flex: 0 0 auto; border-radius: 9px;
+      width: 34px; height: 34px; flex: 0 0 auto; border-radius: 8px;
       display: grid; place-items: center; color: #fff;
-      background: linear-gradient(135deg, var(--rachel-ai), color-mix(in srgb, var(--rachel-ai) 55%, #0ea5e9));
+      background: linear-gradient(135deg, var(--nord10, #5e81ac), var(--nord8, #88c0d0));
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
     }
     .rail .brand .logo svg { width: 19px; height: 19px; }
+    .rail-collapse-btn {
+      width: 28px; height: 28px; border-radius: 6px; border: 1px solid rgba(216, 222, 233, 0.15);
+      background: transparent; color: var(--nord4, #d8dee9); display: grid; place-items: center;
+      cursor: pointer; padding: 0; flex: 0 0 auto;
+    }
+    .rail-collapse-btn:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+    .rail-collapse-btn svg { width: 15px; height: 15px; transition: transform 0.2s; }
 
     .nav { flex: 1; overflow-y: auto; padding: 10px 8px; }
     .nav-lbl {
       font-size: .64rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
-      color: var(--n-color-text-weaker, #6b7785); padding: 10px 10px 6px;
+      color: var(--nord9, #81a1c1); padding: 10px 10px 6px;
     }
     .nav button {
       width: 100%; display: flex; align-items: center; gap: 10px;
-      padding: 9px 10px; margin-bottom: 2px; border: 0; border-radius: 8px;
+      padding: 9px 10px; margin-bottom: 2px; border: 0; border-radius: 7px;
       background: transparent; cursor: pointer; text-align: left;
       font: inherit; font-size: .82rem; font-weight: 600; line-height: 1.2;
-      color: var(--n-color-text, #11181c);
+      color: var(--nord4, #d8dee9);
     }
     .nav button .lbl { flex: 1; min-width: 0; }
-    .nav button svg { width: 17px; height: 17px; opacity: .7; flex: 0 0 auto; }
-    .nav button:hover { background: var(--n-color-surface-hover, #eef0f3); }
+    .nav button svg { width: 17px; height: 17px; color: var(--nord9, #81a1c1); flex: 0 0 auto; }
+    .nav button:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
     .nav button[aria-current="page"] {
-      background: var(--rachel-ai-bg); color: var(--rachel-ai);
+      background: var(--nord1, #3b4252); color: #ffffff;
+      box-shadow: inset 3px 0 0 var(--nord8, #88c0d0);
     }
-    .nav button[aria-current="page"] svg { opacity: 1; }
+    .nav button[aria-current="page"] svg { color: var(--nord8, #88c0d0); }
     .nav .tag {
       font-size: .6rem; font-weight: 700; padding: 1px 6px; border-radius: 999px;
-      background: var(--n-color-surface-raised, #f1f3f5); color: var(--n-color-text-weaker, #6b7785);
+      background: var(--nord2, #434c5e); color: var(--nord4, #d8dee9);
     }
-    .nav button[aria-current="page"] .tag { background: #fff; color: var(--rachel-ai); }
+    .nav button[aria-current="page"] .tag { background: var(--nord10, #5e81ac); color: #fff; }
+
+    /* Collapsed rail state: shrinks to icon dock */
+    .rail.collapsed {
+      width: 68px; flex: 0 0 68px;
+    }
+    .rail.collapsed .brand {
+      justify-content: center; padding: 12px 6px; flex-direction: column; gap: 8px; align-items: center;
+    }
+    .rail.collapsed .brand-text { display: none; }
+    .rail.collapsed .rail-collapse-btn svg { transform: rotate(180deg); }
+    .rail.collapsed .nav {
+      padding: 8px 6px; display: flex; flex-direction: column; align-items: center;
+    }
+    .rail.collapsed .nav-lbl {
+      width: 32px; height: 1px; margin: 8px auto; padding: 0; background: rgba(216, 222, 233, 0.15);
+      font-size: 0; overflow: hidden;
+    }
+    .rail.collapsed .nav button {
+      width: 48px; height: 44px; margin: 2px 0; padding: 0;
+      border-radius: 8px; justify-content: center; position: relative;
+    }
+    .rail.collapsed .nav button:hover {
+      background: rgba(255, 255, 255, 0.12); color: #ffffff;
+    }
+    .rail.collapsed .nav button[aria-current="page"] {
+      background: var(--nord1, #3b4252); color: #ffffff;
+      box-shadow: inset 3px 0 0 var(--nord8, #88c0d0);
+    }
+    .rail.collapsed .nav button .lbl {
+      display: none;
+    }
+    .rail.collapsed .nav button .tag {
+      display: block; position: absolute; top: 6px; right: 8px;
+      width: 7px; height: 7px; padding: 0; border-radius: 50%;
+      font-size: 0; line-height: 0; background: var(--nord8, #88c0d0);
+      box-shadow: 0 0 4px rgba(136, 192, 208, 0.8);
+    }
+    .rail.collapsed .nav button svg {
+      width: 20px; height: 20px;
+    }
+    .rail.collapsed .apps {
+      padding: 10px 6px 12px; display: flex; flex-direction: column; align-items: center;
+    }
+    .rail.collapsed .apps .nav-lbl,
+    .rail.collapsed .apps a span.app-title {
+      display: none;
+    }
+    .rail.collapsed .apps a {
+      width: 48px; height: 38px; margin: 2px 0; padding: 0;
+      justify-content: center; border-radius: 8px;
+    }
+    .rail.collapsed .apps a:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+    .rail.collapsed .apps a svg {
+      width: 18px; height: 18px;
+    }
 
     /* secondary: switch to the other apps (not a second domain nav) */
-    .rail .apps { border-top: 1px solid var(--n-color-border, #d5d9de); padding: 10px 8px 12px; }
+    .rail .apps { border-top: 1px solid rgba(216, 222, 233, 0.1); padding: 8px 8px 10px; }
     .rail .apps a {
       display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 7px;
-      font-size: .74rem; color: var(--n-color-text-weaker, #475569); text-decoration: none;
+      font-size: .74rem; color: var(--nord4, #d8dee9); text-decoration: none;
     }
-    .rail .apps a:hover { background: var(--n-color-surface-hover, #eef0f3); color: var(--n-color-text, #0f172a); }
-    .rail .apps a svg { width: 15px; height: 15px; opacity: .7; }
+    .rail .apps a:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
+    .rail .apps a svg { width: 15px; height: 15px; opacity: .8; color: var(--nord9, #81a1c1); }
+
+    /* Lower-left User Profile Pill & Flyout Menu */
+    .rail-user {
+      border-top: 1px solid rgba(216, 222, 233, 0.12);
+      padding: 10px 8px;
+      position: relative;
+      flex: 0 0 auto;
+    }
+    .rail-user-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 8px;
+      border-radius: 8px;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      text-align: left;
+      font: inherit;
+      color: var(--nord4, #d8dee9);
+      transition: background 0.15s, color 0.15s;
+    }
+    .rail-user-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+    .user-avatar-wrap {
+      position: relative;
+      flex: 0 0 auto;
+    }
+    .user-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--nord10, #5e81ac), var(--nord8, #88c0d0));
+      color: #ffffff;
+      font-weight: 700;
+      font-size: .82rem;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.25);
+      border: 1.5px solid var(--nord1, #3b4252);
+    }
+    .user-status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--nord14, #a3be8c);
+      position: absolute;
+      bottom: -1px;
+      right: -1px;
+      border: 2px solid var(--nord0, #2e3440);
+      box-shadow: 0 0 4px rgba(163, 190, 140, 0.8);
+    }
+    .user-info {
+      flex: 1;
+      min-width: 0;
+      line-height: 1.2;
+    }
+    .user-name {
+      display: block;
+      font-size: .8rem;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .user-role {
+      display: block;
+      font-size: .67rem;
+      color: var(--nord4, #d8dee9);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+    .user-chevron {
+      color: var(--nord9, #81a1c1);
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+    }
+    .user-chevron svg { width: 14px; height: 14px; }
+
+    /* Collapsed user profile in lower-left dock */
+    .rail.collapsed .rail-user {
+      padding: 10px 6px;
+      display: flex;
+      justify-content: center;
+    }
+    .rail.collapsed .rail-user-btn {
+      width: 48px;
+      height: 48px;
+      padding: 0;
+      justify-content: center;
+      border-radius: 8px;
+    }
+    .rail.collapsed .user-info,
+    .rail.collapsed .user-chevron {
+      display: none;
+    }
+
+    /* Flyout popup menu */
+    .rail-user-menu {
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 8px;
+      width: 250px;
+      background: #ffffff;
+      border: 1px solid var(--nord4, #d8dee9);
+      border-radius: 10px;
+      box-shadow: 0 12px 32px rgba(46, 52, 64, 0.22);
+      padding: 8px 0;
+      z-index: 1000;
+      display: none;
+      animation: menuFadeIn 0.15s ease-out;
+    }
+    .rail.collapsed .rail-user-menu {
+      left: 12px;
+    }
+    .rail-user-menu.open {
+      display: block;
+    }
+    @keyframes menuFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .rail-user-menu .menu-header {
+      padding: 8px 14px 10px;
+    }
+    .rail-user-menu .menu-header strong {
+      display: block;
+      font-size: .86rem;
+      color: var(--nord0, #2e3440);
+    }
+    .rail-user-menu .menu-header .muted {
+      font-size: .72rem;
+      color: var(--nord3, #4c566a);
+      margin-top: 1px;
+    }
+    .rail-user-menu .menu-agency-badge {
+      display: inline-block;
+      margin-top: 5px;
+      font-size: .65rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--nord6, #eceff4);
+      color: var(--nord10, #5e81ac);
+      border: 1px solid var(--nord5, #e5e9f0);
+    }
+    .rail-user-menu .menu-divider {
+      height: 1px;
+      background: var(--nord4, #e5e9f0);
+      margin: 6px 0;
+    }
+    .rail-user-menu .menu-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+      font: inherit;
+      font-size: .78rem;
+      font-weight: 600;
+      color: var(--nord0, #2e3440);
+      transition: background 0.12s;
+    }
+    .rail-user-menu .menu-item:hover {
+      background: var(--nord6, #eceff4);
+      color: var(--nord10, #5e81ac);
+    }
+    .rail-user-menu .menu-item svg {
+      width: 16px;
+      height: 16px;
+      color: var(--nord9, #81a1c1);
+      flex: 0 0 auto;
+    }
+    .rail-user-menu .menu-item.text-danger {
+      color: var(--nord11, #bf616a);
+    }
+    .rail-user-menu .menu-item.text-danger svg {
+      color: var(--nord11, #bf616a);
+    }
+    .rail-user-menu .menu-item.text-danger:hover {
+      background: rgba(191, 97, 106, 0.08);
+      color: var(--nord11, #bf616a);
+    }
+
+    /* Modal dialog styles for Settings & Module Configuration */
+    .nr-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(46, 52, 64, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 2000;
+      display: none;
+      place-items: center;
+      padding: 20px;
+    }
+    .nr-modal-backdrop.open {
+      display: grid;
+    }
+    .nr-modal-box {
+      width: 100%;
+      max-width: 680px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border: 1px solid var(--nord4, #d8dee9);
+      border-radius: 12px;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.25);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
 
     /* ---- Main surface ---- */
-    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; overflow: hidden; background: var(--nord6, #eceff4); }
 
     /* The ONE header */
     .desktop-topbar {
       display: flex; align-items: center; justify-content: space-between; gap: 14px;
-      padding: 12px 20px; background: var(--n-color-surface, #fff);
-      border-bottom: 1px solid var(--n-color-border, #d5d9de);
+      padding: 12px 20px; background: #ffffff;
+      border-bottom: 1px solid var(--nord4, #d8dee9);
     }
     .desktop-topbar .ctx { min-width: 0; }
     .desktop-topbar .ctx h1 {
       margin: 0; font-size: 1.05rem; line-height: 1.2;
-      display: flex; align-items: center; gap: 8px;
+      display: flex; align-items: center; gap: 8px; color: var(--nord0, #2e3440);
     }
-    .desktop-topbar .ctx h1 svg { width: 18px; height: 18px; color: var(--rachel-ai); }
-    .desktop-topbar .ctx p { margin: 2px 0 0; font-size: .76rem; color: var(--n-color-text-weaker, #6b7785); }
+    .desktop-topbar .ctx h1 svg { width: 18px; height: 18px; color: var(--nord10, #5e81ac); }
+    .desktop-topbar .ctx p { margin: 2px 0 0; font-size: .76rem; color: var(--nord3, #4c566a); }
     .desktop-topbar .actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
     .sso-pill {
       display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
       padding: 6px 11px; border-radius: 999px; font: inherit; font-size: .76rem; font-weight: 600;
-      border: 1px solid var(--n-color-border, #d5d9de); background: var(--n-color-surface, #fff);
-      color: var(--n-color-text, #11181c);
+      border: 1px solid var(--nord4, #d8dee9); background: #ffffff;
+      color: var(--nord0, #2e3440);
     }
-    .sso-pill:hover { background: var(--n-color-surface-hover, #eef0f3); }
+    .sso-pill:hover { background: var(--nord5, #e5e9f0); }
     .sso-pill svg { width: 15px; height: 15px; }
 
     .stage {
       flex: 1; overflow-y: auto; padding: 18px 20px 36px;
-      background:
-        radial-gradient(1100px 440px at 50% -12%, var(--rachel-ai-bg), transparent),
-        var(--n-color-background, #eef0f3);
+      background: var(--nord6, #eceff4);
     }
     .deskwrap { width: 100%; display: flex; flex-direction: column; gap: 14px; }
 
@@ -106,22 +399,71 @@
 </head>
 <body>
   <div class="os" id="os">
-    <!-- ONE navigation rail -->
+    <!-- ONE navigation rail (Collapsible Nord Navy Console) -->
     <aside class="rail" id="rail">
       <div class="brand">
-        <span class="logo" id="brandLogo"></span>
-        <div>
-          <strong style="font-size:.92rem;display:block;line-height:1.1">Nurse Rachel OS</strong>
-          <small style="font-size:.68rem;color:var(--n-color-text-weaker,#6b7785)">Agency Desktop · Port 7001</small>
+        <div class="brand-info">
+          <span class="logo" id="brandLogo"></span>
+          <div class="brand-text">
+            <strong style="font-size:.92rem;display:block;line-height:1.1;color:#fff">Nurse Rachel OS</strong>
+            <small style="font-size:.68rem;color:var(--nord4,#d8dee9)">Agency Desktop · Port 7001</small>
+          </div>
         </div>
+        <button type="button" class="rail-collapse-btn" id="railCollapseBtn" title="Collapse sidebar to icons (Ctrl+B)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
       </div>
       <nav class="nav" id="nav" aria-label="Agency operational domains"></nav>
       <div class="apps" id="apps">
         <div class="nav-lbl" style="padding:0 10px 6px">Switch app</div>
-        <a href="http://localhost:7002/rn-mobile.html"><span data-icon="route"></span> RN Field Companion</a>
-        <a href="http://localhost:7003/pcw-mobile.html"><span data-icon="pin"></span> PCW Field &amp; Job Portal</a>
-        <a href="http://localhost:7004/client-mobile.html"><span data-icon="heart"></span> Client &amp; Family Portal</a>
-        <a href="http://localhost:7000/index.html"><span data-icon="grid"></span> Platform Hub</a>
+        <a href="http://localhost:7002/rn-mobile.html" title="RN Field Companion"><span data-icon="route"></span> <span class="app-title">RN Field Companion</span></a>
+        <a href="http://localhost:7003/pcw-mobile.html" title="PCW Field &amp; Job Portal"><span data-icon="pin"></span> <span class="app-title">PCW Field &amp; Job Portal</span></a>
+        <a href="http://localhost:7004/client-mobile.html" title="Client &amp; Family Portal"><span data-icon="heart"></span> <span class="app-title">Client &amp; Family Portal</span></a>
+        <a href="http://localhost:7000/index.html" title="Platform Hub"><span data-icon="grid"></span> <span class="app-title">Platform Hub</span></a>
+      </div>
+
+      <!-- Lower-Left User Profile Pill & Flyout Menu -->
+      <div class="rail-user" id="railUser">
+        <button type="button" class="rail-user-btn" id="railUserBtn" title="Account preferences, settings &amp; sign out">
+          <div class="user-avatar-wrap">
+            <div class="user-avatar" id="railUserAvatar">PN</div>
+            <span class="user-status-dot" title="Active On-Duty"></span>
+          </div>
+          <div class="user-info">
+            <strong class="user-name" id="railUserName">Patricia Nolan, RN</strong>
+            <span class="user-role" id="railUserRole">Supervising Nurse</span>
+          </div>
+          <span class="user-chevron">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </span>
+        </button>
+
+        <!-- Flyout Menu (Settings & Logout) -->
+        <div class="rail-user-menu" id="railUserMenu">
+          <div class="menu-header">
+            <strong id="flyoutUserName">Patricia Nolan, RN, BSN</strong>
+            <div class="muted" id="flyoutUserEmail">patricia.n@lakeshorehealth.com</div>
+            <div class="menu-agency-badge">Lakeshore Health · WI-PCA-44910</div>
+          </div>
+          <div class="menu-divider"></div>
+          <button type="button" class="menu-item" id="menuItemSettings">
+            <span data-icon="settings"></span>
+            <span>Configure Modules &amp; Nav</span>
+          </button>
+          <button type="button" class="menu-item" id="menuItemSSO">
+            <span data-icon="google"></span>
+            <span>Switch Account / Google SSO</span>
+          </button>
+          <button type="button" class="menu-item" id="menuItemTheme">
+            <span data-icon="spark"></span>
+            <span>Toggle Theme (Light / Dark)</span>
+          </button>
+          <div class="menu-divider"></div>
+          <button type="button" class="menu-item text-danger" id="menuItemLogout">
+            <span data-icon="lock"></span>
+            <span>Lock Console &amp; Sign Out</span>
+          </button>
+        </div>
       </div>
     </aside>
 
@@ -144,9 +486,9 @@
     const app = APPS.agency;
     const qs = new URLSearchParams(location.search);
 
-    // The active workspace is a MODULE from the registry. ?tab= may carry either a
+    // The active workspace is a MODULE from the registry. ?tab= or ?module= may carry either a
     // module id or a legacy workspace tabId; getModule() resolves both.
-    let activeModule = getModule(qs.get("tab") || AGENCY_MODULES[0].id);
+    let activeModule = getModule(qs.get("tab") || qs.get("module") || AGENCY_MODULES[0].id);
 
     const el = (id) => document.getElementById(id);
 
@@ -176,21 +518,77 @@
       window.open(src, "_blank", "noopener");
     }
 
+    function getEnabledModuleIds() {
+      try {
+        const stored = localStorage.getItem("nr_enabled_modules");
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (err) {}
+      return AGENCY_MODULES.map((m) => m.id);
+    }
+
+    function saveEnabledModuleIds(ids) {
+      localStorage.setItem("nr_enabled_modules", JSON.stringify(ids));
+    }
+
     function renderNav() {
       const nav = el("nav");
-      nav.innerHTML = `<div class="nav-lbl">Operational domains</div>` + AGENCY_MODULES.map((m) => `
-        <button type="button" data-module="${m.id}" ${m.id === activeModule.id ? 'aria-current="page"' : ""}>
-          ${icon(m.icon)}
-          <span class="lbl">${m.label}</span>
-          ${m.badge ? `<span class="tag">${m.badge}</span>` : ""}
-        </button>
-      `).join("");
+      const enabledIds = getEnabledModuleIds();
+      const visibleModules = AGENCY_MODULES.filter((m) => enabledIds.includes(m.id));
+
+      let currentCategory = "";
+      let html = "";
+      for (const m of visibleModules) {
+        const cat = m.category || "Clinical & Care";
+        if (cat !== currentCategory) {
+          currentCategory = cat;
+          html += `<div class="nav-lbl" style="margin-top:${html ? '10px' : '0'};padding:4px 10px">${currentCategory}</div>`;
+        }
+        html += `
+          <button type="button" data-module="${m.id}" title="${m.label} (${m.shortLabel})" ${m.id === activeModule.id ? 'aria-current="page"' : ""}>
+            ${icon(m.icon)}
+            <span class="lbl">${m.label}</span>
+            ${m.badge ? `<span class="tag">${m.badge}</span>` : ""}
+          </button>
+        `;
+      }
+      nav.innerHTML = html;
       nav.querySelectorAll("[data-module]").forEach((b) => (b.onclick = () => setModule(b.getAttribute("data-module"))));
+    }
+
+    function initRailCollapse() {
+      const rail = el("rail");
+      const btn = el("railCollapseBtn");
+      const isCollapsed = localStorage.getItem("nr_rail_collapsed") === "1";
+      if (isCollapsed) {
+        rail.classList.add("collapsed");
+        if (btn) btn.title = "Expand sidebar (Ctrl+B)";
+      }
+
+      if (btn) {
+        btn.onclick = () => {
+          rail.classList.toggle("collapsed");
+          const nowCollapsed = rail.classList.contains("collapsed");
+          btn.title = nowCollapsed ? "Expand sidebar (Ctrl+B)" : "Collapse sidebar to icons (Ctrl+B)";
+          localStorage.setItem("nr_rail_collapsed", nowCollapsed ? "1" : "0");
+        };
+      }
+
+      window.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") {
+          e.preventDefault();
+          rail.classList.toggle("collapsed");
+          const nowCollapsed = rail.classList.contains("collapsed");
+          if (btn) btn.title = nowCollapsed ? "Expand sidebar (Ctrl+B)" : "Collapse sidebar to icons (Ctrl+B)";
+          localStorage.setItem("nr_rail_collapsed", nowCollapsed ? "1" : "0");
+        }
+      });
     }
 
     function renderHeader() {
       const state = getOSState();
-      const user = state.auth[appKey] || app.ssoSpec.defaultUser;
       const m = activeModule;
       el("header").innerHTML = `
         <div class="row" style="gap:12px;align-items:center;min-width:0">
@@ -202,17 +600,151 @@
         </div>
         <div class="actions">
           <nord-badge variant="success">Hermes-HIPAA · AIS ${state.aisScore.toFixed(2)} (${state.aisZone})</nord-badge>
-          <button class="sso-pill" id="ssoBtn" title="Enterprise SSO & Google Workspace identity">
-            ${icon("google")} <span>${user.name.split(",")[0]}</span>
-          </button>
-          <nord-button id="themeBtn" variant="plain" size="s" title="Toggle light / dark theme">${icon("settings")}</nord-button>
+          <nord-button id="btnHeaderConfig" variant="plain" size="s" title="Configure Modules">
+            ${icon("settings")}&nbsp;Configure Modules
+          </nord-button>
         </div>
       `;
       el("menuBtn").onclick = () => el("os").classList.toggle("nav-open");
-      el("ssoBtn").onclick = () => openAppSSOModal(appKey, () => render());
-      el("themeBtn").onclick = () => {
-        const isDark = document.documentElement.getAttribute("data-nr-theme") === "dark";
-        applyTheme(isDark ? "light" : "dark");
+      el("btnHeaderConfig").onclick = () => openModuleConfigModal();
+    }
+
+    function initUserProfileAndMenu() {
+      const state = getOSState();
+      const user = state.auth[appKey] || app.ssoSpec.defaultUser;
+      const initials = (user.name || "Patricia Nolan")
+        .split(" ")
+        .map((n) => n[0])
+        .slice(0, 2)
+        .join("")
+        .toUpperCase();
+
+      const avatarEl = el("railUserAvatar");
+      const nameEl = el("railUserName");
+      const roleEl = el("railUserRole");
+      const flyName = el("flyoutUserName");
+      const flyEmail = el("flyoutUserEmail");
+
+      if (avatarEl) avatarEl.textContent = initials || "PN";
+      if (nameEl) nameEl.textContent = user.name;
+      if (roleEl) roleEl.textContent = user.role || "Supervising Nurse";
+      if (flyName) flyName.textContent = user.name;
+      if (flyEmail) flyEmail.textContent = user.email || "patricia.n@lakeshorehealth.com";
+
+      const btn = el("railUserBtn");
+      const menu = el("railUserMenu");
+
+      if (btn && menu) {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          menu.classList.toggle("open");
+        };
+
+        document.addEventListener("click", (e) => {
+          if (!el("railUser").contains(e.target)) {
+            menu.classList.remove("open");
+          }
+        });
+      }
+
+      const itemSettings = el("menuItemSettings");
+      if (itemSettings) {
+        itemSettings.onclick = () => {
+          menu.classList.remove("open");
+          openModuleConfigModal();
+        };
+      }
+
+      const itemSSO = el("menuItemSSO");
+      if (itemSSO) {
+        itemSSO.onclick = () => {
+          menu.classList.remove("open");
+          openAppSSOModal(appKey, () => {
+            initUserProfileAndMenu();
+            render();
+          });
+        };
+      }
+
+      const itemTheme = el("menuItemTheme");
+      if (itemTheme) {
+        itemTheme.onclick = () => {
+          menu.classList.remove("open");
+          const isDark = document.documentElement.getAttribute("data-nr-theme") === "dark";
+          applyTheme(isDark ? "light" : "dark");
+        };
+      }
+
+      const itemLogout = el("menuItemLogout");
+      if (itemLogout) {
+        itemLogout.onclick = () => {
+          menu.classList.remove("open");
+          if (confirm("Lock agency console and sign out of session?")) {
+            alert("Session locked. Signed out of Lakeshore Health Agency Desktop.");
+            openAppSSOModal(appKey, () => {
+              initUserProfileAndMenu();
+              render();
+            });
+          }
+        };
+      }
+    }
+
+    function openModuleConfigModal() {
+      const modal = el("moduleConfigModal");
+      const container = el("moduleCheckboxesContainer");
+      const enabledIds = getEnabledModuleIds();
+
+      const categories = ["Clinical & Care", "Communications", "Operations & Compliance"];
+      let html = "";
+      for (const cat of categories) {
+        const catModules = AGENCY_MODULES.filter((m) => (m.category || "Clinical & Care") === cat);
+        html += `
+          <div style="border:1px solid var(--nord4,#d8dee9);border-radius:8px;padding:12px;background:var(--nord6,#eceff4)">
+            <strong style="font-size:.82rem;display:block;margin-bottom:8px;color:var(--nord1,#3b4252)">${cat} (${catModules.length} Modules)</strong>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));gap:8px">
+              ${catModules.map((m) => `
+                <label style="display:flex;align-items:flex-start;gap:8px;padding:8px 10px;background:#ffffff;border:1px solid var(--nord5,#e5e9f0);border-radius:6px;cursor:pointer">
+                  <input type="checkbox" class="nr-mod-check" value="${m.id}" ${enabledIds.includes(m.id) ? "checked" : ""} style="margin-top:2px" />
+                  <div style="font-size:.76rem;line-height:1.3">
+                    <strong style="display:block;color:var(--nord0,#2e3440)">${m.label}</strong>
+                    <span class="muted" style="font-size:.7rem">${m.shortLabel}</span>
+                  </div>
+                </label>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+      container.innerHTML = html;
+      modal.classList.add("open");
+
+      el("btnCloseModuleModal").onclick = () => modal.classList.remove("open");
+      el("btnCancelModuleConfig").onclick = () => modal.classList.remove("open");
+
+      el("btnSelectAllModules").onclick = () => {
+        container.querySelectorAll(".nr-mod-check").forEach((cb) => (cb.checked = true));
+      };
+
+      el("btnResetModuleDefaults").onclick = () => {
+        container.querySelectorAll(".nr-mod-check").forEach((cb) => (cb.checked = true));
+      };
+
+      el("btnSaveModuleConfig").onclick = () => {
+        const selected = [];
+        container.querySelectorAll(".nr-mod-check:checked").forEach((cb) => selected.push(cb.value));
+        if (selected.length === 0) {
+          alert("Please select at least one module to display.");
+          return;
+        }
+        saveEnabledModuleIds(selected);
+        modal.classList.remove("open");
+
+        if (!selected.includes(activeModule.id)) {
+          activeModule = getModule(selected[0]);
+          syncUrl();
+        }
+        render();
       };
     }
 
@@ -238,6 +770,37 @@
 
     el("brandLogo").innerHTML = icon("spark");
     render();
+    initUserProfileAndMenu();
+    initRailCollapse();
   </script>
+
+  <!-- Module Configuration Modal Dialog -->
+  <div class="nr-modal-backdrop" id="moduleConfigModal">
+    <div class="nr-modal-box">
+      <div class="row between" style="border-bottom:1px solid var(--nord4,#d8dee9);padding-bottom:12px">
+        <div>
+          <span class="badge-ai"><span data-icon="settings"></span> Agency OS Preferences</span>
+          <h2 style="margin:4px 0 2px;font-size:1.25rem;color:var(--nord0,#2e3440)">Configure Operational Modules</h2>
+          <p class="muted" style="margin:0;font-size:.78rem;color:var(--nord3,#4c566a)">
+            Customize which operational modules appear in the navigation rail. Changes are saved to your profile.
+          </p>
+        </div>
+        <nord-button size="s" variant="plain" id="btnCloseModuleModal">Close</nord-button>
+      </div>
+
+      <div id="moduleCheckboxesContainer" style="display:flex;flex-direction:column;gap:16px;margin:8px 0"></div>
+
+      <div class="row between" style="border-top:1px solid var(--nord4,#d8dee9);padding-top:14px;flex-wrap:wrap;gap:8px">
+        <div class="row" style="gap:8px">
+          <nord-button size="s" variant="plain" id="btnSelectAllModules">Select All</nord-button>
+          <nord-button size="s" variant="plain" id="btnResetModuleDefaults">Reset Defaults</nord-button>
+        </div>
+        <div class="row" style="gap:8px">
+          <nord-button size="s" variant="plain" id="btnCancelModuleConfig">Cancel</nord-button>
+          <nord-button size="s" variant="primary" id="btnSaveModuleConfig">Save &amp; Apply</nord-button>
+        </div>
+      </div>
+    </div>
+  </div>
 </body>
 </html>

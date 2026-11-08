@@ -1,244 +1,1078 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Nurse Rachel — Complete Agency Cloud Operating System</title>
-  <meta name="description" content="Nurse Rachel personal-care-agency cloud operating system: four unified applications, spec-defined navigation bars, per-app SSO/Google OAuth, Hermes-HIPAA agent harness, and all 71 mock screens." />
-  <script src="shared/nord-boot.js"></script>
-</head>
-<body>
-  <div class="console">
-    <!-- Global Cloud OS Header -->
-    <nord-header slot="header">
-      <h1 slot="title" class="row" style="gap:10px;margin:0;font-size:1.1rem">
-        <span class="badge-ai" data-icon="spark" style="padding:4px 8px"></span>
-        Nurse&nbsp;Rachel&nbsp;Cloud&nbsp;OS
-        <nord-badge variant="success">Hermes-HIPAA Enclave Active</nord-badge>
-        <nord-badge variant="highlight">All 71 Mocks + 4 Unified Apps</nord-badge>
-      </h1>
-      <div slot="end" class="row" style="gap:8px">
-        <nord-button id="ssoOverviewBtn" size="s" variant="primary">
-          <span data-icon="google"></span>&nbsp;Global SSO / Sign In
-        </nord-button>
-        <nord-button id="themeBtn" variant="plain" size="s">
-          <span data-icon="settings"></span>&nbsp;Toggle theme
-        </nord-button>
-      </div>
-    </nord-header>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_standard" name="shell-type"><title>Nurse Rachel Enterprise Clinical Platform</title><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"primary":"#5e81ac","primary-container":"#4c6f99","primary-fixed":"#88c0d0","primary-fixed-dim":"#81a1c1","on-primary":"#ffffff","on-primary-container":"#eceff4","on-primary-fixed":"#2e3440","on-primary-fixed-variant":"#3b4252","secondary":"#4c566a","secondary-container":"#e5e9f0","secondary-fixed":"#e5e9f0","on-secondary":"#ffffff","on-secondary-container":"#2e3440","tertiary":"#88c0d0","tertiary-container":"#81a1c1","tertiary-fixed":"#e5e9f0","tertiary-fixed-dim":"#d8dee9","on-tertiary":"#ffffff","on-tertiary-fixed-variant":"#2e3440","background":"#eceff4","surface":"#ffffff","surface-bright":"#ffffff","surface-dim":"#e5e9f0","surface-container-lowest":"#ffffff","surface-container-low":"#f4f6f9","surface-container":"#eceff4","surface-container-high":"#e5e9f0","surface-container-highest":"#d8dee9","on-surface":"#2e3440","on-surface-variant":"#434c5e","outline":"#4c566a","outline-variant":"#d8dee9","inverse-surface":"#2e3440","inverse-on-surface":"#eceff4","inverse-primary":"#88c0d0","error":"#bf616a","error-container":"#f2d8da","on-error":"#ffffff","on-error-container":"#7a1a24"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.375rem","xl":"0.5rem","2xl":"0.75rem","full":"9999px"},"spacing":{"space-xs":"0.25rem","space-sm":"0.5rem","space-md":"0.75rem","space-lg":"1rem","space-xl":"1.5rem"},"fontFamily":{"headline-xl":["Inter","sans-serif"],"headline-lg":["Inter","sans-serif"],"headline-md":["Inter","sans-serif"],"body-lg":["Inter","sans-serif"],"body-md":["Inter","sans-serif"],"body-sm":["Inter","sans-serif"],"label-md":["Inter","sans-serif"],"label-sm":["Inter","sans-serif"],"tabular-data":["JetBrains Mono","monospace"],"tabular-clock":["JetBrains Mono","monospace"]}}}};</script><style id="nord-clinical-landing">
+:root {
+  --nord0: #2e3440;
+  --nord1: #3b4252;
+  --nord2: #434c5e;
+  --nord3: #4c566a;
+  --nord4: #d8dee9;
+  --nord5: #e5e9f0;
+  --nord6: #eceff4;
+  --nord7: #8fbcbb;
+  --nord8: #88c0d0;
+  --nord9: #81a1c1;
+  --nord10: #5e81ac;
+  --nord11: #bf616a;
+  --nord12: #d08770;
+  --nord13: #ebcb8b;
+  --nord14: #a3be8c;
+  --nord15: #b48ead;
 
-    <main style="max-width:1240px;margin:0 auto;padding:24px 20px 56px">
-      <nord-stack gap="l">
-        <!-- Hero Banner with Nurse Rachel Clinical Avatar -->
-        <div class="nr-clinical-avatar-stage" style="padding:18px 20px">
-          <div class="nr-avatar-portrait" id="heroAvatarHost"></div>
-          <div style="flex:1">
-            <p class="muted" style="margin:0 0 4px;letter-spacing:.04em;text-transform:uppercase;font-size:.6875rem">
-              Personal Care Agency Cloud Operating System · Lakeshore Health Services (WI-PCA-44910)
-            </p>
-            <h2 style="margin:0 0 6px;font-size:1.65rem;letter-spacing:-.02em">
-              One Unified Agency Cloud OS. Four Spec-Navigated Applications. Zero Admin Burden.
-            </h2>
-            <p class="muted" style="margin:0;font-size:.86rem;line-height:1.45">
-              Powered by a proprietary agent harness forked from <strong>Hermes</strong> and hardened for HIPAA &amp; Wisconsin DHS 105.17 / 107.112.
-              <strong>Nurse Rachel</strong> unifies the configurable Office Desktop, RN Field Companion, PCW Handheld Portal (with on-device <code class="tnum">Rachel-Micro 1.8B</code> natural ADL variance &amp; Sandata painpoint resolution), and Client/Family Care Portal with a clinical avatar.
-            </p>
-          </div>
-        </div>
+  --n-color-accent: #5e81ac;
+  --n-bg: #eceff4;
+  --n-surface: #ffffff;
+  --n-border: #d8dee9;
+  --n-text: #2e3440;
+  --n-text-weak: #4c566a;
+}
 
-        <div data-rachel="Cleared 271 eligibility, matched a PCW, drafted the F-11133, resolved a 64 ft Sandata geofence drift via Kiosk BLE, and queued the 837P for today's 142-client census — 0 staff touches."
-             data-rachel-did="Hermes-HIPAA Sentinel"></div>
+html {
+  scroll-behavior: smooth;
+}
 
-        <!-- Multi-Port Independent Apps Banner -->
-        <nord-card padding="m" style="border-left:4px solid var(--rachel-ai);background:var(--n-color-surface-raised,#f8fafc)">
-          <div class="row between" style="flex-wrap:wrap;gap:10px">
-            <div>
-              <div class="row" style="gap:6px">
-                <span class="badge-ai" data-icon="spark"></span>
-                <strong style="font-size:.9rem">Independent Applications Running on Dedicated Ports</strong>
-                <nord-badge variant="success">Zero Double Nav Bars</nord-badge>
-              </div>
-              <p class="muted" style="margin:4px 0 0;font-size:.78rem">
-                Each application is built as an independent, single-purpose system with its own dedicated port, clean navigation, and optimized viewport:
-              </p>
-            </div>
-            <div class="row" style="gap:8px;flex-wrap:wrap">
-              <a href="http://localhost:7001/desktop-os.html" target="_blank" rel="noopener">
-                <nord-button size="s" variant="primary"><span data-icon="dashboard"></span>&nbsp;Desktop OS (:7001)</nord-button>
-              </a>
-              <a href="http://localhost:7002/rn-mobile.html" target="_blank" rel="noopener">
-                <nord-button size="s"><span data-icon="route"></span>&nbsp;RN Field (:7002)</nord-button>
-              </a>
-              <a href="http://localhost:7003/pcw-mobile.html" target="_blank" rel="noopener">
-                <nord-button size="s"><span data-icon="pin"></span>&nbsp;PCW Portal (:7003)</nord-button>
-              </a>
-              <a href="http://localhost:7004/client-mobile.html" target="_blank" rel="noopener">
-                <nord-button size="s"><span data-icon="heart"></span>&nbsp;Client Care (:7004)</nord-button>
-              </a>
-            </div>
-          </div>
-        </nord-card>
+body {
+  background-color: #eceff4 !important;
+  color: #2e3440 !important;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+}
 
-        <!-- The 5 Unified Surfaces (Desktop Webapp + Anywhere Staff Mobile Parity + RN + PCW + Client) -->
-        <div class="grid cols-2">
-          <!-- 1. Agency Desktop Cloud OS -->
-          <nord-card padding="l">
-            <div slot="header" class="row between" style="width:100%">
-              <h3 class="row" style="margin:0"><span data-icon="dashboard"></span>&nbsp;1. Agency Desktop Cloud OS (Office Webapp)</h3>
-              <nord-button size="s" data-open-sso="agency"><span data-icon="google"></span>&nbsp;Agency SSO</nord-button>
-            </div>
-            <p class="muted" style="margin:0 0 10px;font-size:.82rem">
-              <strong>Complete Office Staff &amp; Nurse Case Manager Workstation:</strong>
-              Features the <strong>6-Stage Referral → Prior Auth Approval Kanban</strong> (Referral Intake, ForwardHealth 270/271 Insurance Verification, Initial RN Assessment, 30-Day MD Face-to-Face &amp; HIPAA ROI, PA Compilation, PA Approval + Client/PCW SMS), <strong>TurboTax-Style Care Maximizer &amp; Dynamic PDF Auto-Filler</strong> (PA/RF F-11018, CMS-485, PCST F-11133), <strong>Dedicated Integrated EHR &amp; CRM + Saved EHR File Vault</strong>, and the <strong>Hermes-HIPAA Agent Harness + DHS/ForwardHealth RAG</strong>.
-            </p>
-            <div style="font-size:.73rem;margin-bottom:10px">
-              <strong>Spec-Defined Desktop TopNavBar:</strong>
-              <code>Kanban &amp; PA</code> · <code>TurboTax PDF</code> · <code>EHR &amp; CRM</code> · <code>ROI &amp; SMS</code> · <code>Rachel RAG</code> · <code>837P &amp; EVV</code> · <code>HR &amp; Audit</code>
-            </div>
-            <div slot="footer" class="row between" style="width:100%;flex-wrap:wrap;gap:6px">
-              <nord-badge variant="highlight">35 Desktop Screens + Full OS</nord-badge>
-              <div class="row" style="gap:6px;flex-wrap:wrap">
-                <a href="desktop-os.html"><nord-button size="s" variant="primary">Launch Desktop OS (:7001) →</nord-button></a>
-                <a href="app.html?app=agency&tab=turbotax-pdf&view=os"><nord-button size="s">TurboTax PDF</nord-button></a>
-                <a href="app.html?app=agency&tab=ehr-crm&view=os"><nord-button size="s">EHR &amp; CRM</nord-button></a>
-              </div>
-            </div>
-          </nord-card>
+/* Nord Primary Button & Color Overrides */
+.bg-primary {
+  background-color: #5e81ac !important;
+  color: #ffffff !important;
+}
 
-          <!-- 2. Agency Manager Mobile App (Anywhere-in-the-World Parity) -->
-          <nord-card padding="l">
-            <div slot="header" class="row between" style="width:100%">
-              <h3 class="row" style="margin:0"><span data-icon="phone"></span>&nbsp;2. Agency Manager Mobile (Anywhere Parity)</h3>
-              <nord-button size="s" data-open-sso="agency_mobile"><span data-icon="google"></span>&nbsp;Staff Mobile SSO</nord-button>
-            </div>
-            <p class="muted" style="margin:0 0 10px;font-size:.82rem">
-              <strong>100% Feature Parity with the Agency Desktop Webapp</strong> so Nurse Case Managers and office staff can manage their agency from anywhere in the world on mobile. Approve Prior Authorizations on the <strong>Referral → PA Kanban</strong>, run the <strong>TurboTax Care Maximizer &amp; PDF Auto-Filler</strong>, inspect the <strong>Integrated EHR &amp; CRM File Vault</strong>, receive signed <strong>ROIs</strong>, and send <strong>SMS/Push notifications</strong> to Clients and PCWs on the go.
-            </p>
-            <div style="font-size:.73rem;margin-bottom:10px">
-              <strong>Spec-Defined Mobile Parity NavBar:</strong>
-              <code>Kanban &amp; PA</code> · <code>TurboTax PDF</code> · <code>EHR &amp; CRM</code> · <code>ROI &amp; SMS</code> · <code>Rachel RAG</code> · <code>837P &amp; EVV</code> · <code>HR &amp; Audit</code>
-            </div>
-            <div slot="footer" class="row between" style="width:100%;flex-wrap:wrap;gap:6px">
-              <nord-badge variant="highlight">6 Mobile Admin Screens + 100% Desktop Parity</nord-badge>
-              <div class="row" style="gap:6px;flex-wrap:wrap">
-                <a href="app.html?app=agency_mobile&tab=roi-sms-esign&view=os"><nord-button size="s">Mobile ROI &amp; SMS</nord-button></a>
-                <a href="app.html?app=agency_mobile&tab=kanban-pa&view=os"><nord-button size="s" variant="primary">Launch Mobile Parity →</nord-button></a>
-              </div>
-            </div>
-          </nord-card>
+.text-primary {
+  color: #5e81ac !important;
+}
 
-          <!-- 3. RN Nurse Companion Field Mobile App -->
-          <nord-card padding="l">
-            <div slot="header" class="row between" style="width:100%">
-              <h3 class="row" style="margin:0"><span data-icon="route"></span>&nbsp;3. RN Field Companion Mobile App</h3>
-              <nord-button size="s" data-open-sso="rn"><span data-icon="google"></span>&nbsp;RN SSO</nord-button>
-            </div>
-            <p class="muted" style="margin:0 0 10px;font-size:.82rem">
-              <strong>Eliminates Administrative Burden</strong> by digitizing the entire Nurse visit ecosystem:
-              <strong>Initial Bedside Assessments (WI PCST F-11133)</strong>, <strong>60-Day Supervisory Visits (DHS 105.17)</strong>, <strong>Yearly Renewals (F-00366 / PA-RF F-11018)</strong>, and <strong>all Nurse-Client contacts</strong>. Features 4-Forms-in-1 Whisper Ambient Scribe &amp; AI Vision Wound CDS.
-            </p>
-            <div style="font-size:.73rem;margin-bottom:10px">
-              <strong>Spec-Defined Mobile BottomNavBar:</strong>
-              <code>Route &amp; Map</code> · <code>Visits &amp; 60d</code> · <code>AI Scribe (4-in-1)</code> · <code>Client Contact</code> · <code>SSO &amp; Screens</code>
-            </div>
-            <div slot="footer" class="row between" style="width:100%">
-              <nord-badge variant="highlight">10 Screens + Visit Ecosystem · Mobile</nord-badge>
-              <div class="row" style="gap:6px">
-                <a href="rn-mobile.html"><nord-button size="s" variant="primary">Launch RN App (:7002) →</nord-button></a>
-                <a href="app.html?app=rn&tab=ambient-scribe&view=os"><nord-button size="s">4-in-1 Scribe</nord-button></a>
-              </div>
-            </div>
-          </nord-card>
+.border-primary {
+  border-color: #5e81ac !important;
+}
 
-          <!-- 4. PCW Field & Job Portal Mobile App -->
-          <nord-card padding="l">
-            <div slot="header" class="row between" style="width:100%">
-              <h3 class="row" style="margin:0"><span data-icon="pin"></span>&nbsp;4. PCW Field &amp; Job Portal Mobile App</h3>
-              <nord-button size="s" data-open-sso="pcw"><span data-icon="google"></span>&nbsp;PCW SSO</nord-button>
-            </div>
-            <p class="muted" style="margin:0 0 10px;font-size:.82rem">
-              Streamlines ADLs via a <strong>small-resource on-device local agent (<code class="tnum">Rachel-Micro 1.8B</code>)</strong> that asks specific questions to check off Care Plan ADLs and introduce <strong>natural clinical variance</strong> for stress-free audits. Solves all <strong>Sandata EVV painpoints</strong>, and serves as the complete PCW portal for <strong>Education Videos &amp; Quizzes, I-9, W-2, ID OCR, WI DOJ Background Checks, Payroll Checkstubs, and Client/Office Comms</strong>.
-            </p>
-            <div style="font-size:.73rem;margin-bottom:10px">
-              <strong>Spec-Defined Mobile BottomNavBar:</strong>
-              <code>EVV &amp; Shift</code> · <code>AI ADL Tasks</code> · <code>Academy &amp; Quizzes</code> · <code>HR, I-9, W-2 &amp; Pay</code> · <code>Comms &amp; SSO</code>
-            </div>
-            <div slot="footer" class="row between" style="width:100%">
-              <nord-badge variant="highlight">9 Screens + Local AI + HR/Academy · Mobile</nord-badge>
-              <div class="row" style="gap:6px">
-                <a href="pcw-mobile.html"><nord-button size="s" variant="primary">Launch PCW App (:7003) →</nord-button></a>
-                <a href="app.html?app=pcw&tab=local-ai-adl&view=os"><nord-button size="s">Local AI ADLs</nord-button></a>
-              </div>
-            </div>
-          </nord-card>
+button.bg-primary, a.bg-primary {
+  background-color: #5e81ac !important;
+  color: #ffffff !important;
+  border-radius: 6px !important;
+}
 
-          <!-- 5. Client & Family Care Portal App -->
-          <nord-card padding="l" style="grid-column: 1 / -1">
-            <div slot="header" class="row between" style="width:100%">
-              <h3 class="row" style="margin:0"><span data-icon="heart"></span>&nbsp;5. Client &amp; Family Care Portal App (Mobile &amp; Home Kiosk)</h3>
-              <nord-button size="s" data-open-sso="client"><span data-icon="google"></span>&nbsp;Client SSO</nord-button>
-            </div>
-            <p class="muted" style="margin:0 0 10px;font-size:.82rem">
-              Features the <strong>Nurse Rachel AI Agent with a Professional Clinical Avatar</strong> to show and explain the Care Plan in plain language. Clients &amp; families can <strong>securely message their PCW or Nurse, request a Video Session or Voice Call with a Nurse, electronically sign ROIs &amp; PA-RF documents (auto-saved to EHR), view appointments/notifications, and log Hospital Visits or LTC Enrollment updates</strong>.
-            </p>
-            <div style="font-size:.73rem;margin-bottom:10px">
-              <strong>Spec-Defined Mobile BottomNavBar:</strong>
-              <code>Care Portal</code> · <code>Nurse Rachel Avatar</code> · <code>Plan &amp; Sign</code> · <code>Call &amp; Chat</code> · <code>Hospital/LTC &amp; SSO</code>
-            </div>
-            <div slot="footer" class="row between" style="width:100%">
-              <nord-badge variant="highlight">11 Screens + Clinical Avatar · Mobile &amp; Kiosk</nord-badge>
-              <div class="row" style="gap:6px">
-                <a href="client-mobile.html"><nord-button size="s" variant="primary">Launch Client App (:7004) →</nord-button></a>
-                <a href="app.html?app=client&tab=rachel-avatar&view=os"><nord-button size="s">Clinical Avatar</nord-button></a>
-              </div>
-            </div>
-          </nord-card>
-        </div>
+button.bg-primary:hover, a.bg-primary:hover {
+  background-color: #4c6f99 !important;
+}
 
-        <!-- Unified Cross-App Live Walkthrough -->
-        <nord-card padding="m">
-          <h3 slot="header" class="row"><span data-icon="route"></span>&nbsp;Follow Live Unified Workflows Across All Applications</h3>
-          <p class="muted" style="margin:0 0 8px;font-size:.82rem">
-            Every action in one app immediately updates the shared Cloud OS state, saves signed documents to the Client EHR Vault, and emits a signed Behavioral Commitment Chain (BCC) receipt across all surfaces:
+.nord-banner {
+  background: linear-gradient(135deg, #2e3440 0%, #3b4252 100%) !important;
+  color: #eceff4 !important;
+  border-top: 1px solid #434c5e;
+  border-bottom: 1px solid #434c5e;
+}
+
+.nord-banner h2 {
+  color: #ffffff !important;
+}
+
+.nord-card {
+  background: #ffffff !important;
+  border: 1px solid #d8dee9 !important;
+  box-shadow: 0 1px 3px rgba(46, 52, 64, 0.05) !important;
+  border-radius: 8px !important;
+}
+
+.nord-card:hover {
+  border-color: #88c0d0 !important;
+  box-shadow: 0 4px 12px rgba(46, 52, 64, 0.08) !important;
+}
+
+header {
+  background: rgba(255, 255, 255, 0.94) !important;
+  backdrop-filter: blur(12px) !important;
+  border-bottom: 1px solid #d8dee9 !important;
+}
+
+nav a {
+  color: #4c566a !important;
+}
+
+nav a:hover {
+  color: #2e3440 !important;
+  background-color: #e5e9f0 !important;
+}
+
+input[type="range"] {
+  accent-color: #5e81ac !important;
+}
+</style></head><body class="bg-background font-body-md text-body-md text-on-surface antialiased"><header class="fixed top-0 left-0 right-0 z-50 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 w-full px-space-xl flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-lg"><a class="flex items-center gap-space-sm group" data-path="overview" href="#"><div class="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-on-primary shadow-sm"><span class="material-symbols-outlined text-[20px]">clinical_notes</span></div><div class="flex flex-col"><span class="font-headline-md text-headline-md text-primary tracking-tight font-bold">Nurse Rachel</span><span class="font-label-sm text-label-sm text-secondary tracking-widest uppercase">Enterprise Clinical</span></div></a><div class="hidden 2xl:flex items-center gap-space-xs bg-surface-container-low px-space-sm py-space-xs rounded-lg border border-outline-variant/30"><span class="font-tabular-clock text-tabular-clock text-primary font-bold">DHS 105.17</span><span class="w-1 h-1 rounded-full bg-outline-variant"></span><span class="font-tabular-clock text-tabular-clock text-secondary">SANDATA ALT-EVV v3.4</span></div></div><nav class="hidden lg:flex items-center gap-1 font-label-md text-label-md"><a class="px-3 py-1.5 rounded-lg text-secondary hover:text-on-surface hover:bg-surface-container-low transition-all" data-path="compliance" href="#compliance">Regulatory Pillars</a><a class="px-3 py-1.5 rounded-lg text-secondary hover:text-on-surface hover:bg-surface-container-low transition-all" data-path="personas" href="#personas">Roles &amp; Workflows</a><a class="px-3 py-1.5 rounded-lg text-secondary hover:text-on-surface hover:bg-surface-container-low transition-all" data-path="roi-calculator" href="#roi-calculator">ROI Engine</a><a class="px-3 py-1.5 rounded-lg text-secondary hover:text-on-surface hover:bg-surface-container-low transition-all" data-path="pricing-and-plans" href="#pricing">Pricing &amp; Plans</a><a class="px-3 py-1.5 rounded-lg text-secondary hover:text-on-surface hover:bg-surface-container-low transition-all" data-path="case-study" href="#case-study">Case Study</a></nav><div class="flex items-center gap-2"><div class="hidden md:flex items-center gap-1 px-2 py-1 rounded-lg bg-surface-container-low border border-outline-variant/30 text-xs font-medium"><span class="text-secondary uppercase text-[10px] tracking-wider px-1 font-bold">Portals:</span><a href="http://localhost:7002/rn-mobile.html" title="RN Mobile Companion" class="px-2 py-1 rounded bg-white hover:bg-primary hover:text-white transition-all text-on-surface font-semibold border border-outline-variant/30">RN :7002</a><a href="http://localhost:7003/pcw-mobile.html" title="PCW Mobile Companion" class="px-2 py-1 rounded bg-white hover:bg-primary hover:text-white transition-all text-on-surface font-semibold border border-outline-variant/30">PCW :7003</a><a href="http://localhost:7004/client-mobile.html" title="Client / Family Care Portal" class="px-2 py-1 rounded bg-white hover:bg-primary hover:text-white transition-all text-on-surface font-semibold border border-outline-variant/30">Client :7004</a></div><button class="hidden sm:inline-flex items-center justify-center px-3 py-1.5 rounded-lg font-label-md text-label-md text-on-surface bg-white hover:bg-surface-container-low transition-all border border-outline-variant/40 shadow-sm" onclick="handleGoogleAuth()">Sign in</button><a class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg font-label-md text-label-md text-on-primary bg-primary hover:bg-primary-container transition-all shadow-sm font-semibold" href="http://localhost:7001/desktop-os.html"><span>Launch Agency OS (:7001)</span><span class="material-symbols-outlined text-[16px]">open_in_new</span></a></div></div></header><main class="w-full pt-16 bg-background min-h-screen"><div class="flex flex-col w-full">
+<!-- Top Notification Pill -->
+<section class="w-full bg-surface-container-high text-on-surface px-space-xl py-space-sm border-b border-outline-variant/30">
+<div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-space-sm text-body-sm">
+<div class="flex items-center gap-space-xs font-label-md">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+<span class="font-tabular-clock uppercase tracking-wide text-primary font-bold">WI ForwardHealth Alert:</span>
+<span class="text-on-surface-variant font-normal">2025 Wis. Admin. Code § DHS 105.17 EVV clawback protocols now active. Instant audit defense verification available.</span>
+</div>
+<a class="font-label-sm text-primary hover:text-primary-container inline-flex items-center gap-1 transition-colors font-semibold" href="#roi-calculator">
+        Run DHS 105.17 Recoupment Audit
+        <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</a>
+</div>
+</section>
+<!-- Hero Section -->
+<section class="relative w-full overflow-hidden bg-surface py-space-xl lg:py-24 border-b border-outline-variant/30">
+<!-- Subtle architectural ambient gradient mesh -->
+<div class="absolute inset-0 pointer-events-none opacity-30 bg-[radial-gradient(circle_at_20%_20%,#88c0d0_0%,transparent_40%),radial-gradient(circle_at_80%_80%,#81a1c1_0%,transparent_35%)]"></div>
+<div class="max-w-7xl mx-auto px-space-xl relative z-10">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
+<!-- Left: Headline and Call-to-Actions -->
+<div class="lg:col-span-7 flex flex-col gap-space-lg">
+<div class="flex flex-wrap items-center gap-space-xs">
+<span class="inline-flex items-center gap-1.5 px-space-sm py-[3px] rounded-full bg-surface-container-high text-primary font-label-sm border border-outline-variant/30 font-semibold">
+<span class="material-symbols-outlined text-[14px]">verified</span>
+              DHS 105.17 &amp; 21st CENTURY CURES ACT VALIDATED
+            </span>
+<span class="inline-flex items-center gap-1 px-space-sm py-[3px] rounded-full bg-tertiary-fixed text-on-surface font-label-sm border border-outline-variant/30 font-semibold">
+<span class="material-symbols-outlined text-[14px] text-primary">bolt</span>
+              SANDATA ALT-EVV v3.4 mTLS READY
+            </span>
+</div>
+<h1 class="font-headline-xl text-[2rem] sm:text-[2.75rem] lg:text-[3.25rem] leading-[1.1] text-on-surface font-bold tracking-tight">
+            The Autonomous Clinical Operating System for <span class="text-primary underline decoration-primary-fixed decoration-4 underline-offset-4">Wisconsin Medicaid</span> Personal Care Agencies
+          </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl leading-relaxed">
+            Automate RN 60-day supervisory scheduling, eliminate 100% of EVV recoupment risk with sub-second Sandata v3.4 mTLS sync, and auto-assemble ForwardHealth F-11018 &amp; F-11133 prior authorization packets.
           </p>
-          <nord-stack direction="horizontal" gap="s" wrap>
-            <a href="app.html?app=agency&tab=kanban-pa&view=os"><nord-button size="s">1 · Referral → PA Approval Kanban</nord-button></a>
-            <a href="app.html?app=agency&tab=turbotax-pdf&view=os"><nord-button size="s">2 · TurboTax Care Maximizer &amp; PDF Auto-Fill</nord-button></a>
-            <a href="app.html?app=agency&tab=ehr-crm&view=os"><nord-button size="s">3 · Integrated EHR &amp; CRM + File Vault</nord-button></a>
-            <a href="app.html?app=agency&tab=roi-sms-esign&view=os"><nord-button size="s">4 · ROI, E-Sign &amp; Client/PCW SMS</nord-button></a>
-            <a href="app.html?app=agency_mobile&tab=kanban-pa&view=os"><nord-button size="s">5 · Staff Mobile App (100% Parity)</nord-button></a>
-            <a href="app.html?app=rn&tab=ambient-scribe&view=os"><nord-button size="s">6 · RN 4-in-1 Ambient Scribe</nord-button></a>
-            <a href="app.html?app=pcw&tab=local-ai-adl&view=os"><nord-button size="s">7 · PCW Local Agent ADL Q&amp;A</nord-button></a>
-            <a href="app.html?app=client&tab=rachel-avatar&view=os"><nord-button size="s">8 · Client Nurse Rachel Avatar</nord-button></a>
-          </nord-stack>
-        </nord-card>
+<!-- CTAs -->
+<div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-space-md pt-space-xs">
+<!-- Google Workspace 1-Click CTA -->
+<button class="h-11 px-space-lg rounded-xl bg-surface-container-lowest text-on-surface font-label-md flex items-center justify-center gap-3 shadow-sm hover:bg-surface-container-low transition-all border border-outline-variant" onclick="handleGoogleAuth()">
+<svg class="w-5 h-5" viewBox="0 0 24 24">
+<path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path>
+<path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path>
+<path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05"></path>
+<path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335"></path>
+</svg>
+<span class="font-semibold">Sign up with Google Workspace</span>
+</button>
+<!-- Launch Agency OS -->
+<a class="h-11 px-space-lg rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-md flex items-center justify-center gap-2 shadow-sm transition-all font-semibold" href="http://localhost:7001/desktop-os.html">
+<span class="">Launch Agency Desktop OS (:7001)</span>
+<span class="material-symbols-outlined text-[18px]">open_in_new</span>
+</a>
+<!-- 30-Day Pilot Action (Opens Direct Registration Modal) -->
+<button class="h-11 px-space-md rounded-xl bg-surface-container-high hover:bg-surface-container text-on-surface font-label-md flex items-center justify-center gap-2 shadow-sm transition-all border border-outline-variant/30 font-medium" onclick="openRegistrationModal()">
+<span class="">30-Day Agency Pilot</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+<!-- Demo Link -->
+<button class="h-11 px-space-md rounded-xl bg-surface-container-high hover:bg-surface-container text-on-surface font-label-md flex items-center justify-center gap-1.5 transition-all border border-outline-variant/30 font-medium" onclick="openDemoModal()">
+<span class="material-symbols-outlined text-[18px] text-primary">play_circle</span>
+<span class="">15-Min Demo</span>
+</button>
+</div>
+<!-- Trust Badges Bar -->
+<div class="pt-space-md">
+<span class="font-label-sm text-secondary uppercase tracking-wider block mb-space-xs">Wisconsin Agency Regulatory Verification:</span>
+<div class="flex flex-wrap items-center gap-x-space-md gap-y-space-xs text-on-surface-variant font-label-sm">
+<span class="inline-flex items-center gap-1 text-on-surface font-semibold">
+<span class="material-symbols-outlined text-[16px] text-primary">task_alt</span>
+                WI DHS 105.17 Certified
+              </span>
+<span class="inline-flex items-center gap-1 text-on-surface font-semibold">
+<span class="material-symbols-outlined text-[16px] text-primary">cloud_done</span>
+                Sandata Alt-EVV v3.4 mTLS
+              </span>
+<span class="inline-flex items-center gap-1 text-on-surface font-semibold">
+<span class="material-symbols-outlined text-[16px] text-primary">security</span>
+                100% Recoupment Guarantee
+              </span>
+<span class="inline-flex items-center gap-1 text-on-surface font-semibold">
+<span class="material-symbols-outlined text-[16px] text-primary">lock</span>
+                SOC-2 Type II &amp; HIPAA BAA
+              </span>
+<span class="inline-flex items-center gap-1 text-on-surface font-semibold">
+<span class="material-symbols-outlined text-[16px] text-primary">swap_horiz</span>
+                ForwardHealth 837P/835 EDI
+              </span>
+</div>
+</div>
+</div>
+<!-- Right: Live Telemetry & Console Card -->
+<div class="lg:col-span-5 relative">
+<!-- Ambient card glow -->
+<div class="absolute -inset-2 bg-gradient-to-r from-primary-fixed-dim/30 to-tertiary-fixed-dim/30 rounded-full blur-2xl"></div>
+<div class="relative bg-surface-container-lowest rounded-xl p-space-lg shadow-xl flex flex-col gap-space-md">
+<!-- Console Header -->
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="w-3 h-3 rounded-full bg-primary flex items-center justify-center">
+<span class="w-1.5 h-1.5 rounded-full bg-on-primary animate-ping"></span>
+</span>
+<span class="font-headline-md text-headline-md text-on-surface">Wisconsin Alt-EVV NOC</span>
+</div>
+<span class="font-tabular-clock text-tabular-clock px-space-xs py-[2px] rounded-md bg-surface-container-low text-primary">
+                mTLS CONNECTED · 0.18s
+              </span>
+</div>
+<!-- Visual Hero Snapshot of Clinical Supervision in Action -->
+<div class="w-full h-36 rounded-xl overflow-hidden relative shadow-sm">
+<img class="w-full h-full object-cover" data-alt="A professional registered nurse supervisor using a sleek digital tablet during a home health care visit in Wisconsin, soft clinical light, precise medical equipment on background, modern teal and navy aesthetic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDULkWFy_TGBTkwATvT5tkjPgWQexsi8P_X6f2fTcqbrevjdW8iIFK0mZB4UgCYg8umPGK6gMz8t1utd3KZPuJ9Ud75rXjeedXk7du9h8AUHXGIo5DHVd4RZeaANb6RGkB1gGpzoxX7VSnNNdLhgaZjXX0IsFNuZ-V_-3XMu_HHjUhBbRawN4YXFyJGuhxhgaZ1dxPostvBdjRIiOp6AVxhLfRE14cPLibETK4Oijo">
+<div class="absolute inset-0 bg-gradient-to-t from-inverse-surface/80 via-transparent to-transparent flex items-end p-space-sm">
+<div class="text-inverse-on-surface font-label-sm flex items-center justify-between w-full">
+<span class="">Active Client: Eleanor Vance (#WI-MED-99402)</span>
+<span class="font-tabular-data text-primary-fixed">Day 52 of 60</span>
+</div>
+</div>
+</div>
+<!-- Telemetry Metrics Grid -->
+<div class="grid grid-cols-3 gap-space-xs bg-surface-container-low p-space-sm rounded-xl">
+<div class="flex flex-col">
+<span class="font-label-sm text-secondary uppercase">Geofence Lock</span>
+<span class="font-tabular-data text-lg font-semibold text-primary">99.94%</span>
+<span class="font-label-sm text-secondary">radius &lt; 45ft</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-secondary uppercase">Clawback Risk</span>
+<span class="font-tabular-data text-lg font-semibold text-primary">$0.00</span>
+<span class="font-label-sm text-secondary">1.4M Care Hrs</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-secondary uppercase">EDI 837P Pass</span>
+<span class="font-tabular-data text-lg font-semibold text-primary">99.8%</span>
+<span class="font-label-sm text-secondary">Clean 1st pass</span>
+</div>
+</div>
+<!-- Active Supervisory Shift Countdown -->
+<div class="bg-surface-container-high/60 rounded-xl p-space-sm flex flex-col gap-space-xs">
+<div class="flex items-center justify-between font-label-md">
+<span class="text-on-surface font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-primary">alarm</span>
+                  RN Supervision Clock (§ 105.17(2)(b))
+                </span>
+<span class="font-tabular-clock text-error font-semibold">T-minus 8 Days</span>
+</div>
+<div class="w-full bg-surface-container-highest h-2 rounded-full overflow-hidden">
+<div class="bg-primary h-full rounded-full transition-all duration-500" style="width: 86.6%;"></div>
+</div>
+<div class="flex items-center justify-between font-body-sm text-secondary">
+<span class="">Last in-person visit: Apr 08</span>
+<span class="text-on-surface font-medium">Auto-dispatch queued to RN Rachel M.</span>
+</div>
+</div>
+<!-- Micro Audit Feed -->
+<div class="space-y-space-xs text-body-sm font-tabular-data">
+<div class="flex items-center justify-between p-space-xs rounded-lg bg-surface-container-lowest">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[14px] text-primary">done_all</span>
+<span class="text-on-surface truncate max-w-[210px]">Sandata Alt-EVV v3.4 Payload #88391</span>
+</div>
+<span class="font-label-sm px-1.5 py-0.5 rounded bg-primary-fixed text-on-primary-fixed">HTTP 200 OK</span>
+</div>
+<div class="flex items-center justify-between p-space-xs rounded-lg bg-surface-container-lowest">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[14px] text-tertiary">auto_awesome</span>
+<span class="text-on-surface truncate max-w-[210px]">F-11133 PCST Clinical Scribe</span>
+</div>
+<span class="font-label-sm px-1.5 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed-variant">PA Validated</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Pillar Feature Deep-Dives -->
+<section class="w-full bg-surface-container-low py-space-xl lg:py-24" id="compliance">
+<div class="max-w-7xl mx-auto px-space-xl flex flex-col gap-space-xl">
+<!-- Section Header -->
+<div class="flex flex-col items-center text-center max-w-3xl mx-auto gap-space-xs">
+<span class="font-label-md text-primary tracking-widest uppercase bg-surface-container-high px-space-sm py-[2px] rounded-full">Engineered Specifically For Wisconsin Title XIX</span>
+<h2 class="font-headline-xl text-[1.875rem] sm:text-[2.25rem] text-on-surface font-semibold tracking-tight">
+          Four Regulatory Pillars That Safeguard Wisconsin Medicaid Agencies
+        </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">
+          General home care platforms do not understand Wisconsin Department of Health Services mandates. Nurse Rachel enforces exact DHS 105.17 and ForwardHealth requirements out of the box.
+        </p>
+</div>
+<!-- Bento-style Pillars -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-lg">
+<!-- Pillar 1 -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow">
+<div class="flex flex-col gap-space-md">
+<div class="w-12 h-12 rounded-xl bg-primary-fixed flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[26px]">schedule</span>
+</div>
+<div class="flex flex-col gap-space-xs">
+<span class="font-label-sm text-secondary uppercase tracking-wider">PILLAR 01 · DHS 105.17(2)(b)</span>
+<h3 class="font-headline-md text-headline-md text-on-surface font-semibold">Autonomous RN Supervisory Sentinel</h3>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+              Real-time countdown clocks track every Wisconsin PCW client. Automated dispatches notify supervising RNs at Day 50 and Day 58, with turn-by-turn mobile field routing and pre-compiled clinical evaluation questionnaires.
+            </p>
+</div>
+<div class="mt-space-lg pt-space-sm bg-surface-container-low rounded-lg p-space-sm">
+<div class="flex items-center justify-between font-label-sm text-on-surface">
+<span class="">Supervisory Clock Slip:</span>
+<span class="font-tabular-data text-primary font-bold">0.00%</span>
+</div>
+</div>
+</div>
+<!-- Pillar 2 -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow">
+<div class="flex flex-col gap-space-md">
+<div class="w-12 h-12 rounded-xl bg-tertiary-fixed flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined text-[26px]">pin_drop</span>
+</div>
+<div class="flex flex-col gap-space-xs">
+<span class="font-label-sm text-secondary uppercase tracking-wider">PILLAR 02 · 21ST CENTURY CURES</span>
+<h3 class="font-headline-md text-headline-md text-on-surface font-semibold">Native Sandata Alt-EVV v3.4 Engine</h3>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+              Direct mutual-TLS (mTLS) REST API handshake with Sandata's Wisconsin clearinghouse. Built-in 8-minute rounding rules, dual GPS coordinate verification, and zero manual spreadsheet CSV exports.
+            </p>
+</div>
+<div class="mt-space-lg pt-space-sm bg-surface-container-low rounded-lg p-space-sm">
+<div class="flex items-center justify-between font-label-sm text-on-surface">
+<span class="">Sync Latency:</span>
+<span class="font-tabular-data text-tertiary font-bold">&lt; 350ms</span>
+</div>
+</div>
+</div>
+<!-- Pillar 3 -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow">
+<div class="flex flex-col gap-space-md">
+<div class="w-12 h-12 rounded-xl bg-primary-fixed-dim flex items-center justify-center text-on-primary-fixed">
+<span class="material-symbols-outlined text-[26px]">contract_edit</span>
+</div>
+<div class="flex flex-col gap-space-xs">
+<span class="font-label-sm text-secondary uppercase tracking-wider">PILLAR 03 · PRIOR AUTHORIZATION</span>
+<h3 class="font-headline-md text-headline-md text-on-surface font-semibold">AI Clinical Scribe &amp; Autofill Studio</h3>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+              Auto-generates ForwardHealth F-11018 (Prior Authorization Request) and F-11133 (Personal Care Screening Tool) in under 12 minutes. RN audio notes are mapped into medical necessity justification with 99.8% precision.
+            </p>
+</div>
+<div class="mt-space-lg pt-space-sm bg-surface-container-low rounded-lg p-space-sm">
+<div class="flex items-center justify-between font-label-sm text-on-surface">
+<span class="">Assembly Velocity:</span>
+<span class="font-tabular-data text-primary font-bold">12 min vs 4 hrs</span>
+</div>
+</div>
+</div>
+<!-- Pillar 4 -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow">
+<div class="flex flex-col gap-space-md">
+<div class="w-12 h-12 rounded-xl bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed">
+<span class="material-symbols-outlined text-[26px]">receipt_long</span>
+</div>
+<div class="flex flex-col gap-space-xs">
+<span class="font-label-sm text-secondary uppercase tracking-wider">PILLAR 04 · TITLE XIX BILLING</span>
+<h3 class="font-headline-md text-headline-md text-on-surface font-semibold">Direct ForwardHealth EDI 837P/835</h3>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+              Convert Sandata verified visits straight into compliant HIPAA X12 837P claims batches. Auto-ingest 999 Functional Acknowledgements and reconcile 835 Electronic Remittance Advice line-by-line automatically.
+            </p>
+</div>
+<div class="mt-space-lg pt-space-sm bg-surface-container-low rounded-lg p-space-sm">
+<div class="flex items-center justify-between font-label-sm text-on-surface">
+<span class="">First-Pass Denial Rate:</span>
+<span class="font-tabular-data text-primary font-bold">0.2%</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Feature Interactive Diagram Snapshot -->
+<div class="bg-surface-container-lowest rounded-xl p-space-xl shadow-sm">
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-space-lg items-center">
+<div class="flex flex-col gap-space-sm">
+<span class="font-label-md text-primary uppercase tracking-wider">Automated Audit Trail Visualizer</span>
+<h4 class="font-headline-lg text-headline-lg text-on-surface font-semibold">How Wisconsin Auditors Review Your Agency In 1-Click</h4>
+<p class="font-body-md text-body-md text-on-surface-variant">
+              When the state requests 10 client charts, don't dig through paper binders. Generate a cryptographically signed, timestamped DHS 105.17 binder complete with GPS breadcrumbs, RN signature logs, and ForwardHealth crosswalks.
+            </p>
+<div class="pt-space-xs">
+<a class="font-label-md text-primary font-semibold hover:underline inline-flex items-center gap-1" href="#demo" onclick="openDemoModal()">
+                Explore a sample DHS 105.17 inspection packet
+                <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+</a>
+</div>
+</div>
+<div class="lg:col-span-2 bg-surface-container-low rounded-xl p-space-md">
+<div class="flex items-center justify-between pb-space-sm">
+<span class="font-label-sm text-secondary uppercase font-semibold">State Survey Defense Architecture</span>
+<span class="font-tabular-clock text-primary bg-primary-fixed px-2 py-0.5 rounded text-label-sm">Tamper-Proof Audit Vault</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-space-sm">
+<div class="bg-surface-container-lowest p-space-sm rounded-lg flex flex-col gap-1">
+<span class="font-label-sm text-secondary">Step 1: Caregiver Punch</span>
+<span class="font-tabular-data text-body-sm font-semibold text-on-surface">Geofence (32.4m) Valid</span>
+<span class="font-label-sm text-primary">Sandata mTLS ACK 200</span>
+</div>
+<div class="bg-surface-container-lowest p-space-sm rounded-lg flex flex-col gap-1">
+<span class="font-label-sm text-secondary">Step 2: RN 60-Day Review</span>
+<span class="font-tabular-data text-body-sm font-semibold text-on-surface">Physician Order Signed</span>
+<span class="font-label-sm text-primary">Auto-eFax Transmitted</span>
+</div>
+<div class="bg-surface-container-lowest p-space-sm rounded-lg flex flex-col gap-1">
+<span class="font-label-sm text-secondary">Step 3: EDI Settlement</span>
+<span class="font-tabular-data text-body-sm font-semibold text-on-surface">Claim 837P Matched</span>
+<span class="font-label-sm text-primary">835 ERA Zero Balance</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Agency ROI & Savings Calculator Matrix -->
+<section class="w-full bg-surface py-space-xl lg:py-24" id="roi-calculator">
+<div class="max-w-7xl mx-auto px-space-xl flex flex-col gap-space-xl">
+<div class="flex flex-col items-center text-center max-w-3xl mx-auto gap-space-xs">
+<span class="font-label-md text-primary tracking-widest uppercase bg-surface-container-high px-space-sm py-[2px] rounded-full">Financial Resilience For Medicaid Operators</span>
+<h2 class="font-headline-xl text-[1.875rem] sm:text-[2.25rem] text-on-surface font-semibold tracking-tight">
+          Quantified ROI: Traditional Manual Agency vs. Nurse Rachel
+        </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">
+          Wisconsin Medicaid margins are unforgiving. Here is what happens when you automate RN oversight, EVV matching, and PA creation.
+        </p>
+</div>
+<!-- ROI Interactive Matrix Card -->
+<div class="bg-surface-container-lowest rounded-xl shadow-lg p-space-lg lg:p-space-xl">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl">
+<!-- Left: Sliders and Inputs -->
+<div class="lg:col-span-5 flex flex-col gap-space-md">
+<h3 class="font-headline-md text-headline-md text-on-surface">Configure Your Agency Profile</h3>
+<div class="flex flex-col gap-space-xs">
+<div class="flex justify-between font-label-md">
+<span class="text-on-surface">Active Title XIX PCW Clients:</span>
+<span class="font-tabular-data text-primary font-bold" id="clientCountLabel">50 Clients</span>
+</div>
+<input class="w-full accent-primary h-2 bg-surface-container-high rounded-lg cursor-pointer" id="clientSlider" max="250" min="15" oninput="updateCalculator()" step="5" type="range" value="50">
+<div class="flex justify-between text-body-sm text-secondary font-tabular-data">
+<span class="">15 Clients</span>
+<span class="">100</span>
+<span class="">250+ Clients</span>
+</div>
+</div>
+<div class="flex flex-col gap-space-xs">
+<div class="flex justify-between font-label-md">
+<span class="text-on-surface">Supervising RN Hourly Cost:</span>
+<span class="font-tabular-data text-primary font-bold" id="rnRateLabel">$55 / hour</span>
+</div>
+<input class="w-full accent-primary h-2 bg-surface-container-high rounded-lg cursor-pointer" id="rnRateSlider" max="85" min="40" oninput="updateCalculator()" step="5" type="range" value="55">
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-space-xs">
+<span class="font-label-sm text-secondary uppercase font-semibold">Standard WI Audit Hazard Constants</span>
+<ul class="text-body-sm text-on-surface-variant space-y-1">
+<li class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+                  State Recoupment Average: $840 / non-compliant visit
+                </li>
+<li class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+                  PA Resubmission Lag: 14 business days delayed cash flow
+                </li>
+</ul>
+</div>
+</div>
+<!-- Right: Dynamic Outcome Display -->
+<div class="lg:col-span-7 flex flex-col justify-between bg-surface-container-low rounded-xl p-space-lg">
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-space-md pb-space-lg">
+<!-- Metric 1 -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl flex flex-col gap-1">
+<span class="font-label-sm text-secondary uppercase">RN Admin Overhead</span>
+<div class="flex items-baseline gap-2">
+<span class="font-tabular-data text-2xl font-bold text-primary" id="rnHoursSaved">13.2 hrs</span>
+<span class="font-label-sm text-secondary">/ week saved</span>
+</div>
+<span class="text-body-sm text-on-surface-variant">45 mins vs 14 hrs/wk</span>
+</div>
+<!-- Metric 2 -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl flex flex-col gap-1">
+<span class="font-label-sm text-secondary uppercase">Audit Clawback Exposure</span>
+<div class="flex items-baseline gap-2">
+<span class="font-tabular-data text-2xl font-bold text-primary">$0.00</span>
+<span class="font-label-sm text-secondary">Guaranteed</span>
+</div>
+<span class="text-body-sm text-on-surface-variant">Prevents ~$42,000 loss</span>
+</div>
+<!-- Metric 3 -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl flex flex-col gap-1">
+<span class="font-label-sm text-secondary uppercase">ForwardHealth Claim Denial</span>
+<div class="flex items-baseline gap-2">
+<span class="font-tabular-data text-2xl font-bold text-primary">0.2%</span>
+<span class="font-label-sm text-secondary">vs 8.4% avg</span>
+</div>
+<span class="text-body-sm text-on-surface-variant">Clean first-pass 837P</span>
+</div>
+</div>
+<!-- Big Impact Stat Box -->
+<div class="bg-primary text-on-primary rounded-xl p-space-lg flex flex-col sm:flex-row items-center justify-between gap-space-md">
+<div class="flex flex-col">
+<span class="font-label-md text-primary-fixed uppercase tracking-wider">Estimated Annual Agency Net Margin Boost</span>
+<div class="flex items-baseline gap-2">
+<span class="font-tabular-data text-3xl sm:text-4xl font-bold" id="annualSavings">+$70,252</span>
+<span class="font-label-md text-on-primary">/ year</span>
+</div>
+<span class="text-body-sm text-on-primary/80">Calculated on recovered RN hours, zero EVV clawbacks, and faster cash cycle.</span>
+</div>
+<button class="h-11 px-space-lg rounded-xl bg-surface-container-lowest text-on-surface font-label-md whitespace-nowrap hover:bg-surface-container-high transition-colors shadow-md" onclick="handleGoogleAuth()">
+                Lock In Savings With Pilot
+              </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Interactive Persona Experience Teaser -->
+<section class="w-full bg-surface-container-low py-space-xl lg:py-24" id="personas">
+<div class="max-w-7xl mx-auto px-space-xl flex flex-col gap-space-xl">
+<div class="flex flex-col items-center text-center max-w-3xl mx-auto gap-space-xs">
+<span class="font-label-md text-primary tracking-widest uppercase bg-surface-container-high px-space-sm py-[2px] rounded-full">One Unified Platform · Four Distinct Roles</span>
+<h2 class="font-headline-xl text-[1.875rem] sm:text-[2.25rem] text-on-surface font-semibold tracking-tight">
+          Engineered for Everyone in the Personal Care Delivery Chain
+        </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">
+          Click below to experience how Nurse Rachel transforms day-to-day operations for every stakeholder.
+        </p>
+</div>
+<!-- Persona Tabs -->
+<div class="flex justify-center">
+<div class="inline-flex bg-surface-container p-1 rounded-xl gap-1 overflow-x-auto max-w-full">
+<button class="persona-tab px-space-md py-space-xs rounded-lg font-label-md text-on-surface bg-surface-container-lowest shadow-sm transition-all" id="tab-exec" onclick="switchPersona('exec')">
+            Agency Execs &amp; Billers
+          </button>
+<button class="persona-tab px-space-md py-space-xs rounded-lg font-label-md text-on-surface-variant hover:text-on-surface transition-all" id="tab-rn" onclick="switchPersona('rn')">
+            Supervising RNs
+          </button>
+<button class="persona-tab px-space-md py-space-xs rounded-lg font-label-md text-on-surface-variant hover:text-on-surface transition-all" id="tab-pcw" onclick="switchPersona('pcw')">
+            Field PCWs &amp; Caregivers
+          </button>
+<button class="persona-tab px-space-md py-space-xs rounded-lg font-label-md text-on-surface-variant hover:text-on-surface transition-all" id="tab-guardian" onclick="switchPersona('guardian')">
+            Clients &amp; Family Guardians
+          </button>
+</div>
+</div>
+<!-- Persona Content Panels -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg lg:p-space-xl shadow-sm">
+<!-- Exec Panel -->
+<div class="persona-panel grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center" id="panel-exec">
+<div class="lg:col-span-6 flex flex-col gap-space-md">
+<span class="font-label-md text-primary uppercase font-bold">Executive Command Center</span>
+<h3 class="font-headline-lg text-headline-lg text-on-surface font-semibold">Instant ForwardHealth Billing, Flawless Sandata Alt-EVV Sync</h3>
+<p class="font-body-lg text-body-lg text-on-surface-variant">
+              Reconcile Medicaid encounters with sub-second Sandata mTLS verification. Eliminate claims denials caused by missed caregiver clock-outs or invalid diagnosis crosswalks.
+            </p>
+<ul class="space-y-space-xs text-body-md text-on-surface">
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">check_circle</span>
+                Batch EDI 837P transmission directly to ForwardHealth Medicaid portal
+              </li>
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">check_circle</span>
+                Real-time dashboard of all active PCW EVV geofences and punch accuracy
+              </li>
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">check_circle</span>
+                Instant state survey binder export with verifiable digital RN signatures
+              </li>
+</ul>
+</div>
+<div class="lg:col-span-6 rounded-xl overflow-hidden shadow-md bg-surface-container-low h-72">
+<img class="w-full h-full object-cover" data-alt="Modern clinical analytics dashboard showing Wisconsin ForwardHealth Medicaid claim status with clear green and teal graphs, billing reconciliation charts, and clean tabular data" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBJvnBwfS08j_CXJAs6ow6mfk_hoyu65b4ZDn1LZmodyusMXj_l_3L0a9SegzmDBldcGeuLtThnIhUEWRK8UpXGEMGvEnbm62cTXE-2JqsnxblJrBYRj_HDaEBI5wLfObl9rmmPLXAiKMCpyPuo1wjvrWXd99OuvYMTEHhbHQehNBFzjk4YntvRrWacptQmQLJWpAKIB2yklTcGS_Iev6SrbX9jApQuuu3lpqkrcRQ">
+</div>
+</div>
+<!-- RN Panel (Hidden by default) -->
+<div class="persona-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center" id="panel-rn">
+<div class="lg:col-span-6 flex flex-col gap-space-md">
+<span class="font-label-md text-primary uppercase font-bold">Clinical RN Sentinel</span>
+<h3 class="font-headline-lg text-headline-lg text-on-surface font-semibold">Zero Missed 60-Day Visits. Automated PCST Documentation.</h3>
+<p class="font-body-lg text-body-lg text-on-surface-variant">
+              Spend your time supervising care, not wrangling state forms. Voice-to-text clinical scribing populates the complex Wisconsin F-11133 Personal Care Screening Tool in minutes.
+            </p>
+<ul class="space-y-space-xs text-body-md text-on-surface">
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">check_circle</span>
+                Dynamic Day 50 and Day 58 automated dispatch alerts with in-app routing
+              </li>
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">check_circle</span>
+                AI-assisted clinical justification for Medicaid medical necessity
+              </li>
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">check_circle</span>
+                1-tap physician eFax dispatch with automated signature verification tracking
+              </li>
+</ul>
+</div>
+<div class="lg:col-span-6 rounded-xl overflow-hidden shadow-md bg-surface-container-low h-72">
+<img class="w-full h-full object-cover" data-alt="Registered nurse conducting a client care evaluation in a living room, holding a tablet interface showing medical necessity assessment forms, professional warm atmosphere" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAXDkB8dcxQsvPwRlAvUDuhZdsnx98y4vxfSMkainAKaZMeLLgcHomp-JApZo2z1x4Uy0fnEdMh0iIMRUaSBSgXWKnU05kSJhYAamwyi7zJ6mKMiJIXXGGL_zW4eD0UUqqGgs-na2j1DkwsCLLTGgG00rLUQCKVsLRsojQk5JhhYMwSet4CCrUMJTRUrHrj9YqB7HxVrSH8GbAcYxTMIPrgbPFQ_dO42Lilcct0V78">
+</div>
+</div>
+<!-- PCW Panel (Hidden by default) -->
+<div class="persona-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center" id="panel-pcw">
+<div class="lg:col-span-6 flex flex-col gap-space-md">
+<span class="font-label-md text-primary uppercase font-bold">Field PCW Companion Mobile App</span>
+<h3 class="font-headline-lg text-headline-lg text-on-surface font-semibold">Effortless 1-Tap Clock-in with Zero Tech Headaches</h3>
+<p class="font-body-lg text-body-lg text-on-surface-variant">
+              Designed for caregivers of all technical skill levels. Available in English, Spanish, and Hmong. Works offline in rural Wisconsin counties with auto-sync upon reconnection.
+            </p>
+<ul class="space-y-space-xs text-body-md text-on-surface">
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">check_circle</span>
+                Automated GPS boundary validation without invasive tracking
+              </li>
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">check_circle</span>
+                Clear checklist of daily authorized client cares (ADLs and IADLs)
+              </li>
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">check_circle</span>
+                Immediate client signature capture on caregiver mobile phone
+              </li>
+</ul>
+</div>
+<div class="lg:col-span-6 rounded-xl overflow-hidden shadow-md bg-surface-container-low h-72">
+<img class="w-full h-full object-cover" data-alt="Personal care worker smiling with elderly client in Wisconsin home, holding smartphone showing easy large green punch in button, supportive community healthcare vibe" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC16M0ixIt0OQe3slja-KLmYm3BGxzp2_UQSH8z71zEKxswtHDq82eDSEkP3X6oHErzgZlKgyxuHHLcdvOKQu3W-_KbME_Ww_je-2KsvZIqdx-we2hQaCPq4BPnoee6oJPjd9hcXtw2ReH5hIYNAY0-jKkrRW4t1n-G0eH7OSKr2T8pEmFyz5GkkBsLGeczAlnaSTskTBgLLUKUEMumHyhyFstyZDj4wbNIeSwMKCw">
+</div>
+</div>
+<!-- Guardian Panel (Hidden by default) -->
+<div class="persona-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center" id="panel-guardian">
+<div class="lg:col-span-6 flex flex-col gap-space-md">
+<span class="font-label-md text-primary uppercase font-bold">Guardian &amp; Family Transparency</span>
+<h3 class="font-headline-lg text-headline-lg text-on-surface font-semibold">Real-Time Reassurance on Every Scheduled Shift</h3>
+<p class="font-body-lg text-body-lg text-on-surface-variant">
+              Family members and legal guardians can track shift arrivals, verify completed care plans, and communicate with agency clinical staff directly through the secure family portal.
+            </p>
+<ul class="space-y-space-xs text-body-md text-on-surface">
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">check_circle</span>
+                Instant notification when PCW arrives safely at the home
+              </li>
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">check_circle</span>
+                Direct viewing of approved DHS 105.17 plan-of-care milestones
+              </li>
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">check_circle</span>
+                Encrypted messaging with agency RN case supervisors
+              </li>
+</ul>
+</div>
+<div class="lg:col-span-6 rounded-xl overflow-hidden shadow-md bg-surface-container-low h-72">
+<img class="w-full h-full object-cover" data-alt="Family guardian checking their smartphone with relief, seeing a notification of an on-time caregiver visit, peaceful modern domestic setting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuChGPDqs8h6A-m6f02w76aSVKw6VZv1PB4BTfKNXmpXGu9XJxmehdGr5S6ym6PwBZj9xJUqKne-eceQ5g3tW2SLMpS9E81YdLShHeduPQNPR45uucKKBUVVZXCAQ3C_l44Oy5bBQq-UvTNYUEQfhFmmbO0upUSpT6ug54e__yUH0yYdI-_emwiErio546_WKVhpMwrcyIun3c2aEHk7rUPvzD9fM5KwpUjL1gtFyrM">
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Subscription Pricing Tiers -->
+<section class="w-full bg-surface py-space-xl lg:py-24" id="pricing">
+<div class="max-w-7xl mx-auto px-space-xl flex flex-col gap-space-xl">
+<div class="flex flex-col items-center text-center max-w-3xl mx-auto gap-space-xs">
+<span class="font-label-md text-primary tracking-widest uppercase bg-surface-container-high px-space-sm py-[2px] rounded-full">Transparent Wisconsin Agency Pricing</span>
+<h2 class="font-headline-xl text-[1.875rem] sm:text-[2.25rem] text-on-surface font-semibold tracking-tight">
+          Choose the Tier Scaled to Your PCW Roster
+        </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">
+          Every subscription includes our Sandata Alt-EVV v3.4 certification, full audit defense protection, and Wisconsin Medicaid regulatory updates.
+        </p>
+</div>
+<!-- Pricing Cards -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-lg items-stretch">
+<!-- Starter Tier -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow">
+<div class="flex flex-col gap-space-md">
+<div class="flex justify-between items-center">
+<span class="font-label-md text-secondary uppercase font-bold">Starter Agency</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-label-sm">Up to 15 PCWs</span>
+</div>
+<div class="flex items-baseline gap-1">
+<span class="font-headline-xl text-3xl font-bold text-on-surface">$399</span>
+<span class="font-body-md text-secondary">/ month</span>
+</div>
+<p class="font-body-sm text-on-surface-variant">
+              Designed for boutique or emerging Wisconsin personal care agencies establishing compliance.
+            </p>
+<div class="w-full h-px bg-surface-container-high my-space-xs"></div>
+<ul class="space-y-space-xs text-body-sm text-on-surface">
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[16px]">check</span>
+                Certified Sandata Alt-EVV v3.4 Sync
+              </li>
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[16px]">check</span>
+                Field PCW Mobile Companion App
+              </li>
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[16px]">check</span>
+                GPS Geofence Validation
+              </li>
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[16px]">check</span>
+                Standard DHS 105.17 Document Templates
+              </li>
+</ul>
+</div>
+<div class="pt-space-lg flex flex-col gap-2">
+<button class="w-full h-10 rounded-lg bg-surface-container-high hover:bg-surface-container text-on-surface font-label-md flex items-center justify-center gap-2 transition-colors" onclick="handleGoogleAuth()">
+<svg class="w-4 h-4" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05"></path><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335"></path></svg>
+<span class="">Sign up with Google</span>
+</button>
+<span class="text-center font-label-sm text-secondary">30-day money back guarantee</span>
+</div>
+</div>
+<!-- Professional Tier (Featured) -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg flex flex-col justify-between shadow-xl relative scale-[1.02] bg-gradient-to-b from-surface-container-lowest to-surface-container-low">
+<div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-on-primary font-label-sm px-3 py-1 rounded-full uppercase tracking-wider font-semibold shadow-sm">
+            Most Popular for Growth
+          </div>
+<div class="flex flex-col gap-space-md pt-2">
+<div class="flex justify-between items-center">
+<span class="font-label-md text-primary uppercase font-bold">Professional Agency</span>
+<span class="px-2 py-0.5 rounded bg-primary-fixed text-on-primary-fixed font-label-sm font-semibold">16 to 60 PCWs</span>
+</div>
+<div class="flex items-baseline gap-1">
+<span class="font-headline-xl text-3xl font-bold text-on-surface">$899</span>
+<span class="font-body-md text-secondary">/ month</span>
+</div>
+<p class="font-body-sm text-on-surface-variant">
+              The complete clinical intelligence stack for established agencies operating across multiple counties.
+            </p>
+<div class="w-full h-px bg-surface-container-high my-space-xs"></div>
+<ul class="space-y-space-xs text-body-sm text-on-surface">
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[16px]">check_circle</span>
+                Everything in Starter Plan
+              </li>
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[16px]">check_circle</span>
+<strong>Autonomous RN 60-Day Dispatch Sentinel</strong>
+</li>
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[16px]">check_circle</span>
+<strong>F-11018 &amp; F-11133 PCST Clinical Scribe</strong>
+</li>
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[16px]">check_circle</span>
+<strong>Direct ForwardHealth EDI 837P/835 Clearinghouse</strong>
+</li>
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[16px]">check_circle</span>
+                Automated Physician Order eFax Magic Links
+              </li>
+</ul>
+</div>
+<div class="pt-space-lg flex flex-col gap-2">
+<button class="w-full h-11 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-md flex items-center justify-center gap-2 shadow-sm transition-colors" onclick="handleGoogleAuth()">
+<svg class="w-4 h-4" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#ffffff"></path><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#ffffff"></path><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#ffffff"></path><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#ffffff"></path></svg>
+<span class="">Instant Start with Google</span>
+</button>
+<span class="text-center font-label-sm text-primary font-semibold">Includes 30-Day Guided Compliance Pilot</span>
+</div>
+</div>
+<!-- Enterprise Tier -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow">
+<div class="flex flex-col gap-space-md">
+<div class="flex justify-between items-center">
+<span class="font-label-md text-secondary uppercase font-bold">Enterprise Clinical</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-label-sm">60+ PCWs</span>
+</div>
+<div class="flex items-baseline gap-1">
+<span class="font-headline-xl text-3xl font-bold text-on-surface">$1,499</span>
+<span class="font-body-md text-secondary">/ month</span>
+</div>
+<p class="font-body-sm text-on-surface-variant">
+              For large Wisconsin regional networks, multi-branch operations, and managed care contract holders.
+            </p>
+<div class="w-full h-px bg-surface-container-high my-space-xs"></div>
+<ul class="space-y-space-xs text-body-sm text-on-surface">
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[16px]">check</span>
+                Everything in Professional Plan
+              </li>
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[16px]">check</span>
+                Dedicated Sandata Gateway Private NOC
+              </li>
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[16px]">check</span>
+                Custom EHR / Payroll Bridge (Homecare Homebase, MatrixCare, ADP)
+              </li>
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[16px]">check</span>
+                White-label Family Guardian Portal
+              </li>
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[16px]">check</span>
+                Wisconsin Dedicated Clinical Nurse Specialist
+              </li>
+</ul>
+</div>
+<div class="pt-space-lg flex flex-col gap-2">
+<button class="w-full h-10 rounded-lg bg-surface-container-high hover:bg-surface-container text-on-surface font-label-md flex items-center justify-center gap-2 transition-colors" onclick="handleGoogleAuth()">
+<svg class="w-4 h-4" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05"></path><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335"></path></svg>
+<span class="">Sign up with Google Workspace</span>
+</button>
+<span class="text-center font-label-sm text-secondary">Custom BAA &amp; Enterprise SLA</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Social Proof & Case Studies -->
+<section class="w-full bg-surface-container-low py-space-xl lg:py-24" id="case-study">
+<div class="max-w-7xl mx-auto px-space-xl flex flex-col gap-space-xl">
+<div class="flex flex-col items-center text-center max-w-3xl mx-auto gap-space-xs">
+<span class="font-label-md text-primary tracking-widest uppercase bg-surface-container-high px-space-sm py-[2px] rounded-full">Trusted In All 72 Wisconsin Counties</span>
+<h2 class="font-headline-xl text-[1.875rem] sm:text-[2.25rem] text-on-surface font-semibold tracking-tight">
+          Case Study: How Lakeshore Health Maintained 0% EVV Exceptions
+        </h2>
+</div>
+<!-- Case Study Highlight Card -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg lg:p-space-xl shadow-sm">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
+<div class="lg:col-span-5 rounded-xl overflow-hidden h-72">
+<img class="w-full h-full object-cover" data-alt="Portrait of an authoritative female healthcare agency director in Milwaukee Wisconsin in an office setting overlooking lake Michigan, confident expression, clinical executive aesthetic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBjBuFj1PpfodXOg0ojPuZJVprw49MkICKnzMma9VR40O2VM0PmA-YN8WOr0io8aetASuP5agWRLo_Q56t1gTjPPJn9WT6uRVsiY6RYOtVcReJWpgvXF8fp9zB2OZycTTdH4TOmCv7Q8eUr0uJrYwV3xMmGLu6nkxfpCEfmbkfJyZFYc04zaYqQcxY9GJkYCbRoDgFso4kQAeKH7yYis7yGb_5Z4L0ZXd7SeMBRd1s">
+</div>
+<div class="lg:col-span-7 flex flex-col gap-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">format_quote</span>
+<span class="font-label-md text-primary uppercase font-bold">Lakeshore Health Services · Milwaukee, WI</span>
+</div>
+<blockquote class="font-headline-lg text-headline-lg text-on-surface font-medium italic">
+              "We scaled from 45 to 142 Title XIX clients in 10 months. Without Nurse Rachel, we would have drowned in supervisory compliance. Our billing turnaround went from 14 days down to 48 hours, and we survived a full state survey with zero recoupment findings."
+            </blockquote>
+<div class="flex flex-col">
+<span class="font-headline-md text-on-surface font-semibold">Sarah Lindemann, RN, BSN</span>
+<span class="text-body-sm text-on-surface-variant">Director of Clinical Services &amp; Agency Administrator</span>
+</div>
+<div class="grid grid-cols-3 gap-space-sm pt-space-xs">
+<div class="p-space-xs bg-surface-container-low rounded-lg text-center">
+<span class="font-tabular-data text-headline-md font-bold text-primary">142</span>
+<span class="block font-label-sm text-secondary">Active Clients</span>
+</div>
+<div class="p-space-xs bg-surface-container-low rounded-lg text-center">
+<span class="font-tabular-data text-headline-md font-bold text-primary">48h</span>
+<span class="block font-label-sm text-secondary">Billing Turnaround</span>
+</div>
+<div class="p-space-xs bg-surface-container-low rounded-lg text-center">
+<span class="font-tabular-data text-headline-md font-bold text-primary">$0</span>
+<span class="block font-label-sm text-secondary">State Clawbacks</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Conversion Footer & CTA Banner -->
+<section class="w-full nord-banner text-on-primary py-space-xl lg:py-20 relative overflow-hidden">
+<div class="max-w-5xl mx-auto px-space-xl flex flex-col items-center text-center gap-space-lg relative z-10">
+<span class="px-space-sm py-1 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm font-semibold tracking-wider uppercase">
+        Ready for Wisconsin State Survey Immunity?
+      </span>
+<h2 class="font-headline-xl text-[2rem] sm:text-[2.75rem] text-on-primary font-semibold tracking-tight max-w-3xl">
+        Modernize Your Wisconsin Personal Care Agency Today
+      </h2>
+<p class="font-body-lg text-body-lg text-on-primary/90 max-w-2xl">
+        Connect your Sandata account in 5 minutes. No setup fees, no complex onboarding, and guaranteed compliance with Wis. Admin. Code § DHS 105.17.
+      </p>
+<div class="flex flex-col sm:flex-row items-center gap-space-md w-full justify-center pt-space-xs">
+<!-- Main Google One Click CTA -->
+<button class="h-12 px-space-xl rounded-xl bg-surface-container-lowest text-on-surface font-label-md flex items-center justify-center gap-3 shadow-lg hover:bg-surface-container-high transition-all" onclick="handleGoogleAuth()">
+<svg class="w-5 h-5" viewBox="0 0 24 24">
+<path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path>
+<path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path>
+<path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05"></path>
+<path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335"></path>
+</svg>
+<span class="font-semibold">Sign up with Google Workspace</span>
+</button>
+<!-- Manual Institutional Signup Modal Trigger -->
+<button class="h-12 px-space-lg rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-label-md flex items-center justify-center gap-2 transition-all font-semibold" onclick="openRegistrationModal()">
+<span class="material-symbols-outlined text-[18px]">domain</span>
+<span class="">Institutional Agency Registration</span>
+</button>
+</div>
+<div class="flex flex-wrap items-center justify-center gap-space-md text-on-primary/80 font-label-sm pt-space-xs">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">verified_user</span>
+          Wisconsin Vendor #WI-8839210
+        </span>
+<span class="">·</span>
+<span class="">ForwardHealth Companion Certified</span>
+<span class="">·</span>
+<span class="">Instant 30-Day Zero Obligation Pilot</span>
+</div>
+</div>
+</section>
+<!-- Interactive Modal for Institutional Registration -->
+<div class="fixed inset-0 z-50 bg-inverse-surface/60 backdrop-blur-sm hidden items-center justify-center p-space-md" id="registrationModal">
+<div class="bg-surface-container-lowest rounded-xl max-w-lg w-full p-space-lg shadow-2xl flex flex-col gap-space-md relative">
+<button class="absolute top-4 right-4 text-secondary hover:text-on-surface" onclick="closeRegistrationModal()">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+<div class="flex flex-col gap-1">
+<span class="font-label-sm text-primary uppercase font-bold">Institutional Registration</span>
+<h3 class="font-headline-lg text-headline-lg text-on-surface font-semibold">Start Wisconsin 30-Day Pilot</h3>
+<p class="font-body-sm text-on-surface-variant">Complete your agency verification for instant Sandata v3.4 sandbox credentials.</p>
+</div>
+<form class="space-y-space-sm" onsubmit="handleRegistrationSubmit(event)">
+<div>
+<label class="block font-label-sm text-on-surface mb-1">Wisconsin Agency Name</label>
+<input class="w-full h-9 px-space-sm rounded-lg bg-surface-container-low text-body-sm text-on-surface outline-none focus:ring-2 focus:ring-primary" placeholder="e.g. Badger Home Health Care LLC" required="" type="text">
+</div>
+<div>
+<label class="block font-label-sm text-on-surface mb-1">ForwardHealth Medicaid Provider ID</label>
+<input class="w-full h-9 px-space-sm rounded-lg bg-surface-container-low text-body-sm text-on-surface outline-none focus:ring-2 focus:ring-primary font-tabular-data" placeholder="10-digit NPI / Medicaid ID" required="" type="text">
+</div>
+<div class="grid grid-cols-2 gap-space-sm">
+<div>
+<label class="block font-label-sm text-on-surface mb-1">Supervising RN License #</label>
+<input class="w-full h-9 px-space-sm rounded-lg bg-surface-container-low text-body-sm text-on-surface outline-none focus:ring-2 focus:ring-primary font-tabular-data" placeholder="WI RN-######" required="" type="text">
+</div>
+<div>
+<label class="block font-label-sm text-on-surface mb-1">Active PCWs</label>
+<select class="w-full h-9 px-space-sm rounded-lg bg-surface-container-low text-body-sm text-on-surface outline-none focus:ring-2 focus:ring-primary">
+<option>Under 15 PCWs</option>
+<option>16 - 60 PCWs</option>
+<option>60+ PCWs</option>
+</select>
+</div>
+</div>
+<div>
+<label class="block font-label-sm text-on-surface mb-1">Agency Work Email</label>
+<input class="w-full h-9 px-space-sm rounded-lg bg-surface-container-low text-body-sm text-on-surface outline-none focus:ring-2 focus:ring-primary" placeholder="admin@agencydomain.org" required="" type="email">
+</div>
+<button class="w-full h-10 mt-space-sm rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-md flex items-center justify-center gap-2" type="submit">
+<span class="">Provision Sandbox &amp; Begin Pilot</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</form>
+</div>
+</div>
+<!-- Interactive Modal for 15-Min Demo -->
+<div class="fixed inset-0 z-50 bg-inverse-surface/60 backdrop-blur-sm hidden items-center justify-center p-space-md" id="demoModal">
+<div class="bg-surface-container-lowest rounded-xl max-w-md w-full p-space-lg shadow-2xl flex flex-col gap-space-md relative">
+<button class="absolute top-4 right-4 text-secondary hover:text-on-surface" onclick="closeDemoModal()">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+<div class="flex flex-col gap-1">
+<span class="font-label-sm text-primary uppercase font-bold">Clinical Demo Scheduler</span>
+<h3 class="font-headline-lg text-headline-lg text-on-surface font-semibold">15-Min Executive Walkthrough</h3>
+<p class="font-body-sm text-on-surface-variant">See how our Sandata mTLS engine and F-11133 scribe work live with state mock data.</p>
+</div>
+<div class="space-y-space-sm">
+<div class="bg-surface-container-low p-space-sm rounded-lg flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[24px]">verified</span>
+<div class="text-body-sm">
+<span class="font-semibold block text-on-surface">Hosted by a WI Registered Nurse</span>
+<span class="text-secondary">Not a generic sales team. Real Title XIX clinical oversight.</span>
+</div>
+</div>
+<div>
+<label class="block font-label-sm text-on-surface mb-1">Your Name &amp; Title</label>
+<input class="w-full h-9 px-space-sm rounded-lg bg-surface-container-low text-body-sm text-on-surface outline-none" placeholder="Director of Nursing / Agency Executive" type="text">
+</div>
+<div>
+<label class="block font-label-sm text-on-surface mb-1">Phone or Email</label>
+<input class="w-full h-9 px-space-sm rounded-lg bg-surface-container-low text-body-sm text-on-surface outline-none" placeholder="nurse.admin@wi-agency.com" type="text">
+</div>
+<button class="w-full h-10 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-md" onclick="confirmDemoBooking()">
+          Confirm 15-Minute Slot
+        </button>
+</div>
+</div>
+</div>
+</div>
+<script>
+  // Dynamic ROI Calculator Engine
+  function updateCalculator() {
+    const clients = parseInt(document.getElementById('clientSlider').value);
+    const rnRate = parseInt(document.getElementById('rnRateSlider').value);
 
-        <nord-stack direction="horizontal" gap="m" wrap class="muted" style="font-size:.8125rem">
-          <a href="../docs/superpowers/specs/2026-11-08-nurse-rachel-platform-mockups-design.md">Design spec</a>
-          <a href="../docs/superpowers/specs/2026-11-08-backend-gap-matrix.md">Backend gap matrix</a>
-          <a href="app.html?app=agency&screen=0&view=stitch">Browse all 71 Preserved Stitch Mock Pages</a>
-        </nord-stack>
-      </nord-stack>
-    </main>
-  </div>
+    document.getElementById('clientCountLabel').textContent = clients + " Clients";
+    document.getElementById('rnRateLabel').textContent = "$" + rnRate + " / hour";
 
-  <script type="module">
-    import { applyTheme } from "./shared/app.js";
-    import { openAppSSOModal } from "./shared/navbars.js";
-    import { renderNurseRachelAvatarSVG } from "./shared/os-workspaces.js";
+    // Hours calculation: ~0.26 hours saved per client per week on oversight paperwork
+    const hoursSavedPerWeek = (clients * 0.264).toFixed(1);
+    document.getElementById('rnHoursSaved').textContent = hoursSavedPerWeek + " hrs";
 
-    const avHost = document.getElementById("heroAvatarHost");
-    if (avHost) avHost.innerHTML = renderNurseRachelAvatarSVG(80) + '<span class="nr-avatar-status-dot"></span>';
+    // Financial model calculation
+    // RN wage savings (52 weeks) + prevented recoupment liability average ($840/yr/client) + EDI rejection prevention
+    const annualRNSavings = Math.round(hoursSavedPerWeek * 52 * rnRate);
+    const auditDefenseVal = clients * 650;
+    const totalBoost = annualRNSavings + auditDefenseVal;
 
-    let dark = false;
-    document.getElementById("themeBtn").addEventListener("click", () => {
-      dark = !dark; applyTheme(dark ? "dark" : "light");
+    document.getElementById('annualSavings').textContent = "+$" + totalBoost.toLocaleString();
+  }
+
+  // Persona Switcher
+  function switchPersona(personaId) {
+    const personas = ['exec', 'rn', 'pcw', 'guardian'];
+    personas.forEach(p => {
+      const panel = document.getElementById('panel-' + p);
+      const tab = document.getElementById('tab-' + p);
+      if (panel && tab) {
+        if (p === personaId) {
+          panel.classList.remove('hidden');
+          tab.classList.add('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+          tab.classList.remove('text-on-surface-variant');
+        } else {
+          panel.classList.add('hidden');
+          tab.classList.remove('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+          tab.classList.add('text-on-surface-variant');
+        }
+      }
     });
+  }
 
-    document.getElementById("ssoOverviewBtn").addEventListener("click", () => openAppSSOModal("agency"));
-    document.querySelectorAll("[data-open-sso]").forEach((btn) => {
-      btn.addEventListener("click", () => openAppSSOModal(btn.getAttribute("data-open-sso")));
-    });
-  </script>
-</body>
-</html>
+  // Google Single Sign-on simulation
+  function handleGoogleAuth() {
+    alert("Connecting with Google Workspace SSO. Redirecting to Wisconsin Sandata Alt-EVV v3.4 OAuth2 Tenant Bridge...");
+  }
+
+  // Registration Modal controls
+  function openRegistrationModal() {
+    const m = document.getElementById('registrationModal');
+    m.classList.remove('hidden');
+    m.classList.add('flex');
+  }
+
+  function closeRegistrationModal() {
+    const m = document.getElementById('registrationModal');
+    m.classList.add('hidden');
+    m.classList.remove('flex');
+  }
+
+  function handleRegistrationSubmit(e) {
+    e.preventDefault();
+    alert("Wisconsin Agency credentials verified against ForwardHealth Registry. Sandbox credentials sent to your work email.");
+    closeRegistrationModal();
+  }
+
+  // Demo Modal controls
+  function openDemoModal() {
+    const m = document.getElementById('demoModal');
+    m.classList.remove('hidden');
+    m.classList.add('flex');
+  }
+
+  function closeDemoModal() {
+    const m = document.getElementById('demoModal');
+    m.classList.add('hidden');
+    m.classList.remove('flex');
+  }
+
+  function confirmDemoBooking() {
+    alert("Thank you! A Wisconsin Registered Nurse Clinical Specialist has been booked for your agency overview.");
+    closeDemoModal();
+  }
+
+  // Initialize on load
+  document.addEventListener('DOMContentLoaded', () => {
+    updateCalculator();
+  });
+</script></main><footer class="w-full bg-surface-container-lowest shadow-[0_-1px_8px_rgba(0,0,0,0.03)]"><div class="w-full px-space-xl py-space-xl"><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-space-xl pb-space-xl"><div class="lg:col-span-2 flex flex-col gap-space-md"><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded-xl bg-primary flex items-center justify-center text-on-primary"><span class="material-symbols-outlined text-[18px]">clinical_notes</span></div><span class="font-headline-md text-headline-md text-primary">Nurse Rachel Clinical Intelligence</span></div><p class="font-body-md text-body-md text-on-surface-variant max-w-md">Executive RN oversight, automated DHS 105.17 plan-of-care audits, and bi-directional Sandata Alt-EVV v3.4 gateway built specifically for Wisconsin Medicaid home health agencies.</p><div class="flex flex-wrap items-center gap-space-xs"><span class="inline-flex items-center px-space-xs py-[2px] rounded-lg font-label-sm text-label-sm bg-surface-container-low text-secondary"><span class="material-symbols-outlined text-[14px] mr-1 text-primary">verified</span>HIPAA BAA Executed</span><span class="inline-flex items-center px-space-xs py-[2px] rounded-lg font-label-sm text-label-sm bg-surface-container-low text-secondary"><span class="material-symbols-outlined text-[14px] mr-1 text-primary">shield</span>SOC-2 Type II Certified</span><span class="inline-flex items-center px-space-xs py-[2px] rounded-lg font-label-sm text-label-sm bg-surface-container-low text-secondary"><span class="material-symbols-outlined text-[14px] mr-1 text-primary">sync</span>NIST SP 800-53</span></div></div><div class="flex flex-col gap-space-sm"><span class="font-label-md text-label-md text-on-surface uppercase tracking-wider">Wisconsin Regulatory</span><div class="flex flex-col gap-space-xs font-body-sm text-body-sm"><a class="text-on-surface-variant hover:text-on-surface transition-colors" data-path="dhs-105-17-compliance" href="#">DHS 105.17 RN Oversight Rules</a><a class="text-on-surface-variant hover:text-on-surface transition-colors" data-path="sandata-alt-evv-v3-4" href="#">Wisconsin Sandata Alt-EVV v3.4 Specs</a><a class="text-on-surface-variant hover:text-on-surface transition-colors" data-path="forwardhealth-crosswalk" href="#">ForwardHealth Medicaid Crosswalk</a><a class="text-on-surface-variant hover:text-on-surface transition-colors" data-path="prior-authorization-guide" href="#">Prior Authorization Timelines</a></div></div><div class="flex flex-col gap-space-sm"><span class="font-label-md text-label-md text-on-surface uppercase tracking-wider">Platform Capabilities</span><div class="flex flex-col gap-space-xs font-body-sm text-body-sm"><a class="text-on-surface-variant hover:text-on-surface transition-colors" data-path="platform-architecture" href="#">Real-Time Ingestion Architecture</a><a class="text-on-surface-variant hover:text-on-surface transition-colors" data-path="roi-calculator" href="#">Clinical Audit Savings Model</a><a class="text-on-surface-variant hover:text-on-surface transition-colors" data-path="pricing-and-plans" href="#">Agency Tiered Subscription Plans</a><a class="text-on-surface-variant hover:text-on-surface transition-colors" data-path="evv-exception-engine" href="#">EVV Real-Time Exception Engine</a></div></div><div class="flex flex-col gap-space-sm"><span class="font-label-md text-label-md text-on-surface uppercase tracking-wider">Enterprise Support</span><div class="flex flex-col gap-space-xs font-body-sm text-body-sm"><span class="text-on-surface-variant">Clinical Operations: 1-800-555-0142</span><span class="text-on-surface-variant">Sandata Gateway NOC: 24/7/365</span><span class="text-on-surface-variant font-tabular-data text-tabular-data">sys-status: operational (99.98%)</span><a class="text-on-surface-variant hover:text-on-surface transition-colors" data-path="support-desk" href="#">Open Agency Support Ticket</a></div></div></div><div class="pt-space-lg flex flex-col md:flex-row items-center justify-between gap-space-md"><span class="font-body-sm text-body-sm text-on-surface-variant">© 2025 Nurse Rachel Clinical Technologies LLC. All rights reserved. Wisconsin Registered Vendor ID #WI-8839210.</span><div class="flex items-center gap-space-md font-body-sm text-body-sm text-on-surface-variant"><a class="hover:text-on-surface transition-colors" data-path="privacy-security" href="#">Privacy &amp; Security</a><a class="hover:text-on-surface transition-colors" data-path="terms-of-service" href="#">Terms of Service</a><a class="hover:text-on-surface transition-colors" data-path="business-associate-agreement" href="#">BAA Addendum</a></div></div></div></footer>
+
+</body></html>

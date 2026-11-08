@@ -11,6 +11,7 @@ export default {
   shortLabel: "Referral → PA pipeline",
   icon: "dashboard",
   badge: "6 Stages",
+  category: "Clinical & Care",
   render(container, ctx) {
     renderAgencyWorkspace(container, this.tabId, ctx);
   },

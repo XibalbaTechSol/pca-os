@@ -34,12 +34,21 @@ const MIME_TYPES = {
 };
 
 const APPS_CONFIG = [
-  { port: 7000, defaultFile: "index.html", title: "Nurse Rachel Platform Hub" },
+  { port: 7000, defaultFile: "index.html", title: "Nurse Rachel Platform Hub & Unified Router" },
   { port: 7001, defaultFile: "desktop-os.html", title: "Agency Desktop Cloud OS" },
   { port: 7002, defaultFile: "rn-mobile.html", title: "RN Field Companion Mobile App" },
   { port: 7003, defaultFile: "pcw-mobile.html", title: "PCW Field & Job Portal Mobile App" },
   { port: 7004, defaultFile: "client-mobile.html", title: "Client & Family Care Portal Mobile App" },
 ];
+
+/** Clean path routes supported on unified port (:7000) or any application port */
+const ROUTE_MAP = {
+  "/agency": "desktop-os.html",
+  "/rn": "rn-mobile.html",
+  "/pcw": "pcw-mobile.html",
+  "/client": "client-mobile.html",
+  "/hub": "index.html",
+};
 
 function createServerForApp({ port, defaultFile, title }) {
   const server = http.createServer((req, res) => {
@@ -57,7 +66,11 @@ function createServerForApp({ port, defaultFile, title }) {
       const parsedUrl = new URL(req.url, `http://localhost:${port}`);
       let reqPath = decodeURIComponent(parsedUrl.pathname);
 
-      if (reqPath === "/" || reqPath === "") {
+      // Check clean unified routes first (e.g. /agency -> desktop-os.html)
+      const cleanPath = reqPath.replace(/\/+$/, "");
+      if (ROUTE_MAP[cleanPath]) {
+        reqPath = `/${ROUTE_MAP[cleanPath]}`;
+      } else if (reqPath === "/" || reqPath === "") {
         reqPath = `/${defaultFile}`;
       }
 
@@ -111,16 +124,29 @@ function createServerForApp({ port, defaultFile, title }) {
 }
 
 export async function startAllServers() {
+  const isSinglePort = process.argv.includes("--single-port") || process.argv.includes("-s");
   console.log("===============================================================");
-  console.log("Starting Nurse Rachel Independent Application Servers...");
+  if (isSinglePort) {
+    console.log("Starting Nurse Rachel Unified Single-Port Application Server...");
+  } else {
+    console.log("Starting Nurse Rachel Independent Application Servers...");
+  }
   console.log("===============================================================");
+
+  const configsToStart = isSinglePort ? [APPS_CONFIG[0]] : APPS_CONFIG;
   const servers = [];
-  for (const cfg of APPS_CONFIG) {
+  for (const cfg of configsToStart) {
     const s = await createServerForApp(cfg);
     servers.push(s);
   }
   console.log("---------------------------------------------------------------");
-  console.log("All 5 Nurse Rachel application servers are active and ready!");
+  if (isSinglePort) {
+    console.log("Unified Nurse Rachel Server ready on http://127.0.0.1:7000/ !");
+    console.log("Routes: /hub, /agency, /rn, /pcw, /client");
+  } else {
+    console.log("All 5 Nurse Rachel application servers are active and ready!");
+    console.log("Unified routes also available on http://127.0.0.1:7000/: /hub, /agency, /rn, /pcw, /client");
+  }
   return servers;
 }
 

@@ -104,8 +104,23 @@ img, svg, video, canvas { max-width: 100%; }
  * long labels wrap within the component instead of spilling the column. */
 nord-badge, nord-button { max-width: 100%; white-space: normal; word-break: break-word; }
 /* NOTE: Nord badge/button enforce nowrap inside a CLOSED shadow root, so a long
- * SENTENCE placed in a badge cannot be wrapped from here. The fix is content:
- * badges hold short labels; sentence-length status goes in wrapping text. */
+ * SENTENCE placed in a badge cannot be wrapped from here. For sentence-length
+ * status/label text, use the wrapping .chip pill below instead of nord-badge. */
+.chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 6px;
+  font-size: 0.68rem; font-weight: 600; line-height: 1.35;
+  white-space: normal; word-break: break-word; max-width: 100%;
+  background: var(--n-color-surface-raised, #eceff4);
+  color: var(--n-color-text, #2e3440);
+}
+.chip.success   { background: color-mix(in srgb, var(--clock-ok, #a3be8c) 20%, transparent);
+                  color: color-mix(in srgb, var(--clock-ok, #a3be8c) 62%, #1a1a1a); }
+.chip.danger    { background: color-mix(in srgb, var(--clock-crit, #bf616a) 16%, transparent);
+                  color: color-mix(in srgb, var(--clock-crit, #bf616a) 66%, #1a1a1a); }
+.chip.warn      { background: color-mix(in srgb, var(--clock-warn, #ebcb8b) 24%, transparent);
+                  color: color-mix(in srgb, var(--clock-warn, #ebcb8b) 74%, #1a1a1a); }
+.chip.info, .chip.highlight { background: var(--rachel-ai-bg); color: var(--rachel-ai); }
 
 /* ---- Spec-Defined Nav Bars (Desktop & Mobile) ---- */
 .nr-hero-spec-navbar {

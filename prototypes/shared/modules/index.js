@@ -2,35 +2,99 @@
 //
 // This is the single source of truth for which operational modules the Agency
 // Desktop OS exposes and in what order. The shell (desktop-os.html) builds its
-// one navigation rail and renders the active workspace purely from this list —
-// it hard-codes no domains. To add, remove, or reorder a module, change only
-// this file: import the module and place it in AGENCY_MODULES.
+// one navigation rail and renders the active workspace purely from this list.
 //
-// Each module is a self-contained descriptor:
-//   { id, tabId, label, shortLabel, icon, badge, render(container, ctx) }
+// Each entry in the nav bar is a single module:
+//   - Clinical & Care: Referrals & Intake, Care Maximizer, Clinical EHR Chart, Client CRM, Document Vault, ROI & E-Signatures, Contacts Directory
+//   - Communications: eFax Center, HIPAA Email, Voice & Voicemail, Video Calls, Messaging & SMS
+//   - Operations & Compliance: LTC Claims Billing, Sandata EVV & GPS, Caregiver Background, HR & Security, Governance & DHS RAG
 import referrals from "./referrals.js";
 import careMaximizer from "./care-maximizer.js";
+import ehr from "./ehr.js";
+import crm from "./crm.js";
+import vault from "./vault.js";
+import roiEsign from "./roi-esign.js";
+import contacts from "./contacts.js";
+
+import fax from "./fax.js";
+import email from "./email.js";
+import voice from "./voice.js";
+import video from "./video.js";
+import messaging from "./messaging.js";
+
+import billing from "./billing.js";
+import evv from "./evv.js";
+import background from "./background.js";
+import hrSecurity from "./hr-security.js";
+import governance from "./governance.js";
+
 import ehrCrm from "./ehr-crm.js";
 import roiComms from "./roi-comms.js";
-import governance from "./governance.js";
-import billing from "./billing.js";
-import hrSecurity from "./hr-security.js";
 
 export const AGENCY_MODULES = [
+  // Clinical & Care
   referrals,
   careMaximizer,
-  ehrCrm,
-  roiComms,
-  governance,
+  ehr,
+  crm,
+  vault,
+  roiEsign,
+  contacts,
+
+  // Communications Suite (Dedicated Single Modules)
+  fax,
+  email,
+  voice,
+  video,
+  messaging,
+
+  // Operations & Compliance
   billing,
+  evv,
+  background,
   hrSecurity,
+  governance,
 ];
 
 /** Resolve a module by its own id, or by the legacy workspace tabId it renders. */
 export function getModule(idOrTabId) {
-  return (
-    AGENCY_MODULES.find((m) => m.id === idOrTabId) ||
-    AGENCY_MODULES.find((m) => m.tabId === idOrTabId) ||
-    AGENCY_MODULES[0]
-  );
+  if (!idOrTabId) return AGENCY_MODULES[0];
+
+  // Direct match by ID
+  const byId = AGENCY_MODULES.find((m) => m.id === idOrTabId);
+  if (byId) return byId;
+
+  // Direct match by tabId
+  const byTab = AGENCY_MODULES.find((m) => m.tabId === idOrTabId);
+  if (byTab) return byTab;
+
+  // Legacy tab aliases
+  if (idOrTabId === "ehr-crm") return ehr;
+  if (idOrTabId === "ltc-billing") return billing;
+  if (idOrTabId === "sandata-evv") return evv;
+  if (idOrTabId === "roi-comms" || idOrTabId === "roi-sms-esign") return roiEsign;
+
+  return AGENCY_MODULES[0];
 }
+
+export {
+  referrals,
+  careMaximizer,
+  ehr,
+  crm,
+  vault,
+  roiEsign,
+  contacts,
+  fax,
+  email,
+  voice,
+  video,
+  messaging,
+  billing,
+  evv,
+  background,
+  hrSecurity,
+  governance,
+  ehrCrm,
+  roiComms,
+};

@@ -9,6 +9,7 @@ export default {
   shortLabel: "Guided clinical Q&A → PDFs",
   icon: "spark",
   badge: "AI",
+  category: "Clinical & Care",
   render(container, ctx) {
     renderAgencyWorkspace(container, this.tabId, ctx);
   },
