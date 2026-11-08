@@ -2,6 +2,15 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+> **AS-BUILT NOTE (2026-11-08):** This plan was executed with a mid-build pivot (see the
+> design spec's "Amendment A"). The tasks below describe the pre-pivot "rebuild ~20 screens
+> in Nord" approach; the shipped build instead **preserves all 71 Stitch mocks in a Nord
+> shell + 13 Nord hero screens**. Mapping: Task 1 (shared foundation) shipped as-written and
+> became the shell; Tasks 2–5 (per-app rebuilds) became `app.html` + `manifest.js` + the
+> `heroes/` set; Task 6 (consistency) shipped as `consistency-check.mjs`; Task 7 (gap matrix)
+> shipped as-written. Full rationale and rulings in
+> `.superpowers/sdd/2026-11-08-nurse-rachel-platform-mockups/progress.md`.
+
 **Goal:** Build a static, navigable, visual-only prototype of the Nurse Rachel platform — four apps (Agency web, RN mobile, PCW EVV, Client/guardian) rebuilt in the Nordhealth Nord design system from the existing Stitch mocks, plus a backend gap-matrix doc.
 
 **Architecture:** Plain HTML per screen, no build step, no server. One shared foundation (`prototypes/shared/`) provides the Nord CDN includes, a custom token layer, a shared fixture dataset, hash-based navigation, and a reusable "Rachel strip". Each app is a folder of screens that consume the shared fixture so one visit/claim stays consistent across apps. Verification is scriptable: a `check.sh` greps each built screen for required Nord components + bound fixture data and forbids residual Stitch Tailwind/Material-Symbols; app-level checks use a headless browser screenshot.

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Caregiver Matcher — Nord hero</title>
+  <script src="../shared/nord-boot.js"></script>
+  <style>
+    body{ padding:18px 20px 40px;}
+    .k{ font-size:.6875rem; text-transform:uppercase; letter-spacing:.04em; color:var(--n-color-text-weaker,#6b7785);}
+    .grid{ display:grid; grid-template-columns:1.3fr 1fr; gap:14px;}
+    @media (max-width:900px){ .grid{ grid-template-columns:1fr;} }
+    table{ width:100%; border-collapse:collapse; font-size:.8125rem;}
+    th{ text-align:left; font-size:.6875rem; text-transform:uppercase; letter-spacing:.04em; color:var(--n-color-text-weaker,#6b7785); padding:8px 10px; border-bottom:1px solid var(--n-color-border,#d5d9de);}
+    td{ padding:9px 10px; border-bottom:1px solid var(--n-color-border,#e5e8eb);}
+    .tnum{ font-variant-numeric:tabular-nums;} .sub{ font-size:.8125rem; color:var(--n-color-text-weaker,#6b7785);}
+    .bar{ height:6px; border-radius:9999px; background:var(--n-color-border,#e5e8eb); overflow:hidden;}
+    .bar>span{ display:block; height:100%; background:var(--rachel-ai);}
+  </style>
+</head>
+<body>
+  <nord-stack gap="l">
+    <div><div class="k">Supervision & operations</div>
+      <h1 style="margin:2px 0 0;font-size:1.5rem;letter-spacing:-.02em">Caregiver Matcher & Proximity Dispatch</h1></div>
+    <nord-banner variant="highlight" id="note"></nord-banner>
+    <div class="grid">
+      <nord-card padding="none">
+        <div style="padding:12px 14px"><strong id="forwho"></strong></div>
+        <table>
+          <thead><tr><th>PCW</th><th>Distance</th><th>Credential</th><th>Competency</th><th>Match</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </nord-card>
+      <nord-card padding="l">
+        <div class="k">Proximity radar</div>
+        <div style="font-size:2rem;font-weight:700;letter-spacing:-.02em;margin-top:4px" id="best"></div>
+        <div class="sub" id="bestsub"></div>
+        <nord-button variant="primary" style="margin-top:12px"><span data-icon="pin"></span>&nbsp;Assign &amp; dispatch</nord-button>
+      </nord-card>
+    </div>
+  </nord-stack>
+  <script type="module">
+    import { workers, clientName } from "../shared/fixtures.js";
+    import { icon } from "../shared/icons.js";
+    document.getElementById("forwho").textContent = "Candidates for " + clientName("c-arthur") + " · 40h/wk";
+    document.getElementById("note").innerHTML =
+      "Rachel ranked cleared PCWs by drive time × competency × continuity and surfaced the best match.";
+    const pcws = workers.filter((w)=>w.role==="PCW");
+    const score = (w)=> Math.max(40, Math.round(100 - w.proximityMi*9 - (w.competencyStatus==="current"?0:18)));
+    const cred = (s)=> s==="cleared"?'<nord-badge variant="success">cleared</nord-badge>':'<nord-badge variant="warning">'+s+'</nord-badge>';
+    const comp = (s)=> s==="current"?'<nord-badge variant="success">current</nord-badge>':'<nord-badge variant="warning">'+s+'</nord-badge>';
+    const ranked=[...pcws].sort((a,b)=>score(b)-score(a));
+    document.getElementById("rows").innerHTML = ranked.map((w)=>
+      `<tr><td><strong>${w.name}</strong></td><td class="tnum">${w.proximityMi} mi</td>
+        <td>${cred(w.credentialStatus)}</td><td>${comp(w.competencyStatus)}</td>
+        <td style="min-width:90px"><div class="bar"><span style="width:${score(w)}%"></span></div>
+        <div class="sub tnum">${score(w)}</div></td></tr>`).join("");
+    const top=ranked[0];
+    document.getElementById("best").textContent = top.name;
+    document.getElementById("bestsub").textContent = `${top.proximityMi} mi · ${top.credentialStatus} · match ${score(top)}`;
+    document.querySelectorAll("[data-icon]").forEach((s)=> s.innerHTML=icon(s.getAttribute("data-icon")));
+  </script>
+</body>
+</html>

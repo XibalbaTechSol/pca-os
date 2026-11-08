@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Secure Care Circle — Nord hero</title>
+  <script src="../shared/nord-boot.js"></script>
+  <style>
+    body{ margin:0;} .wrap{ padding:14px; display:flex; flex-direction:column; gap:10px; min-height:100vh; box-sizing:border-box;}
+    .sub{ font-size:.75rem; color:var(--n-color-text-weaker,#6b7785);}
+    .msg{ max-width:80%; padding:9px 12px; border-radius:12px; font-size:.85rem; line-height:1.35;}
+    .them{ align-self:flex-start; background:var(--n-color-surface-active,#eef0f3);}
+    .me{ align-self:flex-end; background:var(--rachel-ai); color:#fff;}
+    .trans{ font-size:.68rem; opacity:.75; margin-top:3px;}
+    .feed{ flex:1; display:flex; flex-direction:column; gap:8px; overflow:auto; padding:8px 0;}
+    .composer{ display:flex; gap:8px; align-items:center; border-top:1px solid var(--n-color-border,#d5d9de); padding-top:10px;}
+    .composer input{ flex:1; padding:10px 12px; border-radius:9999px; border:1px solid var(--n-color-border,#d5d9de); background:var(--n-color-surface,#fff); color:inherit;}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="row between">
+      <div><div class="sub">Secure care circle · HIPAA audited</div><h1 style="margin:2px 0 0;font-size:1.15rem" id="h1"></h1></div>
+      <nord-badge variant="success">end-to-end</nord-badge>
+    </div>
+    <div class="feed">
+      <div class="msg them"><strong style="font-size:.72rem">Patricia Nolan, RN</strong><br>Visit went well today — BP stable, wound improving.</div>
+      <div class="msg them" id="es">
+        <strong style="font-size:.72rem" id="pcwname"></strong><br><span id="orig"></span>
+        <div class="trans">Auto-translated from Spanish · original tapped to view</div>
+      </div>
+      <div class="msg me">Thank you both. Will the PA-RF be ready to sign tonight?</div>
+      <div class="msg them"><strong style="font-size:.72rem">Nurse Rachel</strong><br>Yes — pre-filled and waiting in your consents tab. One tap to seal.</div>
+    </div>
+    <div class="composer">
+      <span data-icon="chat" style="color:var(--rachel-ai)"></span>
+      <input placeholder="Message care team…" />
+      <nord-button variant="primary" size="s">Send</nord-button>
+    </div>
+  </div>
+  <script type="module">
+    import { clientName, workerName } from "../shared/fixtures.js";
+    import { icon } from "../shared/icons.js";
+    document.getElementById("h1").textContent = clientName("c-ellie") + "'s care team";
+    document.getElementById("pcwname").textContent = workerName("w-leon") + " (PCW)";
+    document.getElementById("orig").textContent = "All tasks completed, she ate well and rested.";
+    document.querySelectorAll("[data-icon]").forEach((s)=> s.innerHTML=icon(s.getAttribute("data-icon")));
+  </script>
+</body>
+</html>

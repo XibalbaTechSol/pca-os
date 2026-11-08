@@ -4,7 +4,32 @@
 **Date:** 2026-11-08
 **Author:** Xibalba (Claude Code session)
 **Repo:** `~/Projects/nurse-rachel` (separate product; not governed by the `xb-wt` worktree workflow — work happens on `main`, no commit without explicit request)
-**Status:** Draft for review
+**Status:** Approved, then amended during build (see Amendment A). As-built.
+
+---
+
+## Amendment A — as-built pivot (2026-11-08)
+
+During execution the user redirected the approach. This amendment is authoritative
+where it conflicts with the sections below; the original text is kept for history.
+
+**What changed:** instead of *rebuilding ~20 flagship screens in Nord from scratch*
+(original §2/§4/§6), the platform **preserves all 71 Stitch `code.html` mocks verbatim**
+as screen content, framed per device inside a **Nord-built platform shell**
+(`prototypes/app.html`: overview + app-switcher + per-app nav + Rachel strip + light/dark),
+**plus** a growing set of **Nord-native "hero" screens** (currently 13) that demonstrate the
+uniform Nord direction. Rationale: keep the Stitch fidelity, surface all 71 screens, and
+apply Nord to the connective platform tissue + the hero screens. Cost accepted: inside each
+preserved mock the look is Stitch teal, not Nord-uniform; the heroes offset this.
+
+**As-built structure:** `prototypes/{index.html, app.html, check.sh, consistency-check.mjs,
+shared/*, mocks/<71 screens>/, heroes/<13>.html}`. The four apps and their screen lists live
+in `shared/manifest.js`; `hero:` on a manifest entry swaps in a Nord hero. Nord CDN served
+via `shared/nord-boot.js` (SRI omitted — the docs-published hashes did not match the served
+bytes and blocked loading). Backend half delivered as `backend-gap-matrix.md`.
+
+**Still true from the original:** Nordhealth Nord is the design system (§3, versions intact);
+one shared fixture is the spine (§5); the backend gap-matrix method (§7) is unchanged.
 
 ---
 
