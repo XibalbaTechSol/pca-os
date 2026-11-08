@@ -41,7 +41,10 @@
     .rail-collapse-btn:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
     .rail-collapse-btn svg { width: 15px; height: 15px; transition: transform 0.2s; }
 
-    .nav { flex: 1; overflow-y: auto; padding: 10px 8px; }
+    /* Scroll region holds the module nav + the collapsible Switch-app section,
+       so the profile dock below is the SOLE pinned bottom anchor. */
+    .rail-scroll { flex: 1; overflow-y: auto; min-height: 0; }
+    .nav { padding: 10px 8px; }
     .nav-lbl {
       font-size: .64rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
       color: var(--nord9, #81a1c1); padding: 10px 10px 6px;
@@ -107,9 +110,12 @@
       width: 20px; height: 20px;
     }
     .rail.collapsed .apps {
-      padding: 10px 6px 12px; display: flex; flex-direction: column; align-items: center;
+      padding: 10px 6px 12px;
     }
-    .rail.collapsed .apps .nav-lbl,
+    .rail.collapsed .apps > summary { display: none; }
+    .rail.collapsed .apps-list {
+      display: flex; flex-direction: column; align-items: center;
+    }
     .rail.collapsed .apps a span.app-title {
       display: none;
     }
@@ -124,8 +130,18 @@
       width: 18px; height: 18px;
     }
 
-    /* secondary: switch to the other apps (not a second domain nav) */
+    /* secondary: switch to the other apps (collapsible, not a second domain nav) */
     .rail .apps { border-top: 1px solid rgba(216, 222, 233, 0.1); padding: 8px 8px 10px; }
+    .apps > summary {
+      list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px;
+      padding: 2px 10px 6px; font-size: .64rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .06em; color: var(--nord9, #81a1c1); user-select: none;
+    }
+    .apps > summary::-webkit-details-marker { display: none; }
+    .apps > summary:hover { color: #fff; }
+    .apps-caret { display: inline-grid; place-items: center; transition: transform .18s; }
+    .apps-caret svg { width: 11px; height: 11px; }
+    .apps:not([open]) .apps-caret { transform: rotate(-90deg); }
     .rail .apps a {
       display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 7px;
       font-size: .74rem; color: var(--nord4, #d8dee9); text-decoration: none;
@@ -413,16 +429,23 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
         </button>
       </div>
-      <nav class="nav" id="nav" aria-label="Agency operational domains"></nav>
-      <div class="apps" id="apps">
-        <div class="nav-lbl" style="padding:0 10px 6px">Switch app</div>
-        <a href="http://localhost:7002/rn-mobile.html" title="RN Field Companion"><span data-icon="route"></span> <span class="app-title">RN Field Companion</span></a>
-        <a href="http://localhost:7003/pcw-mobile.html" title="PCW Field &amp; Job Portal"><span data-icon="pin"></span> <span class="app-title">PCW Field &amp; Job Portal</span></a>
-        <a href="http://localhost:7004/client-mobile.html" title="Client &amp; Family Portal"><span data-icon="heart"></span> <span class="app-title">Client &amp; Family Portal</span></a>
-        <a href="http://localhost:7000/index.html" title="Platform Hub"><span data-icon="grid"></span> <span class="app-title">Platform Hub</span></a>
+      <div class="rail-scroll" id="railScroll">
+        <nav class="nav" id="nav" aria-label="Agency operational domains"></nav>
+        <details class="apps" id="apps" open>
+          <summary>
+            <span class="apps-caret"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></span>
+            <span class="app-title">Switch app</span>
+          </summary>
+          <div class="apps-list">
+            <a href="http://localhost:7002/rn-mobile.html" title="RN Field Companion"><span data-icon="route"></span> <span class="app-title">RN Field Companion</span></a>
+            <a href="http://localhost:7003/pcw-mobile.html" title="PCW Field &amp; Job Portal"><span data-icon="pin"></span> <span class="app-title">PCW Field &amp; Job Portal</span></a>
+            <a href="http://localhost:7004/client-mobile.html" title="Client &amp; Family Portal"><span data-icon="heart"></span> <span class="app-title">Client &amp; Family Portal</span></a>
+            <a href="http://localhost:7000/index.html" title="Platform Hub"><span data-icon="grid"></span> <span class="app-title">Platform Hub</span></a>
+          </div>
+        </details>
       </div>
 
-      <!-- Lower-Left User Profile Pill & Flyout Menu -->
+      <!-- SOLE bottom dock: user profile + Settings/Logout flyout -->
       <div class="rail-user" id="railUser">
         <button type="button" class="rail-user-btn" id="railUserBtn" title="Account preferences, settings &amp; sign out">
           <div class="user-avatar-wrap">
@@ -562,9 +585,17 @@
       const rail = el("rail");
       const btn = el("railCollapseBtn");
       const isCollapsed = localStorage.getItem("nr_rail_collapsed") === "1";
+      // In icon-rail mode the Switch-app section renders as icons, so it must
+      // stay open regardless of the user's disclosure state.
+      const forceAppsOpenIfCollapsed = (collapsed) => {
+        const apps = el("apps");
+        if (collapsed && apps) apps.open = true;
+      };
+
       if (isCollapsed) {
         rail.classList.add("collapsed");
         if (btn) btn.title = "Expand sidebar (Ctrl+B)";
+        forceAppsOpenIfCollapsed(true);
       }
 
       if (btn) {
@@ -573,6 +604,7 @@
           const nowCollapsed = rail.classList.contains("collapsed");
           btn.title = nowCollapsed ? "Expand sidebar (Ctrl+B)" : "Collapse sidebar to icons (Ctrl+B)";
           localStorage.setItem("nr_rail_collapsed", nowCollapsed ? "1" : "0");
+          forceAppsOpenIfCollapsed(nowCollapsed);
         };
       }
 
@@ -583,6 +615,7 @@
           const nowCollapsed = rail.classList.contains("collapsed");
           if (btn) btn.title = nowCollapsed ? "Expand sidebar (Ctrl+B)" : "Collapse sidebar to icons (Ctrl+B)";
           localStorage.setItem("nr_rail_collapsed", nowCollapsed ? "1" : "0");
+          forceAppsOpenIfCollapsed(nowCollapsed);
         }
       });
     }
