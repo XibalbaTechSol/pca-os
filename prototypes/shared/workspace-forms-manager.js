@@ -10,6 +10,7 @@ import {
   OFFICIAL_STATE_FORMS_CATALOG,
 } from "./os-state.js";
 import { renderTabScreenGallery, wireGalleryButtons } from "./workspace-common.js";
+import { viewFormPdf, openPdfViewer } from "./pdf-viewer.js";
 
 export const ACROFORM_DICTIONARIES = {
   "F-11018": [
@@ -139,6 +140,16 @@ export function renderFormsManagerWorkspace(container, tabId, callbacks = {}, su
 
   const selectedForm = allForms.find((f) => f.id === fm.selectedFormId) || allForms[0];
   const clientEntries = Object.values(s.ehrCrmRecords || {});
+  const agency = s.agencyProfile || {
+    name: "Lakeshore Health Services LLC",
+    npi: "1942008811",
+    medicaidProviderNo: "1000849100",
+    address: "789 N Water St, Suite 400\nMilwaukee, WI 53202-4821",
+    phone: "(414) 555-0140",
+    fax: "(414) 555-0180",
+    supervisingRn: "Rachel Green, RN, BSN",
+    rnLicense: "104829-30",
+  };
   const activeClient = s.ehrCrmRecords[fm.selectedClientId] || clientEntries[0] || {
     clientId: "c-arthur",
     name: "Arthur Kowalski",
@@ -146,11 +157,11 @@ export function renderFormsManagerWorkspace(container, tabId, callbacks = {}, su
     dob: "1954-04-12",
     phone: "(414) 555-0192",
     address: "2847 S 13th St, Milwaukee, WI 53215",
-    physician: "Dr. Robert Chen, MD (NPI 1497820194)",
+    physician: "Dr. Sarah Chen, MD (NPI 1487920184)",
     payer271: "ForwardHealth Title XIX Medicaid (MAPP Eligible)",
-    assignedRn: "Patricia Nolan, RN",
+    assignedRn: "Rachel Green, RN",
     assignedPcw: "Leon Portis",
-    diagnoses: ["G20 Parkinson's Disease", "I10 Essential Hypertension"],
+    diagnoses: ["M19.90 Generalized Osteoarthritis", "I69.351 Hemiplegia"],
   };
 
   const categories = [
@@ -186,6 +197,13 @@ export function renderFormsManagerWorkspace(container, tabId, callbacks = {}, su
               </p>
             </div>
             <div class="row" style="gap:6px;flex-wrap:wrap">
+              <button
+                type="button"
+                id="btn-forms-gear-config"
+                style="padding:6px 12px;font-size:.75rem;background:#f8fafc;color:#0284c7;border:1px solid #bae6fd;border-radius:6px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:4px"
+              >
+                ${icon("settings")}&nbsp;Configure Forms
+              </button>
               <span class="chip" style="background:#e0f2fe;color:#0369a1;font-weight:700">10 Official Templates</span>
               <span class="chip" style="background:#dcfce7;color:#15803d;font-weight:700">663 Interactive Fields</span>
               <nord-badge variant="success">100% AcroForm Verified</nord-badge>
@@ -311,6 +329,13 @@ export function renderFormsManagerWorkspace(container, tabId, callbacks = {}, su
 
                   <!-- ACTIONS -->
                   <div class="row" style="gap:6px;flex-wrap:wrap;border-top:1px solid #f1f5f9;padding-top:10px">
+                    <button
+                      class="nr-sso-trigger-pill"
+                      data-fm-view-pdf="${form.id}"
+                      style="font-size:.72rem;padding:5px 10px;background:#2563eb;color:#fff;border:none;border-radius:5px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:4px"
+                    >
+                      ${icon("eye")}&nbsp;View Filled PDF
+                    </button>
                     <a
                       href="${form.file}"
                       download="${form.downloadName}"
@@ -409,11 +434,40 @@ export function renderFormsManagerWorkspace(container, tabId, callbacks = {}, su
               <div style="display:grid;grid-template-columns:${isMobileParity ? "1fr" : "1.15fr 0.85fr"};gap:14px">
                 <!-- LEFT COLUMN: DYNAMIC AUTOFILL CONTROLS -->
                 <div>
+                  <!-- EHR AUTOFILL BANNER & CLIENT SELECTOR -->
+                  <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:6px;padding:12px;margin-bottom:12px">
+                    <div class="row between" style="flex-wrap:wrap;gap:8px;align-items:center">
+                      <div class="row" style="gap:8px;align-items:center">
+                        <span style="color:#2563eb">${icon("vitals")}</span>
+                        <div>
+                          <strong style="font-size:.82rem;color:#1e40af">EHR Patient Chart &amp; Agency Profile Autofill Engine</strong>
+                          <div class="muted" style="font-size:.70rem;color:#3b82f6">Pull demographics, ICD-10 diagnoses, vitals, physician info, and agency credentials in 1 click.</div>
+                        </div>
+                      </div>
+                      <div class="row" style="gap:6px;align-items:center">
+                        <select id="nr-studio-client-select" class="nr-input" style="font-size:.76rem;padding:4px 8px">
+                          ${clientEntries.map(c => `
+                            <option value="${c.clientId}" ${c.clientId === activeClient.clientId ? "selected" : ""}>
+                              ${c.name} (${c.medicaidId || c.mid})
+                            </option>
+                          `).join("")}
+                        </select>
+                        <button
+                          type="button"
+                          id="btn-studio-fill-from-ehr"
+                          style="padding:6px 14px;background:#2563eb;color:#fff;border:none;border-radius:5px;font-size:.76rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px"
+                        >
+                          ${icon("sparkles")}&nbsp;⚡ Fill from EHR
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
                   <!-- SECTION 1: MEMBER DEMOGRAPHICS -->
                   <div style="border:1px solid #e2e8f0;border-radius:6px;padding:12px;margin-bottom:10px">
                     <div class="row between" style="margin-bottom:8px">
                       <strong style="font-size:.78rem;color:#0f172a">1. Member Demographics (EHR Synced)</strong>
-                      <span class="chip" style="font-size:.66rem;background:#dcfce7;color:#15803d">Auto-Populated</span>
+                      <span class="chip" style="font-size:.66rem;background:#dcfce7;color:#15803d">Auto-Populated from EHR</span>
                     </div>
                     <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(140px, 1fr));gap:8px;font-size:.74rem">
                       <div>
@@ -439,28 +493,32 @@ export function renderFormsManagerWorkspace(container, tabId, callbacks = {}, su
                     </div>
                   </div>
 
-                  <!-- SECTION 2: BILLING & AGENCY INFO -->
+                  <!-- SECTION 2: BILLING & AGENCY INFO (AUTOPOLATE FROM AGENCY PROFILE) -->
                   <div style="border:1px solid #e2e8f0;border-radius:6px;padding:12px;margin-bottom:10px">
                     <div class="row between" style="margin-bottom:8px">
-                      <strong style="font-size:.78rem;color:#0f172a">2. Provider &amp; Billing Authority</strong>
-                      <span class="chip" style="font-size:.66rem;background:#e0f2fe;color:#0369a1">Heritage Health</span>
+                      <strong style="font-size:.78rem;color:#0f172a">2. Provider &amp; Billing Authority (Autopopulated from Agency Profile)</strong>
+                      <span class="chip" style="font-size:.66rem;background:#e0f2fe;color:#0369a1">${agency.name || "Lakeshore Health"}</span>
                     </div>
                     <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(140px, 1fr));gap:8px;font-size:.74rem">
                       <div>
                         <label class="muted" style="font-size:.68rem">Billing Agency:</label>
-                        <input type="text" value="Heritage Health Services LLC" readonly style="width:100%;padding:5px 8px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:4px" />
+                        <input type="text" id="nr-studio-agency-name" value="${agency.name || 'Lakeshore Health Services LLC'}" style="width:100%;padding:5px 8px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:4px" />
                       </div>
                       <div>
                         <label class="muted" style="font-size:.68rem">Billing NPI:</label>
-                        <input type="text" value="1942008811" readonly style="width:100%;padding:5px 8px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:4px" />
+                        <input type="text" id="nr-studio-agency-npi" value="${agency.npi || '1942008811'}" style="width:100%;padding:5px 8px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:4px" />
+                      </div>
+                      <div>
+                        <label class="muted" style="font-size:.68rem">Medicaid Provider #:</label>
+                        <input type="text" id="nr-studio-agency-med-no" value="${agency.medicaidProviderNo || '1000849100'}" style="width:100%;padding:5px 8px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:4px" />
                       </div>
                       <div>
                         <label class="muted" style="font-size:.68rem">Supervising RN:</label>
-                        <input type="text" id="nr-studio-rn-name" value="${activeClient.assignedRn || "Patricia Nolan, RN"}" style="width:100%;padding:5px 8px;border:1px solid #cbd5e1;border-radius:4px" />
+                        <input type="text" id="nr-studio-rn-name" value="${agency.supervisingRn || activeClient.assignedRn || 'Rachel Green, RN, BSN'}" style="width:100%;padding:5px 8px;border:1px solid #cbd5e1;border-radius:4px" />
                       </div>
                       <div>
                         <label class="muted" style="font-size:.68rem">Attending Physician:</label>
-                        <input type="text" value="${activeClient.physician || "Dr. Robert Chen, MD"}" style="width:100%;padding:5px 8px;border:1px solid #cbd5e1;border-radius:4px" />
+                        <input type="text" id="nr-studio-physician" value="${activeClient.physician || 'Dr. Sarah Chen, MD (NPI 1487920184)'}" style="width:100%;padding:5px 8px;border:1px solid #cbd5e1;border-radius:4px" />
                       </div>
                     </div>
                   </div>
@@ -524,12 +582,18 @@ export function renderFormsManagerWorkspace(container, tabId, callbacks = {}, su
 
                   <!-- ACTION BUTTONS -->
                   <div class="row" style="gap:8px;margin-top:14px;flex-wrap:wrap">
+                    <button
+                      id="nr-studio-view-live-pdf-btn"
+                      style="padding:8px 16px;background:#2563eb;color:#fff;border:none;border-radius:6px;font-size:.78rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px"
+                    >
+                      ${icon("eye")}&nbsp;View Original Filled PDF
+                    </button>
                     <a
                       id="nr-studio-download-filled-btn"
-                      href="${selectedForm.file}"
-                      download="${activeClient.name.replace(/\s+/g, '_')}_${selectedForm.id}_Sealed.pdf"
+                      href="/api/forms/render-live?form_id=${encodeURIComponent(selectedForm.id)}&client_id=${encodeURIComponent(activeClient.clientId || 'c-arthur')}"
+                      download="${activeClient.name.replace(/\s+/g, '_')}_${selectedForm.id}_Official_Sealed.pdf"
                       target="_blank"
-                      style="padding:8px 16px;background:var(--rachel-ai,#2563eb);color:#fff;border-radius:6px;font-size:.78rem;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:6px"
+                      style="padding:8px 16px;background:#0284c7;color:#fff;border-radius:6px;font-size:.78rem;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:6px"
                     >
                       ${icon("doc")}&nbsp;Download Filled &amp; Sealed PDF
                     </a>
@@ -873,7 +937,30 @@ export function wireFormsManagerHandlers(container, tabId, callbacks, surfaceKey
     };
   }
 
-  // 4. Open in Studio button from catalog
+  // 4. View Filled PDF button from catalog
+  container.querySelectorAll("[data-fm-view-pdf]").forEach((btn) => {
+    btn.onclick = () => {
+      const formId = btn.getAttribute("data-fm-view-pdf");
+      const s = getOSState();
+      const fm = s.formsManager || {};
+      const clientId = fm.selectedClientId || "c-arthur";
+      viewFormPdf(formId, clientId);
+    };
+  });
+
+  // 4b. View Live PDF from Studio
+  const studioViewBtn = container.querySelector("#nr-studio-view-live-pdf-btn");
+  if (studioViewBtn) {
+    studioViewBtn.onclick = () => {
+      const s = getOSState();
+      const fm = s.formsManager || {};
+      const formId = fm.selectedFormId || "F-11018";
+      const clientId = fm.selectedClientId || "c-arthur";
+      viewFormPdf(formId, clientId);
+    };
+  }
+
+  // 4c. Open in Studio button from catalog
   container.querySelectorAll("[data-fm-open-studio]").forEach((btn) => {
     btn.onclick = () => {
       const formId = btn.getAttribute("data-fm-open-studio");
@@ -904,6 +991,36 @@ export function wireFormsManagerHandlers(container, tabId, callbacks, surfaceKey
       renderFormsManagerWorkspace(container, tabId, callbacks, surfaceKey);
     };
   });
+
+  // 5b. Studio Fill from EHR Button
+  const fillEhrBtn = container.querySelector("#btn-studio-fill-from-ehr");
+  if (fillEhrBtn) {
+    fillEhrBtn.onclick = () => {
+      const selClientId = container.querySelector("#nr-studio-client-select")?.value || fm.selectedClientId || "c-arthur";
+      const targetClient = s.ehrCrmRecords[selClientId] || activeClient;
+      updateOSState((st) => {
+        if (!st.formsManager) st.formsManager = {};
+        st.formsManager.selectedClientId = selClientId;
+        st.formsManager.studioMode = "filler";
+      }, {
+        app: "Agency OS",
+        tool: "autofill_state_acroform_from_ehr",
+        status: "PERMITTED",
+        detail: `Autofilled statutory AcroForm ${selectedForm.id} from EHR chart for ${targetClient.name} and Lakeshore Health agency profile.`,
+      });
+      showToast(`Autofilled Form ${selectedForm.id} from ${targetClient.name}'s EHR Chart & Lakeshore Health Agency Profile!`, "success");
+      renderFormsManagerWorkspace(container, tabId, callbacks, surfaceKey);
+    };
+  }
+
+  // 5c. Forms Gear Config Button
+  const gearConfigBtn = container.querySelector("#btn-forms-gear-config");
+  if (gearConfigBtn && callbacks.onSwitchTab) {
+    gearConfigBtn.onclick = () => {
+      updateOSState((st) => { st.settingsActiveTab = "forms-manager"; });
+      callbacks.onSwitchTab("settings");
+    };
+  }
 
   // 6. Form selector in Studio
   const formSelect = container.querySelector("#nr-fm-form-select");

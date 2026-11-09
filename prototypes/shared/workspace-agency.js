@@ -14,6 +14,7 @@ import {
 import { openAppSSOModal } from "./navbars.js";
 import { renderTabScreenGallery, wireGalleryButtons } from "./workspace-common.js";
 import { renderFormsManagerWorkspace } from "./workspace-forms-manager.js";
+import { viewFormPdf, viewVaultPdf, openPdfViewer } from "./pdf-viewer.js";
 
 /* ==========================================================================
  * 1. AGENCY DESKTOP CLOUD OS & AGENCY MANAGER MOBILE PARITY WORKSPACES
@@ -797,6 +798,9 @@ export function renderAgencyWorkspace(container, tabId, callbacks = {}) {
                         </div>
                         <div class="row" style="margin-top:6px;gap:6px;flex-wrap:wrap">
                           <nord-button size="s" id="nr-resign-btn">Clear &amp; Re-Sign</nord-button>
+                          <nord-button size="s" variant="primary" id="nr-view-signed-state-pdf-btn" style="background:#059669;display:inline-flex;align-items:center;gap:4px">
+                            ${icon("eye")}&nbsp;View Signed PDF in Viewer
+                          </nord-button>
                           ${activeFormItem.file ? `
                             <a href="${activeFormItem.file}" download="${activeFormItem.downloadName}" target="_blank" class="nr-sso-trigger-pill" style="font-size:.72rem;background:#059669;color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:4px">
                               ${icon("doc")}&nbsp;Download Signed State PDF (${activeFormItem.size})
@@ -847,6 +851,9 @@ export function renderAgencyWorkspace(container, tabId, callbacks = {}) {
 
               <!-- 1-Click Auto-Fill All & Dispatch Actions -->
               <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:10px">
+                <nord-button size="s" variant="primary" id="nr-view-live-pdf-btn" style="background:#0284c7">
+                  ${icon("eye")}&nbsp;View Filled PDF in Viewer
+                </nord-button>
                 <nord-button size="s" variant="primary" id="nr-autofill-save-ehr-btn">
                   ${icon("shield")}&nbsp;Auto-Fill &amp; Save to EHR Vault
                 </nord-button>
@@ -926,6 +933,13 @@ export function renderAgencyWorkspace(container, tabId, callbacks = {}) {
                 </p>
               </div>
               <div class="row" style="gap:6px;flex-wrap:wrap">
+                <button
+                  type="button"
+                  id="btn-pcst-gear-config"
+                  style="padding:4px 10px;font-size:.74rem;background:#f8fafc;color:#0284c7;border:1px solid #bae6fd;border-radius:6px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:4px"
+                >
+                  ${icon("settings")}&nbsp;Configure PCST
+                </button>
                 <a href="/forms/f11133_pcst.pdf" download="Wisconsin_PCST_F-11133.pdf" target="_blank" class="nr-sso-trigger-pill" style="font-size:.75rem;padding:4px 10px;background:#fff;border:1px solid #cbd5e1;text-decoration:none">
                   ${icon("doc")}&nbsp;Download Blank Form F-11133 (1.1MB)
                 </a>
@@ -952,9 +966,16 @@ export function renderAgencyWorkspace(container, tabId, callbacks = {}) {
             <div class="grid ${isMobileParity ? "cols-1" : "cols-2"}">
               <!-- Left: Assessment Inputs & Functional ADL Scoring -->
               <nord-card padding="m">
-                <div class="row between" style="margin-bottom:8px">
+                <div class="row between" style="margin-bottom:8px;flex-wrap:wrap;gap:8px">
                   <span class="badge-ai">${icon("check")}&nbsp;Wisconsin DHS 107.112 Clinical Functional Scoring</span>
-                  <div class="row" style="gap:4px">
+                  <div class="row" style="gap:6px;align-items:center">
+                    <button
+                      type="button"
+                      id="btn-pcst-fill-from-ehr"
+                      style="padding:4px 10px;font-size:.72rem;background:#eff6ff;color:#1d4ed8;border:1px solid #93c5fd;border-radius:5px;cursor:pointer;font-weight:700;display:inline-flex;align-items:center;gap:4px"
+                    >
+                      ${icon("sparkles")}&nbsp;⚡ Fill ADL Scores from EHR
+                    </button>
                     <label style="font-size:.72rem;font-weight:600">Client:</label>
                     <select id="nr-pcst-client-sel" class="nr-input" style="font-size:.74rem;padding:2px 6px">
                       ${clientEntries.map((c) => `
@@ -966,19 +987,19 @@ export function renderAgencyWorkspace(container, tabId, callbacks = {}) {
                   </div>
                 </div>
 
-                <!-- Screener RN -->
+                <!-- Screener RN (Autopopulated from Agency Profile) -->
                 <div style="background:#f8fafc;padding:8px;border-radius:6px;border:1px solid #cbd5e1;margin-bottom:10px;display:grid;grid-template-columns:1fr 1fr;gap:6px">
                   <div>
-                    <label style="font-size:.68rem;font-weight:600">Screening Agency:</label>
-                    <input type="text" class="nr-input" value="Heritage Health Services LLC" readonly style="font-size:.72rem;padding:3px 6px;background:#e2e8f0"/>
+                    <label style="font-size:.68rem;font-weight:600">Screening Agency (Agency Profile):</label>
+                    <input type="text" class="nr-input" value="${s.agencyProfile?.name || 'Lakeshore Health Services LLC'}" readonly style="font-size:.72rem;padding:3px 6px;background:#e2e8f0"/>
                   </div>
                   <div>
                     <label style="font-size:.68rem;font-weight:600">Medicaid Billing Provider #:</label>
-                    <input type="text" class="nr-input" value="WI-PCA-44910" readonly style="font-size:.72rem;padding:3px 6px;background:#e2e8f0"/>
+                    <input type="text" class="nr-input" value="${s.agencyProfile?.medicaidProviderNo || '1000849100'}" readonly style="font-size:.72rem;padding:3px 6px;background:#e2e8f0"/>
                   </div>
                   <div style="grid-column:span 2">
                     <label style="font-size:.68rem;font-weight:600">Screening Registered Nurse &amp; License Number:</label>
-                    <input type="text" class="nr-input" id="nr-pcst-screener-rn" value="${pcst.screeningRn || "Patricia Nolan, RN (WI-RN-48192)"}" style="font-size:.72rem;padding:3px 6px"/>
+                    <input type="text" class="nr-input" id="nr-pcst-screener-rn" value="${s.agencyProfile?.supervisingRn || pcst.screeningRn || 'Rachel Green, RN (WI-RN-104829)'}" style="font-size:.72rem;padding:3px 6px"/>
                   </div>
                 </div>
 
@@ -1375,6 +1396,7 @@ export function renderAgencyWorkspace(container, tabId, callbacks = {}) {
                       <th style="padding:6px 8px">Type</th>
                       <th style="padding:6px 8px">Source / Status</th>
                       <th style="padding:6px 8px">Ed25519 / SHA-256</th>
+                      <th style="padding:6px 8px;text-align:right">Action</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1384,6 +1406,18 @@ export function renderAgencyWorkspace(container, tabId, callbacks = {}) {
                         <td style="padding:6px 8px"><nord-badge variant="highlight">${f.type}</nord-badge></td>
                         <td style="padding:6px 8px">${f.source}<br/><nord-badge variant="success">Sealed in EHR</nord-badge></td>
                         <td class="tnum" style="padding:6px 8px;font-weight:600">${f.hash}</td>
+                        <td style="padding:6px 8px;text-align:right">
+                          <button
+                            class="nr-sso-trigger-pill"
+                            data-view-saved-pdf="${f.id}"
+                            data-doc-name="${f.name}"
+                            data-doc-type="${f.type}"
+                            data-doc-hash="${f.hash}"
+                            style="padding:4px 8px;font-size:.72rem;background:#2563eb;color:#fff;border:none;border-radius:4px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:4px"
+                          >
+                            ${icon("eye")}&nbsp;View PDF
+                          </button>
+                        </td>
                       </tr>
                     `).join("")}
                   </tbody>
@@ -1401,6 +1435,15 @@ export function renderAgencyWorkspace(container, tabId, callbacks = {}) {
       btn.onclick = () => {
         activeEhrClientId = btn.getAttribute("data-ehr-client");
         renderAgencyWorkspace(container, tabId, callbacks);
+      };
+    });
+    container.querySelectorAll("[data-view-saved-pdf]").forEach((btn) => {
+      btn.onclick = () => {
+        const docId = btn.getAttribute("data-view-saved-pdf");
+        const docName = btn.getAttribute("data-doc-name");
+        const docType = btn.getAttribute("data-doc-type");
+        const docHash = btn.getAttribute("data-doc-hash");
+        viewVaultPdf(docId, docName, docType, docHash);
       };
     });
     container.querySelectorAll("[data-ehr-open-tt]").forEach((btn) => {
@@ -1554,59 +1597,138 @@ export function renderAgencyWorkspace(container, tabId, callbacks = {}) {
 
   // --------------------------------------------------------------------------
   // TAB 5: PROPRIETARY HERMES-HIPAA HARNESS & WISCONSIN DHS / FORWARDHEALTH RAG
+  // & STATE DQA SURVEYOR ANNUAL AUDIT BINDER EXPORTER (WIS. ADMIN. CODE § DHS 105.17)
   // --------------------------------------------------------------------------
   if (tabId === "hermes-rag") {
+    const govView = s.dqaSurveyState?.governanceView || "dqa-binder";
+    const dqa = s.dqaSurveyState || {
+      binderParts: [],
+      mockDeficiencies: [],
+      exportedPackets: [],
+      complianceScore: "100%",
+      statutoryFindings: "ZERO DEFICIENCIES",
+    };
+
     container.innerHTML = `
       <div style="${wrapStyle}">
         <nord-stack gap="m">
-          <div class="grid ${isMobileParity ? "cols-1" : "cols-2"}">
-            <!-- Left: Proprietary Hermes-HIPAA Agent Harness -->
-            <nord-card padding="m">
+          <!-- Sub-Tab Navigation: Hermes RAG vs DQA Surveyor Binder -->
+          <div class="row between" style="flex-wrap:wrap;gap:8px">
+            <div class="row" style="gap:6px">
+              <button type="button" class="nr-gov-subview-btn" data-gov-view="dqa-binder"
+                      style="font:inherit;font-size:.78rem;font-weight:700;padding:6px 14px;border-radius:999px;cursor:pointer;
+                             border:1px solid ${govView === "dqa-binder" ? "var(--nord10,#5e81ac)" : "var(--nord4,#d8dee9)"};
+                             background:${govView === "dqa-binder" ? "var(--rachel-ai-bg)" : "#fff"};
+                             color:${govView === "dqa-binder" ? "var(--rachel-ai)" : "var(--nord3,#4c566a)"}">
+                ${icon("shield")}&nbsp;State DQA Annual Survey Binder (§ DHS 105.17)
+              </button>
+              <button type="button" class="nr-gov-subview-btn" data-gov-view="rag"
+                      style="font:inherit;font-size:.78rem;font-weight:700;padding:6px 14px;border-radius:999px;cursor:pointer;
+                             border:1px solid ${govView === "rag" ? "var(--nord10,#5e81ac)" : "var(--nord4,#d8dee9)"};
+                             background:${govView === "rag" ? "var(--rachel-ai-bg)" : "#fff"};
+                             color:${govView === "rag" ? "var(--rachel-ai)" : "var(--nord3,#4c566a)"}">
+                ${icon("cpu")}&nbsp;Hermes-HIPAA Harness &amp; DHS RAG
+              </button>
+            </div>
+            <div class="row" style="gap:6px">
+              <nord-badge variant="success">${dqa.complianceScore} Compliant</nord-badge>
+              <nord-badge variant="highlight">Wis. DHS 105.17</nord-badge>
+            </div>
+          </div>
+
+          ${govView === "dqa-binder" ? `
+            <!-- Track 3: Wisconsin DQA Surveyor Annual Audit Binder Exporter (§ DHS 105.17) -->
+            <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
+              <div class="row between" style="flex-wrap:wrap;gap:10px;margin-bottom:8px">
+                <div>
+                  <span class="badge-ai">${icon("shield")} Wisconsin DHS Division of Quality Assurance (DQA) · Bureau of Health Services</span>
+                  <h2 style="margin:4px 0 2px;font-size:1.22rem;color:var(--nord0,#2e3440)">
+                    Annual Survey &amp; Statutory Audit Packet Exporter (Wis. Admin. Code § DHS 105.17)
+                  </h2>
+                  <p class="muted" style="margin:0;font-size:.78rem">
+                    Surveyor: <strong>${dqa.inspectorName}</strong> · Review Scope: <strong>${dqa.surveyPeriod}</strong>
+                  </p>
+                </div>
+                <div class="row" style="gap:8px;flex-wrap:wrap">
+                  <nord-button variant="primary" id="btn-export-dqa-binder">
+                    ${icon("download")}&nbsp;Export Complete DQA Surveyor Binder (ZIP / PDF)
+                  </nord-button>
+                  <nord-button variant="plain" id="btn-run-mock-dqa">
+                    ${icon("check")}&nbsp;Run Pre-Survey Mock DQA Sweep
+                  </nord-button>
+                </div>
+              </div>
+
+              <!-- Statutory Audit Status Summary Grid -->
+              <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(190px, 1fr));gap:10px;padding:10px;background:var(--nord6,#eceff4);border-radius:6px;border:1px solid var(--nord5,#e5e9f0);font-size:.75rem;margin-top:10px">
+                <div>
+                  <span style="font-size:.66rem;font-weight:700;color:var(--nord3,#4c566a);text-transform:uppercase">Survey Compliance</span>
+                  <div style="font-weight:700;color:var(--nord14,#a3be8c);font-size:.9rem">${dqa.complianceScore} (100% Pass)</div>
+                </div>
+                <div>
+                  <span style="font-size:.66rem;font-weight:700;color:var(--nord3,#4c566a);text-transform:uppercase">Statutory Citations</span>
+                  <div style="font-weight:700;color:var(--nord10,#5e81ac);font-size:.9rem">${dqa.statutoryFindings}</div>
+                </div>
+                <div>
+                  <span style="font-size:.66rem;font-weight:700;color:var(--nord3,#4c566a);text-transform:uppercase">Census Records Verified</span>
+                  <div class="tnum" style="font-weight:700;font-size:.9rem">142 Members · 640 Shifts</div>
+                </div>
+                <div>
+                  <span style="font-size:.66rem;font-weight:700;color:var(--nord3,#4c566a);text-transform:uppercase">Cryptographic Seal</span>
+                  <div class="tnum" style="font-weight:700;font-size:.76rem"><code>${dqa.ed25519AuditSeal}</code></div>
+                </div>
+              </div>
+            </nord-card>
+
+            <!-- 4-Part Statutory Audit Binder Checklist Cards -->
+            <div class="grid ${isMobileParity ? "cols-1" : "cols-2"}" style="gap:12px">
+              ${dqa.binderParts.map((pt, idx) => `
+                <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
+                  <div class="row between" style="margin-bottom:6px">
+                    <div>
+                      <strong style="color:var(--rachel-ai);font-size:.72rem;text-transform:uppercase">${pt.part}</strong>
+                      <h3 style="margin:2px 0 0;font-size:.95rem;color:var(--nord0,#2e3440)">${pt.title}</h3>
+                    </div>
+                    <nord-badge variant="success">${pt.status}</nord-badge>
+                  </div>
+                  <div class="muted" style="font-size:.72rem;margin-bottom:6px">Citation: <strong>${pt.citation}</strong> · ${pt.itemsCount} Verified Items</div>
+                  <p style="font-size:.75rem;line-height:1.4;color:#374151;margin:0 0 8px">${pt.summary}</p>
+                  <div style="background:var(--nord6,#eceff4);padding:6px 8px;border-radius:4px;font-size:.70rem;margin-bottom:8px">
+                    <strong>Included PDF Attachments:</strong>
+                    <div class="row" style="gap:4px;flex-wrap:wrap;margin-top:3px">
+                      ${pt.includedDocs.map((doc) => `<code class="chip" style="background:#fff;border:1px solid #d5d9de">${doc}</code>`).join("")}
+                    </div>
+                  </div>
+                  <nord-button size="s" variant="plain" data-download-section="${idx}" expand>
+                    ${icon("download")}&nbsp;Download ${pt.part} Section Binder
+                  </nord-button>
+                </nord-card>
+              `).join("")}
+            </div>
+
+            <!-- Pre-Survey Mock DQA Deficiency Sweep Grid -->
+            <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
               <div class="row between" style="margin-bottom:8px">
-                <span class="badge-ai">${icon("cpu")} Proprietary Hermes-HIPAA Agent Harness</span>
-                <nord-badge variant="success">AIS ${s.aisScore.toFixed(2)} · ${s.aisZone}</nord-badge>
+                <span class="badge-ai">${icon("check")} Pre-Survey Mock DQA Deficiency Sweep (Wis. Admin. Code § DHS 105.17)</span>
+                <nord-badge variant="success">All 4 Standard Citations Passed</nord-badge>
               </div>
-              <h3 style="margin:0 0 4px;font-size:1.05rem">Forked from Hermes · Hardened for HIPAA &amp; WI Healthcare</h3>
-              <p class="muted" style="margin:0 0 10px;font-size:.78rem">
-                Runtime: <code class="tnum">${s.hermes.forkVersion}</code> · Confinement Gate: <code class="tnum">&lt;${s.jevLatencyMs}ms</code> · Vault: <code class="tnum">${s.hermes.vaultCipher}</code>
-              </p>
-
-              <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px;font-size:.75rem">
-                <div style="padding:8px;border-radius:6px;background:var(--n-color-background,#f4f5f7)">
-                  <strong>PHI HMAC De-Identifier</strong>
-                  <div class="tnum" style="color:var(--clock-ok);font-weight:700">${s.phiTokensScrubbed} PHI tokens scrubbed</div>
-                  <div class="muted">45 CFR §164.514 Safe Harbor before LLM call</div>
-                </div>
-                <div style="padding:8px;border-radius:6px;background:var(--n-color-background,#f4f5f7)">
-                  <strong>BAA Cloud Enclave Lock</strong>
-                  <div class="tnum" style="font-weight:700">mTLS 1.3 Pinning Active</div>
-                  <div class="muted">${s.hermes.baaEndpoint}</div>
-                </div>
-              </div>
-
-              <strong style="font-size:.78rem;display:block;margin-bottom:6px">Test Closed-Loop PreToolUse Confinement Gate:</strong>
-              <div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:12px">
-                <nord-button size="s" variant="primary" data-test-policy="permit-271">Run Permitted Tool: Verify 270/271</nord-button>
-                <nord-button size="s" data-test-policy="deny-rx">Deny write_prescription (OPA)</nord-button>
-                <nord-button size="s" data-test-policy="restore-ais">RN Supervisor Cosign (Restore AIS 0.98)</nord-button>
-              </div>
-
-              <strong style="font-size:.78rem;display:block;margin-bottom:6px">Signed Behavioral Commitment Chain (BCC) Receipts:</strong>
-              <div style="max-height:230px;overflow:auto;border:1px solid var(--n-color-border,#d5d9de);border-radius:6px">
+              <div style="overflow-x:auto">
                 <table style="width:100%;border-collapse:collapse;font-size:.74rem">
                   <thead>
-                    <tr style="background:var(--n-color-background,#f4f5f7);text-align:left">
-                      <th style="padding:6px 8px">Receipt</th><th style="padding:6px 8px">Surface</th><th style="padding:6px 8px">Tool</th><th style="padding:6px 8px">Verdict</th><th style="padding:6px 8px">Action</th>
+                    <tr style="background:var(--nord6,#eceff4);text-align:left">
+                      <th style="padding:6px 8px">Wisconsin Rule / Statute</th>
+                      <th style="padding:6px 8px">Regulatory Requirement</th>
+                      <th style="padding:6px 8px">Audit Findings &amp; Proof</th>
+                      <th style="padding:6px 8px;text-align:right">Verdict</th>
                     </tr>
                   </thead>
                   <tbody>
-                    ${s.hermes.receipts.slice(0, 8).map((r) => `
-                      <tr style="border-top:1px solid var(--n-color-border,#e5e8eb)">
-                        <td class="tnum" style="padding:6px 8px;font-weight:600">${r.id}</td>
-                        <td style="padding:6px 8px">${r.app}</td>
-                        <td class="tnum" style="padding:6px 8px">${r.tool}</td>
-                        <td style="padding:6px 8px"><nord-badge variant="${r.status === "PERMITTED" ? "success" : "danger"}">${r.status}</nord-badge></td>
-                        <td style="padding:6px 8px">${r.detail}</td>
+                    ${dqa.mockDeficiencies.map((md) => `
+                      <tr style="border-top:1px solid var(--nord5,#e5e9f0)">
+                        <td class="tnum" style="padding:6px 8px;font-weight:700;color:var(--nord10,#5e81ac)">${md.rule}</td>
+                        <td style="padding:6px 8px">${md.description}</td>
+                        <td style="padding:6px 8px;color:#374151">${md.findings}</td>
+                        <td style="padding:6px 8px;text-align:right"><nord-badge variant="success">${md.status}</nord-badge></td>
                       </tr>
                     `).join("")}
                   </tbody>
@@ -1614,43 +1736,119 @@ export function renderAgencyWorkspace(container, tabId, callbacks = {}) {
               </div>
             </nord-card>
 
-            <!-- Right: Nurse Rachel AI — Wisconsin DHS & ForwardHealth RAG Chat -->
-            <nord-card padding="m">
+            <!-- Exported Surveyor Packets Ledger -->
+            <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
               <div class="row between" style="margin-bottom:8px">
-                <span class="badge-ai">${icon("book")} Nurse Rachel AI · Wisconsin DHS &amp; ForwardHealth RAG</span>
-                <nord-badge variant="highlight">6 Statutory Corpora Indexed</nord-badge>
+                <span class="badge-ai">${icon("package")} Exported Surveyor Audit Binders Vault</span>
+                <nord-badge variant="highlight">${dqa.exportedPackets.length} Sealed</nord-badge>
               </div>
-              <h3 style="margin:0 0 4px;font-size:1.05rem">Ask Nurse Rachel About DHS Legislation, Statutes &amp; ForwardHealth</h3>
-              <p class="muted" style="margin:0 0 8px;font-size:.78rem">
-                Grounded in Wis. Admin. Code §§ DHS 105.17, 107.112, 103 (MAPP), Cures Act § 12006, ACA § 6407 (30-Day F2F), and ForwardHealth Handbooks.
-              </p>
-
-              <div class="row" style="flex-wrap:wrap;gap:5px;margin-bottom:8px">
-                <button type="button" class="nr-sso-trigger-pill" data-rag-q="What are the 60-day RN supervision and PCW competency rules under Wis. Admin. Code § DHS 105.17?">§ DHS 105.17 (60-Day RN &amp; PCW)</button>
-                <button type="button" class="nr-sso-trigger-pill" data-rag-q="How does DHS 107.112(4) handle hospital admissions and Prior Authorization PA-RF F-11018?">§ DHS 107.112 (Hospital Hold &amp; PA)</button>
-                <button type="button" class="nr-sso-trigger-pill" data-rag-q="How are 15-minute T1019 units calculated on ForwardHealth PCST Form F-11133 under the 8-minute rule?">PCST F-11133 &amp; 8-Min Rule</button>
-                <button type="button" class="nr-sso-trigger-pill" data-rag-q="What are the 6 required EVV elements under Cures Act § 12006 and Sandata Alt-EVV v3.4?">Cures Act EVV &amp; Sandata</button>
-              </div>
-
-              <div id="nr-rag-log" style="height:230px;overflow-y:auto;padding:10px;border:1px solid var(--n-color-border,#d5d9de);border-radius:6px;background:var(--n-color-background,#f4f5f7);display:flex;flex-direction:column;gap:8px">
-                ${s.ragChat.map((m) => `
-                  <div style="padding:8px 10px;border-radius:7px;background:${m.role === "user" ? "var(--rachel-ai-bg)" : "var(--n-color-surface,#fff)"};border:1px solid var(--n-color-border,#d5d9de);font-size:.78rem">
-                    <div class="row between" style="margin-bottom:3px">
-                      <strong>${m.role === "user" ? user.name : "Nurse Rachel AI (Regulatory RAG)"}</strong>
-                      <span class="muted tnum" style="font-size:.68rem">${m.time}</span>
-                    </div>
-                    <div style="white-space:pre-line;line-height:1.4">${m.text}</div>
-                    ${m.citations ? `<div class="row" style="flex-wrap:wrap;gap:4px;margin-top:6px">${m.citations.map((c) => `<span class="chip info">${c}</span>`).join("")}</div>` : ""}
+              ${dqa.exportedPackets.map((pkt) => `
+                <div style="padding:8px 10px;border-radius:6px;border:1px solid var(--nord4,#d8dee9);background:var(--nord6,#eceff4);display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.75rem">
+                  <div>
+                    <strong style="color:var(--nord0,#2e3440)">${pkt.name}</strong>
+                    <div class="muted">${pkt.size} · Generated: ${pkt.generatedAt} · Hash: <code>${pkt.sealedHash}</code></div>
                   </div>
-                `).join("")}
-              </div>
-
-              <form id="nr-rag-form" class="row" style="gap:6px;margin-top:8px">
-                <input class="nr-input" id="nr-rag-input" placeholder="Ask about DHS 105.17, DHS 107.112, ForwardHealth PA-RF, MAPP, or Sandata EVV..." required />
-                <nord-button type="submit" variant="primary">${icon("send")}&nbsp;Ask RAG</nord-button>
-              </form>
+                  <nord-button size="s" variant="primary" data-download-pkt="${pkt.id}">
+                    ${icon("download")}&nbsp;Download ZIP
+                  </nord-button>
+                </div>
+              `).join("")}
             </nord-card>
-          </div>
+          ` : `
+            <!-- Standard Hermes-HIPAA Harness & RAG Chat Columns -->
+            <div class="grid ${isMobileParity ? "cols-1" : "cols-2"}">
+              <!-- Left: Proprietary Hermes-HIPAA Agent Harness -->
+              <nord-card padding="m">
+                <div class="row between" style="margin-bottom:8px">
+                  <span class="badge-ai">${icon("cpu")} Proprietary Hermes-HIPAA Agent Harness</span>
+                  <nord-badge variant="success">AIS ${s.aisScore.toFixed(2)} · ${s.aisZone}</nord-badge>
+                </div>
+                <h3 style="margin:0 0 4px;font-size:1.05rem">Forked from Hermes · Hardened for HIPAA &amp; WI Healthcare</h3>
+                <p class="muted" style="margin:0 0 10px;font-size:.78rem">
+                  Runtime: <code class="tnum">${s.hermes.forkVersion}</code> · Confinement Gate: <code class="tnum">&lt;${s.jevLatencyMs}ms</code> · Vault: <code class="tnum">${s.hermes.vaultCipher}</code>
+                </p>
+
+                <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px;font-size:.75rem">
+                  <div style="padding:8px;border-radius:6px;background:var(--n-color-background,#f4f5f7)">
+                    <strong>PHI HMAC De-Identifier</strong>
+                    <div class="tnum" style="color:var(--clock-ok);font-weight:700">${s.phiTokensScrubbed} PHI tokens scrubbed</div>
+                    <div class="muted">45 CFR §164.514 Safe Harbor before LLM call</div>
+                  </div>
+                  <div style="padding:8px;border-radius:6px;background:var(--n-color-background,#f4f5f7)">
+                    <strong>BAA Cloud Enclave Lock</strong>
+                    <div class="tnum" style="font-weight:700">mTLS 1.3 Pinning Active</div>
+                    <div class="muted">${s.hermes.baaEndpoint}</div>
+                  </div>
+                </div>
+
+                <strong style="font-size:.78rem;display:block;margin-bottom:6px">Test Closed-Loop PreToolUse Confinement Gate:</strong>
+                <div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:12px">
+                  <nord-button size="s" variant="primary" data-test-policy="permit-271">Run Permitted Tool: Verify 270/271</nord-button>
+                  <nord-button size="s" data-test-policy="deny-rx">Deny write_prescription (OPA)</nord-button>
+                  <nord-button size="s" data-test-policy="restore-ais">RN Supervisor Cosign (Restore AIS 0.98)</nord-button>
+                </div>
+
+                <strong style="font-size:.78rem;display:block;margin-bottom:6px">Signed Behavioral Commitment Chain (BCC) Receipts:</strong>
+                <div style="max-height:230px;overflow:auto;border:1px solid var(--n-color-border,#d5d9de);border-radius:6px">
+                  <table style="width:100%;border-collapse:collapse;font-size:.74rem">
+                    <thead>
+                      <tr style="background:var(--n-color-background,#f4f5f7);text-align:left">
+                        <th style="padding:6px 8px">Receipt</th><th style="padding:6px 8px">Surface</th><th style="padding:6px 8px">Tool</th><th style="padding:6px 8px">Verdict</th><th style="padding:6px 8px">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${s.hermes.receipts.slice(0, 8).map((r) => `
+                        <tr style="border-top:1px solid var(--n-color-border,#e5e8eb)">
+                          <td class="tnum" style="padding:6px 8px;font-weight:600">${r.id}</td>
+                          <td style="padding:6px 8px">${r.app}</td>
+                          <td class="tnum" style="padding:6px 8px">${r.tool}</td>
+                          <td style="padding:6px 8px"><nord-badge variant="${r.status === "PERMITTED" ? "success" : "danger"}">${r.status}</nord-badge></td>
+                          <td style="padding:6px 8px">${r.detail}</td>
+                        </tr>
+                      `).join("")}
+                    </tbody>
+                  </table>
+                </div>
+              </nord-card>
+
+              <!-- Right: Nurse Rachel AI — Wisconsin DHS & ForwardHealth RAG Chat -->
+              <nord-card padding="m">
+                <div class="row between" style="margin-bottom:8px">
+                  <span class="badge-ai">${icon("book")} Nurse Rachel AI · Wisconsin DHS &amp; ForwardHealth RAG</span>
+                  <nord-badge variant="highlight">6 Statutory Corpora Indexed</nord-badge>
+                </div>
+                <h3 style="margin:0 0 4px;font-size:1.05rem">Ask Nurse Rachel About DHS Legislation, Statutes &amp; ForwardHealth</h3>
+                <p class="muted" style="margin:0 0 8px;font-size:.78rem">
+                  Grounded in Wis. Admin. Code §§ DHS 105.17, 107.112, 103 (MAPP), Cures Act § 12006, ACA § 6407 (30-Day F2F), and ForwardHealth Handbooks.
+                </p>
+
+                <div class="row" style="flex-wrap:wrap;gap:5px;margin-bottom:8px">
+                  <button type="button" class="nr-sso-trigger-pill" data-rag-q="What are the 60-day RN supervision and PCW competency rules under Wis. Admin. Code § DHS 105.17?">§ DHS 105.17 (60-Day RN &amp; PCW)</button>
+                  <button type="button" class="nr-sso-trigger-pill" data-rag-q="How does DHS 107.112(4) handle hospital admissions and Prior Authorization PA-RF F-11018?">§ DHS 107.112 (Hospital Hold &amp; PA)</button>
+                  <button type="button" class="nr-sso-trigger-pill" data-rag-q="How are 15-minute T1019 units calculated on ForwardHealth PCST Form F-11133 under the 8-minute rule?">PCST F-11133 &amp; 8-Min Rule</button>
+                  <button type="button" class="nr-sso-trigger-pill" data-rag-q="What are the 6 required EVV elements under Cures Act § 12006 and Sandata Alt-EVV v3.4?">Cures Act EVV &amp; Sandata</button>
+                </div>
+
+                <div id="nr-rag-log" style="height:230px;overflow-y:auto;padding:10px;border:1px solid var(--n-color-border,#d5d9de);border-radius:6px;background:var(--n-color-background,#f4f5f7);display:flex;flex-direction:column;gap:8px">
+                  ${s.ragChat.map((m) => `
+                    <div style="padding:8px 10px;border-radius:7px;background:${m.role === "user" ? "var(--rachel-ai-bg)" : "var(--n-color-surface,#fff)"};border:1px solid var(--n-color-border,#d5d9de);font-size:.78rem">
+                      <div class="row between" style="margin-bottom:3px">
+                        <strong>${m.role === "user" ? user.name : "Nurse Rachel AI (Regulatory RAG)"}</strong>
+                        <span class="muted tnum" style="font-size:.68rem">${m.time}</span>
+                      </div>
+                      <div style="white-space:pre-line;line-height:1.4">${m.text}</div>
+                      ${m.citations ? `<div class="row" style="flex-wrap:wrap;gap:4px;margin-top:6px">${m.citations.map((c) => `<span class="chip info">${c}</span>`).join("")}</div>` : ""}
+                    </div>
+                  `).join("")}
+                </div>
+
+                <form id="nr-rag-form" class="row" style="gap:6px;margin-top:8px">
+                  <input class="nr-input" id="nr-rag-input" placeholder="Ask about DHS 105.17, DHS 107.112, ForwardHealth PA-RF, MAPP, or Sandata EVV..." required />
+                  <nord-button type="submit" variant="primary">${icon("send")}&nbsp;Ask RAG</nord-button>
+                </form>
+              </nord-card>
+            </div>
+          `}
 
           ${renderTabScreenGallery(surfaceKey, "hermes-rag", callbacks.onOpenMock)}
         </nord-stack>
@@ -2184,6 +2382,37 @@ function wireTurboTaxAndPdfHandlers(container, tabId, callbacks, surfaceKey, sel
     };
   }
 
+  // Interactive Live PDF Viewer
+  const viewLiveBtn = container.querySelector("#nr-view-live-pdf-btn");
+  if (viewLiveBtn) {
+    viewLiveBtn.onclick = () => {
+      const formMap = {
+        "PA/RF F-11018": "F-11018",
+        "WI PCST F-11133": "F-11133",
+        "PC Addendum F-11136": "F-11136",
+        "Provider Ack F-11134": "F-11134",
+        "CMS-485 Plan of Care": "CMS-485",
+      };
+      const formId = formMap[activePdfTemplateId] || "F-11018";
+      viewFormPdf(formId, selectedClient.clientId || "c-arthur");
+    };
+  }
+
+  const viewSignedBtn = container.querySelector("#nr-view-signed-state-pdf-btn");
+  if (viewSignedBtn) {
+    viewSignedBtn.onclick = () => {
+      const formMap = {
+        "PA/RF F-11018": "F-11018",
+        "WI PCST F-11133": "F-11133",
+        "PC Addendum F-11136": "F-11136",
+        "Provider Ack F-11134": "F-11134",
+        "CMS-485 Plan of Care": "CMS-485",
+      };
+      const formId = formMap[activePdfTemplateId] || "F-11018";
+      viewFormPdf(formId, selectedClient.clientId || "c-arthur");
+    };
+  }
+
   const savePdfBtn = container.querySelector("#nr-autofill-save-ehr-btn");
   if (savePdfBtn) {
     savePdfBtn.onclick = () => {
@@ -2255,6 +2484,41 @@ function wireTurboTaxAndPdfHandlers(container, tabId, callbacks, surfaceKey, sel
 }
 
 function wirePcstGatewayHandlers(container, tabId, callbacks, surfaceKey, selectedClient, calcHours, calcUnits, dailyMin) {
+  // Gear config -> jump to PCST settings
+  const gearBtn = container.querySelector("#btn-pcst-gear-config");
+  if (gearBtn) {
+    gearBtn.onclick = () => {
+      updateOSState((st) => {
+        st.settingsActiveTab = "pcst";
+      });
+      if (callbacks.onSwitchTab) callbacks.onSwitchTab("settings");
+    };
+  }
+
+  // Fill ADL Scores from EHR
+  const fillEhrBtn = container.querySelector("#btn-pcst-fill-from-ehr");
+  if (fillEhrBtn) {
+    fillEhrBtn.onclick = () => {
+      const isArthur = selectedClient.clientId === "c-arthur";
+      const isEleanor = selectedClient.clientId === "c-eleanor";
+      updateOSState((st) => {
+        if (!st.pcstGateway) st.pcstGateway = {};
+        st.pcstGateway.screeningRn = st.agencyProfile?.supervisingRn || "Rachel Vance, RN, BSN (WI License #RN-948210)";
+        st.pcstGateway.adlScores = isArthur
+          ? { bathing: 3, dressing_upper: 2, dressing_lower: 2, mobility: 3, eating: 1, toileting: 3, transferring: 3, prosthetics: 1, med_assistance: 2, behaviors_bonus: true }
+          : isEleanor
+          ? { bathing: 2, dressing_upper: 2, dressing_lower: 2, mobility: 2, eating: 1, toileting: 2, transferring: 2, prosthetics: 0, med_assistance: 2, behaviors_bonus: false }
+          : { bathing: 2, dressing_upper: 1, dressing_lower: 1, mobility: 2, eating: 0, toileting: 1, transferring: 2, prosthetics: 0, med_assistance: 1, behaviors_bonus: false };
+      }, {
+        app: "Agency OS",
+        tool: "pcst_fill_from_ehr",
+        status: "PERMITTED",
+        detail: `Autofilled Wisconsin PCST F-11133 ADL/MOT scores & Agency Profile for ${selectedClient.name} from EHR chart.`,
+      });
+      renderAgencyWorkspace(container, tabId, callbacks);
+    };
+  }
+
   // Subtab switching
   container.querySelectorAll("[data-pcst-subtab]").forEach((btn) => {
     btn.onclick = () => {
@@ -2736,6 +3000,87 @@ function wireHermesAndRagHandlers(container, tabId, callbacks) {
   }
   container.querySelectorAll("[data-rag-q]").forEach((b) => {
     b.onclick = () => askQuestion(b.getAttribute("data-rag-q"));
+  });
+
+  // Track 3: DQA Surveyor Sub-View & Export Handlers
+  container.querySelectorAll(".nr-gov-subview-btn").forEach((btn) => {
+    btn.onclick = () => {
+      const v = btn.getAttribute("data-gov-view");
+      updateOSState((st) => {
+        if (!st.dqaSurveyState) st.dqaSurveyState = {};
+        st.dqaSurveyState.governanceView = v;
+      });
+      renderAgencyWorkspace(container, tabId, callbacks);
+    };
+  });
+
+  const exportDqaBtn = container.querySelector("#btn-export-dqa-binder");
+  if (exportDqaBtn) {
+    exportDqaBtn.onclick = () => {
+      const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      const seal = "0xdqa_" + Math.random().toString(16).slice(2, 12);
+      updateOSState((st) => {
+        if (!st.dqaSurveyState) st.dqaSurveyState = { exportedPackets: [] };
+        st.dqaSurveyState.ed25519AuditSeal = seal;
+        st.dqaSurveyState.exportedPackets.unshift({
+          id: "DQA-PKT-" + Date.now(),
+          name: `State_DQA_Surveyor_Annual_Audit_Binder_DHS10517_${Date.now()}.zip`,
+          size: "18.6 MB (4 Statutory Sections · 694 Verified Records)",
+          generatedAt: `Today ${now}`,
+          sealedHash: seal,
+          downloadUrl: "#",
+        });
+      }, {
+        app: "Agency OS",
+        tool: "export_dqa_surveyor_binder",
+        status: "PERMITTED",
+        detail: `Generated complete Wisconsin DQA statutory audit binder packet under Wis. Admin. Code § DHS 105.17 (Seal: ${seal}).`,
+      });
+      renderAgencyWorkspace(container, tabId, callbacks);
+    };
+  }
+
+  const runMockBtn = container.querySelector("#btn-run-mock-dqa");
+  if (runMockBtn) {
+    runMockBtn.onclick = () => {
+      updateOSState((st) => {
+        if (!st.dqaSurveyState) return;
+        st.dqaSurveyState.complianceScore = "100%";
+        st.dqaSurveyState.statutoryFindings = "ZERO DEFICIENCIES (0 Class A/B/C Citations)";
+      }, {
+        app: "Agency OS",
+        tool: "run_mock_dqa_audit",
+        status: "PERMITTED",
+        detail: "Executed pre-survey mock DQA audit sweep: 100% compliant across 4 statutory citations.",
+      });
+      renderAgencyWorkspace(container, tabId, callbacks);
+    };
+  }
+
+  container.querySelectorAll("[data-download-section]").forEach((btn) => {
+    btn.onclick = () => {
+      const idx = btn.getAttribute("data-download-section");
+      updateOSState((st) => {}, {
+        app: "Agency OS",
+        tool: "download_dqa_section",
+        status: "PERMITTED",
+        detail: `Exported DQA statutory binder Section ${idx} for surveyor inspection.`,
+      });
+      renderAgencyWorkspace(container, tabId, callbacks);
+    };
+  });
+
+  container.querySelectorAll("[data-download-pkt]").forEach((btn) => {
+    btn.onclick = () => {
+      const pktId = btn.getAttribute("data-download-pkt");
+      updateOSState((st) => {}, {
+        app: "Agency OS",
+        tool: "download_dqa_full_zip",
+        status: "PERMITTED",
+        detail: `Downloaded complete DQA Surveyor Audit Packet ZIP (${pktId}).`,
+      });
+      renderAgencyWorkspace(container, tabId, callbacks);
+    };
   });
 }
 

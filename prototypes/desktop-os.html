@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Nurse Rachel — Agency Desktop OS (Port 7001)</title>
-  <meta name="description" content="Nurse Rachel Agency Desktop Operating System: a single Nord-design workstation for Personal Care Agency case managers, billing, and HR — one navigation rail, one header." />
+  <title>Personal Care Agency OS — Agency Desktop (Port 7001)</title>
+  <meta name="description" content="Personal Care Agency OS: a single Nord-design workstation for case managers, billing, and HR — one navigation rail, one header." />
   <script src="shared/nord-boot.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
@@ -633,7 +633,7 @@
         <div class="brand-info">
           <span class="logo" id="brandLogo"></span>
           <div class="brand-text">
-            <strong style="font-size:.92rem;display:block;line-height:1.1;color:#fff">Nurse Rachel OS</strong>
+            <strong style="font-size:.92rem;display:block;line-height:1.1;color:#fff">Personal Care Agency OS</strong>
             <small style="font-size:.68rem;color:var(--nord4,#d8dee9)">Agency Desktop · Port 7001</small>
           </div>
         </div>
@@ -647,7 +647,7 @@
 
       <!-- SWITCH APP DROPDOWN -->
       <div class="app-dropdown-dock" id="appDropdownDock">
-        <button type="button" class="app-dropdown-btn" id="appDropdownBtn" title="Switch Nurse Rachel Application" aria-haspopup="true" aria-expanded="false">
+        <button type="button" class="app-dropdown-btn" id="appDropdownBtn" title="Switch Personal Care Agency OS Application" aria-haspopup="true" aria-expanded="false">
           <div class="app-dropdown-icon">
             <span data-icon="grid"></span>
           </div>
@@ -663,7 +663,7 @@
         <!-- Popover Menu -->
         <div class="app-dropdown-menu" id="appDropdownMenu" role="menu">
           <div class="app-dropdown-header">
-            <span>Nurse Rachel Apps</span>
+            <span>Personal Care Agency OS Apps</span>
             <span class="app-dropdown-badge">Port Network</span>
           </div>
           <a href="http://localhost:7001/desktop-os.html" class="app-dropdown-item active" role="menuitem">
@@ -1127,5 +1127,5 @@
     window.nrReRenderNav = renderNav;
     window.nrSetModule = setModule;
   </script>
-</body>
+<script type="module" src="shared/nurse-rachel-avatar.js"></script></body>
 </html>

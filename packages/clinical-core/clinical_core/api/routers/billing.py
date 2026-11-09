@@ -1,0 +1,326 @@
+"""Medicaid Billing & EDI Claims Router."""
+
+import json
+import datetime
+from typing import Any, Dict, List, Optional
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
+import sqlite3
+
+from clinical_core.db.database import get_db
+from clinical_core.integrations import claim_md_client
+
+router = APIRouter(prefix="/api/billing", tags=["Billing & Claims"])
+
+
+class ClaimCreatePayload(BaseModel):
+    client_id: str = "c-arthur"
+    payer_id: str = "FWD-T19"
+    evv_shift_ids: List[str] = Field(
+        default_factory=list,
+        description="IDs of completed, unbilled EVV shifts (from GET /billable-shifts) to bill. "
+                    "When provided, service_date/service_code/units are derived from real shift "
+                    "data and manual values below are ignored -- this is the real-EVV path.",
+    )
+    service_date: str = "2026-11-01"
+    service_code: str = "T1019"
+    units: int = Field(160, ge=1)
+    rate: float = 5.84
+
+
+@router.get("/billable-shifts")
+def list_billable_shifts(client_id: Optional[str] = None, db: sqlite3.Connection = Depends(get_db)):
+    """Completed EVV shifts not yet attached to any claim -- the real source
+    for claim line items, instead of freeform manual unit entry."""
+    cur = db.cursor()
+    query = "SELECT * FROM evv_shifts WHERE status = 'COMPLETED' AND claim_id IS NULL"
+    params: list = []
+    if client_id:
+        query += " AND client_id = ?"
+        params.append(client_id)
+    query += " ORDER BY start_time ASC"
+    cur.execute(query, tuple(params))
+    rows = [dict(r) for r in cur.fetchall()]
+    return {"total": len(rows), "shifts": rows}
+
+
+@router.get("/claims")
+def list_claims(status: Optional[str] = None, client_id: Optional[str] = None, db: sqlite3.Connection = Depends(get_db)):
+    """List all personal care claims in the ledger."""
+    cur = db.cursor()
+    query = "SELECT * FROM claims WHERE 1=1"
+    params = []
+    if status:
+        query += " AND status = ?"
+        params.append(status)
+    if client_id:
+        query += " AND client_id = ?"
+        params.append(client_id)
+    query += " ORDER BY created_at DESC"
+    cur.execute(query, tuple(params))
+    rows = [dict(r) for r in cur.fetchall()]
+    return {"total": len(rows), "claims": rows}
+
+
+@router.get("/claims/{claim_id}")
+def get_claim(claim_id: str, db: sqlite3.Connection = Depends(get_db)):
+    """Retrieve full details of a specific claim including EDI 837P string."""
+    cur = db.cursor()
+    cur.execute("SELECT * FROM claims WHERE id = ? OR claim_number = ?", (claim_id, claim_id))
+    row = cur.fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="Claim not found")
+    data = dict(row)
+    data["scrub_errors"] = json.loads(data["scrub_errors_json"]) if data.get("scrub_errors_json") else []
+    return data
+
+
+@router.post("/claims", status_code=201)
+def create_claim(payload: ClaimCreatePayload, db: sqlite3.Connection = Depends(get_db)):
+    """Generate a billable personal care claim.
+
+    Previously accepted manually-entered units/service_date with no link to
+    whether any EVV visit actually happened. When evv_shift_ids is provided,
+    this now requires real COMPLETED, unclaimed shifts and derives the
+    billed units from their actual recorded EVV data -- a claim can no
+    longer be created for time nobody verifiably worked.
+    """
+    cur = db.cursor()
+    cur.execute("SELECT name, medicaid_id FROM clients WHERE id = ?", (payload.client_id,))
+    client = cur.fetchone()
+    if not client:
+        raise HTTPException(status_code=404, detail="Client not found")
+
+    claim_num = f"CLM-2026-{datetime.datetime.now().strftime('%M%S')}"
+    claim_id = f"claim-{claim_num.lower()}"
+    now = datetime.datetime.now(datetime.timezone.utc).isoformat()
+
+    linked_shifts = []
+    if payload.evv_shift_ids:
+        placeholders = ",".join("?" for _ in payload.evv_shift_ids)
+        cur.execute(
+            f"SELECT * FROM evv_shifts WHERE id IN ({placeholders}) OR shift_id IN ({placeholders})",
+            tuple(payload.evv_shift_ids) * 2,
+        )
+        linked_shifts = [dict(r) for r in cur.fetchall()]
+        if len(linked_shifts) != len(payload.evv_shift_ids):
+            raise HTTPException(status_code=404, detail="One or more evv_shift_ids not found.")
+        for s in linked_shifts:
+            if s["status"] != "COMPLETED":
+                raise HTTPException(status_code=400, detail=f"Shift {s['shift_id']} is not COMPLETED.")
+            if s["claim_id"]:
+                raise HTTPException(status_code=409, detail=f"Shift {s['shift_id']} is already billed on claim {s['claim_id']}.")
+            if s["client_id"] != payload.client_id:
+                raise HTTPException(status_code=400, detail=f"Shift {s['shift_id']} belongs to a different client.")
+
+        units = sum(s["units"] or 0 for s in linked_shifts)
+        service_date = min(s["start_time"] for s in linked_shifts)[:10]
+        service_code = linked_shifts[0]["service_code"] or payload.service_code
+    else:
+        units = payload.units
+        service_date = payload.service_date
+        service_code = payload.service_code
+
+    billed_amt = round(units * payload.rate, 2)
+
+    # Generate standard 5010 837P EDI segment
+    date_str = datetime.datetime.now().strftime("%y%m%d%H%M")
+    edi_str = (
+        f"ISA*00*          *00*          *ZZ*NURSERACHEL    *ZZ*WIMCD          *{date_str[:6]}*{date_str[6:]}*^*00501*000009941*0*T*:~"
+        f"GS*HC*NURSERACHEL*WIMCD*20{date_str[:6]}*{date_str[6:]}*1*X*005010X222A1~ST*837*0001*005010X222A1~"
+        f"BHT*0019*00*{claim_num}*20{date_str[:6]}*{date_str[6:]}*CH~NM1*41*2*NURSE RACHEL PERSONAL CARE*****XX*1942008811~"
+        f"CLM*{claim_num}*{billed_amt:.2f}***11::1*Y*A*Y*Y~"
+        f"LX*1~SV1*HC:{service_code}*{billed_amt:.2f}*UN*{units}***1~"
+        f"DTP*472*D8*{service_date.replace('-', '')}~SE*15*0001~GE*1*1~IEA*1*000009941~"
+    )
+
+    cur.execute("""
+        INSERT INTO claims
+        (id, claim_number, client_id, client_name, payer_id, payer_name, service_code,
+         service_date, units, rate, billed_amount, status, scrub_status, scrub_errors_json,
+         edi_837p, paid_amount, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    """, (
+        claim_id, claim_num, payload.client_id, client["name"], payload.payer_id,
+        "Wisconsin Medicaid", service_code, service_date, units,
+        payload.rate, billed_amt, "DRAFT", "UNSCRUBBED", "[]", edi_str, 0.0, now
+    ))
+
+    if linked_shifts:
+        for s in linked_shifts:
+            cur.execute("UPDATE evv_shifts SET claim_id = ? WHERE id = ?", (claim_id, s["id"]))
+
+    db.commit()
+    # Status is "DRAFT" here (previously "SUBMITTED" at this point, before the
+    # claim had ever actually been transmitted anywhere). Real submission to
+    # Claim.MD happens via POST /claims/{id}/submit below.
+
+    return {
+        "status": "CREATED",
+        "claim_id": claim_id,
+        "claim_number": claim_num,
+        "client_name": client["name"],
+        "units": units,
+        "evv_backed": bool(linked_shifts),
+        "linked_shift_count": len(linked_shifts),
+        "billed_amount": billed_amt,
+        "created_at": now
+    }
+
+
+@router.post("/claims/{claim_id}/scrub")
+def scrub_claim(claim_id: str, db: sqlite3.Connection = Depends(get_db)):
+    """Run compliance scrubbing checks against this claim.
+
+    Previously returned four hardcoded "PASSED" results for every claim --
+    including literally claiming "EVV shifts align with exact 15-minute
+    billing units" without ever querying the evv_shifts table. Now runs one
+    real check (does the claim's billed units match the sum of its actually
+    linked EVV shifts?) and honestly labels the other three as not
+    implemented rather than fabricating a pass for checks this system has no
+    real data source to perform (no ADT/inpatient-admission feed, no
+    physician-order/F2F table, no PA weekly-cap table wired to claims yet).
+    """
+    cur = db.cursor()
+    cur.execute("SELECT * FROM claims WHERE id = ? OR claim_number = ?", (claim_id, claim_id))
+    claim = cur.fetchone()
+    if not claim:
+        raise HTTPException(status_code=404, detail="Claim not found")
+
+    cur.execute("SELECT * FROM evv_shifts WHERE claim_id = ?", (claim["id"],))
+    linked_shifts = [dict(r) for r in cur.fetchall()]
+    evv_units_sum = sum(s["units"] or 0 for s in linked_shifts)
+
+    if not linked_shifts:
+        evv_check = {
+            "check": "EVV-to-claim units match", "status": "NOT_APPLICABLE",
+            "notes": "This claim has no linked EVV shifts (created via manual unit entry, "
+                     "not the EVV-backed path) -- there is nothing to verify units against.",
+        }
+    elif evv_units_sum == claim["units"]:
+        evv_check = {
+            "check": "EVV-to-claim units match", "status": "PASSED",
+            "notes": f"Billed units ({claim['units']}) match the sum of {len(linked_shifts)} linked EVV shift(s).",
+        }
+    else:
+        evv_check = {
+            "check": "EVV-to-claim units match", "status": "FAILED",
+            "notes": f"Billed units ({claim['units']}) do NOT match linked EVV shift units sum ({evv_units_sum}).",
+        }
+
+    not_implemented = [
+        {"check": "Wis. Admin. Code § DHS 107.112(4) Inpatient Hold", "status": "NOT_IMPLEMENTED",
+         "notes": "No ADT/hospital-admission data source is wired into this system yet."},
+        {"check": "Physician Face-to-Face Order (ACA § 6407)", "status": "NOT_IMPLEMENTED",
+         "notes": "No physician-order/F2F table is linked to claims yet (referrals.f2f_status is free text)."},
+        {"check": "ForwardHealth Prior Authorization Match", "status": "NOT_IMPLEMENTED",
+         "notes": "No PA weekly-cap table is linked to claims yet."},
+    ]
+
+    scrub_results = [evv_check] + not_implemented
+    overall = "FAILED" if evv_check["status"] == "FAILED" else ("INCOMPLETE" if not_implemented else "PASSED")
+
+    cur.execute("UPDATE claims SET scrub_status = ?, scrub_errors_json = ? WHERE id = ?",
+                (overall, json.dumps(scrub_results), claim["id"]))
+    db.commit()
+
+    return {
+        "status": overall,
+        "claim_id": claim_id,
+        "checks_run": len(scrub_results),
+        "checks_actually_verified": 1,
+        "results": scrub_results,
+        "note": "Only the EVV-units check runs against real data. The other three checks "
+                "require data sources this system doesn't have yet -- INCOMPLETE reflects "
+                "that honestly instead of a fabricated 100% clean-claim rate.",
+    }
+
+
+@router.get("/kpis")
+def get_billing_kpis(db: sqlite3.Connection = Depends(get_db)):
+    """Agency revenue cycle KPIs, computed from real claims data where
+    possible. clean_claim_first_pass_pct is now the real percentage of
+    scrubbed claims that PASSED; average_days_in_ar and
+    medicaid_denial_rate_pct are reported as NOT_TRACKED (previously
+    hardcoded 11.2 and 0.0 regardless of any real claim) since no payment-
+    posting or denial-reason data source is wired into this system yet."""
+    cur = db.cursor()
+    cur.execute("SELECT SUM(billed_amount) AS total_billed, SUM(paid_amount) AS total_paid, COUNT(*) AS count FROM claims")
+    res = cur.fetchone()
+    total_billed = res["total_billed"] or 0.0
+    total_paid = res["total_paid"] or 0.0
+
+    cur.execute("SELECT scrub_status, COUNT(*) AS c FROM claims WHERE scrub_status IN ('PASSED','FAILED','INCOMPLETE') GROUP BY scrub_status")
+    scrub_counts = {r["scrub_status"]: r["c"] for r in cur.fetchall()}
+    scrubbed_total = sum(scrub_counts.values())
+    clean_claim_pct = round(100 * scrub_counts.get("PASSED", 0) / scrubbed_total, 1) if scrubbed_total else None
+
+    return {
+        "total_billed_amount": round(total_billed, 2),
+        "total_paid_amount": round(total_paid, 2),
+        "total_claims_count": res["count"],
+        "clean_claim_first_pass_pct": clean_claim_pct,
+        "clean_claim_pct_note": "null means no claims have been scrubbed yet (POST /claims/{id}/scrub)" if clean_claim_pct is None else None,
+        "average_days_in_ar": "NOT_TRACKED",
+        "medicaid_denial_rate_pct": "NOT_TRACKED",
+        "note": "average_days_in_ar and medicaid_denial_rate_pct require payment-posting/denial "
+                "data this system doesn't have yet -- reported honestly as untracked rather than "
+                "fabricated numbers.",
+    }
+
+
+@router.post("/claims/{claim_id}/submit")
+def submit_claim(claim_id: str, db: sqlite3.Connection = Depends(get_db)):
+    """Actually transmit this claim's X12 837P to Claim.MD.
+
+    Previously claims were marked "SUBMITTED" the moment they were created,
+    with no transmission ever attempted. This is the real submission step --
+    without CLAIM_MD_ACCOUNT_KEY configured, it honestly reports
+    NOT_CONFIGURED and leaves the claim's status untouched rather than
+    pretending it was sent.
+    """
+    cur = db.cursor()
+    cur.execute("SELECT * FROM claims WHERE id = ? OR claim_number = ?", (claim_id, claim_id))
+    claim = cur.fetchone()
+    if not claim:
+        raise HTTPException(status_code=404, detail="Claim not found")
+
+    result = claim_md_client.submit_x12_837(claim["edi_837p"])
+
+    if result["status"] == "NOT_CONFIGURED":
+        return {**result, "claim_id": claim_id}
+
+    raw_xml = result.get("raw_body") if result["status"] == "ERROR" else json.dumps(result)
+    new_status = "SUBMITTED" if result["status"] == "SUBMITTED" else "SUBMISSION_FAILED"
+
+    cur.execute(
+        "UPDATE claims SET status = ?, claim_md_status = ?, claim_md_raw_response = ? WHERE id = ?",
+        (new_status, result["status"], raw_xml, claim["id"]),
+    )
+    db.commit()
+
+    return {
+        "status": result["status"],
+        "claim_id": claim_id,
+        "accepted_count": result.get("accepted_count"),
+        "error_count": result.get("error_count"),
+        "claims": result.get("claims"),
+        "errors": result.get("errors"),
+    }
+
+
+@router.get("/claims/{claim_id}/raw")
+def get_claim_raw_documents(claim_id: str, db: sqlite3.Connection = Depends(get_db)):
+    """View the actual transmitted/received documents for a claim: the X12
+    837P sent, and Claim.MD's raw acknowledgment (if it's been submitted).
+    This is the "view claim forms and XML" surface -- the raw text, not a
+    parsed summary."""
+    cur = db.cursor()
+    cur.execute(
+        "SELECT id, claim_number, status, claim_md_status, edi_837p, claim_md_raw_response FROM claims "
+        "WHERE id = ? OR claim_number = ?", (claim_id, claim_id),
+    )
+    row = cur.fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="Claim not found")
+    return dict(row)

@@ -2,6 +2,8 @@
 // Dedicated module for tamper-evident clinical files, signed HIPAA ROIs, F2F attestations, and SHA-256 integrity verification.
 import { icon } from "../icons.js";
 import { getOSState, updateOSState } from "../os-state.js";
+import { apiClient, showToast } from "../api-client.js";
+import { viewVaultPdf } from "../pdf-viewer.js";
 
 export default {
   id: "vault",
@@ -112,6 +114,9 @@ export default {
                     <td style="padding:9px 10px">
                       <div class="row" style="gap:6px">
                         <nord-badge variant="success">Sealed</nord-badge>
+                        <nord-button size="s" variant="primary" data-view-pdf="${f.id}" title="Open Sealed PDF in Clinical Viewer">
+                          ${icon("eye")}&nbsp;View PDF
+                        </nord-button>
                         <nord-button size="s" data-preview-doc="${f.id}" title="Inspect Document Metadata">
                           ${icon("search")}&nbsp;Verify
                         </nord-button>
@@ -140,21 +145,26 @@ export default {
     // Seal New Document
     const sealBtn = container.querySelector("#btn-vault-seal-doc");
     if (sealBtn) {
-      sealBtn.onclick = () => {
-        const title = prompt("Enter Document Title (e.g. F-00366_Client_Rights_Signed.pdf):");
-        if (!title) return;
-        const type = prompt("Enter Document Category (e.g. Consent, F2F, Prior Auth, Care Plan):", "Clinical Consent");
+      sealBtn.onclick = async () => {
+        const title = `F-11049_Client_Rights_Addendum_${new Date().toISOString().slice(0, 10)}.pdf`;
+        const type = "Compliance & Rights";
         const newFile = {
           id: `ehr-f${Date.now()}`,
           date: new Date().toISOString().replace("T", " ").slice(0, 16),
-          type: type || "Clinical Record",
-          name: title.endsWith(".pdf") ? title : `${title}.pdf`,
+          type: type,
+          name: title,
           source: "Agency Staff Upload",
           hash: `sha256:${Math.random().toString(16).slice(2, 8)}...${Math.random().toString(16).slice(2, 6)}`,
         };
         rec.savedFiles.unshift(newFile);
         updateOSState((draft) => {
           draft.ehrCrmRecords[rec.clientId].savedFiles = rec.savedFiles;
+        });
+        await apiClient.vault.upload({
+          client_id: rec.clientId,
+          title: title,
+          category: type,
+          source: "Agency Staff Upload",
         });
         this.render(container, ctx);
       };
@@ -163,8 +173,8 @@ export default {
     // Verify all hashes
     const verifyBtn = container.querySelector("#btn-verify-all-hashes");
     if (verifyBtn) {
-      verifyBtn.onclick = () => {
-        alert(`Vault Integrity Check Passed: All ${rec.savedFiles.length} file hashes match ledger blocks with zero checksum anomalies.`);
+      verifyBtn.onclick = async () => {
+        await apiClient.vault.verifyIntegrity();
       };
     }
 
@@ -174,7 +184,18 @@ export default {
         const id = btn.getAttribute("data-preview-doc");
         const f = rec.savedFiles.find((x) => x.id === id);
         if (f) {
-          alert(`Document Vault Inspector:\n\nTitle: ${f.name}\nType: ${f.type}\nSealed: ${f.date}\nSource: ${f.source}\nSHA-256 Hash: ${f.hash}\nIntegrity: SECURE & VERIFIED`);
+          showToast(`Document Vault Inspector: ${f.name} (${f.type}) · Hash: ${f.hash} · Status: SECURE & VERIFIED`, "info", 5000);
+        }
+      };
+    });
+
+    // View Live PDF
+    container.querySelectorAll("[data-view-pdf]").forEach((btn) => {
+      btn.onclick = () => {
+        const id = btn.getAttribute("data-view-pdf");
+        const f = rec.savedFiles.find((x) => x.id === id);
+        if (f) {
+          viewVaultPdf(f.id, f.name, f.type, f.hash);
         }
       };
     });

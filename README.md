@@ -301,14 +301,14 @@ All interface workflows were originally generated using Google Stitch MCP under 
 The complete test suite runs across `packages/clinical-core`, `apps/agency`, and `apps/client`:
 
 ```bash
-cd /home/xibalba/Projects/nurse-rachel
+cd /home/xibalba/Projects/personal-care-agency-os
 uv run pytest -v
 ```
 
 ```
 ============================== test session starts ==============================
 platform linux -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0
-rootdir: /home/xibalba/Projects/nurse-rachel
+rootdir: /home/xibalba/Projects/personal-care-agency-os
 configfile: pyproject.toml
 plugins: asyncio-1.4.1.post1, anyio-4.16.0
 

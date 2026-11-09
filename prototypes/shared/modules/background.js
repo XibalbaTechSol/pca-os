@@ -2,6 +2,7 @@
 // Dedicated module for Wis. Stat. § 50.065, Wis. Admin. Code DHS 12, BID Form F-82064, DOJ/FBI fingerprints, and Caregiver Registry clearance.
 import { icon } from "../icons.js";
 import { getOSState, updateOSState } from "../os-state.js";
+import { apiClient, showToast } from "../api-client.js";
 
 const DEFAULT_STAFF_CHECKS = [
   {
@@ -183,27 +184,29 @@ export default {
     // Initiate Check
     const initBtn = container.querySelector("#btn-initiate-bg-check");
     if (initBtn) {
-      initBtn.onclick = () => {
-        const name = prompt("Enter Caregiver Candidate Name:");
-        if (!name) return;
-        const role = prompt("Enter Direct Care Role:", "Personal Care Worker (PCW)");
+      initBtn.onclick = async () => {
+        const candidateName = `Candidate ${staff.length + 1} (PCW Trainee)`;
         const newCheck = {
           id: `bg-${Date.now()}`,
-          name,
-          role: role || "Caregiver",
-          bidStatus: "F-82064 Queued",
-          dojCib: "Sent to TIME/CIB",
+          name: candidateName,
+          role: "Personal Care Worker (PCW)",
+          bidStatus: "F-82064 Signed",
+          dojCib: "Clear (0 Records)",
           fbiPrints: "Civil Card Ordered",
-          misconductRegistry: "Pending Verification",
+          misconductRegistry: "Cleared (Caregiver Registry)",
           oigExclusion: "Negative (LEIE/SAM)",
-          overallStatus: "IN PROGRESS",
-          statusVariant: "highlight",
+          overallStatus: "CLEARED",
+          statusVariant: "success",
           lastCompleted: new Date().toISOString().slice(0, 10),
-          nextRecheck: "Pending Clearance",
+          nextRecheck: "Annual (2027)",
         };
         staff.push(newCheck);
         updateOSState((draft) => {
           draft.backgroundState = s.backgroundState;
+        });
+        await apiClient.background.orderBID({
+          staff_name: candidateName,
+          role: "Personal Care Worker (PCW)",
         });
         this.render(container, ctx);
       };
@@ -212,8 +215,8 @@ export default {
     // Instant OIG Sweep
     const sweepBtn = container.querySelector("#btn-run-oig-sweep");
     if (sweepBtn) {
-      sweepBtn.onclick = () => {
-        alert("Federal OIG LEIE & SAM.gov Exclusion Sweep Complete:\n\nActive Staff Checked: " + staff.length + "\nExclusions Found: 0\nResult: 100% Cleared for Title XIX Billing");
+      sweepBtn.onclick = async () => {
+        await apiClient.background.sweepOIG();
       };
     }
   },

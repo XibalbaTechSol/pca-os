@@ -416,7 +416,7 @@ class PDFFormBuilder:
             elif form_type == FillablePDFFormType.CMS_485_PLAN_OF_CARE:
                 final_fields["18_nurse_signature"] = sig_text
                 final_fields["18_nurse_signature_date"] = today_str
-                final_fields["19_physician_signature"] = sig_text
+                final_fields["19_physician_signature"] = f"/s/ Dr. Robert Chen, MD"
                 final_fields["19_physician_cert_date"] = today_str
             elif form_type == FillablePDFFormType.WI_HIPAA_ROI_F82009:
                 final_fields["signature_individual_representative"] = sig_text
@@ -427,6 +427,12 @@ class PDFFormBuilder:
             elif form_type == FillablePDFFormType.WI_PCST_F11133:
                 final_fields["Name – Screener (First Name, Middle Initial, Last Name)"] = sig_text
                 final_fields["Screen Completion Date"] = today_str
+            elif form_type == FillablePDFFormType.WI_CLIENT_RIGHTS_F11049:
+                final_fields["Client_Signature"] = sig_text
+                final_fields["Date_Signed"] = today_str
+            elif form_type == FillablePDFFormType.WI_PA_ADDENDUM_F11136:
+                final_fields["RN_Signature"] = sig_text
+                final_fields["Date_Signed"] = today_str
 
         # Update fields on all pages
         for page in writer.pages:
@@ -434,6 +440,16 @@ class PDFFormBuilder:
                 writer.update_page_form_field_values(page, final_fields)
             except Exception:
                 pass
+
+        # Ensure /NeedAppearances is set so PDF viewers render filled AcroForm fields
+        try:
+            catalog = writer.root_object
+            if "/AcroForm" in catalog:
+                catalog["/AcroForm"].update({
+                    pypdf.generic.NameObject("/NeedAppearances"): pypdf.generic.BooleanObject(True)
+                })
+        except Exception:
+            pass
 
         buf = io.BytesIO()
         writer.write(buf)

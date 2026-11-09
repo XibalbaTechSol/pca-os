@@ -64,6 +64,9 @@ export default {
               <button id="btn-evv-ping" style="padding:6px 14px;background:var(--nord10,#5e81ac);color:#fff;border:none;border-radius:6px;font-size:.76rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px">
                 ${icon("refresh")}&nbsp;Ping Sandata Alt-EVV
               </button>
+              <button id="btn-evv-gear-config" title="Configure Sandata EVV & GPS Geofence Settings" style="padding:6px 10px;background:#f8fafc;color:#1e293b;border:1px solid #cbd5e1;border-radius:6px;font-size:.76rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px">
+                ${icon("settings")}&nbsp;EVV Config
+              </button>
             </div>
           </div>
 
@@ -564,5 +567,15 @@ export default {
         this.render(container, ctx);
       };
     });
+
+    const gearBtn = container.querySelector("#btn-evv-gear-config");
+    if (gearBtn) {
+      gearBtn.onclick = () => {
+        updateOSState((st) => {
+          st.settingsActiveTab = "evv";
+        });
+        if (ctx.onSwitchTab) ctx.onSwitchTab("settings");
+      };
+    }
   },
 };

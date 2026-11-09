@@ -4,6 +4,17 @@ import { getOSState, updateOSState, SANDATA_PAINPOINTS } from "./os-state.js";
 import { openAppSSOModal } from "./navbars.js";
 import { renderTabScreenGallery, wireGalleryButtons } from "./workspace-common.js";
 
+function showPcwToast(msg, variant = "highlight") {
+  const existing = document.getElementById("nr-pcw-toast");
+  if (existing) existing.remove();
+  const toast = document.createElement("div");
+  toast.id = "nr-pcw-toast";
+  toast.style.cssText = "position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:99999;max-width:92%;background:#1e293b;color:#f8fafc;padding:10px 14px;border-radius:8px;font-size:.76rem;box-shadow:0 8px 24px rgba(0,0,0,0.3);display:flex;align-items:center;gap:8px;border-left:4px solid var(--rachel-ai);animation:slideUp 0.25s ease;";
+  toast.innerHTML = `<span>${variant === "danger" ? "⚠️" : variant === "success" ? "✅" : "ℹ️"}</span><span>${msg}</span>`;
+  document.body.appendChild(toast);
+  setTimeout(() => { if (toast.parentNode) toast.remove(); }, 3500);
+}
+
 /* ==========================================================================
  * 3. PCW MOBILE FIELD & JOB PORTAL WORKSPACES
  * ========================================================================== */
@@ -11,6 +22,7 @@ export function renderPCWMobileWorkspace(container, tabId, callbacks) {
   const s = getOSState();
   const user = s.auth.pcw;
   const p = s.pcwPortal;
+  const off = s.offlineState || { isOffline: false, pendingQueue: [], syncHistory: [] };
 
   if (tabId === "evv-clock") {
     container.innerHTML = `
@@ -22,6 +34,32 @@ export function renderPCWMobileWorkspace(container, tabId, callbacks) {
           </div>
           <nord-button size="s" id="nr-pcw-sso-btn">${icon("google")}&nbsp;PCW SSO</nord-button>
         </div>
+
+        <!-- Track 1: Offline PWA & Rural Background Sync Status Banner -->
+        <nord-card padding="s" style="background:${off.isOffline ? "#fff8f6" : "#f0fdf4"};border:1px solid ${off.isOffline ? "var(--clock-warn)" : "#bbf7d0"}">
+          <div class="row between" style="flex-wrap:wrap;gap:8px">
+            <div style="display:flex;align-items:center;gap:6px">
+              <span style="font-size:1rem">${off.isOffline ? "⚠️" : "📶"}</span>
+              <div>
+                <strong style="font-size:.78rem;color:${off.isOffline ? "#9a3412" : "#166534"}">
+                  ${off.isOffline ? "Offline Enclave Active (Rural Cellular Dead-Zone)" : "Cellular Online (Verizon 5G UW)"}
+                </strong>
+                <div class="muted" style="font-size:.70rem">
+                  ${off.isOffline ? "Vernon & Crawford County Hills · Monotonic Clock Active · " + off.pendingQueue.length + " Queued" : "Sandata Alt-EVV v3.4 mTLS 1.3 Active (138ms latency)"}
+                </div>
+              </div>
+            </div>
+            <nord-button size="s" variant="${off.isOffline ? "primary" : "plain"}" id="nr-pcw-toggle-offline-btn">
+              ${off.isOffline ? "📶 Restore 5G & Sync (RC05)" : "📡 Simulate Rural Dead-Zone"}
+            </nord-button>
+          </div>
+          ${off.isOffline && off.pendingQueue.length > 0 ? `
+            <div style="margin-top:8px;padding:6px 8px;border-radius:4px;background:#fee2e2;font-size:.70rem;color:#991b1b">
+              <strong>Pending Enclave Queue (${off.pendingQueue.length} items):</strong>
+              ${off.pendingQueue.map((q) => `<div style="margin-top:2px">• ${q.action} at ${q.clockTime} (${q.reasonCode}) — SHA-256: <code>${q.hash}</code></div>`).join("")}
+            </div>
+          ` : ""}
+        </nord-card>
 
         <!-- Clock In / Clock Out & 8-Minute Rule Card -->
         <nord-card padding="m">
@@ -42,7 +80,7 @@ export function renderPCWMobileWorkspace(container, tabId, callbacks) {
           </div>
           <div class="row" style="gap:6px">
             <nord-button variant="${p.clockedIn ? "danger" : "primary"}" expand id="nr-pcw-clock-btn">
-              ${icon("clock")}&nbsp;${p.clockedIn ? "Clock Out & Transmit Sandata Alt-EVV v3.4" : "Clock In (Verify Cures Act 6 Elements)"}
+              ${icon("clock")}&nbsp;${p.clockedIn ? (off.isOffline ? "Clock Out (Queue in Offline Enclave)" : "Clock Out & Transmit Sandata Alt-EVV v3.4") : (off.isOffline ? "Clock In (Queue in Offline Enclave)" : "Clock In (Verify Cures Act 6 Elements)")}
             </nord-button>
           </div>
         </nord-card>
@@ -252,20 +290,89 @@ export function renderPCWMobileWorkspace(container, tabId, callbacks) {
   const ssoBtn = container.querySelector("#nr-pcw-sso-btn") || container.querySelector("#nr-pcw-sso-btn2");
   if (ssoBtn) ssoBtn.onclick = () => openAppSSOModal("pcw", () => renderPCWMobileWorkspace(container, tabId, callbacks));
 
+  const offlineToggleBtn = container.querySelector("#nr-pcw-toggle-offline-btn");
+  if (offlineToggleBtn) {
+    offlineToggleBtn.onclick = () => {
+      const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      updateOSState((st) => {
+        if (!st.offlineState) st.offlineState = { isOffline: false, pendingQueue: [], syncHistory: [] };
+        const wasOffline = st.offlineState.isOffline;
+        if (wasOffline) {
+          // Restore cellular & background sync
+          const count = st.offlineState.pendingQueue.length;
+          st.offlineState.isOffline = false;
+          st.offlineState.networkStatus = "online";
+          st.offlineState.lastSyncTimestamp = now;
+          if (count > 0) {
+            st.offlineState.syncHistory.unshift({
+              batchId: "SYNC-OFFLINE-" + Math.floor(1000 + Math.random() * 9000),
+              syncedAt: now,
+              itemCount: count,
+              cmsReasonCode: "RC05",
+              reasonDescription: "Service Outage / Rural Cellular Dead-Zone Reconciled",
+              sandataAck: "ACK_OK_200 (Batch SAN_WI_SYNC_" + Math.floor(10000 + Math.random() * 90000) + ")",
+              status: "Synced · 0% Penalty",
+              hash: "0xsync_" + Math.random().toString(16).slice(2, 10),
+            });
+            st.offlineState.pendingQueue = [];
+          }
+        } else {
+          // Enter offline dead-zone
+          st.offlineState.isOffline = true;
+          st.offlineState.networkStatus = "offline_dead_zone";
+        }
+      }, {
+        app: "PCW App",
+        tool: "toggle_cellular_enclave",
+        status: "PERMITTED",
+        detail: `PCW ${user.name} toggled connectivity to ${!off.isOffline ? "Rural Dead-Zone Enclave" : "5G Online Sync"}.`,
+      });
+      showPcwToast(
+        !off.isOffline
+          ? "Rural Enclave Mode Active (Vernon County Valley). Local monotonic clock will queue all EVV & ADL actions."
+          : "Cellular 5G Signal Restored! Synced offline enclave visits to Sandata Alt-EVV v3.4 under CMS Reason Code RC05.",
+        !off.isOffline ? "highlight" : "success"
+      );
+      renderPCWMobileWorkspace(container, tabId, callbacks);
+    };
+  }
+
   const clkBtn = container.querySelector("#nr-pcw-clock-btn");
   if (clkBtn) {
     clkBtn.onclick = () => {
       const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      const nextClockState = !p.clockedIn;
       updateOSState((st) => {
-        st.pcwPortal.clockedIn = !st.pcwPortal.clockedIn;
+        st.pcwPortal.clockedIn = nextClockState;
         if (st.pcwPortal.clockedIn) st.pcwPortal.clockInTime = now;
         else st.pcwPortal.billableUnits = 8;
+
+        if (st.offlineState && st.offlineState.isOffline) {
+          st.offlineState.pendingQueue.push({
+            id: "off-punch-" + Date.now(),
+            type: "EVV_PUNCH",
+            action: nextClockState ? "Clock In" : "Clock Out",
+            monotonicTime: new Date().toISOString(),
+            clockTime: now,
+            client: "Arthur Kowalski",
+            worker: user.name,
+            reasonCode: "RC05",
+            reasonDescription: "Service Outage / Rural Cellular Dead-Zone Reconciled",
+            hash: "0xoff_" + Math.random().toString(16).slice(2, 10),
+          });
+        }
       }, {
         app: "PCW App",
-        tool: "sandata_evv_punch",
+        tool: off.isOffline ? "offline_enclave_punch" : "sandata_evv_punch",
         status: "PERMITTED",
-        detail: `${user.name} recorded Cures Act EVV ${p.clockedIn ? "Clock-Out" : "Clock-In"} at ${now} (Kiosk BLE verified).`,
+        detail: `${user.name} recorded ${off.isOffline ? "Monotonic Offline Enclave" : "Cures Act EVV"} ${nextClockState ? "Clock-In" : "Clock-Out"} at ${now}.`,
       });
+      showPcwToast(
+        off.isOffline
+          ? `Punch queued in Offline Hardware Enclave (${now}). Auto-syncs to Sandata v3.4 with RC05 on reconnection.`
+          : `Cures Act EVV ${nextClockState ? "Clock-In" : "Clock-Out"} transmitted to Sandata v3.4 via mTLS.`,
+        "success"
+      );
       renderPCWMobileWorkspace(container, tabId, callbacks);
     };
   }
@@ -285,12 +392,27 @@ export function renderPCWMobileWorkspace(container, tabId, callbacks) {
         adl.selectedIdx = oIdx;
         adl.completed = true;
         adl.generatedVariance = `${now} — ${adl.options[oIdx]} ${varianceSuffixes[(aIdx + oIdx) % varianceSuffixes.length]}`;
+        if (st.offlineState && st.offlineState.isOffline) {
+          st.offlineState.pendingQueue.push({
+            id: "off-adl-" + Date.now(),
+            type: "ADL_RECORD",
+            action: `ADL: ${adl.task}`,
+            monotonicTime: new Date().toISOString(),
+            clockTime: now,
+            client: "Arthur Kowalski",
+            worker: user.name,
+            reasonCode: "RC05",
+            reasonDescription: "Offline Local Agent Note",
+            hash: "0xadl_" + Math.random().toString(16).slice(2, 10),
+          });
+        }
       }, {
         app: "PCW App (Rachel-Micro 1.8B)",
         tool: "record_adl_observation",
         status: "PERMITTED",
         detail: `Completed ADL "${p.localAgentAdls[aIdx].task}" with natural audit-proof clinical variance.`,
       });
+      showPcwToast(`ADL "${p.localAgentAdls[aIdx].task.split(" (")[0]}" recorded with audit-proof variance note.`, "success");
       renderPCWMobileWorkspace(container, tabId, callbacks);
     };
   });
@@ -299,20 +421,24 @@ export function renderPCWMobileWorkspace(container, tabId, callbacks) {
     btn.onclick = () => {
       const qIdx = parseInt(btn.getAttribute("data-quiz-idx"), 10);
       const cIdx = parseInt(btn.getAttribute("data-choice-idx"), 10);
+      const isCorrect = cIdx === p.quizzes[qIdx].correctIdx;
       updateOSState((st) => {
         const qz = st.pcwPortal.quizzes[qIdx];
-        if (cIdx === qz.correctIdx) {
+        if (isCorrect) {
           qz.passed = true;
           qz.score = "100%";
-        } else {
-          alert("Let's review the clinical guideline: choose the option that follows DHS 105.17 / Cures Act safety rules!");
         }
       }, {
         app: "PCW Academy",
         tool: "complete_ceu_quiz",
         status: "PERMITTED",
-        detail: `${user.name} completed interactive training quiz: ${p.quizzes[qIdx].title}.`,
+        detail: `${user.name} answered training quiz: ${p.quizzes[qIdx].title}.`,
       });
+      if (isCorrect) {
+        showPcwToast("Correct! 100% on DHS 105.17 competency checkpoint.", "success");
+      } else {
+        showPcwToast("Review clinical guideline: Choose the option that complies with DHS 105.17 safety rules.", "danger");
+      }
       renderPCWMobileWorkspace(container, tabId, callbacks);
     };
   });

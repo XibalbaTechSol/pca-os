@@ -5,12 +5,24 @@ import { getOSState, updateOSState } from "./os-state.js";
 import { openAppSSOModal } from "./navbars.js";
 import { renderTabScreenGallery, wireGalleryButtons } from "./workspace-common.js";
 
+function showRnToast(msg, variant = "highlight") {
+  const existing = document.getElementById("nr-rn-toast");
+  if (existing) existing.remove();
+  const toast = document.createElement("div");
+  toast.id = "nr-rn-toast";
+  toast.style.cssText = "position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:99999;max-width:92%;background:#1e293b;color:#f8fafc;padding:10px 14px;border-radius:8px;font-size:.76rem;box-shadow:0 8px 24px rgba(0,0,0,0.3);display:flex;align-items:center;gap:8px;border-left:4px solid var(--rachel-ai);animation:slideUp 0.25s ease;";
+  toast.innerHTML = `<span>${variant === "danger" ? "⚠️" : variant === "success" ? "✅" : "ℹ️"}</span><span>${msg}</span>`;
+  document.body.appendChild(toast);
+  setTimeout(() => { if (toast.parentNode) toast.remove(); }, 3500);
+}
+
 /* ==========================================================================
  * 2. RN COMPANION FIELD MOBILE APP WORKSPACES
  * ========================================================================== */
 export function renderRNMobileWorkspace(container, tabId, callbacks) {
   const s = getOSState();
   const user = s.auth.rn;
+  const off = s.offlineState || { isOffline: false, pendingQueue: [], syncHistory: [] };
 
   if (tabId === "route-map") {
     container.innerHTML = `
@@ -22,6 +34,26 @@ export function renderRNMobileWorkspace(container, tabId, callbacks) {
           </div>
           <nord-button size="s" id="nr-rn-sso-btn">${icon("google")}&nbsp;RN SSO</nord-button>
         </div>
+
+        <!-- Track 1: Offline PWA & Rural Background Sync Status Banner -->
+        <nord-card padding="s" style="background:${off.isOffline ? "#fff8f6" : "#f0fdf4"};border:1px solid ${off.isOffline ? "var(--clock-warn)" : "#bbf7d0"}">
+          <div class="row between" style="flex-wrap:wrap;gap:8px">
+            <div style="display:flex;align-items:center;gap:6px">
+              <span style="font-size:1rem">${off.isOffline ? "⚠️" : "📶"}</span>
+              <div>
+                <strong style="font-size:.78rem;color:${off.isOffline ? "#9a3412" : "#166534"}">
+                  ${off.isOffline ? "RN Offline Enclave Active (Rural Dead-Zone)" : "RN Cellular Online (Verizon 5G UW)"}
+                </strong>
+                <div class="muted" style="font-size:.70rem">
+                  ${off.isOffline ? "Vernon & Crawford County Hills · Bedside Assessments Cached Locally" : "Cloud Agency OS Sync Active · Sub-second Latency"}
+                </div>
+              </div>
+            </div>
+            <nord-button size="s" variant="${off.isOffline ? "primary" : "plain"}" id="nr-rn-toggle-offline-btn">
+              ${off.isOffline ? "📶 Restore 5G & Sync" : "📡 Simulate Rural Dead-Zone"}
+            </nord-button>
+          </div>
+        </nord-card>
 
         ${s.clientPortal.videoCallRequests.length ? `
           <nord-banner variant="danger">
@@ -179,6 +211,31 @@ export function renderRNMobileWorkspace(container, tabId, callbacks) {
 
   const ssoBtn = container.querySelector("#nr-rn-sso-btn") || container.querySelector("#nr-rn-open-sso2");
   if (ssoBtn) ssoBtn.onclick = () => openAppSSOModal("rn", () => renderRNMobileWorkspace(container, tabId, callbacks));
+
+  const offlineToggleBtn = container.querySelector("#nr-rn-toggle-offline-btn");
+  if (offlineToggleBtn) {
+    offlineToggleBtn.onclick = () => {
+      const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      updateOSState((st) => {
+        if (!st.offlineState) st.offlineState = { isOffline: false, pendingQueue: [], syncHistory: [] };
+        st.offlineState.isOffline = !st.offlineState.isOffline;
+        st.offlineState.networkStatus = st.offlineState.isOffline ? "offline_dead_zone" : "online";
+        if (!st.offlineState.isOffline) st.offlineState.lastSyncTimestamp = now;
+      }, {
+        app: "RN Field App",
+        tool: "toggle_rn_cellular_enclave",
+        status: "PERMITTED",
+        detail: `RN ${user.name} toggled connectivity to ${!off.isOffline ? "Rural Enclave" : "5G Online"}.`,
+      });
+      showRnToast(
+        !off.isOffline
+          ? "RN Rural Enclave Active. Assessments cached locally with offline cryptographic seal."
+          : "RN 5G Restored. All bedside assessments and supervisory notes synced to Agency Desktop OS.",
+        !off.isOffline ? "highlight" : "success"
+      );
+      renderRNMobileWorkspace(container, tabId, callbacks);
+    };
+  }
 
   container.querySelectorAll("[data-rn-goto]").forEach((b) => {
     b.onclick = () => callbacks.onSwitchTab && callbacks.onSwitchTab(b.getAttribute("data-rn-goto"));

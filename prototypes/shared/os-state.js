@@ -458,6 +458,88 @@ export const OFFICIAL_STATE_FORMS_CATALOG = [
   },
 ];
 
+export const DEFAULT_AGENCY_PROFILE = {
+  name: "Lakeshore Health Services LLC",
+  legalName: "Lakeshore Health Services LLC",
+  doingBusinessAs: "Lakeshore Health",
+  npi: "1942008811",
+  medicaidProviderNo: "1000849100",
+  taxonomyCode: "251E00000X",
+  taxonomyDesc: "Home Health Agency (Personal Care Assistance)",
+  address: "789 N Water St, Suite 400",
+  city: "Milwaukee",
+  state: "WI",
+  zip: "53202-4821",
+  county: "Milwaukee County",
+  phone: "(414) 555-0140",
+  fax: "(414) 555-0180",
+  email: "agency@lakeshorehealth.com",
+  website: "https://lakeshorehealth.com",
+  supervisingRn: "Rachel Green, RN, BSN",
+  rnLicense: "104829-30",
+  rnNpi: "1849201948",
+  clinicalDirector: "Patricia Nolan, RN, MSN",
+  contactPerson: "Rachel Green, RN",
+  ein: "39-1829401",
+  cliaNumber: "52D2094810",
+  dqaRegion: "Southeastern DQA Regional Office (Milwaukee)",
+  forwardHealthPortalUser: "LAKESHORE_HEALTH_ADMIN",
+};
+
+export const DEFAULT_MODULE_CONFIGS = {
+  pcst: {
+    forwardHealthProviderId: "1000849100",
+    portalEndpoint: "https://www.forwardhealth.wi.gov/WIPortal/Subsystem/Screening",
+    reassessmentAlertDays: 60,
+    overnightCareRuleEnabled: true,
+    scoringMultiplier: 1.0,
+    playwrightSyncPort: 7005,
+    autoGenerateAcroform: true,
+  },
+  careMaximizer: {
+    aiModel: "Rachel Clinical AI Sentinel v2.4",
+    maxWeeklyHoursCeiling: 50.0,
+    enforceDhs107112Limits: true,
+    autoCiteStatutoryRules: true,
+    defaultFormsBundle: ["F-11018", "CMS-485", "F-11133"],
+  },
+  formsManager: {
+    appearanceEngine: "/NeedAppearances = True",
+    signatureStandard: "Ed25519 Cryptographic DID Seal (did:xibalba:52f9ea21...)",
+    defaultCountyOffice: "Milwaukee County ADRC (1220 W Vliet St)",
+    autoFileToVault: true,
+  },
+  ehr: {
+    icd10Engine: "CMS ICD-10-CM 2026 Clinical Coding",
+    emarHighRiskSentinel: true,
+    scribeAudioRetention: "HIPAA Ephemeral (Encrypted Ledger Only)",
+    supervisoryVisitFrequencyDays: 60,
+    telehealthVideoAllowed: true,
+  },
+  billing: {
+    submitterId: "782910",
+    payerId: "39114",
+    x12BatchDay: "Tuesday",
+    x12BatchTime: "10:00 AM",
+    scrubberStrictness: "STRICT (6-Gate MMIS)",
+    day61Threshold: 2856.00,
+  },
+  evv: {
+    sandataAccountId: "SAN-WI-99410",
+    businessUnit: "BU-99410-WI",
+    altEvvVersion: "Alt-EVV v3.4 (mTLS)",
+    geofenceRadiusFeet: 64, // Invariant: Arthur Kowalski 64 ft geofence!
+    kalmanSmoothingWindow: 3,
+    autoExceptionReconciliation: true,
+  },
+  npiRegistry: {
+    defaultState: "WI",
+    liveNppesEnabled: true,
+    autoPopulateAgencyOnMatch: true,
+    cacheSize: 50,
+  },
+};
+
 function createDefaultState() {
   return {
     version: 7,
@@ -466,6 +548,8 @@ function createDefaultState() {
     aisZone: "GREEN",
     jevLatencyMs: 0.42,
     phiTokensScrubbed: 1482,
+    agencyProfile: { ...DEFAULT_AGENCY_PROFILE },
+    moduleConfigs: { ...DEFAULT_MODULE_CONFIGS },
 
     // 1. Per-App Authentication / SSO Sessions (All 5 Surfaces)
     auth: {
@@ -1548,6 +1632,230 @@ function createDefaultState() {
         { id: "cm-5", name: "Robert Hayes, RN", org: "iCare Special Needs Plan", role: "Clinical Care Coordinator", phone: "(414) 223-4847", email: "rhayes@icarehealthplan.org", clientsCount: 1 },
       ],
     },
+
+    // 17. Track 1: Offline PWA & Rural Background Sync Enclave (Ports 7002 & 7003)
+    offlineState: {
+      isOffline: false,
+      networkStatus: "online", // "online" | "offline_dead_zone"
+      carrier: "Verizon 5G UW · Strong Signal",
+      offlineRegion: "Vernon & Crawford County Hills (Cellular Dead-Zone)",
+      localClockStatus: "Monotonic Hardware Enclave Locked",
+      lastSyncTimestamp: "Today 09:42 AM",
+      pendingQueue: [],
+      syncHistory: [
+        {
+          batchId: "SYNC-OFFLINE-7721",
+          syncedAt: "Today 08:30 AM",
+          itemCount: 3,
+          cmsReasonCode: "RC05",
+          reasonDescription: "Service Outage / Rural Cellular Dead-Zone Reconciled",
+          sandataAck: "ACK_OK_200 (Batch SAN_WI_SYNC_99182)",
+          status: "Synced · 0% Penalty",
+          hash: "0x7721bf90a14e9b",
+        },
+      ],
+    },
+
+    // 18. Track 2: Interactive e-MAR (Electronic Medication Administration Record) & High-Risk Med Sentinel
+    eMarState: {
+      selectedDate: "2026-11-08",
+      selectedShift: "all", // "all" | "morning" | "afternoon" | "evening"
+      activeClientId: "c-arthur",
+      medicationLogs: [
+        {
+          id: "emar-01",
+          clientId: "c-arthur",
+          clientName: "Arthur Kowalski",
+          medName: "Eliquis (apixaban) 5mg",
+          dosage: "5mg Oral Tablet",
+          schedule: "Morning 08:00 AM",
+          window: "07:00 AM – 09:00 AM",
+          shift: "morning",
+          status: "PROMPTED_TAKEN", // "PENDING" | "PROMPTED_TAKEN" | "REFUSED" | "ESCALATED"
+          giver: "Dana Whitfield, PCW (Self-Admin Prompt)",
+          promptTime: "08:12 AM",
+          highRiskSentinel: true,
+          anticoagulantWarning: "HIGH-RISK BLEEDING PRECAUTION (Wis. Admin. Code § DHS 107.112): Mandatory electric razor only; gait belt pivot transfer; inspect skin for hematoma.",
+          safetyChecklist: {
+            electricRazorOnly: true,
+            gaitBeltTransferUsed: true,
+            noBleedingOrBruisingObserved: true,
+            clientVerbalConfirmed: true,
+          },
+          notes: "Arthur took 5mg Eliquis with 8 oz water after breakfast. No petechiae, gingival bleeding, or ecchymosis noted.",
+          escalationRef: null,
+        },
+        {
+          id: "emar-02",
+          clientId: "c-arthur",
+          clientName: "Arthur Kowalski",
+          medName: "Metformin HCl 500mg",
+          dosage: "500mg Oral Tablet",
+          schedule: "Morning 08:00 AM (With Food)",
+          window: "07:00 AM – 09:00 AM",
+          shift: "morning",
+          status: "PROMPTED_TAKEN",
+          giver: "Dana Whitfield, PCW",
+          promptTime: "08:15 AM",
+          highRiskSentinel: false,
+          anticoagulantWarning: null,
+          safetyChecklist: {
+            electricRazorOnly: false,
+            gaitBeltTransferUsed: false,
+            noBleedingOrBruisingObserved: false,
+            clientVerbalConfirmed: true,
+          },
+          notes: "Taken with oatmeal and scrambled eggs; blood glucose 118 mg/dL.",
+          escalationRef: null,
+        },
+        {
+          id: "emar-03",
+          clientId: "c-arthur",
+          clientName: "Arthur Kowalski",
+          medName: "Lisinopril 20mg",
+          dosage: "20mg Oral Tablet",
+          schedule: "Morning 08:00 AM",
+          window: "07:00 AM – 09:00 AM",
+          shift: "morning",
+          status: "PROMPTED_TAKEN",
+          giver: "Dana Whitfield, PCW",
+          promptTime: "08:16 AM",
+          highRiskSentinel: false,
+          anticoagulantWarning: null,
+          safetyChecklist: {
+            electricRazorOnly: false,
+            gaitBeltTransferUsed: false,
+            noBleedingOrBruisingObserved: false,
+            clientVerbalConfirmed: true,
+          },
+          notes: "Sitting BP 132/78 verified prior to standing transfer.",
+          escalationRef: null,
+        },
+        {
+          id: "emar-04",
+          clientId: "c-arthur",
+          clientName: "Arthur Kowalski",
+          medName: "Eliquis (apixaban) 5mg",
+          dosage: "5mg Oral Tablet",
+          schedule: "Evening 08:00 PM",
+          window: "07:00 PM – 09:00 PM",
+          shift: "evening",
+          status: "PENDING",
+          giver: null,
+          promptTime: null,
+          highRiskSentinel: true,
+          anticoagulantWarning: "HIGH-RISK BLEEDING PRECAUTION: Prompt evening self-administration with dinner; verify gait belt assist.",
+          safetyChecklist: null,
+          notes: "Scheduled for evening shift caregiver assist.",
+          escalationRef: null,
+        },
+        {
+          id: "emar-05",
+          clientId: "c-ellie",
+          clientName: "Eleanor Vance",
+          medName: "Amlodipine 5mg",
+          dosage: "5mg Oral Tablet",
+          schedule: "Morning 09:00 AM",
+          window: "08:00 AM – 10:00 AM",
+          shift: "morning",
+          status: "PROMPTED_TAKEN",
+          giver: "Leon Portis, PCW",
+          promptTime: "09:08 AM",
+          highRiskSentinel: false,
+          anticoagulantWarning: null,
+          safetyChecklist: {
+            electricRazorOnly: false,
+            gaitBeltTransferUsed: false,
+            noBleedingOrBruisingObserved: false,
+            clientVerbalConfirmed: true,
+          },
+          notes: "BP 128/76 mmHg checked prior to shower assist.",
+          escalationRef: null,
+        },
+      ],
+      escalations: [
+        {
+          id: "esc-101",
+          timestamp: "Yesterday 04:15 PM",
+          clientId: "c-arthur",
+          clientName: "Arthur Kowalski",
+          medName: "Eliquis (apixaban) 5mg",
+          escalatedBy: "Dana Whitfield, PCW",
+          supervisingRn: "Patricia Nolan, RN, BSN",
+          reason: "Mild Contusion / Ecchymosis (Left Forearm)",
+          clinicalNotes: "Noticed 2 cm faint superficial purpura on left forearm after transfer. No active bleeding, vitals stable. PCW applied cold compress; RN notified via secure telemetry.",
+          rnStatus: "RN Reviewed & Documented (No Interruption in Anticoagulant Therapy)",
+          statusVariant: "warning",
+          hash: "0xesc_882901c",
+        },
+      ],
+    },
+
+    // 19. Track 3: Wisconsin DQA Surveyor Annual Audit Binder Exporter (Wis. Admin. Code § DHS 105.17)
+    dqaSurveyState: {
+      activeSubTab: "binder", // "binder" | "checklist" | "mock-audit"
+      governanceView: "dqa-binder", // "rag" | "dqa-binder"
+      inspectionAgency: "Wisconsin DHS Division of Quality Assurance (DQA) - Bureau of Health Services",
+      inspectorName: "Sarah Jenkins, RN (DQA Health Care Quality Surveyor, Region 3)",
+      surveyPeriod: "Annual Review Period (Nov 2025 – Nov 2026)",
+      complianceScore: "100%",
+      statutoryFindings: "ZERO DEFICIENCIES (0 Class A/B/C Citations)",
+      ed25519AuditSeal: "0xdqa_seal_8841920_wi_dhs_105_17",
+      binderParts: [
+        {
+          part: "Part 1",
+          title: "ForwardHealth PCST F-11133 & Member Care Plans",
+          citation: "Wis. Admin. Code § DHS 107.112 & § DHS 105.17(1)",
+          status: "VERIFIED COMPLIANT",
+          itemsCount: 14,
+          summary: "All 142 active census members have current F-11133 assessments within 365 days; Arthur Kowalski (160u/wk) and Eleanor Vance (128u/wk) care plans current.",
+          includedDocs: ["WI_PCST_F11133_Arthur_Kowalski.pdf", "CMS_485_Plan_Of_Care_Signed.pdf", "PA_RF_F11018_Approved.pdf"],
+        },
+        {
+          part: "Part 2",
+          title: "60-Day RN In-Home Supervisory Evaluation Logs",
+          citation: "Wis. Admin. Code § DHS 105.17(2)(b)",
+          status: "VERIFIED COMPLIANT",
+          itemsCount: 28,
+          summary: "100% of supervisory evaluation visits conducted in-home within 60 days by Patricia Nolan, RN; Dana Whitfield and Leon Portis competency co-signed.",
+          includedDocs: ["RN_60Day_Supervisory_Log_Arthur.pdf", "DHS10517_PCW_Competency_Eval.pdf", "Clinical_Supervision_Ledger.pdf"],
+        },
+        {
+          part: "Part 3",
+          title: "Sandata Alt-EVV v3.4 1:1 Hour Verification Ledger",
+          citation: "42 U.S.C. § 1396b(l) & WI Alt-EVV v3.4",
+          status: "VERIFIED COMPLIANT",
+          itemsCount: 640,
+          summary: "640/640 shifts verified with Cures Act 6 elements; Kalman beacon fusion resolved 100% of urban/rural drift; 0% unverified shifts (<1.2% manual edits vs 10% threshold).",
+          includedDocs: ["EVV_Shift_Telemetry_Ledger.pdf", "Kalman_Beacon_Calibration_Proof.pdf", "Sandata_mTLS_Transmission_Acks.pdf"],
+        },
+        {
+          part: "Part 4",
+          title: "Wisconsin DOJ Caregiver Background Checks (BID F-82064)",
+          citation: "Wis. Stat. § 50.065 & Wis. Admin. Code § DHS 12",
+          status: "VERIFIED COMPLIANT",
+          itemsCount: 12,
+          summary: "All 12 agency clinical and personal care staff cleared via Wisconsin DOJ CIB criminal history, Caregiver Misconduct Registry, and OIG LEIE.",
+          includedDocs: ["WI_DOJ_CIB_Clearances_Roster.pdf", "Caregiver_BID_F82064_Forms.pdf", "OIG_LEIE_Monthly_Sweep.pdf"],
+        },
+      ],
+      mockDeficiencies: [
+        { rule: "Wis. Admin. Code § DHS 105.17(2)(b)", description: "60-Day RN in-home supervision interval", findings: "0 overdue across census (Day 59 intercept applied to Arthur Kowalski).", status: "PASS" },
+        { rule: "Wis. Admin. Code § DHS 107.112(4)", description: "Inpatient hospital stay billing exclusion", findings: "HL7 ADT sentinel automatically freezes shifts during inpatient admissions.", status: "PASS" },
+        { rule: "Wis. Stat. § 50.065", description: "Caregiver background check 4-year renewal cycle", findings: "100% of staff cleared with active BID F-82064 on file.", status: "PASS" },
+        { rule: "Wis. Admin. Code § DHS 105.17(3)", description: "PCW 40-hour minimum training & competency", findings: "All PCWs have verified Direct Care Registry credentials and annual CEU certificates.", status: "PASS" },
+      ],
+      exportedPackets: [
+        {
+          id: "DQA-PKT-2026-ANNUAL",
+          name: "State_DQA_Surveyor_Annual_Audit_Binder_DHS10517.zip",
+          size: "18.4 MB (4 Sections · 694 Verified Records)",
+          generatedAt: "Today 10:20 AM",
+          sealedHash: "0xdqa_bind_8841a029fe",
+          downloadUrl: "#",
+        },
+      ],
+    },
   };
 }
 
@@ -1564,6 +1872,11 @@ export function getOSState() {
         if (!parsed.evvState) parsed.evvState = d.evvState;
         if (!parsed.billingState) parsed.billingState = d.billingState;
         if (!parsed.payerContractsState) parsed.payerContractsState = d.payerContractsState;
+        if (!parsed.offlineState) parsed.offlineState = d.offlineState;
+        if (!parsed.eMarState) parsed.eMarState = d.eMarState;
+        if (!parsed.dqaSurveyState) parsed.dqaSurveyState = d.dqaSurveyState;
+        if (!parsed.agencyProfile) parsed.agencyProfile = { ...DEFAULT_AGENCY_PROFILE };
+        if (!parsed.moduleConfigs) parsed.moduleConfigs = { ...DEFAULT_MODULE_CONFIGS };
         return parsed;
       }
     }

@@ -12,6 +12,7 @@ import referrals from "./referrals.js";
 import careMaximizer from "./care-maximizer.js";
 import pcstGateway from "./pcst-gateway.js";
 import formsManager from "./forms-manager.js";
+import nurseRachelAi from "./nurse-rachel-ai.js";
 import ehr from "./ehr.js";
 import crm from "./crm.js";
 import vault from "./vault.js";
@@ -25,10 +26,14 @@ import video from "./video.js";
 import messaging from "./messaging.js";
 
 import billing from "./billing.js";
+import eligibility from "./eligibility.js";
 import evv from "./evv.js";
 import background from "./background.js";
 import hrSecurity from "./hr-security.js";
 import governance from "./governance.js";
+import npiRegistry from "./npi-registry.js";
+import licenseVerification from "./license-verification.js";
+import claimsDocuments from "./claims-documents.js";
 import settings from "./settings.js";
 
 import ehrCrm from "./ehr-crm.js";
@@ -40,6 +45,7 @@ export const AGENCY_MODULES = [
   careMaximizer,
   pcstGateway,
   formsManager,
+  nurseRachelAi,
   ehr,
   crm,
   vault,
@@ -55,10 +61,14 @@ export const AGENCY_MODULES = [
 
   // Operations & Compliance
   billing,
+  eligibility,
   evv,
   background,
   hrSecurity,
   governance,
+  npiRegistry,
+  licenseVerification,
+  claimsDocuments,
 
   // System & Settings
   settings,
@@ -90,6 +100,7 @@ export {
   careMaximizer,
   pcstGateway,
   formsManager,
+  nurseRachelAi,
   ehr,
   crm,
   vault,
@@ -101,10 +112,14 @@ export {
   video,
   messaging,
   billing,
+  eligibility,
   evv,
   background,
   hrSecurity,
   governance,
+  npiRegistry,
+  licenseVerification,
+  claimsDocuments,
   settings,
   ehrCrm,
   roiComms,

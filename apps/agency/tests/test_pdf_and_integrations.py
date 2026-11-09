@@ -758,6 +758,53 @@ def test_official_cms485_and_hipaa_roi_autofill_and_seal():
     assert "Arthur Kowalski" in read2.get("signature_individual_representative", {}).get("/V", "")
 
 
+def test_npi_registry_router_and_agency_profile_form_autopopulate():
+    """Verify NPI Registry lookup/search/Luhn verification and Agency Profile live AcroForm autopopulation."""
+    from fastapi.testclient import TestClient
+    from clinical_core.api.server import app
+    import pypdf
+    import io
+
+    client = TestClient(app)
+
+    # 1. Lookup single NPI (Dr. Sarah Chen, MD - 1487920184)
+    r_lookup = client.get("/api/npi/lookup?npi=1487920184")
+    assert r_lookup.status_code == 200
+    data_lookup = r_lookup.json()
+    assert data_lookup["npi"] == "1487920184"
+    assert "Sarah Chen" in data_lookup["provider_name"]
+
+    # 2. Search NPI directory by organization/city
+    r_search = client.get("/api/npi/search?query=Lakeshore&state=WI")
+    assert r_search.status_code == 200
+    data_search = r_search.json()
+    assert data_search["total_results"] >= 1
+    assert any(p["npi"] == "1942008811" for p in data_search["results"])
+
+    # 3. Verify NPI Luhn check-digit (CMS 80840 prefix)
+    r_verify = client.post("/api/npi/verify?npi=1942008811")
+    assert r_verify.status_code == 200
+    data_verify = r_verify.json()
+    assert data_verify["is_valid_format"] is True
+    assert data_verify["in_wisconsin_registry"] is True
+
+    # 4. Live AcroForm render with custom Agency Profile overrides
+    r_pdf = client.get(
+        "/api/forms/render-live"
+        "?form_id=F-11018"
+        "&client_id=c-arthur"
+        "&agency_name=Lakeshore+Personal+Care+LLC"
+        "&agency_npi=1821094432"
+        "&agency_medicaid_no=100088991"
+    )
+    assert r_pdf.status_code == 200
+    assert r_pdf.content.startswith(b"%PDF")
+    reader = pypdf.PdfReader(io.BytesIO(r_pdf.content))
+    fields = reader.get_fields() or {}
+    assert "Lakeshore Personal Care LLC" in fields.get("Name and Address - Billing Provider (Street, City, State, ZIP+4 Code)", {}).get("/V", "")
+    assert fields.get("Billing Provider Number", {}).get("/V") == "100088991"
+
+
 
 
 

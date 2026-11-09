@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Nurse Rachel Multi-App Multi-Port Server
+ * Personal Care Agency OS Multi-App Multi-Port Server
  * Serves the Desktop OS and mobile applications individually on dedicated ports:
- *   - Port 7000: Nurse Rachel Platform Hub (index.html)
+ *   - Port 7000: Personal Care Agency OS Platform Hub (index.html)
  *   - Port 7001: Agency Desktop Cloud OS (desktop-os.html)
  *   - Port 7002: RN Field Companion Mobile App (rn-mobile.html)
  *   - Port 7003: PCW Field & Job Portal Mobile App (pcw-mobile.html)
@@ -11,6 +11,7 @@
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
+import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -35,7 +36,7 @@ const MIME_TYPES = {
 };
 
 const APPS_CONFIG = [
-  { port: 7000, defaultFile: "index.html", title: "Nurse Rachel Platform Hub & Unified Router" },
+  { port: 7000, defaultFile: "index.html", title: "Personal Care Agency OS Platform Hub & Unified Router" },
   { port: 7001, defaultFile: "desktop-os.html", title: "Agency Desktop Cloud OS" },
   { port: 7002, defaultFile: "rn-mobile.html", title: "RN Field Companion Mobile App" },
   { port: 7003, defaultFile: "pcw-mobile.html", title: "PCW Field & Job Portal Mobile App" },
@@ -51,11 +52,44 @@ const ROUTE_MAP = {
   "/hub": "index.html",
 };
 
+/** Proxy /api/* requests to FastAPI modular backend daemon (Port 7005) */
+function proxyToBackend(req, res) {
+  const backendPort = process.env.NURSE_RACHEL_API_PORT || 7005;
+  const options = {
+    hostname: "127.0.0.1",
+    port: backendPort,
+    path: req.url,
+    method: req.method,
+    headers: {
+      ...req.headers,
+      host: `127.0.0.1:${backendPort}`,
+    },
+  };
+
+  const proxyReq = http.request(options, (backendRes) => {
+    res.writeHead(backendRes.statusCode, backendRes.headers);
+    backendRes.pipe(res);
+  });
+
+  proxyReq.on("error", (err) => {
+    res.writeHead(503, { "Content-Type": "application/json; charset=utf-8" });
+    res.end(JSON.stringify({
+      error: "Backend daemon unavailable",
+      detail: err.message,
+      port: backendPort,
+      offline: true,
+    }));
+  });
+
+  req.pipe(proxyReq);
+}
+
 function createServerForApp({ port, defaultFile, title }) {
   const server = http.createServer((req, res) => {
     // Add CORS headers for inter-port communication if needed
     res.setHeader("Access-Control-Allow-Origin", "*");
-    res.setHeader("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS");
+    res.setHeader("Access-Control-Allow-Methods", "GET, HEAD, POST, PUT, DELETE, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "*");
 
     if (req.method === "OPTIONS") {
       res.writeHead(204);
@@ -66,6 +100,12 @@ function createServerForApp({ port, defaultFile, title }) {
     try {
       const parsedUrl = new URL(req.url, `http://localhost:${port}`);
       let reqPath = decodeURIComponent(parsedUrl.pathname);
+
+      // Proxy API requests directly to modular FastAPI backend daemon
+      if (reqPath.startsWith("/api/")) {
+        proxyToBackend(req, res);
+        return;
+      }
 
       // Check clean unified routes first (e.g. /agency -> desktop-os.html)
       const cleanPath = reqPath.replace(/\/+$/, "");
@@ -128,9 +168,9 @@ export async function startAllServers() {
   const isSinglePort = process.argv.includes("--single-port") || process.argv.includes("-s");
   console.log("===============================================================");
   if (isSinglePort) {
-    console.log("Starting Nurse Rachel Unified Single-Port Application Server...");
+    console.log("Starting Personal Care Agency OS Unified Single-Port Application Server...");
   } else {
-    console.log("Starting Nurse Rachel Independent Application Servers...");
+    console.log("Starting Personal Care Agency OS Independent Application Servers...");
   }
   console.log("===============================================================");
 
@@ -140,12 +180,36 @@ export async function startAllServers() {
     const s = await createServerForApp(cfg);
     servers.push(s);
   }
+
+  // Check and spawn FastAPI backend daemon on Port 7005 if needed
+  const backendPort = 7005;
+  try {
+    const isUp = await new Promise((res) => {
+      const ping = http.get(`http://127.0.0.1:${backendPort}/api/health`, () => res(true));
+      ping.on("error", () => res(false));
+      ping.setTimeout(400, () => { ping.destroy(); res(false); });
+    });
+    if (!isUp) {
+      console.log(`[INIT] Spawning FastAPI backend daemon on Port ${backendPort}...`);
+      const backendProc = spawn("uv", ["run", "python", "-m", "clinical_core.api.server"], {
+        cwd: path.resolve(PROTOTYPES_DIR, ".."),
+        stdio: "inherit",
+        env: { ...process.env, NURSE_RACHEL_API_PORT: String(backendPort) }
+      });
+      process.on("exit", () => backendProc.kill());
+    } else {
+      console.log(`[OK] Modular Backend already active on http://127.0.0.1:${backendPort}/`);
+    }
+  } catch (err) {
+    console.warn("[WARN] Could not auto-spawn Python backend:", err.message);
+  }
+
   console.log("---------------------------------------------------------------");
   if (isSinglePort) {
-    console.log("Unified Nurse Rachel Server ready on http://127.0.0.1:7000/ !");
+    console.log("Unified Personal Care Agency OS Server ready on http://127.0.0.1:7000/ !");
     console.log("Routes: /hub, /agency, /rn, /pcw, /client");
   } else {
-    console.log("All 5 Nurse Rachel application servers are active and ready!");
+    console.log("All 5 Personal Care Agency OS application servers are active and ready!");
     console.log("Unified routes also available on http://127.0.0.1:7000/: /hub, /agency, /rn, /pcw, /client");
   }
   return servers;
