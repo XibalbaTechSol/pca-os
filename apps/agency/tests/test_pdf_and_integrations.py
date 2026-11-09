@@ -671,6 +671,94 @@ def test_pcst_playwright_gateway_export_acroform():
     assert "Patricia Nolan" in read_fields.get("Name – Screener (First Name, Middle Initial, Last Name)", {}).get("/V", "")
 
 
+def test_all_ten_official_state_forms_are_fillable_acroforms():
+    """Verify all 10 official Wisconsin DHS, ForwardHealth & CMS forms are verified fillable AcroForms."""
+    forms_to_verify = [
+        FillablePDFFormType.WI_PARF_F11018,
+        FillablePDFFormType.WI_PCST_F11133,
+        FillablePDFFormType.WI_PA_ADDENDUM_F11136,
+        FillablePDFFormType.WI_PROVIDER_ACK_F11134,
+        FillablePDFFormType.WI_CLIENT_RIGHTS_F11049,
+        FillablePDFFormType.WI_PC_AGENCY_REQUEST_F11042,
+        FillablePDFFormType.WI_HOME_HEALTH_PA_F11075,
+        FillablePDFFormType.WI_HIPAA_ROI_F82009,
+        FillablePDFFormType.CMS_485_PLAN_OF_CARE,
+        FillablePDFFormType.WI_CAREGIVER_BID_F00180,
+    ]
+
+    total_acroform_fields = 0
+    for form_type in forms_to_verify:
+        fields = PDFFormBuilder.get_official_acroform_fields(form_type)
+        assert len(fields) > 0, f"Form {form_type} has zero fillable fields!"
+        total_acroform_fields += len(fields)
+
+    assert total_acroform_fields >= 600, f"Expected >600 fields across 10 official forms, got {total_acroform_fields}"
+
+
+def test_official_cms485_and_hipaa_roi_autofill_and_seal():
+    """Verify fillable CMS-485 and Wisconsin HIPAA ROI (F-82009) autofill and e-signature."""
+    import pypdf
+    import io
+
+    # 1. CMS-485 Plan of Care
+    cms_fields = {
+        "1_patient_medicaid_no": "WI4490112940",
+        "2_start_of_care_date": "2026-11-01",
+        "6_patient_name_address": "Arthur Kowalski, 2841 N Cramer St, Milwaukee WI 53211",
+        "9_primary_icd10": "G20.A1 (Parkinsonism with postural instability)",
+        "14_discipline_orders": "Personal Care Worker assistance with Bathing, Dressing, Transfers 7 days/wk (T1019)",
+        "17_physician_npi": "1487293012",
+    }
+    cms_sig = ESignatureRecord(
+        signer_role="physician",
+        signer_name="Dr. Robert Chen, MD",
+        signer_identifier="NPI_1487293012",
+        signature_data="DATA_URL_BASE64_SIMULATED_STROKES",
+        signed_at="2026-11-01T10:00:00Z",
+        ip_address="172.56.21.90",
+        did_fingerprint="did:integrity:chen_md_did",
+    )
+    cms_bytes = PDFFormBuilder.fill_official_state_acroform(
+        form_type=FillablePDFFormType.CMS_485_PLAN_OF_CARE,
+        field_values=cms_fields,
+        signature=cms_sig,
+    )
+    assert cms_bytes.startswith(b"%PDF")
+    r1 = pypdf.PdfReader(io.BytesIO(cms_bytes))
+    read1 = r1.get_fields() or {}
+    assert read1.get("1_patient_medicaid_no", {}).get("/V") == "WI4490112940"
+    assert "Dr. Robert Chen" in read1.get("19_physician_signature", {}).get("/V", "")
+
+    # 2. Wisconsin HIPAA ROI (F-82009)
+    roi_fields = {
+        "member_name": "Arthur Kowalski",
+        "forwardhealth_mid": "4490112940",
+        "disclosing_organization": "Froedtert & MCW Memorial Hospital",
+        "receiving_organization": "Heritage Health Services LLC (WI-PCA-44910)",
+        "disclosure_purpose": "Wisconsin Medicaid Title XIX Personal Care Assessment & Prior Authorization",
+    }
+    roi_sig = ESignatureRecord(
+        signer_role="client",
+        signer_name="Arthur Kowalski",
+        signer_identifier="MID_4490112940",
+        signature_data="DATA_URL_BASE64_SIMULATED_STROKES",
+        signed_at="2026-11-01T11:00:00Z",
+        ip_address="172.56.21.90",
+        did_fingerprint="did:integrity:arthur_did",
+    )
+    roi_bytes = PDFFormBuilder.fill_official_state_acroform(
+        form_type=FillablePDFFormType.WI_HIPAA_ROI_F82009,
+        field_values=roi_fields,
+        signature=roi_sig,
+    )
+    assert roi_bytes.startswith(b"%PDF")
+    r2 = pypdf.PdfReader(io.BytesIO(roi_bytes))
+    read2 = r2.get_fields() or {}
+    assert read2.get("member_name", {}).get("/V") == "Arthur Kowalski"
+    assert "Arthur Kowalski" in read2.get("signature_individual_representative", {}).get("/V", "")
+
+
+
 
 
 

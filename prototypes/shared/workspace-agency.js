@@ -9,9 +9,11 @@ import {
   TURBOTAX_QUESTIONS,
   SANDATA_PAINPOINTS,
   queryDHSRag,
+  OFFICIAL_STATE_FORMS_CATALOG,
 } from "./os-state.js";
 import { openAppSSOModal } from "./navbars.js";
 import { renderTabScreenGallery, wireGalleryButtons } from "./workspace-common.js";
+import { renderFormsManagerWorkspace } from "./workspace-forms-manager.js";
 
 /* ==========================================================================
  * 1. AGENCY DESKTOP CLOUD OS & AGENCY MANAGER MOBILE PARITY WORKSPACES
@@ -1257,6 +1259,14 @@ export function renderAgencyWorkspace(container, tabId, callbacks = {}) {
 
     wirePcstGatewayHandlers(container, tabId, callbacks, surfaceKey, selectedClient, calcHours, calcUnits, dailyMin);
     wireGalleryButtons(container, callbacks.onOpenMock);
+    return;
+  }
+
+  // --------------------------------------------------------------------------
+  // TAB: OFFICIAL STATE & FEDERAL FORMS MANAGEMENT SUITE (100% FILLABLE ACROFORMS)
+  // --------------------------------------------------------------------------
+  if (tabId === "forms-manager") {
+    renderFormsManagerWorkspace(container, tabId, callbacks, surfaceKey, wrapStyle);
     return;
   }
 

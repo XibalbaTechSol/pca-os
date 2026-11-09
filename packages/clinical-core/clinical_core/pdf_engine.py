@@ -368,6 +368,12 @@ class PDFFormBuilder:
             FillablePDFFormType.WI_PCST_F11133: "f11133_pcst.pdf",
             FillablePDFFormType.WI_PA_ADDENDUM_F11136: "f11136_pc_addendum.pdf",
             FillablePDFFormType.WI_PROVIDER_ACK_F11134: "f11134_provider_acknowledgement.pdf",
+            FillablePDFFormType.WI_CLIENT_RIGHTS_F11049: "f11049_client_rights.pdf",
+            FillablePDFFormType.WI_PC_AGENCY_REQUEST_F11042: "f11042_pc_agency_request.pdf",
+            FillablePDFFormType.WI_HOME_HEALTH_PA_F11075: "f11075_home_health_pa.pdf",
+            FillablePDFFormType.WI_HIPAA_ROI_F82009: "f82009_hipaa_roi.pdf",
+            FillablePDFFormType.CMS_485_PLAN_OF_CARE: "cms485_plan_of_care.pdf",
+            FillablePDFFormType.WI_CAREGIVER_BID_F00180: "f00180_caregiver_bid.pdf",
         }
         filename = filename_map.get(form_type)
         if not filename:
@@ -407,6 +413,20 @@ class PDFFormBuilder:
             elif form_type == FillablePDFFormType.WI_PROVIDER_ACK_F11134:
                 final_fields["SIGNATURE — Authorized Representative of the Billing Provider"] = sig_text
                 final_fields["Date Signed"] = today_str
+            elif form_type == FillablePDFFormType.CMS_485_PLAN_OF_CARE:
+                final_fields["18_nurse_signature"] = sig_text
+                final_fields["18_nurse_signature_date"] = today_str
+                final_fields["19_physician_signature"] = sig_text
+                final_fields["19_physician_cert_date"] = today_str
+            elif form_type == FillablePDFFormType.WI_HIPAA_ROI_F82009:
+                final_fields["signature_individual_representative"] = sig_text
+                final_fields["date_signed"] = today_str
+            elif form_type == FillablePDFFormType.WI_CAREGIVER_BID_F00180:
+                final_fields["applicant_signature"] = sig_text
+                final_fields["applicant_date_signed"] = today_str
+            elif form_type == FillablePDFFormType.WI_PCST_F11133:
+                final_fields["Name – Screener (First Name, Middle Initial, Last Name)"] = sig_text
+                final_fields["Screen Completion Date"] = today_str
 
         # Update fields on all pages
         for page in writer.pages:
@@ -420,6 +440,15 @@ class PDFFormBuilder:
         pdf_bytes = buf.getvalue()
         buf.close()
         return pdf_bytes
+
+    @classmethod
+    def get_official_acroform_fields(cls, form_type: FillablePDFFormType) -> Dict[str, Any]:
+        """Extract all fillable AcroForm fields, types, and annotations from an official form."""
+        tpl_path = cls.get_official_template_path(form_type)
+        if not tpl_path:
+            raise FileNotFoundError(f"Official template PDF not found for form type: {form_type}")
+        reader = pypdf.PdfReader(str(tpl_path))
+        return reader.get_fields() or {}
 
     @classmethod
     def build_f11018_parf_fields(

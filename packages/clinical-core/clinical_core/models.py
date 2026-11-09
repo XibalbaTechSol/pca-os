@@ -896,6 +896,11 @@ class FillablePDFFormType(str, Enum):
     WI_PAPCA_F11096 = "wi_papca_f11096"
     WI_PA_ADDENDUM_F11136 = "wi_pa_addendum_f11136"
     WI_PROVIDER_ACK_F11134 = "wi_provider_ack_f11134"
+    WI_CLIENT_RIGHTS_F11049 = "wi_client_rights_f11049"
+    WI_PC_AGENCY_REQUEST_F11042 = "wi_pc_agency_request_f11042"
+    WI_HOME_HEALTH_PA_F11075 = "wi_home_health_pa_f11075"
+    WI_HIPAA_ROI_F82009 = "wi_hipaa_roi_f82009"
+    WI_CAREGIVER_BID_F00180 = "wi_caregiver_bid_f00180"
     CLIENT_RIGHTS_CONSENT = "client_rights_consent"
     CAREGIVER_TIMESHEET_VERIFICATION = "caregiver_timesheet_verification"
 

@@ -11,6 +11,7 @@
 import referrals from "./referrals.js";
 import careMaximizer from "./care-maximizer.js";
 import pcstGateway from "./pcst-gateway.js";
+import formsManager from "./forms-manager.js";
 import ehr from "./ehr.js";
 import crm from "./crm.js";
 import vault from "./vault.js";
@@ -38,6 +39,7 @@ export const AGENCY_MODULES = [
   referrals,
   careMaximizer,
   pcstGateway,
+  formsManager,
   ehr,
   crm,
   vault,
@@ -87,6 +89,7 @@ export {
   referrals,
   careMaximizer,
   pcstGateway,
+  formsManager,
   ehr,
   crm,
   vault,
