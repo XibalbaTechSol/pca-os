@@ -159,7 +159,7 @@ export const TURBOTAX_QUESTIONS = [
 
 function createDefaultState() {
   return {
-    version: 4,
+    version: 5,
     activePatientId: "c-arthur",
     aisScore: 0.98,
     aisZone: "GREEN",
@@ -496,6 +496,8 @@ function createDefaultState() {
 
     // 6. Nurse Rachel "TurboTax-Style" Guided Care & Document Maximizer State
     turboTaxWizard: {
+      fillMode: "guided", // "guided" (step-by-step interview) or "quick" (1-click autofill dense workstation)
+      currentWizardStep: 1, // 1: Demographics, 2: Functional Needs, 3: AI Justification, 4: Digital E-Sign, 5: Submit & Seal
       selectedClientId: "c-arthur",
       baseHours: 22.0,
       baselineHours: 22.0,
@@ -506,9 +508,99 @@ function createDefaultState() {
         "q-mots": 1,       // +5.5 hrs/wk
         "q-f2f-roi": 0,    // +2.0 hrs/wk (Total = 46 -> capped/optimized to 40.0 hrs/wk = 160 units/wk T1019)
       },
+      quickFormFields: {
+        billingProvider: "Heritage Health Services LLC",
+        providerNumber: "WI-PCA-44910",
+        processType: "121",
+        taxonomy: "251E00000X",
+        prescribingMd: "Dr. Robert Chen, MD",
+        prescribingNpi: "1487293012",
+        f2fDate: "2026-10-14",
+        primaryIcd: "G20.A1",
+        secondaryIcd: "I10",
+        requestedStartDate: "2026-11-01",
+        t1019WeeklyHours: 40.0,
+        t1019WeeklyUnits: 160,
+      },
       activePdfDoc: "PA/RF F-11018",
       lastGeneratedAt: "Today 10:06 AM",
       autoSavedToEhr: true,
+      signedDocuments: {},
+    },
+
+    // 6b. Wisconsin ForwardHealth Personal Care Screening Tool (PCST) Gateway
+    pcstGateway: {
+      activeSubTab: "generate", // "generate" | "transfer" | "registry"
+      selectedClientId: "c-arthur",
+      screeningRn: "Patricia Nolan, RN (WI-RN-48192)",
+      adlScores: {
+        bathing: 3,
+        dressing: 3,
+        toileting: 2,
+        transferring: 2,
+        mobility: 2,
+        eating: 1,
+        behaviors_bonus: true,
+        delegated_nursing_acts: ["Catheter Care", "Bowel Program"],
+      },
+      transferForm: {
+        memberMid: "4490112940",
+        memberName: "Arthur Kowalski",
+        sourceProviderNumber: "WI-PCA-88201",
+        sourceAgencyName: "Lakeshore Home Health LLC",
+        targetProviderNumber: "WI-PCA-44910",
+        targetAgencyName: "Heritage Health Services LLC",
+        screenId: "WI-PCST-2026-B819-2940",
+        screenDate: "2026-08-14",
+        allocatedWeeklyHours: 32.5,
+        transferReason: "client_choice_agency_change",
+        supervisingRnAttestation: "Patricia Nolan, RN attests that member remains clinically stable and active PCST screen is adopted under Wis. Admin. Code § DHS 105.17.",
+        attestationConfirmed: true,
+      },
+      registry: [
+        {
+          screenId: "WI-PCST-2026-9948-2940",
+          clientName: "Arthur Kowalski",
+          mid: "4490112940",
+          type: "Initial Full Screen",
+          status: "ForwardHealth Verified",
+          allocatedHours: 40.0,
+          weeklyUnits: 160,
+          screeningRn: "Patricia Nolan, RN",
+          completionDate: "2026-11-01",
+          expirationDate: "2027-10-31",
+          hash: "0x44901129f8a1c902",
+          bridgeStatus: "Synced with ForwardHealth Portal",
+        },
+        {
+          screenId: "WI-PCST-2026-8821-9481",
+          clientName: "Eleanor Jenkins",
+          mid: "3892019481",
+          type: "Inter-Agency Transfer (DHS 105.17)",
+          status: "Transfer Accepted",
+          allocatedHours: 32.5,
+          weeklyUnits: 130,
+          screeningRn: "Adopted from Lakeshore Home Health (WI-PCA-88201)",
+          completionDate: "2026-10-15",
+          expirationDate: "2027-10-14",
+          hash: "0x389201947f4e8b12",
+          bridgeStatus: "ForwardHealth Claim Locked",
+        },
+        {
+          screenId: "WI-PCST-2025-7740-0394",
+          clientName: "Marcus Vance",
+          mid: "5581920394",
+          type: "Annual Re-Screen",
+          status: "ForwardHealth Verified",
+          allocatedHours: 28.0,
+          weeklyUnits: 112,
+          screeningRn: "Patricia Nolan, RN",
+          completionDate: "2026-09-20",
+          expirationDate: "2027-09-19",
+          hash: "0x558192033b9a7109",
+          bridgeStatus: "Synced with ForwardHealth Portal",
+        },
+      ],
     },
 
     // 7. Agency Desktop Modular Configuration
@@ -829,10 +921,11 @@ function createDefaultState() {
         { id: "ntf-3", time: "09:01 AM", type: "evv", text: "PCW Leon Portis clocked in on-site (12 ft GPS verified) for morning ADL support." },
       ],
       consents: [
-        { id: "doc-parf", code: "PA-RF F-11018", title: "ForwardHealth Prior Authorization Request (40 hrs/wk T1019)", signed: false, signer: null, hash: null },
-        { id: "doc-485", code: "CMS-485", title: "Home Health Plan of Care & Physician Certification", signed: true, signer: "Sarah Jenkins (DPOA-HC)", hash: "0x9f4c8b21...7710" },
-        { id: "doc-rights", code: "F-11049 / EVV", title: "Wisconsin Client Rights & 21st Century Cures Act EVV Consent", signed: true, signer: "Eleanor Jenkins", hash: "0x4a19d002...8821" },
-        { id: "doc-roi", code: "HIPAA ROI F-82009", title: "Authorization for Release of Medical Information (Hospital & MD F2F)", signed: true, signer: "Arthur Kowalski", hash: "0x8a41f900...210c" },
+        { id: "doc-parf", code: "PA-RF F-11018", title: "ForwardHealth Prior Authorization Request (40 hrs/wk T1019)", signed: false, signer: null, hash: null, file: "/forms/f11018_pa_rf.pdf" },
+        { id: "doc-ack", code: "PA-ACK F-11134", title: "ForwardHealth Personal Care PA Provider & Member Acknowledgement", signed: false, signer: null, hash: null, file: "/forms/f11134_provider_acknowledgement.pdf" },
+        { id: "doc-485", code: "CMS-485", title: "Home Health Plan of Care & Physician Certification", signed: true, signer: "Sarah Jenkins (DPOA-HC)", hash: "0x9f4c8b21...7710", file: null },
+        { id: "doc-rights", code: "F-11049 / EVV", title: "Wisconsin Client Rights & 21st Century Cures Act EVV Consent", signed: true, signer: "Eleanor Jenkins", hash: "0x4a19d002...8821", file: null },
+        { id: "doc-roi", code: "HIPAA ROI F-82009", title: "Authorization for Release of Medical Information (Hospital & MD F2F)", signed: true, signer: "Arthur Kowalski", hash: "0x8a41f900...210c", file: null },
       ],
       avatarChat: [
         {
@@ -870,7 +963,12 @@ export function getOSState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed && parsed.version === 4) return parsed;
+      if (parsed && parsed.version === 5) {
+        const d = createDefaultState();
+        if (!parsed.pcstGateway) parsed.pcstGateway = d.pcstGateway;
+        if (!parsed.turboTaxWizard) parsed.turboTaxWizard = d.turboTaxWizard;
+        return parsed;
+      }
     }
   } catch (e) {}
   const init = createDefaultState();

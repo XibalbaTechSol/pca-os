@@ -12,8 +12,10 @@ import io
 import base64
 import hashlib
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+import pypdf
 from reportlab.lib.pagesizes import letter
 from reportlab.lib import colors
 from reportlab.platypus import (
@@ -353,3 +355,111 @@ class PDFFormBuilder:
         pdf_bytes = cls.render_pdf_bytes(doc)
         doc.pdf_binary_base64 = base64.b64encode(pdf_bytes).decode("ascii")
         return doc, pdf_bytes
+
+    @classmethod
+    def get_official_template_path(cls, form_type: FillablePDFFormType) -> Optional[Path]:
+        """Resolve path to downloaded official State of Wisconsin / ForwardHealth fillable PDF."""
+        base_dirs = [
+            Path(__file__).parent / "templates" / "forms",
+            Path(__file__).resolve().parents[3] / "prototypes" / "forms",
+        ]
+        filename_map = {
+            FillablePDFFormType.WI_PARF_F11018: "f11018_pa_rf.pdf",
+            FillablePDFFormType.WI_PCST_F11133: "f11133_pcst.pdf",
+            FillablePDFFormType.WI_PA_ADDENDUM_F11136: "f11136_pc_addendum.pdf",
+            FillablePDFFormType.WI_PROVIDER_ACK_F11134: "f11134_provider_acknowledgement.pdf",
+        }
+        filename = filename_map.get(form_type)
+        if not filename:
+            return None
+
+        for b in base_dirs:
+            cand = b / filename
+            if cand.exists():
+                return cand
+        return None
+
+    @classmethod
+    def fill_official_state_acroform(
+        cls,
+        form_type: FillablePDFFormType,
+        field_values: Dict[str, Any],
+        signature: Optional[ESignatureRecord] = None,
+    ) -> bytes:
+        """Autofill original official Wisconsin DHS / ForwardHealth AcroForm PDF and apply e-signature."""
+        tpl_path = cls.get_official_template_path(form_type)
+        if not tpl_path:
+            raise FileNotFoundError(f"Official template PDF not found for form type: {form_type}")
+
+        reader = pypdf.PdfReader(str(tpl_path))
+        writer = pypdf.PdfWriter()
+        writer.append(reader)
+
+        # Merge signature into field values if provided
+        final_fields = dict(field_values)
+        if signature:
+            sig_text = f"/s/ {signature.signer_name} ({signature.signer_role.replace('_', ' ').title()})"
+            today_str = signature.signed_at[:10] if signature.signed_at else datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+            if form_type == FillablePDFFormType.WI_PARF_F11018:
+                final_fields["SIGNATURE – Requesting Provider"] = sig_text
+                final_fields["Date Signed"] = today_str
+            elif form_type == FillablePDFFormType.WI_PROVIDER_ACK_F11134:
+                final_fields["SIGNATURE — Authorized Representative of the Billing Provider"] = sig_text
+                final_fields["Date Signed"] = today_str
+
+        # Update fields on all pages
+        for page in writer.pages:
+            try:
+                writer.update_page_form_field_values(page, final_fields)
+            except Exception:
+                pass
+
+        buf = io.BytesIO()
+        writer.write(buf)
+        pdf_bytes = buf.getvalue()
+        buf.close()
+        return pdf_bytes
+
+    @classmethod
+    def build_f11018_parf_fields(
+        cls,
+        billing_agency: Dict[str, str],
+        member: Dict[str, str],
+        physician: Dict[str, str],
+        service_line: Dict[str, Any],
+        diagnoses: List[Dict[str, str]],
+        start_date: str,
+    ) -> Dict[str, Any]:
+        """Helper to construct standardized ForwardHealth F-11018 AcroForm field mappings."""
+        prim_diag = f"{diagnoses[0]['code']} - {diagnoses[0]['desc']}" if diagnoses else ""
+        sec_diag = f"{diagnoses[1]['code']} - {diagnoses[1]['desc']}" if len(diagnoses) > 1 else ""
+
+        return {
+            "Process Type": "121",  # 121 = Personal Care Services
+            "Name and Address - Billing Provider (Street, City, State, ZIP+4 Code)": (
+                f"{billing_agency.get('name', 'Heritage Health Services LLC')}\n"
+                f"{billing_agency.get('street', '100 E Wisconsin Ave, Suite 400')}\n"
+                f"{billing_agency.get('city_state_zip', 'Milwaukee, WI 53202')}"
+            ),
+            "Billing Provider Number": billing_agency.get("provider_number", "WI-PCA-44910"),
+            "Billing Provider Taxonomy Code": billing_agency.get("taxonomy", "251E00000X"),
+            "Phone Number – Billing Provider": billing_agency.get("phone", "(414) 555-0192"),
+            "Name - Member (Last, First, Middle Initial)": member.get("name", "Kowalski, Arthur M."),
+            "Member ID Number": member.get("mid", "WI3391028471"),
+            "Address - Member (Street, City, State, ZIP Code)": member.get("address", "2841 N Cramer St, Milwaukee, WI 53211"),
+            "8 Date of Birth  Member": member.get("dob", "1948-03-22"),
+            "Name – Prescribing / Referring / Ordering Provider": physician.get("name", "Dr. Robert Chen, MD"),
+            "National Provider Identifier – Prescribing / Referring / Ordering Provider": physician.get("npi", "1487293012"),
+            "Diagnosis - Primary Code and Description": prim_diag,
+            "Diagnosis  Secondary Code and Description": sec_diag,
+            "Requested PA Start Date": start_date,
+            "Service Code or National Drug Code (NDC)_Row 1": service_line.get("hcpcs", "T1019"),
+            "Modifier 1_Row 1": service_line.get("mod1", "U1"),
+            "Modifier 2_Row 1": service_line.get("mod2", "TV"),
+            "Description of Service or Drug Name and Strength_Row 1": service_line.get("desc", "Personal Care Services, per 15 min"),
+            "POS_Row 1": str(service_line.get("pos", "12")),
+            "Quantity_Row 1": str(service_line.get("units", "624")),
+            "Charge_Row 1": f"${float(service_line.get('charge', 4992.00)):,.2f}",
+            "Total Charges": f"${float(service_line.get('charge', 4992.00)):,.2f}",
+        }

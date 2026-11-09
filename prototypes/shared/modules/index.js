@@ -10,6 +10,7 @@
 //   - Operations & Compliance: LTC Claims Billing, Sandata EVV & GPS, Caregiver Background, HR & Security, Governance & DHS RAG
 import referrals from "./referrals.js";
 import careMaximizer from "./care-maximizer.js";
+import pcstGateway from "./pcst-gateway.js";
 import ehr from "./ehr.js";
 import crm from "./crm.js";
 import vault from "./vault.js";
@@ -36,6 +37,7 @@ export const AGENCY_MODULES = [
   // Clinical & Care
   referrals,
   careMaximizer,
+  pcstGateway,
   ehr,
   crm,
   vault,
@@ -84,6 +86,7 @@ export function getModule(idOrTabId) {
 export {
   referrals,
   careMaximizer,
+  pcstGateway,
   ehr,
   crm,
   vault,

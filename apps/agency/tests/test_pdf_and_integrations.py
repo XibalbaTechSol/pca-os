@@ -422,4 +422,255 @@ def test_unified_communications_inbox_omnichannel():
     assert referrals_only[0].metadata["icd10"] == "M19.90"
 
 
+def test_official_forwardhealth_f11018_acroform_autofill_and_esign():
+    """Verify original State of Wisconsin ForwardHealth Form F-11018 (PA/RF) AcroForm filling & e-signing."""
+    import pypdf
+    import io
+
+    billing_agency = {
+        "name": "Heritage Health Services LLC",
+        "street": "100 E Wisconsin Ave, Suite 400",
+        "city_state_zip": "Milwaukee, WI 53202",
+        "provider_number": "WI-PCA-44910",
+        "taxonomy": "251E00000X",
+        "phone": "(414) 555-0192",
+    }
+    member = {
+        "name": "Kowalski, Arthur M.",
+        "mid": "WI3391028471",
+        "address": "2841 N Cramer St, Milwaukee, WI 53211",
+        "dob": "1948-03-22",
+    }
+    physician = {
+        "name": "Dr. Robert Chen, MD",
+        "npi": "1487293012",
+    }
+    service_line = {
+        "hcpcs": "T1019",
+        "mod1": "U1",
+        "mod2": "TV",
+        "desc": "Personal Care Services, per 15 min",
+        "pos": "12",
+        "units": "624",
+        "charge": 4992.00,
+    }
+    diagnoses = [
+        {"code": "M19.90", "desc": "Osteoarthritis of unspecified site"},
+        {"code": "I10", "desc": "Essential (primary) hypertension"},
+    ]
+
+    fields = PDFFormBuilder.build_f11018_parf_fields(
+        billing_agency=billing_agency,
+        member=member,
+        physician=physician,
+        service_line=service_line,
+        diagnoses=diagnoses,
+        start_date="2026-11-01",
+    )
+
+    sig = ESignatureRecord(
+        signer_role="physician",
+        signer_name="Dr. Robert Chen, MD",
+        signer_identifier="NPI_1487293012",
+        signature_data="DATA_URL_BASE64_SIMULATED_STROKES",
+        signed_at="2026-11-01T10:00:00Z",
+        ip_address="172.56.21.90",
+        did_fingerprint="did:integrity:dr_chen_ed25519",
+    )
+
+    pdf_bytes = PDFFormBuilder.fill_official_state_acroform(
+        form_type=FillablePDFFormType.WI_PARF_F11018,
+        field_values=fields,
+        signature=sig,
+    )
+
+    assert pdf_bytes.startswith(b"%PDF")
+    assert len(pdf_bytes) > 2_000_000  # Original state form is ~2.5MB
+
+    # Verify filled values can be read back by standard PDF parser
+    reader = pypdf.PdfReader(io.BytesIO(pdf_bytes))
+    read_fields = reader.get_fields() or {}
+
+    assert read_fields.get("Process Type", {}).get("/V") == "121"
+    assert read_fields.get("Billing Provider Number", {}).get("/V") == "WI-PCA-44910"
+    assert read_fields.get("Member ID Number", {}).get("/V") == "WI3391028471"
+    assert read_fields.get("Service Code or National Drug Code (NDC)_Row 1", {}).get("/V") == "T1019"
+    assert "Dr. Robert Chen" in read_fields.get("SIGNATURE – Requesting Provider", {}).get("/V", "")
+
+
+def test_official_forwardhealth_f11134_provider_acknowledgement_autofill_and_esign():
+    """Verify original State of Wisconsin ForwardHealth Form F-11134 Provider Acknowledgement filling & e-signing."""
+    import pypdf
+    import io
+
+    fields = {
+        "Provider Number": "WI-PCA-44910",
+        "Name — Personal Care Services Provider": "Heritage Health Services LLC",
+        "Member ID": "WI3391028471",
+        "Name — Member": "Arthur Kowalski",
+    }
+
+    sig = ESignatureRecord(
+        signer_role="agency_administrator",
+        signer_name="Rachel Vance, RN, BSN",
+        signer_identifier="WI-RN-48192",
+        signature_data="DATA_URL_BASE64_SIMULATED_STROKES",
+        signed_at="2026-11-01T10:15:00Z",
+        ip_address="172.56.21.90",
+        did_fingerprint="did:integrity:rachel_admin_did",
+    )
+
+    pdf_bytes = PDFFormBuilder.fill_official_state_acroform(
+        form_type=FillablePDFFormType.WI_PROVIDER_ACK_F11134,
+        field_values=fields,
+        signature=sig,
+    )
+
+    assert pdf_bytes.startswith(b"%PDF")
+    assert len(pdf_bytes) > 30_000
+
+    reader = pypdf.PdfReader(io.BytesIO(pdf_bytes))
+    read_fields = reader.get_fields() or {}
+
+    assert read_fields.get("Provider Number", {}).get("/V") == "WI-PCA-44910"
+    assert read_fields.get("Member ID", {}).get("/V") == "WI3391028471"
+    assert "Rachel Vance" in read_fields.get("SIGNATURE — Authorized Representative of the Billing Provider", {}).get("/V", "")
+
+
+def test_pcst_playwright_gateway_calculation_and_generation():
+    """Verify PCST gateway scoring algorithm, weekly T1019 units, and cryptographic record generation."""
+    from clinical_core.integrations.pcst_playwright_bridge import (
+        PCSTADLScores,
+        PCSTPlaywrightGateway,
+    )
+
+    scores = PCSTADLScores(
+        bathing=3,      # 50 min
+        dressing=3,     # 35 min
+        toileting=2,    # 30 min
+        transferring=3, # 45 min
+        mobility=2,     # 20 min
+        eating=2,       # 20 min
+        behaviors_bonus=True, # +3.5 hrs
+        delegated_nursing_acts=["Catheter Care", "Bowel Program"], # +4.0 hrs
+    )
+
+    alloc = PCSTPlaywrightGateway.calculate_weekly_allocation(scores)
+    # Daily minutes = 50 + 35 + 30 + 45 + 20 + 20 = 200 min/day
+    # Weekly ADL hours = (200 * 7) / 60 = 23.333 hrs
+    # With behaviors (+3.5) and delegated nursing (+4.0) = 30.833 -> 30.8 hrs
+    assert alloc["daily_minutes"] == 200
+    assert alloc["weekly_hours"] == 30.8
+    assert alloc["weekly_units"] == 123  # 30.8 * 4 = 123.2 -> int 123
+
+    record = PCSTPlaywrightGateway.generate_pcst(
+        member_id="4490112940",
+        member_name="Arthur Kowalski",
+        agency_provider_number="WI-PCA-44910",
+        agency_name="Heritage Health Services LLC",
+        screener_rn_name="Patricia Nolan, RN",
+        screener_license_number="WI-RN-48192",
+        adl_scores=scores,
+        screen_date="2026-11-01",
+    )
+
+    assert record.member_id == "4490112940"
+    assert record.calculated_weekly_hours == 30.8
+    assert record.calculated_weekly_units == 123
+    assert record.status == "SEALED"
+    assert record.sha256_seal is not None
+    assert record.screen_id.startswith("WI-PCST-2026-")
+    assert "Wis. Admin. Code § DHS 107.112" in record.medical_necessity_justification
+
+
+def test_pcst_playwright_gateway_inter_agency_transfer():
+    """Verify seamless inter-agency PCST transfer under Wis. Admin. Code § DHS 105.17 without re-screening."""
+    from clinical_core.integrations.pcst_playwright_bridge import (
+        PCSTADLScores,
+        PCSTPlaywrightGateway,
+        PCSTTransferRequest,
+    )
+
+    scores = PCSTADLScores(bathing=2, dressing=2, toileting=2, transferring=2, mobility=2, eating=1)
+    screen = PCSTPlaywrightGateway.generate_pcst(
+        member_id="3892019481",
+        member_name="Eleanor Jenkins",
+        agency_provider_number="WI-PCA-88201",
+        agency_name="Lakeshore Home Health LLC",
+        screener_rn_name="Sarah Miller, RN",
+        screener_license_number="WI-RN-39102",
+        adl_scores=scores,
+        screen_date="2026-08-15",
+    )
+
+    transfer_req = PCSTTransferRequest(
+        member_id="3892019481",
+        originating_provider_number="WI-PCA-88201",
+        originating_agency_name="Lakeshore Home Health LLC",
+        receiving_provider_number="WI-PCA-44910",
+        receiving_agency_name="Heritage Health Services LLC",
+        screen_id=screen.screen_id,
+        effective_transfer_date="2026-11-08",
+        transfer_reason="client_choice_agency_change",
+        supervising_rn_attestation="Patricia Nolan, RN attests that member remains clinically stable and active PCST screen is adopted under DHS 105.17.",
+    )
+
+    transfer_res = PCSTPlaywrightGateway.transfer_pcst(transfer_req, existing_screen=screen)
+
+    assert transfer_res["transfer_status"] == "COMPLETED"
+    assert transfer_res["rescreen_required"] is False
+    assert transfer_res["originating_agency"]["provider_number"] == "WI-PCA-88201"
+    assert transfer_res["receiving_agency"]["provider_number"] == "WI-PCA-44910"
+    assert transfer_res["forwardhealth_edi_278_confirmation"].startswith("FH-XFER-278-")
+    assert screen.status == "TRANSFERRED"
+    assert screen.agency_provider_number == "WI-PCA-44910"
+    assert len(screen.transfer_history) == 1
+
+
+def test_pcst_playwright_gateway_export_acroform():
+    """Verify PCST Form F-11133 official AcroForm population and sealing via the gateway."""
+    import pypdf
+    import io
+    from clinical_core.integrations.pcst_playwright_bridge import (
+        PCSTADLScores,
+        PCSTPlaywrightGateway,
+    )
+
+    scores = PCSTADLScores(bathing=3, dressing=3, toileting=2, transferring=2, mobility=2, eating=1)
+    screen = PCSTPlaywrightGateway.generate_pcst(
+        member_id="4490112940",
+        member_name="Arthur Kowalski",
+        agency_provider_number="WI-PCA-44910",
+        agency_name="Heritage Health Services LLC",
+        screener_rn_name="Patricia Nolan, RN",
+        screener_license_number="WI-RN-48192",
+        adl_scores=scores,
+        screen_date="2026-11-01",
+    )
+
+    sig = ESignatureRecord(
+        signer_role="screener_rn",
+        signer_name="Patricia Nolan, RN",
+        signer_identifier="WI-RN-48192",
+        signature_data="DATA_URL_BASE64_SIMULATED_STROKES",
+        signed_at="2026-11-01T14:30:00Z",
+        ip_address="172.56.21.90",
+        did_fingerprint="did:integrity:nolan_rn_did",
+    )
+
+    pdf_bytes = PCSTPlaywrightGateway.export_pcst_acroform(screen, signature=sig)
+    assert pdf_bytes.startswith(b"%PDF")
+    assert len(pdf_bytes) > 500_000
+
+    reader = pypdf.PdfReader(io.BytesIO(pdf_bytes))
+    read_fields = reader.get_fields() or {}
+
+    assert read_fields.get("Name – Screening Agency", {}).get("/V") == "Heritage Health Services LLC"
+    assert read_fields.get("Billing Provider Number", {}).get("/V") == "WI-PCA-44910"
+    assert read_fields.get("Specify member number", {}).get("/V") == "4490112940"
+    assert "Patricia Nolan" in read_fields.get("Name – Screener (First Name, Middle Initial, Last Name)", {}).get("/V", "")
+
+
+
+
 

@@ -894,6 +894,8 @@ class FillablePDFFormType(str, Enum):
     WI_PCST_F11133 = "wi_pcst_f11133"
     WI_PARF_F11018 = "wi_parf_f11018"
     WI_PAPCA_F11096 = "wi_papca_f11096"
+    WI_PA_ADDENDUM_F11136 = "wi_pa_addendum_f11136"
+    WI_PROVIDER_ACK_F11134 = "wi_provider_ack_f11134"
     CLIENT_RIGHTS_CONSENT = "client_rights_consent"
     CAREGIVER_TIMESHEET_VERIFICATION = "caregiver_timesheet_verification"
 

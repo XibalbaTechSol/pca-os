@@ -8,6 +8,8 @@ import { renderNurseRachelAvatarSVG, renderTabScreenGallery, wireGalleryButtons 
 /* ==========================================================================
  * 4. CLIENT & FAMILY CARE PORTAL APP WORKSPACES
  * ========================================================================== */
+let activeSigningDocIdx = null;
+
 export function renderClientMobileWorkspace(container, tabId, callbacks) {
   const s = getOSState();
   const user = s.auth.client;
@@ -148,16 +150,58 @@ export function renderClientMobileWorkspace(container, tabId, callbacks) {
           </div>
           <div style="display:flex;flex-direction:column;gap:8px;font-size:.76rem">
             ${cp.consents.map((doc, dIdx) => `
-              <div style="padding:8px;border:1px solid var(--n-color-border,#d5d9de);border-radius:6px">
-                <div class="row between">
-                  <strong>${doc.code} — ${doc.title}</strong>
-                  <nord-badge variant="${doc.signed ? "success" : "warning"}">${doc.signed ? "Signed" : "Awaiting E-Sign"}</nord-badge>
+              <div style="padding:10px;border:1px solid ${doc.signed ? "#10b981" : "#cbd5e1"};border-radius:8px;background:${doc.signed ? "#f0fdf4" : "var(--n-color-surface,#fff)"}">
+                <div class="row between" style="align-items:flex-start">
+                  <div>
+                    <div class="row" style="gap:5px;align-items:center">
+                      <strong>${doc.code}</strong>
+                      <span class="chip" style="font-size:.65rem">Official WI Form</span>
+                    </div>
+                    <span style="display:block;margin-top:2px;font-size:.74rem;color:#334155">${doc.title}</span>
+                  </div>
+                  <nord-badge variant="${doc.signed ? "success" : "warning"}">${doc.signed ? "Signed & Sealed" : "Awaiting E-Sign"}</nord-badge>
                 </div>
+
                 ${doc.signed ? `
-                  <div class="muted tnum" style="margin-top:4px">Signed by ${doc.signer} · SHA-256 Seal: ${doc.hash}</div>
+                  <div style="margin-top:8px;padding:6px 8px;background:#fff;border:1px solid #86efac;border-radius:6px;font-size:.71rem">
+                    <div style="color:#065f46"><strong>Signed by:</strong> ${doc.signer} &bull; <strong>Attestation Seal:</strong> <code class="tnum">${doc.hash}</code></div>
+                  </div>
+                  <div class="row" style="margin-top:6px;gap:6px">
+                    ${doc.file ? `
+                      <a href="${doc.file}" download target="_blank" class="nr-sso-trigger-pill" style="font-size:.69rem;text-decoration:none;display:inline-flex;align-items:center;gap:3px;background:#059669;color:#fff">
+                        ${icon("doc")} Download Official PDF
+                      </a>
+                    ` : ""}
+                  </div>
+                ` : activeSigningDocIdx === dIdx ? `
+                  <div style="margin-top:10px;padding:10px;background:#fffbeb;border:1px solid #f59e0b;border-radius:6px;display:flex;flex-direction:column;gap:6px">
+                    <div class="row between">
+                      <strong style="color:#92400e;font-size:.79rem">${icon("signature")} Draw Your Signature Below:</strong>
+                      <nord-button size="s" data-cancel-esign>Cancel</nord-button>
+                    </div>
+                    <div class="muted" style="font-size:.68rem">
+                      Sign with your finger or stylus on the pad below, or tap Adopt Signature:
+                    </div>
+                    <canvas id="nr-client-pad-${dIdx}" width="340" height="75" style="border:1px dashed #d97706;border-radius:6px;background:#fff;touch-action:none;cursor:crosshair;width:100%"></canvas>
+                    <div class="row between" style="gap:4px">
+                      <div class="row" style="gap:4px">
+                        <nord-button size="s" id="nr-clear-client-pad-${dIdx}">Clear</nord-button>
+                        <nord-button size="s" id="nr-adopt-client-pad-${dIdx}">Adopt /s/</nord-button>
+                      </div>
+                      <nord-button size="s" variant="primary" id="nr-submit-client-sign-${dIdx}">${icon("shield")}&nbsp;Confirm &amp; Sign</nord-button>
+                    </div>
+                    <div class="muted" style="font-size:.65rem;line-height:1.3;margin-top:2px">
+                      By signing, you confirm review of requested services under Wis. Admin. Code § DHS 105.17 and 42 CFR § 440.70.
+                    </div>
+                  </div>
                 ` : `
-                  <div style="margin-top:6px">
-                    <nord-button size="s" variant="primary" data-esign-doc="${dIdx}" expand>${icon("signature")}&nbsp;Tap to Electronically Sign ${doc.code}</nord-button>
+                  <div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap">
+                    <nord-button size="s" variant="primary" data-open-esign="${dIdx}">${icon("signature")}&nbsp;Tap to Review &amp; E-Sign</nord-button>
+                    ${doc.file ? `
+                      <a href="${doc.file}" download target="_blank" class="nr-sso-trigger-pill" style="font-size:.69rem;text-decoration:none;display:inline-flex;align-items:center;gap:3px;background:#fff;border:1px solid #cbd5e1">
+                        ${icon("doc")} View Original Blank PDF
+                      </a>
+                    ` : ""}
                   </div>
                 `}
               </div>
@@ -310,6 +354,109 @@ export function renderClientMobileWorkspace(container, tabId, callbacks) {
       const inp = container.querySelector("#nr-avatar-input");
       if (inp && inp.value.trim()) answerAvatar(inp.value.trim());
     };
+  }
+
+  container.querySelectorAll("[data-open-esign]").forEach((b) => {
+    b.onclick = () => {
+      activeSigningDocIdx = parseInt(b.getAttribute("data-open-esign"), 10);
+      renderClientMobileWorkspace(container, tabId, callbacks);
+    };
+  });
+
+  const cancelEsignBtn = container.querySelector("[data-cancel-esign]");
+  if (cancelEsignBtn) {
+    cancelEsignBtn.onclick = () => {
+      activeSigningDocIdx = null;
+      renderClientMobileWorkspace(container, tabId, callbacks);
+    };
+  }
+
+  if (activeSigningDocIdx !== null) {
+    const cPad = container.querySelector(`#nr-client-pad-${activeSigningDocIdx}`);
+    if (cPad) {
+      const cCtx = cPad.getContext("2d");
+      cCtx.strokeStyle = "#1e3a8a";
+      cCtx.lineWidth = 2.5;
+      cCtx.lineCap = "round";
+      let isDrawing = false;
+
+      const getPadPos = (e) => {
+        const rect = cPad.getBoundingClientRect();
+        const scaleX = cPad.width / rect.width;
+        const scaleY = cPad.height / rect.height;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: (clientX - rect.left) * scaleX,
+          y: (clientY - rect.top) * scaleY,
+        };
+      };
+
+      const startPadDraw = (e) => {
+        e.preventDefault();
+        isDrawing = true;
+        const pos = getPadPos(e);
+        cCtx.beginPath();
+        cCtx.moveTo(pos.x, pos.y);
+      };
+
+      const movePadDraw = (e) => {
+        if (!isDrawing) return;
+        e.preventDefault();
+        const pos = getPadPos(e);
+        cCtx.lineTo(pos.x, pos.y);
+        cCtx.stroke();
+      };
+
+      const stopPadDraw = () => { isDrawing = false; };
+
+      cPad.addEventListener("mousedown", startPadDraw);
+      cPad.addEventListener("mousemove", movePadDraw);
+      window.addEventListener("mouseup", stopPadDraw);
+      cPad.addEventListener("touchstart", startPadDraw, { passive: false });
+      cPad.addEventListener("touchmove", movePadDraw, { passive: false });
+      window.addEventListener("touchend", stopPadDraw);
+
+      const clearPadBtn = container.querySelector(`#nr-clear-client-pad-${activeSigningDocIdx}`);
+      if (clearPadBtn) {
+        clearPadBtn.onclick = () => {
+          cCtx.clearRect(0, 0, cPad.width, cPad.height);
+        };
+      }
+
+      const adoptPadBtn = container.querySelector(`#nr-adopt-client-pad-${activeSigningDocIdx}`);
+      if (adoptPadBtn) {
+        adoptPadBtn.onclick = () => {
+          cCtx.clearRect(0, 0, cPad.width, cPad.height);
+          cCtx.font = "italic bold 24px 'Caveat', 'Segoe Script', cursive, sans-serif";
+          cCtx.fillStyle = "#1e3a8a";
+          cCtx.fillText(`/s/ ${user.name}`, 18, 48);
+        };
+      }
+
+      const submitPadBtn = container.querySelector(`#nr-submit-client-sign-${activeSigningDocIdx}`);
+      if (submitPadBtn) {
+        submitPadBtn.onclick = () => {
+          const idx = activeSigningDocIdx;
+          const hash = "0x" + Math.random().toString(16).slice(2, 10) + "…884f";
+          updateOSState((st) => {
+            const doc = st.clientPortal.consents[idx];
+            if (doc) {
+              doc.signed = true;
+              doc.signer = user.name + " (" + (user.role || "Client/DPOA") + ")";
+              doc.hash = hash;
+            }
+          }, {
+            app: "Client App",
+            tool: "esign_consent_uetaseal",
+            status: "PERMITTED",
+            detail: `${user.name} electronically signed ${cp.consents[idx].code} (${hash}).`,
+          });
+          activeSigningDocIdx = null;
+          renderClientMobileWorkspace(container, tabId, callbacks);
+        };
+      }
+    }
   }
 
   container.querySelectorAll("[data-esign-doc]").forEach((b) => {
