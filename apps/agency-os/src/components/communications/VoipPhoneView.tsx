@@ -538,17 +538,17 @@ export default function VoipPhoneView() {
               <option value="60-Day RN Supervisory Scheduling">60-Day RN Supervisory Scheduling</option>
             </select>
 
-            {/* 3x4 DTMF Keypad */}
-            <div className="grid grid-cols-3 gap-2">
+            {/* Google Voice Circular 3x4 DTMF Keypad */}
+            <div className="grid grid-cols-3 gap-2.5 px-2 py-1">
               {DIALPAD.map((k) => (
                 <button
                   key={k.digit}
                   type="button"
                   onClick={() => setDialNumber((n) => n + k.digit)}
-                  className="flex flex-col items-center justify-center rounded-xl bg-zinc-900 py-2.5 transition hover:bg-zinc-700"
+                  className="mx-auto flex h-14 w-14 flex-col items-center justify-center rounded-full border border-slate-400/15 bg-[#15202b] transition hover:bg-sky-500/20 hover:border-sky-400/40"
                 >
-                  <span className="text-lg font-semibold text-zinc-100">{k.digit}</span>
-                  <span className="text-[9px] tracking-widest text-zinc-500">
+                  <span className="text-lg font-semibold leading-none text-zinc-100">{k.digit}</span>
+                  <span className="mt-0.5 text-[9px] tracking-widest text-zinc-400">
                     {k.letters || "\u00A0"}
                   </span>
                 </button>
@@ -556,16 +556,16 @@ export default function VoipPhoneView() {
             </div>
           </div>
 
-          {/* Call / Active Call Controls */}
-          <div className="mt-4">
+          {/* Google Voice Call / Active Call Controls */}
+          <div className="mt-4 flex justify-center">
             {!inCall ? (
               <button
                 type="button"
                 onClick={() => void handleStartCall()}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-400 py-3 text-sm font-semibold text-black transition hover:bg-emerald-300"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#1a73e8] px-8 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-[#1b66c9]"
               >
                 <PhoneCall className="h-4 w-4" />
-                Place VoIP Call
+                Call
               </button>
             ) : (
               <div className="flex items-center justify-center gap-3">

@@ -302,11 +302,64 @@ export default function NurseCalendarView() {
           <button
             type="button"
             onClick={() => setCreateOpen(true)}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#00bbff] px-4 py-2.5 text-xs font-semibold text-black shadow-sm hover:bg-[#33c9ff]"
+            className="inline-flex items-center gap-2.5 rounded-2xl bg-[#c2e7ff] px-5 py-3 text-xs font-semibold text-[#001d35] shadow-md transition hover:bg-[#d3eeff]"
           >
             <Plus className="h-4 w-4" />
-            Create Nurse Visit
+            Create
           </button>
+
+          {/* Google Calendar Interactive Mini Month Picker */}
+          <section className="rounded-2xl border border-slate-400/15 bg-[#101820] p-3.5 text-xs">
+            <div className="mb-2 flex items-center justify-between">
+              <span className="font-semibold text-slate-200">{headerTitle}</span>
+              <div className="flex items-center gap-0.5">
+                <button
+                  type="button"
+                  onClick={() => stepCalendar(-1)}
+                  className="rounded-full p-1 text-slate-400 hover:bg-slate-800 hover:text-slate-100"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => stepCalendar(1)}
+                  className="rounded-full p-1 text-slate-400 hover:bg-slate-800 hover:text-slate-100"
+                >
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+            <div className="grid grid-cols-7 gap-0.5 text-center text-[10px] font-medium text-slate-500">
+              {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => (
+                <div key={i} className="py-0.5">{d}</div>
+              ))}
+              {monthCells.map((cell) => {
+                if (!cell.day) return <div key={cell.iso} />;
+                const isToday = cell.iso === todayIso;
+                const hasVisit = filteredVisits.some((v) => v.scheduled_date === cell.iso);
+                return (
+                  <button
+                    key={cell.iso}
+                    type="button"
+                    onClick={() => {
+                      setVisitDate(cell.iso);
+                      setCreateOpen(true);
+                    }}
+                    className={`relative mx-auto flex h-6 w-6 items-center justify-center rounded-full text-[11px] transition ${
+                      isToday
+                        ? "bg-[#1a73e8] font-bold text-white"
+                        : "text-slate-300 hover:bg-slate-800"
+                    }`}
+                  >
+                    {cell.day}
+                    {hasVisit && !isToday && (
+                      <span className="absolute bottom-0.5 h-1 w-1 rounded-full bg-sky-400" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
 
           {/* My Calendars Color Filter */}
           <section className="rounded-2xl bg-zinc-800 p-4 text-xs">

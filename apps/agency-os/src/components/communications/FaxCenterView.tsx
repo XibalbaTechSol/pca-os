@@ -6,6 +6,7 @@ import {
   Plus,
   Printer,
   RefreshCw,
+  Search,
   Send,
   ShieldCheck,
   Trash2,
@@ -27,8 +28,9 @@ interface CustomCoverPage {
 }
 
 export default function FaxCenterView() {
-  const { dashboard, loadDashboard, pushToast } = useAgencyStore();
+  const { dashboard, loadDashboard, openClientEhr, pushToast } = useAgencyStore();
   const [folder, setFolder] = useState<"sent" | "inbox" | "covers">("sent");
+  const [faxSearch, setFaxSearch] = useState("");
   const [coverPages, setCoverPages] = useState<CustomCoverPage[]>([]);
   const [selectedCoverId, setSelectedCoverId] = useState("");
 
@@ -78,8 +80,16 @@ export default function FaxCenterView() {
 
   const allFaxes = dashboard?.faxes ?? [];
   const faxes = allFaxes.filter((fx) => {
-    if (folder === "inbox") return String(fx.direction ?? "").toUpperCase() === "INBOUND";
-    return String(fx.direction ?? "").toUpperCase() !== "INBOUND";
+    const dirMatch =
+      folder === "inbox"
+        ? String(fx.direction ?? "").toUpperCase() === "INBOUND"
+        : String(fx.direction ?? "").toUpperCase() !== "INBOUND";
+    if (!dirMatch) return false;
+    if (!faxSearch.trim()) return true;
+    const q = faxSearch.toLowerCase();
+    return `${fx.subject ?? ""} ${fx.recipient ?? ""} ${fx.client_name ?? ""} ${fx.body ?? ""}`
+      .toLowerCase()
+      .includes(q);
   });
 
   const activeCover =
@@ -222,28 +232,42 @@ export default function FaxCenterView() {
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={() => void loadDashboard()}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-800 px-3.5 py-2 text-xs font-medium text-zinc-200 hover:bg-zinc-700"
-        >
-          <RefreshCw className="h-3.5 w-3.5" />
-          Poll SRFax Status
-        </button>
-      </div>
-
-      {/* SRFax 3-Zone Console */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        {/* Left SRFax Sidebar */}
-        <aside className="space-y-3 rounded-2xl bg-zinc-800 p-3 lg:col-span-2">
+        <div className="flex flex-1 items-center gap-2 lg:max-w-xl">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+            <input
+              type="text"
+              value={faxSearch}
+              onChange={(e) => setFaxSearch(e.target.value)}
+              placeholder="Search HIPAA faxes (recipient, fax #, client, DHS form)..."
+              className="w-full rounded-full border border-slate-400/15 bg-[#15202b] py-2 pl-10 pr-4 text-xs text-zinc-100 placeholder-zinc-400 outline-none focus:border-sky-400/50"
+            />
+          </div>
           <button
             type="button"
-            onClick={handleStartNewFax}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#00bbff] px-4 py-2.5 text-xs font-semibold text-black hover:bg-[#33c9ff]"
+            onClick={() => void loadDashboard()}
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#15202b] px-3.5 py-2 text-xs font-medium text-zinc-200 hover:bg-slate-800"
           >
-            <Send className="h-3.5 w-3.5" />
-            New Fax
+            <RefreshCw className="h-3.5 w-3.5" />
+            Poll SRFax
           </button>
+        </div>
+      </div>
+
+      {/* Google Workspace-Style SRFax 3-Zone Console */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        {/* Left Gmail-Style Fax Sidebar */}
+        <aside className="space-y-3 rounded-2xl bg-[#101820] py-3 pr-3 pl-0 ring-1 ring-slate-400/15 lg:col-span-2">
+          <div className="px-3">
+            <button
+              type="button"
+              onClick={handleStartNewFax}
+              className="inline-flex items-center gap-2 rounded-2xl bg-[#c2e7ff] px-5 py-3 text-xs font-semibold text-[#001d35] shadow-md hover:bg-[#d3eeff]"
+            >
+              <Send className="h-3.5 w-3.5" />
+              New Fax
+            </button>
+          </div>
 
           <nav className="space-y-1 text-xs">
             {[
@@ -454,7 +478,18 @@ export default function FaxCenterView() {
                           <p className="truncate font-semibold text-zinc-100">{fx.subject}</p>
                           <p className="mt-0.5 text-zinc-400">
                             Remote: <span className="font-mono text-zinc-200">{fx.recipient}</span>
-                            {fx.client_name ? ` · Client: ${fx.client_name}` : ""}
+                            {fx.client_name ? (
+                              <>
+                                {" · Client: "}
+                                <button
+                                  type="button"
+                                  onClick={() => fx.client_id && openClientEhr(fx.client_id)}
+                                  className="text-sky-300 hover:underline"
+                                >
+                                  {fx.client_name}
+                                </button>
+                              </>
+                            ) : null}
                           </p>
                         </div>
                         <div className="flex items-center gap-2">

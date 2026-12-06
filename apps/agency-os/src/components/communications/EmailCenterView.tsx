@@ -137,42 +137,71 @@ export default function EmailCenterView() {
           </div>
         </div>
 
-        <div className="flex flex-1 items-center gap-2 lg:max-w-xl">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search mail (MCO, physician, client PHI, subject)..."
-              className="w-full rounded-full bg-zinc-800 py-2 pl-10 pr-4 text-xs text-zinc-100 placeholder-zinc-500 outline-none focus:ring-1 focus:ring-[#00bbff]"
-            />
+        <div className="flex flex-1 flex-col gap-2 lg:max-w-2xl">
+          <div className="flex items-center gap-2">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search in mail"
+                className="w-full rounded-full border border-slate-400/15 bg-[#15202b] py-2.5 pl-10 pr-4 text-xs text-zinc-100 placeholder-zinc-400 shadow-inner outline-none focus:border-sky-400/50 focus:bg-[#101820]"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => void loadDashboard()}
+              className="rounded-full bg-[#15202b] p-2.5 text-zinc-400 hover:bg-slate-800 hover:text-zinc-100"
+              title="Refresh Mail"
+            >
+              <RefreshCw className="h-4 w-4" />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => void loadDashboard()}
-            className="rounded-xl bg-zinc-800 p-2 text-zinc-400 hover:text-zinc-100"
-            title="Refresh Mail"
-          >
-            <RefreshCw className="h-4 w-4" />
-          </button>
+          {/* Gmail-Style Quick Filter Chips */}
+          <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+            {(
+              [
+                { id: "unread", label: "Is unread" },
+                { id: "starred", label: "Starred" },
+                { id: "phi", label: "Has PHI" },
+                { id: "mco", label: "From MCO" },
+                { id: "physicians", label: "Physicians" },
+              ] as const
+            ).map((chip) => (
+              <button
+                key={chip.id}
+                type="button"
+                onClick={() => setFolder(folder === chip.id ? "all" : chip.id)}
+                className={`rounded-lg border px-2.5 py-1 transition ${
+                  folder === chip.id
+                    ? "border-sky-400/50 bg-sky-500/20 font-medium text-sky-200"
+                    : "border-slate-400/20 bg-transparent text-zinc-400 hover:bg-slate-800 hover:text-zinc-200"
+                }`}
+              >
+                {chip.label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
       {/* Gmail 3-Pane Workspace */}
       <div className="grid flex-1 grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Left Gmail Folder & Filter Rail */}
-        <aside className="space-y-3 rounded-2xl bg-zinc-800 p-3 lg:col-span-2">
-          <button
-            type="button"
-            onClick={() => setComposeOpen(true)}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#00bbff] px-4 py-2.5 text-xs font-semibold text-black shadow-sm transition hover:bg-[#33c9ff]"
-          >
-            <Pencil className="h-3.5 w-3.5" />
-            New Mail
-          </button>
+        <aside className="space-y-3 rounded-2xl bg-[#101820] py-3 pr-3 pl-0 ring-1 ring-slate-400/15 lg:col-span-2">
+          <div className="px-3">
+            <button
+              type="button"
+              onClick={() => setComposeOpen(true)}
+              className="inline-flex items-center gap-2.5 rounded-2xl bg-[#c2e7ff] px-5 py-3 text-xs font-semibold text-[#001d35] shadow-md transition hover:bg-[#d3eeff]"
+            >
+              <Pencil className="h-4 w-4" />
+              Compose
+            </button>
+          </div>
 
-          <nav className="space-y-1 text-xs">
+          <nav className="space-y-0.5 text-xs">
             {[
               { id: "all", label: "All Mail", count: allEmails.length, icon: Mail },
               {
@@ -215,10 +244,10 @@ export default function EmailCenterView() {
                   key={item.id}
                   type="button"
                   onClick={() => setFolder(item.id as FolderId)}
-                  className={`flex w-full items-center justify-between rounded-xl px-3 py-2 font-medium transition ${
+                  className={`flex w-full items-center justify-between rounded-r-full py-2 pl-5 pr-3.5 font-medium transition ${
                     active
-                      ? "bg-[#00364b] text-[#00bbff]"
-                      : "text-zinc-300 hover:bg-zinc-700/70"
+                      ? "bg-[#004a77] font-semibold text-[#c2e7ff]"
+                      : "text-zinc-300 hover:bg-slate-800/80"
                   }`}
                 >
                   <span className="flex items-center gap-2">
