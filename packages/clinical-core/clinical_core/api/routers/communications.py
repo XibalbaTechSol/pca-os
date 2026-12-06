@@ -809,3 +809,138 @@ def stream_voicemail_audio(comm_id: str, download: bool = False, db: sqlite3.Con
     if download:
         headers["Content-Disposition"] = f'attachment; filename="voicemail-{comm_id}.{ext}"'
     return Response(content=audio_bytes, media_type=mime_type, headers=headers)
+
+
+class FaxAnnotationsPayload(BaseModel):
+    annotations: List[Dict[str, Any]] = Field(default_factory=list)
+    drawing_data_url: Optional[str] = None
+    actor: str = "Agency Admin"
+
+
+@router.get("/fax/{fax_id}/annotations")
+def get_fax_annotations(fax_id: str, db: sqlite3.Connection = Depends(get_db)):
+    """Retrieve saved PDF annotations (stamps, text notes, drawing overlay) for a HIPAA fax."""
+    cur = db.cursor()
+    cur.execute("SELECT id, metadata_json FROM communications WHERE id = ?", (fax_id,))
+    row = cur.fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="Fax record not found")
+    meta = json.loads(row["metadata_json"]) if row["metadata_json"] else {}
+    return {
+        "fax_id": fax_id,
+        "annotations": meta.get("annotations", []),
+        "drawing_data_url": meta.get("drawing_data_url"),
+        "updated_at": meta.get("annotations_updated_at"),
+    }
+
+
+@router.post("/fax/{fax_id}/annotations")
+def save_fax_annotations(fax_id: str, payload: FaxAnnotationsPayload, db: sqlite3.Connection = Depends(get_db)):
+    """Persist PDF annotations (stamps, callout notes, pen/highlighter drawing) for a HIPAA fax."""
+    cur = db.cursor()
+    cur.execute("SELECT id, metadata_json FROM communications WHERE id = ?", (fax_id,))
+    row = cur.fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="Fax record not found")
+    meta = json.loads(row["metadata_json"]) if row["metadata_json"] else {}
+    now = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    meta["annotations"] = payload.annotations
+    if payload.drawing_data_url is not None:
+        meta["drawing_data_url"] = payload.drawing_data_url
+    meta["annotations_updated_at"] = now
+    meta["annotated_by"] = payload.actor
+    cur.execute("UPDATE communications SET metadata_json = ? WHERE id = ?", (json.dumps(meta), fax_id))
+    db.commit()
+    return {
+        "status": "SAVED",
+        "fax_id": fax_id,
+        "count": len(payload.annotations),
+        "updated_at": now,
+    }
+
+
+@router.get("/fax/{fax_id}/pdf")
+def render_fax_pdf(fax_id: str, db: sqlite3.Connection = Depends(get_db)):
+    """Render a real HIPAA Fax PDF (ReportLab) including cover metadata, body, and saved annotations."""
+    import io
+    from reportlab.lib.pagesizes import letter
+    from reportlab.pdfgen import canvas as rl_canvas
+
+    cur = db.cursor()
+    cur.execute("SELECT * FROM communications WHERE id = ?", (fax_id,))
+    row = cur.fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="Fax record not found")
+    fx = dict(row)
+    meta = json.loads(fx["metadata_json"]) if fx.get("metadata_json") else {}
+
+    buf = io.BytesIO()
+    c = rl_canvas.Canvas(buf, pagesize=letter)
+    w, h = letter
+
+    # Clean clinical fax cover header
+    c.setFillColorRGB(0.06, 0.12, 0.18)
+    c.rect(0, h - 88, w, 88, fill=1, stroke=0)
+    c.setFillColorRGB(1, 1, 1)
+    c.setFont("Helvetica-Bold", 16)
+    c.drawString(42, h - 42, "PERSONAL CARE AGENCY OS — HIPAA eFAX TRANSMISSION")
+    c.setFont("Helvetica", 10)
+    c.drawString(42, h - 62, f"Fax ID: {fx['id']}  |  Status: {fx.get('status', 'QUEUED')}  |  Date: {str(fx.get('created_at', ''))[:19]}")
+
+    y = h - 122
+    c.setFillColorRGB(0.1, 0.14, 0.2)
+    c.setFont("Helvetica-Bold", 11)
+    fields = [
+        ("To / Remote Fax:", str(fx.get("recipient") or "—")),
+        ("From:", str(fx.get("sender") or "Agency HIPAA Fax Line (414) 555-0199")),
+        ("Client PHI:", str(fx.get("client_name") or fx.get("client_id") or "General Clinical")),
+        ("Subject:", str(fx.get("subject") or "HIPAA Clinical Fax")),
+    ]
+    for label, val in fields:
+        c.setFont("Helvetica-Bold", 10)
+        c.drawString(42, y, label)
+        c.setFont("Helvetica", 10)
+        c.drawString(160, y, val[:85])
+        y -= 20
+
+    c.setStrokeColorRGB(0.75, 0.8, 0.85)
+    c.line(42, y, w - 42, y)
+    y -= 24
+
+    c.setFont("Helvetica", 10)
+    body_text = str(fx.get("body") or "No cover sheet message.")
+    for line in body_text.splitlines():
+        while len(line) > 92:
+            c.drawString(42, y, line[:92])
+            line = line[92:]
+            y -= 15
+        c.drawString(42, y, line)
+        y -= 16
+        if y < 120:
+            break
+
+    # Burn saved text/stamp annotations into the PDF summary section
+    anns = meta.get("annotations") or []
+    if anns:
+        y = max(y - 16, 110)
+        c.setStrokeColorRGB(0.05, 0.55, 0.85)
+        c.line(42, y + 10, w - 42, y + 10)
+        c.setFont("Helvetica-Bold", 10)
+        c.setFillColorRGB(0.02, 0.4, 0.65)
+        c.drawString(42, y - 4, f"CLINICAL ANNOTATIONS ({len(anns)}) — By {meta.get('annotated_by', 'Agency Admin')}")
+        y -= 20
+        c.setFont("Helvetica", 9)
+        c.setFillColorRGB(0.15, 0.18, 0.22)
+        for idx, ann in enumerate(anns[:12], start=1):
+            c.drawString(48, y, f"{idx}. [{ann.get('type', 'NOTE').upper()}] {ann.get('text', '')}")
+            y -= 14
+            if y < 60:
+                break
+
+    c.setFont("Helvetica-Oblique", 8)
+    c.setFillColorRGB(0.45, 0.5, 0.55)
+    c.drawString(42, 36, "CONFIDENTIAL HIPAA NOTICE: Protected Health Information (PHI) enclosed under 45 CFR Parts 160 & 164.")
+    c.showPage()
+    c.save()
+
+    return Response(content=buf.getvalue(), media_type="application/pdf")

@@ -1,4 +1,5 @@
 import {
+  Eye,
   FileText,
   FolderOpen,
   Inbox,
@@ -14,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
+import FaxPdfAnnotatorModal from "@/components/communications/FaxPdfAnnotatorModal";
 import EntityNameAutocompleteInput from "@/components/shared/EntityNameAutocompleteInput";
 import { api } from "@/lib/api";
 import { useAgencyStore } from "@/store/agencyStore";
@@ -31,6 +33,7 @@ export default function FaxCenterView() {
   const { dashboard, loadDashboard, openClientEhr, pushToast } = useAgencyStore();
   const [folder, setFolder] = useState<"sent" | "inbox" | "covers">("sent");
   const [faxSearch, setFaxSearch] = useState("");
+  const [previewFax, setPreviewFax] = useState<Record<string, any> | null>(null);
   const [coverPages, setCoverPages] = useState<CustomCoverPage[]>([]);
   const [selectedCoverId, setSelectedCoverId] = useState("");
 
@@ -493,6 +496,14 @@ export default function FaxCenterView() {
                           </p>
                         </div>
                         <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setPreviewFax(fx)}
+                            className="inline-flex items-center gap-1 rounded-lg bg-sky-500/15 px-2.5 py-1 text-[10px] font-semibold text-sky-300 hover:bg-sky-500/25"
+                          >
+                            <Eye className="h-3 w-3" />
+                            Preview & Annotate PDF
+                          </button>
                           <span className="font-mono text-[10px] text-zinc-500">
                             {String(fx.created_at ?? "").slice(0, 16)}
                           </span>
@@ -765,6 +776,7 @@ export default function FaxCenterView() {
           </form>
         </section>
       </div>
+      <FaxPdfAnnotatorModal fax={previewFax} onClose={() => setPreviewFax(null)} />
     </div>
   );
 }

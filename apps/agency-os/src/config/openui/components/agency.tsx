@@ -563,11 +563,19 @@ function PdfSignatureViewerView(props: z.infer<typeof pdfSignatureViewerSchema>)
         form_number: props.formNumber,
         client_id: autofillClientId,
       });
-      const nextUrl = res.pdf_url || `${props.pdfUrl}${props.pdfUrl.includes("?") ? "&" : "?"}autofill=${Date.now()}`;
+      const filledId = res.form_id ?? res.id;
+      const nextUrl =
+        res.pdf_url ||
+        (filledId
+          ? `/api/forms/${filledId}/pdf`
+          : `${props.pdfUrl}${props.pdfUrl.includes("?") ? "&" : "?"}autofill=${Date.now()}`);
       setActivePdfUrl(nextUrl);
       const cl = dashboard?.new_clients.find((c) => c.id === autofillClientId);
       if (cl?.name) setTypedName(cl.name);
-      pushToast(`Auto-filled ${props.formNumber} PDF with ${cl?.name ?? autofillClientId}'s EHR data`, "success");
+      pushToast(
+        `Auto-filled ${props.formNumber} (${res.fields_populated_count ?? 9} EHR fields) for ${res.client_name ?? cl?.name ?? autofillClientId}`,
+        "success",
+      );
     } catch (err) {
       pushToast(`PDF auto-fill: ${err instanceof Error ? err.message : String(err)}`, "info");
     } finally {

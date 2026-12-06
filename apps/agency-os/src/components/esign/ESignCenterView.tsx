@@ -47,23 +47,29 @@ export default function ESignCenterView({
         form_number: formNumber,
         client_id: client?.id,
       });
+      const filledId = res.form_id ?? res.id;
       const newDoc: ESignItem = {
-        id: res.id ?? `frm-${Date.now()}`,
+        id: filledId ?? `frm-${Date.now()}`,
         source: "form",
         form_number: formNumber,
         title:
+          res.title ??
           dashboard?.fillable_forms.find((f) => f.form_number === formNumber)
-            ?.title ?? formNumber,
+            ?.title ??
+          formNumber,
         client_id: client?.id,
-        client_name: client?.name ?? "Agency Client",
+        client_name: res.client_name ?? client?.name ?? "Agency Client",
         signer_role: "Supervising RN / Client",
         status: "PENDING",
-        pdf_url: res.id
-          ? `/api/forms/${res.id}/pdf`
+        pdf_url: filledId
+          ? `/api/forms/${filledId}/pdf`
           : `/api/forms/template/${formNumber}/pdf`,
       };
       setSelectedDoc(newDoc);
-      pushToast(`Auto-filled ${formNumber} for ${newDoc.client_name}`, "success");
+      pushToast(
+        `Auto-filled ${formNumber} (${res.fields_populated_count ?? 9} EHR fields) for ${newDoc.client_name}`,
+        "success",
+      );
       void loadDashboard();
     } catch (err) {
       pushToast(`Auto-fill failed: ${err instanceof Error ? err.message : String(err)}`, "error");
