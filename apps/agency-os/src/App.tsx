@@ -67,7 +67,7 @@ import OpenUIWorkspaceView from "@/components/workspaces/OpenUIWorkspaceView";
 import { pcaOpenUITheme } from "@/config/openui/theme";
 import { installGlobalUiAuditLogger } from "@/lib/auditLogger";
 import type { OpenUIActionHandlers } from "@/lib/openui-actions";
-import { type AgencyView, useAgencyStore } from "@/store/agencyStore";
+import { type AgencyTheme, type AgencyView, useAgencyStore } from "@/store/agencyStore";
 
 const NAV_SECTIONS: Array<{
   heading: string;
@@ -128,6 +128,8 @@ const NAV_SECTIONS: Array<{
 
 export default function App() {
   const {
+    theme,
+    setTheme,
     activeView,
     setActiveView,
     sidebarCollapsed,
@@ -158,6 +160,10 @@ export default function App() {
   const [sessionLocked, setSessionLocked] = useState(false);
 
   useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+
+  useEffect(() => {
     installGlobalUiAuditLogger();
     void loadDashboard();
     void loadArtifacts();
@@ -183,7 +189,10 @@ export default function App() {
     : "";
 
   return (
-    <ThemeProvider mode="dark" darkTheme={pcaOpenUITheme}>
+    <ThemeProvider
+      mode={theme === "clinical-dark" ? "dark" : "light"}
+      darkTheme={pcaOpenUITheme}
+    >
       <div className="flex h-screen w-screen overflow-hidden bg-[#0b1117] text-slate-100">
         {/* Clinical Precision Left Rail */}
         <aside
@@ -257,8 +266,35 @@ export default function App() {
             ))}
           </nav>
 
-          {/* Backend Health Footer */}
-          <div className="p-3">
+          {/* Theme Switcher & Session Footer */}
+          <div className="space-y-2 p-3">
+            {!sidebarCollapsed && (
+              <div className="grid grid-cols-4 gap-1">
+                {(
+                  [
+                    { id: "clinical-dark", label: "Dark", dot: "bg-[#0b1117] ring-1 ring-sky-400" },
+                    { id: "clinical-light", label: "Light", dot: "bg-[#f4f7fb] ring-1 ring-sky-600" },
+                    { id: "clinical-mint", label: "Mint", dot: "bg-[#e6f1ed] ring-1 ring-teal-600" },
+                    { id: "clinical-warm", label: "Warm", dot: "bg-[#f7f4ef] ring-1 ring-amber-600" },
+                  ] as Array<{ id: AgencyTheme; label: string; dot: string }>
+                ).map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setTheme(t.id)}
+                    title={`Switch to ${t.label} clinical theme`}
+                    className={`inline-flex items-center justify-center gap-1 rounded-lg px-1 py-1 text-[10px] font-medium transition ${
+                      theme === t.id
+                        ? "bg-sky-500/20 text-sky-300 ring-1 ring-sky-500/40"
+                        : "bg-zinc-900 text-zinc-400 hover:text-zinc-200"
+                    }`}
+                  >
+                    <span className={`h-2 w-2 shrink-0 rounded-full ${t.dot}`} />
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+            )}
             <div className="flex items-center gap-2 rounded-xl bg-zinc-900 px-2.5 py-2">
               <span
                 className={`h-2 w-2 shrink-0 rounded-full ${

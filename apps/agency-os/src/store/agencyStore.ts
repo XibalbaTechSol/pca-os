@@ -8,6 +8,12 @@ import {
 } from "@/lib/api";
 import { logUserAction } from "@/lib/auditLogger";
 
+export type AgencyTheme =
+  | "clinical-dark"
+  | "clinical-light"
+  | "clinical-mint"
+  | "clinical-warm";
+
 export type AgencyView =
   | "dashboard"
   | "workflows"
@@ -52,6 +58,7 @@ export interface ToastNotice {
 }
 
 interface AgencyState {
+  theme: AgencyTheme;
   activeView: AgencyView;
   sidebarCollapsed: boolean;
   backendHealthy: boolean | null;
@@ -72,6 +79,7 @@ interface AgencyState {
   activePdfDoc: ESignItem | null;
   toasts: ToastNotice[];
 
+  setTheme: (theme: AgencyTheme) => void;
   setActiveView: (view: AgencyView) => void;
   openClientEhr: (clientId: string) => void;
   openStaffCrm: (staffId: string) => void;
@@ -102,6 +110,10 @@ interface AgencyState {
 }
 
 export const useAgencyStore = create<AgencyState>((set, get) => ({
+  theme:
+    (typeof localStorage !== "undefined" &&
+      (localStorage.getItem("pca_theme") as AgencyTheme | null)) ||
+    "clinical-dark",
   activeView: "dashboard",
   sidebarCollapsed: false,
   backendHealthy: null,
@@ -131,6 +143,16 @@ export const useAgencyStore = create<AgencyState>((set, get) => ({
   activePdfDoc: null,
   toasts: [],
 
+  setTheme: (theme) => {
+    try {
+      localStorage.setItem("pca_theme", theme);
+      document.documentElement.dataset.theme = theme;
+    } catch {
+      // ignore
+    }
+    logUserAction("SWITCH_THEME", "THEME", theme);
+    set({ theme });
+  },
   setActiveView: (view) => {
     logUserAction("NAVIGATE_VIEW", "VIEW", view);
     set({ activeView: view });
