@@ -55,3 +55,7 @@ node_modules/
 .env.production
 *.db-shm
 *.db-wal
+
+# Keep frontend TypeScript src/lib tracked (root .gitignore ignores Python lib/)
+!apps/agency-os/src/lib/
+!apps/agency-os/src/lib/**

@@ -1,0 +1,1229 @@
+/**
+ * Typed API client for Personal Care Agency OS FastAPI backend (Port 7005).
+ */
+
+export interface DashboardKPIs {
+  new_clients_count: number;
+  referrals_open_count: number;
+  sixty_day_due_soon: number;
+  sixty_day_total: number;
+  rn_visits_due_soon: number;
+  rn_visits_total: number;
+  prior_auths_pending: number;
+  prior_auths_total: number;
+  evv_shifts_count: number;
+  evv_compliance_pct: number;
+  claims_total_billed: number;
+  claims_clean_count: number;
+  claims_total_count: number;
+  dqa_compliance_score: number;
+  open_deficiencies: number;
+  emails_count: number;
+  faxes_count: number;
+  staff_count: number;
+  clearances_cleared: number;
+  esign_pending_count: number;
+  medical_records_pending_count: number;
+}
+
+export interface PAStep {
+  step: number;
+  key: string;
+  title: string;
+  regulation: string;
+  done: boolean;
+  state: "COMPLETED" | "CURRENT" | "PENDING";
+  detail: string;
+  action_label: string;
+}
+
+export interface PAWalkthrough {
+  client_id: string;
+  referral_id: string | null;
+  client_name: string;
+  medicaid_id: string;
+  payer: string;
+  pa_number: string;
+  steps_completed: number;
+  steps_total: number;
+  progress_pct: number;
+  current_step: PAStep;
+  steps: PAStep[];
+  available_clients: Array<{
+    id: string;
+    referral_id: string | null;
+    name: string;
+    stage: string;
+  }>;
+  dsl: string;
+}
+
+export interface ESignItem {
+  id: string;
+  source: string;
+  form_number: string;
+  title: string;
+  client_id?: string;
+  client_name: string;
+  signer_role: string;
+  recipient?: string;
+  status: "PENDING" | "SIGNED";
+  signed_by?: string;
+  signed_at?: string;
+  pdf_url: string;
+  created_at?: string;
+}
+
+export interface MedicalRecordRequestItem {
+  id: string;
+  client_id?: string;
+  client_name: string;
+  provider: string;
+  record_type: string;
+  channel: string;
+  status: "REQUESTED" | "SENT" | "RECEIVED";
+  created_at?: string;
+}
+
+export interface FillableFormTemplate {
+  form_number: string;
+  title: string;
+  category: string;
+}
+
+export interface DashboardSnapshot {
+  generated_at: string;
+  kpis: DashboardKPIs;
+  new_clients: Array<Record<string, any>>;
+  sixty_day_recerts: Array<{
+    id: string;
+    client_id: string;
+    client_name: string;
+    supervising_rn: string;
+    weekly_hours: number;
+    weekly_units: number;
+    due_date: string;
+    days_remaining: number;
+    urgency: "OVERDUE" | "DUE_SOON" | "ON_TRACK";
+  }>;
+  nurse_visits: Array<{
+    client_id: string;
+    client_name: string;
+    assigned_rn: string;
+    assigned_pcw: string;
+    payer_name: string;
+    due_date: string;
+    days_remaining: number;
+    urgency: "OVERDUE" | "DUE_SOON" | "SCHEDULED";
+  }>;
+  prior_auths: Array<{
+    id: string;
+    client_id: string;
+    client_name: string;
+    medicaid_id?: string;
+    pa_number: string;
+    stage: string;
+    weekly_hours: number;
+    weekly_units: number;
+    steps_completed: number;
+    steps_total: number;
+    progress_pct: number;
+    next_step: string;
+    next_action_key: string;
+    next_action_label: string;
+  }>;
+  referrals: Array<Record<string, any>>;
+  emails: Array<Record<string, any>>;
+  faxes: Array<Record<string, any>>;
+  esign_queue: ESignItem[];
+  medical_record_requests: MedicalRecordRequestItem[];
+  fillable_forms: FillableFormTemplate[];
+  evv_shifts: Array<Record<string, any>>;
+  claims: Array<Record<string, any>>;
+  staff: Array<Record<string, any>>;
+  clearances: Array<Record<string, any>>;
+  payers: Array<Record<string, any>>;
+  compliance: {
+    score: number;
+    open_deficiencies: number;
+    audits: Array<Record<string, any>>;
+  };
+  recent_activity: Array<Record<string, any>>;
+  openui_dsl: string;
+}
+
+export interface NurseVisitSchedule {
+  id: string;
+  client_id: string;
+  client_name: string;
+  rn_name: string;
+  visit_type: string;
+  scheduled_date: string;
+  scheduled_time: string;
+  status: "SCHEDULED" | "COMPLETED" | "REMINDER_SENT" | "OVERDUE";
+  notes?: string;
+  reminder_sent_at?: string;
+}
+
+export interface ReminderSettings {
+  enabled: boolean;
+  lead_days: number[];
+  channels: string[];
+  default_cadence_days: number;
+  quiet_hours_start: string;
+  quiet_hours_end: string;
+  auto_escalate_overdue: boolean;
+  rn_email: string;
+  updated_at?: string;
+}
+
+export interface SuggestedOption {
+  label: string;
+  description?: string;
+  intent: string;
+  params?: Record<string, any>;
+  accent?: boolean;
+}
+
+export interface GeneratedSurface {
+  intent: string;
+  title: string;
+  subtitle?: string;
+  dsl: string;
+  suggested_options: SuggestedOption[];
+}
+
+export interface OpenUIArtifact {
+  id: string;
+  title: string;
+  kind: string;
+  summary?: string;
+  dsl_code: string;
+  source_prompt?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+async function request<T>(url: string, init?: RequestInit): Promise<T> {
+  const authHeaders: Record<string, string> = {};
+  try {
+    const token = typeof localStorage !== "undefined" ? localStorage.getItem("pca_auth_token") : null;
+    const actor = typeof localStorage !== "undefined" ? localStorage.getItem("pca_auth_actor") : null;
+    if (token) authHeaders.Authorization = `Bearer ${token}`;
+    if (actor) authHeaders["X-Agency-Actor"] = actor;
+  } catch {
+    // ignore
+  }
+  const res = await fetch(url, {
+    ...init,
+    headers: {
+      "Content-Type": "application/json",
+      ...authHeaders,
+      ...(init?.headers ?? {}),
+    },
+  });
+  if (!res.ok) {
+    const text = await res.text().catch(() => res.statusText);
+    throw new Error(`${res.status} ${res.statusText}: ${text}`);
+  }
+  return res.json() as Promise<T>;
+}
+
+export const api = {
+  health: () => request<{ status: string; modules_active: number }>("/api/health"),
+  dashboard: () => request<DashboardSnapshot>("/api/openui/dashboard"),
+  paWalkthrough: (clientId?: string) =>
+    request<PAWalkthrough>(
+      clientId
+        ? `/api/openui/pa-walkthrough?client_id=${encodeURIComponent(clientId)}`
+        : "/api/openui/pa-walkthrough",
+    ),
+  advancePAStep: (payload: {
+    client_id: string;
+    step_key: string;
+    notes?: string;
+    weekly_hours?: number;
+  }) =>
+    request<{ status: string; action_message: string; walkthrough: PAWalkthrough }>(
+      "/api/openui/pa-walkthrough/advance",
+      { method: "POST", body: JSON.stringify(payload) },
+    ),
+  workspace: (view: string) =>
+    request<{ view: string; title: string; summary: string; dsl: string }>(
+      `/api/openui/workspace/${encodeURIComponent(view)}`,
+    ),
+  generateUI: (payload: {
+    intent: string;
+    client_id?: string;
+    form_number?: string;
+    params?: Record<string, any>;
+  }) =>
+    request<GeneratedSurface>("/api/openui/generate", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  chat: (payload: {
+    message: string;
+    client_id?: string;
+    view_context?: string;
+    use_hermes?: boolean;
+  }) =>
+    request<{
+      status: string;
+      source: string;
+      reply: string;
+      view?: string;
+      pa_walkthrough?: PAWalkthrough;
+    }>("/api/openui/chat", { method: "POST", body: JSON.stringify(payload) }),
+  listArtifacts: () => request<{ artifacts: OpenUIArtifact[] }>("/api/openui/artifacts"),
+  createArtifact: (payload: {
+    title: string;
+    kind?: string;
+    summary?: string;
+    dsl_code: string;
+    source_prompt?: string;
+  }) =>
+    request<OpenUIArtifact>("/api/openui/artifacts", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  deleteArtifact: (id: string) =>
+    request<{ status: string }>(`/api/openui/artifacts/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    }),
+  completeESign: (payload: {
+    document_id: string;
+    form_number: string;
+    client_name: string;
+    signer_name: string;
+    signature_data: string;
+  }) =>
+    request<{ status: string; document_id: string; signed_by: string; signed_at: string }>(
+      "/api/openui/esign/complete",
+      { method: "POST", body: JSON.stringify(payload) },
+    ),
+  requestMedicalRecords: (payload: {
+    client_id: string;
+    client_name: string;
+    provider_name: string;
+    provider_fax?: string;
+    record_type?: string;
+  }) =>
+    request<{ status: string; roi_id: string; fax_id: string }>(
+      "/api/openui/medical-records/request",
+      { method: "POST", body: JSON.stringify(payload) },
+    ),
+  autofillForm: (payload: { form_number: string; client_id?: string; data?: Record<string, unknown> }) =>
+    request<Record<string, any>>("/api/forms/autofill", {
+      method: "POST",
+      body: JSON.stringify({
+        form_id: payload.form_number,
+        client_id: payload.client_id || "c-arthur",
+        custom_overrides: payload.data,
+      }),
+    }),
+  sendEmail: (payload: {
+    recipient: string;
+    recipient_name?: string;
+    subject: string;
+    body: string;
+    client_id?: string;
+    client_name?: string;
+  }) =>
+    request<Record<string, any>>("/api/comms/email/send", {
+      method: "POST",
+      body: JSON.stringify({
+        recipient_email: payload.recipient,
+        recipient_name: payload.recipient_name || payload.recipient,
+        subject: payload.subject,
+        body: payload.body,
+        client_id: payload.client_id,
+      }),
+    }),
+  sendFax: (payload: {
+    recipient_fax: string;
+    recipient_name: string;
+    subject: string;
+    body: string;
+    client_id?: string;
+    client_name?: string;
+    file_attachment?: string;
+  }) => {
+    const coverText = `HIPAA FAX COVER\nTo: ${payload.recipient_name} (${payload.recipient_fax})\nSubject: ${payload.subject}\n\n${payload.body}`;
+    const b64 =
+      payload.file_attachment ||
+      (typeof btoa === "function" ? btoa(unescape(encodeURIComponent(coverText))) : "");
+    return request<Record<string, any>>("/api/comms/fax/send", {
+      method: "POST",
+      body: JSON.stringify({
+        recipient_name: payload.recipient_name,
+        recipient_fax: payload.recipient_fax,
+        client_id: payload.client_id || "c-arthur",
+        document_type: payload.subject || "CMS-485 Plan of Care",
+        subject: payload.subject,
+        file_attachment: b64,
+      }),
+    });
+  },
+  getCommsLogs: (channel?: string) =>
+    request<{ total: number; communications: Array<Record<string, any>> }>(
+      channel ? `/api/comms/logs?channel=${encodeURIComponent(channel)}` : "/api/comms/logs",
+    ),
+  initiateCall: (payload: {
+    recipient_phone: string;
+    recipient_name: string;
+    client_id?: string;
+    call_reason?: string;
+  }) =>
+    request<{ status: string; call_id: string; duration_seconds: number; timestamp: string }>(
+      "/api/comms/voice/call",
+      { method: "POST", body: JSON.stringify(payload) },
+    ),
+  endCall: (callId: string, durationSeconds: number, notes?: string) =>
+    request<{ status: string; call_id: string; duration_seconds: number }>(
+      `/api/comms/voice/call/${encodeURIComponent(callId)}/end`,
+      { method: "POST", body: JSON.stringify({ duration_seconds: durationSeconds, notes }) },
+    ),
+  toggleCommStar: (commId: string) =>
+    request<{ status: string; id: string; is_starred: boolean }>(
+      `/api/comms/${encodeURIComponent(commId)}/star`,
+      { method: "POST" },
+    ),
+  markCommRead: (commId: string) =>
+    request<{ status: string; id: string; is_read: boolean }>(
+      `/api/comms/${encodeURIComponent(commId)}/read`,
+      { method: "POST" },
+    ),
+  listFaxCovers: () =>
+    request<{ total: number; covers: Array<Record<string, any>> }>("/api/comms/fax/covers"),
+  createFaxCover: (payload: {
+    label: string;
+    agency_header: string;
+    subject: string;
+    body: string;
+    confidentiality_footer: string;
+  }) =>
+    request<Record<string, any>>("/api/comms/fax/covers", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  deleteFaxCover: (coverId: string) =>
+    request<{ status: string }>(`/api/comms/fax/covers/${encodeURIComponent(coverId)}`, {
+      method: "DELETE",
+    }),
+  sendSms: (payload: {
+    recipient_phone?: string;
+    recipient_name: string;
+    client_id?: string;
+    message_text: string;
+    channel?: "sms" | "internal";
+  }) =>
+    request<{ status: string; id: string; channel: string; sent_at: string }>(
+      "/api/comms/messages/send",
+      {
+        method: "POST",
+        body: JSON.stringify({ ...payload, channel: payload.channel ?? "sms" }),
+      },
+    ),
+  createVideoRoom: (payload: {
+    client_id: string;
+    provider_name?: string;
+    session_type?: string;
+  }) =>
+    request<{ status: string; room_id: string; session_url: string; session_type: string }>(
+      "/api/comms/video/room",
+      { method: "POST", body: JSON.stringify(payload) },
+    ),
+  verify271: (referralId: string) =>
+    request<Record<string, any>>(
+      `/api/referrals/${encodeURIComponent(referralId)}/verify-271`,
+      { method: "POST" },
+    ),
+  sandataSync: (shiftId?: string) =>
+    request<Record<string, any>>("/api/evv/sandata-sync", {
+      method: "POST",
+      body: JSON.stringify(shiftId ? { shift_ids: [shiftId] } : {}),
+    }),
+  clockOutShift: (shiftId: string) =>
+    request<Record<string, any>>("/api/evv/clock-out", {
+      method: "POST",
+      body: JSON.stringify({ shift_id: shiftId, lat: 43.0389, lng: -87.9065 }),
+    }),
+  scrubClaim: (claimId: string) =>
+    request<Record<string, any>>(
+      `/api/billing/claims/${encodeURIComponent(claimId)}/scrub`,
+      { method: "POST" },
+    ),
+  submitClaim: (claimId: string) =>
+    request<Record<string, any>>(
+      `/api/billing/claims/${encodeURIComponent(claimId)}/submit`,
+      { method: "POST" },
+    ),
+  rawClaim837P: (claimId: string) =>
+    request<Record<string, any>>(
+      `/api/billing/claims/${encodeURIComponent(claimId)}/raw`,
+    ),
+  deficiencySweep: () =>
+    request<Record<string, any>>("/api/governance/deficiency-sweep", {
+      method: "POST",
+    }),
+  generateDQABinder: () =>
+    request<Record<string, any>>("/api/governance/generate-dqa-binder", {
+      method: "POST",
+    }),
+  sweepOIGSAM: () =>
+    request<Record<string, any>>("/api/background/sweep-oig-sam", {
+      method: "POST",
+    }),
+  getCalendarVisits: () =>
+    request<{ visits: NurseVisitSchedule[]; reminder_settings: ReminderSettings }>(
+      "/api/openui/calendar/visits",
+    ),
+  createCalendarVisit: (payload: {
+    client_id: string;
+    client_name: string;
+    rn_name: string;
+    visit_type: string;
+    scheduled_date: string;
+    scheduled_time: string;
+    notes?: string;
+  }) =>
+    request<NurseVisitSchedule>("/api/openui/calendar/visits", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  completeCalendarVisit: (visitId: string) =>
+    request<{ status: string }>(`/api/openui/calendar/visits/${encodeURIComponent(visitId)}/complete`, {
+      method: "POST",
+    }),
+  updateReminderSettings: (payload: ReminderSettings) =>
+    request<ReminderSettings>("/api/openui/calendar/reminders", {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }),
+  dispatchReminders: () =>
+    request<{ dispatched: number; channels?: string[]; detail?: string }>(
+      "/api/openui/calendar/reminders/dispatch",
+      { method: "POST" },
+    ),
+  getEhrClients: () => request<{ clients: Array<Record<string, any>> }>("/api/ehr/clients"),
+  createEhrClient: (payload: Record<string, any>) =>
+    request<Record<string, any>>("/api/ehr/clients", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  getEhrClientDetail: (clientId: string) =>
+    request<Record<string, any>>(`/api/ehr/${encodeURIComponent(clientId)}`),
+  updateEhrClient: (clientId: string, payload: Record<string, any>) =>
+    request<Record<string, any>>(`/api/ehr/${encodeURIComponent(clientId)}`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }),
+  generateMrn: (clientId: string) =>
+    request<{ status: string; client_id: string; mrn: string }>(
+      `/api/ehr/${encodeURIComponent(clientId)}/generate-mrn`,
+      { method: "POST" },
+    ),
+  addClinicalNote: (
+    clientId: string,
+    payload: { note_type: string; author: string; title?: string; body: string },
+  ) =>
+    request<Record<string, any>>(`/api/ehr/${encodeURIComponent(clientId)}/notes`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  toggleClinicalNotePin: (clientId: string, noteId: string) =>
+    request<Record<string, any>>(
+      `/api/ehr/${encodeURIComponent(clientId)}/notes/${encodeURIComponent(noteId)}/pin`,
+      { method: "POST" },
+    ),
+  deleteClinicalNote: (clientId: string, noteId: string) =>
+    request<Record<string, any>>(
+      `/api/ehr/${encodeURIComponent(clientId)}/notes/${encodeURIComponent(noteId)}`,
+      { method: "DELETE" },
+    ),
+  recordVitals: (clientId: string, payload: Record<string, any>) =>
+    request<Record<string, any>>(`/api/ehr/${encodeURIComponent(clientId)}/vitals`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  recordMedPass: (clientId: string, payload: Record<string, any>) =>
+    request<Record<string, any>>(`/api/ehr/${encodeURIComponent(clientId)}/med-pass`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  getStaff: () => request<{ staff: Array<Record<string, any>> }>("/api/hr/staff"),
+  createStaff: (payload: Record<string, any>) =>
+    request<Record<string, any>>("/api/hr/staff", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  updateStaff: (staffId: string, payload: Record<string, any>) =>
+    request<Record<string, any>>(`/api/hr/staff/${encodeURIComponent(staffId)}`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }),
+  generateEmployeeId: (staffId: string) =>
+    request<{ staff_id: string; name: string; employee_number: string }>(
+      `/api/hr/staff/${encodeURIComponent(staffId)}/generate-employee-id`,
+      { method: "POST" },
+    ),
+  getContacts: (category?: string, label?: string) => {
+    const qs = new URLSearchParams();
+    if (category) qs.set("category", category);
+    if (label) qs.set("label", label);
+    const q = qs.toString();
+    return request<{ total: number; contacts: Array<Record<string, any>>; all_labels?: string[] }>(
+      q ? `/api/contacts?${q}` : "/api/contacts",
+    );
+  },
+  createContact: (payload: Record<string, any>) =>
+    request<Record<string, any>>("/api/contacts", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  addContactLabel: (contactId: string, label: string, color = "cyan") =>
+    request<Record<string, any>>(`/api/contacts/${encodeURIComponent(contactId)}/labels`, {
+      method: "POST",
+      body: JSON.stringify({ label, color }),
+    }),
+  removeContactLabel: (contactId: string, label: string) =>
+    request<Record<string, any>>(
+      `/api/contacts/${encodeURIComponent(contactId)}/labels/${encodeURIComponent(label)}`,
+      { method: "DELETE" },
+    ),
+  addContactLink: (
+    contactId: string,
+    payload: {
+      target_type: "client" | "staff" | "contact";
+      target_id: string;
+      target_name: string;
+      relationship: string;
+    },
+  ) =>
+    request<Record<string, any>>(`/api/contacts/${encodeURIComponent(contactId)}/links`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  removeContactLink: (contactId: string, linkId: string) =>
+    request<Record<string, any>>(
+      `/api/contacts/${encodeURIComponent(contactId)}/links/${encodeURIComponent(linkId)}`,
+      { method: "DELETE" },
+    ),
+  addContactNote: (
+    contactId: string,
+    payload: { title: string; category: string; author?: string; body: string },
+  ) =>
+    request<Record<string, any>>(`/api/contacts/${encodeURIComponent(contactId)}/notes`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  toggleContactNotePin: (contactId: string, noteId: string) =>
+    request<Record<string, any>>(
+      `/api/contacts/${encodeURIComponent(contactId)}/notes/${encodeURIComponent(noteId)}/pin`,
+      { method: "POST" },
+    ),
+  deleteContactNote: (contactId: string, noteId: string) =>
+    request<Record<string, any>>(
+      `/api/contacts/${encodeURIComponent(contactId)}/notes/${encodeURIComponent(noteId)}`,
+      { method: "DELETE" },
+    ),
+  deleteContact: (contactId: string) =>
+    request<Record<string, any>>(`/api/contacts/${encodeURIComponent(contactId)}`, {
+      method: "DELETE",
+    }),
+  lookupNpi: (npi: string) =>
+    request<Record<string, any>>(`/api/npi/lookup?npi=${encodeURIComponent(npi)}`),
+  listLocalNpi: (query?: string, state?: string) => {
+    const qs = new URLSearchParams();
+    if (query) qs.set("query", query);
+    if (state) qs.set("state", state);
+    const q = qs.toString();
+    return request<{ total_local: number; returned: number; results: Array<Record<string, any>> }>(
+      q ? `/api/npi/local?${q}` : "/api/npi/local",
+    );
+  },
+  addLocalNpi: (payload: Record<string, any>) =>
+    request<Record<string, any>>("/api/npi/local", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  searchNpi: (query: string, state = "WI") =>
+    request<{ query: string; state: string; total_results: number; results: Array<Record<string, any>> }>(
+      `/api/npi/search?query=${encodeURIComponent(query)}&state=${encodeURIComponent(state)}`,
+    ),
+  getHrCompliance: () => request<Record<string, any>>("/api/hr/compliance-summary"),
+  matchCaregiver: (payload: { client_id: string; required_skills?: string[] }) =>
+    request<Record<string, any>>("/api/crm/caregiver-match", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  generatePcst: (payload: {
+    client_id: string;
+    screener_name?: string;
+    bathing_score?: number;
+    dressing_score?: number;
+    toileting_score?: number;
+    mobility_score?: number;
+    transfer_score?: number;
+    eating_score?: number;
+    mots_hours?: number;
+  }) =>
+    request<{
+      status: string;
+      screen_id: string;
+      client_name: string;
+      total_weekly_hours: number;
+      total_weekly_units: number;
+      sha256_seal: string;
+    }>("/api/pcst", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  transferPcst: (screenId: string) =>
+    request<{
+      status: string;
+      screen_id: string;
+      state_confirmation_number: string;
+      portal: string;
+      units_authorized: number;
+    }>(`/api/pcst/${encodeURIComponent(screenId)}/transfer`, {
+      method: "POST",
+    }),
+
+  // Interoffice Communications
+  getInterofficeRooms: () =>
+    request<{
+      channels: Array<{
+        id: string;
+        name: string;
+        label: string;
+        description: string;
+        message_count: number;
+        urgent_count: number;
+        last_activity?: string | null;
+      }>;
+      employees: Array<{
+        id: string;
+        room_id: string;
+        name: string;
+        role: string;
+        status: string;
+        message_count: number;
+        urgent_count: number;
+        last_activity?: string | null;
+      }>;
+    }>("/api/comms/interoffice/rooms"),
+  getInterofficeMessages: (roomId?: string, search?: string, pinnedOnly = false) => {
+    const qs = new URLSearchParams();
+    if (roomId) qs.set("room_id", roomId);
+    if (search) qs.set("search", search);
+    if (pinnedOnly) qs.set("pinned_only", "true");
+    const q = qs.toString();
+    return request<{ total: number; room_id?: string; messages: Array<Record<string, any>> }>(
+      q ? `/api/comms/interoffice/messages?${q}` : "/api/comms/interoffice/messages",
+    );
+  },
+  sendInterofficeMessage: (payload: {
+    room_type: "channel" | "dm";
+    room_id: string;
+    sender_id: string;
+    sender_name: string;
+    sender_role: string;
+    recipient_id?: string | null;
+    recipient_name?: string | null;
+    client_id?: string | null;
+    body: string;
+    is_urgent?: boolean;
+    sync_to_ehr?: boolean;
+  }) =>
+    request<{ status: string; message: Record<string, any>; ehr_note_id?: string | null }>(
+      "/api/comms/interoffice/messages",
+      { method: "POST", body: JSON.stringify(payload) },
+    ),
+  toggleInterofficePin: (msgId: string) =>
+    request<{ id: string; is_pinned: number }>(
+      `/api/comms/interoffice/messages/${encodeURIComponent(msgId)}/pin`,
+      { method: "PATCH" },
+    ),
+  deleteInterofficeMessage: (msgId: string) =>
+    request<{ status: string; id: string }>(
+      `/api/comms/interoffice/messages/${encodeURIComponent(msgId)}`,
+      { method: "DELETE" },
+    ),
+
+  // Sandata-class EVV Visit Maintenance & Aggregator
+  getEvvShifts: (statusFilter?: string, clientId?: string, caregiverId?: string) => {
+    const qs = new URLSearchParams();
+    if (statusFilter && statusFilter !== "ALL") qs.set("status_filter", statusFilter);
+    if (clientId) qs.set("client_id", clientId);
+    if (caregiverId) qs.set("caregiver_id", caregiverId);
+    const q = qs.toString();
+    return request<{
+      total: number;
+      counts: {
+        all: number;
+        incomplete: number;
+        exception: number;
+        verified: number;
+        submitted: number;
+        omitted: number;
+      };
+      reason_codes: Record<string, string>;
+      shifts: Array<Record<string, any>>;
+    }>(q ? `/api/evv/shifts?${q}` : "/api/evv/shifts");
+  },
+  clockInEvv: (payload: {
+    client_id: string;
+    caregiver_id: string;
+    caregiver_name: string;
+    lat: number;
+    lng: number;
+    service_code?: string;
+    verification_method?: string;
+  }) =>
+    request<Record<string, any>>("/api/evv/clock-in", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  clockOutEvv: (payload: {
+    shift_id: string;
+    lat: number;
+    lng: number;
+    adls_completed: string[];
+    notes?: string;
+    client_verified?: boolean;
+  }) =>
+    request<Record<string, any>>("/api/evv/clock-out", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  reconcileEvvVisit: (payload: {
+    shift_id: string;
+    reason_code: string;
+    justification: string;
+    adjusted_start_time?: string;
+    adjusted_end_time?: string;
+    client_verified?: boolean;
+    actor?: string;
+  }) =>
+    request<{ status: string; visit: Record<string, any> }>("/api/evv/reconcile", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  omitEvvVisit: (
+    shiftId: string,
+    payload: { reason_code: string; justification: string; omit: boolean; actor?: string },
+  ) =>
+    request<Record<string, any>>(`/api/evv/visits/${encodeURIComponent(shiftId)}/omit`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  getSandataPayload: (shiftId: string) =>
+    request<{ shift_id: string; spec: string; payload: Record<string, any> }>(
+      `/api/evv/visits/${encodeURIComponent(shiftId)}/sandata-payload`,
+    ),
+  getEvvAudit: (shiftId: string) =>
+    request<{ shift_id: string; events: Array<Record<string, any>> }>(
+      `/api/evv/visits/${encodeURIComponent(shiftId)}/audit`,
+    ),
+  syncSandata: () =>
+    request<Record<string, any>>("/api/evv/sandata-sync", { method: "POST" }),
+  pollSandataStatus: (uuid: string) =>
+    request<Record<string, any>>(`/api/evv/sandata-status/${encodeURIComponent(uuid)}`),
+
+  // Address Autocomplete / Geocoding
+  suggestAddresses: (q: string, limit = 8) =>
+    request<{
+      query: string;
+      total: number;
+      suggestions: Array<{
+        label: string;
+        street?: string;
+        city?: string;
+        state?: string;
+        zip?: string;
+        lat?: number | null;
+        lng?: number | null;
+        source?: string;
+      }>;
+    }>(`/api/geocoding/suggest?q=${encodeURIComponent(q)}&limit=${limit}`),
+
+  // Unified Name Autocomplete (Clients, Staff/PCWs, Contacts)
+  suggestNames: (q: string, entityTypes?: string, limit = 10) => {
+    const qs = new URLSearchParams({ q, limit: String(limit) });
+    if (entityTypes) qs.set("entity_types", entityTypes);
+    return request<{
+      query: string;
+      total: number;
+      suggestions: Array<{
+        entity_type: "client" | "staff" | "contact";
+        id: string;
+        name: string;
+        subtitle: string;
+        email: string;
+        phone: string;
+        fax: string;
+        address: string;
+      }>;
+    }>(`/api/contacts/suggest-names?${qs.toString()}`);
+  },
+
+  // PCW Onboarding & Credentialing (Background Checks, I-9, W-4/W-2, e-Signatures)
+  getStaffOnboarding: (staffId: string) =>
+    request<{
+      staff_id: string;
+      staff_name: string;
+      role?: string;
+      completion_pct: number;
+      completed_count: number;
+      required_count: number;
+      readiness: "READY_FOR_DISPATCH" | "ONBOARDING_IN_PROGRESS";
+      items: Array<Record<string, any>>;
+    }>(`/api/hr/staff/${encodeURIComponent(staffId)}/onboarding`),
+  signStaffOnboardingItem: (
+    staffId: string,
+    itemKey: string,
+    payload: {
+      status: "PENDING" | "IN_PROGRESS" | "SUBMITTED" | "VERIFIED" | "SIGNED";
+      signed_by: string;
+      notes?: string;
+      expires_at?: string;
+    },
+  ) =>
+    request<{ status: string; item: Record<string, any> }>(
+      `/api/hr/staff/${encodeURIComponent(staffId)}/onboarding/${encodeURIComponent(itemKey)}/sign`,
+      { method: "POST", body: JSON.stringify(payload) },
+    ),
+
+  // Client & PCW File Browser (Document Vault)
+  browseVaultFiles: (entityType?: "client" | "staff", entityId?: string, search?: string) => {
+    const qs = new URLSearchParams();
+    if (entityType) qs.set("entity_type", entityType);
+    if (entityId) qs.set("entity_id", entityId);
+    if (search) qs.set("search", search);
+    const q = qs.toString();
+    return request<{
+      total: number;
+      files: Array<Record<string, any>>;
+      client_folders: Array<{ id: string; name: string; medicaid_id?: string }>;
+      staff_folders: Array<{ id: string; name: string; role?: string }>;
+    }>(q ? `/api/vault/browse?${q}` : "/api/vault/browse");
+  },
+  uploadVaultFile: (payload: {
+    client_id: string;
+    entity_type: "client" | "staff";
+    title: string;
+    category: string;
+    file_size_bytes?: number;
+    file_data_base64?: string;
+  }) =>
+    request<Record<string, any>>("/api/vault/upload", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  deleteVaultFile: (docId: string) =>
+    request<{ status: string; id: string }>(`/api/vault/documents/${encodeURIComponent(docId)}`, {
+      method: "DELETE",
+    }),
+
+  // ICD-10 Search & Lookup
+  searchIcd10: (q: string, maxResults = 10) =>
+    request<Record<string, any>>(
+      `/api/icd10/search?q=${encodeURIComponent(q)}&max_results=${maxResults}`,
+    ),
+  lookupIcd10: (code: string) =>
+    request<Record<string, any>>(`/api/icd10/lookup/${encodeURIComponent(code)}`),
+
+  // OIG LEIE & SAM.gov Exclusions
+  getLeieStatus: () => request<Record<string, any>>("/api/exclusions/leie/status"),
+  syncLeie: () => request<Record<string, any>>("/api/exclusions/leie/sync", { method: "POST" }),
+  searchLeie: (lastName?: string, firstName?: string, npi?: string) => {
+    const qs = new URLSearchParams();
+    if (lastName) qs.set("last_name", lastName);
+    if (firstName) qs.set("first_name", firstName);
+    if (npi) qs.set("npi", npi);
+    return request<Record<string, any>>(`/api/exclusions/leie/search?${qs.toString()}`);
+  },
+  searchSam: (name: string) =>
+    request<Record<string, any>>(`/api/exclusions/sam/search?name=${encodeURIComponent(name)}`),
+  screenExclusion: (payload: { first_name: string; last_name: string; dob?: string }) =>
+    request<Record<string, any>>("/api/exclusions/screen", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  // RN/LPN Licensure & Nursys
+  listLicensure: () => request<Record<string, any>>("/api/licensure/"),
+  getNursysStatus: () => request<Record<string, any>>("/api/licensure/nursys/status"),
+  verifyLicensure: (payload: {
+    staff_name: string;
+    license_type: string;
+    license_number?: string;
+    license_state?: string;
+    status: string;
+    verified_by: string;
+    expiration_date?: string;
+    staff_id?: string;
+    notes?: string;
+  }) =>
+    request<Record<string, any>>("/api/licensure/verify", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  // Tokenized ROI e-Signature Links
+  listRoiRequests: (clientId?: string) =>
+    request<Record<string, any>>(
+      clientId ? `/api/roi-esign/requests?client_id=${encodeURIComponent(clientId)}` : "/api/roi-esign/requests",
+    ),
+  createRoiRequest: (payload: {
+    client_id?: string;
+    recipient_name: string;
+    recipient_email?: string;
+    recipient_phone?: string;
+    role?: string;
+    form_type?: string;
+  }) =>
+    request<Record<string, any>>("/api/roi-esign/create", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  verifyRoiToken: (token: string) =>
+    request<Record<string, any>>(`/api/roi-esign/verify/${encodeURIComponent(token)}`),
+  signRoiToken: (token: string, signatureSvg: string) =>
+    request<Record<string, any>>(`/api/roi-esign/sign/${encodeURIComponent(token)}`, {
+      method: "POST",
+      body: JSON.stringify({ signature_svg: signatureSvg }),
+    }),
+
+  // Care Maximizer, Referrals 270/271 & Payer Contracts
+  getCareMaximizerQuestions: () => request<Record<string, any>>("/api/care-maximizer/questions"),
+  calculateCareMaximizer: (payload: {
+    client_id?: string;
+    transfer_level?: string;
+    toileting_level?: string;
+    mots_level?: string;
+    f2f_roi_status?: string;
+    additional_notes?: string;
+  }) =>
+    request<Record<string, any>>("/api/care-maximizer/calculate", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  listReferrals: (stage?: string) =>
+    request<Record<string, any>>(
+      stage ? `/api/referrals?stage=${encodeURIComponent(stage)}` : "/api/referrals",
+    ),
+  createReferral: (payload: {
+    name: string;
+    dob?: string;
+    medicaid_id?: string;
+    phone?: string;
+    referral_source?: string;
+    assigned_rn?: string;
+    assigned_pcw?: string;
+    weekly_hours?: number;
+    stage?: string;
+  }) =>
+    request<Record<string, any>>("/api/referrals", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  updateReferralStage: (referralId: string, stage: string, notes?: string) =>
+    request<Record<string, any>>(`/api/referrals/${encodeURIComponent(referralId)}/stage`, {
+      method: "PUT",
+      body: JSON.stringify({ stage, notes }),
+    }),
+  verifyReferral271: (referralId: string) =>
+    request<Record<string, any>>(`/api/referrals/${encodeURIComponent(referralId)}/verify-271`, {
+      method: "POST",
+    }),
+  getReferralX12: (referralId: string) =>
+    request<Record<string, any>>(`/api/referrals/${encodeURIComponent(referralId)}/x12`),
+  getPayerContracts: () => request<Record<string, any>>("/api/crm/payer-contracts"),
+
+  // Client Portal & Field PCW / RN Apps
+  getClientPortalView: (clientId: string) =>
+    request<Record<string, any>>(`/api/client/portal-view/${encodeURIComponent(clientId)}`),
+  clientMessageCareTeam: (payload: {
+    client_id: string;
+    sender_name: string;
+    subject: string;
+    message_text: string;
+  }) =>
+    request<Record<string, any>>("/api/client/message-care-team", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  clientSignConsent: (payload: {
+    client_id: string;
+    signer_name: string;
+    form_id?: string;
+    signature_data: string;
+  }) =>
+    request<Record<string, any>>("/api/client/sign-consent", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  getFieldPcwShifts: (caregiverName?: string) =>
+    request<Record<string, any>>(
+      caregiverName
+        ? `/api/field/pcw/my-shifts?caregiver_name=${encodeURIComponent(caregiverName)}`
+        : "/api/field/pcw/my-shifts",
+    ),
+  getFieldPcwCarePlan: (clientId: string) =>
+    request<Record<string, any>>(`/api/field/pcw/client-care-plan/${encodeURIComponent(clientId)}`),
+  syncFieldPcwOffline: (payload: {
+    caregiver_id: string;
+    queued_punches: Array<Record<string, any>>;
+    enclave_reason_code?: string;
+  }) =>
+    request<Record<string, any>>("/api/field/pcw/offline-queue-sync", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  getFieldRnClients: (rnName?: string) =>
+    request<Record<string, any>>(
+      rnName
+        ? `/api/field/rn/assigned-clients?rn_name=${encodeURIComponent(rnName)}`
+        : "/api/field/rn/assigned-clients",
+    ),
+  submitFieldRnSupervisory: (payload: {
+    client_id: string;
+    rn_name: string;
+    pcw_observed?: string;
+    pcw_competency_evaluated?: boolean;
+    care_plan_reviewed?: boolean;
+    clinical_notes: string;
+    vitals_bp?: string;
+  }) =>
+    request<Record<string, any>>("/api/field/rn/supervisory-visit", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  // System Admin, Audit Logs, Backups & Gateway Tests
+  getSystemStats: () => request<Record<string, any>>("/api/system/stats"),
+  getSystemAuditLogs: (limit = 50) =>
+    request<Record<string, any>>(`/api/system/audit-logs?limit=${limit}`),
+  triggerSystemBackup: () =>
+    request<Record<string, any>>("/api/system/backup", { method: "POST" }),
+  testSmtpGateway: (payload?: Record<string, any>) =>
+    request<Record<string, any>>("/api/comms/smtp/test", {
+      method: "POST",
+      body: JSON.stringify(payload ?? {}),
+    }),
+  testVoipGateway: (payload?: Record<string, any>) =>
+    request<Record<string, any>>("/api/comms/voip/test", {
+      method: "POST",
+      body: JSON.stringify(payload ?? {}),
+    }),
+
+  // Auth & RBAC
+  login: (email: string, password: string) =>
+    request<{
+      access_token: string;
+      token_type: string;
+      expires_in: number;
+      user: { id: string; email: string; name: string; role: string; permissions: string[] };
+    }>("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }),
+  listAuthUsers: () => request<{ users: Array<Record<string, any>> }>("/api/auth/users"),
+  createAuthUser: (payload: { email: string; name: string; role: string; password: string }) =>
+    request<Record<string, any>>("/api/auth/users", { method: "POST", body: JSON.stringify(payload) }),
+
+  // Agency Profile & Integration Settings (SRFax, SMTP, VoIP, Sandata, Clearinghouse)
+  getAgencySettings: () =>
+    request<{
+      profile: Record<string, any>;
+      integrations: Record<string, any>;
+      vendor_readiness: Array<Record<string, any>>;
+    }>("/api/agency-settings"),
+  updateAgencyProfile: (payload: Record<string, any>) =>
+    request<Record<string, any>>("/api/agency-settings", {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }),
+  updateIntegrationsConfig: (payload: Record<string, any>) =>
+    request<Record<string, any>>("/api/agency-settings/integrations", {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }),
+
+  // Master Shift Scheduler & Payroll
+  listSchedule: (status?: string) =>
+    request<{ total: number; open_shifts: number; shifts: Array<Record<string, any>> }>(
+      status && status !== "ALL"
+        ? `/api/operations/schedule?status=${encodeURIComponent(status)}`
+        : "/api/operations/schedule",
+    ),
+  createScheduledShift: (payload: {
+    client_id: string;
+    staff_id?: string | null;
+    shift_date: string;
+    start_time: string;
+    end_time: string;
+    service_code?: string;
+    recurrence?: string;
+    notes?: string;
+  }) =>
+    request<Record<string, any>>("/api/operations/schedule", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  broadcastOpenShift: (shiftId: string) =>
+    request<Record<string, any>>(`/api/operations/schedule/${encodeURIComponent(shiftId)}/broadcast`, {
+      method: "POST",
+    }),
+  getPayrollSummary: () =>
+    request<{
+      pay_period: string;
+      total_regular_hours: number;
+      total_overtime_hours: number;
+      total_gross_payout: number;
+      employees: Array<Record<string, any>>;
+    }>("/api/operations/payroll"),
+
+  // 835 ERA Remittance, A/R Aging & Incident/Grievance Reporting
+  getEraAndAging: () =>
+    request<{
+      total_posted_era: number;
+      ar_aging: { "0_30": number; "31_60": number; "61_90": number; "90_plus": number };
+      remittances: Array<Record<string, any>>;
+      claims: Array<Record<string, any>>;
+    }>("/api/revenue-safety/era"),
+  postEraRemittance: (payload: {
+    claim_id: string;
+    payer_name: string;
+    check_eft_number: string;
+    billed_amount: number;
+    paid_amount: number;
+    carc_code?: string;
+    rarc_code?: string;
+  }) =>
+    request<Record<string, any>>("/api/revenue-safety/era", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  listIncidents: () =>
+    request<{ total: number; open_count: number; incidents: Array<Record<string, any>> }>(
+      "/api/revenue-safety/incidents",
+    ),
+  createIncident: (payload: {
+    client_id: string;
+    staff_id?: string | null;
+    incident_type: string;
+    severity: "LOW" | "MODERATE" | "HIGH" | "CRITICAL";
+    description: string;
+    immediate_action?: string;
+    dhs_reportable?: boolean;
+  }) =>
+    request<Record<string, any>>("/api/revenue-safety/incidents", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  resolveIncident: (incidentId: string) =>
+    request<Record<string, any>>(`/api/revenue-safety/incidents/${encodeURIComponent(incidentId)}/resolve`, {
+      method: "POST",
+    }),
+};
