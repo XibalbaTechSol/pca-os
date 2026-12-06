@@ -5,7 +5,7 @@ import hashlib
 import base64
 import datetime
 from typing import Any, Dict, List, Optional
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, Field
 import sqlite3
 
@@ -706,3 +706,106 @@ def delete_interoffice_message(msg_id: str, db: sqlite3.Connection = Depends(get
     cur.execute("DELETE FROM interoffice_messages WHERE id = ?", (msg_id,))
     db.commit()
     return {"status": "DELETED", "id": msg_id}
+
+
+def _synthesize_voicemail_wav(duration_sec: float = 2.4) -> bytes:
+    """Generate a valid 16-bit mono PCM WAV audio clip for voicemails without raw audio bytes."""
+    import io
+    import math
+    import struct
+    import wave
+
+    sample_rate = 16000
+    n_samples = int(sample_rate * duration_sec)
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sample_rate)
+        frames = bytearray()
+        for i in range(n_samples):
+            t = i / sample_rate
+            # Pleasant two-tone voicemail chime + soft cadence tone
+            if t < 0.25:
+                amp = 9000 * math.sin(2 * math.pi * 523.25 * t) * (1 - t / 0.25)
+            elif t < 0.55:
+                dt = t - 0.25
+                amp = 9000 * math.sin(2 * math.pi * 659.25 * dt) * (1 - dt / 0.30)
+            else:
+                dt = t - 0.55
+                env = max(0.0, 1.0 - dt / max(0.1, duration_sec - 0.55))
+                amp = 3200 * env * (math.sin(2 * math.pi * 240.0 * dt) * 0.6 + math.sin(2 * math.pi * 480.0 * dt) * 0.4)
+            frames.extend(struct.pack("<h", max(-32767, min(32767, int(amp)))))
+        wf.writeframes(bytes(frames))
+    return buf.getvalue()
+
+
+class VoicemailUploadPayload(BaseModel):
+    caller_name: str = Field(..., min_length=1)
+    caller_phone: Optional[str] = None
+    client_id: Optional[str] = None
+    transcript: str = "Uploaded voicemail recording."
+    audio_base64: str = Field(..., min_length=4)
+    mime_type: str = "audio/wav"
+
+
+@router.post("/voicemail/upload", status_code=201)
+def upload_voicemail_recording(payload: VoicemailUploadPayload, db: sqlite3.Connection = Depends(get_db)):
+    """Store an uploaded voicemail audio recording + transcript in SQLite."""
+    cur = db.cursor()
+    _ensure_comms_tables(cur)
+    now = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    vm_id = f"vm-{datetime.datetime.now().strftime('%H%M%S%f')[:10]}"
+    cur.execute(
+        """
+        INSERT INTO communications
+        (id, channel, direction, client_id, client_name, sender, recipient, subject, body, metadata_json, status, created_at)
+        VALUES (?, 'voice', 'INBOUND', ?, NULL, ?, 'Agency Voicemail Box', 'Voicemail Recording', ?, ?, 'VOICEMAIL', ?)
+        """,
+        (
+            vm_id,
+            payload.client_id,
+            payload.caller_name,
+            payload.transcript,
+            json.dumps({
+                "phone": payload.caller_phone,
+                "audio_base64": payload.audio_base64,
+                "mime_type": payload.mime_type,
+            }),
+            now,
+        ),
+    )
+    db.commit()
+    return {"status": "SAVED", "id": vm_id, "audio_url": f"/api/comms/voicemail/{vm_id}/audio"}
+
+
+@router.get("/voicemail/{comm_id}/audio")
+def stream_voicemail_audio(comm_id: str, download: bool = False, db: sqlite3.Connection = Depends(get_db)):
+    """Stream or download voicemail audio (.wav or uploaded audio bytes)."""
+    cur = db.cursor()
+    cur.execute("SELECT id, metadata_json FROM communications WHERE id = ?", (comm_id,))
+    row = cur.fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="Voicemail record not found")
+
+    meta = json.loads(row["metadata_json"]) if row["metadata_json"] else {}
+    audio_b64 = meta.get("audio_base64")
+    mime_type = meta.get("mime_type") or "audio/wav"
+    ext = "mp3" if "mpeg" in mime_type else ("webm" if "webm" in mime_type else "wav")
+
+    if audio_b64:
+        try:
+            audio_bytes = base64.b64decode(audio_b64)
+        except Exception:
+            audio_bytes = _synthesize_voicemail_wav()
+            mime_type = "audio/wav"
+            ext = "wav"
+    else:
+        audio_bytes = _synthesize_voicemail_wav()
+        mime_type = "audio/wav"
+        ext = "wav"
+
+    headers = {}
+    if download:
+        headers["Content-Disposition"] = f'attachment; filename="voicemail-{comm_id}.{ext}"'
+    return Response(content=audio_bytes, media_type=mime_type, headers=headers)

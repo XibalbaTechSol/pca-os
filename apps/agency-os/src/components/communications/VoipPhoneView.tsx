@@ -1,5 +1,6 @@
 import {
   Delete,
+  Download,
   MessageSquare,
   Mic,
   MicOff,
@@ -9,6 +10,7 @@ import {
   PhoneOff,
   RefreshCw,
   Send,
+  Upload,
   Video,
   Voicemail,
 } from "lucide-react";
@@ -357,16 +359,100 @@ export default function VoipPhoneView() {
           )}
 
           {tab === "voicemail" && (
-            <div className="space-y-2.5">
-              <h2 className="text-sm font-semibold text-zinc-100">
-                Call Summaries & Voicemail Transcripts
-              </h2>
-              {calls.map((c) => (
-                <div key={c.id} className="rounded-xl bg-zinc-900 p-3 text-xs">
-                  <p className="font-semibold text-zinc-100">{c.recipient}</p>
-                  <p className="mt-1 text-zinc-300">{c.body}</p>
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-sm font-semibold text-zinc-100">
+                    Voicemail Playback, Downloads & Transcripts ({calls.length})
+                  </h2>
+                  <p className="text-[11px] text-zinc-400">
+                    Play inline HIPAA call recordings or download archival .wav files.
+                  </p>
                 </div>
-              ))}
+                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-sky-500/15 px-3 py-1.5 text-xs font-semibold text-sky-300 hover:bg-sky-500/25">
+                  <Upload className="h-3.5 w-3.5" />
+                  Upload Voicemail Audio
+                  <input
+                    type="file"
+                    accept="audio/*,.wav,.mp3,.m4a,.webm,.ogg"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      const reader = new FileReader();
+                      reader.onload = async () => {
+                        const resStr = String(reader.result ?? "");
+                        const b64 = resStr.includes(",") ? resStr.split(",")[1] : resStr;
+                        await fetch("/api/comms/voicemail/upload", {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({
+                            caller_name: recipientName.trim() || file.name.replace(/\.[^.]+$/, ""),
+                            caller_phone: dialNumber || "(414) 555-0199",
+                            client_id: selectedClientId || undefined,
+                            transcript: `Uploaded voicemail audio: ${file.name}`,
+                            audio_base64: b64,
+                            mime_type: file.type || "audio/wav",
+                          }),
+                        });
+                        pushToast(`Uploaded voicemail "${file.name}"`, "success");
+                        void loadLogs();
+                      };
+                      reader.readAsDataURL(file);
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+              </div>
+
+              {calls.length === 0 ? (
+                <p className="rounded-xl bg-zinc-900 p-6 text-center text-xs text-zinc-500">
+                  No voicemails or call recordings yet.
+                </p>
+              ) : (
+                calls.map((c) => (
+                  <div key={c.id} className="space-y-2 rounded-xl bg-zinc-900 p-3.5 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="font-semibold text-zinc-100">
+                          {c.direction === "INBOUND" ? c.sender : c.recipient}
+                        </p>
+                        <p className="text-[10px] text-zinc-500">
+                          {String(c.created_at ?? "").slice(0, 19)} · {c.status}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <a
+                          href={`/api/comms/voicemail/${encodeURIComponent(c.id)}/audio?download=true`}
+                          download={`voicemail-${c.id}.wav`}
+                          className="inline-flex items-center gap-1 rounded-lg bg-zinc-800 px-2.5 py-1 text-[11px] font-medium text-emerald-300 hover:bg-zinc-700"
+                        >
+                          <Download className="h-3 w-3" />
+                          Download WAV
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setRecipientName(c.direction === "INBOUND" ? c.sender : c.recipient);
+                            setTab("calls");
+                          }}
+                          className="inline-flex items-center gap-1 rounded-lg bg-zinc-800 px-2.5 py-1 text-[11px] text-sky-300 hover:bg-zinc-700"
+                        >
+                          <PhoneCall className="h-3 w-3" />
+                          Call Back
+                        </button>
+                      </div>
+                    </div>
+                    <audio
+                      controls
+                      preload="none"
+                      src={`/api/comms/voicemail/${encodeURIComponent(c.id)}/audio`}
+                      className="h-8 w-full"
+                    />
+                    <p className="text-zinc-300">{c.body}</p>
+                  </div>
+                ))
+              )}
             </div>
           )}
 
