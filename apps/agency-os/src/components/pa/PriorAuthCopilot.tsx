@@ -62,8 +62,8 @@ export default function PriorAuthCopilot({
             onChange={(e) => void loadPAWalkthrough(e.target.value)}
             className="rounded-xl bg-zinc-800 px-3.5 py-2 text-sm text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]"
           >
-            {(wt?.available_clients ?? []).map((c) => (
-              <option key={c.id} value={c.id}>
+            {(wt?.available_clients ?? []).map((c, idx) => (
+              <option key={`${c.id}-${idx}`} value={c.id}>
                 {c.name} ({c.stage})
               </option>
             ))}

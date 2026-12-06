@@ -14,8 +14,9 @@ import {
   ShieldCheck,
   UserCheck,
 } from "lucide-react";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import type { z } from "zod";
+import { api } from "@/lib/api";
 import { useAgencyStore } from "@/store/agencyStore";
 import {
   carePlanMatrixSchema,
@@ -524,9 +525,58 @@ function PdfSignatureViewerView(props: z.infer<typeof pdfSignatureViewerSchema>)
   };
 
   const isSigned = localSigned || props.status === "SIGNED";
+  const dashboard = useAgencyStore((s) => s.dashboard);
+  const pushToast = useAgencyStore((s) => s.pushToast);
+  const [autofillClientId, setAutofillClientId] = useState(
+    () =>
+      dashboard?.new_clients.find(
+        (c) => c.name.toLowerCase() === props.clientName.toLowerCase(),
+      )?.id ??
+      dashboard?.new_clients[0]?.id ??
+      "c-arthur",
+  );
+  const [activePdfUrl, setActivePdfUrl] = useState(props.pdfUrl);
+  const [autofilling, setAutofilling] = useState(false);
+
+  useEffect(() => {
+    setActivePdfUrl(props.pdfUrl);
+  }, [props.pdfUrl]);
+
+  useEffect(() => {
+    const onRightClickAutofill = (ev: Event) => {
+      const detail = (ev as CustomEvent).detail as { id?: string; name?: string; entity_type?: string } | undefined;
+      if (!detail) return;
+      if (detail.name) setTypedName(detail.name);
+      if (detail.entity_type === "client" && detail.id) {
+        setAutofillClientId(detail.id);
+      }
+    };
+    window.addEventListener("pca:autofill-contact", onRightClickAutofill);
+    return () => window.removeEventListener("pca:autofill-contact", onRightClickAutofill);
+  }, []);
+
+  const handleAutofillPdf = async () => {
+    if (!autofillClientId) return;
+    setAutofilling(true);
+    try {
+      const res = await api.autofillForm({
+        form_number: props.formNumber,
+        client_id: autofillClientId,
+      });
+      const nextUrl = res.pdf_url || `${props.pdfUrl}${props.pdfUrl.includes("?") ? "&" : "?"}autofill=${Date.now()}`;
+      setActivePdfUrl(nextUrl);
+      const cl = dashboard?.new_clients.find((c) => c.id === autofillClientId);
+      if (cl?.name) setTypedName(cl.name);
+      pushToast(`Auto-filled ${props.formNumber} PDF with ${cl?.name ?? autofillClientId}'s EHR data`, "success");
+    } catch (err) {
+      pushToast(`PDF auto-fill: ${err instanceof Error ? err.message : String(err)}`, "info");
+    } finally {
+      setAutofilling(false);
+    }
+  };
 
   return (
-    <div className="rounded-2xl bg-zinc-800 p-4">
+    <div data-pdf-viewer="true" className="rounded-2xl bg-zinc-800 p-4">
       <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
@@ -549,21 +599,44 @@ function PdfSignatureViewerView(props: z.infer<typeof pdfSignatureViewerSchema>)
             Client: {props.clientName} · Signer Role: {props.signerRole ?? "RN / Client / Authorized Rep"}
           </p>
         </div>
-        <a
-          href={props.pdfUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-zinc-700"
-        >
-          <ExternalLink className="h-3.5 w-3.5 text-[#00bbff]" />
-          Open PDF
-        </a>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <select
+            value={autofillClientId}
+            onChange={(e) => setAutofillClientId(e.target.value)}
+            aria-label="Select Client to Auto-Fill PDF"
+            className="rounded-lg bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-200 outline-none focus:ring-1 focus:ring-[#00bbff]"
+          >
+            {(dashboard?.new_clients ?? []).map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            disabled={autofilling}
+            onClick={() => void handleAutofillPdf()}
+            className="inline-flex items-center gap-1 rounded-lg bg-[#00bbff] px-2.5 py-1.5 text-xs font-semibold text-black transition hover:bg-[#33c9ff] disabled:opacity-50"
+          >
+            <RefreshCw className={`h-3 w-3 ${autofilling ? "animate-spin" : ""}`} />
+            {autofilling ? "Filling..." : "Auto-Fill PDF"}
+          </button>
+          <a
+            href={activePdfUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-zinc-700"
+          >
+            <ExternalLink className="h-3.5 w-3.5 text-[#00bbff]" />
+            Open PDF
+          </a>
+        </div>
       </div>
 
       {/* Live PDF Viewer Frame */}
       <div className="overflow-hidden rounded-xl bg-zinc-950">
         <iframe
-          src={props.pdfUrl}
+          src={activePdfUrl}
           title={`${props.formNumber} — ${props.title}`}
           className="h-[380px] w-full border-0 bg-zinc-900"
         />

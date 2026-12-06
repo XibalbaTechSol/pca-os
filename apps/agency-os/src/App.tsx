@@ -458,13 +458,13 @@ export default function App() {
           </>
         )}
 
-        {/* Toast Stack (top-right so it never intercepts bottom-right controls) */}
+        {/* Google-Style Bottom-Center Snackbar Toasts (never intercepts top-right headers or bottom-right AI button) */}
         {toasts.length > 0 && (
-          <div className="fixed right-4 top-4 z-50 space-y-2">
+          <div className="pointer-events-none fixed bottom-5 left-1/2 z-50 flex -translate-x-1/2 flex-col items-center gap-2">
             {toasts.map((t) => (
               <div
                 key={t.id}
-                className={`flex items-center gap-3 rounded-xl px-4 py-2.5 text-xs font-medium shadow-lg ${
+                className={`pointer-events-auto flex items-center gap-3 rounded-xl px-4 py-2.5 text-xs font-medium shadow-lg ${
                   t.tone === "success"
                     ? "bg-emerald-950/95 text-emerald-300 ring-1 ring-emerald-500/30"
                     : t.tone === "error"
