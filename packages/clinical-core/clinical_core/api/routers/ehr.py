@@ -39,6 +39,225 @@ class ClinicalVariancePayload(BaseModel):
     escalate_to_rn: bool = True
 
 
+def _generate_mrn() -> str:
+    import secrets
+    year = datetime.date.today().year
+    return f"MRN-WI-{year}-{secrets.randbelow(900000) + 100000}"
+
+
+def _ensure_ehr_columns(cur: sqlite3.Cursor) -> None:
+    cur.execute("PRAGMA table_info(clients)")
+    cols = {r[1] for r in cur.fetchall()}
+    if "mrn" not in cols:
+        cur.execute("ALTER TABLE clients ADD COLUMN mrn TEXT")
+    if "medical_profile_json" not in cols:
+        cur.execute("ALTER TABLE clients ADD COLUMN medical_profile_json TEXT DEFAULT '{}'")
+
+
+class ClientCreateEHRPayload(BaseModel):
+    name: str = Field(..., min_length=2)
+    mrn: Optional[str] = None
+    dob: Optional[str] = None
+    medicaid_id: Optional[str] = None
+    phone: Optional[str] = None
+    address: Optional[str] = None
+    emergency_contact: Optional[str] = None
+    physician: Optional[str] = None
+    payer_name: Optional[str] = "Wisconsin ForwardHealth"
+    assigned_rn: Optional[str] = "Rachel Vance, RN"
+    assigned_pcw: Optional[str] = None
+    diagnoses: Optional[List[Any]] = None
+    medical_profile: Optional[Dict[str, Any]] = None
+    notes: Optional[str] = None
+
+
+class ClientUpdateEHRPayload(BaseModel):
+    name: Optional[str] = None
+    mrn: Optional[str] = None
+    dob: Optional[str] = None
+    medicaid_id: Optional[str] = None
+    phone: Optional[str] = None
+    address: Optional[str] = None
+    emergency_contact: Optional[str] = None
+    physician: Optional[str] = None
+    payer_name: Optional[str] = None
+    assigned_rn: Optional[str] = None
+    assigned_pcw: Optional[str] = None
+    status: Optional[str] = None
+    diagnoses: Optional[List[Any]] = None
+    medical_profile: Optional[Dict[str, Any]] = None
+    notes: Optional[str] = None
+
+
+class ClinicalNoteCreatePayload(BaseModel):
+    note_type: str = "Progress Note"
+    author: str = "Rachel Vance, RN"
+    title: Optional[str] = None
+    body: str = Field(..., min_length=1)
+
+
+@router.post("/clients", status_code=201)
+def create_ehr_client(payload: ClientCreateEHRPayload, db: sqlite3.Connection = Depends(get_db)):
+    """Create a new client chart with auto-generated MRN, contact info, and full medical profile."""
+    import uuid
+    cid = f"c-{uuid.uuid4().hex[:8]}"
+    mrn = payload.mrn or _generate_mrn()
+    now = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    cur = db.cursor()
+    _ensure_ehr_columns(cur)
+    cur.execute(
+        """
+        INSERT INTO clients
+        (id, mrn, name, dob, medicaid_id, phone, address, emergency_contact, physician,
+         payer_name, assigned_rn, assigned_pcw, status, diagnoses_json, medical_profile_json, notes, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Active', ?, ?, ?, ?, ?)
+        """,
+        (
+            cid, mrn, payload.name, payload.dob, payload.medicaid_id, payload.phone,
+            payload.address, payload.emergency_contact, payload.physician,
+            payload.payer_name, payload.assigned_rn, payload.assigned_pcw,
+            json.dumps(payload.diagnoses or []), json.dumps(payload.medical_profile or {}),
+            payload.notes or "", now, now,
+        ),
+    )
+    if payload.notes:
+        cur.execute(
+            "INSERT INTO clinical_notes (id, client_id, note_type, author, title, body, created_at) "
+            "VALUES (?, ?, 'Intake Clinical Summary', ?, 'Initial Chart Note', ?, ?)",
+            (f"cn-{uuid.uuid4().hex[:8]}", cid, payload.assigned_rn or "Rachel Vance, RN", payload.notes, now),
+        )
+    db.commit()
+    return {"status": "SUCCESS", "id": cid, "mrn": mrn, "name": payload.name, "created_at": now}
+
+
+@router.post("/{client_id}/generate-mrn")
+def generate_client_mrn(client_id: str, db: sqlite3.Connection = Depends(get_db)):
+    """Generate and persist a unique Medical Record Number (MRN) for a client."""
+    cur = db.cursor()
+    _ensure_ehr_columns(cur)
+    cur.execute("SELECT id FROM clients WHERE id = ?", (client_id,))
+    if not cur.fetchone():
+        raise HTTPException(status_code=404, detail="Client chart not found")
+    mrn = _generate_mrn()
+    now = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    cur.execute("UPDATE clients SET mrn = ?, updated_at = ? WHERE id = ?", (mrn, now, client_id))
+    db.commit()
+    return {"status": "SUCCESS", "client_id": client_id, "mrn": mrn}
+
+
+@router.put("/{client_id}")
+def update_ehr_client(client_id: str, payload: ClientUpdateEHRPayload, db: sqlite3.Connection = Depends(get_db)):
+    """Update client contact info, MRN, care team, diagnoses, and full medical profile."""
+    cur = db.cursor()
+    _ensure_ehr_columns(cur)
+    cur.execute("SELECT * FROM clients WHERE id = ?", (client_id,))
+    row = cur.fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="Client chart not found")
+
+    existing = dict(row)
+    now = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    cur.execute(
+        """
+        UPDATE clients SET
+            mrn = ?, name = ?, dob = ?, medicaid_id = ?, phone = ?, address = ?,
+            emergency_contact = ?, physician = ?, payer_name = ?,
+            assigned_rn = ?, assigned_pcw = ?, status = ?, diagnoses_json = ?,
+            medical_profile_json = ?, notes = ?, updated_at = ?
+        WHERE id = ?
+        """,
+        (
+            payload.mrn if payload.mrn is not None else existing.get("mrn"),
+            payload.name if payload.name is not None else existing["name"],
+            payload.dob if payload.dob is not None else existing.get("dob"),
+            payload.medicaid_id if payload.medicaid_id is not None else existing.get("medicaid_id"),
+            payload.phone if payload.phone is not None else existing.get("phone"),
+            payload.address if payload.address is not None else existing.get("address"),
+            payload.emergency_contact if payload.emergency_contact is not None else existing.get("emergency_contact"),
+            payload.physician if payload.physician is not None else existing.get("physician"),
+            payload.payer_name if payload.payer_name is not None else existing.get("payer_name"),
+            payload.assigned_rn if payload.assigned_rn is not None else existing.get("assigned_rn"),
+            payload.assigned_pcw if payload.assigned_pcw is not None else existing.get("assigned_pcw"),
+            payload.status if payload.status is not None else existing.get("status"),
+            json.dumps(payload.diagnoses) if payload.diagnoses is not None else existing.get("diagnoses_json", "[]"),
+            json.dumps(payload.medical_profile) if payload.medical_profile is not None else existing.get("medical_profile_json", "{}"),
+            payload.notes if payload.notes is not None else existing.get("notes"),
+            now,
+            client_id,
+        ),
+    )
+    db.commit()
+    return get_client_chart(client_id, db)
+
+
+def _ensure_note_columns(cur: sqlite3.Cursor) -> None:
+    cur.execute("PRAGMA table_info(clinical_notes)")
+    cols = {r[1] for r in cur.fetchall()}
+    if "pinned" not in cols:
+        cur.execute("ALTER TABLE clinical_notes ADD COLUMN pinned INTEGER DEFAULT 0")
+
+
+@router.get("/{client_id}/notes")
+def list_clinical_notes(client_id: str, db: sqlite3.Connection = Depends(get_db)):
+    cur = db.cursor()
+    _ensure_note_columns(cur)
+    cur.execute(
+        "SELECT * FROM clinical_notes WHERE client_id = ? ORDER BY pinned DESC, created_at DESC",
+        (client_id,),
+    )
+    notes = [dict(r) for r in cur.fetchall()]
+    return {"total": len(notes), "notes": notes}
+
+
+@router.post("/{client_id}/notes/{note_id}/pin")
+def toggle_clinical_note_pin(client_id: str, note_id: str, db: sqlite3.Connection = Depends(get_db)):
+    cur = db.cursor()
+    _ensure_note_columns(cur)
+    cur.execute("SELECT pinned FROM clinical_notes WHERE id = ? AND client_id = ?", (note_id, client_id))
+    row = cur.fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="Note not found")
+    new_val = 0 if row["pinned"] else 1
+    cur.execute("UPDATE clinical_notes SET pinned = ? WHERE id = ?", (new_val, note_id))
+    db.commit()
+    return {"status": "OK", "id": note_id, "pinned": bool(new_val)}
+
+
+@router.delete("/{client_id}/notes/{note_id}")
+def delete_clinical_note(client_id: str, note_id: str, db: sqlite3.Connection = Depends(get_db)):
+    cur = db.cursor()
+    cur.execute("DELETE FROM clinical_notes WHERE id = ? AND client_id = ?", (note_id, client_id))
+    db.commit()
+    return {"status": "DELETED", "id": note_id}
+
+
+@router.post("/{client_id}/notes", status_code=201)
+def add_clinical_note(client_id: str, payload: ClinicalNoteCreatePayload, db: sqlite3.Connection = Depends(get_db)):
+    """Add a timestamped clinical/progress note to a client's EHR chart."""
+    import uuid
+    cur = db.cursor()
+    cur.execute("SELECT name FROM clients WHERE id = ?", (client_id,))
+    row = cur.fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="Client chart not found")
+
+    nid = f"cn-{uuid.uuid4().hex[:8]}"
+    now = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    cur.execute(
+        "INSERT INTO clinical_notes (id, client_id, note_type, author, title, body, created_at) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?)",
+        (nid, client_id, payload.note_type, payload.author, payload.title or payload.note_type, payload.body, now),
+    )
+    cur.execute(
+        "INSERT INTO audit_logs (id, timestamp, actor, action, resource_type, resource_id, details_json, ip_address) "
+        "VALUES (?, ?, ?, 'ADD_CLINICAL_NOTE', 'CLIENT_CHART', ?, ?, '127.0.0.1')",
+        (f"log-{uuid.uuid4().hex[:8]}", now, payload.author, client_id, json.dumps({"note_id": nid, "type": payload.note_type})),
+    )
+    db.commit()
+    cur.execute("SELECT * FROM clinical_notes WHERE id = ?", (nid,))
+    return dict(cur.fetchone())
+
+
 @router.get("/clients")
 def list_ehr_clients(db: sqlite3.Connection = Depends(get_db)):
     """List all client charts in the EHR."""
@@ -61,10 +280,20 @@ def get_client_chart(client_id: str, db: sqlite3.Connection = Depends(get_db)):
     chart["diagnoses"] = json.loads(chart["diagnoses_json"]) if chart.get("diagnoses_json") else []
     chart["medications"] = json.loads(chart["medications_json"]) if chart.get("medications_json") else []
     chart["vitals"] = json.loads(chart["vitals_json"]) if chart.get("vitals_json") else {}
+    chart["medicalProfile"] = (
+        json.loads(chart["medical_profile_json"])
+        if chart.get("medical_profile_json")
+        else {}
+    )
 
     # Query vault documents
     cur.execute("SELECT id, name, doc_type, source, file_hash, created_at FROM vault_documents WHERE client_id = ? ORDER BY created_at DESC", (client_id,))
     chart["savedFiles"] = [dict(r) for r in cur.fetchall()]
+
+    # Query timestamped clinical notes (pinned first, Insightly style)
+    _ensure_note_columns(cur)
+    cur.execute("SELECT * FROM clinical_notes WHERE client_id = ? ORDER BY pinned DESC, created_at DESC", (client_id,))
+    chart["clinicalNotes"] = [dict(r) for r in cur.fetchall()]
 
     return chart
 

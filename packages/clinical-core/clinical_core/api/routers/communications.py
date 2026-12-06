@@ -30,6 +30,106 @@ class SendEmailPayload(BaseModel):
     subject: str
     body: str
     client_id: Optional[str] = None
+    cc_email: Optional[str] = None
+
+
+class EndCallPayload(BaseModel):
+    duration_seconds: int = Field(..., ge=0)
+    notes: Optional[str] = None
+
+
+class FaxCoverPagePayload(BaseModel):
+    label: str = Field(..., min_length=1)
+    agency_header: str = "Personal Care Agency OS · Clinical Operations"
+    subject: str = Field(..., min_length=1)
+    body: str = ""
+    confidentiality_footer: str = "CONFIDENTIAL HIPAA NOTICE: Protected Health Information (PHI) enclosed."
+
+
+def _ensure_comms_tables(cur: sqlite3.Cursor) -> None:
+    cur.execute("PRAGMA table_info(communications)")
+    cols = {r[1] for r in cur.fetchall()}
+    if "is_starred" not in cols:
+        cur.execute("ALTER TABLE communications ADD COLUMN is_starred INTEGER DEFAULT 0")
+    if "is_read" not in cols:
+        cur.execute("ALTER TABLE communications ADD COLUMN is_read INTEGER DEFAULT 0")
+    cur.execute(
+        """
+        CREATE TABLE IF NOT EXISTS fax_cover_pages (
+            id TEXT PRIMARY KEY,
+            label TEXT NOT NULL,
+            agency_header TEXT NOT NULL,
+            subject TEXT NOT NULL,
+            body TEXT NOT NULL,
+            confidentiality_footer TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        )
+        """
+    )
+    cur.execute(
+        """
+        CREATE TABLE IF NOT EXISTS interoffice_messages (
+            id TEXT PRIMARY KEY,
+            room_type TEXT NOT NULL DEFAULT 'channel',
+            room_id TEXT NOT NULL,
+            sender_id TEXT NOT NULL,
+            sender_name TEXT NOT NULL,
+            sender_role TEXT NOT NULL,
+            recipient_id TEXT,
+            recipient_name TEXT,
+            client_id TEXT,
+            client_name TEXT,
+            body TEXT NOT NULL,
+            is_urgent INTEGER NOT NULL DEFAULT 0,
+            is_pinned INTEGER NOT NULL DEFAULT 0,
+            created_at TEXT NOT NULL
+        )
+        """
+    )
+    cur.execute("SELECT COUNT(*) FROM interoffice_messages")
+    if cur.fetchone()[0] == 0:
+        now = datetime.datetime.now(datetime.timezone.utc)
+        seed_msgs = [
+            (
+                "io-seed-1", "channel", "general", "rn-rachel", "Rachel Vance, RN", "RN Supervisor",
+                None, None, None, None,
+                "Good morning team! Reminder: all 60-day supervisory visits for Milwaukee County clients are due before Friday 5 PM. Tag #rn-supervision if any care plan changes are needed.",
+                0, 1, (now - datetime.timedelta(hours=4)).isoformat(),
+            ),
+            (
+                "io-seed-2", "channel", "rn-supervision", "staff-dana", "Dana Whitfield, PCW", "Personal Care Worker",
+                None, None, "c-arthur", "Arthur Pendelton",
+                "Arthur reported mild lower-extremity swelling during morning bathing assist. Vitals stable (BP 128/78), elevated legs per care plan. Flagging RN for review.",
+                1, 1, (now - datetime.timedelta(hours=2, minutes=15)).isoformat(),
+            ),
+            (
+                "io-seed-3", "channel", "dispatch-evv", "admin-ops", "Elena Rostova, Admin", "Operations Director",
+                None, None, "c-martha", "Martha Washington",
+                "EVV check: Please verify GPS clock-in exceptions in Sandata Visit Maintenance before 4 PM batch cutoff so T1019 claims scrub cleanly.",
+                0, 0, (now - datetime.timedelta(hours=1, minutes=30)).isoformat(),
+            ),
+            (
+                "io-seed-4", "channel", "billing-pa", "billing-lead", "Marcus Thorne, CPC", "Billing & PA Specialist",
+                None, None, "c-arthur", "Arthur Pendelton",
+                "ForwardHealth PA renewal packet (F-11133 + CMS-485) is ready for physician e-signature. Once signed, I will submit to ForwardHealth portal.",
+                0, 0, (now - datetime.timedelta(minutes=45)).isoformat(),
+            ),
+            (
+                "io-seed-5", "dm", "dm:staff-dana", "rn-rachel", "Rachel Vance, RN", "RN Supervisor",
+                "staff-dana", "Dana Whitfield, PCW", "c-arthur", "Arthur Pendelton",
+                "Thanks for flagging Arthur's swelling early, Dana! I added a 60-day supervisory follow-up on the Nurse Calendar and notified Dr. Marcus Vance.",
+                0, 0, (now - datetime.timedelta(minutes=20)).isoformat(),
+            ),
+        ]
+        cur.executemany(
+            """
+            INSERT INTO interoffice_messages
+            (id, room_type, room_id, sender_id, sender_name, sender_role,
+             recipient_id, recipient_name, client_id, client_name, body, is_urgent, is_pinned, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            seed_msgs,
+        )
 
 
 class InitiateCallPayload(BaseModel):
@@ -57,6 +157,7 @@ class SendMessagePayload(BaseModel):
 def get_comms_logs(channel: Optional[str] = None, client_id: Optional[str] = None, db: sqlite3.Connection = Depends(get_db)):
     """Retrieve full omnichannel communication log."""
     cur = db.cursor()
+    _ensure_comms_tables(cur)
     query = "SELECT * FROM communications WHERE 1=1"
     params = []
     if channel:
@@ -188,6 +289,128 @@ def initiate_call(payload: InitiateCallPayload, db: sqlite3.Connection = Depends
     return {"status": "COMPLETED", "call_id": comm_id, "duration_seconds": 192, "timestamp": now}
 
 
+@router.post("/voice/call/{call_id}/end")
+def end_call(call_id: str, payload: EndCallPayload, db: sqlite3.Connection = Depends(get_db)):
+    """Finalize an active VoIP call with its true elapsed duration in SQLite."""
+    cur = db.cursor()
+    cur.execute("SELECT recipient, metadata_json FROM communications WHERE id = ?", (call_id,))
+    row = cur.fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="Call record not found")
+    mins, secs = divmod(payload.duration_seconds, 60)
+    meta = json.loads(row["metadata_json"]) if row["metadata_json"] else {}
+    meta["duration_seconds"] = payload.duration_seconds
+    body = f"VoIP call completed with {row['recipient']}. Duration: {mins}m {secs}s."
+    if payload.notes:
+        body += f" Notes: {payload.notes}"
+    cur.execute(
+        "UPDATE communications SET body = ?, metadata_json = ?, status = 'COMPLETED' WHERE id = ?",
+        (body, json.dumps(meta), call_id),
+    )
+    db.commit()
+    return {"status": "COMPLETED", "call_id": call_id, "duration_seconds": payload.duration_seconds}
+
+
+@router.post("/{comm_id}/star")
+def toggle_comm_star(comm_id: str, db: sqlite3.Connection = Depends(get_db)):
+    """Persist Gmail-style star toggle in SQLite."""
+    cur = db.cursor()
+    _ensure_comms_tables(cur)
+    cur.execute("SELECT is_starred FROM communications WHERE id = ?", (comm_id,))
+    row = cur.fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="Communication not found")
+    new_val = 0 if row["is_starred"] else 1
+    cur.execute("UPDATE communications SET is_starred = ? WHERE id = ?", (new_val, comm_id))
+    db.commit()
+    return {"status": "OK", "id": comm_id, "is_starred": bool(new_val)}
+
+
+@router.post("/{comm_id}/read")
+def mark_comm_read(comm_id: str, db: sqlite3.Connection = Depends(get_db)):
+    """Persist Gmail-style read status in SQLite."""
+    cur = db.cursor()
+    _ensure_comms_tables(cur)
+    cur.execute("UPDATE communications SET is_read = 1 WHERE id = ?", (comm_id,))
+    db.commit()
+    return {"status": "OK", "id": comm_id, "is_read": True}
+
+
+@router.get("/fax/covers")
+def list_fax_covers(db: sqlite3.Connection = Depends(get_db)):
+    """List persisted SRFax custom cover pages (seeds official WI HIPAA templates if empty)."""
+    cur = db.cursor()
+    _ensure_comms_tables(cur)
+    cur.execute("SELECT * FROM fax_cover_pages ORDER BY created_at DESC")
+    rows = [dict(r) for r in cur.fetchall()]
+    if not rows:
+        now = datetime.datetime.now(datetime.timezone.utc).isoformat()
+        defaults = [
+            (
+                "cov-hipaa-med",
+                "SRFax HIPAA Confidential Medical",
+                "Personal Care Agency OS · Wisconsin Medicaid Personal Care (DHS 105.17)",
+                "HIPAA FAX: Physician Face-to-Face (42 CFR 440.70) & Personal Care Orders",
+                "Please review, sign, and return the attached Face-to-Face evaluation and Personal Care Orders to our HIPAA fax line (414) 555-0199.",
+                "CONFIDENTIALITY NOTICE: This facsimile contains Protected Health Information (PHI) governed by HIPAA (45 CFR Parts 160 & 164).",
+                now,
+            ),
+            (
+                "cov-cms485",
+                "CMS-485 Physician Signature",
+                "Personal Care Agency OS · Clinical RN Supervision Desk",
+                "HIPAA FAX: 60-Day Plan of Care (CMS-485) Physician Signature Request",
+                "Attached is the 60-day Home Health Certification & Plan of Care (CMS-485). Please sign and return via HIPAA fax.",
+                "CONFIDENTIAL PHI — Return signed CMS-485 to SRFax HIPAA line (414) 555-0199.",
+                now,
+            ),
+            (
+                "cov-roi",
+                "Medical Records (F-82009 ROI)",
+                "Personal Care Agency OS · Medical Records & Intake",
+                "HIPAA FAX: Medical Records Request (Signed F-82009 ROI Attached)",
+                "Requesting H&P, medication list, and recent Face-to-Face notes per signed Wisconsin DHS F-82009 HIPAA Release of Information.",
+                "CONFIDENTIAL PHI — Enclosed signed patient authorization (WI DHS F-82009).",
+                now,
+            ),
+        ]
+        cur.executemany(
+            "INSERT INTO fax_cover_pages (id, label, agency_header, subject, body, confidentiality_footer, created_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?)",
+            defaults,
+        )
+        db.commit()
+        cur.execute("SELECT * FROM fax_cover_pages ORDER BY created_at DESC")
+        rows = [dict(r) for r in cur.fetchall()]
+    return {"total": len(rows), "covers": rows}
+
+
+@router.post("/fax/covers", status_code=201)
+def create_fax_cover(payload: FaxCoverPagePayload, db: sqlite3.Connection = Depends(get_db)):
+    import uuid
+    cur = db.cursor()
+    _ensure_comms_tables(cur)
+    cid = f"cov-{uuid.uuid4().hex[:8]}"
+    now = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    cur.execute(
+        "INSERT INTO fax_cover_pages (id, label, agency_header, subject, body, confidentiality_footer, created_at) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?)",
+        (cid, payload.label, payload.agency_header, payload.subject, payload.body, payload.confidentiality_footer, now),
+    )
+    db.commit()
+    cur.execute("SELECT * FROM fax_cover_pages WHERE id = ?", (cid,))
+    return dict(cur.fetchone())
+
+
+@router.delete("/fax/covers/{cover_id}")
+def delete_fax_cover(cover_id: str, db: sqlite3.Connection = Depends(get_db)):
+    cur = db.cursor()
+    _ensure_comms_tables(cur)
+    cur.execute("DELETE FROM fax_cover_pages WHERE id = ?", (cover_id,))
+    db.commit()
+    return {"status": "DELETED", "id": cover_id}
+
+
 @router.post("/video/room", status_code=201)
 def create_video_room(payload: VideoRoomCreatePayload, db: sqlite3.Connection = Depends(get_db)):
     """Provision a HIPAA-compliant WebRTC telehealth examination room."""
@@ -276,3 +499,210 @@ def test_voip_configuration(payload: TestVoipPayload):
         "packet_loss_pct": 0.0,
         "verified_at": datetime.datetime.now(datetime.timezone.utc).isoformat()
     }
+
+
+INTEROFFICE_CHANNELS = [
+    {"id": "general", "name": "general", "label": "# general", "description": "Agency-wide announcements & shift updates"},
+    {"id": "rn-supervision", "name": "rn-supervision", "label": "# rn-supervision", "description": "RN clinical escalations, 60-day visits & care plan changes"},
+    {"id": "dispatch-evv", "name": "dispatch-evv", "label": "# dispatch-evv", "description": "EVV exceptions, Sandata sync & shift coverage"},
+    {"id": "billing-pa", "name": "billing-pa", "label": "# billing-pa", "description": "Prior Authorizations, ForwardHealth & 837P claims"},
+    {"id": "urgent-handoff", "name": "urgent-handoff", "label": "# urgent-handoff", "description": "Stat clinical handoffs & incident escalations"},
+]
+
+
+class InterofficeMessagePayload(BaseModel):
+    room_type: str = Field("channel", pattern="^(channel|dm)$")
+    room_id: str = Field(..., min_length=1)
+    sender_id: str = "rn-rachel"
+    sender_name: str = "Rachel Vance, RN"
+    sender_role: str = "RN Supervisor"
+    recipient_id: Optional[str] = None
+    recipient_name: Optional[str] = None
+    client_id: Optional[str] = None
+    body: str = Field(..., min_length=1)
+    is_urgent: bool = False
+    sync_to_ehr: bool = False
+
+
+@router.get("/interoffice/rooms")
+def list_interoffice_rooms(db: sqlite3.Connection = Depends(get_db)):
+    """List agency team channels and direct message threads backed by staff_roster."""
+    cur = db.cursor()
+    _ensure_comms_tables(cur)
+    db.commit()
+
+    cur.execute(
+        "SELECT room_id, COUNT(*) AS cnt, MAX(created_at) AS last_at, SUM(is_urgent) AS urgent_cnt "
+        "FROM interoffice_messages GROUP BY room_id"
+    )
+    stats = {r["room_id"]: dict(r) for r in cur.fetchall()}
+
+    channels = []
+    for ch in INTEROFFICE_CHANNELS:
+        st = stats.get(ch["id"], {})
+        channels.append({
+            **ch,
+            "message_count": st.get("cnt", 0),
+            "urgent_count": st.get("urgent_cnt", 0) or 0,
+            "last_activity": st.get("last_at"),
+        })
+
+    # Staff directory for 1-on-1 DMs
+    cur.execute("SELECT id, name, role, phone, email, status FROM staff_roster ORDER BY name ASC")
+    staff_rows = [dict(r) for r in cur.fetchall()]
+    builtin_staff = [
+        {"id": "rn-rachel", "name": "Rachel Vance, RN", "role": "RN Supervisor", "status": "ACTIVE"},
+        {"id": "admin-ops", "name": "Elena Rostova, Admin", "role": "Operations Director", "status": "ACTIVE"},
+        {"id": "billing-lead", "name": "Marcus Thorne, CPC", "role": "Billing & PA Specialist", "status": "ACTIVE"},
+    ]
+    seen_ids = set()
+    employees = []
+    for s in builtin_staff + staff_rows:
+        if s["id"] in seen_ids:
+            continue
+        seen_ids.add(s["id"])
+        room_id = f"dm:{s['id']}"
+        st = stats.get(room_id, {})
+        employees.append({
+            "id": s["id"],
+            "room_id": room_id,
+            "name": s["name"],
+            "role": s.get("role") or "Agency Staff",
+            "status": s.get("status") or "ACTIVE",
+            "message_count": st.get("cnt", 0),
+            "urgent_count": st.get("urgent_cnt", 0) or 0,
+            "last_activity": st.get("last_at"),
+        })
+
+    return {"channels": channels, "employees": employees}
+
+
+@router.get("/interoffice/messages")
+def list_interoffice_messages(
+    room_id: Optional[str] = None,
+    search: Optional[str] = None,
+    pinned_only: bool = False,
+    db: sqlite3.Connection = Depends(get_db),
+):
+    """Fetch interoffice messages for a channel or direct message room."""
+    cur = db.cursor()
+    _ensure_comms_tables(cur)
+    db.commit()
+
+    query = "SELECT * FROM interoffice_messages WHERE 1=1"
+    params: List[Any] = []
+    if room_id:
+        query += " AND room_id = ?"
+        params.append(room_id)
+    if pinned_only:
+        query += " AND is_pinned = 1"
+    if search and search.strip():
+        like = f"%{search.strip()}%"
+        query += " AND (body LIKE ? OR sender_name LIKE ? OR COALESCE(client_name, '') LIKE ?)"
+        params.extend([like, like, like])
+    query += " ORDER BY created_at ASC"
+    cur.execute(query, tuple(params))
+    rows = [dict(r) for r in cur.fetchall()]
+    return {"total": len(rows), "room_id": room_id, "messages": rows}
+
+
+@router.post("/interoffice/messages", status_code=201)
+def post_interoffice_message(payload: InterofficeMessagePayload, db: sqlite3.Connection = Depends(get_db)):
+    """Post an internal agency channel message or employee DM, optionally syncing to Client EHR."""
+    cur = db.cursor()
+    _ensure_comms_tables(cur)
+    now = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    msg_id = f"io-{datetime.datetime.now().strftime('%H%M%S%f')[:10]}"
+
+    client_name: Optional[str] = None
+    if payload.client_id:
+        cur.execute("SELECT name FROM clients WHERE id = ?", (payload.client_id,))
+        c_row = cur.fetchone()
+        if c_row:
+            client_name = c_row["name"]
+
+    cur.execute(
+        """
+        INSERT INTO interoffice_messages
+        (id, room_type, room_id, sender_id, sender_name, sender_role,
+         recipient_id, recipient_name, client_id, client_name, body, is_urgent, is_pinned, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)
+        """,
+        (
+            msg_id,
+            payload.room_type,
+            payload.room_id,
+            payload.sender_id,
+            payload.sender_name,
+            payload.sender_role,
+            payload.recipient_id,
+            payload.recipient_name,
+            payload.client_id,
+            client_name,
+            payload.body.strip(),
+            1 if payload.is_urgent else 0,
+            now,
+        ),
+    )
+
+    ehr_note_id: Optional[str] = None
+    if payload.sync_to_ehr and payload.client_id:
+        ehr_note_id = f"note-io-{datetime.datetime.now().strftime('%H%M%S%f')[:8]}"
+        cur.execute(
+            """
+            INSERT INTO clinical_notes
+            (id, client_id, note_type, author, title, body, created_at)
+            VALUES (?, ?, 'Interoffice Handoff', ?, ?, ?, ?)
+            """,
+            (
+                ehr_note_id,
+                payload.client_id,
+                payload.sender_name,
+                f"Team Handoff ({payload.room_id}) — {payload.sender_name}",
+                payload.body.strip(),
+                now,
+            ),
+        )
+
+    cur.execute(
+        "INSERT INTO audit_logs (id, timestamp, actor, action, resource_type, resource_id, details_json, ip_address) "
+        "VALUES (?, ?, ?, 'INTEROFFICE_MESSAGE', 'INTEROFFICE', ?, ?, '127.0.0.1')",
+        (
+            f"aud-{datetime.datetime.now().strftime('%H%M%S%f')[:10]}",
+            now,
+            payload.sender_name,
+            payload.room_id,
+            json.dumps({"msg_id": msg_id, "client_id": payload.client_id, "is_urgent": payload.is_urgent}),
+        ),
+    )
+    db.commit()
+
+    cur.execute("SELECT * FROM interoffice_messages WHERE id = ?", (msg_id,))
+    return {
+        "status": "SENT",
+        "message": dict(cur.fetchone()),
+        "ehr_note_id": ehr_note_id,
+    }
+
+
+@router.patch("/interoffice/messages/{msg_id}/pin")
+def toggle_interoffice_pin(msg_id: str, db: sqlite3.Connection = Depends(get_db)):
+    cur = db.cursor()
+    _ensure_comms_tables(cur)
+    cur.execute("SELECT is_pinned FROM interoffice_messages WHERE id = ?", (msg_id,))
+    row = cur.fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="Interoffice message not found")
+    new_val = 0 if row["is_pinned"] else 1
+    cur.execute("UPDATE interoffice_messages SET is_pinned = ? WHERE id = ?", (new_val, msg_id))
+    db.commit()
+    return {"id": msg_id, "is_pinned": new_val}
+
+
+@router.delete("/interoffice/messages/{msg_id}")
+def delete_interoffice_message(msg_id: str, db: sqlite3.Connection = Depends(get_db)):
+    cur = db.cursor()
+    _ensure_comms_tables(cur)
+    cur.execute("DELETE FROM interoffice_messages WHERE id = ?", (msg_id,))
+    db.commit()
+    return {"status": "DELETED", "id": msg_id}

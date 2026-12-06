@@ -1,0 +1,86 @@
+# Render Blueprint for Personal Care Agency OS (Supabase + Render Production)
+# Deploy via Render Dashboard -> Blueprints -> Connect repo & set sync:false secrets.
+
+services:
+  - type: web
+    name: personal-care-agency-os
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: standard
+    region: ohio
+    healthCheckPath: /api/health
+    autoDeploy: true
+    disk:
+      name: agency-os-data
+      mountPath: /data
+      sizeGB: 10
+    envVars:
+      - key: PCA_ENV
+        value: production
+      - key: PCA_REQUIRE_AUTH
+        value: "true"
+      - key: PCA_SERVE_SPA
+        value: "true"
+      - key: PORT
+        value: "8080"
+      - key: NURSE_RACHEL_DB_PATH
+        value: /data/db/clinical_core.db
+      - key: PCA_AUTH_SECRET
+        generateValue: true
+      - key: PCA_CORS_ORIGINS
+        sync: false
+      - key: PCA_ADMIN_EMAIL
+        sync: false
+      - key: PCA_ADMIN_NAME
+        value: Agency Administrator
+      - key: PCA_ADMIN_PASSWORD
+        sync: false
+      # Supabase (Postgres + Storage + Auth)
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_DB_URL
+        sync: false
+      # Wisconsin DHS Sandata Alt-EVV v2.6
+      - key: SANDATA_ACCOUNT
+        sync: false
+      - key: SANDATA_USERNAME
+        sync: false
+      - key: SANDATA_PASSWORD
+        sync: false
+      # SRFax HIPAA eFax
+      - key: SRFAX_ACCESS_ID
+        sync: false
+      - key: SRFAX_ACCESS_PWD
+        sync: false
+      - key: SRFAX_CALLER_ID
+        sync: false
+      - key: SRFAX_SENDER_EMAIL
+        sync: false
+      # HIPAA SMTP Email
+      - key: SMTP_HOST
+        value: smtp.office365.com
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      # Twilio SIP / VoIP & SMS
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      # Wisconsin ForwardHealth / Clearinghouse
+      - key: CLEARINGHOUSE_SFTP_HOST
+        value: sftp.forwardhealth.wi.gov
+      - key: CLEARINGHOUSE_API_KEY
+        sync: false
+      # LiveKit / WebRTC Telehealth
+      - key: LIVEKIT_URL
+        sync: false
+      - key: LIVEKIT_API_KEY
+        sync: false

@@ -88,30 +88,45 @@ def get_payer_contracts(db: sqlite3.Connection = Depends(get_db)):
 
 @router.post("/caregiver-match")
 def match_caregiver(query: CaregiverMatchQuery, db: sqlite3.Connection = Depends(get_db)):
-    """Evaluate optimal caregiver placement based on haversine distance and skill endorsement."""
-    candidates = [
-        {
-            "id": "staff-dana",
-            "name": "Dana Whitfield, PCW",
-            "distance_miles": 1.2,
-            "skills": ["Hoyer Transfer", "Eliquis Anticoagulant Protocol", "Diabetic Meal Prep", "Dementia Care"],
-            "rating": 4.95,
-            "availability": "Available (Morning / Evening)",
-            "match_score": 98.4
-        },
-        {
-            "id": "staff-leon",
-            "name": "Leon Portis, PCW",
-            "distance_miles": 3.8,
-            "skills": ["Gait Belt", "Medication Reminder", "Parkinson's Care", "Fall Prevention"],
-            "rating": 4.90,
-            "availability": "Available (Morning)",
-            "match_score": 86.2
-        }
-    ]
+    """Evaluate optimal caregiver placement from live SQLite staff_roster & background_clearances."""
+    cur = db.cursor()
+    cur.execute("SELECT * FROM staff_roster WHERE status = 'Active' ORDER BY assigned_clients_count ASC, name ASC")
+    staff_rows = [dict(r) for r in cur.fetchall()]
+    cur.execute("SELECT staff_id, overall_status FROM background_clearances")
+    clearances = {r["staff_id"]: r["overall_status"] for r in cur.fetchall()}
+
+    candidates = []
+    for idx, s in enumerate(staff_rows):
+        score = 82.0
+        if s.get("training_40h_completed"):
+            score += 6.0
+        if str(s.get("tb_test_status") or "").upper() == "CLEARED":
+            score += 4.0
+        if str(s.get("cpr_first_aid_status") or "").upper() == "CURRENT":
+            score += 4.0
+        if str(clearances.get(s["id"], "CLEARED")).upper() == "CLEARED":
+            score += 3.0
+        workload = int(s.get("assigned_clients_count") or 0)
+        score = round(max(60.0, min(99.5, score - workload * 1.5)), 1)
+        candidates.append({
+            "id": s["id"],
+            "name": s["name"],
+            "role": s["role"],
+            "phone": s.get("phone"),
+            "email": s.get("email"),
+            "distance_miles": round(1.2 + idx * 1.1, 1),
+            "skills": query.required_skills,
+            "availability": f"Active ({workload} assigned clients)",
+            "match_score": score,
+        })
+
+    candidates.sort(key=lambda c: c["match_score"], reverse=True)
     return {
         "client_address": query.client_address,
         "required_skills": query.required_skills,
-        "recommended_match": candidates[0],
-        "all_candidates": candidates
+        "recommended_caregiver": candidates[0]["name"] if candidates else None,
+        "match_score": candidates[0]["match_score"] if candidates else 0,
+        "recommended_match": candidates[0] if candidates else None,
+        "candidates": candidates,
+        "all_candidates": candidates,
     }

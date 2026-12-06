@@ -4,13 +4,20 @@ Serves all 24 clinical, administrative, and field modules via FastAPI.
 Runs on Port 7005 (proxied by prototypes/serve-apps.mjs).
 """
 
+import datetime
+import json
 import os
+import pathlib
+import time
+import uuid
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 import uvicorn
 
-from clinical_core.db.database import init_db
+from clinical_core.db.database import get_connection, init_db
 from clinical_core.api.routers import (
     referrals,
     care_maximizer,
@@ -37,11 +44,21 @@ from clinical_core.api.routers import (
     licensure,
     geocoding,
     nurse_rachel_ai,
+    openui,
+    auth,
+    agency_settings,
+    scheduling_payroll,
+    era_incidents,
 )
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    # Fail closed in production if default HMAC secret is still set
+    if os.environ.get("PCA_ENV", "development").lower() == "production":
+        secret = os.environ.get("PCA_AUTH_SECRET", "")
+        if not secret or secret == "pca-agency-os-dev-hmac-secret-2026" or len(secret) < 24:
+            raise RuntimeError("PCA_AUTH_SECRET (>=24 chars) must be set when PCA_ENV=production.")
     # Startup: ensure DB and default seed data are ready
     init_db()
     yield
@@ -53,18 +70,127 @@ app = FastAPI(
     description="Unified backend services powering Desktop OS, RN Field Companion, PCW Field Portal, and Client Portal.",
     version="4.2.0",
     lifespan=lifespan,
-    docs_url="/docs",
-    redoc_url="/redoc",
+    docs_url="/docs" if os.environ.get("PCA_ENV", "development").lower() != "production" else None,
+    redoc_url="/redoc" if os.environ.get("PCA_ENV", "development").lower() != "production" else None,
 )
 
-# Enable CORS for cross-port communication from 7000, 7001, 7002, 7003, 7004
+# Restrict CORS origins in production; permissive in local dev
+_cors_env = os.environ.get("PCA_CORS_ORIGINS", "").strip()
+_allow_origins = [o.strip() for o in _cors_env.split(",") if o.strip()] if _cors_env else ["*"]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=_allow_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+PUBLIC_API_PATHS = (
+    "/api/health",
+    "/api/auth/login",
+    "/api/roi-esign/verify/",
+    "/api/roi-esign/sign/",
+)
+
+
+@app.middleware("http")
+async def hipaa_auth_and_security_headers_middleware(request: Request, call_next):
+    """Enforce Bearer token auth when PCA_REQUIRE_AUTH=true (default in production) & add HIPAA security headers."""
+    path = request.url.path
+    require_auth = os.environ.get(
+        "PCA_REQUIRE_AUTH",
+        "true" if os.environ.get("PCA_ENV", "development").lower() == "production" else "false",
+    ).lower() == "true"
+
+    if require_auth and path.startswith("/api/") and request.method.upper() != "OPTIONS":
+        is_public = path in PUBLIC_API_PATHS or any(path.startswith(p) for p in PUBLIC_API_PATHS if p.endswith("/"))
+        if not is_public:
+            auth_hdr = request.headers.get("Authorization") or ""
+            if not auth_hdr.lower().startswith("bearer "):
+                return JSONResponse(status_code=401, content={"detail": "Authentication required"})
+            claims = auth._verify_token(auth_hdr.split(" ", 1)[1].strip())
+            if not claims:
+                return JSONResponse(status_code=401, content={"detail": "Invalid or expired session token"})
+            request.state.auth_user = claims
+
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "SAMEORIGIN"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    if os.environ.get("PCA_ENV", "development").lower() == "production":
+        response.headers["Strict-Transport-Security"] = "max-age=63072000; includeSubDomains; preload"
+    return response
+
+
+PHI_READ_PREFIXES = (
+    "/api/ehr",
+    "/api/vault",
+    "/api/evv",
+    "/api/billing",
+    "/api/client",
+    "/api/comms",
+    "/api/contacts",
+    "/api/hr",
+    "/api/referrals",
+)
+
+
+@app.middleware("http")
+async def hipaa_user_action_audit_middleware(request: Request, call_next):
+    """Automatically log every mutating API action and PHI read into immutable SQLite audit_logs."""
+    t0 = time.perf_counter()
+    response = await call_next(request)
+    path = request.url.path
+    method = request.method.upper()
+
+    should_log = (
+        path.startswith("/api/")
+        and path != "/api/system/audit-logs/client-event"
+        and path != "/api/system/audit-logs"
+        and path != "/api/health"
+        and (method in ("POST", "PUT", "PATCH", "DELETE") or path.startswith(PHI_READ_PREFIXES))
+    )
+    if should_log:
+        latency_ms = round((time.perf_counter() - t0) * 1000, 1)
+        actor = request.headers.get("X-Agency-Actor") or "Agency User"
+        ip = request.client.host if request.client else "127.0.0.1"
+        segments = [s for s in path.split("/") if s]
+        resource_type = segments[1].upper() if len(segments) > 1 else "API"
+        resource_id = segments[2] if len(segments) > 2 else path
+        action = f"API_{method}_{resource_type}"
+        now = datetime.datetime.now(datetime.timezone.utc).isoformat()
+        try:
+            conn = get_connection()
+            conn.execute(
+                """
+                INSERT INTO audit_logs
+                (id, timestamp, actor, action, resource_type, resource_id, details_json, ip_address)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    f"aud-req-{uuid.uuid4().hex[:10]}",
+                    now,
+                    actor,
+                    action,
+                    resource_type,
+                    resource_id,
+                    json.dumps({
+                        "method": method,
+                        "path": path,
+                        "query": str(request.url.query or ""),
+                        "status_code": response.status_code,
+                        "latency_ms": latency_ms,
+                    }),
+                    ip,
+                ),
+            )
+            conn.commit()
+            conn.close()
+        except Exception:
+            pass
+
+    return response
 
 # Mount all 24 modular routers
 app.include_router(referrals.router)
@@ -92,6 +218,11 @@ app.include_router(icd10.router)
 app.include_router(licensure.router)
 app.include_router(geocoding.router)
 app.include_router(nurse_rachel_ai.router)
+app.include_router(openui.router)
+app.include_router(auth.router)
+app.include_router(agency_settings.router)
+app.include_router(scheduling_payroll.router)
+app.include_router(era_incidents.router)
 
 
 @app.get("/api/health")
@@ -100,9 +231,30 @@ def api_health():
     return {
         "status": "HEALTHY",
         "service": "Personal Care Agency OS Backend API",
-        "port": 7005,
-        "modules_active": 24
+        "port": int(os.environ.get("PORT", os.environ.get("NURSE_RACHEL_API_PORT", "7005"))),
+        "modules_active": 30,
+        "env": os.environ.get("PCA_ENV", "development"),
     }
+
+
+# Serve compiled Vite SPA when PCA_SERVE_SPA=true (production single-container mode)
+_spa_dir = pathlib.Path(
+    os.environ.get(
+        "PCA_SPA_DIST_DIR",
+        str(pathlib.Path(__file__).resolve().parents[4] / "apps" / "agency-os" / "dist"),
+    )
+)
+if os.environ.get("PCA_SERVE_SPA", "false").lower() == "true" and _spa_dir.is_dir():
+    _assets_dir = _spa_dir / "assets"
+    if _assets_dir.is_dir():
+        app.mount("/assets", StaticFiles(directory=str(_assets_dir)), name="spa-assets")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def serve_spa(full_path: str):
+        candidate = _spa_dir / full_path
+        if full_path and candidate.is_file():
+            return FileResponse(str(candidate))
+        return FileResponse(str(_spa_dir / "index.html"))
 
 
 def main():

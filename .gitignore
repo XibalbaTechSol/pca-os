@@ -49,3 +49,9 @@ stitch_nurse_rachel_personal_care_agency_platform*.zip
 # credentials, session state, and conversation history (.env, state.db,
 # auth.lock, cron/, sessions/, memories/) -- never commit this directory.
 .hermes-nurse-rachel/
+
+# Frontend dependencies & env secrets
+node_modules/
+.env.production
+*.db-shm
+*.db-wal
