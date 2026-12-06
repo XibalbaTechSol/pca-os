@@ -28,7 +28,7 @@ COPY pyproject.toml uv.lock ./
 COPY packages/clinical-core ./packages/clinical-core
 COPY --from=frontend-builder /build/apps/agency-os/dist ./apps/agency-os/dist
 
-RUN uv pip install --system --no-cache -e ./packages/clinical-core
+RUN uv pip install --system --no-cache -e ./packages/clinical-core fastapi uvicorn pydantic reportlab pypdf python-multipart httpx
 
 RUN useradd --create-home --shell /bin/bash agency \
     && mkdir -p /data/db /data/backups \
