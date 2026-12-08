@@ -1022,8 +1022,15 @@ class PDFFormBuilder:
         start_date: str,
     ) -> Dict[str, Any]:
         """Helper to construct standardized ForwardHealth F-11018 AcroForm field mappings."""
-        prim_diag = f"{diagnoses[0]['code']} - {diagnoses[0]['desc']}" if diagnoses else ""
-        sec_diag = f"{diagnoses[1]['code']} - {diagnoses[1]['desc']}" if len(diagnoses) > 1 else ""
+        def _fmt_diag(d: Any) -> str:
+            if isinstance(d, dict):
+                code = d.get("code") or ""
+                desc = d.get("desc") or d.get("description") or ""
+                return f"{code} - {desc}".strip(" -")
+            return str(d or "")
+
+        prim_diag = _fmt_diag(diagnoses[0]) if diagnoses else ""
+        sec_diag = _fmt_diag(diagnoses[1]) if len(diagnoses) > 1 else ""
 
         return {
             "Process Type": "121",  # 121 = Personal Care Services

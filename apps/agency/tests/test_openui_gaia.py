@@ -440,7 +440,7 @@ def test_production_auth_guard_settings_schedule_payroll_and_era(client, monkeyp
 
     login = client.post(
         "/api/auth/login",
-        json={"email": "admin@lakeshorecare.wi.us", "password": "Agency2026!"},
+        json={"email": "admin@wihhs.com", "password": "Agency2026!"},
     )
     assert login.status_code == 200
     token = login.json()["access_token"]
