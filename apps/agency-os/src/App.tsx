@@ -15,6 +15,7 @@ import {
   HeartPulse,
   LayoutDashboard,
   Lock,
+  LogOut,
   Mail,
   MapPin,
   Maximize2,
@@ -37,6 +38,8 @@ import React, { useEffect, useMemo, useState } from "react";
 import SystemAdminView from "@/components/admin/SystemAdminView";
 import ArtifactsView from "@/components/artifacts/ArtifactsView";
 import SessionAuthModal, { type AuthUser } from "@/components/auth/SessionAuthModal";
+import SignInPage from "@/components/auth/SignInPage";
+import LandingPage from "@/components/landing/LandingPage";
 import NurseCalendarView from "@/components/calendar/NurseCalendarView";
 import CommandStream from "@/components/chat/CommandStream";
 import CareMaximizerView from "@/components/clinical/CareMaximizerView";
@@ -53,7 +56,12 @@ import ClientEHRView from "@/components/ehr/ClientEHRView";
 import ESignCenterView from "@/components/esign/ESignCenterView";
 import SandataEvvView from "@/components/evv/SandataEvvView";
 import FileBrowserView from "@/components/files/FileBrowserView";
+import FormsModuleView from "@/components/forms/FormsModuleView";
+import ReferralIntakeIAView from "@/components/intake/ReferralIntakeIAView";
 import GenerativeCanvas from "@/components/generative/GenerativeCanvas";
+import GenerativeUIStudioView from "@/components/generative/GenerativeUIStudioView";
+import CortexTelemetryPluginView from "@/components/cortex/CortexTelemetryPluginView";
+import IntegrityPilotView from "@/components/integrity/IntegrityPilotView";
 import OpenUIRenderer from "@/components/openui/OpenUIRenderer";
 import EraIncidentsView from "@/components/operations/EraIncidentsView";
 import SchedulingPayrollView from "@/components/operations/SchedulingPayrollView";
@@ -81,12 +89,16 @@ const NAV_SECTIONS: Array<{
     heading: "Command",
     items: [
       { id: "dashboard", label: "Agency Dashboard", icon: LayoutDashboard },
+      { id: "generative-ui", label: "Generative UI Studio", icon: Sparkles },
+      { id: "integrity-pilot", label: "Integrity Protocol Pilot", icon: ShieldCheck },
+      { id: "cortex-telemetry", label: "Cortex Telemetry", icon: Activity },
     ],
   },
   {
     heading: "Generative Workflows",
     items: [
       { id: "workflows", label: "Intake, 60-Day & PCST", icon: Workflow },
+      { id: "referral-intake", label: "Referral, Intake & IA", icon: Users },
       { id: "pa-copilot", label: "AI Prior Auth Copilot", icon: ClipboardCheck },
       { id: "chat", label: "Nurse Rachel AI", icon: Sparkles },
     ],
@@ -103,6 +115,7 @@ const NAV_SECTIONS: Array<{
       { id: "voip", label: "Agency VoIP Phone", icon: Phone },
       { id: "interoffice", label: "Interoffice Team Chat", icon: MessageSquare },
       { id: "files", label: "Client & PCW Files", icon: FolderOpen },
+      { id: "forms", label: "ForwardHealth Forms & PA", icon: ClipboardCheck },
       { id: "esign", label: "e-Signature & PDFs", icon: FileSignature },
       { id: "calendar", label: "Nurse Visits Calendar", icon: Calendar },
       { id: "scheduling", label: "Shift Scheduler & Payroll", icon: CalendarClock },
@@ -149,12 +162,15 @@ export default function App() {
     dismissToast,
   } = useAgencyStore();
 
-  const [authUser, setAuthUser] = useState<AuthUser>({
-    id: "usr-admin",
-    email: "admin@lakeshorecare.wi.us",
-    name: "Elena Rostova, MHA",
-    role: "ADMIN",
-    permissions: ["*"],
+  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
+  const [publicScreen, setPublicScreen] = useState<"landing" | "signin" | "signup">(() => {
+    if (typeof window !== "undefined") {
+      const h = window.location.hash || "";
+      if (h.includes("access_token=") || h.includes("id_token=") || h.includes("error=") || h === "#signin") return "signin";
+      if (h === "#signup") return "signup";
+    }
+    return "landing";
   });
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [sessionLocked, setSessionLocked] = useState(false);
@@ -164,10 +180,59 @@ export default function App() {
   }, [theme]);
 
   useEffect(() => {
+    // Check live HttpOnly session cookie or saved Bearer token
+    const checkSession = async () => {
+      const hash = window.location.hash || "";
+      if (hash.includes("access_token=") || hash.includes("id_token=") || hash.includes("error=")) {
+        setPublicScreen("signin");
+        setAuthChecked(true);
+        return;
+      }
+      try {
+        const storedToken = localStorage.getItem("pca_auth_token") || "";
+        const headers: Record<string, string> = {};
+        if (storedToken) headers.Authorization = `Bearer ${storedToken}`;
+        const res = await fetch("/api/auth/me", { credentials: "include", headers });
+        if (res.ok) {
+          const user = await res.json();
+          setAuthUser(user);
+        } else {
+          localStorage.removeItem("pca_auth_token");
+          localStorage.removeItem("pca_auth_user");
+          setAuthUser(null);
+        }
+      } catch {
+        setAuthUser(null);
+      } finally {
+        setAuthChecked(true);
+      }
+    };
+    void checkSession();
+  }, []);
+
+  useEffect(() => {
+    if (!authUser) return;
     installGlobalUiAuditLogger();
     void loadDashboard();
     void loadArtifacts();
-  }, [loadDashboard, loadArtifacts]);
+  }, [authUser, loadDashboard, loadArtifacts]);
+
+  const handleSignOut = async () => {
+    try {
+      await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
+    } catch {
+      /* ignore */
+    }
+    localStorage.removeItem("pca_auth_token");
+    localStorage.removeItem("pca_auth_user");
+    setAuthUser(null);
+    setPublicScreen("landing");
+    try {
+      window.history.replaceState(null, "", window.location.pathname);
+    } catch {
+      /* ignore */
+    }
+  };
 
   const actionHandlers = useMemo<OpenUIActionHandlers>(
     () => ({
@@ -188,6 +253,59 @@ export default function App() {
     ? `root = Stack([v], "column", "m")\nv = PdfSignatureViewer(${JSON.stringify(activePdfDoc.id)}, ${JSON.stringify(activePdfDoc.title)}, ${JSON.stringify(activePdfDoc.form_number)}, ${JSON.stringify(activePdfDoc.client_name)}, ${JSON.stringify(activePdfDoc.signer_role)}, ${JSON.stringify(activePdfDoc.pdf_url)}, ${JSON.stringify(activePdfDoc.status)})`
     : "";
 
+  if (!authChecked) {
+    return (
+      <div className="flex h-screen w-screen items-center justify-center bg-[#06101F] text-[#E6CFA0]">
+        <div className="flex items-center gap-3 text-sm font-medium">
+          <img src="/logo-header-light.png" alt="Heritage Health" className="h-8 w-8 object-contain" />
+          <span>Verifying Heritage Health Services session...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (!authUser) {
+    if (publicScreen === "signin" || publicScreen === "signup") {
+      return (
+        <SignInPage
+          initialMode={publicScreen === "signup" ? "signup" : "login"}
+          onBack={() => {
+            setPublicScreen("landing");
+            try {
+              window.history.replaceState(null, "", window.location.pathname);
+            } catch {
+              /* ignore */
+            }
+          }}
+          onAuthenticated={(user) => {
+            setAuthUser(user);
+            setActiveView("dashboard");
+          }}
+        />
+      );
+    }
+    return (
+      <LandingPage
+        onSignIn={() => {
+          setPublicScreen("signin");
+          try {
+            window.location.hash = "#signin";
+          } catch {
+            /* ignore */
+          }
+        }}
+        onSignUp={() => {
+          setPublicScreen("signup");
+          try {
+            window.location.hash = "#signup";
+          } catch {
+            /* ignore */
+          }
+        }}
+      />
+    );
+  }
+
   return (
     <ThemeProvider
       mode={theme === "clinical-dark" ? "dark" : "light"}
@@ -196,23 +314,30 @@ export default function App() {
       <div className="flex h-screen w-screen overflow-hidden bg-[#0b1117] text-slate-100">
         {/* Clinical Precision Left Rail */}
         <aside
-          className={`flex shrink-0 flex-col border-r border-slate-400/15 bg-[#101820] transition-all duration-200 ${
+          className={`flex shrink-0 flex-col border-r border-[#C9A84C]/25 bg-[#0A1F3A] transition-all duration-200 ${
             sidebarCollapsed ? "w-16" : "w-64"
           }`}
         >
-          {/* Brand Header */}
-          <div className="flex h-14 items-center justify-between px-3.5">
+          {/* Brand Header — Heritage Health Services Navy & Gold */}
+          <div className="flex h-16 items-center justify-between border-b border-[#C9A84C]/20 px-3.5">
             {!sidebarCollapsed && (
               <div className="flex items-center gap-2.5 overflow-hidden">
-                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#00bbff]/15 text-[#00bbff]">
-                  <Activity className="h-4 w-4" />
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#06101F] p-1 ring-1 ring-[#C9A84C]/40">
+                  <img
+                    src="/logo-header-light.png"
+                    alt="Heritage Health Services Logo"
+                    className="h-full w-full object-contain"
+                  />
                 </div>
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-bold tracking-tight text-zinc-100">
-                    Agency OS
+                  <p
+                    className="truncate text-sm font-bold tracking-tight text-[#FAFAF8]"
+                    style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                  >
+                    Heritage Health
                   </p>
-                  <p className="truncate text-[10px] font-medium text-zinc-500">
-                    GAIA OpenUI · WI Medicaid
+                  <p className="truncate text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#C9A84C]">
+                    Services · wihhs.com
                   </p>
                 </div>
               </div>
@@ -251,8 +376,8 @@ export default function App() {
                       title={item.label}
                       className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-medium transition ${
                         active
-                          ? "bg-[#00364b] text-[#00bbff]"
-                          : "text-zinc-400 hover:bg-zinc-800/80 hover:text-zinc-100"
+                          ? "bg-[#132D50] !text-[#E6CFA0] ring-1 ring-[#C9A84C]/40"
+                          : "!text-slate-200 hover:bg-[#132D50]/70 hover:!text-[#FAFAF8]"
                       }`}
                     >
                       <Icon className="h-4 w-4 shrink-0" />
@@ -331,6 +456,14 @@ export default function App() {
                     >
                       <Lock className="h-3 w-3" />
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => void handleSignOut()}
+                      title="Sign Out"
+                      className="rounded bg-zinc-800 p-1 text-rose-400 hover:bg-zinc-700"
+                    >
+                      <LogOut className="h-3 w-3" />
+                    </button>
                   </div>
                 </div>
               )}
@@ -343,6 +476,11 @@ export default function App() {
           {activeView === "dashboard" && (
             <BirdsEyeDashboard actionHandlers={actionHandlers} />
           )}
+          {activeView === "generative-ui" && (
+            <GenerativeUIStudioView actionHandlers={actionHandlers} />
+          )}
+          {activeView === "integrity-pilot" && <IntegrityPilotView />}
+          {activeView === "cortex-telemetry" && <CortexTelemetryPluginView />}
           {activeView === "workflows" && (
             <div className="mx-auto max-w-[1440px] space-y-4 p-5 lg:p-6">
               <div>
@@ -365,6 +503,7 @@ export default function App() {
           {activeView === "pa-copilot" && (
             <PriorAuthCopilot actionHandlers={actionHandlers} />
           )}
+          {activeView === "referral-intake" && <ReferralIntakeIAView />}
           {activeView === "chat" && (
             <CommandStream actionHandlers={actionHandlers} />
           )}
@@ -378,6 +517,7 @@ export default function App() {
           {activeView === "voip" && <VoipPhoneView />}
           {activeView === "interoffice" && <InterofficeChatView />}
           {activeView === "files" && <FileBrowserView />}
+          {activeView === "forms" && <FormsModuleView />}
           {activeView === "esign" && (
             <ESignCenterView actionHandlers={actionHandlers} />
           )}
@@ -477,7 +617,7 @@ export default function App() {
               type="button"
               onClick={toggleChatPopup}
               aria-label="Toggle Generative AI Chat"
-              className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-[#0ea5e9] px-4 py-3 text-xs font-semibold text-[#04131c] shadow-lg transition hover:bg-[#38bdf8]"
+              className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-[#C9A84C] px-4 py-3 text-xs font-bold text-[#06101F] shadow-lg ring-1 ring-[#E6CFA0]/50 transition hover:bg-[#E6CFA0]"
             >
               {chatPopupOpen ? (
                 <>

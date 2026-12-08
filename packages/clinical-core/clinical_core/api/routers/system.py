@@ -124,7 +124,7 @@ def backup_database():
         raise HTTPException(status_code=400, detail="Database file does not exist")
 
     now_str = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-    backup_dir = "/home/xibalba/Projects/personal-care-agency-os/data/backups"
+    backup_dir = os.environ.get("PCA_BACKUP_DIR") or str(Path(source_path).resolve().parent / "backups")
     os.makedirs(backup_dir, exist_ok=True)
     backup_path = f"{backup_dir}/clinical_core_backup_{now_str}.db"
 

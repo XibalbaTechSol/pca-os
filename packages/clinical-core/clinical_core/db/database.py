@@ -1,8 +1,8 @@
 """Database connection, schema migration, and repository layer for Nurse Rachel.
 
 Uses SQLite with WAL mode, foreign keys, and JSON serialization.
-Stores database by default in /home/xibalba/Projects/personal-care-agency-os/data/clinical_core.db
-(or a test path configured via environment variable NURSE_RACHEL_DB_PATH).
+Stores database by default in <repo>/data/clinical_core.db
+(or a path configured via environment variable NURSE_RACHEL_DB_PATH).
 """
 
 import os
@@ -12,10 +12,8 @@ import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-DEFAULT_DB_PATH = os.environ.get(
-    "NURSE_RACHEL_DB_PATH",
-    "/home/xibalba/Projects/personal-care-agency-os/data/clinical_core.db"
-)
+_REPO_DATA_DB = str(Path(__file__).resolve().parents[4] / "data" / "clinical_core.db")
+DEFAULT_DB_PATH = os.environ.get("NURSE_RACHEL_DB_PATH", _REPO_DATA_DB)
 
 SCHEMA_SQL = """
 PRAGMA journal_mode = WAL;

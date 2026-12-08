@@ -1,6 +1,7 @@
 """Document Vault & Cryptographic Storage Router."""
 
 import json
+import base64
 import hashlib
 import datetime
 from typing import Any, Dict, List, Optional
@@ -222,6 +223,23 @@ def get_vault_document_pdf(doc_id: str, db: sqlite3.Connection = Depends(get_db)
     doc = cur.fetchone()
     if not doc:
         raise HTTPException(status_code=404, detail="Document not found")
+
+    if doc["file_data_base64"]:
+        try:
+            stored_pdf = base64.b64decode(doc["file_data_base64"])
+            if stored_pdf.startswith(b"%PDF"):
+                return Response(
+                    content=stored_pdf,
+                    media_type="application/pdf",
+                    headers={
+                        "Content-Disposition": f"inline; filename={doc['name']}",
+                        "Content-Type": "application/pdf",
+                        "X-SHA256-Seal": doc["file_hash"],
+                        "X-Vault-Source": "SEALED_BINARY",
+                    },
+                )
+        except Exception:
+            pass
 
     client_id = doc["client_id"]
     cur.execute("SELECT * FROM clients WHERE id = ?", (client_id,))

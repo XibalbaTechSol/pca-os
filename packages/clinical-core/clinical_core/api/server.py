@@ -89,6 +89,12 @@ app.add_middleware(
 PUBLIC_API_PATHS = (
     "/api/health",
     "/api/auth/login",
+    "/api/auth/register",
+    "/api/auth/logout",
+    "/api/auth/providers",
+    "/api/auth/auth0/session",
+    "/api/auth/supabase/session",
+    "/api/auth/oauth/",
     "/api/roi-esign/verify/",
     "/api/roi-esign/sign/",
 )
@@ -107,9 +113,11 @@ async def hipaa_auth_and_security_headers_middleware(request: Request, call_next
         is_public = path in PUBLIC_API_PATHS or any(path.startswith(p) for p in PUBLIC_API_PATHS if p.endswith("/"))
         if not is_public:
             auth_hdr = request.headers.get("Authorization") or ""
-            if not auth_hdr.lower().startswith("bearer "):
+            cookie_tok = request.cookies.get(auth.SESSION_COOKIE_NAME) or ""
+            raw_tok = auth_hdr.split(" ", 1)[1].strip() if auth_hdr.lower().startswith("bearer ") else cookie_tok.strip()
+            if not raw_tok:
                 return JSONResponse(status_code=401, content={"detail": "Authentication required"})
-            claims = auth._verify_token(auth_hdr.split(" ", 1)[1].strip())
+            claims = auth._verify_token(raw_tok)
             if not claims:
                 return JSONResponse(status_code=401, content={"detail": "Invalid or expired session token"})
             request.state.auth_user = claims

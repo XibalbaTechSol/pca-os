@@ -17,6 +17,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PCA_REQUIRE_AUTH=true \
     PCA_SERVE_SPA=true \
     PCA_SPA_DIST_DIR=/app/apps/agency-os/dist \
+    NURSE_RACHEL_DB_PATH=/data/db/clinical_core.db \
+    PCA_BACKUP_DIR=/data/backups \
     PORT=8080
 
 WORKDIR /app
@@ -26,9 +28,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certifi
 
 COPY pyproject.toml uv.lock ./
 COPY packages/clinical-core ./packages/clinical-core
+COPY docs/forwardhealth-forms ./docs/forwardhealth-forms
+COPY prototypes/forms ./prototypes/forms
 COPY --from=frontend-builder /build/apps/agency-os/dist ./apps/agency-os/dist
 
-RUN uv pip install --system --no-cache -e ./packages/clinical-core fastapi uvicorn pydantic reportlab pypdf python-multipart httpx
+RUN uv pip install --system --no-cache -e ./packages/clinical-core fastapi uvicorn pydantic reportlab pypdf python-multipart httpx cryptography pillow pyjwt
 
 RUN useradd --create-home --shell /bin/bash agency \
     && mkdir -p /data/db /data/backups \
@@ -40,4 +44,4 @@ EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
   CMD curl -fsS http://127.0.0.1:8080/api/health || exit 1
 
-CMD ["sh", "-c", "uvicorn clinical_core.api.server:app --host 0.0.0.0 --port ${PORT:-8080} --workers 2 --proxy-headers"]
+CMD ["sh", "-c", "uvicorn clinical_core.api.server:app --host 0.0.0.0 --port ${PORT:-8080} --workers 1 --proxy-headers"]

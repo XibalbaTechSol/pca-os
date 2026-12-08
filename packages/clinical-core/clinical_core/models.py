@@ -901,6 +901,9 @@ class FillablePDFFormType(str, Enum):
     WI_HOME_HEALTH_PA_F11075 = "wi_home_health_pa_f11075"
     WI_HIPAA_ROI_F82009 = "wi_hipaa_roi_f82009"
     WI_CAREGIVER_BID_F00180 = "wi_caregiver_bid_f00180"
+    WI_PFMS_IRIS_PHW_PACKET = "wi_pfms_iris_phw_packet"
+    HERITAGE_CLIENT_PACKET = "heritage_client_packet"
+    HERITAGE_PCW_PACKET = "heritage_pcw_packet"
     CLIENT_RIGHTS_CONSENT = "client_rights_consent"
     CAREGIVER_TIMESHEET_VERIFICATION = "caregiver_timesheet_verification"
 

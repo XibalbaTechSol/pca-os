@@ -25,6 +25,12 @@ services:
         value: "8080"
       - key: NURSE_RACHEL_DB_PATH
         value: /data/db/clinical_core.db
+      - key: PCA_BACKUP_DIR
+        value: /data/backups
+      - key: AUTH0_DOMAIN
+        value: dev-2acdt0dlqgi0pqcu.us.auth0.com
+      - key: AUTH0_CLIENT_ID
+        value: Yj3RdbTXctEWUQPYc2gLvQ7OTQkL5t6u
       - key: PCA_AUTH_SECRET
         generateValue: true
       - key: PCA_CORS_ORIGINS
@@ -35,9 +41,9 @@ services:
         value: Agency Administrator
       - key: PCA_ADMIN_PASSWORD
         sync: false
-      # Supabase (Postgres + Storage + Auth)
+      # Supabase (Shared Auth Broker + Postgres + Storage)
       - key: SUPABASE_URL
-        sync: false
+        value: https://ftspunijfgcbkuybobhf.supabase.co
       - key: SUPABASE_ANON_KEY
         sync: false
       - key: SUPABASE_SERVICE_ROLE_KEY

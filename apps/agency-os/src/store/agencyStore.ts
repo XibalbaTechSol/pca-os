@@ -16,7 +16,11 @@ export type AgencyTheme =
 
 export type AgencyView =
   | "dashboard"
+  | "generative-ui"
+  | "integrity-pilot"
+  | "cortex-telemetry"
   | "workflows"
+  | "referral-intake"
   | "pa-copilot"
   | "chat"
   | "calendar"
@@ -29,6 +33,7 @@ export type AgencyView =
   | "voip"
   | "interoffice"
   | "files"
+  | "forms"
   | "esign"
   | "billing"
   | "audit"
