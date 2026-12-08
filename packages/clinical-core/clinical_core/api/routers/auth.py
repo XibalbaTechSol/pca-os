@@ -33,8 +33,8 @@ router = APIRouter(prefix="/api/auth", tags=["Authentication & RBAC"])
 AUTH_SECRET = os.environ.get("PCA_AUTH_SECRET", "pca-agency-os-dev-hmac-secret-2026")
 TOKEN_TTL_SECONDS = 8 * 3600
 SESSION_COOKIE_NAME = "pca_session"
-DEFAULT_AUTH0_DOMAIN = "dev-2acdt0dlqgi0pqcu.us.auth0.com"
-DEFAULT_AUTH0_CLIENT_ID = "Yj3RdbTXctEWUQPYc2gLvQ7OTQkL5t6u"
+DEFAULT_AUTH0_DOMAIN = "dev-xibalba-solutions.us.auth0.com"
+DEFAULT_AUTH0_CLIENT_ID = "PK3wrtR5kJT9sAXfcQRYaJvsH0KfQw9r"
 DEFAULT_SUPABASE_URL = "https://ftspunijfgcbkuybobhf.supabase.co"
 SUPPORTED_OAUTH_PROVIDERS = ("google", "github", "auth0")
 
@@ -361,7 +361,7 @@ def _verify_auth0_token(token: str) -> Dict[str, Any]:
     if not domain or not client_id:
         raise HTTPException(status_code=503, detail="Auth0 is not configured")
     issuer = f"https://{domain}/"
-    expected_aud = client_id or os.environ.get("AUTH0_AUDIENCE", "").strip()
+    expected_audiences = [a for a in [client_id, os.environ.get("AUTH0_AUDIENCE", "").strip(), f"{issuer}userinfo"] if a]
     jwks_url = f"{issuer}.well-known/jwks.json"
 
     try:
@@ -376,9 +376,9 @@ def _verify_auth0_token(token: str) -> Dict[str, Any]:
             "issuer": issuer,
             "options": decode_options,
         }
-        if expected_aud:
-            decode_options["require"].append("aud")
-            decode_kwargs["audience"] = expected_aud
+        if expected_audiences:
+            decode_options["verify_aud"] = True
+            decode_kwargs["audience"] = expected_audiences
         else:
             decode_options["verify_aud"] = False
         claims = jwt.decode(cleaned, signing_key.key, **decode_kwargs)
