@@ -15,7 +15,9 @@ import hmac
 import json
 import os
 import secrets
+import smtplib
 import sqlite3
+import ssl
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -339,6 +341,60 @@ def oauth_callback(
     response = RedirectResponse(url=f"{next_url}{separator}auth0=complete", status_code=302)
     _issue_session_response(user_row, response, db)
     return response
+
+
+class ContactPayload(BaseModel):
+    name: str = Field(..., min_length=1, max_length=120)
+    email: str = Field(..., min_length=3, max_length=254)
+    organization: Optional[str] = Field(default="", max_length=160)
+    message: str = Field(..., min_length=1, max_length=5000)
+    website: Optional[str] = Field(default="")  # honeypot
+
+
+@router.post("/contact")
+def contact_form(payload: ContactPayload):
+    """Landing-page contact form: relay to the shared inbox via Gmail SMTP.
+
+    Uses the one shared Gmail credential (GMAIL_SMTP_* env, same mailbox on
+    every Render service). Delivery failure is reported honestly (503)
+    rather than pretending the inquiry was received.
+    """
+    if payload.website:
+        return {"ok": True, "message": "Your inquiry has been received."}
+    if "@" not in payload.email:
+        raise HTTPException(status_code=400, detail="valid email is required")
+    host = os.environ.get("GMAIL_SMTP_HOST", "smtp.gmail.com").strip()
+    username = os.environ.get("GMAIL_SMTP_USERNAME", "").strip()
+    password = os.environ.get("GMAIL_SMTP_PASSWORD", "")
+    sender = os.environ.get("GMAIL_SMTP_FROM", username).strip()
+    inbox = os.environ.get("CONTACT_INBOX", "jacob@xibalbasolutions.com").strip()
+    if not username or not password or not sender:
+        raise HTTPException(status_code=503, detail="contact delivery is not configured")
+    try:
+        port = int(os.environ.get("GMAIL_SMTP_PORT", "587"))
+    except ValueError:
+        raise HTTPException(status_code=503, detail="contact delivery is not configured")
+    from email.message import EmailMessage
+
+    msg = EmailMessage()
+    msg["From"] = sender
+    msg["To"] = inbox
+    msg["Reply-To"] = payload.email
+    msg["Subject"] = f"PCA OS contact inquiry from {payload.name}"
+    msg.set_content(
+        f"Name: {payload.name}\nEmail: {payload.email}\nOrganization: {payload.organization or '-'}\n\n{payload.message}\n"
+    )
+    try:
+        context = ssl.create_default_context()
+        with smtplib.SMTP(host, port, timeout=15) as client:
+            client.ehlo()
+            client.starttls(context=context)
+            client.ehlo()
+            client.login(username, password)
+            client.send_message(msg)
+    except (OSError, smtplib.SMTPException) as exc:
+        raise HTTPException(status_code=503, detail="contact delivery failed") from exc
+    return {"ok": True, "message": "Your inquiry has been received."}
 
 
 @router.post("/logout")
