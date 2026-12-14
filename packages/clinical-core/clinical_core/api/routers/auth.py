@@ -13,6 +13,7 @@ import datetime
 import hashlib
 import hmac
 import json
+import logging
 import os
 import secrets
 import smtplib
@@ -34,13 +35,24 @@ from clinical_core.db.database import get_db
 
 router = APIRouter(prefix="/api/auth", tags=["Authentication & RBAC"])
 
+logger = logging.getLogger("clinical_core.auth")
+
 AUTH_SECRET = os.environ.get("PCA_AUTH_SECRET", "")
+_SECRET_FROM_ENV = bool(AUTH_SECRET)
 if not AUTH_SECRET:
     # Per-process fallback (state/session tokens are short-lived): strictly
     # better than a known hard-coded secret. Multi-instance deployments must
-    # set PCA_AUTH_SECRET.
+    # set PCA_AUTH_SECRET -- otherwise a token signed by one worker fails
+    # verification in another.
     AUTH_SECRET = secrets.token_hex(32)
     print("WARNING: PCA_AUTH_SECRET unset; using per-process auth secret", flush=True)
+
+#: Short, non-reversible digest of the signing secret. Two workers disagreeing
+#: on this value is the signature of the "cookie set, /me 401" failure mode.
+SECRET_FINGERPRINT = hashlib.sha256(AUTH_SECRET.encode("utf-8")).hexdigest()[:8]
+logger.info(
+    "auth secret fingerprint=%s from_env=%s", SECRET_FINGERPRINT, _SECRET_FROM_ENV
+)
 TOKEN_TTL_SECONDS = 8 * 3600
 SESSION_COOKIE_NAME = "pca_session"
 SUPPORTED_OAUTH_PROVIDERS = ("google", "github", "auth0")
@@ -81,15 +93,48 @@ def _verify_token(token: str) -> Optional[Dict[str, Any]]:
         return None
 
 
-def _set_session_cookie(response: Response, token: str) -> None:
-    is_prod = os.environ.get("PCA_ENV", "development").lower() == "production"
+def _origin(request: Request) -> str:
+    """Public origin of this deployment, honouring the TLS-terminating proxy.
+
+    Render terminates TLS in front of the app, so ``request.url.scheme`` is
+    ``http`` while the browser used ``https``. Authorize and callback must
+    derive the redirect URI identically or Auth0 rejects the code exchange
+    with a redirect_uri mismatch.
+    """
+    scheme = request.headers.get("x-forwarded-proto") or request.url.scheme
+    host = request.headers.get("host") or request.url.netloc
+    return f"{scheme}://{host}"
+
+
+def _set_session_cookie(
+    response: Response,
+    token: str,
+    *,
+    secure: Optional[bool] = None,
+    samesite: Optional[str] = None,
+) -> None:
+    """Set the HttpOnly session cookie.
+
+    Same-origin deployments keep ``SameSite=Lax`` (the Auth0 callback is a
+    top-level navigation, so the cookie is still set). Cross-origin frontends
+    set ``PCA_COOKIE_SAMESITE=none``, which forces ``Secure``.
+    """
+    if samesite is None:
+        samesite = (os.environ.get("PCA_COOKIE_SAMESITE") or "lax").strip().lower()
+    if samesite not in ("lax", "strict", "none"):
+        samesite = "lax"
+    if samesite == "none":
+        secure = True
+    elif secure is None:
+        secure = os.environ.get("PCA_ENV", "development").lower() == "production"
+
     response.set_cookie(
         key=SESSION_COOKIE_NAME,
         value=token,
         max_age=TOKEN_TTL_SECONDS,
         httponly=True,
-        samesite="lax",
-        secure=is_prod,
+        samesite=samesite,
+        secure=bool(secure),
         path="/",
     )
 
@@ -164,7 +209,13 @@ def _ensure_auth_tables(cur: sqlite3.Cursor) -> None:
         )
         """
     )
-def _issue_session_response(user_row: Dict[str, Any], response: Response, db: sqlite3.Connection) -> Dict[str, Any]:
+def _issue_session_response(
+    user_row: Dict[str, Any],
+    response: Response,
+    db: sqlite3.Connection,
+    *,
+    secure: Optional[bool] = None,
+) -> Dict[str, Any]:
     now_dt = datetime.datetime.now(datetime.timezone.utc)
     exp = int(now_dt.timestamp()) + TOKEN_TTL_SECONDS
     token = _sign_token(
@@ -178,7 +229,7 @@ def _issue_session_response(user_row: Dict[str, Any], response: Response, db: sq
     )
     db.execute("UPDATE agency_users SET last_login_at = ? WHERE id = ?", (now_dt.isoformat(), user_row["id"]))
     db.commit()
-    _set_session_cookie(response, token)
+    _set_session_cookie(response, token, secure=secure)
     return {
         "access_token": token,
         "token_type": "bearer",
@@ -264,8 +315,7 @@ def oauth_authorize(
     prov = provider.strip().lower()
     if prov not in SUPPORTED_OAUTH_PROVIDERS:
         raise HTTPException(status_code=400, detail=f"Unsupported OAuth provider: {provider}")
-    scheme = request.headers.get("x-forwarded-proto") or request.url.scheme
-    origin = f"{scheme}://{request.headers.get('host', '127.0.0.1:7010')}"
+    origin = _origin(request)
     callback_uri = f"{origin}/api/auth/oauth/callback"
     # Post-login landing: same-origin or relative only.
     raw_next = (redirect_to or "/").strip()
@@ -315,21 +365,29 @@ def oauth_callback(
         next_url = str(flow.get("next") or "/")
     separator = "&" if "?" in next_url else "?"
     if error or not code or not flow or flow.get("purpose") != "oauth_flow":
+        logger.warning(
+            "auth0 callback rejected: error=%s has_code=%s state_ok=%s",
+            error or "-",
+            bool(code),
+            bool(flow),
+        )
         return RedirectResponse(url=f"{next_url}{separator}auth0_error=login_failed", status_code=302)
     try:
         claims = _auth0_verifier().exchange_code(
             code,
-            redirect_uri=f"{request.url.scheme}://{request.headers.get('host', '')}/api/auth/oauth/callback",
+            redirect_uri=f"{_origin(request)}/api/auth/oauth/callback",
             code_verifier=str(flow.get("code_verifier") or ""),
             expected_nonce=str(flow.get("nonce") or ""),
         )
-    except Auth0Error:
+    except Auth0Error as exc:
+        logger.warning("auth0 code exchange failed: %s", exc)
         return RedirectResponse(url=f"{next_url}{separator}auth0_error=login_failed", status_code=302)
     email = str(claims.get("email") or "").strip().lower()
     sub = str(claims.get("sub") or "").strip()
     if not email and sub:
         email = f"{sub.replace('|', '.')}@auth0.local"
     if not email or not sub:
+        logger.warning("auth0 claims missing identity: sub_present=%s email_present=%s", bool(sub), bool(email))
         return RedirectResponse(url=f"{next_url}{separator}auth0_error=login_failed", status_code=302)
     meta = claims.get("user_metadata") or {}
     display_name = str(
@@ -339,7 +397,18 @@ def oauth_callback(
     ).strip()
     user_row = _find_or_create_oauth_user(email, display_name, db, role=str(flow.get("role") or "") or None)
     response = RedirectResponse(url=f"{next_url}{separator}auth0=complete", status_code=302)
-    _issue_session_response(user_row, response, db)
+    _issue_session_response(
+        user_row,
+        response,
+        db,
+        secure=_origin(request).startswith("https"),
+    )
+    logger.info(
+        "auth0 login complete sub=%s role=%s secret=%s",
+        sub,
+        user_row.get("role"),
+        SECRET_FINGERPRINT,
+    )
     return response
 
 
@@ -409,24 +478,40 @@ def get_me(
     authorization: Optional[str] = Header(default=None),
     pca_session: Optional[str] = Cookie(default=None),
 ):
-    token = None
-    if authorization and authorization.lower().startswith("bearer "):
-        token = authorization.split(" ", 1)[1].strip()
-    elif pca_session:
-        token = pca_session.strip()
+    """Resolve the caller's session.
 
-    if not token:
+    The HttpOnly cookie wins over a Bearer header: the SPA keeps a stale token
+    in localStorage after a tenant or secret change, and a stale Bearer must
+    never shadow a valid cookie (that was the "sign-in completed, /me 401"
+    failure mode).
+    """
+    candidates: List[tuple[str, str]] = []
+    if pca_session:
+        candidates.append(("cookie", pca_session.strip()))
+    if authorization and authorization.lower().startswith("bearer "):
+        candidates.append(("bearer", authorization.split(" ", 1)[1].strip()))
+
+    if not candidates:
         raise HTTPException(status_code=401, detail="Not authenticated")
-    claims = _verify_token(token)
-    if not claims:
-        raise HTTPException(status_code=401, detail="Invalid or expired session token")
-    return {
-        "id": claims["sub"],
-        "email": claims["email"],
-        "name": claims["name"],
-        "role": claims["role"],
-        "permissions": ROLE_PERMISSIONS.get(claims["role"], ["dashboard"]),
-    }
+
+    for source, token in candidates:
+        claims = _verify_token(token)
+        if claims:
+            return {
+                "id": claims["sub"],
+                "email": claims["email"],
+                "name": claims["name"],
+                "role": claims["role"],
+                "permissions": ROLE_PERMISSIONS.get(claims["role"], ["dashboard"]),
+            }
+
+    logger.warning(
+        "session rejected: sources=%s secret=%s from_env=%s",
+        ",".join(source for source, _ in candidates),
+        SECRET_FINGERPRINT,
+        _SECRET_FROM_ENV,
+    )
+    raise HTTPException(status_code=401, detail="Invalid or expired session token")
 
 
 @router.get("/users")
