@@ -1120,17 +1120,8 @@ export const api = {
       body: JSON.stringify(payload ?? {}),
     }),
 
-  // Auth & RBAC
-  login: (email: string, password: string) =>
-    request<{
-      access_token: string;
-      token_type: string;
-      expires_in: number;
-      user: { id: string; email: string; name: string; role: string; permissions: string[] };
-    }>("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }),
+  // Auth & RBAC (Auth0 is the only identity broker; see /api/auth/oauth/*/authorize)
   listAuthUsers: () => request<{ users: Array<Record<string, any>> }>("/api/auth/users"),
-  createAuthUser: (payload: { email: string; name: string; role: string; password: string }) =>
-    request<Record<string, any>>("/api/auth/users", { method: "POST", body: JSON.stringify(payload) }),
 
   // Agency Profile & Integration Settings (SRFax, SMTP, VoIP, Sandata, Clearinghouse)
   getAgencySettings: () =>

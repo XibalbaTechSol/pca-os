@@ -2,7 +2,6 @@ import {
   Building2,
   Database,
   DownloadCloud,
-  KeyRound,
   Mail,
   PhoneCall,
   Printer,
@@ -76,14 +75,6 @@ export default function SystemAdminView() {
     forwardhealth_mode: "TEST",
   });
 
-  // New RBAC user
-  const [newUser, setNewUser] = useState({
-    name: "",
-    email: "",
-    role: "RN_SUPERVISOR",
-    password: "",
-  });
-
   const loadAll = useCallback(async () => {
     setLoading(true);
     try {
@@ -119,15 +110,6 @@ export default function SystemAdminView() {
     e.preventDefault();
     await api.updateIntegrationsConfig(cfg);
     pushToast("Saved SRFax, Email SMTP, VoIP SIP, Sandata EVV & ForwardHealth Billing settings.", "success");
-    await loadAll();
-  }
-
-  async function handleCreateUser(e: React.FormEvent) {
-    e.preventDefault();
-    if (!newUser.email.trim() || !newUser.password.trim()) return;
-    await api.createAuthUser(newUser);
-    setNewUser({ name: "", email: "", role: "RN_SUPERVISOR", password: "" });
-    pushToast("Created RBAC agency user account.", "success");
     await loadAll();
   }
 
@@ -458,24 +440,11 @@ export default function SystemAdminView() {
           </section>
 
           <section className="rounded-2xl border border-slate-400/15 bg-[#101820] p-5">
-            <div className="mb-3 flex items-center gap-2 text-sm font-bold text-slate-100">
-              <KeyRound className="h-4 w-4 text-emerald-400" />
-              Create RBAC User
-            </div>
-            <form onSubmit={handleCreateUser} className="space-y-2.5">
-              <input required value={newUser.name} onChange={(e) => setNewUser((u) => ({ ...u, name: e.target.value }))} placeholder="Full Name *" className="w-full rounded-xl border border-slate-400/20 bg-[#0b1117] px-3 py-2 text-slate-100" />
-              <input required type="email" value={newUser.email} onChange={(e) => setNewUser((u) => ({ ...u, email: e.target.value }))} placeholder="Work Email *" className="w-full rounded-xl border border-slate-400/20 bg-[#0b1117] px-3 py-2 text-slate-100" />
-              <select value={newUser.role} onChange={(e) => setNewUser((u) => ({ ...u, role: e.target.value }))} className="w-full rounded-xl border border-slate-400/20 bg-[#0b1117] px-3 py-2 text-slate-100">
-                <option value="ADMIN">ADMIN (Full Access)</option>
-                <option value="RN_SUPERVISOR">RN_SUPERVISOR</option>
-                <option value="BILLING">BILLING</option>
-                <option value="PCW">PCW (Field / EVV)</option>
-              </select>
-              <input required type="password" value={newUser.password} onChange={(e) => setNewUser((u) => ({ ...u, password: e.target.value }))} placeholder="Initial Password (min 6 chars) *" className="w-full rounded-xl border border-slate-400/20 bg-[#0b1117] px-3 py-2 text-slate-100" />
-              <button type="submit" className="w-full rounded-xl bg-emerald-500 py-2 font-semibold text-slate-950">
-                Provision User Account
-              </button>
-            </form>
+            <p className="text-xs leading-relaxed text-slate-300">
+              Agency users are provisioned by Auth0 on first sign-in (Google, GitHub, or
+              email) with the role requested at sign-in; they appear in the roster above
+              once they have signed in.
+            </p>
           </section>
         </div>
       )}

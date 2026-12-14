@@ -32,7 +32,7 @@ COPY docs/forwardhealth-forms ./docs/forwardhealth-forms
 COPY prototypes/forms ./prototypes/forms
 COPY --from=frontend-builder /build/apps/agency-os/dist ./apps/agency-os/dist
 
-RUN uv pip install --system --no-cache -e ./packages/clinical-core fastapi uvicorn pydantic reportlab pypdf python-multipart httpx cryptography pillow pyjwt
+RUN uv pip install --system --no-cache -e ./packages/clinical-core fastapi uvicorn pydantic reportlab pypdf python-multipart httpx cryptography pillow
 
 RUN useradd --create-home --shell /bin/bash agency \
     && mkdir -p /data/db /data/backups \

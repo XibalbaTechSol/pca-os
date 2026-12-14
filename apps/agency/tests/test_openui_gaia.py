@@ -438,12 +438,19 @@ def test_production_auth_guard_settings_schedule_payroll_and_era(client, monkeyp
     # Health & login remain public
     assert client.get("/api/health").status_code == 200
 
-    login = client.post(
-        "/api/auth/login",
-        json={"email": "admin@wihhs.com", "password": "Agency2026!"},
-    )
-    assert login.status_code == 200
-    token = login.json()["access_token"]
+    # Auth0 is the only broker now (no password login): mint the session
+    # token the way the Auth0 callback does, via the module's signer.
+    import time as _time
+
+    from clinical_core.api.routers.auth import _sign_token
+
+    token = _sign_token({
+        "sub": "usr-admin",
+        "email": "admin@wihhs.com",
+        "name": "Agency Administrator",
+        "role": "ADMIN",
+        "exp": int(_time.time()) + 3600,
+    })
     headers = {"Authorization": f"Bearer {token}"}
 
     authed = client.get("/api/ehr/clients", headers=headers)

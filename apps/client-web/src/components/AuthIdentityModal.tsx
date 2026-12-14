@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 
 export type UserRoleType = 'agency_rn' | 'pcw_caregiver' | 'client_family';
-export type AuthProviderType = 'google' | 'email_password';
+export type AuthProviderType = 'google' | 'github' | 'auth0';
 
 export interface UserSession {
   role: UserRoleType;
@@ -56,56 +56,26 @@ export const AuthIdentityModal: React.FC<AuthIdentityModalProps> = ({
   isOpen,
   onClose,
   currentSession,
-  onSessionChange,
 }) => {
   const [selectedRole, setSelectedRole] = useState<UserRoleType>(currentSession.role);
   const [authMethod, setAuthMethod] = useState<AuthProviderType>(currentSession.provider);
-  const [emailInput, setEmailInput] = useState<string>('');
-  const [passwordInput, setPasswordInput] = useState<string>('••••••••••••');
-  const [isSuccess, setIsSuccess] = useState<boolean>(false);
-
   if (!isOpen) return null;
 
   const activePreset = PRESET_ACCOUNTS[selectedRole];
 
-  const handleSignInGoogle = () => {
-    const newSession: UserSession = {
-      role: selectedRole,
-      provider: 'google',
-      name: activePreset.name,
-      email: activePreset.googleEmail,
-      domain: activePreset.googleEmail.split('@')[1],
-      title: activePreset.title,
-      did: `did:integrity:${Math.random().toString(16).substring(2, 10)}${Math.random().toString(16).substring(2, 10)}`,
-      authenticatedAt: new Date().toLocaleTimeString(),
-    };
-    onSessionChange(newSession);
-    setIsSuccess(true);
-    setTimeout(() => {
-      setIsSuccess(false);
-      onClose();
-    }, 1200);
+  // Auth0 is the only identity broker (shared xibalba-auth0 package, same
+  // tenant/credentials as every other Xibalba UI). Buttons send the browser
+  // through the clinical-core backend authorize endpoint (PKCE code flow);
+  // role requested here travels through that flow.
+  const ROLE_MAP: Record<UserRoleType, string> = {
+    agency_rn: 'RN_SUPERVISOR',
+    pcw_caregiver: 'PCW',
+    client_family: 'CLIENT_FAMILY',
   };
-
-  const handleSignInEmail = (e: React.FormEvent) => {
-    e.preventDefault();
-    const email = emailInput || activePreset.standardEmail;
-    const newSession: UserSession = {
-      role: selectedRole,
-      provider: 'email_password',
-      name: activePreset.name,
-      email: email,
-      domain: email.split('@')[1],
-      title: activePreset.title,
-      did: `did:integrity:${Math.random().toString(16).substring(2, 10)}${Math.random().toString(16).substring(2, 10)}`,
-      authenticatedAt: new Date().toLocaleTimeString(),
-    };
-    onSessionChange(newSession);
-    setIsSuccess(true);
-    setTimeout(() => {
-      setIsSuccess(false);
-      onClose();
-    }, 1200);
+  const oauthHref = (provider: AuthProviderType) => {
+    const apiBase = ((import.meta as any).env?.VITE_API_URL ?? '').replace(/\/+$/, '');
+    const redirectTo = encodeURIComponent(`${window.location.origin}/`);
+    return `${apiBase}/api/auth/oauth/${provider}/authorize?redirect_to=${redirectTo}&role=${ROLE_MAP[selectedRole]}`;
   };
 
   return (
@@ -120,7 +90,7 @@ export const AuthIdentityModal: React.FC<AuthIdentityModalProps> = ({
             <div>
               <h2 className="text-base font-bold text-slate-100">Sign In & Identity Authentication</h2>
               <p className="text-xs text-slate-400">
-                Google Workspace SSO or Standard Email/Password for all platform roles
+                Auth0 SSO (Google, GitHub, or Email) for all platform roles
               </p>
             </div>
           </div>
@@ -227,13 +197,22 @@ export const AuthIdentityModal: React.FC<AuthIdentityModalProps> = ({
             </button>
             <button
               type="button"
-              onClick={() => setAuthMethod('email_password')}
+              onClick={() => setAuthMethod('github')}
               className={`flex-1 py-2 rounded-lg font-bold transition-all flex items-center justify-center gap-2 ${
-                authMethod === 'email_password' ? 'bg-teal-500 text-slate-950 shadow-sm' : 'text-slate-400 hover:text-slate-200'
+                authMethod === 'github' ? 'bg-teal-500 text-slate-950 shadow-sm' : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              GitHub
+            </button>
+            <button
+              type="button"
+              onClick={() => setAuthMethod('auth0')}
+              className={`flex-1 py-2 rounded-lg font-bold transition-all flex items-center justify-center gap-2 ${
+                authMethod === 'auth0' ? 'bg-teal-500 text-slate-950 shadow-sm' : 'text-slate-400 hover:text-slate-200'
               }`}
             >
               <KeyRound className="h-4 w-4" />
-              Email & Password
+              Email (Auth0)
             </button>
           </div>
 
@@ -261,7 +240,7 @@ export const AuthIdentityModal: React.FC<AuthIdentityModalProps> = ({
 
               <button
                 type="button"
-                onClick={handleSignInGoogle}
+                onClick={() => { window.location.href = oauthHref('google'); }}
                 className="w-full py-3 rounded-2xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-teal-500/10 transition-all"
               >
                 <svg className="h-5 w-5" viewBox="0 0 24 24">
@@ -287,47 +266,49 @@ export const AuthIdentityModal: React.FC<AuthIdentityModalProps> = ({
             </div>
           )}
 
-          {/* Email / Password Card */}
-          {authMethod === 'email_password' && (
-            <form onSubmit={handleSignInEmail} className="space-y-3">
-              <div>
-                <label className="text-xs font-semibold text-slate-300 block mb-1">Email Address</label>
-                <input
-                  type="email"
-                  defaultValue={activePreset.standardEmail}
-                  onChange={(e) => setEmailInput(e.target.value)}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-xs text-slate-200 focus:border-teal-500 focus:outline-none"
-                  required
-                />
+          {/* Email (Auth0 hosted Universal Login) Card */}
+          {authMethod === 'auth0' && (
+            <div className="space-y-3">
+              <div className="rounded-2xl border border-slate-800 bg-slate-950/40 p-4 text-xs space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-slate-400">Email sign-in via:</span>
+                  <span className="font-mono text-teal-400 font-semibold">Auth0 Universal Login</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-slate-400">Suggested account:</span>
+                  <span className="font-mono text-teal-400 font-semibold">{activePreset.standardEmail}</span>
+                </div>
               </div>
-
-              <div>
-                <label className="text-xs font-semibold text-slate-300 block mb-1">Password</label>
-                <input
-                  type="password"
-                  value={passwordInput}
-                  onChange={(e) => setPasswordInput(e.target.value)}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-xs text-slate-200 focus:border-teal-500 focus:outline-none"
-                  required
-                />
-              </div>
-
               <button
-                type="submit"
-                className="w-full py-3 rounded-2xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-teal-500/10 transition-all mt-2"
+                type="button"
+                onClick={() => { window.location.href = oauthHref('auth0'); }}
+                className="w-full py-3 rounded-2xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-teal-500/10 transition-all"
               >
                 <Lock className="h-4 w-4" />
-                Sign In with Email & Password
+                Continue with Email (Auth0)
               </button>
-            </form>
-          )}
-
-          {isSuccess && (
-            <div className="rounded-2xl border border-emerald-500/40 bg-emerald-950/30 p-3 text-center text-xs text-emerald-300 font-mono flex items-center justify-center gap-2 animate-pulse">
-              <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-              Authenticated successfully! Emitted DID receipt.
             </div>
           )}
+
+          {/* GitHub Card */}
+          {authMethod === 'github' && (
+            <div className="space-y-3">
+              <div className="rounded-2xl border border-slate-800 bg-slate-950/40 p-4 text-xs space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-slate-400">GitHub sign-in via:</span>
+                  <span className="font-mono text-teal-400 font-semibold">Auth0 Universal Login</span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => { window.location.href = oauthHref('github'); }}
+                className="w-full py-3 rounded-2xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-teal-500/10 transition-all"
+              >
+                Continue with GitHub
+              </button>
+            </div>
+          )}
+
         </div>
 
         {/* Footer */}

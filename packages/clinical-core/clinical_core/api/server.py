@@ -88,12 +88,9 @@ app.add_middleware(
 
 PUBLIC_API_PATHS = (
     "/api/health",
-    "/api/auth/login",
-    "/api/auth/register",
     "/api/auth/logout",
     "/api/auth/providers",
-    "/api/auth/auth0/session",
-    "/api/auth/supabase/session",
+    "/api/auth/oauth/callback",
     "/api/auth/oauth/",
     "/api/roi-esign/verify/",
     "/api/roi-esign/sign/",

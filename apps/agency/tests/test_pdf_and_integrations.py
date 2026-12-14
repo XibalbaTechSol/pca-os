@@ -364,37 +364,23 @@ def test_wisconsin_mapp_medicaid_purchase_plan_verification():
     assert premium_status["t1019_billable"] is True
 
 
-def test_agency_user_auth_google_workspace_and_password():
-    """Verify Google Workspace domain sign-in and standard email/password authentication."""
+def test_agency_user_auth_via_auth0():
+    """Verify Auth0-brokered identity representation (the only provider)."""
     from hermes_agency.tools.agency_tools import AgencyTools
     from clinical_core.models import AuthProvider, UserRole
 
-    # 1. Google Workspace Domain Authentication (e.g. lakeshorehealth.org)
-    google_user = AgencyTools.authenticate_agency_user({
-        "auth_provider": "google_workspace",
+    user = AgencyTools.authenticate_agency_user({
+        "auth_provider": "auth0",
         "email": "rachel@lakeshorehealth.org",
         "full_name": "Rachel Vance, RN",
         "role": "clinical_supervisor_rn",
     })
 
-    assert google_user.auth_provider == AuthProvider.GOOGLE_WORKSPACE
-    assert google_user.google_domain == "lakeshorehealth.org"
-    assert google_user.google_subject_id is not None
-    assert google_user.session_token.startswith("sess_nurch_")
-    assert google_user.role == UserRole.CLINICAL_SUPERVISOR_RN
-
-    # 2. Standard Email/Password Authentication
-    email_user = AgencyTools.authenticate_agency_user({
-        "auth_provider": "email_password",
-        "email": "owner@conciergecare.com",
-        "full_name": "David Miller",
-        "role": "agency_owner",
-    })
-
-    assert email_user.auth_provider == AuthProvider.EMAIL_PASSWORD
-    assert email_user.google_domain is None
-    assert email_user.session_token.startswith("sess_nurch_")
-    assert email_user.role == UserRole.AGENCY_OWNER
+    assert user.auth_provider == AuthProvider.AUTH0
+    assert user.google_domain is None
+    assert user.google_subject_id is None
+    assert user.session_token.startswith("sess_nurch_")
+    assert user.role == UserRole.CLINICAL_SUPERVISOR_RN
 
 
 def test_unified_communications_inbox_omnichannel():

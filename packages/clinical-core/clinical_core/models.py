@@ -1048,8 +1048,8 @@ class EncryptedClinicalMessage(BaseModel):
 # ============================================================================
 
 class AuthProvider(str, Enum):
-    GOOGLE_WORKSPACE = "google_workspace"
-    EMAIL_PASSWORD = "email_password"
+    # Auth0 is the only identity broker (shared xibalba-auth0 package).
+    AUTH0 = "auth0"
 
 
 class UserRole(str, Enum):

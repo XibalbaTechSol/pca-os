@@ -1,6 +1,5 @@
-import { KeyRound, Lock, ShieldCheck, X } from "lucide-react";
-import React, { useState } from "react";
-import { api } from "@/lib/api";
+import { KeyRound, Lock, X } from "lucide-react";
+import { useState } from "react";
 import { useAgencyStore } from "@/store/agencyStore";
 
 export interface AuthUser {
@@ -18,45 +17,34 @@ interface SessionAuthModalProps {
   onAuthenticated: (user: AuthUser, token: string) => void;
 }
 
-const DEMO_ACCOUNTS = [
-  { label: "Admin (Elena Rostova)", email: "admin@lakeshorecare.wi.us", pwd: "Agency2026!" },
-  { label: "RN Supervisor (Rachel Vance)", email: "rachel.rn@lakeshorecare.wi.us", pwd: "Nurse2026!" },
-  { label: "Billing (Marcus Thorne)", email: "billing@lakeshorecare.wi.us", pwd: "Billing2026!" },
-  { label: "PCW (Dana Whitfield)", email: "dana.pcw@lakeshorecare.wi.us", pwd: "Care2026!" },
+const ROLES = [
+  { value: "ADMIN", label: "Agency Administrator (ADMIN)" },
+  { value: "RN_SUPERVISOR", label: "Supervising RN (RN_SUPERVISOR)" },
+  { value: "BILLING", label: "Billing & PA Specialist (BILLING)" },
+  { value: "PCW", label: "Personal Care Worker (PCW)" },
 ];
 
+/**
+ * Auth0 is the only identity broker (shared xibalba-auth0 package, same
+ * tenant/credentials as Shield/Cortex/Console). This custom modal collects
+ * the requested agency role, then sends the browser through the backend
+ * PKCE authorize endpoint; the callback sets the HttpOnly session cookie
+ * and App.tsx confirms it via GET /api/auth/me on load.
+ */
 export default function SessionAuthModal({
   open,
   locked,
   onClose,
-  onAuthenticated,
 }: SessionAuthModalProps) {
   const { pushToast } = useAgencyStore();
-  const [email, setEmail] = useState("admin@lakeshorecare.wi.us");
-  const [password, setPassword] = useState("Agency2026!");
-  const [busy, setBusy] = useState(false);
+  const [role, setRole] = useState("RN_SUPERVISOR");
 
   if (!open && !locked) return null;
 
-  async function handleLogin(e: React.FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    try {
-      const res = await api.login(email.trim(), password);
-      try {
-        localStorage.setItem("pca_auth_token", res.access_token);
-        localStorage.setItem("pca_auth_actor", `${res.user.name} (${res.user.role})`);
-      } catch {
-        // ignore storage errors
-      }
-      onAuthenticated(res.user, res.access_token);
-      pushToast(`Signed in as ${res.user.name} (${res.user.role})`, "success");
-      onClose();
-    } catch (err) {
-      pushToast(`Login failed: ${err instanceof Error ? err.message : String(err)}`, "error");
-    } finally {
-      setBusy(false);
-    }
+  function handleOAuth(provider: "google" | "github" | "auth0") {
+    pushToast("Redirecting to Auth0 sign-in…", "info");
+    const redirectTo = encodeURIComponent(`${window.location.origin}/`);
+    window.location.href = `/api/auth/oauth/${provider}/authorize?redirect_to=${redirectTo}&role=${role}`;
   }
 
   return (
@@ -80,56 +68,40 @@ export default function SessionAuthModal({
           )}
         </div>
 
-        <form onSubmit={handleLogin} className="mt-4 space-y-3 text-xs">
+        <div className="mt-4 space-y-3 text-xs">
           <div>
-            <label className="text-[11px] text-slate-400">Work Email</label>
-            <input
-              required
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+            <label className="text-[11px] text-slate-400">Agency Role (requested at sign-in)</label>
+            <select
+              value={role}
+              onChange={(e) => setRole(e.target.value)}
               className="mt-1 w-full rounded-xl border border-slate-400/20 bg-[#0b1117] px-3 py-2 text-slate-100"
-            />
-          </div>
-          <div>
-            <label className="text-[11px] text-slate-400">Password</label>
-            <input
-              required
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-400/20 bg-[#0b1117] px-3 py-2 text-slate-100"
-            />
+            >
+              {ROLES.map((r) => (
+                <option key={r.value} value={r.value}>{r.label}</option>
+              ))}
+            </select>
           </div>
           <button
-            type="submit"
-            disabled={busy}
-            className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-sky-500 py-2.5 font-semibold text-slate-950 hover:bg-sky-400 disabled:opacity-50"
+            type="button"
+            onClick={() => handleOAuth("google")}
+            className="w-full rounded-xl bg-sky-500 py-2.5 font-semibold text-slate-950 hover:bg-sky-400"
           >
-            <ShieldCheck className="h-4 w-4" />
-            {busy ? "Verifying PBKDF2 + HMAC..." : locked ? "Unlock HIPAA Session" : "Sign In"}
+            Continue with Google
           </button>
-        </form>
-
-        <div className="mt-4 border-t border-slate-400/15 pt-3">
-          <div className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-            Quick Role Presets (PBKDF2 Verified)
-          </div>
-          <div className="grid grid-cols-2 gap-1.5">
-            {DEMO_ACCOUNTS.map((acc) => (
-              <button
-                key={acc.email}
-                type="button"
-                onClick={() => {
-                  setEmail(acc.email);
-                  setPassword(acc.pwd);
-                }}
-                className="rounded-lg bg-[#0b1117] px-2.5 py-1.5 text-left text-[11px] text-slate-300 hover:bg-slate-800 hover:text-sky-300"
-              >
-                {acc.label}
-              </button>
-            ))}
-          </div>
+          <button
+            type="button"
+            onClick={() => handleOAuth("github")}
+            className="w-full rounded-xl border border-slate-400/30 bg-[#0b1117] py-2.5 font-semibold text-slate-100 hover:bg-slate-800"
+          >
+            Continue with GitHub
+          </button>
+          <button
+            type="button"
+            onClick={() => handleOAuth("auth0")}
+            className="w-full rounded-xl border border-slate-400/30 bg-[#0b1117] py-2.5 font-semibold text-slate-100 hover:bg-slate-800"
+          >
+            Continue with Email (Auth0)
+          </button>
         </div>
       </div>
     </div>
