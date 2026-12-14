@@ -1,0 +1,41 @@
+{
+  "name": "pca-agency-os",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Personal Care Agency OS: OpenUI generative operating surface (adapted from GAIA's OpenUI system)",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc -b",
+    "openui:prompts": "tsx scripts/generate-prompts.ts",
+    "openui:check": "tsx scripts/generate-prompts.ts --check"
+  },
+  "dependencies": {
+    "@openuidev/react-headless": "^0.20.3",
+    "@openuidev/react-lang": "^1.2.1",
+    "@openuidev/react-ui": "^0.20.3",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.88.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7",
+    "zustand": "^4.5.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "jsdom": "^31.0.1",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,28 @@
+services:
+  agency-os:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: personal-care-agency-os:prod
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env.production
+    environment:
+      - PCA_ENV=production
+      - PCA_REQUIRE_AUTH=true
+      - PCA_SERVE_SPA=true
+      - NURSE_RACHEL_DB_PATH=/data/db/clinical_core.db
+    volumes:
+      - agency_data:/data
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  agency_data:

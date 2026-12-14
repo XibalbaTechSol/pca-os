@@ -1,8 +1,8 @@
 """Database connection, schema migration, and repository layer for Nurse Rachel.
 
 Uses SQLite with WAL mode, foreign keys, and JSON serialization.
-Stores database by default in /home/xibalba/Projects/personal-care-agency-os/data/clinical_core.db
-(or a test path configured via environment variable NURSE_RACHEL_DB_PATH).
+Stores database by default in <repo>/data/clinical_core.db
+(or a path configured via environment variable NURSE_RACHEL_DB_PATH).
 """
 
 import os
@@ -12,10 +12,8 @@ import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-DEFAULT_DB_PATH = os.environ.get(
-    "NURSE_RACHEL_DB_PATH",
-    "/home/xibalba/Projects/personal-care-agency-os/data/clinical_core.db"
-)
+_REPO_DATA_DB = str(Path(__file__).resolve().parents[4] / "data" / "clinical_core.db")
+DEFAULT_DB_PATH = os.environ.get("NURSE_RACHEL_DB_PATH", _REPO_DATA_DB)
 
 SCHEMA_SQL = """
 PRAGMA journal_mode = WAL;
@@ -24,6 +22,7 @@ PRAGMA foreign_keys = ON;
 
 CREATE TABLE IF NOT EXISTS clients (
     id TEXT PRIMARY KEY,
+    mrn TEXT,
     name TEXT NOT NULL,
     dob TEXT,
     medicaid_id TEXT,
@@ -43,6 +42,7 @@ CREATE TABLE IF NOT EXISTS clients (
     diagnoses_json TEXT DEFAULT '[]',
     medications_json TEXT DEFAULT '[]',
     vitals_json TEXT DEFAULT '{}',
+    medical_profile_json TEXT DEFAULT '{}',
     notes TEXT,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
@@ -381,6 +381,76 @@ CREATE TABLE IF NOT EXISTS license_verifications (
     created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_license_verifications_staff ON license_verifications (staff_id);
+
+CREATE TABLE IF NOT EXISTS openui_artifacts (
+    id TEXT PRIMARY KEY,
+    title TEXT NOT NULL,
+    kind TEXT NOT NULL DEFAULT 'dashboard',
+    summary TEXT,
+    dsl_code TEXT NOT NULL,
+    source_prompt TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS nurse_visit_schedules (
+    id TEXT PRIMARY KEY,
+    client_id TEXT NOT NULL,
+    client_name TEXT NOT NULL,
+    rn_name TEXT NOT NULL,
+    visit_type TEXT NOT NULL DEFAULT 'RN Supervisory (50/60-Day)',
+    scheduled_date TEXT NOT NULL,
+    scheduled_time TEXT DEFAULT '10:00',
+    status TEXT NOT NULL DEFAULT 'SCHEDULED',
+    notes TEXT,
+    reminder_sent_at TEXT,
+    created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS reminder_settings (
+    id TEXT PRIMARY KEY,
+    enabled INTEGER NOT NULL DEFAULT 1,
+    lead_days_json TEXT NOT NULL DEFAULT '[14, 7, 3, 1]',
+    channels_json TEXT NOT NULL DEFAULT '["email", "sms", "in_app"]',
+    default_cadence_days INTEGER NOT NULL DEFAULT 50,
+    quiet_hours_start TEXT DEFAULT '20:00',
+    quiet_hours_end TEXT DEFAULT '07:00',
+    auto_escalate_overdue INTEGER NOT NULL DEFAULT 1,
+    rn_email TEXT DEFAULT 'rachel.vance@agencyos.local',
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS clinical_notes (
+    id TEXT PRIMARY KEY,
+    client_id TEXT NOT NULL,
+    note_type TEXT NOT NULL DEFAULT 'Progress Note',
+    author TEXT NOT NULL DEFAULT 'Rachel Vance, RN',
+    title TEXT,
+    body TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_clinical_notes_client ON clinical_notes (client_id);
+
+CREATE TABLE IF NOT EXISTS contact_labels (
+    id TEXT PRIMARY KEY,
+    contact_id TEXT NOT NULL,
+    label TEXT NOT NULL,
+    color TEXT DEFAULT 'cyan',
+    created_at TEXT NOT NULL,
+    UNIQUE(contact_id, label)
+);
+CREATE INDEX IF NOT EXISTS idx_contact_labels_contact ON contact_labels (contact_id);
+
+CREATE TABLE IF NOT EXISTS contact_links (
+    id TEXT PRIMARY KEY,
+    contact_id TEXT NOT NULL,
+    target_type TEXT NOT NULL,
+    target_id TEXT NOT NULL,
+    target_name TEXT NOT NULL,
+    relationship TEXT NOT NULL DEFAULT 'Related To',
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_contact_links_contact ON contact_links (contact_id);
 """
 
 def get_connection(db_path: Optional[str] = None) -> sqlite3.Connection:

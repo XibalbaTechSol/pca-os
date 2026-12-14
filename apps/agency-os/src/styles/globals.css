@@ -1,0 +1,263 @@
+@layer theme, base, openui, components, utilities;
+@import "tailwindcss";
+
+:root {
+  --font-inter: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Heritage Health Services — Navy & Gold Design Tokens */
+  --heritage-navy: #0a1f3a;
+  --heritage-navy-deep: #06101f;
+  --heritage-navy-light: #132d50;
+  --heritage-gold: #c9a84c;
+  --heritage-gold-light: #e6cfa0;
+
+  --clinical-canvas: #06101f;
+  --clinical-rail: #0a1f3a;
+  --clinical-surface: #0e2442;
+  --clinical-inset: #08172c;
+  --clinical-border: rgba(201, 168, 76, 0.22);
+  --clinical-accent: #c9a84c;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background-color: var(--clinical-canvas);
+  color: #fafaf8;
+  font-family: var(--font-inter);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+h1 {
+  font-family: var(--font-serif);
+  letter-spacing: -0.01em;
+}
+
+/* Heritage Navy & Gold utility overrides for unified white-label across all modules */
+.bg-zinc-950 {
+  background-color: #050d1a !important;
+}
+
+.bg-zinc-900,
+.bg-zinc-900\/90,
+.bg-zinc-900\/80,
+.bg-zinc-900\/70,
+.bg-zinc-900\/60 {
+  background-color: var(--clinical-inset) !important;
+  border: 1px solid rgba(201, 168, 76, 0.14);
+}
+
+.bg-zinc-800,
+.bg-zinc-800\/90,
+.bg-zinc-800\/80,
+.bg-zinc-800\/70 {
+  background-color: var(--clinical-surface) !important;
+  border: 1px solid var(--clinical-border);
+}
+
+/* Re-theme legacy cyan accents to Heritage Gold & Navy */
+.text-\[\#00bbff\] {
+  color: #e6cfa0 !important;
+}
+
+.bg-\[\#00bbff\] {
+  background-color: #c9a84c !important;
+  color: #06101f !important;
+}
+
+.hover\:bg-\[\#33c9ff\]:hover {
+  background-color: #e6cfa0 !important;
+}
+
+.bg-\[\#00364b\],
+.bg-\[\#00364b\]\/50 {
+  background-color: #132d50 !important;
+}
+
+.border-\[\#00bbff\],
+.ring-\[\#00bbff\] {
+  border-color: #c9a84c !important;
+  --tw-ring-color: #c9a84c !important;
+}
+
+.bg-\[\#00bbff\]\/15 {
+  background-color: rgba(201, 168, 76, 0.16) !important;
+}
+
+/* Clinical tabular precision for vitals, units, currency, and MRNs */
+.tabular-nums,
+table td,
+table th {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Crisp clinical scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(201, 168, 76, 0.35);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(201, 168, 76, 0.6);
+}
+
+/* ============================================================
+   Clinical Light Themes (Daylight / Mint Scrubs / Warm Chart)
+   ============================================================ */
+:root[data-theme="clinical-light"] {
+  --clinical-canvas: #f4f7fb;
+  --clinical-rail: #ffffff;
+  --clinical-surface: #ffffff;
+  --clinical-inset: #eef3f9;
+  --clinical-border: rgba(15, 23, 42, 0.12);
+  --clinical-accent: #0284c7;
+  --clinical-ink: #0f172a;
+  --clinical-muted: #475569;
+}
+
+:root[data-theme="clinical-mint"] {
+  --clinical-canvas: #f0f6f4;
+  --clinical-rail: #f8fcfa;
+  --clinical-surface: #ffffff;
+  --clinical-inset: #e6f1ed;
+  --clinical-border: rgba(15, 41, 34, 0.12);
+  --clinical-accent: #0d9488;
+  --clinical-ink: #0f2922;
+  --clinical-muted: #3f6259;
+}
+
+:root[data-theme="clinical-warm"] {
+  --clinical-canvas: #f7f4ef;
+  --clinical-rail: #fcfaf7;
+  --clinical-surface: #ffffff;
+  --clinical-inset: #efeae2;
+  --clinical-border: rgba(28, 25, 23, 0.12);
+  --clinical-accent: #0369a1;
+  --clinical-ink: #1c1917;
+  --clinical-muted: #57534e;
+}
+
+:root[data-theme="clinical-light"],
+:root[data-theme="clinical-mint"],
+:root[data-theme="clinical-warm"] {
+  color-scheme: light;
+}
+
+:root[data-theme="clinical-light"] body,
+:root[data-theme="clinical-mint"] body,
+:root[data-theme="clinical-warm"] body {
+  background-color: var(--clinical-canvas);
+  color: var(--clinical-ink);
+}
+
+:root[data-theme="clinical-light"] .bg-\[\#0b1117\],
+:root[data-theme="clinical-mint"] .bg-\[\#0b1117\],
+:root[data-theme="clinical-warm"] .bg-\[\#0b1117\] {
+  background-color: var(--clinical-canvas) !important;
+  color: var(--clinical-ink);
+}
+
+:root[data-theme="clinical-light"] .bg-\[\#101820\],
+:root[data-theme="clinical-light"] .bg-\[\#101820\]\/90,
+:root[data-theme="clinical-light"] .bg-\[\#101820\]\/50,
+:root[data-theme="clinical-mint"] .bg-\[\#101820\],
+:root[data-theme="clinical-mint"] .bg-\[\#101820\]\/90,
+:root[data-theme="clinical-mint"] .bg-\[\#101820\]\/50,
+:root[data-theme="clinical-warm"] .bg-\[\#101820\],
+:root[data-theme="clinical-warm"] .bg-\[\#101820\]\/90,
+:root[data-theme="clinical-warm"] .bg-\[\#101820\]\/50 {
+  background-color: var(--clinical-rail) !important;
+  border-color: var(--clinical-border) !important;
+}
+
+:root[data-theme="clinical-light"] .bg-\[\#15202b\],
+:root[data-theme="clinical-mint"] .bg-\[\#15202b\],
+:root[data-theme="clinical-warm"] .bg-\[\#15202b\] {
+  background-color: var(--clinical-inset) !important;
+}
+
+:root[data-theme="clinical-light"] .bg-zinc-950,
+:root[data-theme="clinical-mint"] .bg-zinc-950,
+:root[data-theme="clinical-warm"] .bg-zinc-950 {
+  background-color: var(--clinical-inset) !important;
+}
+
+:root[data-theme="clinical-light"] .bg-slate-800,
+:root[data-theme="clinical-light"] .bg-slate-800\/80,
+:root[data-theme="clinical-light"] .bg-zinc-700,
+:root[data-theme="clinical-mint"] .bg-slate-800,
+:root[data-theme="clinical-mint"] .bg-slate-800\/80,
+:root[data-theme="clinical-mint"] .bg-zinc-700,
+:root[data-theme="clinical-warm"] .bg-slate-800,
+:root[data-theme="clinical-warm"] .bg-slate-800\/80,
+:root[data-theme="clinical-warm"] .bg-zinc-700 {
+  background-color: var(--clinical-inset) !important;
+  color: var(--clinical-ink);
+}
+
+:root[data-theme="clinical-light"] .text-zinc-100,
+:root[data-theme="clinical-light"] .text-slate-100,
+:root[data-theme="clinical-light"] .text-zinc-200,
+:root[data-theme="clinical-light"] .text-slate-200,
+:root[data-theme="clinical-mint"] .text-zinc-100,
+:root[data-theme="clinical-mint"] .text-slate-100,
+:root[data-theme="clinical-mint"] .text-zinc-200,
+:root[data-theme="clinical-mint"] .text-slate-200,
+:root[data-theme="clinical-warm"] .text-zinc-100,
+:root[data-theme="clinical-warm"] .text-slate-100,
+:root[data-theme="clinical-warm"] .text-zinc-200,
+:root[data-theme="clinical-warm"] .text-slate-200 {
+  color: var(--clinical-ink) !important;
+}
+
+:root[data-theme="clinical-light"] .text-zinc-300,
+:root[data-theme="clinical-light"] .text-slate-300,
+:root[data-theme="clinical-light"] .text-zinc-400,
+:root[data-theme="clinical-light"] .text-slate-400,
+:root[data-theme="clinical-mint"] .text-zinc-300,
+:root[data-theme="clinical-mint"] .text-slate-300,
+:root[data-theme="clinical-mint"] .text-zinc-400,
+:root[data-theme="clinical-mint"] .text-slate-400,
+:root[data-theme="clinical-warm"] .text-zinc-300,
+:root[data-theme="clinical-warm"] .text-slate-300,
+:root[data-theme="clinical-warm"] .text-zinc-400,
+:root[data-theme="clinical-warm"] .text-slate-400 {
+  color: var(--clinical-muted) !important;
+}
+
+:root[data-theme="clinical-light"] .text-sky-300,
+:root[data-theme="clinical-light"] .text-\[\#00bbff\],
+:root[data-theme="clinical-mint"] .text-sky-300,
+:root[data-theme="clinical-mint"] .text-\[\#00bbff\],
+:root[data-theme="clinical-warm"] .text-sky-300,
+:root[data-theme="clinical-warm"] .text-\[\#00bbff\] {
+  color: var(--clinical-accent) !important;
+}
+
+:root[data-theme="clinical-light"] .text-emerald-300,
+:root[data-theme="clinical-light"] .text-emerald-400,
+:root[data-theme="clinical-mint"] .text-emerald-300,
+:root[data-theme="clinical-mint"] .text-emerald-400,
+:root[data-theme="clinical-warm"] .text-emerald-300,
+:root[data-theme="clinical-warm"] .text-emerald-400 {
+  color: #047857 !important;
+}
+
+:root[data-theme="clinical-light"] ::-webkit-scrollbar-thumb,
+:root[data-theme="clinical-mint"] ::-webkit-scrollbar-thumb,
+:root[data-theme="clinical-warm"] ::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+}

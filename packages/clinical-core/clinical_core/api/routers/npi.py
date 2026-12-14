@@ -6,12 +6,17 @@ Allows 1-click population into Agency Profile, Client EHR Chart, and Official Fo
 """
 
 import re
+import sqlite3
+import datetime
 import urllib.request
 import urllib.parse
 import urllib.error
 import json
 from typing import Optional, Dict, Any, List
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel, Field
+
+from clinical_core.db.database import get_db
 
 router = APIRouter(prefix="/api/npi", tags=["NPI Registry & NPPES Directory"])
 
@@ -296,13 +301,170 @@ def _validate_npi_luhn(npi_str: str) -> bool:
     return total % 10 == 0
 
 
-@router.get("/lookup")
-def lookup_npi(npi: str = Query(..., description="10-digit National Provider Identifier")):
-    """Look up a healthcare provider or organization by 10-digit NPI.
+class LocalNPICreatePayload(BaseModel):
+    npi: str = Field(..., min_length=10, max_length=15)
+    provider_name: str = Field(..., min_length=2)
+    organization_name: str = "Private Practice"
+    taxonomy_code: str = "207Q00000X"
+    taxonomy_desc: str = "Family Medicine"
+    address_line1: str = ""
+    city: str = "Milwaukee"
+    state: str = "WI"
+    zip: str = ""
+    phone: str = ""
+    fax: str = ""
+    state_license_number: str = ""
 
-    Returns complete NPPES profile including legal name, taxonomy, practice address,
-    credentials, and Wisconsin Medicaid enrollment status.
-    """
+
+def _ensure_local_npi_table(cur: sqlite3.Cursor) -> None:
+    cur.execute(
+        """
+        CREATE TABLE IF NOT EXISTS local_npi_registry (
+            npi TEXT PRIMARY KEY,
+            entity_type TEXT DEFAULT '1',
+            provider_name TEXT NOT NULL,
+            organization_name TEXT,
+            taxonomy_code TEXT,
+            taxonomy_desc TEXT,
+            address_line1 TEXT,
+            address_line2 TEXT,
+            city TEXT,
+            state TEXT DEFAULT 'WI',
+            zip TEXT,
+            phone TEXT,
+            fax TEXT,
+            state_license_number TEXT,
+            status TEXT DEFAULT 'ACTIVE',
+            source TEXT DEFAULT 'LOCAL_SQLITE_REGISTRY',
+            updated_at TEXT NOT NULL
+        )
+        """
+    )
+    cur.execute("SELECT COUNT(*) AS cnt FROM local_npi_registry")
+    if (cur.fetchone()["cnt"] or 0) == 0:
+        now = datetime.datetime.now(datetime.timezone.utc).isoformat()
+        for npi_num, rec in WISCONSIN_NPI_REGISTRY.items():
+            cur.execute(
+                """
+                INSERT OR IGNORE INTO local_npi_registry
+                (npi, entity_type, provider_name, organization_name, taxonomy_code, taxonomy_desc,
+                 address_line1, address_line2, city, state, zip, phone, fax, state_license_number,
+                 status, source, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'LOCAL_SQLITE_REGISTRY', ?)
+                """,
+                (
+                    npi_num,
+                    rec.get("entity_type", "1"),
+                    rec["provider_name"],
+                    rec.get("organization_name", ""),
+                    rec.get("taxonomy_code", "207Q00000X"),
+                    rec.get("taxonomy_desc", ""),
+                    rec.get("address_line1", ""),
+                    rec.get("address_line2", ""),
+                    rec.get("city", "Milwaukee"),
+                    rec.get("state", "WI"),
+                    rec.get("zip", ""),
+                    rec.get("phone", ""),
+                    rec.get("fax", ""),
+                    rec.get("state_license_number", ""),
+                    rec.get("status", "ACTIVE"),
+                    now,
+                ),
+            )
+
+
+def _upsert_local_npi(cur: sqlite3.Cursor, rec: Dict[str, Any], source: str = "LOCAL_SQLITE_REGISTRY") -> None:
+    now = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    cur.execute(
+        """
+        INSERT OR REPLACE INTO local_npi_registry
+        (npi, entity_type, provider_name, organization_name, taxonomy_code, taxonomy_desc,
+         address_line1, address_line2, city, state, zip, phone, fax, state_license_number,
+         status, source, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            rec["npi"],
+            rec.get("entity_type", "1"),
+            rec["provider_name"],
+            rec.get("organization_name", ""),
+            rec.get("taxonomy_code", "207Q00000X"),
+            rec.get("taxonomy_desc", ""),
+            rec.get("address_line1", ""),
+            rec.get("address_line2", ""),
+            rec.get("city", "Milwaukee"),
+            rec.get("state", "WI"),
+            rec.get("zip", ""),
+            rec.get("phone", ""),
+            rec.get("fax", ""),
+            rec.get("state_license_number", ""),
+            rec.get("status", "ACTIVE"),
+            source,
+            now,
+        ),
+    )
+
+
+@router.get("/local")
+def list_local_npi_registry(
+    query: Optional[str] = None,
+    state: Optional[str] = None,
+    limit: int = Query(50, ge=1, le=200),
+    db: sqlite3.Connection = Depends(get_db),
+):
+    """Browse and filter the persistent local SQLite NPI registry (100% offline-capable)."""
+    cur = db.cursor()
+    _ensure_local_npi_table(cur)
+    db.commit()
+
+    sql = "SELECT * FROM local_npi_registry WHERE 1=1"
+    params: List[Any] = []
+    if state and state.strip():
+        sql += " AND upper(state) = upper(?)"
+        params.append(state.strip())
+    if query and query.strip():
+        like = f"%{query.strip()}%"
+        sql += " AND (npi LIKE ? OR provider_name LIKE ? OR organization_name LIKE ? OR taxonomy_desc LIKE ? OR city LIKE ?)"
+        params.extend([like, like, like, like, like])
+    sql += " ORDER BY provider_name ASC LIMIT ?"
+    params.append(limit)
+    cur.execute(sql, tuple(params))
+    rows = []
+    for r in cur.fetchall():
+        d = dict(r)
+        d["luhn_valid"] = _validate_npi_luhn(d["npi"])
+        rows.append(d)
+
+    cur.execute("SELECT COUNT(*) AS cnt FROM local_npi_registry")
+    total_local = cur.fetchone()["cnt"] or 0
+    return {"total_local": total_local, "returned": len(rows), "results": rows}
+
+
+@router.post("/local", status_code=201)
+def add_local_npi_provider(payload: LocalNPICreatePayload, db: sqlite3.Connection = Depends(get_db)):
+    """Add or update a provider in the local SQLite NPI registry."""
+    clean_npi = re.sub(r"\D", "", payload.npi.strip())
+    if len(clean_npi) != 10:
+        raise HTTPException(status_code=400, detail="NPI must be exactly 10 numeric digits.")
+    cur = db.cursor()
+    _ensure_local_npi_table(cur)
+    rec = payload.model_dump()
+    rec["npi"] = clean_npi
+    _upsert_local_npi(cur, rec, source="LOCAL_USER_ADDED")
+    db.commit()
+    cur.execute("SELECT * FROM local_npi_registry WHERE npi = ?", (clean_npi,))
+    out = dict(cur.fetchone())
+    out["luhn_valid"] = _validate_npi_luhn(clean_npi)
+    return out
+
+
+@router.get("/lookup")
+def lookup_npi(
+    npi: str = Query(..., description="10-digit National Provider Identifier"),
+    db: sqlite3.Connection = Depends(get_db),
+):
+    """Look up a provider by 10-digit NPI: checks local SQLite registry first,
+    then live CMS NPPES API (caching any match locally)."""
     clean_npi = re.sub(r"\D", "", npi.strip())
     if len(clean_npi) != 10:
         raise HTTPException(
@@ -310,18 +472,22 @@ def lookup_npi(npi: str = Query(..., description="10-digit National Provider Ide
             detail=f"Invalid NPI length ({len(clean_npi)} digits). An NPI must be exactly 10 numeric digits."
         )
 
-    # 1. Check local Wisconsin provider cache
-    if clean_npi in WISCONSIN_NPI_REGISTRY:
-        record = dict(WISCONSIN_NPI_REGISTRY[clean_npi])
+    # 1. Check local SQLite NPI registry first (100% local & instant)
+    cur = db.cursor()
+    _ensure_local_npi_table(cur)
+    db.commit()
+    cur.execute("SELECT * FROM local_npi_registry WHERE npi = ?", (clean_npi,))
+    local_row = cur.fetchone()
+    if local_row:
+        record = dict(local_row)
         record["luhn_valid"] = _validate_npi_luhn(clean_npi)
-        record["source"] = "WISCONSIN_PROVIDER_DIRECTORY_CACHE"
         return record
 
-    # 2. Attempt live CMS NPPES API query
+    # 2. Attempt live CMS NPPES API query and cache locally on hit
     try:
         url = f"https://npiregistry.cms.hhs.gov/api/?number={clean_npi}&version=2.1"
         req = urllib.request.Request(url, headers={"User-Agent": "NurseRachel-EHR-NPPES/4.2"})
-        with urllib.request.urlopen(req, timeout=1.8) as resp:
+        with urllib.request.urlopen(req, timeout=5.0) as resp:
             data = json.loads(resp.read().decode("utf-8"))
             if data.get("result_count", 0) > 0:
                 p = data["results"][0]
@@ -338,40 +504,30 @@ def lookup_npi(npi: str = Query(..., description="10-digit National Provider Ide
                 org = basic.get("organization_name", "")
                 full_name = f"Dr. {first} {last}, {cred}".strip(", ") if (is_indiv and cred) else (f"{first} {last}".strip() if is_indiv else org)
 
-                return {
+                live_rec = {
                     "npi": clean_npi,
                     "entity_type": "1" if is_indiv else "2",
                     "entity_type_desc": "Individual Provider (Type 1)" if is_indiv else "Organization (Type 2)",
                     "provider_name": full_name or f"Provider {clean_npi}",
-                    "first_name": first,
-                    "last_name": last,
-                    "middle_name": basic.get("middle_name", ""),
-                    "credential": cred,
-                    "gender": basic.get("gender", ""),
                     "organization_name": org or ("Private Practice" if is_indiv else full_name),
                     "taxonomy_code": prim_tax.get("code", "207Q00000X"),
                     "taxonomy_desc": prim_tax.get("desc", "Medical Specialty / General Practice"),
-                    "address_line1": practice_addr.get("address_1", "100 Medical Center Way"),
+                    "address_line1": practice_addr.get("address_1", ""),
                     "address_line2": practice_addr.get("address_2", ""),
-                    "city": practice_addr.get("city", "Milwaukee"),
+                    "city": practice_addr.get("city", ""),
                     "state": practice_addr.get("state", "WI"),
-                    "zip": practice_addr.get("postal_code", "53202"),
-                    "county": "Wisconsin",
-                    "phone": practice_addr.get("telephone_number", "(414) 555-0100"),
-                    "fax": practice_addr.get("fax_number", "(414) 555-0105"),
-                    "state_license_number": prim_tax.get("license", "WI-LIC-ACTIVE"),
-                    "state_license_state": prim_tax.get("state", "WI"),
-                    "enumeration_date": basic.get("enumeration_date", "2015-01-01"),
+                    "zip": practice_addr.get("postal_code", ""),
+                    "phone": practice_addr.get("telephone_number", ""),
+                    "fax": practice_addr.get("fax_number", ""),
+                    "state_license_number": prim_tax.get("license", ""),
                     "status": "ACTIVE",
-                    "pecos_certified": True,
-                    "medicaid_enrolled": True,
                     "luhn_valid": _validate_npi_luhn(clean_npi),
-                    "source": "CMS_NPPES_API_LIVE",
+                    "source": "CMS_NPPES_CACHED_LOCAL",
                 }
+                _upsert_local_npi(cur, live_rec, source="CMS_NPPES_CACHED_LOCAL")
+                db.commit()
+                return live_rec
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
-        # Live NPPES call failed (network, timeout, or malformed response). This is
-        # different from "no match" -- surface it honestly rather than falling through
-        # to a fabricated record.
         luhn_ok = _validate_npi_luhn(clean_npi)
         raise HTTPException(
             status_code=502,
@@ -380,27 +536,18 @@ def lookup_npi(npi: str = Query(..., description="10-digit National Provider Ide
                 "is_luhn_valid": luhn_ok,
                 "error": "NPPES_LOOKUP_FAILED",
                 "detail": f"{type(exc).__name__}: {exc}",
-                "note": "The NPI format/check-digit may still be valid; this only means the "
-                        "live CMS NPPES registry could not be reached to confirm a real provider record.",
+                "note": "Not found in local SQLite NPI copy and live CMS NPPES was unreachable. You can add this provider directly to the local NPI registry.",
             },
         )
 
-    # 3. No match anywhere -- format may be valid but this is not a known NPI.
-    # Previously this synthesized a fake provider record ("SYNTHESIZED_NPPES_FALLBACK"),
-    # which silently presented invented name/address/license data as real. Fixed: report
-    # not-found honestly instead of fabricating a clinician who doesn't exist.
     luhn_ok = _validate_npi_luhn(clean_npi)
     raise HTTPException(
         status_code=404,
         detail={
             "npi": clean_npi,
             "is_luhn_valid": luhn_ok,
-            "found_in_cache": False,
-            "found_in_nppes": False,
             "status": "NOT_FOUND",
-            "note": "This NPI passes the Luhn check-digit format test but does not match any "
-                    "record in the Wisconsin cache or the live NPPES registry." if luhn_ok else
-                    "This NPI fails the Luhn check-digit format test and is not a valid NPI.",
+            "note": "Not found in local SQLite NPI copy or live CMS NPPES.",
         },
     )
 
@@ -409,34 +556,113 @@ def lookup_npi(npi: str = Query(..., description="10-digit National Provider Ide
 def search_npi(
     query: str = Query(..., min_length=2, description="Provider Name, Organization, NPI prefix or Specialty"),
     state: str = Query("WI", description="2-letter State Code"),
-    limit: int = Query(10, ge=1, le=50)
+    limit: int = Query(20, ge=1, le=50),
+    db: sqlite3.Connection = Depends(get_db),
 ):
-    """Search the NPI registry by provider name, specialty, organization, or NPI prefix."""
-    q_norm = query.strip().lower()
-    results = []
+    """Search local SQLite NPI registry by provider name, specialty, organization, city, or NPI,
+    with automatic live CMS NPPES name search fallback & local SQLite caching."""
+    import urllib.parse
+    import urllib.request
 
-    # Search in Wisconsin cache
-    for npi, rec in WISCONSIN_NPI_REGISTRY.items():
-        search_corpus = f"{rec['npi']} {rec['provider_name']} {rec['organization_name']} {rec['taxonomy_desc']} {rec['city']} {rec.get('credential', '')}".lower()
-        if q_norm in search_corpus:
-            r = dict(rec)
-            r["luhn_valid"] = _validate_npi_luhn(npi)
-            results.append(r)
-            if len(results) >= limit:
-                break
+    cur = db.cursor()
+    _ensure_local_npi_table(cur)
+    db.commit()
 
-    # If no results and looks like digits, do single lookup
-    if not results and re.match(r"^\d{3,10}$", q_norm):
-        for npi, rec in WISCONSIN_NPI_REGISTRY.items():
-            if npi.startswith(q_norm):
-                r = dict(rec)
-                r["luhn_valid"] = _validate_npi_luhn(npi)
-                results.append(r)
+    q_clean = query.strip()
+    tokens = [t for t in re.split(r"[\s,]+", q_clean.lower()) if len(t) >= 2]
+
+    # 1. Token-aware local SQLite search (matches "Sarah Chen", "Chen", "Dr. Vance", "Cardiology", etc.)
+    sql = "SELECT * FROM local_npi_registry WHERE 1=1"
+    params: List[Any] = []
+    if state and state.strip():
+        sql += " AND UPPER(state) = ?"
+        params.append(state.strip().upper())
+    for tok in tokens:
+        like = f"%{tok}%"
+        sql += " AND (LOWER(provider_name) LIKE ? OR LOWER(organization_name) LIKE ? OR LOWER(taxonomy_desc) LIKE ? OR LOWER(city) LIKE ? OR npi LIKE ?)"
+        params.extend([like, like, like, like, like])
+    sql += " ORDER BY provider_name ASC LIMIT ?"
+    params.append(limit)
+    cur.execute(sql, tuple(params))
+    results: List[Dict[str, Any]] = [dict(r) for r in cur.fetchall()]
+    seen_npis = {r["npi"] for r in results}
+
+    # 2. Live CMS NPPES name search fallback when local has < 5 hits
+    if len(results) < 5 and len(q_clean) >= 2:
+        try:
+            name_parts = [p for p in re.split(r"[\s,]+", re.sub(r"^(dr\.?|md|do|np|pa)\s+", "", q_clean, flags=re.I)) if p]
+            cms_params: Dict[str, Any] = {"version": "2.1", "limit": 10}
+            if state and state.strip():
+                cms_params["state"] = state.strip().upper()
+            if len(name_parts) >= 2:
+                cms_params["first_name"] = f"{name_parts[0]}*"
+                cms_params["last_name"] = f"{name_parts[-1]}*"
+            elif len(name_parts) == 1:
+                cms_params["last_name"] = f"{name_parts[0]}*"
+            url = f"https://npiregistry.cms.hhs.gov/api/?{urllib.parse.urlencode(cms_params)}"
+            req = urllib.request.Request(url, headers={"User-Agent": "PersonalCareAgencyOS/2.0"})
+            with urllib.request.urlopen(req, timeout=3.0) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+                now = datetime.datetime.now(datetime.timezone.utc).isoformat()
+                for item in data.get("results", []):
+                    npi_num = str(item.get("number", ""))
+                    if not npi_num or npi_num in seen_npis:
+                        continue
+                    basic = item.get("basic", {})
+                    addrs = item.get("addresses", [])
+                    loc = next((a for a in addrs if a.get("address_purpose") == "LOCATION"), addrs[0] if addrs else {})
+                    taxes = item.get("taxonomies", [])
+                    tax = next((t for t in taxes if t.get("primary")), taxes[0] if taxes else {})
+                    pname = basic.get("organization_name") or " ".join(
+                        p for p in [basic.get("name_prefix"), basic.get("first_name"), basic.get("last_name"), basic.get("credential")] if p
+                    ).strip()
+                    rec = {
+                        "npi": npi_num,
+                        "provider_name": pname or f"Provider {npi_num}",
+                        "organization_name": basic.get("organization_name") or "",
+                        "taxonomy_code": tax.get("code") or "",
+                        "taxonomy_desc": tax.get("desc") or "Physician",
+                        "address_line1": loc.get("address_1") or "",
+                        "address_line2": loc.get("address_2") or "",
+                        "city": loc.get("city") or "",
+                        "state": loc.get("state") or (state or "WI"),
+                        "zip": (loc.get("postal_code") or "")[:5],
+                        "phone": loc.get("telephone_number") or "",
+                        "fax": loc.get("fax_number") or "",
+                        "state_license_number": tax.get("license") or "",
+                        "status": "ACTIVE",
+                        "source": "cms_nppes_cached",
+                        "created_at": now,
+                    }
+                    try:
+                        cur.execute(
+                            """
+                            INSERT OR IGNORE INTO local_npi_registry
+                            (npi, provider_name, organization_name, taxonomy_code, taxonomy_desc,
+                             address_line1, address_line2, city, state, zip, phone, fax,
+                             state_license_number, status, source, created_at)
+                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                            """,
+                            (
+                                rec["npi"], rec["provider_name"], rec["organization_name"],
+                                rec["taxonomy_code"], rec["taxonomy_desc"], rec["address_line1"],
+                                rec["address_line2"], rec["city"], rec["state"], rec["zip"],
+                                rec["phone"], rec["fax"], rec["state_license_number"],
+                                rec["status"], rec["source"], rec["created_at"],
+                            ),
+                        )
+                        db.commit()
+                    except Exception:
+                        pass
+                    seen_npis.add(npi_num)
+                    results.append(rec)
+        except Exception:
+            pass
 
     return {
         "query": query,
         "state": state,
-        "total_results": len(results),
+        "total_results": len(results[:limit]),
         "results": results[:limit],
     }
 

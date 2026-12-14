@@ -1,6 +1,7 @@
 """Document Vault & Cryptographic Storage Router."""
 
 import json
+import base64
 import hashlib
 import datetime
 from typing import Any, Dict, List, Optional
@@ -17,11 +18,114 @@ router = APIRouter(prefix="/api/vault", tags=["Document Vault & Cryptographic Le
 
 class VaultUploadPayload(BaseModel):
     client_id: str = "c-arthur"
+    entity_type: str = Field("client", pattern="^(client|staff)$")
     title: str = Field(..., min_length=2)
-    category: str = Field("Clinical Consent", description="e.g. Consent, F2F, Prior Auth, Care Plan, Lab")
+    category: str = Field("Clinical Consent", description="e.g. Consent, F2F, Prior Auth, Care Plan, Lab, I-9, W-2")
     source: str = "Manual Upload"
     file_size_bytes: int = 45000
     file_data_base64: Optional[str] = None
+
+
+@router.get("/browse")
+def browse_all_files(
+    entity_type: Optional[str] = None,
+    entity_id: Optional[str] = None,
+    search: Optional[str] = None,
+    db: sqlite3.Connection = Depends(get_db),
+):
+    """Unified Client & PCW File Browser aggregating Vault documents, e-Sign PDFs, and PCW Onboarding packets."""
+    cur = db.cursor()
+    files: List[Dict[str, Any]] = []
+
+    # 1. Vault Documents (Clients & Staff uploads)
+    cur.execute(
+        "SELECT id, client_id, client_name, name, doc_type, source, file_hash, file_size, mime_type, metadata_json, created_at "
+        "FROM vault_documents ORDER BY created_at DESC"
+    )
+    for r in cur.fetchall():
+        d = dict(r)
+        meta = json.loads(d["metadata_json"]) if d.get("metadata_json") else {}
+        etype = meta.get("entity_type") or ("staff" if str(d["client_id"]).startswith(("staff-", "rn-", "lpn-", "admin-", "billing-", "intake-")) else "client")
+        files.append({
+            "id": d["id"],
+            "entity_type": etype,
+            "entity_id": d["client_id"],
+            "entity_name": d["client_name"] or d["client_id"],
+            "name": d["name"],
+            "category": d["doc_type"] or "Clinical Document",
+            "source": d["source"] or "Document Vault",
+            "file_hash": d["file_hash"],
+            "file_size": d["file_size"] or 42000,
+            "mime_type": d["mime_type"] or "application/pdf",
+            "pdf_url": f"/api/vault/documents/{d['id']}/pdf",
+            "deletable": True,
+            "created_at": d["created_at"],
+        })
+
+    # 2. PCW Onboarding Documents (I-9, W-4/W-2, WI BID F-82064, HIPAA, TB)
+    try:
+        cur.execute(
+            """
+            SELECT o.*, s.name AS staff_name
+            FROM pcw_onboarding_items o
+            LEFT JOIN staff_roster s ON s.id = o.staff_id
+            ORDER BY o.updated_at DESC
+            """
+        )
+        for r in cur.fetchall():
+            d = dict(r)
+            files.append({
+                "id": d["id"],
+                "entity_type": "staff",
+                "entity_id": d["staff_id"],
+                "entity_name": d.get("staff_name") or d["staff_id"],
+                "name": f"{d['form_code']} — {d['title']}",
+                "category": d["category"],
+                "source": f"PCW Onboarding ({d['status']})",
+                "file_hash": d.get("sha256_seal") or "pending-signature",
+                "file_size": 28400,
+                "mime_type": "application/pdf",
+                "pdf_url": None,
+                "deletable": False,
+                "created_at": d.get("signed_at") or d["updated_at"],
+            })
+    except Exception:
+        pass
+
+    # Filter
+    if entity_type in ("client", "staff"):
+        files = [f for f in files if f["entity_type"] == entity_type]
+    if entity_id:
+        files = [f for f in files if f["entity_id"] == entity_id]
+    if search and search.strip():
+        ql = search.strip().lower()
+        files = [
+            f for f in files
+            if ql in (f["name"] or "").lower()
+            or ql in (f["entity_name"] or "").lower()
+            or ql in (f["category"] or "").lower()
+        ]
+
+    # Folder lists
+    cur.execute("SELECT id, name, medicaid_id FROM clients ORDER BY name ASC")
+    client_folders = [dict(r) for r in cur.fetchall()]
+    cur.execute("SELECT id, name, role FROM staff_roster ORDER BY name ASC")
+    staff_folders = [dict(r) for r in cur.fetchall()]
+
+    return {
+        "total": len(files),
+        "files": files,
+        "client_folders": client_folders,
+        "staff_folders": staff_folders,
+    }
+
+
+@router.delete("/documents/{doc_id}")
+def delete_vault_document(doc_id: str, db: sqlite3.Connection = Depends(get_db)):
+    cur = db.cursor()
+    cur.execute("DELETE FROM vault_documents WHERE id = ?", (doc_id,))
+    db.commit()
+    return {"status": "DELETED", "id": doc_id}
 
 
 @router.get("/documents")
@@ -53,9 +157,14 @@ def get_document(doc_id: str, db: sqlite3.Connection = Depends(get_db)):
 def upload_document(payload: VaultUploadPayload, db: sqlite3.Connection = Depends(get_db)):
     """Upload and seal a new clinical file with SHA-256 cryptographic verification."""
     cur = db.cursor()
-    cur.execute("SELECT name FROM clients WHERE id = ?", (payload.client_id,))
-    client = cur.fetchone()
-    client_name = client["name"] if client else "Member"
+    if payload.entity_type == "staff":
+        cur.execute("SELECT name FROM staff_roster WHERE id = ?", (payload.client_id,))
+        row = cur.fetchone()
+        client_name = row["name"] if row else payload.client_id
+    else:
+        cur.execute("SELECT name FROM clients WHERE id = ?", (payload.client_id,))
+        client = cur.fetchone()
+        client_name = client["name"] if client else "Member"
 
     now = datetime.datetime.now(datetime.timezone.utc).isoformat()
     doc_id = f"vault-doc-{datetime.datetime.now().strftime('%M%S%f')[:8]}"
@@ -70,7 +179,7 @@ def upload_document(payload: VaultUploadPayload, db: sqlite3.Connection = Depend
     """, (
         doc_id, payload.client_id, client_name, payload.title, payload.category,
         payload.source, file_hash, payload.file_size_bytes, "application/pdf",
-        json.dumps({"verified": True, "sealed_by": "Nurse Rachel Vault Daemon"}),
+        json.dumps({"verified": True, "entity_type": payload.entity_type, "sealed_by": "Agency Vault"}),
         payload.file_data_base64, now
     ))
     db.commit()
@@ -114,6 +223,23 @@ def get_vault_document_pdf(doc_id: str, db: sqlite3.Connection = Depends(get_db)
     doc = cur.fetchone()
     if not doc:
         raise HTTPException(status_code=404, detail="Document not found")
+
+    if doc["file_data_base64"]:
+        try:
+            stored_pdf = base64.b64decode(doc["file_data_base64"])
+            if stored_pdf.startswith(b"%PDF"):
+                return Response(
+                    content=stored_pdf,
+                    media_type="application/pdf",
+                    headers={
+                        "Content-Disposition": f"inline; filename={doc['name']}",
+                        "Content-Type": "application/pdf",
+                        "X-SHA256-Seal": doc["file_hash"],
+                        "X-Vault-Source": "SEALED_BINARY",
+                    },
+                )
+        except Exception:
+            pass
 
     client_id = doc["client_id"]
     cur.execute("SELECT * FROM clients WHERE id = ?", (client_id,))
