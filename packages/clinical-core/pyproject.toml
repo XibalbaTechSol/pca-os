@@ -11,4 +11,14 @@ dependencies = [
     "pydantic>=2.10.0",
     "pypdf>=7.0.0",
     "reportlab>=5.1.0",
+    # clinical_core.api.server is a FastAPI app; these were previously only
+    # installed ad-hoc by the Dockerfile/CI, which left the declared package
+    # uninstallable on its own (CI collection error on main).
+    "fastapi>=0.115.0",
+    "uvicorn>=0.32.0",
+    # The one shared Auth0 implementation (see [tool.uv.sources] pin below).
+    "xibalba-auth0",
 ]
+
+[tool.uv.sources]
+xibalba-auth0 = { git = "https://github.com/XibalbaTechSol/xibalba-auth0", rev = "754a47c0905d6d4f91da6ebc4d6e51d2b414cab0" }

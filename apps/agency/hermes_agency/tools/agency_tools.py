@@ -674,9 +674,9 @@ class AgencyTools:
 
     @staticmethod
     def authenticate_agency_user(auth_request: Dict[str, Any]) -> AgencyUserAuth:
-        """Authenticate user via Google Workspace domain SSO or standard email/password."""
+        """Represent an Auth0-authenticated agency user (identity brokered by Auth0)."""
         import hashlib
-        provider = AuthProvider(auth_request.get("auth_provider", "google_workspace"))
+        provider = AuthProvider.AUTH0
         email = auth_request.get("email", "rachel@lakeshorehealth.org")
         domain = email.split("@")[1] if "@" in email else None
         
@@ -689,8 +689,8 @@ class AgencyTools:
             full_name=auth_request.get("full_name", "Rachel Vance, RN, BSN"),
             role=UserRole(auth_request.get("role", "clinical_supervisor_rn")),
             auth_provider=provider,
-            google_domain=domain if provider == AuthProvider.GOOGLE_WORKSPACE else None,
-            google_subject_id="sub_google_9821038471" if provider == AuthProvider.GOOGLE_WORKSPACE else None,
+            google_domain=None,
+            google_subject_id=None,
             mfa_verified=True,
             session_token=f"sess_nurch_{token[:24]}",
             expires_at="2026-11-08T17:00:00Z",

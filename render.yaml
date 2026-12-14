@@ -35,20 +35,12 @@ services:
         generateValue: true
       - key: PCA_CORS_ORIGINS
         sync: false
-      - key: PCA_ADMIN_EMAIL
+      # Auth0 is the only identity broker (shared xibalba-auth0 package;
+      # AUTH0_DOMAIN/AUTH0_CLIENT_ID above, secret via dashboard if the
+      # Auth0 application is a confidential client).
+      - key: AUTH0_CLIENT_SECRET
         sync: false
-      - key: PCA_ADMIN_NAME
-        value: Agency Administrator
-      - key: PCA_ADMIN_PASSWORD
-        sync: false
-      # Supabase (Shared Auth Broker + Postgres + Storage)
-      - key: SUPABASE_URL
-        value: https://ftspunijfgcbkuybobhf.supabase.co
-      - key: SUPABASE_ANON_KEY
-        sync: false
-      - key: SUPABASE_SERVICE_ROLE_KEY
-        sync: false
-      - key: SUPABASE_DB_URL
+      - key: AUTH0_AUDIENCE
         sync: false
       # Wisconsin DHS Sandata Alt-EVV v2.6
       - key: SANDATA_ACCOUNT

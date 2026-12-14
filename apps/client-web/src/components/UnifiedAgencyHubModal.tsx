@@ -22,16 +22,24 @@ interface UnifiedAgencyHubModalProps {
 }
 
 type ChannelFilter = 'all' | 'referral' | 'fax' | 'phone' | 'renewal' | 'email';
-type AuthMode = 'google_workspace' | 'email_password';
+type AuthMode = 'google' | 'github' | 'auth0';
+
+// Auth0 is the only identity broker (shared xibalba-auth0 package); these
+// buttons send the browser through the clinical-core backend PKCE flow.
+const oauthHref = (provider: AuthMode) => {
+  const apiBase = ((import.meta as any).env?.VITE_API_URL ?? '').replace(/\/+$/, '');
+  const redirectTo = encodeURIComponent(`${window.location.origin}/`);
+  return `${apiBase}/api/auth/oauth/${provider}/authorize?redirect_to=${redirectTo}&role=RN_SUPERVISOR`;
+};
 
 export function UnifiedAgencyHubModal({
   isOpen,
   onClose,
   agencyName = 'Lakeshore Health Services LLC',
 }: UnifiedAgencyHubModalProps) {
-  const [authMode, setAuthMode] = useState<AuthMode>('google_workspace');
+  const [authMode, setAuthMode] = useState<AuthMode>('google');
   const [activeFilter, setActiveFilter] = useState<ChannelFilter>('all');
-  const [currentUser, setCurrentUser] = useState({
+  const [currentUser] = useState({
     name: 'Rachel Vance, RN, BSN',
     email: 'rachel@lakeshorehealth.org',
     role: 'Clinical Supervisor & Case Manager',
@@ -159,37 +167,36 @@ export function UnifiedAgencyHubModal({
           <div className="flex items-center gap-2">
             <button
               onClick={() => {
-                setAuthMode('google_workspace');
-                setCurrentUser({
-                  name: 'Rachel Vance, RN, BSN',
-                  email: 'rachel@lakeshorehealth.org',
-                  role: 'Clinical Supervisor & Case Manager',
-                  domain: 'lakeshorehealth.org',
-                  authProvider: 'Google Workspace Enterprise SSO',
-                });
+                setAuthMode('google');
+                window.location.href = oauthHref('google');
               }}
               className={`px-3 py-1 text-xs rounded-lg font-semibold transition-all ${
-                authMode === 'google_workspace' ? 'bg-teal-500 text-slate-950 font-bold' : 'text-slate-400 hover:bg-slate-800'
+                authMode === 'google' ? 'bg-teal-500 text-slate-950 font-bold' : 'text-slate-400 hover:bg-slate-800'
               }`}
             >
-              Google Domain SSO
+              Google (Auth0)
             </button>
             <button
               onClick={() => {
-                setAuthMode('email_password');
-                setCurrentUser({
-                  name: 'Admin Supervisor',
-                  email: 'admin@forwardhealth-agency.com',
-                  role: 'Agency Operations Director',
-                  domain: 'forwardhealth-agency.com',
-                  authProvider: 'Standard Email / Password + MFA',
-                });
+                setAuthMode('github');
+                window.location.href = oauthHref('github');
               }}
               className={`px-3 py-1 text-xs rounded-lg font-semibold transition-all ${
-                authMode === 'email_password' ? 'bg-teal-500 text-slate-950 font-bold' : 'text-slate-400 hover:bg-slate-800'
+                authMode === 'github' ? 'bg-teal-500 text-slate-950 font-bold' : 'text-slate-400 hover:bg-slate-800'
               }`}
             >
-              Email / Password
+              GitHub (Auth0)
+            </button>
+            <button
+              onClick={() => {
+                setAuthMode('auth0');
+                window.location.href = oauthHref('auth0');
+              }}
+              className={`px-3 py-1 text-xs rounded-lg font-semibold transition-all ${
+                authMode === 'auth0' ? 'bg-teal-500 text-slate-950 font-bold' : 'text-slate-400 hover:bg-slate-800'
+              }`}
+            >
+              Email (Auth0)
             </button>
           </div>
         </div>

@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, ChevronDown, LockKeyhole, ShieldCheck } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowLeft, LockKeyhole, ShieldCheck } from "lucide-react";
 import type { AuthUser } from "@/components/auth/SessionAuthModal";
 
 interface SignInPageProps {
@@ -8,72 +8,37 @@ interface SignInPageProps {
   onAuthenticated: (user: AuthUser, token: string) => void;
 }
 
-const DEMO_ACCOUNTS = [
-  { label: "Agency Admin", email: "admin@wihhs.com", password: "Agency2026!", role: "ADMIN" },
-  { label: "RN Supervisor", email: "rachel.rn@lakeshorecare.wi.us", password: "Nurse2026!", role: "RN_SUPERVISOR" },
-  { label: "Billing Specialist", email: "billing@lakeshorecare.wi.us", password: "Billing2026!", role: "BILLING" },
-  { label: "Personal Care Worker", email: "dana.pcw@lakeshorecare.wi.us", password: "Care2026!", role: "PCW" },
-];
-
 export default function SignInPage({
-  initialMode = "login",
   onBack,
   onAuthenticated,
 }: SignInPageProps) {
-  const [mode, setMode] = useState<"login" | "signup">(initialMode);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [displayName, setDisplayName] = useState("");
-  const [role, setRole] = useState<"ADMIN" | "RN_SUPERVISOR" | "BILLING" | "PCW">("ADMIN");
+  const [role, setRole] = useState<"ADMIN" | "RN_SUPERVISOR" | "BILLING" | "PCW">("RN_SUPERVISOR");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [providers, setProviders] = useState({ google: true, github: true });
-  const [showDemoAccounts, setShowDemoAccounts] = useState(false);
 
   useEffect(() => {
-    setMode(initialMode);
-  }, [initialMode]);
-
-  useEffect(() => {
-    // Handle Auth0 / Supabase OAuth 2.0 callback hash (#id_token=...&access_token=... or #error=...)
-    const hash = window.location.hash || "";
-    if (hash && (hash.includes("id_token=") || hash.includes("access_token=") || hash.includes("error="))) {
-      const tokenPart = hash.slice(hash.lastIndexOf("#") + 1);
-      const params = new URLSearchParams(tokenPart);
-      const oauthErr = params.get("error_description") || params.get("error");
-      if (oauthErr) {
-        setError(oauthErr);
-        window.history.replaceState(null, "", window.location.pathname);
+    // Auth0 callback completion: backend set the HttpOnly session cookie and
+    // redirected back here (?auth0=complete / ?auth0_error=...). Confirm via
+    // GET /api/auth/me before entering the app.
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("auth0") === "complete" || params.get("auth0_error")) {
+      const failed = !!params.get("auth0_error");
+      window.history.replaceState(null, "", window.location.pathname);
+      if (failed) {
+        setError("Auth0 sign-in did not complete. Please try again.");
         return;
       }
-      const accessToken = params.get("access_token");
-      const idToken = params.get("id_token");
-      if (idToken || accessToken) {
-        setBusy(true);
-        setError("");
-        fetch("/api/auth/auth0/session", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify({ id_token: idToken, access_token: accessToken }),
+      setBusy(true);
+      fetch("/api/auth/me", { credentials: "include" })
+        .then(async (res) => {
+          if (!res.ok) throw new Error("session cookie was not accepted");
+          const user = await res.json();
+          onAuthenticated(user, "");
         })
-          .then(async (res) => {
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) {
-              throw new Error(data.detail || data.error || "Failed to authenticate with OAuth 2.0");
-            }
-            window.history.replaceState(null, "", window.location.pathname);
-            localStorage.setItem("pca_auth_token", data.access_token || "");
-            localStorage.setItem("pca_auth_user", JSON.stringify(data.user));
-            onAuthenticated(data.user, data.access_token || "");
-          })
-          .catch((err) => {
-            setError(err instanceof Error ? err.message : String(err));
-          })
-          .finally(() => {
-            setBusy(false);
-          });
-      }
+        .catch((err) => setError(err instanceof Error ? err.message : String(err)))
+        .finally(() => setBusy(false));
+      return;
     }
 
     fetch("/api/auth/providers")
@@ -89,51 +54,9 @@ export default function SignInPage({
       .catch(() => {});
   }, [onAuthenticated]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setBusy(true);
-    setError("");
-    try {
-      const endpoint = mode === "signup" ? "/api/auth/register" : "/api/auth/login";
-      const body =
-        mode === "signup"
-          ? {
-              email: email.trim(),
-              password,
-              display_name: displayName.trim(),
-              agency_name: "Heritage Health Services LLC",
-              role,
-            }
-          : { email: email.trim(), password };
-
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify(body),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        if (res.status === 401) {
-          throw new Error("Invalid email or password. If this is a new account, choose Create account first.");
-        }
-        throw new Error(data.detail || data.error || `Authentication failed (HTTP ${res.status})`);
-      }
-
-      localStorage.setItem("pca_auth_token", data.access_token || "");
-      localStorage.setItem("pca_auth_user", JSON.stringify(data.user));
-      window.history.replaceState(null, "", window.location.pathname);
-      onAuthenticated(data.user, data.access_token || "");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const oauthHref = (provider: "google" | "github") => {
+  const oauthHref = (provider: "google" | "github" | "auth0") => {
     const redirectTo = encodeURIComponent(`${window.location.origin}/`);
-    return `/api/auth/oauth/${provider}/authorize?mode=${mode}&redirect_to=${redirectTo}`;
+    return `/api/auth/oauth/${provider}/authorize?redirect_to=${redirectTo}&role=${role}`;
   };
 
   return (
@@ -209,69 +132,19 @@ export default function SignInPage({
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#C9A84C]/15 text-[#E6CFA0] ring-1 ring-[#C9A84C]/35">
               <LockKeyhole className="h-5 w-5" />
             </span>
-
-            <div
-              className="inline-flex rounded-xl border border-white/10 bg-[#06101F] p-1"
-              role="tablist"
-            >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={mode === "login"}
-                onClick={() => {
-                  setMode("login");
-                  setError("");
-                  try {
-                    window.location.hash = "#signin";
-                  } catch {
-                    /* ignore */
-                  }
-                }}
-                className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
-                  mode === "login"
-                    ? "bg-[#C9A84C] text-[#06101F]"
-                    : "text-[#CBD5E1] hover:text-white"
-                }`}
-              >
-                Sign in
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={mode === "signup"}
-                onClick={() => {
-                  setMode("signup");
-                  setError("");
-                  try {
-                    window.location.hash = "#signup";
-                  } catch {
-                    /* ignore */
-                  }
-                }}
-                className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
-                  mode === "signup"
-                    ? "bg-[#C9A84C] text-[#06101F]"
-                    : "text-[#CBD5E1] hover:text-white"
-                }`}
-              >
-                Create account
-              </button>
-            </div>
           </div>
 
           <h2
             className="text-2xl font-bold text-[#FAFAF8]"
             style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
           >
-            {mode === "signup" ? "Create operator account" : "Welcome back"}
+            Welcome back
           </h2>
           <p className="mt-1 text-xs text-[#94A3B8]">
-            {mode === "signup"
-              ? "Register your Heritage Health Services agency operator profile."
-              : "Enter your credentials or continue with Google or GitHub."}
+            Sign in with Auth0 (Google, GitHub, or email) to continue.
           </p>
 
-          {/* Shared Supabase OAuth 2.0 Providers (Google & GitHub) */}
+          {/* Auth0 social providers (shared tenant credentials) */}
           {(providers.google || providers.github) && (
             <>
               <div className="mt-5 grid grid-cols-2 gap-3">
@@ -324,77 +197,30 @@ export default function SignInPage({
             </>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="mt-5 space-y-4">
             <div>
-              <label htmlFor="auth-email" className="mb-1.5 block text-xs font-semibold text-[#CBD5E1]">
-                Email
+              <label htmlFor="auth-role" className="mb-1.5 block text-xs font-semibold text-[#CBD5E1]">
+                Agency Role (requested at sign-in)
               </label>
-              <input
-                id="auth-email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@wihhs.com"
-                className="w-full rounded-xl border border-white/15 bg-[#06101F] px-3.5 py-2.5 text-sm text-[#FAFAF8] placeholder-slate-500 outline-none transition focus:border-[#C9A84C]"
-              />
+              <select
+                id="auth-role"
+                value={role}
+                onChange={(e) => setRole(e.target.value as any)}
+                className="w-full rounded-xl border border-white/15 bg-[#06101F] px-3.5 py-2.5 text-sm text-[#FAFAF8] outline-none transition focus:border-[#C9A84C]"
+              >
+                <option value="ADMIN">Agency Administrator (ADMIN)</option>
+                <option value="RN_SUPERVISOR">Supervising RN (RN_SUPERVISOR)</option>
+                <option value="BILLING">Billing &amp; PA Specialist (BILLING)</option>
+                <option value="PCW">Personal Care Worker (PCW)</option>
+              </select>
             </div>
 
-            {mode === "signup" && (
-              <>
-                <div>
-                  <label htmlFor="auth-display-name" className="mb-1.5 block text-xs font-semibold text-[#CBD5E1]">
-                    Full Name
-                  </label>
-                  <input
-                    id="auth-display-name"
-                    name="displayName"
-                    type="text"
-                    required
-                    value={displayName}
-                    onChange={(e) => setDisplayName(e.target.value)}
-                    placeholder="Elena Rostova, MHA"
-                    className="w-full rounded-xl border border-white/15 bg-[#06101F] px-3.5 py-2.5 text-sm text-[#FAFAF8] placeholder-slate-500 outline-none transition focus:border-[#C9A84C]"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="auth-role" className="mb-1.5 block text-xs font-semibold text-[#CBD5E1]">
-                    Agency Role
-                  </label>
-                  <select
-                    id="auth-role"
-                    value={role}
-                    onChange={(e) => setRole(e.target.value as any)}
-                    className="w-full rounded-xl border border-white/15 bg-[#06101F] px-3.5 py-2.5 text-sm text-[#FAFAF8] outline-none transition focus:border-[#C9A84C]"
-                  >
-                    <option value="ADMIN">Agency Administrator (ADMIN)</option>
-                    <option value="RN_SUPERVISOR">Supervising RN (RN_SUPERVISOR)</option>
-                    <option value="BILLING">Billing &amp; PA Specialist (BILLING)</option>
-                    <option value="PCW">Personal Care Worker (PCW)</option>
-                  </select>
-                </div>
-              </>
-            )}
-
-            <div>
-              <label htmlFor="auth-password" className="mb-1.5 block text-xs font-semibold text-[#CBD5E1]">
-                Password
-              </label>
-              <input
-                id="auth-password"
-                name="password"
-                type="password"
-                autoComplete={mode === "signup" ? "new-password" : "current-password"}
-                required
-                minLength={mode === "signup" ? 6 : 4}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full rounded-xl border border-white/15 bg-[#06101F] px-3.5 py-2.5 text-sm text-[#FAFAF8] placeholder-slate-500 outline-none transition focus:border-[#C9A84C]"
-              />
-            </div>
+            <a
+              href={oauthHref("auth0")}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#C9A84C] px-5 py-3 text-sm font-bold text-[#06101F] transition hover:bg-[#E6CFA0]"
+            >
+              {busy ? "Authenticating..." : "Continue with Email (Auth0)"}
+            </a>
 
             {error && (
               <div
@@ -404,51 +230,7 @@ export default function SignInPage({
                 {error}
               </div>
             )}
-
-            <button
-              type="submit"
-              disabled={busy}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#C9A84C] px-5 py-3 text-sm font-bold text-[#06101F] transition hover:bg-[#E6CFA0] disabled:opacity-60"
-            >
-              {busy ? "Authenticating..." : mode === "signup" ? "Create Account & Enter OS" : "Sign In"}
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          </form>
-
-          {/* Local / Demo Quick-Fill Drawer */}
-          {mode === "login" && (
-            <div className="mt-5 border-t border-white/10 pt-4">
-              <button
-                type="button"
-                onClick={() => setShowDemoAccounts((v) => !v)}
-                className="flex w-full items-center justify-between text-[11px] font-semibold text-[#94A3B8] hover:text-[#E6CFA0]"
-              >
-                <span>Quick-fill local agency credentials</span>
-                <ChevronDown
-                  className={`h-3.5 w-3.5 transition-transform ${showDemoAccounts ? "rotate-180" : ""}`}
-                />
-              </button>
-              {showDemoAccounts && (
-                <div className="mt-2.5 grid grid-cols-2 gap-2">
-                  {DEMO_ACCOUNTS.map((acct) => (
-                    <button
-                      key={acct.email}
-                      type="button"
-                      onClick={() => {
-                        setEmail(acct.email);
-                        setPassword(acct.password);
-                        setError("");
-                      }}
-                      className="rounded-lg border border-white/10 bg-[#06101F] px-2.5 py-2 text-left transition hover:border-[#C9A84C]/60"
-                    >
-                      <p className="text-[11px] font-bold text-[#FAFAF8]">{acct.label}</p>
-                      <p className="truncate text-[10px] text-[#94A3B8]">{acct.email}</p>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
+          </div>
         </div>
       </section>
     </main>
