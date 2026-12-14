@@ -90,6 +90,7 @@ PUBLIC_API_PATHS = (
     "/api/health",
     "/api/auth/logout",
     "/api/auth/providers",
+    "/api/auth/contact",
     "/api/auth/oauth/callback",
     "/api/auth/oauth/",
     "/api/roi-esign/verify/",
