@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Integrity Protocol Pilot Console — Personal Care Agency OS</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-tertiary": "#233143",
+            "surface-dim": "#111418",
+            "surface-container-low": "#191c20",
+            "outline": "#88929b",
+            "primary-fixed-dim": "#7bd0ff",
+            "on-tertiary-fixed": "#0d1c2d",
+            "background": "#111418",
+            "on-primary-container": "#00374d",
+            "secondary-fixed-dim": "#4fdbc8",
+            "on-primary-fixed": "#001e2c",
+            "primary": "#7bd0ff",
+            "on-background": "#e1e2e8",
+            "on-error-container": "#ffdad6",
+            "inverse-surface": "#e1e2e8",
+            "on-primary": "#00354a",
+            "tertiary-fixed": "#d4e4fa",
+            "on-secondary-fixed": "#00201c",
+            "surface-container": "#1d2024",
+            "tertiary": "#b9c8de",
+            "surface": "#111418",
+            "surface-container-highest": "#32353a",
+            "on-primary-fixed-variant": "#004c69",
+            "on-secondary-container": "#003f38",
+            "on-secondary": "#003731",
+            "error-container": "#93000a",
+            "tertiary-container": "#8e9db2",
+            "on-secondary-fixed-variant": "#005048",
+            "inverse-on-surface": "#2e3135",
+            "tertiary-fixed-dim": "#b9c8de",
+            "surface-container-high": "#272a2f",
+            "on-tertiary-fixed-variant": "#39485a",
+            "secondary": "#4fdbc8",
+            "error": "#ffb4ab",
+            "outline-variant": "#3e4850",
+            "on-surface": "#e1e2e8",
+            "surface-variant": "#32353a",
+            "secondary-container": "#04b4a2",
+            "on-error": "#690005",
+            "inverse-primary": "#00668a",
+            "surface-container-lowest": "#0b0e12",
+            "primary-fixed": "#c4e7ff",
+            "on-surface-variant": "#bec8d2",
+            "surface-tint": "#7bd0ff",
+            "secondary-fixed": "#71f8e4",
+            "primary-container": "#00a7e0",
+            "on-tertiary-container": "#263446",
+            "surface-bright": "#36393e"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": ["IBM Plex Sans"],
+            "display": ["IBM Plex Sans"],
+            "body": ["Inter"],
+            "label": ["JetBrains Mono"]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+      font-size: 18px;
+      line-height: 1;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0e12;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #272a2f;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3e4850;
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body text-[13px] leading-[1.4] antialiased selection:bg-primary/20 selection:text-primary">
+<!-- Fixed 248px Left Navigation Rail -->
+<aside class="fixed top-0 left-0 h-screen w-[248px] bg-surface-container-low border-r border-outline-variant flex flex-col justify-between z-40 rounded-none shadow-none">
+<div class="flex flex-col overflow-y-auto">
+<!-- Brand Header -->
+<div class="h-14 px-4 border-b border-outline-variant flex items-center gap-3 shrink-0">
+<div class="w-7 h-7 bg-primary/15 border border-primary flex items-center justify-center shrink-0 rounded-none">
+<div class="w-2.5 h-2.5 bg-primary rounded-none"></div>
+</div>
+<div class="min-w-0">
+<div class="font-headline font-semibold text-sm text-on-surface tracking-tight truncate">Personal Care Agency OS</div>
+<div class="font-label text-[10px] text-on-surface-variant tabular-nums truncate">WI-PCA-44910 · Port 7001</div>
+</div>
+</div>
+<!-- Navigation Groups -->
+<nav class="py-3 flex flex-col gap-4">
+<!-- Group 1 -->
+<div>
+<div class="px-4 pb-1.5 text-[10px] font-label uppercase tracking-[0.08em] text-outline">CLINICAL &amp; CARE</div>
+<ul class="flex flex-col">
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-xs text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">assignment_ind</span>
+<span class="truncate">Referrals &amp; Prior Auth</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-xs text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">groups</span>
+<span class="truncate">Client Roster</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-xs text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">medical_services</span>
+<span class="truncate">Care Plans &amp; e-MAR</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-xs text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">schedule</span>
+<span class="truncate">EVV &amp; Scheduling</span>
+</a>
+</li>
+</ul>
+</div>
+<!-- Group 2 -->
+<div>
+<div class="px-4 pb-1.5 text-[10px] font-label uppercase tracking-[0.08em] text-outline">COMMUNICATIONS</div>
+<ul class="flex flex-col">
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-xs text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">chat</span>
+<span class="truncate">Secure Messaging</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-xs text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">fax</span>
+<span class="truncate">Fax &amp; Documents</span>
+</a>
+</li>
+</ul>
+</div>
+<!-- Group 3 -->
+<div>
+<div class="px-4 pb-1.5 text-[10px] font-label uppercase tracking-[0.08em] text-outline">OPERATIONS &amp; COMPLIANCE</div>
+<ul class="flex flex-col">
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-xs text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">verified_user</span>
+<span class="truncate">Compliance &amp; DHS 105.17</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-xs text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">receipt_long</span>
+<span class="truncate">Billing &amp; X12 EDI</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-xs bg-surface-container-high border-l-2 border-primary text-on-surface font-medium transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-primary">security</span>
+<span class="truncate">Audit &amp; Hermes Log</span>
+</a>
+</li>
+</ul>
+</div>
+</nav>
+</div>
+<!-- Bottom Pinned Dock -->
+<div class="border-t border-outline-variant bg-surface-container-low shrink-0">
+<button class="w-full px-4 py-2.5 border-b border-outline-variant flex items-center justify-between text-[11px] font-label text-primary hover:bg-surface-container-high transition-colors duration-150" type="button">
+<span class="truncate">Switch App · Agency Desktop :7001</span>
+<span class="material-symbols-outlined text-[15px]">swap_horiz</span>
+</button>
+<div class="px-4 py-2.5 flex items-center gap-2.5">
+<span class="material-symbols-outlined text-on-surface-variant">account_circle</span>
+<span class="text-xs text-on-surface-variant truncate">Patricia Nolan, RN, BSN · Supervising RN</span>
+</div>
+</div>
+</aside>
+<!-- Fixed 56px Top Header Bar -->
+<header class="fixed top-0 left-[248px] right-0 h-14 bg-surface-container-low border-b border-outline-variant flex items-center justify-between px-6 z-30 rounded-none shadow-none">
+<div class="flex items-center gap-3 min-w-0">
+<span class="material-symbols-outlined text-primary">security</span>
+<div class="flex items-center gap-2 min-w-0">
+<span class="text-xs text-on-surface-variant truncate">Operations &amp; Compliance</span>
+<span class="text-outline">/</span>
+<h1 class="font-headline font-semibold text-base text-on-surface tracking-tight truncate">Integrity Protocol Pilot Console</h1>
+</div>
+</div>
+<div class="flex items-center gap-2.5 shrink-0">
+<div class="px-2.5 py-1 border border-secondary bg-secondary/10 text-secondary font-label text-[11px] tabular-nums rounded-none">
+        Hermes-HIPAA · AIS 0.98 (GREEN)
+      </div>
+<button class="px-3 py-1.5 border border-outline-variant bg-surface-container hover:bg-surface-container-high text-on-surface font-body text-xs font-medium flex items-center gap-1.5 rounded-none transition-colors duration-150" id="btn-export-merkle" type="button">
+<span class="material-symbols-outlined text-[15px] text-on-surface-variant">download</span>
+<span>Export Merkle Proof</span>
+</button>
+<button class="px-3 py-1.5 border border-primary bg-primary/15 hover:bg-primary/25 text-primary font-body text-xs font-medium flex items-center gap-1.5 rounded-none transition-colors duration-150" id="btn-verify-chain" type="button">
+<span class="material-symbols-outlined text-[15px]">verified</span>
+<span id="verify-chain-label">Verify Chain</span>
+</button>
+<button aria-label="Settings" class="p-1.5 border border-outline-variant bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface rounded-none transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]">settings</span>
+</button>
+</div>
+</header>
+<!-- Main Content Workspace -->
+<main class="ml-[248px] pt-14 min-h-screen bg-surface-container-lowest">
+<div class="p-5 flex flex-col gap-4 max-w-[1680px]">
+<!-- Top KPI Strip (4 Sharp-Cornered Cards) -->
+<section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+<!-- KPI 1 -->
+<div class="bg-surface-container border border-outline-variant p-3.5 rounded-none flex flex-col justify-between gap-2">
+<div class="flex items-center justify-between">
+<span class="font-label text-[10px] uppercase tracking-[0.08em] text-on-surface-variant">MERKLE ROOT INTEGRITY</span>
+<span class="material-symbols-outlined text-secondary text-[16px]">account_tree</span>
+</div>
+<div class="flex items-baseline gap-2.5">
+<span class="font-label text-xl font-semibold text-on-surface tabular-nums">99.98%</span>
+<span class="font-label text-xs text-secondary tabular-nums">4,821 Sealed Blocks</span>
+</div>
+</div>
+<!-- KPI 2 -->
+<div class="bg-surface-container border border-outline-variant p-3.5 rounded-none flex flex-col justify-between gap-2">
+<div class="flex items-center justify-between">
+<span class="font-label text-[10px] uppercase tracking-[0.08em] text-on-surface-variant">ACTIVE PILOT AGENTS</span>
+<span class="material-symbols-outlined text-primary text-[16px]">smart_toy</span>
+</div>
+<div class="flex items-baseline gap-2.5">
+<span class="font-label text-xl font-semibold text-on-surface tabular-nums">4 Verified</span>
+<span class="font-label text-xs text-on-surface-variant tabular-nums">Ed25519 Hardware DID</span>
+</div>
+</div>
+<!-- KPI 3 -->
+<div class="bg-surface-container border border-outline-variant p-3.5 rounded-none flex flex-col justify-between gap-2">
+<div class="flex items-center justify-between">
+<span class="font-label text-[10px] uppercase tracking-[0.08em] text-on-surface-variant">POLICY CHECKS PASSED</span>
+<span class="material-symbols-outlined text-error text-[16px]">gpp_maybe</span>
+</div>
+<div class="flex items-baseline gap-2.5">
+<span class="font-label text-xl font-semibold text-on-surface tabular-nums">142 / 143</span>
+<span class="font-label text-xs text-error tabular-nums">1 Mismatch Flagged</span>
+</div>
+</div>
+<!-- KPI 4 -->
+<div class="bg-surface-container border border-outline-variant p-3.5 rounded-none flex flex-col justify-between gap-2">
+<div class="flex items-center justify-between">
+<span class="font-label text-[10px] uppercase tracking-[0.08em] text-on-surface-variant">AVG VERIFICATION LATENCY</span>
+<span class="material-symbols-outlined text-primary text-[16px]">speed</span>
+</div>
+<div class="flex items-baseline gap-2.5">
+<span class="font-label text-xl font-semibold text-on-surface tabular-nums">14.2 ms</span>
+<span class="font-label text-xs text-secondary tabular-nums">Zero External Egress</span>
+</div>
+</div>
+</section>
+<!-- Main 2-Column Dense Security-Ops Workspace -->
+<section class="grid grid-cols-12 gap-4 items-start">
+<!-- Left/Center (8 cols): Cryptographic Audit Stream -->
+<div class="col-span-12 xl:col-span-8 bg-surface-container border border-outline-variant rounded-none flex flex-col">
+<!-- Panel Header & Controls -->
+<div class="px-4 py-3 border-b border-outline-variant flex flex-wrap items-center justify-between gap-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">terminal</span>
+<h2 class="font-headline font-semibold text-sm text-on-surface tracking-tight">Cryptographic Audit Stream</h2>
+<span class="font-label text-[11px] text-on-surface-variant tabular-nums ml-1">LIVE · UTC</span>
+</div>
+<div class="flex flex-wrap items-center gap-2">
+<!-- Filter Tabs -->
+<div class="flex items-center border border-outline-variant bg-surface-container-low rounded-none" role="tablist">
+<button class="audit-filter-btn px-2.5 py-1 text-[11px] font-label bg-surface-container-high text-primary border-r border-outline-variant transition-colors duration-150" data-filter="ALL" type="button">All Events</button>
+<button class="audit-filter-btn px-2.5 py-1 text-[11px] font-label text-on-surface-variant hover:text-on-surface border-r border-outline-variant transition-colors duration-150" data-filter="SEALED" type="button">Sealed</button>
+<button class="audit-filter-btn px-2.5 py-1 text-[11px] font-label text-on-surface-variant hover:text-on-surface border-r border-outline-variant transition-colors duration-150" data-filter="PENDING" type="button">Pending</button>
+<button class="audit-filter-btn px-2.5 py-1 text-[11px] font-label text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-filter="MISMATCH" type="button">Mismatch</button>
+</div>
+<!-- Search Input -->
+<div class="relative">
+<span class="material-symbols-outlined text-[15px] text-outline absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+<input class="w-48 pl-8 pr-2.5 py-1 bg-surface-container-lowest border border-outline-variant text-xs font-label text-on-surface placeholder:text-outline focus:outline-none focus:border-primary rounded-none" id="audit-search" placeholder="Filter hash, DID, tool..." type="text"/>
+</div>
+</div>
+</div>
+<!-- Dense Audit Table -->
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant bg-surface-container-low text-[10px] font-label uppercase tracking-[0.06em] text-on-surface-variant">
+<th class="py-2 px-3 font-medium">Timestamp (UTC)</th>
+<th class="py-2 px-3 font-medium">Event / Tool Call</th>
+<th class="py-2 px-3 font-medium">Agent DID</th>
+<th class="py-2 px-3 font-medium">SHA-256 Hash</th>
+<th class="py-2 px-3 font-medium text-right">Block Height</th>
+<th class="py-2 px-3 font-medium text-right">Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant font-label text-[12px] tabular-nums" id="audit-table-body">
+<!-- Row 1 -->
+<tr class="audit-row hover:bg-surface-container-high transition-colors duration-100" data-status="SEALED">
+<td class="py-2.5 px-3 text-on-surface-variant whitespace-nowrap">2025-05-14 18:42:09</td>
+<td class="py-2.5 px-3 font-body text-on-surface">evv.geofence.verify(T1019)</td>
+<td class="py-2.5 px-3 text-on-surface-variant">did:key:z6Mk...9fA2</td>
+<td class="py-2.5 px-3 text-primary">0x8a4f9c2e...71b0d4</td>
+<td class="py-2.5 px-3 text-right text-on-surface">#4821</td>
+<td class="py-2.5 px-3 text-right">
+<span class="inline-block px-1.5 py-0.5 text-[10px] border border-secondary bg-secondary/10 text-secondary rounded-none">SEALED</span>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="audit-row hover:bg-surface-container-high transition-colors duration-100" data-status="SEALED">
+<td class="py-2.5 px-3 text-on-surface-variant whitespace-nowrap">2025-05-14 18:41:54</td>
+<td class="py-2.5 px-3 font-body text-on-surface">x12.837p.scrub(WI-MEDICAID)</td>
+<td class="py-2.5 px-3 text-on-surface-variant">did:key:z6Mk...3cE8</td>
+<td class="py-2.5 px-3 text-primary">0x3d19b7a0...44e219</td>
+<td class="py-2.5 px-3 text-right text-on-surface">#4820</td>
+<td class="py-2.5 px-3 text-right">
+<span class="inline-block px-1.5 py-0.5 text-[10px] border border-secondary bg-secondary/10 text-secondary rounded-none">SEALED</span>
+</td>
+</tr>
+<!-- Row 3 (Flagged MISMATCH) -->
+<tr class="audit-row border border-error bg-error-container/15 hover:bg-error-container/25 transition-colors duration-100" data-status="MISMATCH">
+<td class="py-2.5 px-3 text-on-error-container whitespace-nowrap">2025-05-14 18:40:31</td>
+<td class="py-2.5 px-3 font-body text-on-error-container font-medium">egress.socket.attempt(external)</td>
+<td class="py-2.5 px-3 text-on-error-container">did:key:z6Mk...7bD1</td>
+<td class="py-2.5 px-3 text-error">0xf902c41e...00a8b3</td>
+<td class="py-2.5 px-3 text-right text-on-error-container">#4819</td>
+<td class="py-2.5 px-3 text-right">
+<span class="inline-block px-1.5 py-0.5 text-[10px] border border-error bg-error-container text-on-error-container rounded-none">MISMATCH</span>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="audit-row hover:bg-surface-container-high transition-colors duration-100" data-status="PENDING">
+<td class="py-2.5 px-3 text-on-surface-variant whitespace-nowrap">2025-05-14 18:39:47</td>
+<td class="py-2.5 px-3 font-body text-on-surface">emar.sign.ed25519(RN-4410)</td>
+<td class="py-2.5 px-3 text-on-surface-variant">did:key:z6Mk...5aF4</td>
+<td class="py-2.5 px-3 text-primary">0x71c8e20b...93d1f0</td>
+<td class="py-2.5 px-3 text-right text-on-surface">#4818</td>
+<td class="py-2.5 px-3 text-right">
+<span class="inline-block px-1.5 py-0.5 text-[10px] border border-primary bg-primary/10 text-primary rounded-none">PENDING</span>
+</td>
+</tr>
+<!-- Row 5 -->
+<tr class="audit-row hover:bg-surface-container-high transition-colors duration-100" data-status="SEALED">
+<td class="py-2.5 px-3 text-on-surface-variant whitespace-nowrap">2025-05-14 18:38:12</td>
+<td class="py-2.5 px-3 font-body text-on-surface">hermes.phi.redact(SAFE_HARBOR)</td>
+<td class="py-2.5 px-3 text-on-surface-variant">did:key:z6Mk...1eC9</td>
+<td class="py-2.5 px-3 text-primary">0x5b04a912...88c3e7</td>
+<td class="py-2.5 px-3 text-right text-on-surface">#4817</td>
+<td class="py-2.5 px-3 text-right">
+<span class="inline-block px-1.5 py-0.5 text-[10px] border border-secondary bg-secondary/10 text-secondary rounded-none">SEALED</span>
+</td>
+</tr>
+<!-- Row 6 -->
+<tr class="audit-row hover:bg-surface-container-high transition-colors duration-100" data-status="SEALED">
+<td class="py-2.5 px-3 text-on-surface-variant whitespace-nowrap">2025-05-14 18:36:59</td>
+<td class="py-2.5 px-3 font-body text-on-surface">dhs105.17.clock.check(DAY_58)</td>
+<td class="py-2.5 px-3 text-on-surface-variant">did:key:z6Mk...5aF4</td>
+<td class="py-2.5 px-3 text-primary">0x19e7d344...2f01a8</td>
+<td class="py-2.5 px-3 text-right text-on-surface">#4816</td>
+<td class="py-2.5 px-3 text-right">
+<span class="inline-block px-1.5 py-0.5 text-[10px] border border-secondary bg-secondary/10 text-secondary rounded-none">SEALED</span>
+</td>
+</tr>
+<!-- Row 7 -->
+<tr class="audit-row hover:bg-surface-container-high transition-colors duration-100" data-status="SEALED">
+<td class="py-2.5 px-3 text-on-surface-variant whitespace-nowrap">2025-05-14 18:35:20</td>
+<td class="py-2.5 px-3 font-body text-on-surface">sandata.evv.ack(999_ACCEPTED)</td>
+<td class="py-2.5 px-3 text-on-surface-variant">did:key:z6Mk...9fA2</td>
+<td class="py-2.5 px-3 text-primary">0x64a2f801...5e9c12</td>
+<td class="py-2.5 px-3 text-right text-on-surface">#4815</td>
+<td class="py-2.5 px-3 text-right">
+<span class="inline-block px-1.5 py-0.5 text-[10px] border border-secondary bg-secondary/10 text-secondary rounded-none">SEALED</span>
+</td>
+</tr>
+<!-- Row 8 -->
+<tr class="audit-row hover:bg-surface-container-high transition-colors duration-100" data-status="SEALED">
+<td class="py-2.5 px-3 text-on-surface-variant whitespace-nowrap">2025-05-14 18:33:05</td>
+<td class="py-2.5 px-3 font-body text-on-surface">mtls.handshake.verify(TLS_1.3)</td>
+<td class="py-2.5 px-3 text-on-surface-variant">did:key:z6Mk...1eC9</td>
+<td class="py-2.5 px-3 text-primary">0x2c81b09d...67f4a1</td>
+<td class="py-2.5 px-3 text-right text-on-surface">#4814</td>
+<td class="py-2.5 px-3 text-right">
+<span class="inline-block px-1.5 py-0.5 text-[10px] border border-secondary bg-secondary/10 text-secondary rounded-none">SEALED</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Right (4 cols): Agent Identity Cards & Policy Checks Summary -->
+<div class="col-span-12 xl:col-span-4 flex flex-col gap-4">
+<!-- a) Agent Identity Cards -->
+<div class="bg-surface-container border border-outline-variant rounded-none flex flex-col">
+<div class="px-4 py-3 border-b border-outline-variant flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">fingerprint</span>
+<h2 class="font-headline font-semibold text-sm text-on-surface tracking-tight">Agent Identity Cards</h2>
+</div>
+<span class="font-label text-[10px] text-secondary uppercase">4 / 4 ONLINE</span>
+</div>
+<div class="p-3 flex flex-col gap-2.5">
+<!-- Agent 1 -->
+<div class="p-2.5 bg-surface-container-low border border-outline-variant rounded-none flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<span class="font-headline font-medium text-xs text-on-surface">Hermes-HIPAA Local</span>
+<span class="px-1.5 py-0.5 text-[10px] font-label border border-secondary bg-secondary/10 text-secondary rounded-none">VERIFIED</span>
+</div>
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums">DID: did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta1eC9</div>
+<div class="font-label text-[10px] text-outline tabular-nums">FP: SHA256:9f82e1a4...c03d · Ed25519</div>
+</div>
+<!-- Agent 2 -->
+<div class="p-2.5 bg-surface-container-low border border-outline-variant rounded-none flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<span class="font-headline font-medium text-xs text-on-surface">Nurse Rachel AI</span>
+<span class="px-1.5 py-0.5 text-[10px] font-label border border-secondary bg-secondary/10 text-secondary rounded-none">ACTIVE</span>
+</div>
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums">DID: did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsd5aF4</div>
+<div class="font-label text-[10px] text-outline tabular-nums">FP: SHA256:4b11c890...77e1 · Ed25519</div>
+</div>
+<!-- Agent 3 -->
+<div class="p-2.5 bg-surface-container-low border border-outline-variant rounded-none flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<span class="font-headline font-medium text-xs text-on-surface">Sandata EVV Sync</span>
+<span class="px-1.5 py-0.5 text-[10px] font-label border border-secondary bg-secondary/10 text-secondary rounded-none">VERIFIED</span>
+</div>
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums">DID: did:key:z6Mkw5a2c9p4xY1vN8qR3tL7mK2jH6gF4dS9aP0oI8uY9fA2</div>
+<div class="font-label text-[10px] text-outline tabular-nums">FP: SHA256:1d73f002...91b4 · Ed25519</div>
+</div>
+<!-- Agent 4 -->
+<div class="p-2.5 bg-surface-container-low border border-outline-variant rounded-none flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<span class="font-headline font-medium text-xs text-on-surface">X12 837P Scrubber</span>
+<span class="px-1.5 py-0.5 text-[10px] font-label border border-secondary bg-secondary/10 text-secondary rounded-none">ACTIVE</span>
+</div>
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums">DID: did:key:z6Mkt9wE4rT6yU8iO0pA2sD4fG6hJ8kL0zX2cV4bN6mQ3cE8</div>
+<div class="font-label text-[10px] text-outline tabular-nums">FP: SHA256:8e44a219...05f8 · Ed25519</div>
+</div>
+</div>
+</div>
+<!-- b) Policy Checks Summary -->
+<div class="bg-surface-container border border-outline-variant rounded-none flex flex-col">
+<div class="px-4 py-3 border-b border-outline-variant flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[18px]">policy</span>
+<h2 class="font-headline font-semibold text-sm text-on-surface tracking-tight">Policy Checks Summary</h2>
+</div>
+<span class="font-label text-[10px] text-on-surface-variant tabular-nums">142 / 143 PASS</span>
+</div>
+<div class="divide-y divide-outline-variant">
+<div class="px-4 py-2.5 flex items-center justify-between gap-2">
+<div class="min-w-0">
+<div class="text-xs text-on-surface font-medium truncate">Strict HIPAA Safe Harbor</div>
+<div class="font-label text-[10px] text-on-surface-variant tabular-nums">32 / 32 checks passed</div>
+</div>
+<span class="px-1.5 py-0.5 text-[10px] font-label border border-secondary bg-secondary/10 text-secondary rounded-none shrink-0">ENFORCED</span>
+</div>
+<div class="px-4 py-2.5 flex items-center justify-between gap-2">
+<div class="min-w-0">
+<div class="text-xs text-on-surface font-medium truncate">PreToolUse Sandbox Confinement</div>
+<div class="font-label text-[10px] text-on-surface-variant tabular-nums">28 / 28 checks passed</div>
+</div>
+<span class="px-1.5 py-0.5 text-[10px] font-label border border-secondary bg-secondary/10 text-secondary rounded-none shrink-0">ENFORCED</span>
+</div>
+<div class="px-4 py-2.5 flex items-center justify-between gap-2 bg-error-container/10">
+<div class="min-w-0">
+<div class="text-xs text-on-error-container font-medium truncate">Block External Egress</div>
+<div class="font-label text-[10px] text-error tabular-nums">29 / 30 checks · 1 blocked</div>
+</div>
+<span class="px-1.5 py-0.5 text-[10px] font-label border border-error bg-error-container text-on-error-container rounded-none shrink-0">1 FLAGGED</span>
+</div>
+<div class="px-4 py-2.5 flex items-center justify-between gap-2">
+<div class="min-w-0">
+<div class="text-xs text-on-surface font-medium truncate">Enforce mTLS 1.3</div>
+<div class="font-label text-[10px] text-on-surface-variant tabular-nums">26 / 26 checks passed</div>
+</div>
+<span class="px-1.5 py-0.5 text-[10px] font-label border border-secondary bg-secondary/10 text-secondary rounded-none shrink-0">ENFORCED</span>
+</div>
+<div class="px-4 py-2.5 flex items-center justify-between gap-2">
+<div class="min-w-0">
+<div class="text-xs text-on-surface font-medium truncate">Ed25519 Signature Attestation</div>
+<div class="font-label text-[10px] text-on-surface-variant tabular-nums">27 / 27 checks passed</div>
+</div>
+<span class="px-1.5 py-0.5 text-[10px] font-label border border-secondary bg-secondary/10 text-secondary rounded-none shrink-0">ENFORCED</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+</main>
+<script>
+    (function () {
+      const filterButtons = document.querySelectorAll('.audit-filter-btn');
+      const searchInput = document.getElementById('audit-search');
+      const rows = document.querySelectorAll('.audit-row');
+      let activeFilter = 'ALL';
+
+      function applyFilters() {
+        const query = (searchInput.value || '').trim().toLowerCase();
+        rows.forEach((row) => {
+          const status = row.getAttribute('data-status');
+          const text = row.textContent.toLowerCase();
+          const matchesFilter = activeFilter === 'ALL' || status === activeFilter;
+          const matchesSearch = !query || text.includes(query);
+          row.style.display = matchesFilter && matchesSearch ? '' : 'none';
+        });
+      }
+
+      filterButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeFilter = btn.getAttribute('data-filter');
+          filterButtons.forEach((b) => {
+            b.classList.remove('bg-surface-container-high', 'text-primary');
+            b.classList.add('text-on-surface-variant');
+          });
+          btn.classList.add('bg-surface-container-high', 'text-primary');
+          btn.classList.remove('text-on-surface-variant');
+          applyFilters();
+        });
+      });
+
+      searchInput.addEventListener('input', applyFilters);
+
+      const verifyBtn = document.getElementById('btn-verify-chain');
+      const verifyLabel = document.getElementById('verify-chain-label');
+      verifyBtn.addEventListener('click', () => {
+        verifyLabel.textContent = 'Verifying...';
+        setTimeout(() => {
+          verifyLabel.textContent = 'Chain Verified (4,821)';
+          setTimeout(() => {
+            verifyLabel.textContent = 'Verify Chain';
+          }, 2200);
+        }, 450);
+      });
+    })();
+  </script>
+  <script type="module" src="../../runtime/mongo-bridge.js"></script>
+</body></html>

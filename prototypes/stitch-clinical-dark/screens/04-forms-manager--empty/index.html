@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Official State Forms Repository — Personal Care Agency OS</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "error-container": "#93000a",
+            "on-primary-container": "#00374d",
+            "on-surface": "#e1e2e8",
+            "surface-tint": "#7bd0ff",
+            "surface-container-high": "#272a2f",
+            "outline": "#88929b",
+            "background": "#111418",
+            "on-tertiary": "#233143",
+            "inverse-primary": "#00668a",
+            "surface-dim": "#111418",
+            "surface-container-lowest": "#0b0e12",
+            "surface-container-low": "#191c20",
+            "on-secondary-container": "#003f38",
+            "on-primary-fixed-variant": "#004c69",
+            "on-tertiary-container": "#263446",
+            "on-primary-fixed": "#001e2c",
+            "on-tertiary-fixed-variant": "#39485a",
+            "surface": "#111418",
+            "on-primary": "#00354a",
+            "tertiary-fixed-dim": "#b9c8de",
+            "error": "#ffb4ab",
+            "on-error": "#690005",
+            "on-tertiary-fixed": "#0d1c2d",
+            "surface-variant": "#32353a",
+            "secondary": "#4fdbc8",
+            "primary-fixed": "#c4e7ff",
+            "primary-container": "#00a7e0",
+            "tertiary": "#b9c8de",
+            "on-secondary-fixed-variant": "#005048",
+            "inverse-on-surface": "#2e3135",
+            "primary": "#7bd0ff",
+            "primary-fixed-dim": "#7bd0ff",
+            "secondary-fixed": "#71f8e4",
+            "on-background": "#e1e2e8",
+            "surface-bright": "#36393e",
+            "on-secondary": "#003731",
+            "tertiary-fixed": "#d4e4fa",
+            "on-error-container": "#ffdad6",
+            "secondary-fixed-dim": "#4fdbc8",
+            "outline-variant": "#3e4850",
+            "on-surface-variant": "#bec8d2",
+            "surface-container": "#1d2024",
+            "inverse-surface": "#e1e2e8",
+            "on-secondary-fixed": "#00201c",
+            "surface-container-highest": "#32353a",
+            "secondary-container": "#04b4a2",
+            "tertiary-container": "#8e9db2"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "IBM Plex Sans"
+            ],
+            "display": [
+              "IBM Plex Sans"
+            ],
+            "body": [
+              "Inter"
+            ],
+            "label": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+      font-size: 18px;
+      line-height: 1;
+      vertical-align: middle;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+<!-- Left Navigation Rail -->
+<aside class="fixed top-0 left-0 h-screen w-64 bg-surface-container-low border-r border-outline-variant flex flex-col justify-between z-40 rounded-none shadow-none">
+<!-- Brand Header -->
+<div class="flex flex-col flex-1 overflow-y-auto">
+<div class="h-14 px-4 flex items-center gap-3 border-b border-outline-variant shrink-0">
+<div aria-label="Personal Care Agency OS geometric square mark" class="w-7 h-7 bg-primary flex items-center justify-center rounded-none shrink-0">
+<span class="material-symbols-outlined text-on-primary font-semibold">grid_view</span>
+</div>
+<div class="min-w-0">
+<div class="font-headline font-semibold text-sm text-on-surface tracking-tight truncate">Personal Care Agency OS</div>
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums truncate">WI-PCA-44910 · Port 7001</div>
+</div>
+</div>
+<!-- Navigation Categories -->
+<nav class="py-3 flex-1 space-y-4">
+<!-- CLINICAL & CARE -->
+<div>
+<div class="px-4 pb-1.5 text-[10px] font-headline font-semibold tracking-widest uppercase text-outline">CLINICAL &amp; CARE</div>
+<ul class="space-y-0.5">
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-xs text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">assignment_ind</span>
+<span class="truncate">Referrals &amp; Prior Auth</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-xs text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">groups</span>
+<span class="truncate">Client Roster</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-xs text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">medical_services</span>
+<span class="truncate">Care Plans &amp; e-MAR</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-xs text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">schedule</span>
+<span class="truncate">EVV &amp; Scheduling</span>
+</a>
+</li>
+</ul>
+</div>
+<!-- COMMUNICATIONS -->
+<div>
+<div class="px-4 pb-1.5 text-[10px] font-headline font-semibold tracking-widest uppercase text-outline">COMMUNICATIONS</div>
+<ul class="space-y-0.5">
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-xs text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">chat</span>
+<span class="truncate">Secure Messaging</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-xs text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">fax</span>
+<span class="truncate">Fax &amp; Documents</span>
+</a>
+</li>
+</ul>
+</div>
+<!-- OPERATIONS & COMPLIANCE -->
+<div>
+<div class="px-4 pb-1.5 text-[10px] font-headline font-semibold tracking-widest uppercase text-outline">OPERATIONS &amp; COMPLIANCE</div>
+<ul class="space-y-0.5">
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-xs bg-surface-container-high border-l-2 border-primary text-on-surface font-medium transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-primary">description</span>
+<span class="truncate">Official State Forms Repository</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-xs text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">verified_user</span>
+<span class="truncate">Compliance &amp; DHS 105.17</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-xs text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">receipt_long</span>
+<span class="truncate">Billing &amp; X12 EDI</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-xs text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">security</span>
+<span class="truncate">Audit &amp; Hermes Log</span>
+</a>
+</li>
+</ul>
+</div>
+</nav>
+</div>
+<!-- Bottom Pinned Dock -->
+<div class="border-t border-outline-variant bg-surface-container-low shrink-0">
+<button class="w-full px-4 py-2.5 flex items-center justify-between text-xs text-primary hover:bg-surface-container-high transition-colors duration-150 border-b border-outline-variant" type="button">
+<span class="font-label text-[11px] truncate">Switch App · Agency Desktop :7001</span>
+<span class="material-symbols-outlined text-primary">open_in_new</span>
+</button>
+<div class="px-4 py-3 flex items-center gap-2.5">
+<span class="material-symbols-outlined text-secondary">account_circle</span>
+<div class="min-w-0">
+<div class="text-xs font-medium text-on-surface truncate">Patricia Nolan, RN, BSN</div>
+<div class="text-[11px] text-on-surface-variant truncate">Supervising RN</div>
+</div>
+</div>
+</div>
+</aside>
+<!-- Top Clinical Header Bar -->
+<header class="fixed top-0 left-64 right-0 h-14 bg-surface-container-low border-b border-outline-variant flex items-center justify-between px-6 z-30 rounded-none shadow-none">
+<div class="flex items-center gap-3 min-w-0">
+<span class="material-symbols-outlined text-primary">description</span>
+<div class="flex items-baseline gap-3 min-w-0">
+<h1 class="font-headline font-semibold text-base text-on-surface tracking-tight truncate">Official State Forms Repository</h1>
+<span class="text-xs text-on-surface-variant font-label tabular-nums hidden sm:inline">Lakeshore Health Services · WI-PCA-44910</span>
+</div>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<div class="px-2.5 py-1 border border-secondary text-secondary font-label text-[11px] tabular-nums rounded-none flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 bg-secondary inline-block"></span>
+<span>Hermes-HIPAA · AIS 0.98 (GREEN)</span>
+</div>
+<button class="p-1.5 border border-outline-variant text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150 rounded-none" title="Settings" type="button">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</div>
+</header>
+<!-- Main Workspace Canvas -->
+<main class="ml-64 pt-14 min-h-screen bg-surface-container-lowest">
+<div class="p-6 space-y-5 max-w-[1600px] mx-auto">
+<!-- Top KPI Summary Strip (4 Sharp-Cornered Metric Cells) -->
+<section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 border border-outline-variant bg-surface-container">
+<div class="p-4 border-b sm:border-b-0 sm:border-r border-outline-variant">
+<div class="text-[11px] font-headline uppercase tracking-wider text-on-surface-variant">Statutory Catalog</div>
+<div class="mt-1 flex items-baseline justify-between">
+<span class="font-headline font-semibold text-lg text-on-surface">10 Official Forms</span>
+<span class="font-label text-xs text-primary tabular-nums">WI DHS / CMS</span>
+</div>
+</div>
+<div class="p-4 border-b xl:border-b-0 xl:border-r border-outline-variant">
+<div class="text-[11px] font-headline uppercase tracking-wider text-on-surface-variant">Schema Coverage</div>
+<div class="mt-1 flex items-baseline justify-between">
+<span class="font-label font-semibold text-lg text-on-surface tabular-nums">663 Verified AcroForm Fields</span>
+</div>
+</div>
+<div class="p-4 border-b sm:border-b-0 sm:border-r border-outline-variant">
+<div class="text-[11px] font-headline uppercase tracking-wider text-on-surface-variant">EHR Data Binding</div>
+<div class="mt-1 flex items-center justify-between">
+<span class="font-label font-semibold text-lg text-secondary tabular-nums">EHR Autofill Ready: 10/10</span>
+<span class="material-symbols-outlined text-secondary">check_circle</span>
+</div>
+</div>
+<div class="p-4">
+<div class="text-[11px] font-headline uppercase tracking-wider text-on-surface-variant">Active Packet Target</div>
+<div class="mt-1 flex items-baseline justify-between gap-2">
+<span class="font-headline font-semibold text-sm text-on-surface truncate" id="active-client-kpi">Arthur Kowalski</span>
+<span class="font-label text-xs text-primary tabular-nums shrink-0" id="active-mid-kpi">MID 4490112940</span>
+</div>
+</div>
+</section>
+<!-- Toolbar: Client Selector, Category Filter Tabs, Search, Batch CTA -->
+<section class="bg-surface-container border border-outline-variant p-4 space-y-3">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+<!-- Client Autofill Selector & Search -->
+<div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1">
+<div class="flex items-center border border-outline-variant bg-surface-container-low px-3 py-1.5 min-w-[280px]">
+<span class="material-symbols-outlined text-primary mr-2">person_search</span>
+<select class="bg-transparent border-0 text-xs font-label text-on-surface focus:ring-0 p-0 w-full cursor-pointer" id="client-selector">
+<option class="bg-surface-container text-on-surface" value="Arthur Kowalski|4490112940">Arthur Kowalski · MID 4490112940</option>
+<option class="bg-surface-container text-on-surface" value="Eleanor Vance|4490883102">Eleanor Vance · MID 4490883102</option>
+<option class="bg-surface-container text-on-surface" value="Marcus Thorne|4490551928">Marcus Thorne · MID 4490551928</option>
+</select>
+</div>
+<div class="relative flex-1 max-w-md">
+<span class="material-symbols-outlined text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2">search</span>
+<input class="w-full bg-surface-container-low border border-outline-variant pl-9 pr-3 py-1.5 text-xs text-on-surface placeholder:text-outline focus:border-primary focus:ring-0 rounded-none" id="form-search" placeholder="Filter by Form ID, title, or statutory citation..." type="text" value="F-99999"/>
+</div>
+</div>
+<!-- Primary Batch CTA -->
+<button class="px-4 py-2 bg-primary text-on-primary font-headline font-semibold text-xs tracking-tight hover:bg-primary-fixed transition-colors duration-150 rounded-none flex items-center justify-center gap-2 shrink-0" id="batch-compile-btn" type="button">
+<span class="material-symbols-outlined">inventory_2</span>
+<span>Compile Batch PA Packet (7 Forms)</span>
+</button>
+</div>
+<!-- Sharp Category Filter Tabs -->
+<div class="flex flex-wrap items-center gap-1 pt-2 border-t border-outline-variant" id="category-tabs">
+<button class="filter-tab px-3 py-1.5 text-xs font-medium bg-surface-container-high text-primary border border-primary rounded-none transition-colors duration-150" data-category="all" type="button">All (10)</button>
+<button class="filter-tab px-3 py-1.5 text-xs font-medium bg-surface-container-low text-on-surface-variant border border-outline-variant hover:bg-surface-container-high hover:text-on-surface rounded-none transition-colors duration-150" data-category="Prior Authorization" type="button">Prior Authorization</button>
+<button class="filter-tab px-3 py-1.5 text-xs font-medium bg-surface-container-low text-on-surface-variant border border-outline-variant hover:bg-surface-container-high hover:text-on-surface rounded-none transition-colors duration-150" data-category="Compliance &amp; Rights" type="button">Compliance &amp; Rights</button>
+<button class="filter-tab px-3 py-1.5 text-xs font-medium bg-surface-container-low text-on-surface-variant border border-outline-variant hover:bg-surface-container-high hover:text-on-surface rounded-none transition-colors duration-150" data-category="Federal CMS" type="button">Federal CMS</button>
+<button class="filter-tab px-3 py-1.5 text-xs font-medium bg-surface-container-low text-on-surface-variant border border-outline-variant hover:bg-surface-container-high hover:text-on-surface rounded-none transition-colors duration-150" data-category="Caregiver &amp; HR" type="button">Caregiver &amp; HR</button>
+<button class="filter-tab px-3 py-1.5 text-xs font-medium bg-surface-container-low text-on-surface-variant border border-outline-variant hover:bg-surface-container-high hover:text-on-surface rounded-none transition-colors duration-150" data-category="Home Health" type="button">Home Health</button>
+</div>
+</section>
+<!-- Dense 2-Column Catalog Grid (10 Official Statutory Forms) -->
+<section class="bg-surface-container border border-outline-variant p-12 flex flex-col items-center justify-center text-center rounded-none" id="empty-state-card"><div class="w-12 h-12 bg-surface-container-low border border-outline-variant flex items-center justify-center mb-4 rounded-none"><span class="material-symbols-outlined text-primary text-2xl">find_in_page</span></div><h2 class="font-headline font-semibold text-base text-on-surface tracking-tight mb-2">No Matching Statutory Forms Found</h2><p class="text-xs text-on-surface-variant max-w-md mb-6">No official Wisconsin DHS or Federal CMS forms match the current filter or search criteria.</p><div class="flex items-center justify-center gap-3"><button class="px-4 py-2 border border-outline-variant bg-surface-container-low text-xs font-medium text-on-surface hover:bg-surface-container-high rounded-none transition-colors duration-150" type="button">Clear All Filters</button><button class="px-4 py-2 bg-primary text-on-primary font-headline font-semibold text-xs tracking-tight hover:bg-primary-fixed rounded-none transition-colors duration-150" type="button">Reset Search</button></div></section>
+</div>
+</main>
+<!-- Sharp Clinical Toast Notification -->
+<div class="fixed bottom-5 right-5 z-50 hidden bg-surface-container border border-primary px-4 py-3 text-xs text-on-surface font-label tabular-nums flex items-center gap-3 rounded-none" id="toast">
+<span class="material-symbols-outlined text-secondary">check_circle</span>
+<span id="toast-message"></span>
+</div>
+<script>
+    const tabs = document.querySelectorAll('.filter-tab');
+    const cards = document.querySelectorAll('.form-card');
+    const searchInput = document.getElementById('form-search');
+    const clientSelector = document.getElementById('client-selector');
+    const activeClientKpi = document.getElementById('active-client-kpi');
+    const activeMidKpi = document.getElementById('active-mid-kpi');
+    const batchBtn = document.getElementById('batch-compile-btn');
+    const toast = document.getElementById('toast');
+    const toastMsg = document.getElementById('toast-message');
+
+    let currentCategory = 'all';
+
+    function filterForms() {
+      const query = searchInput.value.trim().toLowerCase();
+      cards.forEach(card => {
+        const cat = card.getAttribute('data-category');
+        const text = card.textContent.toLowerCase();
+        const matchesCat = currentCategory === 'all' || cat === currentCategory;
+        const matchesQuery = !query || text.includes(query);
+        card.style.display = (matchesCat && matchesQuery) ? 'flex' : 'none';
+      });
+    }
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        currentCategory = tab.getAttribute('data-category');
+        tabs.forEach(t => {
+          t.classList.remove('bg-surface-container-high', 'text-primary', 'border-primary');
+          t.classList.add('bg-surface-container-low', 'text-on-surface-variant', 'border-outline-variant');
+        });
+        tab.classList.remove('bg-surface-container-low', 'text-on-surface-variant', 'border-outline-variant');
+        tab.classList.add('bg-surface-container-high', 'text-primary', 'border-primary');
+        filterForms();
+      });
+    });
+
+    searchInput.addEventListener('input', filterForms);
+
+    clientSelector.addEventListener('change', (e) => {
+      const [name, mid] = e.target.value.split('|');
+      activeClientKpi.textContent = name;
+      activeMidKpi.textContent = 'MID ' + mid;
+      showToast(`Active Packet Target switched to ${name} (MID ${mid})`);
+    });
+
+    batchBtn.addEventListener('click', () => {
+      const [name, mid] = clientSelector.value.split('|');
+      showToast(`Compiled 7-Form Batch PA Packet for ${name} · MID ${mid}`);
+    });
+
+    function triggerAction(action, formId) {
+      const [name] = clientSelector.value.split('|');
+      showToast(`${action}: ${formId} bound to ${name}`);
+    }
+
+    let toastTimeout;
+    function showToast(msg) {
+      toastMsg.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3000);
+    }
+  </script>
+  <script type="module" src="../../runtime/mongo-bridge.js"></script>
+</body></html>

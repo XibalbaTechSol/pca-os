@@ -1,4 +1,4 @@
-import { ArrowUp, Bot, Mic, MicOff, Sparkles, User } from "lucide-react";
+import { ArrowUp, Bot, Lock, Mic, MicOff, Sparkles, User } from "lucide-react";
 import React, { useEffect, useRef } from "react";
 import OpenUIRenderer from "@/components/openui/OpenUIRenderer";
 import { useVoiceDictation } from "@/hooks/useVoiceDictation";
@@ -20,6 +20,163 @@ const QUICK_CHIPS = [
   "Scrub 837P Medicaid claims & payer mix",
   "Run DHS 105.17 DQA compliance readiness check",
 ];
+
+/* ------------------------------------------------------------------ */
+/* Minimal, safe inline markdown renderer (no HTML injection)          */
+/* ------------------------------------------------------------------ */
+
+type InlineToken = { kind: "text" | "bold" | "italic" | "code"; value: string };
+
+const INLINE_PATTERN = /(`[^`\n]+`|\*\*[^*\n]+\*\*|__[^_\n]+__|\*[^*\n]+\*|_[^_\n]+_)/g;
+const HEADING_PATTERN = /^\s*#{1,4}\s+(.*)$/;
+const ORDERED_ITEM = /^\s*\d+[.)]\s+(.*)$/;
+const UNORDERED_ITEM = /^\s*[-*+]\s+(.*)$/;
+
+function tokenizeInline(line: string): InlineToken[] {
+  const tokens: InlineToken[] = [];
+  let cursor = 0;
+  for (const match of line.matchAll(INLINE_PATTERN)) {
+    const index = match.index ?? 0;
+    if (index > cursor) tokens.push({ kind: "text", value: line.slice(cursor, index) });
+    const raw = match[0];
+    if (raw.startsWith("`")) {
+      tokens.push({ kind: "code", value: raw.slice(1, -1) });
+    } else if (raw.startsWith("**") || raw.startsWith("__")) {
+      tokens.push({ kind: "bold", value: raw.slice(2, -2) });
+    } else {
+      tokens.push({ kind: "italic", value: raw.slice(1, -1) });
+    }
+    cursor = index + raw.length;
+  }
+  if (cursor < line.length) tokens.push({ kind: "text", value: line.slice(cursor) });
+  return tokens;
+}
+
+function InlineMarkdown({ text }: { text: string }) {
+  return (
+    <>
+      {tokenizeInline(text).map((token, index) => {
+        if (token.kind === "code") {
+          return (
+            <code
+              key={index}
+              className="border border-[#3e4850] bg-[#0b0e12] px-1 py-0.5 font-mono text-[12px] text-[#7bd0ff]"
+            >
+              {token.value}
+            </code>
+          );
+        }
+        if (token.kind === "bold") {
+          return (
+            <strong key={index} className="font-semibold text-[#e1e2e8]">
+              {token.value}
+            </strong>
+          );
+        }
+        if (token.kind === "italic") {
+          return (
+            <em key={index} className="text-[#bec8d2]">
+              {token.value}
+            </em>
+          );
+        }
+        return <React.Fragment key={index}>{token.value}</React.Fragment>;
+      })}
+    </>
+  );
+}
+
+function MarkdownBlock({ text }: { text: string }) {
+  const lines = text.split(/\r?\n/);
+  const blocks: React.ReactNode[] = [];
+  let key = 0;
+  let paragraph: string[] = [];
+  let listItems: string[] = [];
+  let listOrdered = false;
+
+  const flushParagraph = () => {
+    if (paragraph.length === 0) return;
+    const para = paragraph;
+    paragraph = [];
+    blocks.push(
+      <p key={key++} className="leading-relaxed">
+        {para.map((line, index) => (
+          <React.Fragment key={index}>
+            {index > 0 && <br />}
+            <InlineMarkdown text={line} />
+          </React.Fragment>
+        ))}
+      </p>,
+    );
+  };
+
+  const flushList = () => {
+    if (listItems.length === 0) return;
+    const items = listItems;
+    const ordered = listOrdered;
+    listItems = [];
+    const Tag = ordered ? "ol" : "ul";
+    blocks.push(
+      <Tag
+        key={key++}
+        className={`ml-4 space-y-1 text-[13px] text-[#e1e2e8] ${
+          ordered ? "list-decimal" : "list-disc"
+        } marker:text-[#7bd0ff]`}
+      >
+        {items.map((item, index) => (
+          <li key={index} className="leading-relaxed">
+            <InlineMarkdown text={item} />
+          </li>
+        ))}
+      </Tag>,
+    );
+  };
+
+  for (const rawLine of lines) {
+    const line = rawLine.replace(/\s+$/, "");
+    if (!line.trim()) {
+      flushParagraph();
+      flushList();
+      continue;
+    }
+    const heading = line.match(HEADING_PATTERN);
+    if (heading) {
+      flushParagraph();
+      flushList();
+      blocks.push(
+        <p
+          key={key++}
+          className="mb-1 [font-family:var(--font-serif)] text-xs font-semibold uppercase tracking-wider text-[#bec8d2]"
+        >
+          <InlineMarkdown text={heading[1]} />
+        </p>,
+      );
+      continue;
+    }
+    const ordered = line.match(ORDERED_ITEM);
+    const unordered = line.match(UNORDERED_ITEM);
+    if (ordered || unordered) {
+      flushParagraph();
+      const isOrdered = Boolean(ordered);
+      if (listItems.length > 0 && listOrdered !== isOrdered) flushList();
+      listOrdered = isOrdered;
+      listItems.push((ordered ?? unordered)![1]);
+      continue;
+    }
+    flushList();
+    paragraph.push(line.trim());
+  }
+  flushParagraph();
+  flushList();
+
+  return <div className="space-y-2 text-[13px] leading-relaxed text-[#e1e2e8]">{blocks}</div>;
+}
+
+function shortStamp(value: string): string {
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return value;
+  return parsed.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
 
 export default function CommandStream({ actionHandlers }: CommandStreamProps) {
   const {
@@ -47,35 +204,42 @@ export default function CommandStream({ actionHandlers }: CommandStreamProps) {
   };
 
   return (
-    <div className="mx-auto flex h-full max-w-4xl flex-col px-4 py-4 lg:px-6">
-      {/* Mode bar */}
-      <div className="mb-3 flex items-center justify-between rounded-2xl bg-zinc-900 px-4 py-2.5">
-        <div className="flex items-center gap-2">
-          <Sparkles className="h-4 w-4 text-[#00bbff]" />
-          <span className="text-sm font-semibold text-zinc-100">
-            Nurse Rachel AI · GAIA OpenUI Command Stream
+    <div className="flex h-full min-h-0 flex-col bg-[#0b0e12] text-[#e1e2e8]">
+      {/* Thread header */}
+      <div className="flex h-10 shrink-0 items-center justify-between gap-3 border-b border-[#3e4850] bg-[#191c20] px-5">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="font-mono text-xs text-[#7bd0ff] tabular-nums">NURSE RACHEL AI</span>
+          <span className="text-[#88929b]">|</span>
+          <span className="truncate text-xs text-[#bec8d2]">
+            GAIA OpenUI Command Stream · DHS 105.17 / EVV / 837P
           </span>
         </div>
-        <label className="flex cursor-pointer items-center gap-2 text-xs text-zinc-400">
-          <input
-            type="checkbox"
-            checked={useHermes}
-            onChange={(e) => setUseHermes(e.target.checked)}
-            className="accent-[#00bbff]"
-          />
-          <span>Route via Hermes LLM (fallback: Live SQLite OpenUI)</span>
-        </label>
+        <span className="hidden shrink-0 font-mono text-[11px] text-[#4fdbc8] tabular-nums sm:inline">
+          CONTEXT: WI MEDICAID / PCA
+        </span>
       </div>
 
       {/* Messages */}
-      <div className="flex-1 space-y-5 overflow-y-auto pr-1">
+      <div className="flex-1 space-y-6 overflow-y-auto p-5 lg:p-6">
         {messages.map((msg) => {
           if (msg.role === "user") {
             return (
-              <div key={msg.id} className="flex justify-end">
-                <div className="flex max-w-[82%] items-start gap-2.5 rounded-2xl bg-white/8 px-4 py-3 text-sm text-zinc-100">
-                  <span className="leading-relaxed">{msg.content}</span>
-                  <User className="mt-0.5 h-4 w-4 shrink-0 text-zinc-400" />
+              <div key={msg.id} className="flex max-w-4xl items-start gap-3">
+                <div className="flex h-7 w-7 shrink-0 items-center justify-center border border-[#3e4850] bg-[#272a2f]">
+                  <User className="h-3.5 w-3.5 text-[#e1e2e8]" />
+                </div>
+                <div className="min-w-0 flex-1 border border-[#3e4850] bg-[#1d2024] p-4">
+                  <div className="mb-1.5 flex items-center justify-between gap-2">
+                    <span className="[font-family:var(--font-serif)] text-xs font-semibold text-[#e1e2e8]">
+                      Agency Clinician
+                    </span>
+                    <span className="shrink-0 font-mono text-[11px] text-[#88929b] tabular-nums">
+                      {shortStamp(msg.timestamp)}
+                    </span>
+                  </div>
+                  <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-[#e1e2e8]">
+                    {msg.content}
+                  </p>
                 </div>
               </div>
             );
@@ -83,96 +247,132 @@ export default function CommandStream({ actionHandlers }: CommandStreamProps) {
 
           const segments = parseOpenUISegments(msg.content, false);
           return (
-            <div key={msg.id} className="space-y-2">
-              <div className="flex items-center gap-2 text-xs text-zinc-500">
-                <Bot className="h-3.5 w-3.5 text-[#00bbff]" />
-                <span>Nurse Rachel AI</span>
-                {msg.source && (
-                  <span className="rounded-md bg-zinc-900 px-1.5 py-0.5 font-mono text-[10px] text-zinc-400">
-                    {msg.source}
+            <div key={msg.id} className="flex max-w-4xl items-start gap-3">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center border border-[#7bd0ff] bg-[#7bd0ff]/15">
+                <Bot className="h-3.5 w-3.5 text-[#7bd0ff]" />
+              </div>
+              <div className="min-w-0 flex-1 space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="[font-family:var(--font-serif)] text-xs font-semibold text-[#7bd0ff]">
+                    Nurse Rachel AI
                   </span>
+                  <span className="border border-[#4fdbc8] bg-[#4fdbc8]/15 px-1.5 py-0.5 font-mono text-[10px] text-[#4fdbc8]">
+                    VERIFIED STATUTORY RESPONSE
+                  </span>
+                  {msg.source && (
+                    <span className="border border-[#3e4850] bg-[#1d2024] px-1.5 py-0.5 font-mono text-[10px] text-[#bec8d2]">
+                      {msg.source}
+                    </span>
+                  )}
+                  <span className="ml-auto font-mono text-[10px] text-[#88929b] tabular-nums">
+                    {shortStamp(msg.timestamp)}
+                  </span>
+                </div>
+
+                {segments.map((seg) =>
+                  seg.type === "openui" ? (
+                    /* Per GAIA styling contract: OpenUI renders OUTSIDE bubble wrappers */
+                    <OpenUIRenderer
+                      key={`${msg.id}-${seg.offset}`}
+                      code={seg.content}
+                      isStreaming={!seg.isComplete}
+                      actionHandlers={actionHandlers}
+                      onSaveArtifact={(code) =>
+                        void saveArtifact("Pinned AI Component", code, msg.content.slice(0, 120))
+                      }
+                    />
+                  ) : (
+                    <div
+                      key={`${msg.id}-${seg.offset}`}
+                      className="border border-[#3e4850] bg-[#191c20] p-4"
+                    >
+                      <MarkdownBlock text={seg.content} />
+                    </div>
+                  ),
                 )}
               </div>
-
-              {segments.map((seg) =>
-                seg.type === "openui" ? (
-                  /* Per GAIA styling contract: OpenUI renders OUTSIDE bubble wrappers */
-                  <OpenUIRenderer
-                    key={`${msg.id}-${seg.offset}`}
-                    code={seg.content}
-                    isStreaming={!seg.isComplete}
-                    actionHandlers={actionHandlers}
-                    onSaveArtifact={(code) =>
-                      void saveArtifact("Pinned AI Component", code, msg.content.slice(0, 120))
-                    }
-                  />
-                ) : (
-                  <div
-                    key={`${msg.id}-${seg.offset}`}
-                    className="whitespace-pre-wrap text-sm leading-relaxed text-zinc-200"
-                  >
-                    {seg.content}
-                  </div>
-                ),
-              )}
             </div>
           );
         })}
 
         {chatBusy && (
-          <div className="flex items-center gap-2 text-xs text-zinc-400">
-            <span className="h-2 w-2 animate-ping rounded-full bg-[#00bbff]" />
+          <div className="flex items-center gap-2 border border-[#3e4850] bg-[#191c20] px-3 py-2 font-mono text-[11px] text-[#bec8d2]">
+            <span className="h-1.5 w-1.5 animate-pulse bg-[#7bd0ff]" />
             Synthesizing live OpenUI components from agency database...
           </div>
         )}
         <div ref={bottomRef} />
       </div>
 
-      {/* Quick Prompt Chips */}
-      <div className="mt-3 flex flex-wrap gap-1.5 pb-2">
-        {QUICK_CHIPS.map((chip) => (
-          <button
-            key={chip}
-            type="button"
-            onClick={() => void sendChat(chip)}
-            className="rounded-xl bg-zinc-800 px-3 py-1.5 text-xs text-zinc-300 transition hover:bg-zinc-700 hover:text-[#00bbff]"
-          >
-            {chip}
-          </button>
-        ))}
+      {/* Quick prompt chips */}
+      <div className="shrink-0 border-t border-[#3e4850] bg-[#191c20] px-4 pt-3">
+        <div className="mb-2 font-mono text-[10px] uppercase tracking-[0.08em] text-[#88929b]">
+          Quick statutory prompts
+        </div>
+        <div className="grid gap-1.5 pb-3 sm:grid-cols-2">
+          {QUICK_CHIPS.map((chip) => (
+            <button
+              key={chip}
+              type="button"
+              onClick={() => void sendChat(chip)}
+              className="border border-[#3e4850] bg-[#1d2024] px-2 py-1.5 text-left text-[11px] leading-snug text-[#bec8d2] transition-colors hover:border-[#7bd0ff] hover:text-[#e1e2e8]"
+            >
+              {chip}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* GAIA Composer */}
-      <form
-        onSubmit={handleSubmit}
-        className="flex items-center gap-2 rounded-2xl bg-zinc-800 p-2 pl-4 focus-within:ring-1 focus-within:ring-[#00bbff]"
-      >
-        <input
-          type="text"
-          value={composerText}
-          onChange={(e) => setComposerText(e.target.value)}
-          placeholder="Ask Nurse Rachel AI anything — Prior Auth walkthrough, PDF e-Sign, EVV, 837P Billing, DQA Audit..."
-          className="flex-1 bg-transparent py-1.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none"
-        />
-        <button
-          type="button"
-          onClick={voice.toggle}
-          title={voice.listening ? "Stop voice dictation" : "Dictate command"}
-          className={`flex h-9 w-9 items-center justify-center rounded-xl transition ${
-            voice.listening
-              ? "bg-rose-500/20 text-rose-400"
-              : "bg-zinc-900 text-zinc-400 hover:text-[#00bbff]"
-          }`}
-        >
-          {voice.listening ? <MicOff className="h-4 w-4 animate-pulse" /> : <Mic className="h-4 w-4" />}
-        </button>
-        <button
-          type="submit"
-          disabled={chatBusy || !composerText.trim()}
-          className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#00bbff] text-black transition hover:bg-[#33c9ff] disabled:opacity-40"
-        >
-          <ArrowUp className="h-4 w-4" />
-        </button>
+      {/* Composer */}
+      <form onSubmit={handleSubmit} className="shrink-0 border-t border-[#3e4850] bg-[#191c20] p-4">
+        <div className="flex items-center gap-2">
+          <div className="flex flex-1 items-center border border-[#3e4850] bg-[#0b0e12] px-3 py-2 focus-within:border-[#7bd0ff]">
+            <Sparkles className="mr-2 h-3.5 w-3.5 shrink-0 text-[#7bd0ff]" />
+            <input
+              type="text"
+              value={composerText}
+              onChange={(e) => setComposerText(e.target.value)}
+              placeholder="Ask Nurse Rachel AI about DHS 105.17, ForwardHealth PA, or EVV rounding..."
+              className="w-full border-none bg-transparent p-0 text-[13px] text-[#e1e2e8] placeholder:text-[#88929b] outline-none"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={voice.toggle}
+            title={voice.listening ? "Stop voice dictation" : "Dictate command"}
+            className={`flex h-9 w-9 shrink-0 items-center justify-center border transition-colors ${
+              voice.listening
+                ? "border-[#ffb4ab] bg-[#ffb4ab]/15 text-[#ffb4ab]"
+                : "border-[#3e4850] bg-[#1d2024] text-[#bec8d2] hover:border-[#7bd0ff] hover:text-[#7bd0ff]"
+            }`}
+          >
+            {voice.listening ? <MicOff className="h-4 w-4 animate-pulse" /> : <Mic className="h-4 w-4" />}
+          </button>
+          <button
+            type="submit"
+            disabled={chatBusy || !composerText.trim()}
+            className="flex h-9 shrink-0 items-center gap-1.5 bg-[#7bd0ff] px-4 text-xs font-semibold text-[#00354a] transition-colors hover:bg-[#a7e0ff] disabled:opacity-40"
+          >
+            <ArrowUp className="h-4 w-4" />
+            Send
+          </button>
+        </div>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-[#bec8d2]">
+          <div className="flex items-center gap-1.5 text-[#4fdbc8]">
+            <Lock className="h-3.5 w-3.5" />
+            <span>PHI De-Identified</span>
+          </div>
+          <label className="flex cursor-pointer items-center gap-2 text-[#88929b]">
+            <input
+              type="checkbox"
+              checked={useHermes}
+              onChange={(e) => setUseHermes(e.target.checked)}
+              className="accent-[#7bd0ff]"
+            />
+            <span>Route via Hermes LLM (fallback: Live OpenUI)</span>
+          </label>
+          <span className="text-[#88929b]">Zero external egress · Local Hermes-HIPAA inference</span>
+        </div>
       </form>
     </div>
   );

@@ -10,7 +10,7 @@ import {
   Sparkles,
   XCircle,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useAgencyStore } from "@/store/agencyStore";
 
 interface IntegrityStatusData {
@@ -41,6 +41,45 @@ interface IntegrityStatusData {
     resource_id: string;
     details_json?: string;
   }>;
+}
+
+const LABEL = "font-mono [font-family:var(--font-mono)] uppercase tracking-[0.08em]";
+
+function KpiCard({
+  label,
+  value,
+  detail,
+  icon,
+  tone = "primary",
+}: {
+  label: string;
+  value: ReactNode;
+  detail: ReactNode;
+  icon: ReactNode;
+  tone?: "primary" | "teal" | "error";
+}) {
+  const valueTone =
+    tone === "teal"
+      ? "text-[#4fdbc8]"
+      : tone === "error"
+        ? "text-[#ffb4ab]"
+        : "text-[#e1e2e8]";
+  return (
+    <div className="flex flex-col justify-between gap-2 border border-[#3e4850] bg-[#1d2024] p-3.5">
+      <div className="flex items-center justify-between gap-2">
+        <span className={`${LABEL} text-[10px] text-[#88929b]`}>{label}</span>
+        {icon}
+      </div>
+      <div className="flex flex-wrap items-baseline gap-2">
+        <span className={`font-mono text-xl font-semibold tabular-nums [font-family:var(--font-mono)] ${valueTone}`}>
+          {value}
+        </span>
+      </div>
+      <div className="font-mono text-[11px] tabular-nums text-[#bec8d2] [font-family:var(--font-mono)]">
+        {detail}
+      </div>
+    </div>
+  );
 }
 
 export default function IntegrityPilotView() {
@@ -108,114 +147,112 @@ export default function IntegrityPilotView() {
   const controls = data?.policy_pack?.controls ?? {};
 
   return (
-    <div className="mx-auto max-w-[1480px] space-y-5 p-5 lg:p-6">
+    <div className="flex min-h-full flex-col gap-3 bg-[#0b0e12] p-4 text-[#e1e2e8]">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#C9A84C]">
-            Heritage Health Services LLC · Flagship Pilot Case Study
-          </span>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-zinc-100">
-            Integrity Protocol — Nurse Rachel Pilot Telemetry
-          </h1>
-          <p className="mt-0.5 text-xs text-zinc-400">
-            Live Ed25519 Behavioral Commitment Chain (BCC v3.0), signed Wisconsin Medicaid Policy Pack (`nurse-rachel-wi-medicaid`), and on-chain Merkle batch anchoring.
-          </p>
+      <header className="flex flex-wrap items-center justify-between gap-3 border border-[#3e4850] bg-[#191c20] px-4 py-2.5">
+        <div className="flex min-w-0 items-center gap-3">
+          <ShieldCheck className="h-4 w-4 shrink-0 text-[#7bd0ff]" />
+          <div className="flex min-w-0 items-center gap-2">
+            <span className={`${LABEL} hidden text-[10px] text-[#88929b] sm:inline`}>
+              Operations &amp; Compliance
+            </span>
+            <span className="hidden text-[#3e4850] sm:inline">/</span>
+            <h1 className="truncate text-base font-semibold tracking-tight text-[#e1e2e8]">
+              Integrity Protocol Pilot Console
+            </h1>
+          </div>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="border border-[#4fdbc8] bg-[#4fdbc8]/10 px-2.5 py-1 font-mono text-[11px] tabular-nums text-[#4fdbc8] [font-family:var(--font-mono)]">
+            Hermes-HIPAA · AIS 0.98 (GREEN)
+          </span>
           <button
             type="button"
             onClick={() => void loadIntegrity()}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-800 px-3.5 py-2 text-xs font-medium text-zinc-200 hover:bg-zinc-700"
+            className="inline-flex items-center gap-1.5 border border-[#3e4850] bg-[#1d2024] px-3 py-1.5 text-xs font-medium text-[#e1e2e8] transition-colors hover:bg-[#272a2f] disabled:opacity-50"
           >
-            <RefreshCw className="h-3.5 w-3.5" />
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
             Refresh Telemetry
           </button>
           <button
             type="button"
             onClick={() => void handleAnchorFlush()}
             disabled={flushing}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#C9A84C] px-4 py-2 text-xs font-bold text-[#06101F] hover:bg-[#E6CFA0] disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 border border-[#7bd0ff] bg-[#7bd0ff]/15 px-3 py-1.5 text-xs font-medium text-[#7bd0ff] transition-colors hover:bg-[#7bd0ff]/25 disabled:opacity-50"
           >
             <Anchor className="h-3.5 w-3.5" />
-            {flushing ? "Anchoring Batch..." : "Flush & Anchor Merkle Batch"}
+            {flushing ? "Anchoring Batch…" : "Flush & Anchor Merkle Batch"}
           </button>
         </div>
-      </div>
+      </header>
 
-      {/* Live Status KPI Cards */}
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
-        <div className="rounded-2xl border border-[#C9A84C]/25 bg-zinc-900 p-4">
-          <div className="flex items-center justify-between text-xs text-zinc-400">
-            <span>BCC Middleware v3.0</span>
-            <ShieldCheck className="h-4 w-4 text-emerald-400" />
-          </div>
-          <div className="mt-2 text-lg font-bold text-emerald-300">
-            {data?.connected ? "ONLINE" : "OFFLINE"}
-          </div>
-          <div className="mt-1 font-mono text-[11px] text-zinc-400">
-            {data?.bcc_url ?? "http://127.0.0.1:8000"} · mode: {data?.mode ?? "shadow"}
-          </div>
-        </div>
+      {/* KPI strip */}
+      <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <KpiCard
+          label="BCC Middleware v3.0"
+          value={data?.connected ? "ONLINE" : "OFFLINE"}
+          detail={`${data?.bcc_url ?? "http://127.0.0.1:8000"} · mode: ${data?.mode ?? "shadow"}`}
+          icon={<ShieldCheck className="h-4 w-4 text-[#4fdbc8]" />}
+          tone={data?.connected ? "teal" : "error"}
+        />
+        <KpiCard
+          label="OPA & Chain Oracle"
+          value={
+            <>
+              {data?.opa_reachable ? "OPA ✓" : "OPA ✕"} ·{" "}
+              {data?.chain_reachable ? "Chain ✓" : "Chain ✕"}
+            </>
+          }
+          detail={`Pending Batch: ${data?.pending_batch_size ?? 0} commitments`}
+          icon={<Activity className="h-4 w-4 text-[#7bd0ff]" />}
+        />
+        <KpiCard
+          label="Signed Policy Pack"
+          value={
+            <span className="text-sm">
+              {data?.policy_pack?.name ?? "nurse-rachel-wi-medicaid"} v{data?.policy_pack?.version ?? "1.0.0"}
+            </span>
+          }
+          detail={`Hash: ${data?.policy_pack?.pack_hash?.slice(0, 22) ?? "verified"}…`}
+          icon={<Lock className="h-4 w-4 text-[#7bd0ff]" />}
+        />
+        <KpiCard
+          label="Isolated Nurse Rachel DID"
+          value={
+            <span className="block max-w-[220px] truncate text-xs" title={data?.agent_did}>
+              {data?.agent_did ?? "did:integrity:..."}
+            </span>
+          }
+          detail="Ed25519 · Base Sepolia (84532)"
+          icon={<KeyRound className="h-4 w-4 text-[#7bd0ff]" />}
+          tone="teal"
+        />
+      </section>
 
-        <div className="rounded-2xl border border-[#C9A84C]/25 bg-zinc-900 p-4">
-          <div className="flex items-center justify-between text-xs text-zinc-400">
-            <span>OPA &amp; Chain Oracle</span>
-            <Activity className="h-4 w-4 text-[#C9A84C]" />
-          </div>
-          <div className="mt-2 text-lg font-bold text-zinc-100">
-            {data?.opa_reachable ? "OPA ✓" : "OPA ✕"} · {data?.chain_reachable ? "Chain ✓" : "Chain ✕"}
-          </div>
-          <div className="mt-1 font-mono text-[11px] text-zinc-400">
-            Pending Batch: {data?.pending_batch_size ?? 0} commitments
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-[#C9A84C]/25 bg-zinc-900 p-4">
-          <div className="flex items-center justify-between text-xs text-zinc-400">
-            <span>Signed Policy Pack</span>
-            <Lock className="h-4 w-4 text-[#C9A84C]" />
-          </div>
-          <div className="mt-2 text-sm font-bold text-[#E6CFA0]">
-            {data?.policy_pack?.name ?? "nurse-rachel-wi-medicaid"} v{data?.policy_pack?.version ?? "1.0.0"}
-          </div>
-          <div className="mt-1 truncate font-mono text-[10px] text-zinc-400">
-            Hash: {data?.policy_pack?.pack_hash?.slice(0, 22) ?? "verified"}…
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-[#C9A84C]/25 bg-zinc-900 p-4">
-          <div className="flex items-center justify-between text-xs text-zinc-400">
-            <span>Isolated Nurse Rachel DID</span>
-            <KeyRound className="h-4 w-4 text-[#C9A84C]" />
-          </div>
-          <div className="mt-2 truncate font-mono text-xs font-bold text-emerald-300" title={data?.agent_did}>
-            {data?.agent_did ?? "did:integrity:..."}
-          </div>
-          <div className="mt-1 truncate font-mono text-[10px] text-zinc-400">
-            Ed25519 · Base Sepolia (84532)
-          </div>
-        </div>
-      </div>
-
-      {/* Live Guardrail Demonstration + Anchor Flush Result */}
-      <div className="rounded-2xl border border-[#C9A84C]/25 bg-zinc-900 p-5 text-xs">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-base font-bold text-zinc-100">
-              Live Clinical Policy Guardrail Demonstrator (Allow vs. Deny)
-            </h2>
-            <p className="text-[11px] text-zinc-400">
-              Executes a deterministic Wisconsin DHS 105.17 / HIPAA check AND signs a real Ed25519 BCC commitment on `:8000`.
+      {/* Guardrail demonstrator */}
+      <section className="border border-[#3e4850] bg-[#1d2024]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#3e4850] px-4 py-2.5">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-3.5 w-3.5 text-[#7bd0ff]" />
+              <h2 className="text-sm font-semibold tracking-tight text-[#e1e2e8]">
+                Live Clinical Policy Guardrail Demonstrator
+              </h2>
+              <span className={`${LABEL} text-[10px] text-[#88929b]`}>
+                ALLOW vs DENY
+              </span>
+            </div>
+            <p className="mt-0.5 font-mono text-[10px] text-[#88929b] [font-family:var(--font-mono)]">
+              Deterministic WI DHS 105.17 / HIPAA check · signs a real Ed25519 BCC commitment on :8000
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-1.5">
             <button
               type="button"
               disabled={testingScenario !== null}
               onClick={() => void runGuardrail("allow_cms485_sign")}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500/20 px-3 py-2 font-semibold text-emerald-300 ring-1 ring-emerald-500/40 hover:bg-emerald-500/30"
+              className="inline-flex items-center gap-1.5 border border-[#4fdbc8] bg-[#4fdbc8]/10 px-2.5 py-1.5 text-[11px] font-medium text-[#4fdbc8] transition-colors hover:bg-[#4fdbc8]/20 disabled:opacity-40"
             >
               <CheckCircle2 className="h-3.5 w-3.5" />
               Test ALLOW: CMS-485 Co-Sign
@@ -224,70 +261,80 @@ export default function IntegrityPilotView() {
               type="button"
               disabled={testingScenario !== null}
               onClick={() => void runGuardrail("deny_unauthorized_rx")}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-rose-500/20 px-3 py-2 font-semibold text-rose-300 ring-1 ring-rose-500/40 hover:bg-rose-500/30"
+              className="inline-flex items-center gap-1.5 border border-[#ffb4ab] bg-[#93000a]/30 px-2.5 py-1.5 text-[11px] font-medium text-[#ffb4ab] transition-colors hover:bg-[#93000a]/50 disabled:opacity-40"
             >
               <ShieldAlert className="h-3.5 w-3.5" />
-              Test DENY: Unauthorized Rx (WI-NPA)
+              Test DENY: Unauthorized Rx
             </button>
             <button
               type="button"
               disabled={testingScenario !== null}
               onClick={() => void runGuardrail("deny_inpatient_claim")}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500/20 px-3 py-2 font-semibold text-amber-300 ring-1 ring-amber-500/40 hover:bg-amber-500/30"
+              className="inline-flex items-center gap-1.5 border border-[#88929b] bg-[#272a2f] px-2.5 py-1.5 text-[11px] font-medium text-[#e1e2e8] transition-colors hover:bg-[#32353a] disabled:opacity-40"
             >
               <XCircle className="h-3.5 w-3.5" />
-              Test DENY: Inpatient Billing Hold
+              Test DENY: Inpatient Hold
             </button>
           </div>
         </div>
 
-        {lastGuardrail && (
-          <div
-            className={`mt-4 rounded-xl border p-3.5 ${
-              lastGuardrail.decision === "ALLOW"
-                ? "border-emerald-500/40 bg-emerald-950/20 text-emerald-200"
-                : "border-rose-500/40 bg-rose-950/20 text-rose-200"
-            }`}
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2 font-bold">
-              <span>
-                Decision: {lastGuardrail.decision} · Control: {lastGuardrail.control}
-              </span>
-              <span className="font-mono text-[11px]">
-                BCC Token: {lastGuardrail.bcc_receipt?.verification_token?.slice(0, 18) ?? "N/A"}… (Batch #{lastGuardrail.bcc_receipt?.batch_index ?? 0})
-              </span>
-            </div>
-            {lastGuardrail.violation && (
-              <p className="mt-1 text-xs">{lastGuardrail.violation}</p>
+        {(lastGuardrail || lastFlush) && (
+          <div className="space-y-2 p-3">
+            {lastGuardrail && (
+              <div
+                className={`border p-3 ${
+                  lastGuardrail.decision === "ALLOW"
+                    ? "border-[#4fdbc8]/60 bg-[#4fdbc8]/5 text-[#4fdbc8]"
+                    : "border-[#ffb4ab]/60 bg-[#93000a]/10 text-[#ffb4ab]"
+                }`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
+                  <span>
+                    Decision: {lastGuardrail.decision} · Control: {lastGuardrail.control}
+                  </span>
+                  <span className="font-mono text-[10px] tabular-nums [font-family:var(--font-mono)]">
+                    BCC Token: {lastGuardrail.bcc_receipt?.verification_token?.slice(0, 18) ?? "N/A"}… (Batch #{lastGuardrail.bcc_receipt?.batch_index ?? 0})
+                  </span>
+                </div>
+                {lastGuardrail.violation && (
+                  <p className="mt-1 text-[11px] opacity-90">{lastGuardrail.violation}</p>
+                )}
+              </div>
+            )}
+            {lastFlush && (
+              <div className="border border-[#3e4850] bg-[#0b0e12] p-3 font-mono text-[11px] text-[#7bd0ff] [font-family:var(--font-mono)]">
+                Merkle Anchor Flush ({lastFlush.status}): {JSON.stringify(lastFlush.response ?? lastFlush)}
+              </div>
             )}
           </div>
         )}
+      </section>
 
-        {lastFlush && (
-          <div className="mt-3 rounded-xl border border-[#C9A84C]/40 bg-[#132D50]/60 p-3 font-mono text-[11px] text-[#E6CFA0]">
-            Merkle Anchor Flush ({lastFlush.status}): {JSON.stringify(lastFlush.response ?? lastFlush)}
+      {/* Bottom split: policy controls + commitments */}
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
+        <section className="border border-[#3e4850] bg-[#1d2024] lg:col-span-5">
+          <div className="flex items-center justify-between border-b border-[#3e4850] px-4 py-2.5">
+            <div className="flex items-center gap-2">
+              <Lock className="h-3.5 w-3.5 text-[#7bd0ff]" />
+              <h2 className="text-sm font-semibold tracking-tight text-[#e1e2e8]">
+                Statutory Policy Controls
+              </h2>
+            </div>
+            <span className={`${LABEL} text-[10px] text-[#88929b]`}>
+              {Object.keys(controls).length} CONTROLS
+            </span>
           </div>
-        )}
-      </div>
-
-      {/* Bottom Split: Policy Pack Controls + Live Signed Commitments */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-5 text-xs lg:col-span-5">
-          <div className="mb-3 flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-[#C9A84C]" />
-            <h2 className="text-sm font-bold text-zinc-100">
-              Statutory Policy Controls (`nurse-rachel-wi-medicaid`)
-            </h2>
-          </div>
-          <div className="space-y-2">
+          <div className="divide-y divide-[#3e4850]">
             {Object.entries(controls).map(([statute, rules]) => (
-              <div key={statute} className="rounded-xl border border-zinc-800 bg-zinc-950 p-3">
-                <div className="font-mono text-[11px] font-bold text-[#E6CFA0]">{statute}</div>
-                <div className="mt-1 flex flex-wrap gap-1.5">
+              <div key={statute} className="px-4 py-2.5">
+                <div className="font-mono text-[11px] font-semibold text-[#7bd0ff] [font-family:var(--font-mono)]">
+                  {statute}
+                </div>
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
                   {rules.map((r) => (
                     <span
                       key={r}
-                      className="rounded bg-[#132D50] px-2 py-0.5 font-mono text-[10px] text-zinc-200"
+                      className="border border-[#3e4850] bg-[#0b0e12] px-1.5 py-0.5 font-mono text-[10px] text-[#bec8d2] [font-family:var(--font-mono)]"
                     >
                       {r}
                     </span>
@@ -295,24 +342,38 @@ export default function IntegrityPilotView() {
                 </div>
               </div>
             ))}
+            {Object.keys(controls).length === 0 && (
+              <div className="px-4 py-6 text-center text-xs text-[#88929b]">
+                No policy controls loaded from the signed pack.
+              </div>
+            )}
           </div>
-        </div>
+        </section>
 
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-5 text-xs lg:col-span-7">
-          <h2 className="mb-3 text-sm font-bold text-zinc-100">
-            Live Signed BCC Commitments &amp; Audit Ledger ({data?.recent_commitments?.length ?? 0})
-          </h2>
+        <section className="border border-[#3e4850] bg-[#1d2024] lg:col-span-7">
+          <div className="flex items-center justify-between border-b border-[#3e4850] px-4 py-2.5">
+            <h2 className="text-sm font-semibold tracking-tight text-[#e1e2e8]">
+              Live Signed BCC Commitments &amp; Audit Ledger
+            </h2>
+            <span className={`${LABEL} text-[10px] text-[#4fdbc8]`}>
+              {data?.recent_commitments?.length ?? 0} SEALED
+            </span>
+          </div>
           <div className="max-h-[420px] overflow-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-zinc-800 text-[10px] uppercase text-zinc-400">
-                <tr>
-                  <th className="py-2 pr-2">Timestamp</th>
-                  <th className="py-2 pr-2">Action / Intent</th>
-                  <th className="py-2 pr-2">Invocation ID</th>
-                  <th className="py-2">BCC Status</th>
+            <table className="w-full border-collapse text-left">
+              <thead>
+                <tr className="border-b border-[#3e4850] bg-[#191c20]">
+                  {["Timestamp", "Action / Intent", "Invocation ID", "BCC Status"].map((h) => (
+                    <th
+                      key={h}
+                      className={`px-3 py-2 text-[10px] font-medium text-[#88929b] ${LABEL}`}
+                    >
+                      {h}
+                    </th>
+                  ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800/70 font-mono text-[11px]">
+              <tbody className="divide-y divide-[#3e4850] font-mono text-[11px] [font-family:var(--font-mono)]">
                 {(data?.recent_commitments ?? []).map((row) => {
                   let det: any = {};
                   try {
@@ -321,22 +382,33 @@ export default function IntegrityPilotView() {
                     det = {};
                   }
                   return (
-                    <tr key={row.id} className="hover:bg-zinc-800/40">
-                      <td className="py-2 pr-2 text-zinc-400">{row.timestamp.slice(11, 19)} UTC</td>
-                      <td className="py-2 pr-2 text-zinc-100">{row.action}</td>
-                      <td className="py-2 pr-2 text-zinc-400">{row.resource_id.slice(0, 14)}…</td>
-                      <td className="py-2">
-                        <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">
+                    <tr key={row.id} className="transition-colors hover:bg-[#272a2f]">
+                      <td className="whitespace-nowrap px-3 py-2 tabular-nums text-[#bec8d2]">
+                        {row.timestamp.slice(11, 19)} UTC
+                      </td>
+                      <td className="px-3 py-2 text-[#e1e2e8]">{row.action}</td>
+                      <td className="px-3 py-2 tabular-nums text-[#88929b]">
+                        {row.resource_id.slice(0, 14)}…
+                      </td>
+                      <td className="px-3 py-2">
+                        <span className="border border-[#4fdbc8] bg-[#4fdbc8]/10 px-1.5 py-0.5 text-[10px] font-semibold text-[#4fdbc8]">
                           {det.status || "COMMITTED"} {det.batch_index != null ? `· #${det.batch_index}` : ""}
                         </span>
                       </td>
                     </tr>
                   );
                 })}
+                {(data?.recent_commitments ?? []).length === 0 && (
+                  <tr>
+                    <td colSpan={4} className="px-3 py-8 text-center text-xs text-[#88929b]">
+                      No signed commitments in the current batch window.
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
-        </div>
+        </section>
       </div>
     </div>
   );

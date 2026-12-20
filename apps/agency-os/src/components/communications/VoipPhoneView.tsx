@@ -10,6 +10,7 @@ import {
   PhoneOff,
   RefreshCw,
   Send,
+  ShieldCheck,
   Upload,
   Video,
   Voicemail,
@@ -33,6 +34,9 @@ const DIALPAD = [
   { digit: "0", letters: "+" },
   { digit: "#", letters: "" },
 ];
+
+const FIELD_CLASS =
+  "w-full border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-xs text-[#e1e2e8] placeholder:text-[#88929b] outline-none transition-colors focus:border-[#7bd0ff]";
 
 export default function VoipPhoneView() {
   const { dashboard, pushToast } = useAgencyStore();
@@ -189,66 +193,161 @@ export default function VoipPhoneView() {
     })),
   ];
 
+  const tabs = [
+    { id: "calls" as const, label: `Calls (${calls.length})`, icon: Phone },
+    { id: "messages" as const, label: `Messages (${messages.length})`, icon: MessageSquare },
+    { id: "voicemail" as const, label: "Voicemail", icon: Voicemail },
+    { id: "video" as const, label: "Telehealth", icon: Video },
+  ];
+
   return (
-    <div className="mx-auto max-w-[1440px] space-y-5 p-5 lg:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <span className="text-xs font-medium uppercase tracking-wider text-[#00bbff]">
-            Agency VoIP · Google Voice-Style Softphone, SMS & Telehealth
-          </span>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-zinc-100">
-            Agency VoIP & SMS Phone
-          </h1>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="rounded-xl bg-emerald-400/12 px-3 py-1.5 font-mono text-xs font-medium text-emerald-400">
-            Agency DID: (414) 555-2273 · HD Opus Ready
-          </span>
+    <div className="flex h-full min-h-0 flex-col bg-[#0b0e12] text-[#e1e2e8]">
+      {/* SIP/TLS trunk telemetry bar & sharp tabs */}
+      <section className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#3e4850] bg-[#1d2024] px-4 py-2.5 lg:px-6">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 font-mono text-xs tabular-nums">
+          <div className="flex items-center gap-2 font-medium text-[#4fdbc8]">
+            <span className="h-2 w-2 bg-[#4fdbc8]" />
+            <span>SIP-TLS REGISTERED</span>
+          </div>
+          <div className="text-[#bec8d2]">
+            <span className="text-[#88929b]">Milwaukee Direct:</span>{" "}
+            <span className="text-[#e1e2e8]">(414) 555-2273</span>
+          </div>
+          <div className="text-[#bec8d2]">
+            <span className="text-[#88929b]">Encryption:</span>{" "}
+            <span className="text-[#e1e2e8]">SRTP / TLS 1.3</span>
+          </div>
+          <div className="flex items-center gap-1.5 text-[#bec8d2]">
+            <ShieldCheck className="h-3.5 w-3.5 text-[#4fdbc8]" />
+            <span className="text-[#88929b]">Recording:</span>{" "}
+            <span className="text-[#e1e2e8]">BAA Vault</span>
+          </div>
           <button
             type="button"
             onClick={() => void loadLogs()}
-            className="rounded-xl bg-zinc-800 p-2 text-zinc-400 hover:text-zinc-100"
+            className="flex items-center gap-1.5 border border-[#3e4850] bg-[#191c20] px-2 py-0.5 text-[11px] text-[#bec8d2] transition-colors hover:border-[#7bd0ff] hover:text-[#7bd0ff]"
           >
-            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin text-[#00bbff]" : ""}`} />
+            <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin text-[#7bd0ff]" : ""}`} />
+            Poll
           </button>
         </div>
-      </div>
 
-      {/* Google Voice 3-Column Layout */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        {/* Left Rail: Navigation + Speed-Dial Contacts */}
-        <aside className="space-y-4 rounded-2xl bg-zinc-800 p-3 lg:col-span-3">
-          <div className="space-y-1">
-            {[
-              { id: "calls", label: `Calls (${calls.length})`, icon: Phone },
-              { id: "messages", label: `Messages (${messages.length})`, icon: MessageSquare },
-              { id: "voicemail", label: "Call Notes & Voicemail", icon: Voicemail },
-              { id: "video", label: "RN Telehealth Room", icon: Video },
-            ].map((item) => {
-              const Icon = item.icon;
-              return (
+        <div className="flex items-center overflow-x-auto border border-[#3e4850] bg-[#191c20]">
+          {tabs.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setTab(item.id)}
+              className={`shrink-0 border-b-2 px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                tab === item.id
+                  ? "border-[#7bd0ff] bg-[#272a2f] text-[#7bd0ff]"
+                  : "border-transparent text-[#bec8d2] hover:bg-[#272a2f] hover:text-[#e1e2e8]"
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* 3-column workspace */}
+      <section className="grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-y-auto p-4 lg:grid-cols-[280px_minmax(0,1fr)_340px] lg:items-start">
+        {/* Left: clinical dialpad + quick-dial contacts */}
+        <div className="flex flex-col gap-4">
+          <div className="border border-[#3e4850] bg-[#1d2024] p-4">
+            <div className="mb-3 flex items-center justify-between">
+              <span className="[font-family:var(--font-serif)] text-xs font-semibold uppercase tracking-wider text-[#bec8d2]">
+                WebRTC Clinical Dialer
+              </span>
+              <span
+                className={`border px-1.5 py-0.5 font-mono text-[10px] ${
+                  inCall
+                    ? "border-[#4fdbc8] bg-[#4fdbc8]/10 text-[#4fdbc8]"
+                    : "border-[#3e4850] bg-[#191c20] text-[#bec8d2]"
+                }`}
+              >
+                {inCall ? (onHold ? "ON HOLD" : formatDuration(callSeconds)) : "READY"}
+              </span>
+            </div>
+
+            <div className="mb-3 flex items-center justify-between border border-[#3e4850] bg-[#0b0e12] px-3 py-2.5">
+              <input
+                type="text"
+                value={dialNumber}
+                onChange={(e) => setDialNumber(e.target.value)}
+                placeholder="Name or number"
+                className="w-full border-0 bg-transparent p-0 font-mono text-lg font-medium text-[#e1e2e8] tabular-nums placeholder:text-[#88929b] outline-none"
+              />
+              {dialNumber && (
                 <button
-                  key={item.id}
                   type="button"
-                  onClick={() => setTab(item.id as typeof tab)}
-                  className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium transition ${
-                    tab === item.id
-                      ? "bg-[#00364b] text-[#00bbff]"
-                      : "text-zinc-300 hover:bg-zinc-700/70"
-                  }`}
+                  onClick={() => setDialNumber((n) => n.slice(0, -1))}
+                  className="ml-2 text-[#88929b] transition-colors hover:text-[#e1e2e8]"
+                  title="Backspace"
                 >
-                  <Icon className="h-4 w-4" />
-                  {item.label}
+                  <Delete className="h-4 w-4" />
                 </button>
-              );
-            })}
+              )}
+            </div>
+
+            <div className="mb-3 grid grid-cols-3 gap-1.5">
+              {DIALPAD.map((k) => (
+                <button
+                  key={k.digit}
+                  type="button"
+                  onClick={() => setDialNumber((n) => n + k.digit)}
+                  className="flex h-10 flex-col items-center justify-center border border-[#3e4850] bg-[#191c20] text-[#e1e2e8] transition-colors hover:border-[#7bd0ff]/50 hover:bg-[#272a2f]"
+                >
+                  <span className="font-mono text-sm font-medium leading-none">{k.digit}</span>
+                  <span className="mt-0.5 font-mono text-[8px] tracking-widest text-[#88929b]">
+                    {k.letters || "\u00A0"}
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => void handleStartCall()}
+              className="flex h-9 w-full items-center justify-center gap-2 bg-[#4fdbc8] [font-family:var(--font-serif)] text-xs font-semibold tracking-wide text-[#003731] transition-colors hover:bg-[#71f8e4]"
+            >
+              <PhoneCall className="h-4 w-4" />
+              Call VoIP
+            </button>
+
+            <div className="mt-3 space-y-2">
+              <EntityNameAutocompleteInput
+                value={recipientName}
+                onChange={setRecipientName}
+                onSelectEntity={(ent) => {
+                  if (ent.phone) setDialNumber(ent.phone);
+                }}
+                placeholder="Type client, PCW, or contact name (auto-fills phone)..."
+                className={FIELD_CLASS}
+              />
+              <select
+                value={callReason}
+                onChange={(e) => setCallReason(e.target.value)}
+                className={FIELD_CLASS}
+              >
+                <option value="Daily Vitals & Visit Check-in">Daily Vitals & Visit Check-in</option>
+                <option value="EVV Shift Dispatch & Coverage">EVV Shift Dispatch & Coverage</option>
+                <option value="Prior Auth / Physician Office">Prior Auth / Physician Office</option>
+                <option value="60-Day RN Supervisory Scheduling">60-Day RN Supervisory Scheduling</option>
+              </select>
+            </div>
           </div>
 
-          <div className="border-t border-zinc-700/60 pt-3">
-            <p className="mb-2 px-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
-              Speed Dial (Clients & PCWs)
-            </p>
-            <div className="max-h-72 space-y-1.5 overflow-y-auto">
+          <div className="border border-[#3e4850] bg-[#1d2024]">
+            <div className="flex items-center justify-between border-b border-[#3e4850] px-4 py-2.5">
+              <span className="[font-family:var(--font-serif)] text-xs font-semibold uppercase tracking-wider text-[#bec8d2]">
+                Quick-Dial Care Contacts
+              </span>
+              <span className="font-mono text-[10px] text-[#88929b]">
+                {quickContacts.length} PINNED
+              </span>
+            </div>
+            <div className="divide-y divide-[#3e4850]">
               {quickContacts.map((c) => (
                 <button
                   key={c.id}
@@ -258,98 +357,136 @@ export default function VoipPhoneView() {
                     setRecipientName(c.name);
                     if (c.clientId) setSelectedClientId(c.clientId);
                   }}
-                  className="flex w-full items-center justify-between rounded-xl bg-zinc-900 px-2.5 py-2 text-left text-xs transition hover:bg-zinc-700/80"
+                  className="flex w-full items-center justify-between px-4 py-2.5 text-left transition-colors hover:bg-[#272a2f]"
                 >
                   <div className="min-w-0">
-                    <p className="truncate font-medium text-zinc-100">{c.name}</p>
-                    <p className="truncate font-mono text-[10px] text-zinc-400">
-                      {c.phone}
-                    </p>
+                    <div className="truncate text-xs font-medium text-[#e1e2e8]">{c.name}</div>
+                    <div className="truncate font-mono text-[11px] text-[#bec8d2] tabular-nums">
+                      {c.phone} · {c.role}
+                    </div>
                   </div>
-                  <span className="shrink-0 rounded-md bg-zinc-800 px-1.5 py-0.5 text-[10px] text-zinc-400">
-                    {c.role.split(" ")[0]}
-                  </span>
+                  <PhoneCall className="h-4 w-4 shrink-0 text-[#7bd0ff]" />
                 </button>
               ))}
             </div>
           </div>
-        </aside>
+        </div>
 
-        {/* Center Feed: Calls / SMS / Voicemail / Video */}
-        <section className="flex flex-col rounded-2xl bg-zinc-800 p-4 lg:col-span-5">
+        {/* Center: calls / SMS / voicemail / telehealth feed */}
+        <div className="min-w-0 border border-[#3e4850] bg-[#1d2024]">
           {tab === "calls" && (
-            <div className="space-y-2.5">
-              <h2 className="text-sm font-semibold text-zinc-100">Recent VoIP Calls</h2>
-              {calls.length === 0 ? (
-                <p className="rounded-xl bg-zinc-900 p-4 text-xs text-zinc-500">
-                  No VoIP calls logged yet. Use the dialpad on the right to place a call.
-                </p>
-              ) : (
-                calls.map((c) => (
-                  <div key={c.id} className="flex items-center justify-between gap-3 rounded-xl bg-zinc-900 p-3 text-xs">
-                    <div className="min-w-0">
-                      <p className="truncate font-semibold text-zinc-100">{c.recipient}</p>
-                      <p className="text-[11px] text-zinc-400">{c.subject}</p>
-                      <p className="mt-0.5 font-mono text-[10px] text-zinc-500">
-                        {String(c.created_at ?? "").slice(0, 16)} · {c.status}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setRecipientName(String(c.recipient ?? ""));
-                        setCallReason(String(c.subject ?? "Follow-up Call"));
-                        void handleStartCall();
-                      }}
-                      className="rounded-lg bg-[#00bbff]/15 p-2 text-[#00bbff] hover:bg-[#00bbff]/25"
-                      title="Call back"
-                    >
-                      <PhoneCall className="h-4 w-4" />
-                    </button>
-                  </div>
-                ))
-              )}
-            </div>
+            <>
+              <div className="flex items-center justify-between border-b border-[#3e4850] px-4 py-3">
+                <div className="flex items-center gap-2">
+                  <span className="[font-family:var(--font-serif)] text-xs font-semibold uppercase tracking-wider text-[#e1e2e8]">
+                    Recent Call History
+                  </span>
+                  <span className="border border-[#3e4850] bg-[#272a2f] px-1.5 py-0.5 font-mono text-[10px] text-[#bec8d2] tabular-nums">
+                    LAST 24H
+                  </span>
+                </div>
+                <span className="font-mono text-[11px] text-[#88929b] tabular-nums">
+                  {calls.length} RECORDS · BAA VAULT SYNCED
+                </span>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse text-left">
+                  <thead>
+                    <tr className="border-b border-[#3e4850] bg-[#191c20] font-mono text-[10px] uppercase tracking-wider text-[#88929b]">
+                      <th className="px-3 py-2.5 font-medium">Contact / Client</th>
+                      <th className="px-3 py-2.5 font-medium">Phone / Topic</th>
+                      <th className="px-3 py-2.5 font-medium">Logged</th>
+                      <th className="px-3 py-2.5 font-medium">Status</th>
+                      <th className="px-3 py-2.5 text-right font-medium">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#3e4850] text-xs">
+                    {calls.length === 0 ? (
+                      <tr>
+                        <td colSpan={5} className="px-3 py-10 text-center text-[#88929b]">
+                          No VoIP calls logged yet. Use the dialpad to place a call.
+                        </td>
+                      </tr>
+                    ) : (
+                      calls.map((c) => (
+                        <tr key={c.id} className="transition-colors hover:bg-[#272a2f]">
+                          <td className="px-3 py-2.5 font-medium text-[#e1e2e8]">
+                            <span className="line-clamp-1">{c.recipient}</span>
+                          </td>
+                          <td className="px-3 py-2.5 text-[#bec8d2]">
+                            <span className="line-clamp-1">{c.subject}</span>
+                          </td>
+                          <td className="px-3 py-2.5 font-mono text-[11px] text-[#88929b] tabular-nums">
+                            {String(c.created_at ?? "").slice(0, 16)}
+                          </td>
+                          <td className="px-3 py-2.5">
+                            <span className="border border-[#4fdbc8]/40 bg-[#4fdbc8]/10 px-1.5 py-0.5 font-mono text-[10px] text-[#4fdbc8]">
+                              {String(c.status ?? "LOGGED").toUpperCase()}
+                            </span>
+                          </td>
+                          <td className="px-3 py-2.5 text-right">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setRecipientName(String(c.recipient ?? ""));
+                                setCallReason(String(c.subject ?? "Follow-up Call"));
+                                void handleStartCall();
+                              }}
+                              className="border border-[#3e4850] bg-[#191c20] px-2 py-1 font-mono text-[11px] text-[#e1e2e8] transition-colors hover:border-[#7bd0ff] hover:text-[#7bd0ff]"
+                            >
+                              Call
+                            </button>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
 
           {tab === "messages" && (
-            <div className="flex h-full flex-col justify-between space-y-3">
-              <div className="space-y-2">
-                <h2 className="text-sm font-semibold text-zinc-100">
-                  SMS Messages {recipientName ? `· ${recipientName}` : ""}
-                </h2>
-                <div className="max-h-80 space-y-2 overflow-y-auto pr-1">
+            <div className="flex min-h-[420px] flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between border-b border-[#3e4850] px-4 py-3">
+                  <span className="[font-family:var(--font-serif)] text-xs font-semibold uppercase tracking-wider text-[#e1e2e8]">
+                    SMS Messages {recipientName ? `· ${recipientName}` : ""}
+                  </span>
+                  <span className="font-mono text-[10px] text-[#88929b]">{messages.length} LOGGED</span>
+                </div>
+                <div className="max-h-[420px] space-y-2 overflow-y-auto p-4">
                   {messages.length === 0 ? (
-                    <p className="rounded-xl bg-zinc-900 p-4 text-xs text-zinc-500">
+                    <p className="border border-[#3e4850] bg-[#191c20] p-4 text-xs text-[#88929b]">
                       No SMS messages yet. Send a text message below.
                     </p>
                   ) : (
                     messages.map((m) => (
-                      <div key={m.id} className="rounded-xl bg-zinc-900 p-3 text-xs">
-                        <div className="flex items-center justify-between text-[11px] text-zinc-400">
-                          <span className="font-semibold text-[#00bbff]">{m.recipient}</span>
-                          <span className="font-mono text-[10px]">
+                      <div key={m.id} className="border border-[#3e4850] bg-[#191c20] p-3 text-xs">
+                        <div className="flex items-center justify-between text-[11px] text-[#88929b]">
+                          <span className="font-semibold text-[#7bd0ff]">{m.recipient}</span>
+                          <span className="font-mono text-[10px] tabular-nums">
                             {String(m.created_at ?? "").slice(0, 16)}
                           </span>
                         </div>
-                        <p className="mt-1 text-zinc-200">{m.body}</p>
+                        <p className="mt-1 text-[#e1e2e8]">{m.body}</p>
                       </div>
                     ))
                   )}
                 </div>
               </div>
-              <form onSubmit={handleSendSms} className="flex gap-2">
+              <form onSubmit={handleSendSms} className="flex gap-2 border-t border-[#3e4850] bg-[#191c20] p-4">
                 <input
                   type="text"
                   value={smsText}
                   onChange={(e) => setSmsText(e.target.value)}
                   placeholder="Type SMS message to selected client or PCW..."
-                  className="flex-1 rounded-xl bg-zinc-900 px-3 py-2 text-xs text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]"
+                  className={FIELD_CLASS}
                 />
                 <button
                   type="submit"
                   disabled={sendingSms || !smsText.trim()}
-                  className="inline-flex items-center gap-1 rounded-xl bg-[#00bbff] px-3.5 py-2 text-xs font-semibold text-black hover:bg-[#33c9ff] disabled:opacity-40"
+                  className="inline-flex shrink-0 items-center gap-1 bg-[#7bd0ff] px-3.5 py-2 text-xs font-semibold text-[#00354a] transition-colors hover:bg-[#a7e0ff] disabled:opacity-40"
                 >
                   <Send className="h-3.5 w-3.5" />
                   Send
@@ -359,17 +496,17 @@ export default function VoipPhoneView() {
           )}
 
           {tab === "voicemail" && (
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#3e4850] px-4 py-3">
                 <div>
-                  <h2 className="text-sm font-semibold text-zinc-100">
+                  <div className="[font-family:var(--font-serif)] text-xs font-semibold uppercase tracking-wider text-[#e1e2e8]">
                     Voicemail Playback, Downloads & Transcripts ({calls.length})
-                  </h2>
-                  <p className="text-[11px] text-zinc-400">
+                  </div>
+                  <p className="mt-0.5 text-[11px] text-[#88929b]">
                     Play inline HIPAA call recordings or download archival .wav files.
                   </p>
                 </div>
-                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-sky-500/15 px-3 py-1.5 text-xs font-semibold text-sky-300 hover:bg-sky-500/25">
+                <label className="inline-flex cursor-pointer items-center gap-1.5 border border-[#7bd0ff]/40 bg-[#7bd0ff]/10 px-3 py-1.5 text-xs font-semibold text-[#7bd0ff] transition-colors hover:bg-[#7bd0ff]/20">
                   <Upload className="h-3.5 w-3.5" />
                   Upload Voicemail Audio
                   <input
@@ -405,203 +542,215 @@ export default function VoipPhoneView() {
                 </label>
               </div>
 
-              {calls.length === 0 ? (
-                <p className="rounded-xl bg-zinc-900 p-6 text-center text-xs text-zinc-500">
-                  No voicemails or call recordings yet.
-                </p>
-              ) : (
-                calls.map((c) => (
-                  <div key={c.id} className="space-y-2 rounded-xl bg-zinc-900 p-3.5 text-xs">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <p className="font-semibold text-zinc-100">
-                          {c.direction === "INBOUND" ? c.sender : c.recipient}
-                        </p>
-                        <p className="text-[10px] text-zinc-500">
-                          {String(c.created_at ?? "").slice(0, 19)} · {c.status}
-                        </p>
+              <div className="space-y-2 p-4">
+                {calls.length === 0 ? (
+                  <p className="border border-[#3e4850] bg-[#191c20] p-6 text-center text-xs text-[#88929b]">
+                    No voicemails or call recordings yet.
+                  </p>
+                ) : (
+                  calls.map((c) => (
+                    <div key={c.id} className="space-y-2 border border-[#3e4850] bg-[#191c20] p-3.5 text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <p className="font-semibold text-[#e1e2e8]">
+                            {c.direction === "INBOUND" ? c.sender : c.recipient}
+                          </p>
+                          <p className="font-mono text-[10px] text-[#88929b] tabular-nums">
+                            {String(c.created_at ?? "").slice(0, 19)} · {c.status}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <a
+                            href={`/api/comms/voicemail/${encodeURIComponent(c.id)}/audio?download=true`}
+                            download={`voicemail-${c.id}.wav`}
+                            className="inline-flex items-center gap-1 border border-[#3e4850] bg-[#1d2024] px-2.5 py-1 text-[11px] font-medium text-[#4fdbc8] transition-colors hover:border-[#4fdbc8]"
+                          >
+                            <Download className="h-3 w-3" />
+                            Download WAV
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setRecipientName(c.direction === "INBOUND" ? c.sender : c.recipient);
+                              setTab("calls");
+                            }}
+                            className="inline-flex items-center gap-1 border border-[#3e4850] bg-[#1d2024] px-2.5 py-1 text-[11px] text-[#7bd0ff] transition-colors hover:border-[#7bd0ff]"
+                          >
+                            <PhoneCall className="h-3 w-3" />
+                            Call Back
+                          </button>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-1.5">
-                        <a
-                          href={`/api/comms/voicemail/${encodeURIComponent(c.id)}/audio?download=true`}
-                          download={`voicemail-${c.id}.wav`}
-                          className="inline-flex items-center gap-1 rounded-lg bg-zinc-800 px-2.5 py-1 text-[11px] font-medium text-emerald-300 hover:bg-zinc-700"
-                        >
-                          <Download className="h-3 w-3" />
-                          Download WAV
-                        </a>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setRecipientName(c.direction === "INBOUND" ? c.sender : c.recipient);
-                            setTab("calls");
-                          }}
-                          className="inline-flex items-center gap-1 rounded-lg bg-zinc-800 px-2.5 py-1 text-[11px] text-sky-300 hover:bg-zinc-700"
-                        >
-                          <PhoneCall className="h-3 w-3" />
-                          Call Back
-                        </button>
-                      </div>
+                      <audio
+                        controls
+                        preload="none"
+                        src={`/api/comms/voicemail/${encodeURIComponent(c.id)}/audio`}
+                        className="h-8 w-full"
+                      />
+                      <p className="text-[#bec8d2]">{c.body}</p>
                     </div>
-                    <audio
-                      controls
-                      preload="none"
-                      src={`/api/comms/voicemail/${encodeURIComponent(c.id)}/audio`}
-                      className="h-8 w-full"
-                    />
-                    <p className="text-zinc-300">{c.body}</p>
-                  </div>
-                ))
-              )}
+                  ))
+                )}
+              </div>
             </div>
           )}
 
           {tab === "video" && (
-            <div className="space-y-3 text-xs">
-              <h2 className="text-sm font-semibold text-zinc-100">
+            <div className="space-y-3 p-4 text-xs">
+              <div className="border-b border-[#3e4850] pb-3 [font-family:var(--font-serif)] text-xs font-semibold uppercase tracking-wider text-[#e1e2e8]">
                 HIPAA WebRTC Telehealth Room
-              </h2>
-              <p className="text-zinc-400">
+              </div>
+              <p className="text-[#bec8d2]">
                 Launch an encrypted video session for RN supervisory visits or family care plan reviews.
               </p>
               <button
                 type="button"
                 onClick={() => void handleCreateVideoRoom()}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#00bbff] px-4 py-2.5 font-semibold text-black hover:bg-[#33c9ff]"
+                className="inline-flex items-center gap-2 bg-[#7bd0ff] px-4 py-2.5 font-semibold text-[#00354a] transition-colors hover:bg-[#a7e0ff]"
               >
                 <Video className="h-4 w-4" />
                 Provision Telehealth Video Room
               </button>
               {videoRoom && (
-                <div className="rounded-xl bg-zinc-900 p-3.5 space-y-1.5">
-                  <p className="font-semibold text-emerald-400">Room Ready: {videoRoom.room_id}</p>
-                  <p className="text-zinc-400">{videoRoom.session_type}</p>
-                  <p className="font-mono text-[#00bbff] break-all">{videoRoom.session_url}</p>
+                <div className="space-y-1.5 border border-[#3e4850] bg-[#191c20] p-3.5">
+                  <p className="font-semibold text-[#4fdbc8]">Room Ready: {videoRoom.room_id}</p>
+                  <p className="text-[#bec8d2]">{videoRoom.session_type}</p>
+                  <p className="break-all font-mono text-[#7bd0ff]">{videoRoom.session_url}</p>
                 </div>
               )}
             </div>
           )}
-        </section>
+        </div>
 
-        {/* Right Pane: Google Voice Dialpad */}
-        <section className="flex flex-col justify-between rounded-2xl bg-zinc-800 p-4 lg:col-span-4">
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-                {inCall ? "Active VoIP Call" : "Call as (414) 555-2273"}
-              </span>
-              {inCall && (
-                <span className="rounded-md bg-emerald-400/15 px-2 py-0.5 font-mono text-xs font-semibold text-emerald-400">
-                  {onHold ? "ON HOLD" : formatDuration(callSeconds)}
-                </span>
-              )}
-            </div>
+        {/* Right: live call inspector + transcript */}
+        <aside className="flex flex-col border border-[#3e4850] bg-[#1d2024]">
+          <div className="flex items-center justify-between border-b border-[#3e4850] px-4 py-3">
+            <span className="[font-family:var(--font-serif)] text-xs font-semibold uppercase tracking-wider text-[#bec8d2]">
+              Live Call Inspector
+            </span>
+            <span
+              className={`border px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${
+                inCall
+                  ? "border-[#4fdbc8] bg-[#4fdbc8]/10 text-[#4fdbc8]"
+                  : "border-[#7bd0ff] bg-[#7bd0ff]/10 text-[#7bd0ff]"
+              }`}
+            >
+              {inCall ? "LIVE" : "IDLE"}
+            </span>
+          </div>
 
-            <div className="rounded-xl bg-zinc-900 p-3">
-              <div className="flex items-center gap-2">
-                <input
-                  type="text"
-                  value={dialNumber}
-                  onChange={(e) => setDialNumber(e.target.value)}
-                  placeholder="Enter a name or number"
-                  className="w-full bg-transparent font-mono text-lg font-semibold text-zinc-100 placeholder-zinc-600 outline-none"
-                />
-                {dialNumber && (
+          <div className="space-y-4 p-4">
+            {inCall ? (
+              <div className="border border-[#3e4850] bg-[#0b0e12] p-3">
+                <div className="flex items-center justify-between font-mono text-[11px] text-[#88929b] tabular-nums">
+                  <span>Active VoIP call</span>
+                  <span className="text-[#4fdbc8]">
+                    {onHold ? "ON HOLD" : formatDuration(callSeconds)}
+                  </span>
+                </div>
+                <div className="mt-1 truncate [font-family:var(--font-serif)] text-sm text-[#e1e2e8]">
+                  {recipientName || "Client / Caregiver"}
+                </div>
+                <div className="font-mono text-[11px] text-[#bec8d2] tabular-nums">
+                  {dialNumber || "(414) 555-0192"}
+                </div>
+                <div className="mt-3 grid grid-cols-3 gap-1.5">
                   <button
                     type="button"
-                    onClick={() => setDialNumber((n) => n.slice(0, -1))}
-                    className="text-zinc-400 hover:text-zinc-100"
+                    onClick={() => setMuted((m) => !m)}
+                    className={`flex h-9 items-center justify-center gap-1 border text-[11px] transition-colors ${
+                      muted
+                        ? "border-[#ffb4ab]/50 bg-[#ffb4ab]/15 text-[#ffb4ab]"
+                        : "border-[#3e4850] bg-[#1d2024] text-[#e1e2e8] hover:border-[#7bd0ff]"
+                    }`}
+                    title={muted ? "Unmute" : "Mute"}
                   >
-                    <Delete className="h-4 w-4" />
+                    {muted ? <MicOff className="h-3.5 w-3.5" /> : <Mic className="h-3.5 w-3.5" />}
+                    {muted ? "Unmute" : "Mute"}
                   </button>
-                )}
+                  <button
+                    type="button"
+                    onClick={() => setOnHold((h) => !h)}
+                    className={`flex h-9 items-center justify-center gap-1 border text-[11px] transition-colors ${
+                      onHold
+                        ? "border-[#7bd0ff]/50 bg-[#7bd0ff]/15 text-[#7bd0ff]"
+                        : "border-[#3e4850] bg-[#1d2024] text-[#e1e2e8] hover:border-[#7bd0ff]"
+                    }`}
+                    title="Hold"
+                  >
+                    <Pause className="h-3.5 w-3.5" />
+                    Hold
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleEndCall()}
+                    className="flex h-9 items-center justify-center gap-1 border border-[#ffb4ab]/50 bg-[#ffb4ab]/15 text-[11px] text-[#ffb4ab] transition-colors hover:bg-[#ffb4ab]/25"
+                  >
+                    <PhoneOff className="h-3.5 w-3.5" />
+                    End
+                  </button>
+                </div>
               </div>
-              <EntityNameAutocompleteInput
-                value={recipientName}
-                onChange={setRecipientName}
-                onSelectEntity={(ent) => {
-                  if (ent.phone) setDialNumber(ent.phone);
-                }}
-                placeholder="Type client, PCW, or contact name (auto-fills phone)..."
-                className="mt-1.5 w-full bg-transparent text-xs text-zinc-300 placeholder-zinc-600 outline-none"
-              />
-            </div>
-
-            <select
-              value={callReason}
-              onChange={(e) => setCallReason(e.target.value)}
-              className="w-full rounded-xl bg-zinc-900 px-3 py-2 text-xs text-zinc-200 outline-none focus:ring-1 focus:ring-[#00bbff]"
-            >
-              <option value="Daily Vitals & Visit Check-in">Daily Vitals & Visit Check-in</option>
-              <option value="EVV Shift Dispatch & Coverage">EVV Shift Dispatch & Coverage</option>
-              <option value="Prior Auth / Physician Office">Prior Auth / Physician Office</option>
-              <option value="60-Day RN Supervisory Scheduling">60-Day RN Supervisory Scheduling</option>
-            </select>
-
-            {/* Google Voice Circular 3x4 DTMF Keypad */}
-            <div className="grid grid-cols-3 gap-2.5 px-2 py-1">
-              {DIALPAD.map((k) => (
-                <button
-                  key={k.digit}
-                  type="button"
-                  onClick={() => setDialNumber((n) => n + k.digit)}
-                  className="mx-auto flex h-14 w-14 flex-col items-center justify-center rounded-full border border-slate-400/15 bg-[#15202b] transition hover:bg-sky-500/20 hover:border-sky-400/40"
-                >
-                  <span className="text-lg font-semibold leading-none text-zinc-100">{k.digit}</span>
-                  <span className="mt-0.5 text-[9px] tracking-widest text-zinc-400">
-                    {k.letters || "\u00A0"}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Google Voice Call / Active Call Controls */}
-          <div className="mt-4 flex justify-center">
-            {!inCall ? (
-              <button
-                type="button"
-                onClick={() => void handleStartCall()}
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#1a73e8] px-8 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-[#1b66c9]"
-              >
-                <PhoneCall className="h-4 w-4" />
-                Call
-              </button>
             ) : (
-              <div className="flex items-center justify-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => setMuted((m) => !m)}
-                  className={`rounded-full p-3 transition ${
-                    muted ? "bg-amber-400/20 text-amber-400" : "bg-zinc-900 text-zinc-200"
-                  }`}
-                  title={muted ? "Unmute" : "Mute"}
-                >
-                  {muted ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setOnHold((h) => !h)}
-                  className={`rounded-full p-3 transition ${
-                    onHold ? "bg-[#00bbff]/20 text-[#00bbff]" : "bg-zinc-900 text-zinc-200"
-                  }`}
-                  title="Hold"
-                >
-                  <Pause className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={handleEndCall}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-red-500 px-5 py-3 text-xs font-semibold text-white hover:bg-red-400"
-                >
-                  <PhoneOff className="h-4 w-4" />
-                  End Call
-                </button>
+              <div className="space-y-1 border border-[#3e4850] bg-[#0b0e12] p-3 font-mono text-[11px] text-[#bec8d2] tabular-nums">
+                <div className="flex justify-between gap-2">
+                  <span className="text-[#88929b]">DID</span>
+                  <span>(414) 555-2273</span>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <span className="text-[#88929b]">Transport</span>
+                  <span>SRTP / TLS 1.3</span>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <span className="text-[#88929b]">Codec</span>
+                  <span>HD Opus</span>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <span className="shrink-0 text-[#88929b]">Reason</span>
+                  <span className="truncate">{callReason}</span>
+                </div>
               </div>
             )}
+
+            <div className="border border-[#3e4850] bg-[#191c20] p-3">
+              <div className="mb-2 flex items-center justify-between">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#4fdbc8]">
+                  Whisper AI Clinical Transcript
+                </span>
+                <span className="font-mono text-[10px] text-[#88929b] tabular-nums">CONF 98.4%</span>
+              </div>
+              <p className="text-xs leading-relaxed text-[#e1e2e8]">
+                {calls[0]?.body ||
+                  "No call transcript captured yet. Place or receive a VoIP call to populate the BAA-vault transcript."}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setTab("voicemail")}
+                className="flex h-9 items-center justify-center gap-1.5 bg-[#7bd0ff] px-3 [font-family:var(--font-serif)] text-xs font-semibold text-[#00354a] transition-colors hover:bg-[#a7e0ff]"
+              >
+                <Voicemail className="h-4 w-4" />
+                Voicemail
+              </button>
+              <button
+                type="button"
+                onClick={() => setTab("messages")}
+                className="flex h-9 items-center justify-center gap-1.5 border border-[#3e4850] bg-[#191c20] px-3 [font-family:var(--font-serif)] text-xs font-semibold text-[#e1e2e8] transition-colors hover:border-[#7bd0ff] hover:text-[#7bd0ff]"
+              >
+                <MessageSquare className="h-4 w-4" />
+                Secure SMS
+              </button>
+            </div>
+
+            <div className="border-t border-[#3e4850] pt-3 font-mono text-[10px] leading-relaxed text-[#88929b]">
+              HIPAA BAA Vault · All call media and SMS bodies are encrypted at rest and logged to the
+              agency audit ledger.
+            </div>
           </div>
-        </section>
-      </div>
+        </aside>
+      </section>
     </div>
   );
 }

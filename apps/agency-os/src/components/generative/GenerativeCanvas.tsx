@@ -251,27 +251,26 @@ export default function GenerativeCanvas({
         ))}
       </div>
 
-      {/* Click-to-Generate Option Bar */}
-      <div className="flex flex-wrap items-center gap-1.5">
-        {OPTION_PILLS.map((pill) => {
-          const Icon = pill.icon;
-          const active = surface?.intent === pill.intent;
-          return (
-            <button
-              key={pill.intent}
-              type="button"
-              onClick={() => void generate(pill.intent)}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition ${
-                active
-                  ? "bg-[#00bbff] text-black"
-                  : "bg-zinc-800 text-zinc-300 hover:bg-zinc-700 hover:text-zinc-100"
-              }`}
-            >
-              <Icon className="h-3.5 w-3.5" />
+      {/* Single generative-surface selector (the left rail remains the only nav) */}
+      <div className="flex flex-wrap items-center gap-3 border-y border-[#3e4850] py-2">
+        <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#88929b]">
+          Generative surface
+        </span>
+        <select
+          aria-label="Generative surface"
+          value={surface?.intent ?? "overview"}
+          onChange={(e) => void generate(e.target.value)}
+          className="border border-[#3e4850] bg-[#0b0e12] px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-wider text-[#e1e2e8] outline-none focus:border-[#7bd0ff]"
+        >
+          {OPTION_PILLS.map((pill) => (
+            <option key={pill.intent} value={pill.intent}>
               {pill.label}
-            </button>
-          );
-        })}
+            </option>
+          ))}
+        </select>
+        <span className="ml-auto font-mono text-[10px] uppercase tracking-wider text-[#88929b]">
+          {OPTION_PILLS.length} clinical surfaces · single nav
+        </span>
       </div>
 
       {/* Generative Stage Header */}

@@ -191,6 +191,26 @@ h3 {
   background: var(--obsidian-hairline);
 }
 
+/* Additional legacy slate/navy utilities seen across auth and landing surfaces */
+.bg-\[\#0A1F3A\]\/65,
+.bg-\[\#0A1F3A\]\/80 {
+  background-color: var(--obsidian-shell) !important;
+}
+
+.hover\:bg-\[\#0D2545\]:hover {
+  background-color: var(--obsidian-elevated) !important;
+}
+
+.text-\[\#CBD5E1\],
+.text-\[\#94A3B8\] {
+  color: var(--obsidian-muted) !important;
+}
+
+.border-white\/10,
+.border-white\/15 {
+  border-color: var(--obsidian-hairline) !important;
+}
+
 /* Clinical tabular precision for vitals, units, currency, and MRNs */
 .tabular-nums,
 table td,

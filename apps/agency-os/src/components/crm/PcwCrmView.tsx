@@ -31,10 +31,10 @@ import { api } from "@/lib/api";
 import { useAgencyStore } from "@/store/agencyStore";
 
 const LABEL_COLORS: Record<string, string> = {
-  cyan: "bg-[#00bbff]/15 text-[#00bbff]",
-  emerald: "bg-emerald-400/15 text-emerald-400",
-  amber: "bg-amber-400/15 text-amber-400",
-  rose: "bg-rose-400/15 text-rose-400",
+  cyan: "bg-[#7bd0ff]/10 text-[#7bd0ff]",
+  emerald: "bg-[#4fdbc8]/10 text-[#4fdbc8]",
+  amber: "bg-[#d9b877]/10 text-[#d9b877]",
+  rose: "bg-[#ffb4ab]/10 text-[#ffb4ab]",
   violet: "bg-violet-400/15 text-violet-400",
 };
 
@@ -271,22 +271,23 @@ export default function PcwCrmView() {
 
   return (
     <div className="mx-auto max-w-[1440px] space-y-5 p-5 lg:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#3e4850] pb-4">
         <div>
-          <span className="text-xs font-medium uppercase tracking-wider text-[#00bbff]">
-            Personal Care Worker & Agency Directory CRM
-          </span>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-zinc-100">
-            PCW Workforce & Provider Contacts CRM
+          <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.08em] text-[#88929b]">
+            <Users className="h-3.5 w-3.5 text-[#7bd0ff]" />
+            Workforce &amp; Provider Directory · Lakeshore Health Services · WI-PCA-44910
+          </div>
+          <h1 className="mt-1 font-serif text-lg font-semibold tracking-tight text-[#e1e2e8]">
+            PCW &amp; Provider Contacts CRM
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex rounded-xl bg-zinc-800 p-1 text-xs">
+          <div className="flex rounded-none border border-[#3e4850] bg-[#0b0e12] p-1 text-xs">
             <button
               type="button"
               onClick={() => setTab("pcw")}
-              className={`rounded-lg px-3 py-1.5 font-medium transition ${
-                tab === "pcw" ? "bg-[#00bbff] text-black" : "text-zinc-400 hover:text-zinc-100"
+              className={`rounded-none px-3 py-1.5 font-medium transition ${
+                tab === "pcw" ? "border border-[#7bd0ff] bg-[#7bd0ff] text-[#00354a]" : "text-[#88929b] hover:text-[#e1e2e8]"
               }`}
             >
               PCW Workforce ({staff.length})
@@ -299,8 +300,8 @@ export default function PcwCrmView() {
                   setOnboardingStaffId(selectedStaffId || staff[0].id);
                 }
               }}
-              className={`rounded-lg px-3 py-1.5 font-medium transition ${
-                tab === "onboarding" ? "bg-[#00bbff] text-black" : "text-zinc-400 hover:text-zinc-100"
+              className={`rounded-none px-3 py-1.5 font-medium transition ${
+                tab === "onboarding" ? "border border-[#7bd0ff] bg-[#7bd0ff] text-[#00354a]" : "text-[#88929b] hover:text-[#e1e2e8]"
               }`}
             >
               PCW Onboarding (I-9 / W-2 / BID)
@@ -308,8 +309,8 @@ export default function PcwCrmView() {
             <button
               type="button"
               onClick={() => setTab("contacts")}
-              className={`rounded-lg px-3 py-1.5 font-medium transition ${
-                tab === "contacts" ? "bg-[#00bbff] text-black" : "text-zinc-400 hover:text-zinc-100"
+              className={`rounded-none px-3 py-1.5 font-medium transition ${
+                tab === "contacts" ? "border border-[#7bd0ff] bg-[#7bd0ff] text-[#00354a]" : "text-[#88929b] hover:text-[#e1e2e8]"
               }`}
             >
               Directory Contacts ({contacts.length})
@@ -322,7 +323,7 @@ export default function PcwCrmView() {
               pushToast("OIG LEIE & SAM.gov sweep complete for all PCWs", "success");
               void loadDashboard();
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-800 px-3.5 py-2 text-xs font-medium text-emerald-400 hover:bg-zinc-700"
+            className="inline-flex items-center gap-1.5 rounded-none border border-[#3e4850] bg-[#272a2f] px-3 py-1.5 text-xs font-medium text-[#4fdbc8] hover:border-[#4fdbc8]"
           >
             <ShieldCheck className="h-3.5 w-3.5" />
             OIG/SAM Sweep
@@ -330,9 +331,9 @@ export default function PcwCrmView() {
           <button
             type="button"
             onClick={() => void loadAll()}
-            className="rounded-xl bg-zinc-800 p-2 text-zinc-400 hover:text-zinc-100"
+            className="rounded-none border border-[#3e4850] bg-[#272a2f] p-1.5 text-[#bec8d2] hover:text-[#e1e2e8]"
           >
-            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin text-[#00bbff]" : ""}`} />
+            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin text-[#7bd0ff]" : ""}`} />
           </button>
         </div>
       </div>
@@ -340,10 +341,10 @@ export default function PcwCrmView() {
       {tab === "pcw" ? (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
           {/* PCW Roster with Inline Contact Editing (2 cols) */}
-          <section className="rounded-2xl bg-zinc-800 p-4 lg:col-span-2">
+          <section className="rounded-none border border-[#3e4850] bg-[#1d2024] p-4 lg:col-span-2">
             <div className="mb-3 flex items-center gap-2">
-              <Users className="h-4 w-4 text-[#00bbff]" />
-              <h2 className="text-sm font-semibold text-zinc-100">
+              <Users className="h-4 w-4 text-[#7bd0ff]" />
+              <h2 className="font-serif text-xs font-semibold uppercase tracking-tight text-[#e1e2e8]">
                 Active PCW & Clinical Staff Roster ({staff.length})
               </h2>
             </div>
@@ -353,15 +354,15 @@ export default function PcwCrmView() {
                 return (
                   <div
                     key={s.id}
-                    className={`rounded-xl bg-zinc-900 px-3.5 py-3 text-xs ${
-                      selectedStaffId === s.id ? "ring-1 ring-[#00bbff]" : ""
+                    className={`rounded-none border border-[#3e4850] bg-[#0b0e12] px-3.5 py-3 text-xs ${
+                      selectedStaffId === s.id ? "border border-[#7bd0ff]" : ""
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
-                          <p className="text-sm font-semibold text-zinc-100">{s.name}</p>
-                          <span className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-[10px] text-sky-300">
+                          <p className="text-sm font-semibold text-[#e1e2e8]">{s.name}</p>
+                          <span className="border border-[#3e4850] bg-[#272a2f] px-1.5 py-0.5 font-mono text-[10px] text-[#7bd0ff]">
                             {s.employee_number || "EMP-PENDING"}
                           </span>
                           <button
@@ -371,17 +372,17 @@ export default function PcwCrmView() {
                               pushToast(`Assigned Employee ID ${res.employee_number} to ${s.name}`, "success");
                               void loadAll();
                             }}
-                            className="rounded bg-zinc-800 px-1.5 py-0.5 text-[10px] text-zinc-400 hover:bg-zinc-700 hover:text-sky-300"
+                            className="border border-[#3e4850] bg-[#272a2f] px-1.5 py-0.5 text-[10px] text-[#bec8d2] hover:border-[#7bd0ff] hover:text-[#7bd0ff]"
                             title="Generate / Rotate Employee ID #"
                           >
                             Gen ID
                           </button>
                         </div>
-                        <p className="text-zinc-400">
+                        <p className="text-[#88929b]">
                           {s.role} · {s.email ?? "No email"} · {s.phone ?? "No phone"}
                         </p>
                         {(s.address || s.emergency_contact) && (
-                          <p className="mt-0.5 text-[11px] text-zinc-500">
+                          <p className="mt-0.5 text-[11px] text-[#88929b]">
                             {s.address ? `Addr: ${s.address}` : ""}
                             {s.address && s.emergency_contact ? " · " : ""}
                             {s.emergency_contact ? `ICE: ${s.emergency_contact}` : ""}
@@ -389,16 +390,16 @@ export default function PcwCrmView() {
                         )}
                       </div>
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="rounded-md bg-emerald-400/12 px-2 py-0.5 text-[10px] font-semibold text-emerald-400">
+                        <span className="border border-[#4fdbc8]/50 bg-[#4fdbc8]/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#4fdbc8]">
                           40h: {s.training_40h_completed ? "DONE" : "PENDING"}
                         </span>
-                        <span className="rounded-md bg-zinc-800 px-2 py-0.5 text-[10px] text-zinc-300">
+                        <span className="border border-[#3e4850] bg-[#272a2f] px-2 py-0.5 font-mono text-[10px] text-[#bec8d2]">
                           TB: {s.tb_test_status ?? "CLEARED"}
                         </span>
-                        <span className="rounded-md bg-zinc-800 px-2 py-0.5 text-[10px] text-zinc-300">
+                        <span className="border border-[#3e4850] bg-[#272a2f] px-2 py-0.5 font-mono text-[10px] text-[#bec8d2]">
                           CPR: {s.cpr_first_aid_status ?? "CURRENT"}
                         </span>
-                        <span className="inline-flex items-center gap-1 rounded-md bg-[#00bbff]/15 px-2 py-0.5 text-[10px] font-semibold text-[#00bbff]">
+                        <span className="inline-flex items-center gap-1 border border-[#7bd0ff]/50 bg-[#7bd0ff]/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#7bd0ff]">
                           <CheckCircle2 className="h-3 w-3" />
                           {s.status ?? "Active"}
                         </span>
@@ -408,14 +409,14 @@ export default function PcwCrmView() {
                             setOnboardingStaffId(s.id);
                             setTab("onboarding");
                           }}
-                          className="inline-flex items-center gap-1 rounded-lg bg-sky-500/15 px-2 py-1 text-[10px] font-semibold text-sky-300 hover:bg-sky-500/25"
+                          className="inline-flex items-center gap-1 rounded-none border border-[#7bd0ff]/40 bg-[#7bd0ff]/10 px-2 py-1 font-mono text-[10px] font-semibold text-[#7bd0ff] hover:bg-[#7bd0ff]/20"
                           title={`Open Onboarding Packet for ${s.name}`}
                         >
                           <ClipboardCheck className="h-3 w-3" />
                           Onboarding
                         </button>
                         <label
-                          className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-zinc-800 px-2 py-1 text-[10px] font-medium text-emerald-300 hover:bg-zinc-700"
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-none bg-[#272a2f] px-2 py-1 text-[10px] font-medium text-[#4fdbc8] hover:bg-[#3e4850]"
                           title={`Add file to ${s.name}'s HR folder`}
                         >
                           <Plus className="h-3 w-3" />
@@ -449,7 +450,7 @@ export default function PcwCrmView() {
                         <button
                           type="button"
                           onClick={() => openInterofficeRoom(`dm:${s.id}`)}
-                          className="rounded-lg bg-zinc-800 p-1.5 text-sky-400 hover:bg-zinc-700"
+                          className="rounded-none bg-[#272a2f] p-1.5 text-[#7bd0ff] hover:bg-[#3e4850]"
                           title={`Interoffice DM with ${s.name}`}
                         >
                           <MessageSquare className="h-3.5 w-3.5" />
@@ -464,7 +465,7 @@ export default function PcwCrmView() {
                             });
                             pushToast(`VoIP call logged with ${s.name} (${res.call_id})`, "success");
                           }}
-                          className="rounded-lg bg-zinc-800 p-1.5 text-emerald-400 hover:bg-zinc-700"
+                          className="rounded-none bg-[#272a2f] p-1.5 text-[#4fdbc8] hover:bg-[#3e4850]"
                           title={`Call ${s.name}`}
                         >
                           <PhoneCall className="h-3.5 w-3.5" />
@@ -480,7 +481,7 @@ export default function PcwCrmView() {
                             });
                             pushToast(`HIPAA email sent to ${s.name}`, "success");
                           }}
-                          className="rounded-lg bg-zinc-800 p-1.5 text-[#00bbff] hover:bg-zinc-700"
+                          className="rounded-none bg-[#272a2f] p-1.5 text-[#7bd0ff] hover:bg-[#3e4850]"
                           title={`Email ${s.name}`}
                         >
                           <Mail className="h-3.5 w-3.5" />
@@ -502,7 +503,7 @@ export default function PcwCrmView() {
                               });
                             }
                           }}
-                          className="rounded-lg bg-zinc-800 p-1.5 text-zinc-400 hover:text-[#00bbff]"
+                          className="rounded-none bg-[#272a2f] p-1.5 text-[#88929b] hover:text-[#7bd0ff]"
                           title="Edit contact info"
                         >
                           <Pencil className="h-3.5 w-3.5" />
@@ -511,16 +512,16 @@ export default function PcwCrmView() {
                     </div>
 
                     {isEditing && (
-                      <div className="mt-3 grid grid-cols-1 gap-2 border-t border-zinc-800 pt-3 sm:grid-cols-3">
-                        <input value={editStaffForm.email} onChange={(e) => setEditStaffForm((f) => ({ ...f, email: e.target.value }))} placeholder="Email" className="rounded-lg bg-zinc-800 px-2.5 py-1.5 text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]" />
-                        <input value={editStaffForm.phone} onChange={(e) => setEditStaffForm((f) => ({ ...f, phone: e.target.value }))} placeholder="Phone" className="rounded-lg bg-zinc-800 px-2.5 py-1.5 text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]" />
-                        <input value={editStaffForm.role} onChange={(e) => setEditStaffForm((f) => ({ ...f, role: e.target.value }))} placeholder="Role" className="rounded-lg bg-zinc-800 px-2.5 py-1.5 text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]" />
-                        <input value={editStaffForm.address} onChange={(e) => setEditStaffForm((f) => ({ ...f, address: e.target.value }))} placeholder="Home Address (Street, City, WI ZIP)" className="rounded-lg bg-zinc-800 px-2.5 py-1.5 text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]" />
-                        <input value={editStaffForm.emergency_contact} onChange={(e) => setEditStaffForm((f) => ({ ...f, emergency_contact: e.target.value }))} placeholder="Emergency Contact (Name & Phone)" className="rounded-lg bg-zinc-800 px-2.5 py-1.5 text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]" />
+                      <div className="mt-3 grid grid-cols-1 gap-2 border-t border-[#3e4850] pt-3 sm:grid-cols-3">
+                        <input value={editStaffForm.email} onChange={(e) => setEditStaffForm((f) => ({ ...f, email: e.target.value }))} placeholder="Email" className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-2.5 py-1.5 text-xs text-[#e1e2e8] outline-none placeholder:text-[#88929b] focus:border-[#7bd0ff]" />
+                        <input value={editStaffForm.phone} onChange={(e) => setEditStaffForm((f) => ({ ...f, phone: e.target.value }))} placeholder="Phone" className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-2.5 py-1.5 text-xs text-[#e1e2e8] outline-none placeholder:text-[#88929b] focus:border-[#7bd0ff]" />
+                        <input value={editStaffForm.role} onChange={(e) => setEditStaffForm((f) => ({ ...f, role: e.target.value }))} placeholder="Role" className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-2.5 py-1.5 text-xs text-[#e1e2e8] outline-none placeholder:text-[#88929b] focus:border-[#7bd0ff]" />
+                        <input value={editStaffForm.address} onChange={(e) => setEditStaffForm((f) => ({ ...f, address: e.target.value }))} placeholder="Home Address (Street, City, WI ZIP)" className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-2.5 py-1.5 text-xs text-[#e1e2e8] outline-none placeholder:text-[#88929b] focus:border-[#7bd0ff]" />
+                        <input value={editStaffForm.emergency_contact} onChange={(e) => setEditStaffForm((f) => ({ ...f, emergency_contact: e.target.value }))} placeholder="Emergency Contact (Name & Phone)" className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-2.5 py-1.5 text-xs text-[#e1e2e8] outline-none placeholder:text-[#88929b] focus:border-[#7bd0ff]" />
                         <button
                           type="button"
                           onClick={() => void handleSaveStaffEdit(s.id)}
-                          className="inline-flex items-center justify-center gap-1 rounded-lg bg-[#00bbff] px-3 py-1.5 font-semibold text-black hover:bg-[#33c9ff]"
+                          className="inline-flex items-center justify-center gap-1 rounded-none border border-[#7bd0ff] bg-[#7bd0ff] px-3 py-1.5 font-semibold text-[#00354a] hover:bg-[#a7e0ff]"
                         >
                           <Save className="h-3.5 w-3.5" />
                           Save Contact & Address
@@ -535,54 +536,54 @@ export default function PcwCrmView() {
 
           {/* Right Column: Onboard PCW + Caregiver Match */}
           <div className="space-y-4">
-            <section className="rounded-2xl bg-zinc-800 p-4">
+            <section className="rounded-none border border-[#3e4850] bg-[#1d2024] p-4">
               <div className="mb-3 flex items-center gap-2">
-                <UserPlus className="h-4 w-4 text-[#00bbff]" />
-                <h2 className="text-sm font-semibold text-zinc-100">
+                <UserPlus className="h-4 w-4 text-[#7bd0ff]" />
+                <h2 className="font-serif text-xs font-semibold uppercase tracking-tight text-[#e1e2e8]">
                   Onboard New PCW / Staff
                 </h2>
               </div>
               <form onSubmit={handleAddPcw} className="space-y-2.5 text-xs">
-                <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Full Name" className="w-full rounded-xl bg-zinc-900 px-3 py-2 text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]" />
-                <select value={role} onChange={(e) => setRole(e.target.value)} className="w-full rounded-xl bg-zinc-900 px-3 py-2 text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]">
+                <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Full Name" className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-xs text-[#e1e2e8] outline-none placeholder:text-[#88929b] focus:border-[#7bd0ff]" />
+                <select value={role} onChange={(e) => setRole(e.target.value)} className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-xs text-[#e1e2e8] outline-none placeholder:text-[#88929b] focus:border-[#7bd0ff]">
                   <option value="Personal Care Worker (PCW)">Personal Care Worker (PCW)</option>
                   <option value="Registered Nurse (RN)">Registered Nurse (RN)</option>
                   <option value="Intake Coordinator">Intake Coordinator</option>
                   <option value="Billing Specialist">Billing Specialist</option>
                 </select>
-                <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" className="w-full rounded-xl bg-zinc-900 px-3 py-2 text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]" />
-                <input type="text" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Phone" className="w-full rounded-xl bg-zinc-900 px-3 py-2 text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]" />
+                <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-xs text-[#e1e2e8] outline-none placeholder:text-[#88929b] focus:border-[#7bd0ff]" />
+                <input type="text" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Phone" className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-xs text-[#e1e2e8] outline-none placeholder:text-[#88929b] focus:border-[#7bd0ff]" />
                 <AddressAutocompleteInput
                   value={pcwAddress}
                   onChange={setPcwAddress}
                   placeholder="Home Address (Auto-fill Street, City, WI ZIP)"
-                  className="w-full rounded-xl bg-zinc-900 px-3 py-2 text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]"
+                  className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-xs text-[#e1e2e8] outline-none placeholder:text-[#88929b] focus:border-[#7bd0ff]"
                 />
-                <input type="text" value={pcwEmergency} onChange={(e) => setPcwEmergency(e.target.value)} placeholder="Emergency Contact (Name & Phone)" className="w-full rounded-xl bg-zinc-900 px-3 py-2 text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]" />
-                <button type="submit" className="w-full rounded-xl bg-[#00bbff] px-3.5 py-2 font-semibold text-black hover:bg-[#33c9ff]">
+                <input type="text" value={pcwEmergency} onChange={(e) => setPcwEmergency(e.target.value)} placeholder="Emergency Contact (Name & Phone)" className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-xs text-[#e1e2e8] outline-none placeholder:text-[#88929b] focus:border-[#7bd0ff]" />
+                <button type="submit" className="w-full rounded-none border border-[#7bd0ff] bg-[#7bd0ff] px-3.5 py-1.5 text-xs font-semibold text-[#00354a] hover:bg-[#a7e0ff]">
                   Add to PCW CRM
                 </button>
               </form>
             </section>
 
-            <section className="rounded-2xl bg-zinc-800 p-4">
+            <section className="rounded-none border border-[#3e4850] bg-[#1d2024] p-4">
               <div className="mb-3 flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-emerald-400" />
-                <h2 className="text-sm font-semibold text-zinc-100">
+                <Sparkles className="h-4 w-4 text-[#4fdbc8]" />
+                <h2 className="font-serif text-xs font-semibold uppercase tracking-tight text-[#e1e2e8]">
                   AI Caregiver-to-Client Matcher
                 </h2>
               </div>
               <div className="space-y-2.5 text-xs">
-                <select value={matchClientId || (dashboard?.new_clients[0]?.id ?? "")} onChange={(e) => setMatchClientId(e.target.value)} className="w-full rounded-xl bg-zinc-900 px-3 py-2 text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]">
+                <select value={matchClientId || (dashboard?.new_clients[0]?.id ?? "")} onChange={(e) => setMatchClientId(e.target.value)} className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-xs text-[#e1e2e8] outline-none placeholder:text-[#88929b] focus:border-[#7bd0ff]">
                   {(dashboard?.new_clients ?? []).map((c) => (
                     <option key={c.id} value={c.id}>{c.name}</option>
                   ))}
                 </select>
-                <button type="button" onClick={() => void handleMatch()} className="w-full rounded-xl bg-zinc-900 px-3.5 py-2 font-semibold text-[#00bbff] hover:bg-zinc-700">
+                <button type="button" onClick={() => void handleMatch()} className="w-full rounded-none border border-[#3e4850] bg-[#191c20] px-3.5 py-1.5 text-xs font-semibold text-[#7bd0ff] hover:border-[#7bd0ff]">
                   Find Best Matched PCW
                 </button>
                 {matchResult && (
-                  <p className="rounded-xl bg-emerald-400/12 p-2.5 text-emerald-300">
+                  <p className="rounded-none border border-[#4fdbc8]/40 bg-[#4fdbc8]/10 p-2.5 text-[#4fdbc8]">
                     {matchResult}
                   </p>
                 )}
@@ -592,12 +593,12 @@ export default function PcwCrmView() {
         </div>
       ) : tab === "onboarding" ? (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-zinc-800 p-4 text-xs">
-            <span className="font-semibold text-zinc-200">Select Employee / PCW:</span>
+          <div className="flex flex-wrap items-center gap-3 rounded-none border border-[#3e4850] bg-[#1d2024] p-4 text-xs">
+            <span className="font-semibold text-[#e1e2e8]">Select Employee / PCW:</span>
             <select
               value={onboardingStaffId || (staff[0]?.id ?? "")}
               onChange={(e) => setOnboardingStaffId(e.target.value)}
-              className="rounded-xl bg-zinc-900 px-3 py-2 text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]"
+              className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-xs text-[#e1e2e8] outline-none placeholder:text-[#88929b] focus:border-[#7bd0ff]"
             >
               {staff.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -611,7 +612,7 @@ export default function PcwCrmView() {
               staff.find((s) => s.id === onboardingStaffId) ?? staff[0];
             if (!activeStaff) {
               return (
-                <p className="py-8 text-center text-xs text-zinc-500">
+                <p className="py-8 text-center text-xs text-[#88929b]">
                   No staff records found. Add a PCW first.
                 </p>
               );
@@ -627,11 +628,11 @@ export default function PcwCrmView() {
       ) : (
         /* Agency Directory & Provider Contacts CRM (Insightly-style Labels & Links) */
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-          <section className="rounded-2xl bg-zinc-800 p-4 lg:col-span-2">
+          <section className="rounded-none border border-[#3e4850] bg-[#1d2024] p-4 lg:col-span-2">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Building2 className="h-4 w-4 text-[#00bbff]" />
-                <h2 className="text-sm font-semibold text-zinc-100">
+                <Building2 className="h-4 w-4 text-[#7bd0ff]" />
+                <h2 className="font-serif text-xs font-semibold uppercase tracking-tight text-[#e1e2e8]">
                   Linkable & Labelable Contacts ({contacts.length})
                 </h2>
               </div>
@@ -643,10 +644,10 @@ export default function PcwCrmView() {
                       setActiveLabelFilter("");
                       void loadAll("");
                     }}
-                    className={`rounded-lg px-2 py-0.5 text-[11px] font-medium ${
+                    className={`rounded-none px-2 py-0.5 text-[11px] font-medium ${
                       activeLabelFilter === ""
-                        ? "bg-[#00bbff] text-black"
-                        : "bg-zinc-900 text-zinc-400 hover:text-zinc-200"
+                        ? "border border-[#7bd0ff] bg-[#7bd0ff] text-[#00354a]"
+                        : "bg-[#0b0e12] text-[#88929b] hover:text-[#e1e2e8]"
                     }`}
                   >
                     All Labels
@@ -659,10 +660,10 @@ export default function PcwCrmView() {
                         setActiveLabelFilter(lbl);
                         void loadAll(lbl);
                       }}
-                      className={`rounded-lg px-2 py-0.5 text-[11px] font-medium ${
+                      className={`rounded-none px-2 py-0.5 text-[11px] font-medium ${
                         activeLabelFilter === lbl
-                          ? "bg-[#00bbff] text-black"
-                          : "bg-zinc-900 text-zinc-300 hover:text-zinc-100"
+                          ? "border border-[#7bd0ff] bg-[#7bd0ff] text-[#00354a]"
+                          : "bg-[#0b0e12] text-[#bec8d2] hover:text-[#e1e2e8]"
                       }`}
                     >
                       #{lbl}
@@ -684,24 +685,24 @@ export default function PcwCrmView() {
                 }> = c.links ?? [];
 
                 return (
-                  <div key={c.id} className="rounded-xl bg-zinc-900 px-3.5 py-3 text-xs">
+                  <div key={c.id} className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-3.5 py-3 text-xs">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-semibold text-zinc-100">{c.name}</span>
-                          <span className="rounded-md bg-zinc-800 px-2 py-0.5 text-[10px] font-semibold text-zinc-300">
+                          <span className="text-sm font-semibold text-[#e1e2e8]">{c.name}</span>
+                          <span className="rounded-md bg-[#272a2f] px-2 py-0.5 text-[10px] font-semibold text-[#bec8d2]">
                             {c.category}
                           </span>
                         </div>
-                        <p className="mt-0.5 text-zinc-400">
+                        <p className="mt-0.5 text-[#88929b]">
                           {c.organization ?? "Independent"} {c.role ? `· ${c.role}` : ""}
                         </p>
-                        <p className="mt-0.5 font-mono text-[11px] text-zinc-300">
+                        <p className="mt-0.5 font-mono text-[11px] text-[#bec8d2]">
                           {c.phone ? `Tel: ${c.phone} ` : ""}
                           {c.fax ? `· Fax: ${c.fax} ` : ""}
                           {c.email ? `· ${c.email}` : ""}
                         </p>
-                        {c.notes && <p className="mt-1 text-zinc-400">{c.notes}</p>}
+                        {c.notes && <p className="mt-1 text-[#88929b]">{c.notes}</p>}
                       </div>
                       <div className="flex shrink-0 flex-wrap items-center gap-1">
                         <button
@@ -714,7 +715,7 @@ export default function PcwCrmView() {
                             });
                             pushToast(`VoIP call logged with ${c.name} (${res.call_id})`, "success");
                           }}
-                          className="rounded-lg bg-zinc-800 p-1 text-emerald-400 hover:bg-zinc-700"
+                          className="rounded-none bg-[#272a2f] p-1 text-[#4fdbc8] hover:bg-[#3e4850]"
                           title={`Call ${c.name}`}
                         >
                           <PhoneCall className="h-3.5 w-3.5" />
@@ -730,7 +731,7 @@ export default function PcwCrmView() {
                             });
                             pushToast(`HIPAA email sent to ${c.name}`, "success");
                           }}
-                          className="rounded-lg bg-zinc-800 p-1 text-[#00bbff] hover:bg-zinc-700"
+                          className="rounded-none bg-[#272a2f] p-1 text-[#7bd0ff] hover:bg-[#3e4850]"
                           title={`Email ${c.name}`}
                         >
                           <Mail className="h-3.5 w-3.5" />
@@ -746,7 +747,7 @@ export default function PcwCrmView() {
                             });
                             pushToast(`SRFax HIPAA fax (${res.status}) queued for ${c.name}`, "success");
                           }}
-                          className="rounded-lg bg-zinc-800 p-1 text-amber-400 hover:bg-zinc-700"
+                          className="rounded-none bg-[#272a2f] p-1 text-[#d9b877] hover:bg-[#3e4850]"
                           title={`Fax ${c.name}`}
                         >
                           <Printer className="h-3.5 w-3.5" />
@@ -756,7 +757,7 @@ export default function PcwCrmView() {
                           onClick={() =>
                             setNotingContactId(notingContactId === c.id ? null : c.id)
                           }
-                          className="inline-flex items-center gap-1 rounded-lg bg-zinc-800 px-2 py-1 text-[11px] text-zinc-300 hover:text-[#00bbff]"
+                          className="inline-flex items-center gap-1 rounded-none bg-[#272a2f] px-2 py-1 text-[11px] text-[#bec8d2] hover:text-[#7bd0ff]"
                         >
                           <FileText className="h-3 w-3" />
                           Note
@@ -766,7 +767,7 @@ export default function PcwCrmView() {
                           onClick={() =>
                             setLabelingContactId(labelingContactId === c.id ? null : c.id)
                           }
-                          className="inline-flex items-center gap-1 rounded-lg bg-zinc-800 px-2 py-1 text-[11px] text-zinc-300 hover:text-[#00bbff]"
+                          className="inline-flex items-center gap-1 rounded-none bg-[#272a2f] px-2 py-1 text-[11px] text-[#bec8d2] hover:text-[#7bd0ff]"
                         >
                           <Tag className="h-3 w-3" />
                           Label
@@ -776,7 +777,7 @@ export default function PcwCrmView() {
                           onClick={() =>
                             setLinkingContactId(linkingContactId === c.id ? null : c.id)
                           }
-                          className="inline-flex items-center gap-1 rounded-lg bg-zinc-800 px-2 py-1 text-[11px] text-zinc-300 hover:text-emerald-400"
+                          className="inline-flex items-center gap-1 rounded-none bg-[#272a2f] px-2 py-1 text-[11px] text-[#bec8d2] hover:text-[#4fdbc8]"
                         >
                           <Link2 className="h-3 w-3" />
                           Link
@@ -788,7 +789,7 @@ export default function PcwCrmView() {
                             pushToast(`Removed ${c.name}`, "info");
                             void loadAll();
                           }}
-                          className="rounded-lg bg-zinc-800 p-1 text-zinc-500 hover:text-red-400"
+                          className="rounded-none bg-[#272a2f] p-1 text-[#88929b] hover:text-red-400"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -827,17 +828,17 @@ export default function PcwCrmView() {
                         {cLinks.map((lk) => (
                           <span
                             key={lk.id}
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-800 px-2.5 py-1 text-[11px] text-zinc-200"
+                            className="inline-flex items-center gap-1.5 rounded-none bg-[#272a2f] px-2.5 py-1 text-[11px] text-[#e1e2e8]"
                           >
-                            <Link2 className="h-3 w-3 text-emerald-400" />
+                            <Link2 className="h-3 w-3 text-[#4fdbc8]" />
                             <button
                               type="button"
                               onClick={() => {
                                 if (lk.target_type === "client") setActiveView("ehr");
                               }}
-                              className="hover:text-[#00bbff]"
+                              className="hover:text-[#7bd0ff]"
                             >
-                              <span className="uppercase text-zinc-500">{lk.target_type}:</span>{" "}
+                              <span className="uppercase text-[#88929b]">{lk.target_type}:</span>{" "}
                               <strong>{lk.target_name}</strong> ({lk.relationship})
                             </button>
                             <button
@@ -846,7 +847,7 @@ export default function PcwCrmView() {
                                 await api.removeContactLink(c.id, lk.id);
                                 void loadAll();
                               }}
-                              className="text-zinc-500 hover:text-red-400"
+                              className="text-[#88929b] hover:text-red-400"
                             >
                               <X className="h-3 w-3" />
                             </button>
@@ -857,24 +858,24 @@ export default function PcwCrmView() {
 
                     {/* Insightly-Style CRM Notes List */}
                     {Array.isArray(c.crm_notes) && c.crm_notes.length > 0 && (
-                      <div className="mt-2.5 space-y-1.5 border-t border-zinc-800 pt-2">
+                      <div className="mt-2.5 space-y-1.5 border-t border-[#3e4850] pt-2">
                         {c.crm_notes.map((n: Record<string, any>) => (
                           <div
                             key={n.id}
-                            className={`rounded-lg bg-zinc-800/80 p-2 text-[11px] ${
-                              n.pinned ? "ring-1 ring-[#0ea5e9]/40" : ""
+                            className={`rounded-none bg-[#191c20] p-2 text-[11px] ${
+                              n.pinned ? "border border-[#7bd0ff]/40" : ""
                             }`}
                           >
                             <div className="flex items-center justify-between gap-2">
                               <div className="flex items-center gap-1.5">
-                                {Boolean(n.pinned) && <Pin className="h-3 w-3 text-[#0ea5e9]" />}
-                                <span className="rounded bg-[#00bbff]/15 px-1.5 py-0.5 text-[9px] font-semibold text-[#00bbff]">
+                                {Boolean(n.pinned) && <Pin className="h-3 w-3 text-[#7bd0ff]" />}
+                                <span className="border border-[#7bd0ff]/40 bg-[#7bd0ff]/10 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-[#7bd0ff]">
                                   {n.category}
                                 </span>
-                                <span className="font-semibold text-zinc-100">{n.title}</span>
+                                <span className="font-semibold text-[#e1e2e8]">{n.title}</span>
                               </div>
                               <div className="flex items-center gap-1">
-                                <span className="font-mono text-[9px] text-zinc-500">
+                                <span className="font-mono text-[9px] text-[#88929b]">
                                   {String(n.created_at ?? "").slice(0, 16)}
                                 </span>
                                 <button
@@ -883,7 +884,7 @@ export default function PcwCrmView() {
                                     await api.toggleContactNotePin(c.id, n.id);
                                     void loadAll();
                                   }}
-                                  className="text-zinc-500 hover:text-[#0ea5e9]"
+                                  className="text-[#88929b] hover:text-[#7bd0ff]"
                                 >
                                   <Pin className="h-3 w-3" />
                                 </button>
@@ -893,13 +894,13 @@ export default function PcwCrmView() {
                                     await api.deleteContactNote(c.id, n.id);
                                     void loadAll();
                                   }}
-                                  className="text-zinc-500 hover:text-rose-400"
+                                  className="text-[#88929b] hover:text-[#ffb4ab]"
                                 >
                                   <Trash2 className="h-3 w-3" />
                                 </button>
                               </div>
                             </div>
-                            <p className="mt-1 text-zinc-300">{n.body}</p>
+                            <p className="mt-1 text-[#bec8d2]">{n.body}</p>
                           </div>
                         ))}
                       </div>
@@ -907,18 +908,18 @@ export default function PcwCrmView() {
 
                     {/* Inline Insightly Add Note Drawer (with Voice-to-Text) */}
                     {notingContactId === c.id && (
-                      <div className="mt-2.5 space-y-2 border-t border-zinc-800 pt-2.5">
+                      <div className="mt-2.5 space-y-2 border-t border-[#3e4850] pt-2.5">
                         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                           <input
                             value={crmNoteTitle}
                             onChange={(e) => setCrmNoteTitle(e.target.value)}
                             placeholder="Note Title (e.g. F2F Follow-Up Call)"
-                            className="rounded-lg bg-zinc-800 px-2.5 py-1.5 text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]"
+                            className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-2.5 py-1.5 text-xs text-[#e1e2e8] outline-none placeholder:text-[#88929b] focus:border-[#7bd0ff]"
                           />
                           <select
                             value={crmNoteCategory}
                             onChange={(e) => setCrmNoteCategory(e.target.value)}
-                            className="rounded-lg bg-zinc-800 px-2.5 py-1.5 text-zinc-100"
+                            className="rounded-none bg-[#272a2f] px-2.5 py-1.5 text-[#e1e2e8]"
                           >
                             <option value="Call Summary">Call Summary</option>
                             <option value="Referral Note">Referral Note</option>
@@ -931,16 +932,16 @@ export default function PcwCrmView() {
                           value={crmNoteBody}
                           onChange={(e) => setCrmNoteBody(e.target.value)}
                           placeholder="Write or dictate Insightly-style contact note..."
-                          className="w-full rounded-lg bg-zinc-800 p-2 text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]"
+                          className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] p-2 text-xs text-[#e1e2e8] outline-none focus:border-[#7bd0ff]"
                         />
                         <div className="flex items-center justify-between gap-2">
                           <button
                             type="button"
                             onClick={crmDictation.toggle}
-                            className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-medium ${
+                            className={`inline-flex items-center gap-1 rounded-none px-2.5 py-1 text-[11px] font-medium ${
                               crmDictation.listening
-                                ? "bg-rose-500/20 text-rose-400"
-                                : "bg-zinc-800 text-zinc-300 hover:text-[#00bbff]"
+                                ? "border-[#ffb4ab]/60 bg-[#ffb4ab]/10 text-[#ffb4ab]"
+                                : "bg-[#272a2f] text-[#bec8d2] hover:text-[#7bd0ff]"
                             }`}
                           >
                             {crmDictation.listening ? (
@@ -965,7 +966,7 @@ export default function PcwCrmView() {
                               setNotingContactId(null);
                               void loadAll();
                             }}
-                            className="inline-flex items-center gap-1 rounded-lg bg-[#00bbff] px-3 py-1 font-semibold text-black hover:bg-[#33c9ff]"
+                            className="inline-flex items-center gap-1 rounded-none border border-[#7bd0ff] bg-[#7bd0ff] px-3 py-1 font-semibold text-[#00354a] hover:bg-[#a7e0ff]"
                           >
                             <Plus className="h-3 w-3" />
                             Save Note
@@ -976,17 +977,17 @@ export default function PcwCrmView() {
 
                     {/* Inline Add Label Drawer */}
                     {labelingContactId === c.id && (
-                      <div className="mt-2.5 flex flex-wrap items-center gap-2 border-t border-zinc-800 pt-2.5">
+                      <div className="mt-2.5 flex flex-wrap items-center gap-2 border-t border-[#3e4850] pt-2.5">
                         <input
                           value={newLabelText}
                           onChange={(e) => setNewLabelText(e.target.value)}
                           placeholder="Label (e.g. Fast F2F Fax, VIP Referral, Bilingual)"
-                          className="flex-1 rounded-lg bg-zinc-800 px-2.5 py-1.5 text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]"
+                          className="flex-1 rounded-none border border-[#3e4850] bg-[#0b0e12] px-2.5 py-1.5 text-xs text-[#e1e2e8] outline-none placeholder:text-[#88929b] focus:border-[#7bd0ff]"
                         />
                         <select
                           value={newLabelColor}
                           onChange={(e) => setNewLabelColor(e.target.value)}
-                          className="rounded-lg bg-zinc-800 px-2 py-1.5 text-zinc-100"
+                          className="rounded-none bg-[#272a2f] px-2 py-1.5 text-[#e1e2e8]"
                         >
                           <option value="cyan">Cyan</option>
                           <option value="emerald">Emerald</option>
@@ -997,7 +998,7 @@ export default function PcwCrmView() {
                         <button
                           type="button"
                           onClick={() => void handleAddLabel(c.id)}
-                          className="inline-flex items-center gap-1 rounded-lg bg-[#00bbff] px-3 py-1.5 font-semibold text-black hover:bg-[#33c9ff]"
+                          className="inline-flex items-center gap-1 rounded-none border border-[#7bd0ff] bg-[#7bd0ff] px-3 py-1.5 font-semibold text-[#00354a] hover:bg-[#a7e0ff]"
                         >
                           <Plus className="h-3 w-3" />
                           Add Label
@@ -1007,14 +1008,14 @@ export default function PcwCrmView() {
 
                     {/* Inline Link Record Drawer */}
                     {linkingContactId === c.id && (
-                      <div className="mt-2.5 grid grid-cols-1 gap-2 border-t border-zinc-800 pt-2.5 sm:grid-cols-4">
+                      <div className="mt-2.5 grid grid-cols-1 gap-2 border-t border-[#3e4850] pt-2.5 sm:grid-cols-4">
                         <select
                           value={linkTargetType}
                           onChange={(e) => {
                             setLinkTargetType(e.target.value as "client" | "staff" | "contact");
                             setLinkTargetId("");
                           }}
-                          className="rounded-lg bg-zinc-800 px-2 py-1.5 text-zinc-100"
+                          className="rounded-none bg-[#272a2f] px-2 py-1.5 text-[#e1e2e8]"
                         >
                           <option value="client">Link to Client</option>
                           <option value="staff">Link to PCW / Staff</option>
@@ -1023,7 +1024,7 @@ export default function PcwCrmView() {
                         <select
                           value={linkTargetId}
                           onChange={(e) => setLinkTargetId(e.target.value)}
-                          className="rounded-lg bg-zinc-800 px-2 py-1.5 text-zinc-100"
+                          className="rounded-none bg-[#272a2f] px-2 py-1.5 text-[#e1e2e8]"
                         >
                           {linkTargetType === "client" &&
                             (dashboard?.new_clients ?? []).map((cl) => (
@@ -1043,7 +1044,7 @@ export default function PcwCrmView() {
                         <select
                           value={linkRelationship}
                           onChange={(e) => setLinkRelationship(e.target.value)}
-                          className="rounded-lg bg-zinc-800 px-2 py-1.5 text-zinc-100"
+                          className="rounded-none bg-[#272a2f] px-2 py-1.5 text-[#e1e2e8]"
                         >
                           {RELATIONSHIP_PRESETS.map((rel) => (
                             <option key={rel} value={rel}>{rel}</option>
@@ -1052,7 +1053,7 @@ export default function PcwCrmView() {
                         <button
                           type="button"
                           onClick={() => void handleAddLink(c.id)}
-                          className="inline-flex items-center justify-center gap-1 rounded-lg bg-emerald-400 px-3 py-1.5 font-semibold text-black hover:bg-emerald-300"
+                          className="inline-flex items-center justify-center gap-1 rounded-none border border-[#4fdbc8] bg-[#4fdbc8] px-3 py-1.5 font-semibold text-[#00201c] hover:bg-[#71f8e4]"
                         >
                           <Link2 className="h-3 w-3" />
                           Save Link
@@ -1065,32 +1066,32 @@ export default function PcwCrmView() {
             </div>
           </section>
 
-          <section className="rounded-2xl bg-zinc-800 p-4">
+          <section className="rounded-none border border-[#3e4850] bg-[#1d2024] p-4">
             <div className="mb-3 flex items-center gap-2">
-              <UserPlus className="h-4 w-4 text-[#00bbff]" />
-              <h2 className="text-sm font-semibold text-zinc-100">
+              <UserPlus className="h-4 w-4 text-[#7bd0ff]" />
+              <h2 className="font-serif text-xs font-semibold uppercase tracking-tight text-[#e1e2e8]">
                 Add Agency Contact
               </h2>
             </div>
             <form onSubmit={handleAddContact} className="space-y-2 text-xs">
-              <input required value={contactForm.name} onChange={(e) => setContactForm((s) => ({ ...s, name: e.target.value }))} placeholder="Contact Name *" className="w-full rounded-xl bg-zinc-900 px-3 py-2 text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]" />
-              <select value={contactForm.category} onChange={(e) => setContactForm((s) => ({ ...s, category: e.target.value }))} className="w-full rounded-xl bg-zinc-900 px-3 py-2 text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]">
+              <input required value={contactForm.name} onChange={(e) => setContactForm((s) => ({ ...s, name: e.target.value }))} placeholder="Contact Name *" className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-xs text-[#e1e2e8] outline-none placeholder:text-[#88929b] focus:border-[#7bd0ff]" />
+              <select value={contactForm.category} onChange={(e) => setContactForm((s) => ({ ...s, category: e.target.value }))} className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-xs text-[#e1e2e8] outline-none placeholder:text-[#88929b] focus:border-[#7bd0ff]">
                 <option value="Physician">Physician</option>
                 <option value="Payer">MCO / Payer Care Manager</option>
                 <option value="Hospital">Hospital Discharge Planner</option>
                 <option value="Regulatory">WI DHS / Regulatory</option>
                 <option value="Caregiver">Family / Guardian</option>
               </select>
-              <input value={contactForm.organization} onChange={(e) => setContactForm((s) => ({ ...s, organization: e.target.value }))} placeholder="Organization / Clinic" className="w-full rounded-xl bg-zinc-900 px-3 py-2 text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]" />
-              <input value={contactForm.role} onChange={(e) => setContactForm((s) => ({ ...s, role: e.target.value }))} placeholder="Title / Specialty" className="w-full rounded-xl bg-zinc-900 px-3 py-2 text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]" />
+              <input value={contactForm.organization} onChange={(e) => setContactForm((s) => ({ ...s, organization: e.target.value }))} placeholder="Organization / Clinic" className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-xs text-[#e1e2e8] outline-none placeholder:text-[#88929b] focus:border-[#7bd0ff]" />
+              <input value={contactForm.role} onChange={(e) => setContactForm((s) => ({ ...s, role: e.target.value }))} placeholder="Title / Specialty" className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-xs text-[#e1e2e8] outline-none placeholder:text-[#88929b] focus:border-[#7bd0ff]" />
               <div className="grid grid-cols-2 gap-2">
-                <input value={contactForm.phone} onChange={(e) => setContactForm((s) => ({ ...s, phone: e.target.value }))} placeholder="Phone" className="rounded-xl bg-zinc-900 px-3 py-2 text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]" />
-                <input value={contactForm.fax} onChange={(e) => setContactForm((s) => ({ ...s, fax: e.target.value }))} placeholder="HIPAA Fax" className="rounded-xl bg-zinc-900 px-3 py-2 text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]" />
+                <input value={contactForm.phone} onChange={(e) => setContactForm((s) => ({ ...s, phone: e.target.value }))} placeholder="Phone" className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-xs text-[#e1e2e8] outline-none placeholder:text-[#88929b] focus:border-[#7bd0ff]" />
+                <input value={contactForm.fax} onChange={(e) => setContactForm((s) => ({ ...s, fax: e.target.value }))} placeholder="HIPAA Fax" className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-xs text-[#e1e2e8] outline-none placeholder:text-[#88929b] focus:border-[#7bd0ff]" />
               </div>
-              <input value={contactForm.email} onChange={(e) => setContactForm((s) => ({ ...s, email: e.target.value }))} placeholder="Email" className="w-full rounded-xl bg-zinc-900 px-3 py-2 text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]" />
-              <input value={contactForm.address} onChange={(e) => setContactForm((s) => ({ ...s, address: e.target.value }))} placeholder="Address" className="w-full rounded-xl bg-zinc-900 px-3 py-2 text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]" />
-              <textarea rows={2} value={contactForm.notes} onChange={(e) => setContactForm((s) => ({ ...s, notes: e.target.value }))} placeholder="Relationship / referral notes..." className="w-full rounded-xl bg-zinc-900 p-2.5 text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]" />
-              <button type="submit" className="w-full rounded-xl bg-[#00bbff] py-2 font-semibold text-black hover:bg-[#33c9ff]">
+              <input value={contactForm.email} onChange={(e) => setContactForm((s) => ({ ...s, email: e.target.value }))} placeholder="Email" className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-xs text-[#e1e2e8] outline-none placeholder:text-[#88929b] focus:border-[#7bd0ff]" />
+              <input value={contactForm.address} onChange={(e) => setContactForm((s) => ({ ...s, address: e.target.value }))} placeholder="Address" className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-xs text-[#e1e2e8] outline-none placeholder:text-[#88929b] focus:border-[#7bd0ff]" />
+              <textarea rows={2} value={contactForm.notes} onChange={(e) => setContactForm((s) => ({ ...s, notes: e.target.value }))} placeholder="Relationship / referral notes..." className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] p-2.5 text-xs text-[#e1e2e8] outline-none focus:border-[#7bd0ff]" />
+              <button type="submit" className="w-full rounded-none border border-[#7bd0ff] bg-[#7bd0ff] py-2 font-semibold text-[#00354a] hover:bg-[#a7e0ff]">
                 Save Contact to CRM
               </button>
             </form>

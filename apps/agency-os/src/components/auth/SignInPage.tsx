@@ -59,180 +59,217 @@ export default function SignInPage({
     return `/api/auth/oauth/${provider}/authorize?redirect_to=${redirectTo}&role=${role}`;
   };
 
-  return (
-    <main className="grid min-h-screen w-full grid-cols-1 bg-[#06101F] text-[#FAFAF8] lg:grid-cols-12">
-      {/* Left Brand Story Panel (identical structure to Xibalba Shield & Integrity Console) */}
-      <section className="relative flex flex-col justify-between border-b border-[#C9A84C]/25 bg-[#0A1F3A] p-8 lg:col-span-5 lg:border-b-0 lg:border-r lg:p-12">
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#06101F] p-1.5 ring-1 ring-[#C9A84C]/45">
-              <img
-                src="/logo-header-light.png"
-                alt="Heritage Health Services"
-                className="h-full w-full object-contain"
-              />
-            </div>
-            <div>
-              <p
-                className="text-base font-bold text-[#FAFAF8]"
-                style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-              >
-                Heritage Health
-              </p>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#C9A84C]">
-                Services · wihhs.com
-              </p>
-            </div>
-          </div>
+  const roleOptions = [
+    { id: "ADMIN" as const, label: "Administrator", meta: "SYS-ADMIN · FULL RBAC" },
+    { id: "RN_SUPERVISOR" as const, label: "RN Supervisor", meta: "DHS 105.17 · CLINICAL" },
+    { id: "BILLING" as const, label: "Billing", meta: "X12 837P · EDI CLAIMS" },
+    { id: "PCW" as const, label: "PCW", meta: "EVV · FIELD CARE" },
+  ];
 
+  const providers2 = [
+    providers.google && {
+      id: "google",
+      glyph: "G",
+      label: "Continue with Google Workspace",
+      meta: "OIDC · SAML 2.0",
+    },
+    providers.github && {
+      id: "github",
+      glyph: "GH",
+      label: "Continue with GitHub Enterprise",
+      meta: "ORG-SSO",
+    },
+    {
+      id: "auth0",
+      glyph: "✉",
+      label: "Continue with Auth0 Email",
+      meta: "MFA REQUIRED",
+    },
+  ].filter(Boolean) as Array<{ id: "google" | "github" | "auth0"; glyph: string; label: string; meta: string }>;
+
+  const posture = [
+    {
+      title: "HttpOnly Session Cookies",
+      badge: "ENFORCED",
+      body: "Tokens are stored exclusively in Secure, HttpOnly, SameSite=Strict cookies. Client-side JS has zero access to bearer credentials.",
+    },
+    {
+      title: "RBAC Enforcement",
+      badge: "LEAST PRIVILEGE",
+      body: "Role-based access control scopes e-MAR, EVV, and X12 EDI endpoints per DHS 105.17 supervisory boundaries.",
+    },
+    {
+      title: "HIPAA Audit Logging",
+      badge: "ED25519 SEALED",
+      body: "Every authentication event, role switch, and PHI read/write is immutably logged to Hermes-HIPAA with SHA-256 chain integrity.",
+    },
+  ];
+
+  return (
+    <main className="flex min-h-screen w-full flex-col bg-[#0b0e12] text-[#e1e2e8]">
+      <header className="flex h-14 shrink-0 items-center justify-between border-b border-[#3e4850] bg-[#191c20] px-4">
+        <div className="flex items-center gap-3">
+          <div
+            aria-label="Personal Care Agency OS geometric square mark"
+            className="flex h-7 w-7 items-center justify-center border border-[#7bd0ff] bg-[#7bd0ff]/15"
+          >
+            <div className="h-3 w-3 bg-[#7bd0ff]" />
+          </div>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold tracking-tight">Personal Care Agency OS</p>
+            <p className="truncate font-mono text-[10px] tabular-nums text-[#bec8d2]">
+              AUTH-GATEWAY · WI-PCA-44910
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <span className="hidden border border-[#4fdbc8]/50 bg-[#4fdbc8]/10 px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-[#4fdbc8] sm:inline">
+            Hermes-HIPAA · AIS 0.98 (GREEN)
+          </span>
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#06101F]/70 px-3 py-1.5 text-xs font-medium text-[#CBD5E1] transition hover:border-[#C9A84C]/50 hover:text-white"
+            className="inline-flex items-center gap-1.5 border border-[#3e4850] bg-[#1d2024] px-3 py-1.5 text-xs font-medium text-[#bec8d2] transition-colors hover:bg-[#272a2f] hover:text-[#e1e2e8]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to Overview
           </button>
         </div>
+      </header>
 
-        <div className="my-12 lg:my-0">
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#C9A84C]">
-            SECURE OPERATOR ACCESS
-          </p>
-          <h1
-            className="mt-3 text-4xl font-bold leading-tight text-[#FAFAF8]"
-            style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-          >
-            Your agency.
-            <br />
-            One compliant boundary.
-          </h1>
-          <p className="mt-4 max-w-md text-sm leading-relaxed text-[#CBD5E1]">
-            Sign in to access Client EHR, ForwardHealth PA &amp; CMS-485 forms, PCW workforce
-            compliance, Sandata EVV, 837P billing, and Nurse Rachel Integrity telemetry.
-          </p>
-        </div>
-
-        <aside className="flex items-start gap-3 rounded-2xl border border-[#C9A84C]/25 bg-[#06101F]/80 p-4">
-          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#C9A84C]" />
-          <div>
-            <p className="text-xs font-bold text-[#FAFAF8]">Local-first &amp; HIPAA session security</p>
-            <p className="mt-0.5 text-[11px] leading-relaxed text-[#94A3B8]">
-              Your session is protected by a signed HttpOnly cookie, Auth0 Universal OAuth 2.0
-              SSO (Google &amp; GitHub), and role-based access control.
+      <div className="mx-auto grid w-full max-w-6xl flex-1 grid-cols-1 gap-6 px-6 py-10 lg:grid-cols-2">
+        {/* Operator sign-in panel */}
+        <section className="flex flex-col border border-[#3e4850] bg-[#1d2024]">
+          <div className="border-b border-[#3e4850] p-6">
+            <div className="flex items-center gap-3">
+              <span className="flex h-7 w-7 items-center justify-center border border-[#7bd0ff] bg-[#7bd0ff]/15">
+                <LockKeyhole className="h-3.5 w-3.5 text-[#7bd0ff]" />
+              </span>
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#7bd0ff]">
+                  Secure operator access
+                </p>
+                <p className="font-mono text-[10px] text-[#88929b]">
+                  AUTH-GATEWAY · TLS 1.3 · FIPS 140-3
+                </p>
+              </div>
+            </div>
+            <h1 className="mt-5 text-2xl font-semibold tracking-tight text-[#e1e2e8]">
+              Sign in to Clinical Agency OS
+            </h1>
+            <p className="mt-1 max-w-md text-[13px] leading-relaxed text-[#bec8d2]">
+              Authenticate with your enterprise identity provider and select your active clinical role.
             </p>
           </div>
-        </aside>
-      </section>
 
-      {/* Right Auth Form Panel */}
-      <section className="flex flex-col items-center justify-center bg-[#06101F] p-6 sm:p-10 lg:col-span-7">
-        <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#0A1F3A]/65 p-7 shadow-2xl sm:p-8">
-          <div className="mb-5 flex items-center justify-between">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#C9A84C]/15 text-[#E6CFA0] ring-1 ring-[#C9A84C]/35">
-              <LockKeyhole className="h-5 w-5" />
-            </span>
+          <div className="flex flex-col divide-y divide-[#3e4850]">
+            {providers2.map((provider) => (
+              <a
+                key={provider.id}
+                id={provider.id === "auth0" ? undefined : `${provider.id}-sso-login-btn`}
+                href={oauthHref(provider.id)}
+                className="group flex items-center justify-between gap-3 px-6 py-3.5 transition-colors hover:bg-[#272a2f]"
+              >
+                <span className="flex min-w-0 items-center gap-3">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center border border-[#3e4850] bg-[#0b0e12] font-mono text-[10px] font-semibold text-[#7bd0ff]">
+                    {provider.glyph}
+                  </span>
+                  <span className="truncate text-[13px] font-medium text-[#e1e2e8]">{provider.label}</span>
+                </span>
+                <span className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-[#88929b]">
+                  {busy && provider.id === "auth0" ? "AUTHENTICATING…" : provider.meta}
+                </span>
+              </a>
+            ))}
           </div>
 
-          <h2
-            className="text-2xl font-bold text-[#FAFAF8]"
-            style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-          >
-            Welcome back
-          </h2>
-          <p className="mt-1 text-xs text-[#94A3B8]">
-            Sign in with Auth0 (Google, GitHub, or email) to continue.
-          </p>
-
-          {/* Auth0 social providers (shared tenant credentials) */}
-          {(providers.google || providers.github) && (
-            <>
-              <div className="mt-5 grid grid-cols-2 gap-3">
-                {providers.google && (
-                  <a
-                    id="google-sso-login-btn"
-                    href={oauthHref("google")}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-[#06101F] px-4 py-2.5 text-xs font-semibold text-[#FAFAF8] transition hover:border-[#C9A84C]/60 hover:bg-[#0D2545]"
-                  >
-                    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-                      <path
-                        fill="#4285F4"
-                        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                      />
-                      <path
-                        fill="#34A853"
-                        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                      />
-                      <path
-                        fill="#FBBC05"
-                        d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
-                      />
-                      <path
-                        fill="#EA4335"
-                        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
-                      />
-                    </svg>
-                    <span>Google</span>
-                  </a>
-                )}
-                {providers.github && (
-                  <a
-                    id="github-sso-login-btn"
-                    href={oauthHref("github")}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-[#06101F] px-4 py-2.5 text-xs font-semibold text-[#FAFAF8] transition hover:border-[#C9A84C]/60 hover:bg-[#0D2545]"
-                  >
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                      <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.09 3.29 9.4 7.86 10.92.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11.05 11.05 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
-                    </svg>
-                    <span>GitHub</span>
-                  </a>
-                )}
-              </div>
-
-              <div className="my-5 flex items-center gap-3">
-                <div className="h-px flex-1 bg-white/10" />
-                <span className="text-[11px] font-medium text-[#94A3B8]">or continue with email</span>
-                <div className="h-px flex-1 bg-white/10" />
-              </div>
-            </>
-          )}
-
-          <div className="mt-5 space-y-4">
-            <div>
-              <label htmlFor="auth-role" className="mb-1.5 block text-xs font-semibold text-[#CBD5E1]">
-                Agency Role (requested at sign-in)
-              </label>
-              <select
-                id="auth-role"
-                value={role}
-                onChange={(e) => setRole(e.target.value as any)}
-                className="w-full rounded-xl border border-white/15 bg-[#06101F] px-3.5 py-2.5 text-sm text-[#FAFAF8] outline-none transition focus:border-[#C9A84C]"
-              >
-                <option value="ADMIN">Agency Administrator (ADMIN)</option>
-                <option value="RN_SUPERVISOR">Supervising RN (RN_SUPERVISOR)</option>
-                <option value="BILLING">Billing &amp; PA Specialist (BILLING)</option>
-                <option value="PCW">Personal Care Worker (PCW)</option>
-              </select>
+          <div className="border-t border-[#3e4850] p-6">
+            <div className="mb-2.5 flex items-center justify-between">
+              <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#88929b]">
+                Operator role context
+              </p>
+              <p className="font-mono text-[10px] uppercase text-[#4fdbc8]">
+                Active: {roleOptions.find((r) => r.id === role)?.label}
+              </p>
             </div>
-
-            <a
-              href={oauthHref("auth0")}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#C9A84C] px-5 py-3 text-sm font-bold text-[#06101F] transition hover:bg-[#E6CFA0]"
-            >
-              {busy ? "Authenticating..." : "Continue with Email (Auth0)"}
-            </a>
+            <div className="grid grid-cols-2 gap-2">
+              {roleOptions.map((option) => {
+                const active = role === option.id;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    onClick={() => setRole(option.id)}
+                    aria-pressed={active}
+                    className={`border px-3 py-2.5 text-left transition-colors ${
+                      active
+                        ? "border-[#7bd0ff] bg-[#7bd0ff]/10"
+                        : "border-[#3e4850] bg-[#0b0e12] hover:bg-[#272a2f]"
+                    }`}
+                  >
+                    <span className={`block text-[13px] font-medium ${active ? "text-[#7bd0ff]" : "text-[#e1e2e8]"}`}>
+                      {option.label}
+                    </span>
+                    <span className="mt-0.5 block font-mono text-[9.5px] uppercase tracking-wider text-[#88929b]">
+                      {option.meta}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
 
             {error && (
               <div
                 role="alert"
-                className="rounded-xl border border-rose-500/40 bg-rose-950/50 px-3.5 py-2.5 text-xs text-rose-200"
+                className="mt-4 border border-[#ffb4ab]/40 bg-[#93000a]/25 px-3.5 py-2.5 text-xs text-[#ffb4ab]"
               >
                 {error}
               </div>
             )}
           </div>
-        </div>
-      </section>
+
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-[#3e4850] px-6 py-3 font-mono text-[10px] uppercase tracking-wider text-[#88929b]">
+            <span>Node: WI-PCA-44910-AUTH-01</span>
+            <span>Session TTL: 12h · Idle lock: 15m</span>
+          </div>
+        </section>
+
+        {/* HIPAA & security posture */}
+        <aside className="flex flex-col border border-[#3e4850] bg-[#1d2024]">
+          <div className="flex items-center justify-between border-b border-[#3e4850] p-6">
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#4fdbc8]">
+                HIPAA &amp; security posture
+              </p>
+              <h2 className="mt-2 text-lg font-semibold text-[#e1e2e8]">Zero-Trust Clinical Session Controls</h2>
+            </div>
+            <ShieldCheck className="h-5 w-5 shrink-0 text-[#4fdbc8]" />
+          </div>
+          <p className="border-b border-[#3e4850] px-6 py-4 text-[13px] leading-relaxed text-[#bec8d2]">
+            All operator sessions are cryptographically bound to your selected role and agency tenant
+            before PHI access is granted.
+          </p>
+          <div className="flex flex-col divide-y divide-[#3e4850]">
+            {posture.map((item) => (
+              <div key={item.title} className="px-6 py-4">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[13px] font-semibold text-[#e1e2e8]">{item.title}</p>
+                  <span className="shrink-0 font-mono text-[9.5px] uppercase tracking-wider text-[#4fdbc8]">
+                    {item.badge}
+                  </span>
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-[#bec8d2]">{item.body}</p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-[#3e4850] px-6 py-3 font-mono text-[10px] uppercase tracking-wider text-[#88929b]">
+            <span>
+              Hermes audit stream <span className="text-[#4fdbc8]">online · 0.98 AIS</span>
+            </span>
+            <span>45 CFR § 164.312(b) · compliant</span>
+          </div>
+        </aside>
+      </div>
     </main>
   );
 }

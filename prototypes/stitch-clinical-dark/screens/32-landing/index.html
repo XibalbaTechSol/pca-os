@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Personal Care Agency OS — Wisconsin Medicaid Compliance &amp; Clinical EHR</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary-container": "#00374d",
+            "tertiary-container": "#8e9db2",
+            "on-error": "#690005",
+            "on-secondary-container": "#003f38",
+            "on-secondary-fixed": "#00201c",
+            "tertiary-fixed-dim": "#b9c8de",
+            "surface": "#111418",
+            "on-secondary-fixed-variant": "#005048",
+            "on-primary-fixed": "#001e2c",
+            "on-surface": "#e1e2e8",
+            "tertiary": "#b9c8de",
+            "on-surface-variant": "#bec8d2",
+            "on-secondary": "#003731",
+            "on-error-container": "#ffdad6",
+            "background": "#111418",
+            "surface-tint": "#7bd0ff",
+            "surface-container-low": "#191c20",
+            "surface-dim": "#111418",
+            "primary-fixed-dim": "#7bd0ff",
+            "inverse-surface": "#e1e2e8",
+            "secondary-fixed": "#71f8e4",
+            "surface-container-lowest": "#0b0e12",
+            "surface-variant": "#32353a",
+            "inverse-on-surface": "#2e3135",
+            "surface-container-high": "#272a2f",
+            "surface-container-highest": "#32353a",
+            "secondary": "#4fdbc8",
+            "tertiary-fixed": "#d4e4fa",
+            "on-background": "#e1e2e8",
+            "error": "#ffb4ab",
+            "inverse-primary": "#00668a",
+            "outline-variant": "#3e4850",
+            "surface-bright": "#36393e",
+            "surface-container": "#1d2024",
+            "secondary-container": "#04b4a2",
+            "on-primary-fixed-variant": "#004c69",
+            "on-tertiary-container": "#263446",
+            "primary-container": "#00a7e0",
+            "primary": "#7bd0ff",
+            "outline": "#88929b",
+            "on-tertiary": "#233143",
+            "primary-fixed": "#c4e7ff",
+            "error-container": "#93000a",
+            "on-tertiary-fixed": "#0d1c2d",
+            "secondary-fixed-dim": "#4fdbc8",
+            "on-primary": "#00354a",
+            "on-tertiary-fixed-variant": "#39485a"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "IBM Plex Sans"
+            ],
+            "display": [
+              "IBM Plex Sans"
+            ],
+            "body": [
+              "Inter"
+            ],
+            "label": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+<aside class="hidden lg:flex fixed top-0 left-0 h-screen w-[248px] bg-surface-container-low border-r border-outline-variant flex-col justify-between z-40 rounded-none shadow-none">
+<div class="flex flex-col overflow-y-auto">
+<div class="h-14 px-4 flex items-center gap-3 border-b border-outline-variant shrink-0">
+<div aria-label="Personal Care Agency OS geometric square mark" class="w-7 h-7 bg-primary flex items-center justify-center shrink-0 rounded-none">
+<div class="w-3 h-3 border-2 border-on-primary rounded-none"></div>
+</div>
+<div class="min-w-0">
+<div class="font-headline font-semibold text-sm text-on-surface tracking-tight truncate">Personal Care Agency OS</div>
+<div class="font-label text-[10px] text-outline tabular-nums truncate">WI-PCA-44910 · Port 7001</div>
+</div>
+</div>
+<nav aria-label="Primary System Modules" class="py-3 flex flex-col gap-0.5">
+<div class="px-4 py-1.5 font-label text-[10px] uppercase tracking-wider text-outline">CLINICAL &amp; CARE</div>
+<a class="px-4 py-2 flex items-center gap-3 text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#hero">
+<span class="material-symbols-outlined text-[18px]" data-icon="assignment_ind">assignment_ind</span>
+<span class="truncate">Referrals &amp; Prior Auth</span>
+</a>
+<a class="px-4 py-2 flex items-center gap-3 text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#hero">
+<span class="material-symbols-outlined text-[18px]" data-icon="groups">groups</span>
+<span class="truncate">Client Roster</span>
+</a>
+<a class="px-4 py-2 flex items-center gap-3 text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#features">
+<span class="material-symbols-outlined text-[18px]" data-icon="medical_services">medical_services</span>
+<span class="truncate">Care Plans &amp; e-MAR</span>
+</a>
+<a class="px-4 py-2 flex items-center gap-3 text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#features">
+<span class="material-symbols-outlined text-[18px]" data-icon="schedule">schedule</span>
+<span class="truncate">EVV &amp; Scheduling</span>
+</a>
+<div class="px-4 pt-3 pb-1.5 font-label text-[10px] uppercase tracking-wider text-outline">COMMUNICATIONS</div>
+<a class="px-4 py-2 flex items-center gap-3 text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#features">
+<span class="material-symbols-outlined text-[18px]" data-icon="chat">chat</span>
+<span class="truncate">Secure Messaging</span>
+</a>
+<a class="px-4 py-2 flex items-center gap-3 text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#features">
+<span class="material-symbols-outlined text-[18px]" data-icon="fax">fax</span>
+<span class="truncate">Fax &amp; Documents</span>
+</a>
+<div class="px-4 pt-3 pb-1.5 font-label text-[10px] uppercase tracking-wider text-outline">OPERATIONS &amp; COMPLIANCE</div>
+<a class="px-4 py-2 flex items-center gap-3 text-sm bg-surface-container-high border-l-2 border-primary text-on-surface font-medium transition-colors duration-150" href="#compliance">
+<span class="material-symbols-outlined text-[18px] text-primary" data-icon="verified_user">verified_user</span>
+<span class="truncate">Compliance &amp; DHS 105.17</span>
+</a>
+<a class="px-4 py-2 flex items-center gap-3 text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#features">
+<span class="material-symbols-outlined text-[18px]" data-icon="receipt_long">receipt_long</span>
+<span class="truncate">Billing &amp; X12 EDI</span>
+</a>
+<a class="px-4 py-2 flex items-center gap-3 text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#metrics">
+<span class="material-symbols-outlined text-[18px]" data-icon="security">security</span>
+<span class="truncate">Audit &amp; Hermes Log</span>
+</a>
+</nav>
+</div>
+<div class="border-t border-outline-variant bg-surface-container-low shrink-0">
+<button class="w-full px-4 py-2.5 flex items-center justify-between text-xs font-label text-primary hover:bg-surface-container-high transition-colors duration-150 border-b border-outline-variant" type="button">
+<span class="truncate">Switch App · Agency Desktop :7001</span>
+<span class="material-symbols-outlined text-[16px]" data-icon="open_in_new">open_in_new</span>
+</button>
+<div class="px-4 py-3 flex items-center gap-2.5 text-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px] text-secondary shrink-0" data-icon="account_circle">account_circle</span>
+<span class="truncate">Patricia Nolan, RN, BSN · Supervising RN</span>
+</div>
+</div>
+</aside>
+<header class="fixed top-0 left-0 lg:left-[248px] right-0 h-14 bg-surface-container-low border-b border-outline-variant flex items-center justify-between px-6 z-30 rounded-none shadow-none">
+<div class="flex items-center gap-3 min-w-0">
+<div class="lg:hidden w-6 h-6 bg-primary flex items-center justify-center shrink-0 rounded-none">
+<div class="w-2.5 h-2.5 border-2 border-on-primary rounded-none"></div>
+</div>
+<div class="flex items-baseline gap-3 min-w-0">
+<span class="font-headline font-semibold text-base text-on-surface tracking-tight truncate">Personal Care Agency OS</span>
+<span class="hidden sm:inline font-label text-xs text-outline tabular-nums">WI-PCA-44910 · DHS 105.17</span>
+</div>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<div class="hidden md:flex items-center gap-2 px-2.5 py-1 border border-secondary text-secondary font-label text-[11px] tabular-nums rounded-none">
+<span class="w-1.5 h-1.5 bg-secondary inline-block"></span>
+<span>Hermes-HIPAA · AIS 0.98 (GREEN)</span>
+</div>
+<a class="px-3.5 py-1.5 bg-surface-container-high hover:bg-surface-variant border border-outline-variant text-on-surface font-headline font-medium text-xs tracking-tight transition-colors duration-150 rounded-none" href="#signin">
+        Sign In
+      </a>
+</div>
+</header>
+<main class="lg:pl-[248px] pt-14 min-h-screen flex flex-col justify-between">
+<div class="max-w-6xl w-full mx-auto px-6 py-12 lg:py-16 space-y-12">
+<section class="bg-surface-container border border-outline-variant p-8 lg:p-12 rounded-none" id="hero">
+<div class="flex flex-wrap items-center gap-3 mb-6">
+<span class="px-2 py-0.5 border border-primary text-primary font-label text-[11px] uppercase tracking-wider rounded-none">
+            WISCONSIN MEDICAID · T1019
+          </span>
+<span class="px-2 py-0.5 border border-outline-variant text-on-surface-variant font-label text-[11px] tabular-nums rounded-none">
+            FORWARDHEALTH EDI 837P / 835
+          </span>
+</div>
+<h1 class="font-headline font-semibold text-3xl sm:text-4xl lg:text-5xl text-on-surface tracking-tight leading-tight max-w-3xl">
+          Your agency. One compliant boundary.
+        </h1>
+<p class="mt-5 text-base text-on-surface-variant leading-relaxed max-w-2xl">
+          Purpose-built clinical operating system for Wisconsin Medicaid personal care agencies. Enforce DHS 105.17 supervisory timelines, automate Sandata EVV capture for T1019 units, and submit clean ForwardHealth 837P claims from a single audited workspace.
+        </p>
+<div class="mt-8 flex flex-wrap items-center gap-4">
+<a class="px-5 py-2.5 bg-primary hover:bg-primary-fixed-dim text-on-primary font-headline font-semibold text-sm tracking-tight transition-colors duration-150 rounded-none inline-flex items-center gap-2" href="#provision">
+<span>Request Agency Provisioning</span>
+<span class="material-symbols-outlined text-[18px]" data-icon="arrow_forward">arrow_forward</span>
+</a>
+<a class="px-5 py-2.5 bg-surface-container-high hover:bg-surface-variant border border-outline-variant text-on-surface font-headline font-medium text-sm tracking-tight transition-colors duration-150 rounded-none" href="#features">
+            Inspect Clinical Architecture
+          </a>
+</div>
+</section>
+<section aria-label="Core Platform Capabilities" id="features">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<article class="bg-surface-container border border-outline-variant p-6 flex flex-col justify-between rounded-none">
+<div>
+<div class="flex items-center justify-between mb-4">
+<span class="material-symbols-outlined text-[22px] text-primary" data-icon="medical_services">medical_services</span>
+<span class="font-label text-[11px] text-outline tabular-nums">DHS 105.17</span>
+</div>
+<h2 class="font-headline font-semibold text-lg text-on-surface tracking-tight">
+                Clinical EHR &amp; 60-day clocks
+              </h2>
+<p class="mt-2.5 text-sm text-on-surface-variant leading-relaxed">
+                Hard-coded supervisory visit countdowns, RN plan-of-care signatures, and e-MAR administration records with automated Day-61 lockout protection.
+              </p>
+</div>
+<div class="mt-6 pt-4 border-t border-outline-variant flex items-center justify-between font-label text-xs text-secondary tabular-nums">
+<span>SUPERVISORY LOCK</span>
+<span>60D / 00H</span>
+</div>
+</article>
+<article class="bg-surface-container border border-outline-variant p-6 flex flex-col justify-between rounded-none">
+<div>
+<div class="flex items-center justify-between mb-4">
+<span class="material-symbols-outlined text-[22px] text-primary" data-icon="receipt_long">receipt_long</span>
+<span class="font-label text-[11px] text-outline tabular-nums">X12 837P</span>
+</div>
+<h2 class="font-headline font-semibold text-lg text-on-surface tracking-tight">
+                Sandata EVV &amp; 837P billing
+              </h2>
+<p class="mt-2.5 text-sm text-on-surface-variant leading-relaxed">
+                Real-time GPS geofence verification, 8-minute rule T1019 unit rounding, and direct ForwardHealth 837P batch generation with 999/835 reconciliation.
+              </p>
+</div>
+<div class="mt-6 pt-4 border-t border-outline-variant flex items-center justify-between font-label text-xs text-secondary tabular-nums">
+<span>GEOFENCE RADIUS</span>
+<span>&lt; 64 FT</span>
+</div>
+</article>
+<article class="bg-surface-container border border-outline-variant p-6 flex flex-col justify-between rounded-none">
+<div>
+<div class="flex items-center justify-between mb-4">
+<span class="material-symbols-outlined text-[22px] text-primary" data-icon="verified_user">verified_user</span>
+<span class="font-label text-[11px] text-outline tabular-nums">HERMES-HIPAA</span>
+</div>
+<h2 class="font-headline font-semibold text-lg text-on-surface tracking-tight">
+                Nurse Rachel AI integrity
+              </h2>
+<p class="mt-2.5 text-sm text-on-surface-variant leading-relaxed">
+                Deterministic clinical chart auditing that flags missing prior-auth units, caregiver credential expirations, and documentation gaps before claim release.
+              </p>
+</div>
+<div class="mt-6 pt-4 border-t border-outline-variant flex items-center justify-between font-label text-xs text-secondary tabular-nums">
+<span>INTEGRITY SCORE</span>
+<span>AIS 0.98</span>
+</div>
+</article>
+</div>
+</section>
+<section aria-label="Operational Compliance Metrics" class="bg-surface-container border border-outline-variant rounded-none" id="metrics">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-outline-variant">
+<div class="p-6">
+<div class="font-label text-[11px] uppercase tracking-wider text-outline">837P First-Pass Rate</div>
+<div class="mt-2 font-label text-2xl font-semibold text-on-surface tabular-nums">99.94%</div>
+<div class="mt-1 font-label text-xs text-secondary">ForwardHealth Cleared</div>
+</div>
+<div class="p-6">
+<div class="font-label text-[11px] uppercase tracking-wider text-outline">DHS 105.17 Clock</div>
+<div class="mt-2 font-label text-2xl font-semibold text-on-surface tabular-nums">60 Days</div>
+<div class="mt-1 font-label text-xs text-on-surface-variant">Automated RN Lockout</div>
+</div>
+<div class="p-6">
+<div class="font-label text-[11px] uppercase tracking-wider text-outline">Sandata EVV Sync</div>
+<div class="mt-2 font-label text-2xl font-semibold text-on-surface tabular-nums">&lt; 1.2s</div>
+<div class="mt-1 font-label text-xs text-on-surface-variant">T1019 Unit Capture</div>
+</div>
+<div class="p-6">
+<div class="font-label text-[11px] uppercase tracking-wider text-outline">Audit Trail</div>
+<div class="mt-2 font-label text-2xl font-semibold text-on-surface tabular-nums">Ed25519</div>
+<div class="mt-1 font-label text-xs text-secondary">Immutable Hermes Log</div>
+</div>
+</div>
+</section>
+</div>
+<footer class="border-t border-outline-variant bg-surface-container-low px-6 py-6" id="compliance">
+<div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-outline font-label">
+<div>
+          Personal Care Agency OS · WI-PCA-44910 · DHS 105.17 &amp; ForwardHealth T1019 Compliant
+        </div>
+<div class="flex items-center gap-6">
+<a class="hover:text-on-surface transition-colors duration-150" href="#hero">HIPAA BAA</a>
+<a class="hover:text-on-surface transition-colors duration-150" href="#features">X12 837P Spec</a>
+<a class="hover:text-on-surface transition-colors duration-150" href="#metrics">Security</a>
+</div>
+</div>
+</footer>
+</main>
+  <script type="module" src="../../runtime/mongo-bridge.js"></script>
+</body></html>

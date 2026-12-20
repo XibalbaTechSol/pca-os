@@ -10,6 +10,9 @@ import React, { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { useAgencyStore } from "@/store/agencyStore";
 
+const INPUT_CLS =
+  "w-full border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-[13px] text-[#e1e2e8] placeholder-[#88929b] focus:border-[#7bd0ff] focus:outline-none";
+
 export default function SchedulingPayrollView() {
   const { pushToast, dashboard, openClientEhr, openStaffCrm, setActiveView } = useAgencyStore();
   const [tab, setTab] = useState<"schedule" | "payroll">("schedule");
@@ -73,55 +76,110 @@ export default function SchedulingPayrollView() {
     }
   }
 
+  const openShifts = shifts.filter((sh) => sh.status === "OPEN");
+  const boardCaregivers = Array.from(
+    new Set(shifts.map((sh) => sh.staff_name || "UNASSIGNED")),
+  );
+  const boardDates = Array.from(new Set(shifts.map((sh) => sh.shift_date))).sort().slice(0, 7);
+
   return (
-    <div className="mx-auto max-w-[1440px] space-y-5 p-5 lg:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="mx-auto max-w-[1680px] space-y-4 p-5 lg:p-6">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#3e4850] pb-3">
         <div>
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-sky-400">
-            Workforce Operations · Recurring Care Shifts & EVV Payroll
-          </span>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-100">
-            Master PCW Shift Scheduler & Payroll Export
+          <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#7bd0ff]">
+            Workforce Operations · Recurring Care Shifts &amp; EVV Payroll
+          </div>
+          <h1 className="mt-0.5 text-lg font-semibold tracking-tight text-[#e1e2e8]">
+            Master PCW Shift Scheduler &amp; Payroll Export
           </h1>
         </div>
-        <div className="flex items-center gap-1 rounded-xl bg-[#101820] p-1 text-xs ring-1 ring-slate-400/15">
+        <div className="flex items-center gap-1 border border-[#3e4850] bg-[#191c20] p-1 text-xs">
           <button
             type="button"
             onClick={() => setTab("schedule")}
-            className={`rounded-lg px-3 py-1.5 font-medium transition ${
-              tab === "schedule" ? "bg-sky-500 text-slate-950" : "text-slate-400 hover:text-slate-100"
+            className={`px-3 py-1.5 font-mono text-[11px] uppercase tracking-wide transition ${
+              tab === "schedule"
+                ? "border-l-2 border-[#7bd0ff] bg-[#272a2f] text-[#e1e2e8]"
+                : "text-[#bec8d2] hover:bg-[#272a2f] hover:text-[#e1e2e8]"
             }`}
           >
-            Master Shift Schedule ({shifts.length} · {openCount} Open)
+            Shift Board
           </button>
           <button
             type="button"
             onClick={() => setTab("payroll")}
-            className={`rounded-lg px-3 py-1.5 font-medium transition ${
-              tab === "payroll" ? "bg-sky-500 text-slate-950" : "text-slate-400 hover:text-slate-100"
+            className={`px-3 py-1.5 font-mono text-[11px] uppercase tracking-wide transition ${
+              tab === "payroll"
+                ? "border-l-2 border-[#7bd0ff] bg-[#272a2f] text-[#e1e2e8]"
+                : "text-[#bec8d2] hover:bg-[#272a2f] hover:text-[#e1e2e8]"
             }`}
           >
-            EVV Payroll & ADP/Gusto Export
+            Payroll Summary
           </button>
         </div>
       </div>
 
+      {/* Operations KPI Strip */}
+      <section aria-label="Operations KPI Strip" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="border border-[#3e4850] bg-[#1d2024] p-3.5">
+          <div className="mb-1.5 flex items-center justify-between">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-[#bec8d2]">Scheduled Shifts</span>
+            <CalendarClock className="h-4 w-4 text-[#7bd0ff]" />
+          </div>
+          <div className="font-mono text-2xl font-semibold tabular-nums text-[#e1e2e8]">{shifts.length}</div>
+          <div className="mt-1 font-mono text-[11px] tabular-nums text-[#88929b]">T1019 · WI DHS 105.17</div>
+        </div>
+        <div className="border border-[#3e4850] bg-[#1d2024] p-3.5">
+          <div className="mb-1.5 flex items-center justify-between">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-[#bec8d2]">Open Shifts</span>
+            <CalendarClock className="h-4 w-4 text-[#7bd0ff]" />
+          </div>
+          <div className="font-mono text-2xl font-semibold tabular-nums text-[#7bd0ff]">{openCount} Unassigned</div>
+          <div className="mt-1 font-mono text-[11px] tabular-nums text-[#88929b]">Coverage board · dispatch queue</div>
+        </div>
+        <div className="border border-[#3e4850] bg-[#1d2024] p-3.5">
+          <div className="mb-1.5 flex items-center justify-between">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-[#bec8d2]">Overtime Warnings</span>
+            <DollarSign className="h-4 w-4 text-[#e0b252]" />
+          </div>
+          <div className="font-mono text-2xl font-semibold tabular-nums text-[#e0b252]">{payroll?.total_overtime_hours ?? 0} hrs</div>
+          <div className="mt-1 font-mono text-[11px] tabular-nums text-[#e0b252]">&gt;40h · 1.5x rate</div>
+        </div>
+        <div className="border border-[#3e4850] bg-[#1d2024] p-3.5">
+          <div className="mb-1.5 flex items-center justify-between">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-[#bec8d2]">Current Pay Period Gross</span>
+            <DollarSign className="h-4 w-4 text-[#4fdbc8]" />
+          </div>
+          <div className="font-mono text-2xl font-semibold tabular-nums text-[#4fdbc8]">
+            ${(payroll?.total_gross_payout ?? 0).toFixed(2)}
+          </div>
+          <div className="mt-1 font-mono text-[11px] tabular-nums text-[#88929b]">
+            {payroll?.pay_period ?? "Current period"} · {payroll?.employees.length ?? 0} PCWs
+          </div>
+        </div>
+      </section>
+
       {tab === "schedule" ? (
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-          <section className="space-y-3 rounded-2xl border border-slate-400/15 bg-[#101820] p-5 text-xs lg:col-span-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <CalendarClock className="h-4 w-4 text-sky-400" />
-                <h2 className="text-sm font-bold text-slate-100">Recurring & Open PCW Shifts</h2>
+        <section className="grid grid-cols-1 items-start gap-4 xl:grid-cols-12">
+          {/* Week Schedule Board by Caregiver */}
+          <div className="border border-[#3e4850] bg-[#1d2024] xl:col-span-9">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#3e4850] bg-[#191c20] px-4 py-2.5">
+              <div className="flex items-center gap-2.5">
+                <h2 className="text-sm font-semibold tracking-tight text-[#e1e2e8]">Week Schedule Board by Caregiver</h2>
+                <span className="border border-[#3e4850] bg-[#272a2f] px-2 py-0.5 font-mono text-[11px] tabular-nums text-[#bec8d2]">
+                  {shifts.length} shifts
+                </span>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 {(["ALL", "SCHEDULED", "OPEN"] as const).map((st) => (
                   <button
                     key={st}
                     type="button"
                     onClick={() => setStatusFilter(st)}
-                    className={`rounded-lg px-2.5 py-1 text-[11px] font-medium ${
-                      statusFilter === st ? "bg-sky-500/20 text-sky-300" : "bg-slate-800 text-slate-400"
+                    className={`px-2.5 py-1 font-mono text-[11px] uppercase tracking-wide ${
+                      statusFilter === st
+                        ? "border-l-2 border-[#7bd0ff] bg-[#272a2f] text-[#e1e2e8]"
+                        : "text-[#bec8d2] hover:bg-[#272a2f]"
                     }`}
                   >
                     {st}
@@ -130,222 +188,273 @@ export default function SchedulingPayrollView() {
                 <button
                   type="button"
                   onClick={() => void loadAll()}
-                  className="rounded-lg bg-slate-800 p-1.5 text-slate-300"
+                  className="border border-[#3e4850] bg-[#272a2f] p-1.5 text-[#bec8d2] hover:border-[#88929b] hover:text-[#e1e2e8]"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
                 </button>
               </div>
             </div>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[880px] border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-[#3e4850] bg-[#191c20] font-mono text-[11px] uppercase text-[#88929b]">
+                    <th className="w-44 border-r border-[#3e4850] px-3 py-2 font-medium">Caregiver (PCW)</th>
+                    {boardDates.map((d) => (
+                      <th key={d} className="border-r border-[#3e4850] px-2 py-2 font-medium tabular-nums">
+                        {String(d).slice(5)}
+                      </th>
+                    ))}
+                    <th className="w-28 px-3 py-2 text-right font-medium">Weekly</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#3e4850] text-[12px]">
+                  {boardCaregivers.map((cg) => {
+                    const rowShifts = shifts.filter((sh) => (sh.staff_name || "UNASSIGNED") === cg);
+                    return (
+                      <tr key={cg} className="transition-colors hover:bg-[#272a2f]/50">
+                        <td className="border-r border-[#3e4850] p-2.5 align-top">
+                          <div className="font-medium text-[#e1e2e8]">{cg}</div>
+                          <div className="font-mono text-[10px] tabular-nums text-[#88929b]">
+                            {rowShifts.length} shift{rowShifts.length === 1 ? "" : "s"}
+                          </div>
+                        </td>
+                        {boardDates.map((d) => {
+                          const cell = rowShifts.filter((sh) => sh.shift_date === d);
+                          return (
+                            <td key={d} className="border-r border-[#3e4850] p-1.5 align-top">
+                              {cell.length === 0 ? (
+                                <div className="py-3 text-center font-mono text-[10px] text-[#88929b]">OFF</div>
+                              ) : (
+                                cell.map((sh) => (
+                                  <button
+                                    key={sh.id}
+                                    type="button"
+                                    onClick={() => openClientEhr(sh.client_id)}
+                                    className={`mb-1 block w-full border-l-2 bg-[#272a2f] p-1.5 text-left transition-colors hover:bg-[#32353a] ${
+                                      sh.status === "OPEN" ? "border-l-[#e0b252]" : "border-l-[#7bd0ff]"
+                                    }`}
+                                  >
+                                    <div className="truncate font-medium text-[#e1e2e8]">{sh.client_name}</div>
+                                    <div className="font-mono text-[10px] tabular-nums text-[#bec8d2]">
+                                      {sh.start_time}–{sh.end_time}
+                                    </div>
+                                  </button>
+                                ))
+                              )}
+                            </td>
+                          );
+                        })}
+                        <td className="px-2.5 py-2 align-top text-right">
+                          <div className="font-mono text-xs font-semibold tabular-nums text-[#e1e2e8]">{rowShifts.length}</div>
+                          <div className="font-mono text-[10px] text-[#4fdbc8]">T1019</div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
 
-            <div className="space-y-2">
-              {shifts.map((sh) => (
-                <div
-                  key={sh.id}
-                  className={`flex flex-wrap items-center justify-between gap-3 rounded-xl p-3.5 ${
-                    sh.status === "OPEN"
-                      ? "border border-amber-500/35 bg-amber-950/20"
-                      : "bg-[#0b1117]"
-                  }`}
-                >
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => openClientEhr(sh.client_id)}
-                        className="font-semibold text-sky-300 hover:underline"
-                      >
-                        {sh.client_name}
-                      </button>
-                      <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
-                        {sh.service_code}
-                      </span>
-                      <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-400">
-                        {sh.recurrence}
-                      </span>
-                    </div>
-                    <p className="mt-0.5 text-[11px] text-slate-400">
-                      {sh.shift_date} · {sh.start_time}–{sh.end_time} ·{" "}
-                      {sh.staff_id ? (
+          {/* Open-Shift Queue + New Shift Form */}
+          <aside className="flex flex-col gap-4 xl:col-span-3">
+            <div className="border border-[#3e4850] bg-[#1d2024]">
+              <div className="flex items-center justify-between border-b border-[#3e4850] bg-[#191c20] px-4 py-2.5">
+                <h2 className="text-sm font-semibold tracking-tight text-[#e1e2e8]">Open-Shift Queue</h2>
+                <span className="border border-[#7bd0ff]/50 bg-[#7bd0ff]/10 px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-[#7bd0ff]">
+                  {openCount} OPEN
+                </span>
+              </div>
+              <div className="divide-y divide-[#3e4850]">
+                {openShifts.length === 0 ? (
+                  <div className="p-4 font-mono text-[11px] text-[#88929b]">No open shifts in queue.</div>
+                ) : (
+                  openShifts.map((sh) => (
+                    <div key={sh.id} className="p-3 transition-colors hover:bg-[#272a2f]/50">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <div className="text-[13px] font-medium text-[#e1e2e8]">{sh.client_name}</div>
+                          <div className="font-mono text-[11px] tabular-nums text-[#bec8d2]">
+                            {sh.shift_date} · {sh.start_time}–{sh.end_time}
+                          </div>
+                        </div>
+                        <span className="border border-[#e0b252]/50 px-1.5 py-0.5 font-mono text-[10px] text-[#e0b252]">
+                          {sh.service_code}
+                        </span>
+                      </div>
+                      <div className="mt-2.5 flex items-center justify-between">
+                        <span className="font-mono text-[10px] text-[#88929b]">{sh.recurrence}</span>
                         <button
                           type="button"
-                          onClick={() => openStaffCrm(sh.staff_id)}
-                          className="text-emerald-300 hover:underline"
+                          onClick={async () => {
+                            await api.broadcastOpenShift(sh.id);
+                            pushToast("Broadcasted open shift to #dispatch-evv team chat!", "success");
+                          }}
+                          className="inline-flex items-center gap-1 border border-[#7bd0ff] bg-[#272a2f] px-2.5 py-1 text-[11px] font-medium text-[#7bd0ff] transition-colors hover:bg-[#7bd0ff]/10"
                         >
-                          {sh.staff_name}
+                          <Megaphone className="h-3 w-3" />
+                          Broadcast
                         </button>
-                      ) : (
-                        <strong className="text-amber-300">UNASSIGNED / OPEN SHIFT</strong>
-                      )}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-1.5">
-                    {sh.status === "OPEN" && (
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          await api.broadcastOpenShift(sh.id);
-                          pushToast("Broadcasted open shift to #dispatch-evv team chat!", "success");
-                        }}
-                        className="inline-flex items-center gap-1 rounded-lg bg-amber-400 px-2.5 py-1 text-[11px] font-semibold text-slate-950 hover:bg-amber-300"
-                      >
-                        <Megaphone className="h-3 w-3" />
-                        Broadcast Shift
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => setActiveView("evv")}
-                      className="rounded-lg bg-slate-800 px-2.5 py-1 text-[11px] text-sky-300 hover:bg-slate-700"
-                    >
-                      EVV Console
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <section className="rounded-2xl border border-slate-400/15 bg-[#101820] p-5 text-xs">
-            <h2 className="mb-3 text-sm font-bold text-slate-100">Schedule New PCW Shift</h2>
-            <form onSubmit={handleCreateShift} className="space-y-2.5">
-              <select
-                value={newShift.client_id}
-                onChange={(e) => setNewShift((f) => ({ ...f, client_id: e.target.value }))}
-                className="w-full rounded-xl border border-slate-400/20 bg-[#0b1117] px-3 py-2 text-slate-100"
-              >
-                {(dashboard?.new_clients ?? []).map((c) => (
-                  <option key={c.id} value={c.id}>{c.name}</option>
-                ))}
-              </select>
-              <select
-                value={newShift.staff_id}
-                onChange={(e) => setNewShift((f) => ({ ...f, staff_id: e.target.value }))}
-                className="w-full rounded-xl border border-slate-400/20 bg-[#0b1117] px-3 py-2 text-slate-100"
-              >
-                <option value="">-- Post as OPEN SHIFT --</option>
-                {staff.map((s) => (
-                  <option key={s.id} value={s.id}>{s.name} ({s.role})</option>
-                ))}
-              </select>
-              <input
-                type="date"
-                value={newShift.shift_date}
-                onChange={(e) => setNewShift((f) => ({ ...f, shift_date: e.target.value }))}
-                className="w-full rounded-xl border border-slate-400/20 bg-[#0b1117] px-3 py-2 text-slate-100"
-              />
-              <div className="grid grid-cols-2 gap-2">
-                <input
-                  type="time"
-                  value={newShift.start_time}
-                  onChange={(e) => setNewShift((f) => ({ ...f, start_time: e.target.value }))}
-                  className="rounded-xl border border-slate-400/20 bg-[#0b1117] px-3 py-2 text-slate-100"
-                />
-                <input
-                  type="time"
-                  value={newShift.end_time}
-                  onChange={(e) => setNewShift((f) => ({ ...f, end_time: e.target.value }))}
-                  className="rounded-xl border border-slate-400/20 bg-[#0b1117] px-3 py-2 text-slate-100"
-                />
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
-              <select
-                value={newShift.recurrence}
-                onChange={(e) => setNewShift((f) => ({ ...f, recurrence: e.target.value }))}
-                className="w-full rounded-xl border border-slate-400/20 bg-[#0b1117] px-3 py-2 text-slate-100"
-              >
-                <option value="Mon/Wed/Fri">Recurring: Mon/Wed/Fri</option>
-                <option value="Tue/Thu">Recurring: Tue/Thu</option>
-                <option value="Daily">Recurring: Daily</option>
-                <option value="One-Time">One-Time Shift</option>
-              </select>
-              <button
-                type="submit"
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-sky-500 py-2 font-semibold text-slate-950 hover:bg-sky-400"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                Save Shift
-              </button>
-            </form>
-          </section>
-        </div>
+              <div className="border-t border-[#3e4850] p-3">
+                <button
+                  type="button"
+                  onClick={() => setActiveView("evv")}
+                  className="w-full border border-[#3e4850] px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-wide text-[#bec8d2] transition-colors hover:border-[#7bd0ff]/60 hover:text-[#7bd0ff]"
+                >
+                  Open EVV Console
+                </button>
+              </div>
+            </div>
+
+            <div className="border border-[#3e4850] bg-[#1d2024] p-4 text-xs">
+              <h2 className="mb-3 text-sm font-semibold tracking-tight text-[#e1e2e8]">Schedule New PCW Shift</h2>
+              <form onSubmit={handleCreateShift} className="space-y-2.5">
+                <select
+                  value={newShift.client_id}
+                  onChange={(e) => setNewShift((f) => ({ ...f, client_id: e.target.value }))}
+                  className={INPUT_CLS}
+                >
+                  {(dashboard?.new_clients ?? []).map((c) => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
+                </select>
+                <select
+                  value={newShift.staff_id}
+                  onChange={(e) => setNewShift((f) => ({ ...f, staff_id: e.target.value }))}
+                  className={INPUT_CLS}
+                >
+                  <option value="">-- Post as OPEN SHIFT --</option>
+                  {staff.map((s) => (
+                    <option key={s.id} value={s.id}>{s.name} ({s.role})</option>
+                  ))}
+                </select>
+                <input
+                  type="date"
+                  value={newShift.shift_date}
+                  onChange={(e) => setNewShift((f) => ({ ...f, shift_date: e.target.value }))}
+                  className={`${INPUT_CLS} font-mono tabular-nums`}
+                />
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="time"
+                    value={newShift.start_time}
+                    onChange={(e) => setNewShift((f) => ({ ...f, start_time: e.target.value }))}
+                    className={`${INPUT_CLS} font-mono tabular-nums`}
+                  />
+                  <input
+                    type="time"
+                    value={newShift.end_time}
+                    onChange={(e) => setNewShift((f) => ({ ...f, end_time: e.target.value }))}
+                    className={`${INPUT_CLS} font-mono tabular-nums`}
+                  />
+                </div>
+                <select
+                  value={newShift.recurrence}
+                  onChange={(e) => setNewShift((f) => ({ ...f, recurrence: e.target.value }))}
+                  className={INPUT_CLS}
+                >
+                  <option value="Mon/Wed/Fri">Recurring: Mon/Wed/Fri</option>
+                  <option value="Tue/Thu">Recurring: Tue/Thu</option>
+                  <option value="Daily">Recurring: Daily</option>
+                  <option value="One-Time">One-Time Shift</option>
+                </select>
+                <button
+                  type="submit"
+                  className="inline-flex w-full items-center justify-center gap-1.5 bg-[#7bd0ff] py-2 font-semibold text-[#00354a] transition-colors hover:bg-[#a7e0ff]"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Save Shift
+                </button>
+              </form>
+            </div>
+          </aside>
+        </section>
       ) : (
-        <div className="space-y-4">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-slate-400/15 bg-[#101820] p-4">
-              <div className="text-[11px] text-slate-400">Verified Regular Hours</div>
-              <div className="mt-1 text-2xl font-bold text-slate-100">
-                {payroll?.total_regular_hours ?? 0} hrs
-              </div>
+        <section aria-label="Payroll Summary Table" className="border border-[#3e4850] bg-[#1d2024]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#3e4850] bg-[#191c20] px-4 py-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h2 className="text-sm font-semibold tracking-tight text-[#e1e2e8]">Payroll Summary</h2>
+              <span className="font-mono text-[11px] tabular-nums text-[#bec8d2]">
+                Pay Period: {payroll?.pay_period ?? "Current"} · OT: 1.5x
+              </span>
             </div>
-            <div className="rounded-xl border border-slate-400/15 bg-[#101820] p-4">
-              <div className="text-[11px] text-slate-400">Overtime Hours (1.5x &gt;40h)</div>
-              <div className="mt-1 text-2xl font-bold text-amber-300">
-                {payroll?.total_overtime_hours ?? 0} hrs
-              </div>
-            </div>
-            <div className="flex items-center justify-between rounded-xl border border-slate-400/15 bg-[#101820] p-4">
-              <div>
-                <div className="text-[11px] text-slate-400">Estimated Gross + Mileage</div>
-                <div className="mt-1 text-2xl font-bold text-emerald-300">
-                  ${(payroll?.total_gross_payout ?? 0).toFixed(2)}
-                </div>
-              </div>
+            <div className="flex items-center gap-2.5">
+              <span className="font-mono text-[11px] tabular-nums text-[#4fdbc8]">EVV-to-Payroll Sync: LIVE</span>
               <a
                 href="/api/operations/payroll/export.csv"
                 download="agency-payroll-adp-gusto.csv"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-400"
+                className="inline-flex items-center gap-1.5 border border-[#4fdbc8] bg-[#4fdbc8]/10 px-3 py-1.5 text-xs font-semibold text-[#4fdbc8] transition-colors hover:bg-[#4fdbc8]/20"
               >
                 <Download className="h-3.5 w-3.5" />
                 Export ADP / Gusto CSV
               </a>
             </div>
           </div>
-
-          <div className="overflow-x-auto rounded-xl border border-slate-400/15 bg-[#101820]">
-            <table className="w-full min-w-[820px] border-collapse text-left text-xs">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[880px] border-collapse text-left">
               <thead>
-                <tr className="border-b border-slate-400/15 bg-[#15202b] text-[10px] uppercase text-slate-400">
-                  <th className="px-4 py-3">Emp ID</th>
-                  <th className="px-4 py-3">Employee</th>
-                  <th className="px-4 py-3">Verified Shifts</th>
-                  <th className="px-4 py-3">Reg Hrs</th>
-                  <th className="px-4 py-3">OT Hrs</th>
-                  <th className="px-4 py-3">Rate</th>
-                  <th className="px-4 py-3">Mileage</th>
-                  <th className="px-4 py-3 text-right">Total Payout</th>
+                <tr className="border-b border-[#3e4850] bg-[#191c20] font-mono text-[11px] uppercase text-[#88929b]">
+                  <th className="px-4 py-2 font-medium">Pay Period</th>
+                  <th className="px-4 py-2 font-medium">Caregiver</th>
+                  <th className="px-4 py-2 text-right font-medium">Gross Hours</th>
+                  <th className="px-4 py-2 text-right font-medium">OT Hours</th>
+                  <th className="px-4 py-2 text-right font-medium">Mileage</th>
+                  <th className="px-4 py-2 text-right font-medium">Gross Pay</th>
+                  <th className="px-4 py-2 text-right font-medium">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-400/10">
+              <tbody className="divide-y divide-[#3e4850] text-[13px]">
                 {(payroll?.employees ?? []).map((emp) => (
-                  <tr key={emp.staff_id} className="hover:bg-slate-800/40">
-                    <td className="px-4 py-2.5 font-mono text-[11px] text-sky-300">
-                      {emp.employee_number}
+                  <tr key={emp.staff_id} className="transition-colors hover:bg-[#272a2f]/50">
+                    <td className="px-4 py-2.5 font-mono text-xs tabular-nums text-[#bec8d2]">
+                      {payroll?.pay_period ?? "Current"}
                     </td>
                     <td className="px-4 py-2.5">
                       <button
                         type="button"
                         onClick={() => openStaffCrm(emp.staff_id)}
-                        className="font-semibold text-slate-100 hover:text-sky-300 hover:underline"
+                        className="font-medium text-[#e1e2e8] hover:text-[#7bd0ff] hover:underline"
                       >
                         {emp.name}
                       </button>
-                      <div className="text-[10px] text-slate-500">{emp.role}</div>
+                      <div className="font-mono text-[10px] text-[#88929b]">
+                        {emp.employee_number} · {emp.role}
+                      </div>
                     </td>
-                    <td className="px-4 py-2.5 text-slate-300">{emp.verified_shifts}</td>
-                    <td className="px-4 py-2.5 text-slate-200">{emp.regular_hours}</td>
-                    <td className="px-4 py-2.5 text-amber-300">{emp.overtime_hours}</td>
-                    <td className="px-4 py-2.5 text-slate-300">${emp.hourly_rate}/hr</td>
-                    <td className="px-4 py-2.5 text-slate-300">${emp.mileage_reimbursement.toFixed(2)}</td>
-                    <td className="px-4 py-2.5 text-right font-bold text-emerald-300">
-                      <DollarSign className="inline h-3 w-3" />
-                      {emp.total_payout.toFixed(2)}
+                    <td className="px-4 py-2.5 text-right font-mono text-xs tabular-nums text-[#e1e2e8]">
+                      {Number(emp.regular_hours).toFixed(2)}h
+                    </td>
+                    <td className={`px-4 py-2.5 text-right font-mono text-xs tabular-nums ${Number(emp.overtime_hours) > 0 ? "text-[#ffb4ab]" : "text-[#bec8d2]"}`}>
+                      {Number(emp.overtime_hours).toFixed(2)}h
+                    </td>
+                    <td className="px-4 py-2.5 text-right font-mono text-xs tabular-nums text-[#bec8d2]">
+                      ${Number(emp.mileage_reimbursement).toFixed(2)}
+                    </td>
+                    <td className="px-4 py-2.5 text-right font-mono text-xs font-semibold tabular-nums text-[#e1e2e8]">
+                      ${Number(emp.total_payout).toFixed(2)}
+                    </td>
+                    <td className="px-4 py-2.5 text-right">
+                      {Number(emp.overtime_hours) > 0 ? (
+                        <span className="border border-[#ffb4ab]/40 bg-[#93000a]/40 px-2 py-0.5 font-mono text-[10px] uppercase text-[#ffb4ab]">
+                          OT Review
+                        </span>
+                      ) : (
+                        <span className="border border-[#4fdbc8]/50 bg-[#4fdbc8]/10 px-2 py-0.5 font-mono text-[10px] uppercase text-[#4fdbc8]">
+                          Verified
+                        </span>
+                      )}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-        </div>
+        </section>
       )}
     </div>
   );

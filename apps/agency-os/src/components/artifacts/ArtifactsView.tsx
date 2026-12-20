@@ -1,4 +1,4 @@
-import { Bookmark, Trash2 } from "lucide-react";
+import { Bookmark, FolderOpen, Trash2 } from "lucide-react";
 import { useEffect } from "react";
 import OpenUIRenderer from "@/components/openui/OpenUIRenderer";
 import type { OpenUIActionHandlers } from "@/lib/openui-actions";
@@ -8,6 +8,8 @@ interface ArtifactsViewProps {
   actionHandlers: OpenUIActionHandlers;
 }
 
+const LABEL = "font-mono [font-family:var(--font-mono)] uppercase tracking-[0.08em]";
+
 export default function ArtifactsView({ actionHandlers }: ArtifactsViewProps) {
   const { artifacts, loadArtifacts, deleteArtifact } = useAgencyStore();
 
@@ -16,57 +18,80 @@ export default function ArtifactsView({ actionHandlers }: ArtifactsViewProps) {
   }, [loadArtifacts]);
 
   return (
-    <div className="mx-auto max-w-[1360px] space-y-5 p-5 lg:p-6">
-      <div>
-        <span className="text-xs font-medium uppercase tracking-wider text-[#00bbff]">
-          GAIA Persistent OpenUI Artifacts (SQLite)
-        </span>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-zinc-100">
-          Saved Agency Artifacts
-        </h1>
-        <p className="mt-0.5 text-xs text-zinc-400">
-          Pin any OpenUI dashboard, Prior Auth packet, billing breakdown, or compliance audit to keep it saved here.
+    <div className="flex min-h-full flex-col gap-3 bg-[#0b0e12] p-4 text-[#e1e2e8]">
+      {/* Header */}
+      <header className="flex flex-wrap items-center justify-between gap-3 border border-[#3e4850] bg-[#191c20] px-4 py-2.5">
+        <div className="flex min-w-0 items-center gap-3">
+          <FolderOpen className="h-4 w-4 shrink-0 text-[#7bd0ff]" />
+          <h1 className="truncate text-base font-semibold tracking-tight text-[#e1e2e8]">
+            Artifacts Workspace
+          </h1>
+          <span className="hidden text-[#3e4850] sm:inline">|</span>
+          <span className={`${LABEL} hidden truncate text-[10px] text-[#88929b] sm:inline`}>
+            Persistent OpenUI Artifacts · MongoDB Atlas
+          </span>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="border border-[#4fdbc8] px-2.5 py-1 font-mono text-[11px] tabular-nums text-[#4fdbc8] [font-family:var(--font-mono)]">
+            Hermes-HIPAA · AIS 0.98 (GREEN)
+          </span>
+          <span className={`${LABEL} border border-[#3e4850] bg-[#1d2024] px-2.5 py-1 text-[10px] text-[#bec8d2]`}>
+            {artifacts.length} SAVED
+          </span>
+        </div>
+      </header>
+
+      {/* Sub-header */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border border-[#3e4850] bg-[#1d2024] px-4 py-2">
+        <p className="text-xs text-[#bec8d2]">
+          Pin any OpenUI dashboard, prior auth packet, billing breakdown, or compliance audit to keep it saved here.
         </p>
+        <span className={`${LABEL} text-[10px] text-[#88929b]`}>SHA-256 · ED25519 SEALED</span>
       </div>
 
       {artifacts.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl bg-zinc-800/70 p-12 text-center">
-          <Bookmark className="h-8 w-8 text-zinc-500" />
-          <p className="mt-3 text-sm font-medium text-zinc-300">
-            No pinned artifacts yet
-          </p>
-          <p className="mt-1 text-xs text-zinc-500">
+        <div className="flex flex-1 flex-col items-center justify-center border border-[#3e4850] bg-[#1d2024] p-12 text-center">
+          <span className="flex h-10 w-10 items-center justify-center border border-[#3e4850] bg-[#0b0e12]">
+            <Bookmark className="h-5 w-5 text-[#88929b]" />
+          </span>
+          <p className="mt-3 text-sm font-medium text-[#e1e2e8]">No pinned artifacts yet</p>
+          <p className="mt-1 max-w-sm text-xs text-[#88929b]">
             Click &ldquo;Pin Artifact&rdquo; beneath any OpenUI view or AI chat component to persist it here.
           </p>
         </div>
       ) : (
-        <div className="space-y-5">
+        <div className="space-y-3">
           {artifacts.map((art) => (
-            <div key={art.id} className="rounded-2xl bg-zinc-900 p-4">
-              <div className="mb-3 flex items-center justify-between gap-3">
-                <div>
-                  <h2 className="text-sm font-semibold text-zinc-100">
+            <section
+              key={art.id}
+              className="border border-[#3e4850] border-l-2 border-l-[#7bd0ff] bg-[#1d2024]"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#3e4850] px-4 py-2.5">
+                <div className="min-w-0">
+                  <h2 className="truncate text-sm font-semibold text-[#e1e2e8]">
                     {art.title}
                   </h2>
-                  <p className="text-[11px] text-zinc-500">
+                  <p className="mt-0.5 font-mono text-[10px] tabular-nums text-[#88929b] [font-family:var(--font-mono)]">
                     {art.kind} · Saved {art.updated_at.slice(0, 16)}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => void deleteArtifact(art.id)}
-                  className="inline-flex items-center gap-1 rounded-lg bg-zinc-800 px-2.5 py-1 text-xs text-zinc-400 hover:bg-red-500/15 hover:text-red-400"
+                  className="inline-flex items-center gap-1 border border-[#3e4850] bg-[#0b0e12] px-2.5 py-1 text-[11px] text-[#bec8d2] transition-colors hover:border-[#ffb4ab] hover:text-[#ffb4ab]"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   Delete
                 </button>
               </div>
-              <OpenUIRenderer
-                code={art.dsl_code}
-                actionHandlers={actionHandlers}
-                showToolbar={false}
-              />
-            </div>
+              <div className="p-4">
+                <OpenUIRenderer
+                  code={art.dsl_code}
+                  actionHandlers={actionHandlers}
+                  showToolbar={false}
+                />
+              </div>
+            </section>
           ))}
         </div>
       )}

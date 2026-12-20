@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Sandata EVV &amp; GPS — Personal Care Agency OS</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary-fixed-variant": "#004c69",
+            "error-container": "#93000a",
+            "on-secondary-container": "#003f38",
+            "on-primary-fixed": "#001e2c",
+            "surface-container": "#1d2024",
+            "primary-fixed-dim": "#7bd0ff",
+            "on-secondary-fixed-variant": "#005048",
+            "secondary-container": "#04b4a2",
+            "surface-container-low": "#191c20",
+            "surface-tint": "#7bd0ff",
+            "on-background": "#e1e2e8",
+            "surface-variant": "#32353a",
+            "on-secondary": "#003731",
+            "on-surface-variant": "#bec8d2",
+            "on-primary-container": "#00374d",
+            "inverse-on-surface": "#2e3135",
+            "surface-bright": "#36393e",
+            "on-error": "#690005",
+            "secondary-fixed-dim": "#4fdbc8",
+            "on-primary": "#00354a",
+            "tertiary": "#b9c8de",
+            "error": "#ffb4ab",
+            "tertiary-fixed-dim": "#b9c8de",
+            "primary-fixed": "#c4e7ff",
+            "primary-container": "#00a7e0",
+            "on-tertiary": "#233143",
+            "inverse-primary": "#00668a",
+            "surface-container-highest": "#32353a",
+            "on-error-container": "#ffdad6",
+            "tertiary-fixed": "#d4e4fa",
+            "on-secondary-fixed": "#00201c",
+            "tertiary-container": "#8e9db2",
+            "inverse-surface": "#e1e2e8",
+            "on-tertiary-fixed": "#0d1c2d",
+            "outline-variant": "#3e4850",
+            "on-tertiary-fixed-variant": "#39485a",
+            "primary": "#7bd0ff",
+            "secondary-fixed": "#71f8e4",
+            "background": "#111418",
+            "secondary": "#4fdbc8",
+            "outline": "#88929b",
+            "surface-dim": "#111418",
+            "on-surface": "#e1e2e8",
+            "surface": "#111418",
+            "on-tertiary-container": "#263446",
+            "surface-container-high": "#272a2f",
+            "surface-container-lowest": "#0b0e12"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "IBM Plex Sans"
+            ],
+            "display": [
+              "IBM Plex Sans"
+            ],
+            "body": [
+              "Inter"
+            ],
+            "label": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+      font-size: 18px;
+      line-height: 1;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body antialiased selection:bg-primary/20 selection:text-primary">
+<!-- Fixed 248px Left Navigation Rail -->
+<aside class="fixed top-0 left-0 h-screen flex flex-col justify-between z-40 bg-surface-container-low dark:bg-surface-container-low border-r border-outline-variant dark:border-outline-variant rounded-none shadow-none" style="width: 248px;">
+<!-- Top Brand & Navigation -->
+<div class="flex flex-col overflow-y-auto">
+<!-- Brand Header -->
+<div class="h-14 px-4 flex items-center gap-3 border-b border-outline-variant">
+<div class="w-7 h-7 bg-primary/10 border border-primary flex items-center justify-center shrink-0 rounded-none">
+<div class="w-2.5 h-2.5 bg-primary rounded-none"></div>
+</div>
+<div class="min-w-0">
+<div class="font-headline font-semibold text-sm text-on-surface dark:text-on-surface tracking-tight truncate">Personal Care Agency OS</div>
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums truncate">WI-PCA-44910 · Port 7001</div>
+</div>
+</div>
+<!-- Navigation Categories -->
+<nav class="py-3 flex flex-col gap-4">
+<!-- Category 1 -->
+<div>
+<div class="px-4 pb-1.5 font-label text-[10px] tracking-[0.08em] text-outline uppercase">CLINICAL &amp; CARE</div>
+<ul class="flex flex-col">
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">assignment_ind</span>
+<span class="truncate">Referrals &amp; Prior Auth</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">groups</span>
+<span class="truncate">Client Roster</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">medical_services</span>
+<span class="truncate">Care Plans &amp; e-MAR</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] bg-surface-container-high border-l-2 border-primary text-on-surface dark:text-on-surface font-medium transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-primary">schedule</span>
+<span class="truncate">EVV &amp; Scheduling</span>
+</a>
+</li>
+</ul>
+</div>
+<!-- Category 2 -->
+<div>
+<div class="px-4 pb-1.5 font-label text-[10px] tracking-[0.08em] text-outline uppercase">COMMUNICATIONS</div>
+<ul class="flex flex-col">
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">chat</span>
+<span class="truncate">Secure Messaging</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">fax</span>
+<span class="truncate">Fax &amp; Documents</span>
+</a>
+</li>
+</ul>
+</div>
+<!-- Category 3 -->
+<div>
+<div class="px-4 pb-1.5 font-label text-[10px] tracking-[0.08em] text-outline uppercase">OPERATIONS &amp; COMPLIANCE</div>
+<ul class="flex flex-col">
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">verified_user</span>
+<span class="truncate">Compliance &amp; DHS 105.17</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">receipt_long</span>
+<span class="truncate">Billing &amp; X12 EDI</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">security</span>
+<span class="truncate">Audit &amp; Hermes Log</span>
+</a>
+</li>
+</ul>
+</div>
+</nav>
+</div>
+<!-- Bottom Pinned Dock -->
+<div class="border-t border-outline-variant bg-surface-container-low">
+<button class="w-full px-4 py-2.5 flex items-center justify-between text-xs font-label text-primary hover:bg-surface-container-high transition-colors duration-150 border-b border-outline-variant" type="button">
+<span class="truncate">Switch App · Agency Desktop :7001</span>
+<span class="material-symbols-outlined text-primary" style="font-size: 16px;">swap_horiz</span>
+</button>
+<div class="px-4 py-3 flex items-center gap-2.5 hover:bg-surface-container-high transition-colors duration-150 cursor-pointer">
+<span class="material-symbols-outlined text-secondary">account_circle</span>
+<span class="text-xs text-on-surface truncate">Patricia Nolan, RN, BSN · Supervising RN</span>
+</div>
+</div>
+</aside>
+<!-- Fixed 56px Clinical Header Bar -->
+<header class="fixed top-0 right-0 h-14 flex items-center justify-between px-6 z-30 bg-surface-container-low dark:bg-surface-container-low border-b border-outline-variant dark:border-outline-variant rounded-none shadow-none" style="left: 248px;">
+<div class="flex items-center gap-3 min-w-0">
+<span class="material-symbols-outlined text-primary">schedule</span>
+<h1 class="font-headline font-semibold text-base text-on-surface dark:text-on-surface tracking-tight truncate">Sandata EVV &amp; GPS</h1>
+<span class="text-outline-variant">|</span>
+<span class="text-xs text-on-surface-variant truncate">Lakeshore Health Services · WI-PCA-44910</span>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<div class="px-2.5 py-1 border border-secondary bg-secondary/10 text-secondary font-label text-xs tabular-nums rounded-none">
+        Hermes-HIPAA · AIS 0.98 (GREEN)
+      </div>
+<button aria-label="Settings" class="p-1.5 border border-outline-variant bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150 rounded-none" type="button">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</div>
+</header>
+<!-- Main Workspace -->
+<main class="min-h-screen bg-surface-container-lowest" style="margin-left: 248px; padding-top: 56px;">
+<!-- Top Sub-Navigation Bar -->
+<div class="h-11 px-6 bg-surface-container-low border-b border-outline-variant flex items-center justify-between">
+<div class="flex items-center h-full gap-1" id="subnav-tabs">
+<button class="subnav-tab h-full px-3.5 text-xs font-medium border-b-2 border-primary text-on-surface bg-surface-container-high/50 transition-colors duration-150 rounded-none" data-tab="live" type="button">Live Shifts (0)</button>
+<button class="subnav-tab h-full px-3.5 text-xs font-medium border-b-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/30 transition-colors duration-150 rounded-none" data-tab="exceptions" type="button">Exceptions (0)</button>
+<button class="subnav-tab h-full px-3.5 text-xs font-medium border-b-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/30 transition-colors duration-150 rounded-none" data-tab="radar" type="button">
+          GPS Radar
+        </button>
+<button class="subnav-tab h-full px-3.5 text-xs font-medium border-b-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/30 transition-colors duration-150 rounded-none" data-tab="mtls" type="button">
+          Sandata mTLS v3.4
+        </button>
+</div>
+<div class="flex items-center gap-2 px-2.5 py-1 border border-secondary/50 bg-secondary/10 text-secondary font-label text-[11px] tabular-nums rounded-none">
+<span class="w-1.5 h-1.5 bg-secondary inline-block rounded-none"></span>
+<span>Sandata mTLS v3.4 · 42ms · 99.4% First-Pass Match</span>
+</div>
+</div>
+<!-- 2-Column Split Workspace (70% Left / 30% Right) -->
+<div class="p-6 grid grid-cols-1 lg:grid-cols-10 gap-5 items-start">
+<!-- Left 70% (7 cols): Dense Shift Telemetry Table -->
+<section class="lg:col-span-7 bg-surface-container border border-outline-variant rounded-none">
+<div class="px-4 py-3 border-b border-outline-variant flex items-center justify-between bg-surface-container-low">
+<div class="flex items-center gap-2">
+<h2 class="font-headline font-semibold text-sm text-on-surface tracking-tight">Shift Telemetry &amp; EVV Verification</h2>
+<span class="font-label text-[11px] text-on-surface-variant tabular-nums px-1.5 py-0.5 border border-outline-variant bg-surface-container rounded-none">T1019 · WI DHS 105.17</span>
+</div>
+<div class="font-label text-[11px] text-outline tabular-nums">SYNC INTERVAL: 15s</div>
+</div>
+<div class="overflow-x-auto"><div class="p-6 flex items-center justify-center"><div class="w-full border border-outline-variant bg-surface-container-low p-6 flex flex-col items-center justify-center text-center gap-3 rounded-none"><div class="p-2.5 border border-primary/40 bg-primary/10 text-primary rounded-none flex items-center justify-center"><span class="material-symbols-outlined" style="font-size: 24px;">gps_fixed</span></div><div class="flex flex-col gap-1"><h3 class="font-headline font-semibold text-sm text-on-surface tracking-tight">No Active EVV Shifts</h3><p class="text-xs text-on-surface-variant">No caregiver clock-ins or Sandata Alt-EVV telemetry packets are active in this window.</p></div><button class="px-4 py-2 bg-primary text-on-primary font-headline font-semibold text-xs hover:bg-primary/90 transition-colors duration-150 rounded-none" type="button">Sync Sandata mTLS</button></div></div></div>
+</section>
+<!-- Right 30% (3 cols): Telemetry Sidebar -->
+<aside class="lg:col-span-3 flex flex-col gap-5">
+<!-- Card 1: Compact 64-ft Geofence Deviation Alert Card -->
+<div class="bg-surface-container border border-outline-variant rounded-none"><div class="px-4 py-2.5 bg-surface-container-low border-b border-outline-variant flex items-center justify-between"><div class="flex items-center gap-2"><span class="material-symbols-outlined text-secondary" style="font-size: 16px;">verified_user</span><span class="font-headline font-semibold text-xs text-on-surface tracking-tight">Geofence &amp; BLE Status: ALL CLEAR</span></div></div><div class="p-4"><p class="text-xs text-on-surface-variant">0 active GPS drift or missed clock-out exceptions.</p></div></div>
+<!-- Card 2: 5 Active Sandata Painpoint Safeguards Checklist -->
+<div class="bg-surface-container border border-outline-variant rounded-none">
+<div class="px-4 py-2.5 bg-surface-container-low border-b border-outline-variant flex items-center justify-between">
+<h3 class="font-headline font-semibold text-xs text-on-surface tracking-tight">Active Sandata Painpoint Safeguards</h3>
+<span class="font-label text-[11px] text-secondary tabular-nums">5 / 5</span>
+</div>
+<ul class="divide-y divide-outline-variant text-xs">
+<li class="px-4 py-2.5 flex items-center justify-between gap-2">
+<span class="text-on-surface">Multi-Modal GPS/BLE Fusion</span>
+<span class="px-1.5 py-0.5 font-label text-[10px] border border-secondary/40 bg-secondary/10 text-secondary rounded-none">ACTIVE</span>
+</li>
+<li class="px-4 py-2.5 flex items-center justify-between gap-2">
+<span class="text-on-surface">SQLCipher Offline Queue</span>
+<span class="px-1.5 py-0.5 font-label text-[10px] border border-secondary/40 bg-secondary/10 text-secondary rounded-none">ACTIVE</span>
+</li>
+<li class="px-4 py-2.5 flex items-center justify-between gap-2">
+<span class="text-on-surface">Rachel-Micro 1.8B Natural Variance</span>
+<span class="px-1.5 py-0.5 font-label text-[10px] border border-secondary/40 bg-secondary/10 text-secondary rounded-none">ACTIVE</span>
+</li>
+<li class="px-4 py-2.5 flex items-center justify-between gap-2">
+<span class="text-on-surface">8-Min Auto-Midnight Splitter</span>
+<span class="px-1.5 py-0.5 font-label text-[10px] border border-secondary/40 bg-secondary/10 text-secondary rounded-none">ACTIVE</span>
+</li>
+<li class="px-4 py-2.5 flex items-center justify-between gap-2">
+<span class="text-on-surface">Unified PCW Portal</span>
+<span class="px-1.5 py-0.5 font-label text-[10px] border border-secondary/40 bg-secondary/10 text-secondary rounded-none">ACTIVE</span>
+</li>
+</ul>
+</div>
+</aside>
+</div>
+</main>
+<!-- Lightweight Resolver Toast / Drawer Feedback -->
+<div class="hidden fixed bottom-5 right-5 z-50 bg-surface-container-high border border-primary px-4 py-3 flex items-center gap-3 rounded-none" id="resolver-toast">
+<span class="material-symbols-outlined text-primary">verified_user</span>
+<div class="text-xs">
+<div class="font-headline font-semibold text-on-surface">Geofence Resolver Opened</div>
+<div class="font-label text-[11px] text-on-surface-variant">Arthur Kowalski · BLE Ed25519 signature ready for Sandata v3.4 override.</div>
+</div>
+<button class="text-on-surface-variant hover:text-on-surface ml-2" onclick="document.getElementById('resolver-toast').classList.add('hidden')" type="button">
+<span class="material-symbols-outlined" style="font-size: 16px;">close</span>
+</button>
+</div>
+<script>
+    // Sub-navigation tab switching
+    document.querySelectorAll('.subnav-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.subnav-tab').forEach(t => {
+          t.classList.remove('border-primary', 'text-on-surface', 'bg-surface-container-high/50');
+          t.classList.add('border-transparent', 'text-on-surface-variant');
+        });
+        tab.classList.add('border-primary', 'text-on-surface', 'bg-surface-container-high/50');
+        tab.classList.remove('border-transparent', 'text-on-surface-variant');
+      });
+    });
+
+    function openResolverModal() {
+      const toast = document.getElementById('resolver-toast');
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 4500);
+    }
+  </script>
+  <script type="module" src="../../runtime/mongo-bridge.js"></script>
+</body></html>

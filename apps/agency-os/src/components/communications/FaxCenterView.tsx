@@ -2,13 +2,11 @@ import {
   Eye,
   FileText,
   FolderOpen,
-  Inbox,
   Lock,
   Plus,
   Printer,
   RefreshCw,
   Search,
-  Send,
   ShieldCheck,
   Trash2,
   Upload,
@@ -28,6 +26,11 @@ interface CustomCoverPage {
   body: string;
   confidentiality_footer: string;
 }
+
+const FIELD_CLASS =
+  "w-full border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-xs text-[#e1e2e8] placeholder:text-[#88929b] outline-none transition-colors focus:border-[#7bd0ff]";
+
+const LABEL_CLASS = "mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#88929b]";
 
 export default function FaxCenterView() {
   const { dashboard, loadDashboard, openClientEhr, pushToast } = useAgencyStore();
@@ -218,564 +221,546 @@ export default function FaxCenterView() {
     }
   };
 
+  const tabs = [
+    { id: "inbox" as const, label: `Inbound (${allFaxes.filter((f) => String(f.direction ?? "").toUpperCase() === "INBOUND").length})` },
+    { id: "sent" as const, label: `Sent Outbox (${allFaxes.filter((f) => String(f.direction ?? "").toUpperCase() !== "INBOUND").length})` },
+    { id: "covers" as const, label: `Cover Pages (${coverPages.length})` },
+  ];
+
+  const statusTone = (status: string) => {
+    const s = status.toUpperCase();
+    if (s.includes("FAIL") || s.includes("ERROR")) {
+      return "border-[#ffb4ab]/50 bg-[#ffb4ab]/10 text-[#ffb4ab]";
+    }
+    if (s.includes("SENT") || s.includes("DELIVER") || s.includes("RECEIVED") || s.includes("COMPLETE")) {
+      return "border-[#4fdbc8]/50 bg-[#4fdbc8]/10 text-[#4fdbc8]";
+    }
+    return "border-[#7bd0ff]/50 bg-[#7bd0ff]/10 text-[#7bd0ff]";
+  };
+
   return (
-    <div className="mx-auto max-w-[1440px] space-y-5 p-5 lg:p-6">
-      {/* SRFax HIPAA Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-400/15 text-emerald-400">
-            <Printer className="h-5 w-5" />
-          </div>
-          <div>
-            <h1 className="text-lg font-bold tracking-tight text-zinc-100">
-              SRFax HIPAA eFax Console
-            </h1>
-            <p className="text-[11px] text-emerald-400">
-              Dedicated HIPAA Fax Line: (414) 555-0199 · TLS 1.3 · Custom Cover Pages
-            </p>
-          </div>
+    <div className="flex h-full min-h-0 flex-col bg-[#0b0e12] text-[#e1e2e8]">
+      {/* Sub-navigation bar */}
+      <div className="flex h-11 shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#3e4850] bg-[#191c20] px-4 lg:px-6">
+        <div className="flex h-full items-center gap-1 overflow-x-auto">
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setFolder(tab.id)}
+              className={`h-full shrink-0 border-b-2 px-3.5 text-xs font-medium transition-colors ${
+                folder === tab.id
+                  ? "border-[#7bd0ff] bg-[#1d2024]/60 text-[#7bd0ff]"
+                  : "border-transparent text-[#bec8d2] hover:bg-[#272a2f]/50 hover:text-[#e1e2e8]"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
-        <div className="flex flex-1 items-center gap-2 lg:max-w-xl">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
-            <input
-              type="text"
-              value={faxSearch}
-              onChange={(e) => setFaxSearch(e.target.value)}
-              placeholder="Search HIPAA faxes (recipient, fax #, client, DHS form)..."
-              className="w-full rounded-full border border-slate-400/15 bg-[#15202b] py-2 pl-10 pr-4 text-xs text-zinc-100 placeholder-zinc-400 outline-none focus:border-sky-400/50"
-            />
-          </div>
-          <button
-            type="button"
-            onClick={() => void loadDashboard()}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#15202b] px-3.5 py-2 text-xs font-medium text-zinc-200 hover:bg-slate-800"
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
-            Poll SRFax
-          </button>
+        <div className="flex shrink-0 items-center gap-2 border border-[#3e4850] bg-[#1d2024] px-2.5 py-1 font-mono text-[11px] text-[#4fdbc8] tabular-nums">
+          <span className="h-1.5 w-1.5 bg-[#4fdbc8]" />
+          <span>SRFax Line (414) 555-0199 · TLS 1.3 ONLINE</span>
         </div>
       </div>
 
-      {/* Google Workspace-Style SRFax 3-Zone Console */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        {/* Left Gmail-Style Fax Sidebar */}
-        <aside className="space-y-3 rounded-2xl bg-[#101820] py-3 pr-3 pl-0 ring-1 ring-slate-400/15 lg:col-span-2">
-          <div className="px-3">
+      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+        {/* Left: fax queue list */}
+        <section className="flex min-h-0 w-full flex-col border-b border-[#3e4850] bg-[#1d2024] lg:w-[42%] lg:border-b-0 lg:border-r">
+          <div className="flex shrink-0 items-center gap-2 border-b border-[#3e4850] bg-[#191c20] px-4 py-2.5">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#88929b]" />
+              <input
+                type="text"
+                value={faxSearch}
+                onChange={(e) => setFaxSearch(e.target.value)}
+                placeholder="Filter by sender, fax #, MID, or patient..."
+                className="w-full border border-[#3e4850] bg-[#0b0e12] py-1.5 pl-8 pr-3 text-xs text-[#e1e2e8] placeholder:text-[#88929b] outline-none transition-colors focus:border-[#7bd0ff]"
+              />
+            </div>
             <button
               type="button"
               onClick={handleStartNewFax}
-              className="inline-flex items-center gap-2 rounded-2xl bg-[#c2e7ff] px-5 py-3 text-xs font-semibold text-[#001d35] shadow-md hover:bg-[#d3eeff]"
+              className="shrink-0 border border-[#7bd0ff] bg-[#7bd0ff]/10 p-1.5 text-[#7bd0ff] transition-colors hover:bg-[#7bd0ff]/20"
+              title="New Fax"
             >
-              <Send className="h-3.5 w-3.5" />
-              New Fax
+              <Plus className="h-3.5 w-3.5" />
             </button>
-          </div>
-
-          <nav className="space-y-1 text-xs">
-            {[
-              {
-                id: "sent",
-                label: "Sent Faxes",
-                count: allFaxes.filter((f) => String(f.direction ?? "").toUpperCase() !== "INBOUND").length,
-                icon: Send,
-              },
-              {
-                id: "inbox",
-                label: "Fax Inbox",
-                count: allFaxes.filter((f) => String(f.direction ?? "").toUpperCase() === "INBOUND").length,
-                icon: Inbox,
-              },
-              {
-                id: "covers",
-                label: "Cover Pages",
-                count: coverPages.length,
-                icon: FileText,
-              },
-            ].map((item) => {
-              const Icon = item.icon;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setFolder(item.id as "sent" | "inbox" | "covers")}
-                  className={`flex w-full items-center justify-between rounded-xl px-3 py-2 font-medium transition ${
-                    folder === item.id
-                      ? "bg-[#00364b] text-[#00bbff]"
-                      : "text-zinc-300 hover:bg-zinc-700/70"
-                  }`}
-                >
-                  <span className="flex items-center gap-2">
-                    <Icon className="h-3.5 w-3.5" />
-                    {item.label}
-                  </span>
-                  <span className="font-mono text-[10px] opacity-75">{item.count}</span>
-                </button>
-              );
-            })}
-          </nav>
-
-          <div className="rounded-xl bg-zinc-900 p-2.5 text-[11px] text-zinc-400">
-            <div className="flex items-center gap-1.5 text-emerald-400">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              <span className="font-semibold">PHI Protected</span>
-            </div>
-            <p className="mt-1 leading-snug text-zinc-500">
-              Zero unencrypted SMTP attachments. Real SRFax API status polling.
-            </p>
-          </div>
-        </aside>
-
-        {/* Center Pane: Queue OR Custom Cover Pages Builder */}
-        <section className="rounded-2xl bg-zinc-800 p-4 lg:col-span-6">
-          {folder === "covers" ? (
-            <div className="space-y-4 text-xs">
-              <div>
-                <h2 className="text-sm font-semibold text-zinc-100">
-                  Custom HIPAA Fax Cover Pages ({coverPages.length})
-                </h2>
-                <p className="mt-0.5 text-zinc-400">
-                  Create reusable agency cover sheets with custom letterhead and HIPAA notices.
-                </p>
-              </div>
-
-              <form onSubmit={handleCreateCustomCover} className="space-y-2 rounded-xl bg-zinc-900 p-3.5">
-                <p className="font-semibold text-[#00bbff]">Create Custom Cover Page</p>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  <input
-                    required
-                    value={newCoverLabel}
-                    onChange={(e) => setNewCoverLabel(e.target.value)}
-                    placeholder="Cover Page Name (e.g. MCO PA Urgent) *"
-                    className="rounded-lg bg-zinc-800 px-2.5 py-1.5 text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]"
-                  />
-                  <input
-                    value={newCoverHeader}
-                    onChange={(e) => setNewCoverHeader(e.target.value)}
-                    placeholder="Agency Letterhead"
-                    className="rounded-lg bg-zinc-800 px-2.5 py-1.5 text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]"
-                  />
-                </div>
-                <input
-                  required
-                  value={newCoverSubject}
-                  onChange={(e) => setNewCoverSubject(e.target.value)}
-                  placeholder="Default Cover Subject *"
-                  className="w-full rounded-lg bg-zinc-800 px-2.5 py-1.5 text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]"
-                />
-                <textarea
-                  rows={2}
-                  value={newCoverBody}
-                  onChange={(e) => setNewCoverBody(e.target.value)}
-                  placeholder="Default cover page clinical message..."
-                  className="w-full rounded-lg bg-zinc-800 p-2 text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]"
-                />
-                <input
-                  value={newCoverFooter}
-                  onChange={(e) => setNewCoverFooter(e.target.value)}
-                  placeholder="HIPAA Confidentiality Footer"
-                  className="w-full rounded-lg bg-zinc-800 px-2.5 py-1.5 text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]"
-                />
-                <label className="flex cursor-pointer items-center justify-between rounded-lg border border-dashed border-slate-500/40 bg-zinc-800/80 px-3 py-2 text-[11px] text-zinc-300 hover:border-[#00bbff]">
-                  <span className="flex items-center gap-2 truncate">
-                    <Upload className="h-3.5 w-3.5 text-[#00bbff]" />
-                    Upload Custom Cover Page Template (PDF / DOCX / PNG / TXT)
-                  </span>
-                  <input
-                    type="file"
-                    accept=".pdf,.png,.jpg,.jpeg,.doc,.docx,.txt"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (!file) return;
-                      if (!newCoverLabel.trim()) {
-                        setNewCoverLabel(file.name.replace(/\.[^.]+$/, ""));
-                      }
-                      if (!newCoverSubject.trim()) {
-                        setNewCoverSubject(`HIPAA Fax Cover — ${file.name}`);
-                      }
-                      setNewCoverBody((prev) =>
-                        prev
-                          ? `${prev}\n[Uploaded Custom Cover File: ${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)]`
-                          : `[Uploaded Custom Cover File: ${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)]`,
-                      );
-                      pushToast(`Loaded custom cover file "${file.name}" — click Save Custom Cover Page.`, "success");
-                      e.target.value = "";
-                    }}
-                    className="hidden"
-                  />
-                </label>
-                <button
-                  type="submit"
-                  className="inline-flex items-center gap-1 rounded-lg bg-[#00bbff] px-3 py-1.5 font-semibold text-black hover:bg-[#33c9ff]"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  Save Custom Cover Page
-                </button>
-              </form>
-
-              <div className="space-y-2">
-                {coverPages.map((cp) => (
-                  <div key={cp.id} className="rounded-xl bg-zinc-900 p-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <div>
-                        <p className="font-semibold text-zinc-100">{cp.label}</p>
-                        <p className="text-[11px] text-zinc-400">{cp.agency_header}</p>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedCoverId(cp.id);
-                            setSubject(cp.subject);
-                            setBody(cp.body);
-                            pushToast(`Applied cover page "${cp.label}" to New Fax`, "info");
-                          }}
-                          className="rounded-lg bg-zinc-800 px-2.5 py-1 text-[11px] font-medium text-[#00bbff] hover:bg-zinc-700"
-                        >
-                          Use Cover
-                        </button>
-                        {coverPages.length > 1 && (
-                          <button
-                            type="button"
-                            onClick={async () => {
-                              await api.deleteFaxCover(cp.id);
-                              void loadCovers();
-                            }}
-                            className="rounded-lg bg-zinc-800 p-1 text-zinc-500 hover:text-rose-400"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                    <p className="mt-1.5 text-[11px] text-zinc-300">{cp.subject}</p>
-                    <p className="mt-1 text-[10px] italic text-zinc-500">
-                      {cp.confidentiality_footer}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ) : (
-            <>
-              <div className="mb-3 flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-zinc-100">
-                  {folder === "inbox" ? "Received HIPAA Faxes" : "Sent HIPAA Fax Queue"} ({faxes.length})
-                </h2>
-                <span className="inline-flex items-center gap-1 rounded-md bg-emerald-400/12 px-2 py-0.5 text-[10px] font-semibold text-emerald-400">
-                  <Lock className="h-3 w-3" />
-                  SRFax HIPAA
-                </span>
-              </div>
-
-              <div className="space-y-2">
-                {faxes.length === 0 ? (
-                  <p className="rounded-xl bg-zinc-900 p-6 text-center text-xs text-zinc-500">
-                    No faxes in this folder. Use the New Fax composer on the right to transmit a HIPAA fax.
-                  </p>
-                ) : (
-                  faxes.map((fx) => (
-                    <div key={fx.id} className="rounded-xl bg-zinc-900 p-3.5 text-xs">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="min-w-0">
-                          <p className="truncate font-semibold text-zinc-100">{fx.subject}</p>
-                          <p className="mt-0.5 text-zinc-400">
-                            Remote: <span className="font-mono text-zinc-200">{fx.recipient}</span>
-                            {fx.client_name ? (
-                              <>
-                                {" · Client: "}
-                                <button
-                                  type="button"
-                                  onClick={() => fx.client_id && openClientEhr(fx.client_id)}
-                                  className="text-sky-300 hover:underline"
-                                >
-                                  {fx.client_name}
-                                </button>
-                              </>
-                            ) : null}
-                          </p>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => setPreviewFax(fx)}
-                            className="inline-flex items-center gap-1 rounded-lg bg-sky-500/15 px-2.5 py-1 text-[10px] font-semibold text-sky-300 hover:bg-sky-500/25"
-                          >
-                            <Eye className="h-3 w-3" />
-                            Preview & Annotate PDF
-                          </button>
-                          <span className="font-mono text-[10px] text-zinc-500">
-                            {String(fx.created_at ?? "").slice(0, 16)}
-                          </span>
-                          <span className="rounded-md bg-emerald-400/12 px-2 py-0.5 text-[10px] font-semibold text-emerald-400">
-                            {fx.status}
-                          </span>
-                        </div>
-                      </div>
-                      {fx.body && (
-                        <p className="mt-2 border-t border-zinc-800 pt-2 text-[11px] text-zinc-400">
-                          {fx.body}
-                        </p>
-                      )}
-                    </div>
-                  ))
-                )}
-              </div>
-            </>
-          )}
-        </section>
-
-        {/* Right SRFax New Fax Composer */}
-        <section
-          ref={composerRef}
-          className={`rounded-2xl bg-zinc-800 p-4 transition lg:col-span-4 ${
-            composerHighlight ? "ring-2 ring-[#00bbff]" : ""
-          }`}
-        >
-          <div className="mb-3 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <FileText className="h-4 w-4 text-[#00bbff]" />
-              <h2 className="text-sm font-semibold text-zinc-100">
-                New HIPAA Fax (SRFax)
-              </h2>
-            </div>
             <button
               type="button"
-              onClick={() => setFolder("covers")}
-              className="text-[11px] text-[#00bbff] hover:underline"
+              onClick={() => void loadDashboard()}
+              className="shrink-0 border border-[#3e4850] bg-[#1d2024] p-1.5 text-[#bec8d2] transition-colors hover:border-[#7bd0ff] hover:text-[#7bd0ff]"
+              title="Poll SRFax"
             >
-              Manage Covers
+              <RefreshCw className="h-3.5 w-3.5" />
             </button>
           </div>
 
-          <form onSubmit={handleSendFax} className="space-y-2.5 text-xs">
-            <div>
-              <label className="mb-1 block text-[11px] text-zinc-400">
-                Cover Page Template
-              </label>
-              <select
-                value={selectedCoverId}
-                onChange={(e) => {
-                  const chosen = coverPages.find((c) => c.id === e.target.value);
-                  setSelectedCoverId(e.target.value);
-                  if (chosen) {
-                    setSubject(chosen.subject);
-                    setBody(chosen.body);
-                  }
-                }}
-                className="w-full rounded-xl bg-zinc-900 px-3 py-2 text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]"
-              >
-                {coverPages.map((cp) => (
-                  <option key={cp.id} value={cp.id}>
-                    {cp.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
-              <EntityNameAutocompleteInput
-                value={recipientName}
-                onChange={setRecipientName}
-                onSelectEntity={(ent) => {
-                  if (ent.fax) setRecipientFax(ent.fax);
-                  if (ent.entity_type === "client") setClientId(ent.id);
-                }}
-                placeholder="Recipient Name (Auto-fill) *"
-                className="w-full rounded-xl bg-zinc-900 px-3 py-2 text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]"
-              />
-              <input
-                type="text"
-                required
-                value={recipientFax}
-                onChange={(e) => setRecipientFax(e.target.value)}
-                placeholder="Fax # (10-digit) *"
-                className="rounded-xl bg-zinc-900 px-3 py-2 font-mono text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
-              <select
-                value={clientId}
-                onChange={async (e) => {
-                  const cid = e.target.value;
-                  setClientId(cid);
-                  if (!cid) return;
-                  try {
-                    const chart = await api.getEhrClientDetail(cid);
-                    if (chart.physician && !recipientName.trim()) {
-                      setRecipientName(chart.physician);
-                    }
-                    const dx = Array.isArray(chart.diagnoses)
-                      ? chart.diagnoses.map((d: any) => (typeof d === "string" ? d : d.code || d.description)).join(", ")
-                      : "";
-                    setSubject(
-                      `HIPAA FAX [${attachedForm || "Clinical"}]: ${chart.name} (Medicaid ID: ${chart.medicaid_id || "Pending"})`,
-                    );
-                    setBody(
-                      `Patient: ${chart.name} | DOB: ${chart.dob || "On file"} | MRN: ${chart.mrn || chart.id}\n` +
-                        `Medicaid ID: ${chart.medicaid_id || "Pending"} | Address: ${chart.address || "On file"}\n` +
-                        `Primary Physician: ${chart.physician || "On file"}${dx ? `\nActive Diagnoses: ${dx}` : ""}\n\n` +
-                        `Please review, sign, and return to our HIPAA Fax Line (414) 555-0199.`,
-                    );
-                    pushToast(`Auto-filled HIPAA Fax context for ${chart.name}`, "info");
-                  } catch {
-                    // ignore
-                  }
-                }}
-                className="rounded-xl bg-zinc-900 px-3 py-2 text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]"
-              >
-                <option value="">Select Client PHI</option>
-                {(dashboard?.new_clients ?? []).map((c) => (
-                  <option key={c.id} value={c.id}>{c.name}</option>
-                ))}
-              </select>
-              <select
-                value={attachedForm}
-                onChange={(e) => setAttachedForm(e.target.value)}
-                className="rounded-xl bg-zinc-900 px-3 py-2 text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]"
-              >
-                <option value="">No DHS Form</option>
-                {(dashboard?.fillable_forms ?? []).map((f) => (
-                  <option key={f.form_number} value={f.form_number}>
-                    Attach {f.form_number}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Attach Files from EHR or Upload Local PDF */}
-            <div className="space-y-2 rounded-xl border border-slate-500/20 bg-zinc-900/80 p-2.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowEhrPicker((v) => !v)}
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-sky-500/15 px-2.5 py-1.5 text-[11px] font-semibold text-sky-300 hover:bg-sky-500/25"
-                >
-                  <FolderOpen className="h-3.5 w-3.5" />
-                  Add File from EHR
-                </button>
-                <label className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-slate-500/40 bg-zinc-900 px-2.5 py-1.5 text-[11px] font-medium text-zinc-200 hover:border-[#00bbff]">
-                  <Upload className="h-3.5 w-3.5 text-[#00bbff]" />
-                  Upload File(s)
-                  <input
-                    type="file"
-                    multiple
-                    accept=".pdf,.png,.jpg,.jpeg,.doc,.docx,.txt"
-                    onChange={handleFileUpload}
-                    className="hidden"
-                  />
-                </label>
-              </div>
-
-              {showEhrPicker && (
-                <div className="max-h-36 space-y-1 overflow-y-auto rounded-lg bg-[#0b1117] p-2">
-                  <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                    Select Client EHR / DHS Documents to Attach
-                  </div>
-                  {ehrAvailableDocs.map((doc) => {
-                    const already = attachedEhrFiles.some((f) => f.id === doc.id);
-                    return (
-                      <button
-                        key={doc.id}
-                        type="button"
-                        disabled={already}
-                        onClick={() => {
-                          setAttachedEhrFiles((prev) => [
-                            ...prev,
-                            { id: doc.id, title: doc.title, source: "EHR" },
-                          ]);
-                          pushToast(`Attached EHR file: ${doc.title}`, "success");
-                        }}
-                        className="flex w-full items-center justify-between rounded-md px-2 py-1 text-left text-[11px] text-slate-200 hover:bg-sky-500/15 disabled:opacity-40"
-                      >
-                        <span className="truncate">{doc.title}</span>
-                        <span className="ml-2 shrink-0 text-[10px] text-sky-400">
-                          {already ? "Added" : "+ Attach"}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-
-              {attachedEhrFiles.length > 0 && (
-                <div className="flex flex-wrap gap-1.5">
-                  {attachedEhrFiles.map((f) => (
-                    <span
-                      key={f.id}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-800 px-2 py-1 text-[10px] text-zinc-200"
-                    >
-                      <span
-                        className={`rounded px-1 py-0.5 text-[9px] font-bold ${
-                          f.source === "EHR"
-                            ? "bg-sky-500/20 text-sky-300"
-                            : "bg-emerald-500/20 text-emerald-300"
-                        }`}
-                      >
-                        {f.source}
+          <div className="min-h-0 flex-1 divide-y divide-[#3e4850] overflow-y-auto">
+            {faxes.length === 0 ? (
+              <p className="p-6 text-center text-xs text-[#88929b]">
+                No faxes in this folder. Use the New Fax composer to transmit a HIPAA fax.
+              </p>
+            ) : (
+              faxes.map((fx) => {
+                const status = String(fx.status ?? "QUEUED");
+                return (
+                  <div
+                    key={fx.id}
+                    className="cursor-pointer border-l-2 border-transparent px-4 py-3.5 transition-colors hover:border-[#7bd0ff] hover:bg-[#272a2f]/50"
+                  >
+                    <div className="mb-1 flex items-start justify-between gap-2">
+                      <span className="truncate [font-family:var(--font-serif)] text-[13px] font-medium text-[#e1e2e8]">
+                        {fx.client_name ?? fx.recipient ?? "SRFax Document"}
                       </span>
-                      <span className="max-w-[160px] truncate">{f.title}</span>
+                      <span className={`shrink-0 border px-1.5 py-0.5 font-mono text-[10px] tracking-wide ${statusTone(status)}`}>
+                        {status.toUpperCase()}
+                      </span>
+                    </div>
+                    <div className="mb-2 truncate text-xs text-[#bec8d2]">{fx.subject}</div>
+                    <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-[#88929b] tabular-nums">
+                      <span className="truncate">
+                        {fx.recipient ?? "—"} · {String(fx.created_at ?? "").slice(0, 16)}
+                      </span>
                       <button
                         type="button"
-                        onClick={() =>
-                          setAttachedEhrFiles((prev) => prev.filter((x) => x.id !== f.id))
-                        }
-                        className="text-zinc-400 hover:text-rose-400"
+                        onClick={() => setPreviewFax(fx)}
+                        className="inline-flex shrink-0 items-center gap-1 border border-[#3e4850] bg-[#191c20] px-2 py-0.5 text-[10px] text-[#7bd0ff] transition-colors hover:border-[#7bd0ff]"
                       >
-                        <X className="h-3 w-3" />
+                        <Eye className="h-3 w-3" />
+                        Preview
                       </button>
+                    </div>
+                    {fx.client_name && fx.client_id && (
+                      <button
+                        type="button"
+                        onClick={() => openClientEhr(fx.client_id)}
+                        className="mt-1.5 font-mono text-[10px] text-[#7bd0ff] hover:underline"
+                      >
+                        Open {fx.client_name} chart →
+                      </button>
+                    )}
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </section>
+
+        {/* Right: composer or cover page manager */}
+        <section
+          ref={composerRef}
+          className={`flex min-h-0 min-w-0 flex-1 flex-col bg-[#0b0e12] transition-shadow ${
+            composerHighlight ? "ring-1 ring-inset ring-[#7bd0ff]" : ""
+          }`}
+        >
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#3e4850] bg-[#191c20] px-4 py-2">
+            <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[#bec8d2]">
+              <FileText className="h-4 w-4 text-[#7bd0ff]" />
+              {folder === "covers" ? "Cover page library" : "New HIPAA fax (SRFax)"}
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="flex items-center gap-1 border border-[#4fdbc8] bg-[#4fdbc8]/15 px-2 py-0.5 font-mono text-[10px] text-[#4fdbc8]">
+                <Lock className="h-3 w-3" />
+                TLS 1.3
+              </span>
+              <button
+                type="button"
+                onClick={() => setFolder(folder === "covers" ? "sent" : "covers")}
+                className="border border-[#3e4850] bg-[#1d2024] px-2.5 py-1 text-[11px] text-[#7bd0ff] transition-colors hover:border-[#7bd0ff]"
+              >
+                {folder === "covers" ? "Back to Composer" : "Manage Covers"}
+              </button>
+            </div>
+          </div>
+
+          <div className="min-h-0 flex-1 overflow-y-auto p-4 lg:p-5">
+            {folder === "covers" ? (
+              <div className="max-w-3xl space-y-4 text-xs">
+                <div>
+                  <h2 className="[font-family:var(--font-serif)] text-sm font-semibold text-[#e1e2e8]">
+                    Custom HIPAA Fax Cover Pages ({coverPages.length})
+                  </h2>
+                  <p className="mt-0.5 text-[#bec8d2]">
+                    Create reusable agency cover sheets with custom letterhead and HIPAA notices.
+                  </p>
+                </div>
+
+                <form onSubmit={handleCreateCustomCover} className="space-y-2 border border-[#3e4850] bg-[#191c20] p-3.5">
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-[#7bd0ff]">
+                    Create custom cover page
+                  </p>
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <input
+                      required
+                      value={newCoverLabel}
+                      onChange={(e) => setNewCoverLabel(e.target.value)}
+                      placeholder="Cover Page Name (e.g. MCO PA Urgent) *"
+                      className={FIELD_CLASS}
+                    />
+                    <input
+                      value={newCoverHeader}
+                      onChange={(e) => setNewCoverHeader(e.target.value)}
+                      placeholder="Agency Letterhead"
+                      className={FIELD_CLASS}
+                    />
+                  </div>
+                  <input
+                    required
+                    value={newCoverSubject}
+                    onChange={(e) => setNewCoverSubject(e.target.value)}
+                    placeholder="Default Cover Subject *"
+                    className={FIELD_CLASS}
+                  />
+                  <textarea
+                    rows={2}
+                    value={newCoverBody}
+                    onChange={(e) => setNewCoverBody(e.target.value)}
+                    placeholder="Default cover page clinical message..."
+                    className={`${FIELD_CLASS} resize-none`}
+                  />
+                  <input
+                    value={newCoverFooter}
+                    onChange={(e) => setNewCoverFooter(e.target.value)}
+                    placeholder="HIPAA Confidentiality Footer"
+                    className={FIELD_CLASS}
+                  />
+                  <label className="flex cursor-pointer items-center justify-between border border-dashed border-[#3e4850] bg-[#1d2024] px-3 py-2 text-[11px] text-[#bec8d2] transition-colors hover:border-[#7bd0ff]">
+                    <span className="flex min-w-0 items-center gap-2 truncate">
+                      <Upload className="h-3.5 w-3.5 text-[#7bd0ff]" />
+                      Upload Custom Cover Page Template (PDF / DOCX / PNG / TXT)
                     </span>
+                    <input
+                      type="file"
+                      accept=".pdf,.png,.jpg,.jpeg,.doc,.docx,.txt"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        if (!newCoverLabel.trim()) {
+                          setNewCoverLabel(file.name.replace(/\.[^.]+$/, ""));
+                        }
+                        if (!newCoverSubject.trim()) {
+                          setNewCoverSubject(`HIPAA Fax Cover — ${file.name}`);
+                        }
+                        setNewCoverBody((prev) =>
+                          prev
+                            ? `${prev}\n[Uploaded Custom Cover File: ${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)]`
+                            : `[Uploaded Custom Cover File: ${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)]`,
+                        );
+                        pushToast(`Loaded custom cover file "${file.name}" — click Save Custom Cover Page.`, "success");
+                        e.target.value = "";
+                      }}
+                      className="hidden"
+                    />
+                  </label>
+                  <button
+                    type="submit"
+                    className="inline-flex items-center gap-1 bg-[#7bd0ff] px-3 py-1.5 font-semibold text-[#00354a] transition-colors hover:bg-[#a7e0ff]"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    Save Custom Cover Page
+                  </button>
+                </form>
+
+                <div className="space-y-2">
+                  {coverPages.map((cp) => (
+                    <div key={cp.id} className="border border-[#3e4850] bg-[#191c20] p-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="truncate font-semibold text-[#e1e2e8]">{cp.label}</p>
+                          <p className="truncate text-[11px] text-[#88929b]">{cp.agency_header}</p>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedCoverId(cp.id);
+                              setSubject(cp.subject);
+                              setBody(cp.body);
+                              setFolder("sent");
+                              pushToast(`Applied cover page "${cp.label}" to New Fax`, "info");
+                            }}
+                            className="border border-[#3e4850] bg-[#1d2024] px-2.5 py-1 text-[11px] font-medium text-[#7bd0ff] transition-colors hover:border-[#7bd0ff]"
+                          >
+                            Use Cover
+                          </button>
+                          {coverPages.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                await api.deleteFaxCover(cp.id);
+                                void loadCovers();
+                              }}
+                              className="border border-[#3e4850] bg-[#1d2024] p-1 text-[#88929b] transition-colors hover:border-[#ffb4ab] hover:text-[#ffb4ab]"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                      <p className="mt-1.5 text-[11px] text-[#bec8d2]">{cp.subject}</p>
+                      <p className="mt-1 font-mono text-[10px] italic text-[#88929b]">
+                        {cp.confidentiality_footer}
+                      </p>
+                    </div>
                   ))}
                 </div>
-              )}
-            </div>
-
-            <div className="flex items-center justify-between rounded-xl bg-zinc-900 px-3 py-2">
-              <span className="text-zinc-400">Resolution</span>
-              <div className="flex gap-1">
-                {(["FINE", "STANDARD"] as const).map((r) => (
-                  <button
-                    key={r}
-                    type="button"
-                    onClick={() => setResolution(r)}
-                    className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ${
-                      resolution === r
-                        ? "bg-[#00bbff] text-black"
-                        : "bg-zinc-800 text-zinc-400"
-                    }`}
-                  >
-                    {r === "FINE" ? "Fine (200 DPI)" : "Standard"}
-                  </button>
-                ))}
               </div>
-            </div>
+            ) : (
+              <form onSubmit={handleSendFax} className="max-w-3xl space-y-2.5 text-xs">
+                <div>
+                  <label className={LABEL_CLASS}>Cover page template</label>
+                  <select
+                    value={selectedCoverId}
+                    onChange={(e) => {
+                      const chosen = coverPages.find((c) => c.id === e.target.value);
+                      setSelectedCoverId(e.target.value);
+                      if (chosen) {
+                        setSubject(chosen.subject);
+                        setBody(chosen.body);
+                      }
+                    }}
+                    className={FIELD_CLASS}
+                  >
+                    {coverPages.map((cp) => (
+                      <option key={cp.id} value={cp.id}>
+                        {cp.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
-            <input
-              type="text"
-              value={subject}
-              onChange={(e) => setSubject(e.target.value)}
-              placeholder="Cover Sheet Subject"
-              className="w-full rounded-xl bg-zinc-900 px-3 py-2 text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]"
-            />
-            <textarea
-              rows={4}
-              value={body}
-              onChange={(e) => setBody(e.target.value)}
-              placeholder="HIPAA cover sheet instructions..."
-              className="w-full rounded-xl bg-zinc-900 p-3 text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]"
-            />
-            <button
-              type="submit"
-              disabled={sending}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#00bbff] py-2.5 font-semibold text-black hover:bg-[#33c9ff] disabled:opacity-50"
-            >
-              <Printer className="h-3.5 w-3.5" />
-              {sending ? "Transmitting via SRFax..." : "Send New HIPAA Fax"}
-            </button>
-          </form>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <div>
+                    <label className={LABEL_CLASS}>Recipient (auto-fill)</label>
+                    <EntityNameAutocompleteInput
+                      value={recipientName}
+                      onChange={setRecipientName}
+                      onSelectEntity={(ent) => {
+                        if (ent.fax) setRecipientFax(ent.fax);
+                        if (ent.entity_type === "client") setClientId(ent.id);
+                      }}
+                      placeholder="Recipient Name (Auto-fill) *"
+                      className={FIELD_CLASS}
+                    />
+                  </div>
+                  <div>
+                    <label className={LABEL_CLASS}>Fax number</label>
+                    <input
+                      type="text"
+                      required
+                      value={recipientFax}
+                      onChange={(e) => setRecipientFax(e.target.value)}
+                      placeholder="Fax # (10-digit) *"
+                      className={`${FIELD_CLASS} font-mono tabular-nums`}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <div>
+                    <label className={LABEL_CLASS}>Client PHI</label>
+                    <select
+                      value={clientId}
+                      onChange={async (e) => {
+                        const cid = e.target.value;
+                        setClientId(cid);
+                        if (!cid) return;
+                        try {
+                          const chart = await api.getEhrClientDetail(cid);
+                          if (chart.physician && !recipientName.trim()) {
+                            setRecipientName(chart.physician);
+                          }
+                          const dx = Array.isArray(chart.diagnoses)
+                            ? chart.diagnoses.map((d: any) => (typeof d === "string" ? d : d.code || d.description)).join(", ")
+                            : "";
+                          setSubject(
+                            `HIPAA FAX [${attachedForm || "Clinical"}]: ${chart.name} (Medicaid ID: ${chart.medicaid_id || "Pending"})`,
+                          );
+                          setBody(
+                            `Patient: ${chart.name} | DOB: ${chart.dob || "On file"} | MRN: ${chart.mrn || chart.id}\n` +
+                              `Medicaid ID: ${chart.medicaid_id || "Pending"} | Address: ${chart.address || "On file"}\n` +
+                              `Primary Physician: ${chart.physician || "On file"}${dx ? `\nActive Diagnoses: ${dx}` : ""}\n\n` +
+                              `Please review, sign, and return to our HIPAA Fax Line (414) 555-0199.`,
+                          );
+                          pushToast(`Auto-filled HIPAA Fax context for ${chart.name}`, "info");
+                        } catch {
+                          // ignore
+                        }
+                      }}
+                      className={FIELD_CLASS}
+                    >
+                      <option value="">Select Client PHI</option>
+                      {(dashboard?.new_clients ?? []).map((c) => (
+                        <option key={c.id} value={c.id}>{c.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className={LABEL_CLASS}>WI DHS form</label>
+                    <select
+                      value={attachedForm}
+                      onChange={(e) => setAttachedForm(e.target.value)}
+                      className={FIELD_CLASS}
+                    >
+                      <option value="">No DHS Form</option>
+                      {(dashboard?.fillable_forms ?? []).map((f) => (
+                        <option key={f.form_number} value={f.form_number}>
+                          Attach {f.form_number}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                {/* Attach files from EHR or upload local PDF */}
+                <div className="space-y-2 border border-[#3e4850] bg-[#191c20] p-2.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowEhrPicker((v) => !v)}
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 border border-[#7bd0ff]/40 bg-[#7bd0ff]/10 px-2.5 py-1.5 text-[11px] font-semibold text-[#7bd0ff] transition-colors hover:bg-[#7bd0ff]/20"
+                    >
+                      <FolderOpen className="h-3.5 w-3.5" />
+                      Add File from EHR
+                    </button>
+                    <label className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 border border-dashed border-[#3e4850] bg-[#1d2024] px-2.5 py-1.5 text-[11px] font-medium text-[#bec8d2] transition-colors hover:border-[#7bd0ff]">
+                      <Upload className="h-3.5 w-3.5 text-[#7bd0ff]" />
+                      Upload File(s)
+                      <input
+                        type="file"
+                        multiple
+                        accept=".pdf,.png,.jpg,.jpeg,.doc,.docx,.txt"
+                        onChange={handleFileUpload}
+                        className="hidden"
+                      />
+                    </label>
+                  </div>
+
+                  {showEhrPicker && (
+                    <div className="max-h-36 space-y-1 overflow-y-auto border border-[#3e4850] bg-[#0b0e12] p-2">
+                      <div className="font-mono text-[10px] uppercase tracking-wider text-[#88929b]">
+                        Select Client EHR / DHS documents to attach
+                      </div>
+                      {ehrAvailableDocs.map((doc) => {
+                        const already = attachedEhrFiles.some((f) => f.id === doc.id);
+                        return (
+                          <button
+                            key={doc.id}
+                            type="button"
+                            disabled={already}
+                            onClick={() => {
+                              setAttachedEhrFiles((prev) => [
+                                ...prev,
+                                { id: doc.id, title: doc.title, source: "EHR" },
+                              ]);
+                              pushToast(`Attached EHR file: ${doc.title}`, "success");
+                            }}
+                            className="flex w-full items-center justify-between px-2 py-1 text-left text-[11px] text-[#bec8d2] transition-colors hover:bg-[#7bd0ff]/10 disabled:opacity-40"
+                          >
+                            <span className="truncate">{doc.title}</span>
+                            <span className="ml-2 shrink-0 font-mono text-[10px] text-[#7bd0ff]">
+                              {already ? "Added" : "+ Attach"}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {attachedEhrFiles.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {attachedEhrFiles.map((f) => (
+                        <span
+                          key={f.id}
+                          className="inline-flex items-center gap-1.5 border border-[#3e4850] bg-[#1d2024] px-2 py-1 text-[10px] text-[#e1e2e8]"
+                        >
+                          <span
+                            className={`px-1 py-0.5 font-mono text-[9px] font-bold ${
+                              f.source === "EHR"
+                                ? "bg-[#7bd0ff]/15 text-[#7bd0ff]"
+                                : "bg-[#4fdbc8]/15 text-[#4fdbc8]"
+                            }`}
+                          >
+                            {f.source}
+                          </span>
+                          <span className="max-w-[160px] truncate">{f.title}</span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setAttachedEhrFiles((prev) => prev.filter((x) => x.id !== f.id))
+                            }
+                            className="text-[#88929b] transition-colors hover:text-[#ffb4ab]"
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex items-center justify-between border border-[#3e4850] bg-[#191c20] px-3 py-2">
+                  <span className="font-mono text-[11px] text-[#88929b]">Resolution</span>
+                  <div className="flex gap-1">
+                    {(["FINE", "STANDARD"] as const).map((r) => (
+                      <button
+                        key={r}
+                        type="button"
+                        onClick={() => setResolution(r)}
+                        className={`px-2 py-0.5 font-mono text-[10px] font-semibold transition-colors ${
+                          resolution === r
+                            ? "bg-[#7bd0ff] text-[#00354a]"
+                            : "border border-[#3e4850] bg-[#1d2024] text-[#bec8d2] hover:text-[#e1e2e8]"
+                        }`}
+                      >
+                        {r === "FINE" ? "Fine (200 DPI)" : "Standard"}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label className={LABEL_CLASS}>Cover sheet subject</label>
+                  <input
+                    type="text"
+                    value={subject}
+                    onChange={(e) => setSubject(e.target.value)}
+                    placeholder="Cover Sheet Subject"
+                    className={FIELD_CLASS}
+                  />
+                </div>
+                <div>
+                  <label className={LABEL_CLASS}>Cover sheet instructions</label>
+                  <textarea
+                    rows={4}
+                    value={body}
+                    onChange={(e) => setBody(e.target.value)}
+                    placeholder="HIPAA cover sheet instructions..."
+                    className={`${FIELD_CLASS} resize-none`}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between gap-2 border-t border-[#3e4850] pt-2.5">
+                  <span className="flex items-center gap-1.5 font-mono text-[10px] text-[#4fdbc8]">
+                    <ShieldCheck className="h-3.5 w-3.5" />
+                    PHI protected · Real SRFax API polling
+                  </span>
+                  <button
+                    type="submit"
+                    disabled={sending}
+                    className="inline-flex items-center justify-center gap-1.5 bg-[#7bd0ff] px-4 py-2 [font-family:var(--font-serif)] text-xs font-semibold text-[#00354a] transition-colors hover:bg-[#a7e0ff] disabled:opacity-50"
+                  >
+                    <Printer className="h-3.5 w-3.5" />
+                    {sending ? "Transmitting via SRFax..." : "Send New HIPAA Fax"}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
         </section>
       </div>
+
       <FaxPdfAnnotatorModal fax={previewFax} onClose={() => setPreviewFax(null)} />
     </div>
   );

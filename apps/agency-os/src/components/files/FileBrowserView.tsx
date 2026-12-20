@@ -114,17 +114,17 @@ export default function FileBrowserView() {
   }
 
   return (
-    <div className="flex h-full min-h-[calc(100vh-1rem)] bg-[#0b1117] text-slate-100">
+    <div className="flex h-full min-h-[calc(100vh-1rem)] bg-[#0b0e12] text-[#e1e2e8]">
       {/* Left Folder Tree: Clients & PCWs/Staff */}
-      <aside className="flex w-72 shrink-0 flex-col border-r border-slate-400/15 bg-[#101820]">
-        <div className="border-b border-slate-400/15 px-4 py-3.5">
+      <aside className="flex w-72 shrink-0 flex-col border-r border-[#3e4850] bg-[#191c20]">
+        <div className="border-b border-[#3e4850] px-4 py-3.5">
           <div className="flex items-center gap-2">
-            <FolderOpen className="h-4 w-4 text-sky-400" />
-            <h1 className="text-sm font-bold text-slate-100">
+            <FolderOpen className="h-4 w-4 text-[#7bd0ff]" />
+            <h1 className="font-serif text-sm font-semibold tracking-tight text-[#e1e2e8]">
               Client & PCW File Browser
             </h1>
           </div>
-          <p className="mt-0.5 text-[11px] text-slate-400">
+          <p className="mt-0.5 text-[11px] text-[#88929b]">
             HIPAA SHA-256 Vault · EHR & HR packets
           </p>
         </div>
@@ -134,44 +134,44 @@ export default function FileBrowserView() {
             <button
               type="button"
               onClick={() => setSelectedScope({ label: "All Agency Files" })}
-              className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 font-medium transition ${
+              className={`flex w-full items-center gap-2 rounded-none px-2.5 py-2 font-medium transition ${
                 !selectedScope.type && !selectedScope.id
-                  ? "bg-sky-500/15 text-sky-300 ring-1 ring-sky-500/30"
-                  : "text-slate-300 hover:bg-slate-800/70"
+                  ? "bg-[#7bd0ff]/10 text-[#7bd0ff] border border-[#7bd0ff]/40"
+                  : "text-[#bec8d2] hover:bg-[#272a2f]"
               }`}
             >
-              <Folder className="h-3.5 w-3.5 text-sky-400" />
+              <Folder className="h-3.5 w-3.5 text-[#7bd0ff]" />
               All Agency Files
             </button>
             <button
               type="button"
               onClick={() => setSelectedScope({ type: "client", label: "All Client Files" })}
-              className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 font-medium transition ${
+              className={`flex w-full items-center gap-2 rounded-none px-2.5 py-2 font-medium transition ${
                 selectedScope.type === "client" && !selectedScope.id
-                  ? "bg-sky-500/15 text-sky-300 ring-1 ring-sky-500/30"
-                  : "text-slate-300 hover:bg-slate-800/70"
+                  ? "bg-[#7bd0ff]/10 text-[#7bd0ff] border border-[#7bd0ff]/40"
+                  : "text-[#bec8d2] hover:bg-[#272a2f]"
               }`}
             >
-              <HeartPulse className="h-3.5 w-3.5 text-sky-400" />
+              <HeartPulse className="h-3.5 w-3.5 text-[#7bd0ff]" />
               All Client Folders ({clientFolders.length})
             </button>
             <button
               type="button"
               onClick={() => setSelectedScope({ type: "staff", label: "All PCW & Nurse Files" })}
-              className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 font-medium transition ${
+              className={`flex w-full items-center gap-2 rounded-none px-2.5 py-2 font-medium transition ${
                 selectedScope.type === "staff" && !selectedScope.id
-                  ? "bg-sky-500/15 text-sky-300 ring-1 ring-sky-500/30"
-                  : "text-slate-300 hover:bg-slate-800/70"
+                  ? "bg-[#7bd0ff]/10 text-[#7bd0ff] border border-[#7bd0ff]/40"
+                  : "text-[#bec8d2] hover:bg-[#272a2f]"
               }`}
             >
-              <Users className="h-3.5 w-3.5 text-emerald-400" />
+              <Users className="h-3.5 w-3.5 text-[#4fdbc8]" />
               All PCW & Nurse Folders ({staffFolders.length})
             </button>
           </div>
 
           {/* Client Folders */}
           <div>
-            <div className="mb-1 px-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+            <div className="mb-1 px-2 text-[10px] font-semibold uppercase tracking-wider text-[#88929b]">
               Client EHR Folders
             </div>
             <div className="space-y-0.5">
@@ -184,14 +184,14 @@ export default function FileBrowserView() {
                     onClick={() =>
                       setSelectedScope({ type: "client", id: c.id, label: c.name })
                     }
-                    className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left transition ${
+                    className={`flex w-full items-center justify-between rounded-none px-2.5 py-1.5 text-left transition ${
                       active
-                        ? "bg-sky-500/15 font-semibold text-sky-300"
-                        : "text-slate-300 hover:bg-slate-800/60"
+                        ? "bg-[#7bd0ff]/10 font-semibold text-[#7bd0ff]"
+                        : "text-[#bec8d2] hover:bg-[#272a2f]"
                     }`}
                   >
                     <span className="flex items-center gap-2 truncate">
-                      <Folder className="h-3.5 w-3.5 shrink-0 text-sky-400/80" />
+                      <Folder className="h-3.5 w-3.5 shrink-0 text-[#7bd0ff]/80" />
                       <span className="truncate">{c.name}</span>
                     </span>
                   </button>
@@ -202,7 +202,7 @@ export default function FileBrowserView() {
 
           {/* PCW & Staff Folders */}
           <div>
-            <div className="mb-1 px-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+            <div className="mb-1 px-2 text-[10px] font-semibold uppercase tracking-wider text-[#88929b]">
               PCW & Nurse HR Folders
             </div>
             <div className="space-y-0.5">
@@ -215,14 +215,14 @@ export default function FileBrowserView() {
                     onClick={() =>
                       setSelectedScope({ type: "staff", id: s.id, label: s.name })
                     }
-                    className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left transition ${
+                    className={`flex w-full items-center justify-between rounded-none px-2.5 py-1.5 text-left transition ${
                       active
-                        ? "bg-emerald-500/15 font-semibold text-emerald-300"
-                        : "text-slate-300 hover:bg-slate-800/60"
+                        ? "bg-[#4fdbc8]/10 font-semibold text-[#4fdbc8]"
+                        : "text-[#bec8d2] hover:bg-[#272a2f]"
                     }`}
                   >
                     <span className="flex items-center gap-2 truncate">
-                      <Folder className="h-3.5 w-3.5 shrink-0 text-emerald-400/80" />
+                      <Folder className="h-3.5 w-3.5 shrink-0 text-[#4fdbc8]/80" />
                       <span className="truncate">{s.name}</span>
                     </span>
                   </button>
@@ -234,14 +234,15 @@ export default function FileBrowserView() {
       </aside>
 
       {/* Main File Explorer Pane */}
-      <section className="flex flex-1 flex-col overflow-hidden p-5 lg:p-6">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <section className="flex flex-1 flex-col overflow-hidden p-5">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3 border-b border-[#3e4850] pb-4">
           <div>
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-sky-400">
-              Document Vault · {selectedScope.type === "staff" ? "PCW / HR Folder" : selectedScope.type === "client" ? "Client EHR Folder" : "Root"}
-            </span>
-            <h2 className="text-xl font-bold text-slate-100">
-              {selectedScope.label} ({files.length})
+            <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.08em] text-[#88929b]">
+              <FolderOpen className="h-3.5 w-3.5 text-[#7bd0ff]" />
+              Document Vault · HIPAA SHA-256 · {selectedScope.type === "staff" ? "PCW / HR Folder" : selectedScope.type === "client" ? "Client EHR Folder" : "Root"}
+            </div>
+            <h2 className="mt-1 font-serif text-lg font-semibold tracking-tight text-[#e1e2e8]">
+              {selectedScope.label}
             </h2>
           </div>
 
@@ -249,7 +250,7 @@ export default function FileBrowserView() {
             <select
               value={uploadCategory}
               onChange={(e) => setUploadCategory(e.target.value)}
-              className="rounded-xl border border-slate-400/20 bg-[#101820] px-2.5 py-2 text-xs text-slate-200"
+              className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-2.5 py-1.5 text-xs text-[#e1e2e8] outline-none focus:border-[#7bd0ff]"
             >
               <option value="Clinical Consent">Clinical Consent / F2F</option>
               <option value="Prior Auth">Prior Auth / CMS-485</option>
@@ -258,7 +259,7 @@ export default function FileBrowserView() {
               <option value="Background Check">WI BID / Background Check</option>
               <option value="Lab / Physician Order">Lab / Physician Order</option>
             </select>
-            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-sky-500 px-3.5 py-2 text-xs font-semibold text-slate-950 hover:bg-sky-400">
+            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-none border border-[#7bd0ff] bg-[#7bd0ff] px-3 py-1.5 text-xs font-semibold text-[#00354a] hover:bg-[#a7e0ff]">
               <Upload className="h-3.5 w-3.5" />
               {uploading ? "Sealing..." : "Upload File"}
               <input
@@ -271,27 +272,61 @@ export default function FileBrowserView() {
             <button
               type="button"
               onClick={() => void loadFiles()}
-              className="rounded-xl bg-slate-800 p-2 text-slate-300 hover:bg-slate-700"
+              className="rounded-none border border-[#3e4850] bg-[#272a2f] p-1.5 text-[#bec8d2] hover:border-[#7bd0ff] hover:text-[#e1e2e8]"
             >
-              <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin text-sky-400" : ""}`} />
+              <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin text-[#7bd0ff]" : ""}`} />
             </button>
           </div>
         </div>
 
+        {/* Integrity KPI strip */}
+        <section className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="flex flex-col justify-between border border-[#3e4850] bg-[#1d2024] p-3.5">
+            <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-[#88929b]">
+              <span>Sealed Records</span>
+              <ShieldCheck className="h-4 w-4 text-[#7bd0ff]" />
+            </div>
+            <div className="mt-2 font-mono text-xl font-semibold text-[#e1e2e8] tabular-nums">{files.length}</div>
+          </div>
+          <div className="flex flex-col justify-between border border-[#3e4850] bg-[#1d2024] p-3.5">
+            <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-[#88929b]">
+              <span>SHA-256 Anchored</span>
+              <HardDrive className="h-4 w-4 text-[#7bd0ff]" />
+            </div>
+            <div className="mt-2 font-mono text-xl font-semibold text-[#e1e2e8] tabular-nums">
+              {files.filter((f) => f.file_hash).length}
+            </div>
+          </div>
+          <div className="flex flex-col justify-between border border-[#3e4850] bg-[#1d2024] p-3.5">
+            <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-[#88929b]">
+              <span>Client Folders</span>
+              <HeartPulse className="h-4 w-4 text-[#4fdbc8]" />
+            </div>
+            <div className="mt-2 font-mono text-xl font-semibold text-[#4fdbc8] tabular-nums">{clientFolders.length}</div>
+          </div>
+          <div className="flex flex-col justify-between border border-[#3e4850] bg-[#1d2024] p-3.5">
+            <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-[#88929b]">
+              <span>PCW / Nurse Folders</span>
+              <Users className="h-4 w-4 text-[#4fdbc8]" />
+            </div>
+            <div className="mt-2 font-mono text-xl font-semibold text-[#4fdbc8] tabular-nums">{staffFolders.length}</div>
+          </div>
+        </section>
+
         {/* Google Drive-Inspired Top Search & View Mode Bar */}
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 text-xs text-slate-400">
-            <HardDrive className="h-3.5 w-3.5 text-sky-400" />
+          <div className="flex items-center gap-1.5 text-xs text-[#88929b]">
+            <HardDrive className="h-3.5 w-3.5 text-[#7bd0ff]" />
             <button
               type="button"
               onClick={() => setSelectedScope({ label: "All Agency Files" })}
-              className="hover:text-sky-300"
+              className="hover:text-[#7bd0ff]"
             >
               Agency Drive
             </button>
             {selectedScope.type && (
               <>
-                <ChevronRight className="h-3.5 w-3.5 text-slate-600" />
+                <ChevronRight className="h-3.5 w-3.5 text-[#3e4850]" />
                 <button
                   type="button"
                   onClick={() =>
@@ -303,7 +338,7 @@ export default function FileBrowserView() {
                           : "All Client Files",
                     })
                   }
-                  className="hover:text-sky-300"
+                  className="hover:text-[#7bd0ff]"
                 >
                   {selectedScope.type === "staff" ? "PCWs & Nurses" : "Clients"}
                 </button>
@@ -311,29 +346,29 @@ export default function FileBrowserView() {
             )}
             {selectedScope.id && (
               <>
-                <ChevronRight className="h-3.5 w-3.5 text-slate-600" />
-                <span className="font-semibold text-slate-100">{selectedScope.label}</span>
+                <ChevronRight className="h-3.5 w-3.5 text-[#3e4850]" />
+                <span className="font-semibold text-[#e1e2e8]">{selectedScope.label}</span>
               </>
             )}
           </div>
 
           <div className="flex items-center gap-2">
             <div className="relative w-64">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#88929b]" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search in Agency Drive..."
-                className="w-full rounded-full border border-slate-400/20 bg-[#101820] py-1.5 pl-9 pr-3 text-xs text-slate-100 outline-none focus:border-sky-500"
+                className="w-full rounded-none border border-[#3e4850] bg-[#191c20] py-1.5 pl-9 pr-3 text-xs text-[#e1e2e8] outline-none focus:border-[#7bd0ff]"
               />
             </div>
-            <div className="flex rounded-lg border border-slate-400/20 bg-[#101820] p-0.5">
+            <div className="flex rounded-none border border-[#3e4850] bg-[#191c20] p-0.5">
               <button
                 type="button"
                 onClick={() => setViewMode("grid")}
                 title="Grid view (Drive Cards)"
-                className={`rounded-md p-1.5 ${viewMode === "grid" ? "bg-sky-500/20 text-sky-300" : "text-slate-400 hover:text-slate-200"}`}
+                className={`rounded-none p-1.5 ${viewMode === "grid" ? "bg-[#7bd0ff]/15 text-[#7bd0ff]" : "text-[#88929b] hover:text-[#e1e2e8]"}`}
               >
                 <LayoutGrid className="h-3.5 w-3.5" />
               </button>
@@ -341,7 +376,7 @@ export default function FileBrowserView() {
                 type="button"
                 onClick={() => setViewMode("list")}
                 title="List view"
-                className={`rounded-md p-1.5 ${viewMode === "list" ? "bg-sky-500/20 text-sky-300" : "text-slate-400 hover:text-slate-200"}`}
+                className={`rounded-none p-1.5 ${viewMode === "list" ? "bg-[#7bd0ff]/15 text-[#7bd0ff]" : "text-[#88929b] hover:text-[#e1e2e8]"}`}
               >
                 <List className="h-3.5 w-3.5" />
               </button>
@@ -352,7 +387,7 @@ export default function FileBrowserView() {
         {/* Google Drive-Style Quick Folder Cards when at root */}
         {!selectedScope.id && (
           <div className="mb-4">
-            <div className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+            <div className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-[#88929b]">
               Folders
             </div>
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
@@ -371,11 +406,11 @@ export default function FileBrowserView() {
                   onClick={() =>
                     setSelectedScope({ type: fld.type, id: fld.id, label: fld.name })
                   }
-                  className="flex items-center gap-2.5 rounded-xl border border-slate-400/15 bg-[#101820] px-3 py-2.5 text-left text-xs font-medium text-slate-200 transition hover:border-sky-500/40 hover:bg-slate-800/80"
+                  className="flex items-center gap-2.5 rounded-none border border-[#3e4850] bg-[#191c20] px-3 py-2.5 text-left text-xs font-medium text-[#e1e2e8] transition hover:border-[#7bd0ff]/50 hover:bg-[#272a2f]"
                 >
                   <Folder
                     className={`h-4 w-4 shrink-0 ${
-                      fld.type === "staff" ? "text-emerald-400" : "text-sky-400"
+                      fld.type === "staff" ? "text-[#4fdbc8]" : "text-[#7bd0ff]"
                     }`}
                   />
                   <span className="truncate">{fld.name}</span>
@@ -389,11 +424,11 @@ export default function FileBrowserView() {
         {viewMode === "grid" ? (
           <div className="flex-1 overflow-auto">
             {loading ? (
-              <div className="py-12 text-center text-xs text-slate-500">
+              <div className="py-12 text-center text-xs text-[#88929b]">
                 Loading Agency Drive files...
               </div>
             ) : files.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-400/20 p-10 text-center text-xs text-slate-500">
+              <div className="rounded-none border border-dashed border-[#3e4850] p-10 text-center text-xs text-[#88929b]">
                 No files in this folder yet. Click <strong>Upload File</strong> above to add a document.
               </div>
             ) : (
@@ -401,13 +436,13 @@ export default function FileBrowserView() {
                 {files.map((f) => (
                   <div
                     key={f.id}
-                    className="flex flex-col justify-between rounded-xl border border-slate-400/15 bg-[#101820] p-3.5 transition hover:border-sky-500/40"
+                    className="flex flex-col justify-between rounded-none border border-[#3e4850] bg-[#191c20] p-3.5 transition hover:border-[#7bd0ff]/50"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
-                          <FileText className="h-4 w-4 shrink-0 text-sky-400" />
-                          <span className="truncate text-xs font-semibold text-slate-100">
+                          <FileText className="h-4 w-4 shrink-0 text-[#7bd0ff]" />
+                          <span className="truncate text-xs font-semibold text-[#e1e2e8]">
                             {f.name}
                           </span>
                         </div>
@@ -415,24 +450,24 @@ export default function FileBrowserView() {
                           <button
                             type="button"
                             onClick={() => void handleDelete(f.id, f.name)}
-                            className="text-slate-500 hover:text-rose-400"
+                            className="text-[#88929b] hover:text-[#ffb4ab]"
                             title="Delete"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
                         )}
                       </div>
-                      <div className="mt-2.5 flex items-center justify-between rounded-lg bg-[#0b1117] px-2.5 py-3">
-                        <span className="rounded bg-slate-800 px-2 py-0.5 text-[10px] font-medium text-slate-300">
+                      <div className="mt-2.5 flex items-center justify-between rounded-none bg-[#0b0e12] px-2.5 py-3">
+                        <span className="rounded bg-[#272a2f] px-2 py-0.5 text-[10px] font-medium text-[#bec8d2]">
                           {f.category}
                         </span>
-                        <span className="inline-flex items-center gap-1 font-mono text-[9px] text-emerald-400">
+                        <span className="inline-flex items-center gap-1 font-mono text-[9px] text-[#4fdbc8]">
                           <ShieldCheck className="h-3 w-3" />
                           SHA-256
                         </span>
                       </div>
                     </div>
-                    <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-400/10 pt-2.5 text-[11px]">
+                    <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#3e4850] pt-2.5 text-[11px]">
                       <button
                         type="button"
                         onClick={() =>
@@ -440,7 +475,7 @@ export default function FileBrowserView() {
                             ? openStaffCrm(f.entity_id)
                             : openClientEhr(f.entity_id)
                         }
-                        className="truncate font-medium text-sky-300 hover:underline"
+                        className="truncate font-medium text-[#7bd0ff] hover:underline"
                       >
                         {f.entity_name}
                       </button>
@@ -461,7 +496,7 @@ export default function FileBrowserView() {
                                 status: "PENDING",
                               })
                             }
-                            className="rounded bg-sky-500/15 px-2 py-0.5 text-[10px] font-semibold text-sky-300 hover:bg-sky-500/25"
+                            className="rounded bg-[#7bd0ff]/10 px-2 py-0.5 text-[10px] font-semibold text-[#7bd0ff] hover:bg-[#7bd0ff]/20"
                           >
                             e-Sign
                           </button>
@@ -469,7 +504,7 @@ export default function FileBrowserView() {
                         <button
                           type="button"
                           onClick={() => setActiveView("fax")}
-                          className="rounded bg-slate-800 p-1 text-slate-300 hover:text-emerald-300"
+                          className="rounded bg-[#272a2f] p-1 text-[#bec8d2] hover:text-[#4fdbc8]"
                           title="Fax"
                         >
                           <Printer className="h-3 w-3" />
@@ -482,10 +517,10 @@ export default function FileBrowserView() {
             )}
           </div>
         ) : (
-        <div className="flex-1 overflow-auto rounded-xl border border-slate-400/15 bg-[#101820]">
+        <div className="flex-1 overflow-auto rounded-none border border-[#3e4850] bg-[#191c20]">
           <table className="w-full min-w-[820px] border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-400/15 bg-[#15202b] text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+              <tr className="border-b border-[#3e4850] bg-[#191c20] font-mono text-[10px] uppercase tracking-wider text-[#88929b]">
                 <th className="px-4 py-3">Document Name</th>
                 <th className="px-4 py-3">Associated Client / PCW</th>
                 <th className="px-4 py-3">Category & Source</th>
@@ -494,26 +529,26 @@ export default function FileBrowserView() {
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-400/10">
+            <tbody className="divide-y divide-[#3e4850]">
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-10 text-center text-slate-500">
+                  <td colSpan={6} className="px-4 py-10 text-center text-[#88929b]">
                     Loading encrypted agency files...
                   </td>
                 </tr>
               ) : files.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-10 text-center text-slate-500">
+                  <td colSpan={6} className="px-4 py-10 text-center text-[#88929b]">
                     No files in this folder yet. Click Upload File above to add a document.
                   </td>
                 </tr>
               ) : (
                 files.map((f) => (
-                  <tr key={f.id} className="transition hover:bg-slate-800/40">
+                  <tr key={f.id} className="transition hover:bg-[#272a2f]/60">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
-                        <FileText className="h-4 w-4 shrink-0 text-sky-400" />
-                        <span className="font-semibold text-slate-100">{f.name}</span>
+                        <FileText className="h-4 w-4 shrink-0 text-[#7bd0ff]" />
+                        <span className="font-semibold text-[#e1e2e8]">{f.name}</span>
                       </div>
                     </td>
                     <td className="px-4 py-3">
@@ -524,29 +559,29 @@ export default function FileBrowserView() {
                             ? openStaffCrm(f.entity_id)
                             : openClientEhr(f.entity_id)
                         }
-                        className="inline-flex items-center gap-1 font-medium text-sky-300 hover:underline"
+                        className="inline-flex items-center gap-1 font-medium text-[#7bd0ff] hover:underline"
                       >
                         {f.entity_type === "staff" ? (
-                          <Users className="h-3 w-3 text-emerald-400" />
+                          <Users className="h-3 w-3 text-[#4fdbc8]" />
                         ) : (
-                          <HeartPulse className="h-3 w-3 text-sky-400" />
+                          <HeartPulse className="h-3 w-3 text-[#7bd0ff]" />
                         )}
                         {f.entity_name}
                       </button>
                     </td>
                     <td className="px-4 py-3">
-                      <span className="rounded bg-slate-800 px-2 py-0.5 text-[10px] font-medium text-slate-200">
+                      <span className="rounded bg-[#272a2f] px-2 py-0.5 text-[10px] font-medium text-[#e1e2e8]">
                         {f.category}
                       </span>
-                      <div className="mt-0.5 text-[10px] text-slate-500">{f.source}</div>
+                      <div className="mt-0.5 text-[10px] text-[#88929b]">{f.source}</div>
                     </td>
                     <td className="px-4 py-3">
-                      <span className="inline-flex items-center gap-1 font-mono text-[10px] text-emerald-400">
+                      <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[#4fdbc8]">
                         <ShieldCheck className="h-3 w-3" />
                         {String(f.file_hash || "").slice(0, 18)}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-[11px] text-slate-400">
+                    <td className="px-4 py-3 text-[11px] text-[#88929b]">
                       {f.created_at ? String(f.created_at).slice(0, 10) : "—"}
                     </td>
                     <td className="px-4 py-3 text-right">
@@ -569,7 +604,7 @@ export default function FileBrowserView() {
                                 })
                               }
                               title="Open & e-Sign PDF"
-                              className="inline-flex items-center gap-1 rounded-lg bg-sky-500/15 px-2 py-1 text-[10px] font-semibold text-sky-300 hover:bg-sky-500/25"
+                              className="inline-flex items-center gap-1 rounded-none bg-[#7bd0ff]/10 px-2 py-1 text-[10px] font-semibold text-[#7bd0ff] hover:bg-[#7bd0ff]/20"
                             >
                               <FileSignature className="h-3 w-3" />
                               e-Sign
@@ -579,7 +614,7 @@ export default function FileBrowserView() {
                               target="_blank"
                               rel="noreferrer"
                               title="Open PDF in new tab"
-                              className="rounded-lg bg-slate-800 p-1.5 text-slate-300 hover:text-sky-300"
+                              className="rounded-none bg-[#272a2f] p-1.5 text-[#bec8d2] hover:text-[#7bd0ff]"
                             >
                               <ExternalLink className="h-3.5 w-3.5" />
                             </a>
@@ -589,7 +624,7 @@ export default function FileBrowserView() {
                           type="button"
                           onClick={() => setActiveView("fax")}
                           title="Fax Document"
-                          className="rounded-lg bg-slate-800 p-1.5 text-slate-300 hover:text-emerald-300"
+                          className="rounded-none bg-[#272a2f] p-1.5 text-[#bec8d2] hover:text-[#4fdbc8]"
                         >
                           <Printer className="h-3.5 w-3.5" />
                         </button>
@@ -598,7 +633,7 @@ export default function FileBrowserView() {
                             type="button"
                             onClick={() => void handleDelete(f.id, f.name)}
                             title="Delete file"
-                            className="rounded-lg bg-slate-800 p-1.5 text-slate-400 hover:text-rose-400"
+                            className="rounded-none bg-[#272a2f] p-1.5 text-[#88929b] hover:text-[#ffb4ab]"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
