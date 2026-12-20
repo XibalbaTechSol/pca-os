@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+
+<html class="h-full bg-background" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Rubik:wght@500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-error": "#ffffff", "badge-red-bg": "#FEE2E2", "tertiary": "#006947", "error": "#ba1a1a", "surface-container-highest": "#d3e4fe", "status-success": "#10B981", "on-tertiary": "#ffffff", "primary-container": "#0072e4", "on-tertiary-fixed-variant": "#005236", "outline": "#717786", "secondary-fixed": "#d6e3ff", "tertiary-container": "#00855b", "on-surface-variant": "#414754", "status-warning": "#F59E0B", "surface-container-low": "#eff4ff", "badge-blue-bg": "#E8F2FD", "secondary": "#405f90", "primary": "#005ab6", "on-secondary": "#ffffff", "on-tertiary-fixed": "#002113", "secondary-fixed-dim": "#a9c7ff", "surface-tint": "#005cbb", "error-container": "#ffdad6", "on-background": "#0b1c30", "secondary-container": "#a9c7ff", "on-secondary-fixed-variant": "#274777", "outline-variant": "#c1c6d7", "sidebar-navy": "#1E293B", "on-secondary-container": "#345383", "background": "#f8f9ff", "badge-teal-bg": "#E6FBF5", "status-info": "#0080FF", "surface-container": "#e5eeff", "on-tertiary-container": "#f5fff6", "sidebar-surface": "#0F172A", "surface-clinical": "#FFFFFF", "tertiary-fixed-dim": "#4edea3", "tertiary-fixed": "#6ffbbe", "border-subtle": "#E2E8F0", "inverse-surface": "#213145", "on-surface": "#0b1c30", "on-secondary-fixed": "#001b3d", "surface-slate": "#F8FAFC", "on-primary-fixed": "#001b3f", "on-primary-container": "#fefcff", "badge-amber-bg": "#FEF3C7", "inverse-on-surface": "#eaf1ff", "inverse-primary": "#abc7ff", "surface-dim": "#cbdbf5", "surface": "#f8f9ff", "primary-fixed": "#d7e3ff", "surface-muted": "#F1F5F9", "on-primary": "#ffffff", "surface-bright": "#f8f9ff", "on-primary-fixed-variant": "#00458f", "surface-variant": "#d3e4fe", "primary-fixed-dim": "#abc7ff", "surface-container-lowest": "#ffffff", "status-alert": "#EF4444", "on-error-container": "#93000a", "border-strong": "#CBD5E1", "surface-container-high": "#dce9ff" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-xs": "0.25rem", "space-md": "1rem", "gutter": "1rem", "margin": "1rem", "space-xl": "2rem", "space-lg": "1.5rem", "gutter-md": "1.5rem", "margin-md": "1.5rem", "margin-lg": "2rem", "space-2xl": "3rem", "space-sm": "0.5rem" }, "fontFamily": { "metric-display-sm": ["Rubik"], "table-data": ["Inter"], "metric-display": ["Rubik"], "headline-md": ["Rubik"], "headline-lg": ["Rubik"], "body-md": ["Inter"], "headline-xl": ["Rubik"], "label-md": ["Inter"], "body-lg": ["Inter"], "headline-xl-mobile": ["Rubik"], "title-md": ["Inter"], "title-sm": ["Inter"], "headline-lg-mobile": ["Rubik"], "label-sm": ["Inter"] }, "fontSize": { "metric-display-sm": ["28px", { "lineHeight": "34px", "fontWeight": "600" }], "table-data": ["13px", { "lineHeight": "18px", "fontWeight": "400" }], "metric-display": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "headline-md": ["18px", { "lineHeight": "24px", "fontWeight": "500" }], "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "body-md": ["13px", { "lineHeight": "20px", "fontWeight": "400" }], "headline-xl": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }], "body-lg": ["15px", { "lineHeight": "22px", "fontWeight": "400" }], "headline-xl-mobile": ["26px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }], "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }], "headline-lg-mobile": ["20px", { "lineHeight": "28px", "fontWeight": "600" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }] } } } };</script></head><body class="bg-background font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-sidebar-surface text-on-primary z-50 flex flex-col justify-between overflow-y-auto shadow-[0_1px_8px_rgba(0,0,0,0.1)]"><div class="flex flex-col"><div class="p-space-lg flex flex-col gap-space-sm bg-inverse-surface/40"><div class="flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded-lg bg-status-info flex items-center justify-center text-on-primary shadow-sm"><span class="material-symbols-outlined text-[20px]">neurology</span></div><span class="font-headline-md text-headline-md tracking-tight text-surface-clinical">CareOS</span></div><span class="px-space-xs py-0.5 rounded bg-badge-blue-bg text-primary font-label-sm text-label-sm font-semibold tracking-wider uppercase">Agency Ed.</span></div><div class="mt-space-xs p-space-sm rounded-lg bg-sidebar-navy/60 flex flex-col gap-0.5"><div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-status-success"></span><span class="font-title-sm text-title-sm text-surface-clinical truncate font-medium">Arriaga Care Partners - Miami</span></div><span class="font-label-sm text-label-sm text-outline-variant pl-3.5 truncate">FL AHCA #29999482</span></div></div><nav class="flex flex-col gap-space-md p-space-md" data-active-classes="bg-primary-container text-on-primary-container font-semibold shadow-sm"><div class="flex flex-col gap-1"><span class="px-space-sm font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-semibold">Operations</span><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-inverse-on-surface hover:bg-sidebar-navy hover:text-surface-clinical transition-colors" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[18px]">space_dashboard</span><span class="font-title-sm text-title-sm">Dashboard</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-inverse-on-surface hover:bg-sidebar-navy hover:text-surface-clinical transition-colors" data-path="shift-dispatch-&amp;-schedule" href="#"><span class="material-symbols-outlined text-[18px]">calendar_month</span><span class="font-title-sm text-title-sm">Shift Dispatch &amp; Schedule</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-inverse-on-surface hover:bg-sidebar-navy hover:text-surface-clinical transition-colors" data-path="client-dossiers" href="#"><span class="material-symbols-outlined text-[18px]">groups</span><span class="font-title-sm text-title-sm">Client Dossiers</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-inverse-on-surface hover:bg-sidebar-navy hover:text-surface-clinical transition-colors" data-path="caregiver-&amp;-staff" href="#"><span class="material-symbols-outlined text-[18px]">badge</span><span class="font-title-sm text-title-sm">Caregiver &amp; Staff</span></a></div><div class="flex flex-col gap-1"><span class="px-space-sm font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-semibold">Clinical Governance</span><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-inverse-on-surface hover:bg-sidebar-navy hover:text-surface-clinical transition-colors" data-path="protocols-&amp;-care-libraries" href="#"><span class="material-symbols-outlined text-[18px]">menu_book</span><span class="font-title-sm text-title-sm">Protocols &amp; Care Libraries</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-inverse-on-surface hover:bg-sidebar-navy hover:text-surface-clinical transition-colors" data-path="assessments" href="#"><span class="material-symbols-outlined text-[18px]">assignment</span><span class="font-title-sm text-title-sm">Assessments</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-inverse-on-surface hover:bg-sidebar-navy hover:text-surface-clinical transition-colors" data-path="qa-&amp;-audit-forms" href="#"><span class="material-symbols-outlined text-[18px]">verified</span><span class="font-title-sm text-title-sm">QA &amp; Audit Forms</span></a></div><div class="flex flex-col gap-1"><span class="px-space-sm font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-semibold">Revenue Cycle &amp; Billing</span><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-inverse-on-surface hover:bg-sidebar-navy hover:text-surface-clinical transition-colors" data-path="billing-&amp;-evv-claims" href="#"><span class="material-symbols-outlined text-[18px]">receipt_long</span><span class="font-title-sm text-title-sm">Billing &amp; EVV Claims</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-inverse-on-surface hover:bg-sidebar-navy hover:text-surface-clinical transition-colors" data-path="claims-edi-batches" href="#"><span class="material-symbols-outlined text-[18px]">inventory_2</span><span class="font-title-sm text-title-sm">Claims EDI Batches</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-inverse-on-surface hover:bg-sidebar-navy hover:text-surface-clinical transition-colors" data-path="financial-analytics" href="#"><span class="material-symbols-outlined text-[18px]">query_stats</span><span class="font-title-sm text-title-sm">Financial Analytics</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-inverse-on-surface hover:bg-sidebar-navy hover:text-surface-clinical transition-colors" data-path="270/271-eligibility" href="#"><span class="material-symbols-outlined text-[18px]">health_and_safety</span><span class="font-title-sm text-title-sm">270/271 Eligibility</span></a></div><div class="flex flex-col gap-1"><span class="px-space-sm font-label-sm text-label-sm uppercase tracking-wider text-outline-variant font-semibold">System &amp; Security</span><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-inverse-on-surface hover:bg-sidebar-navy hover:text-surface-clinical transition-colors" data-path="agency-settings" href="#"><span class="material-symbols-outlined text-[18px]">settings</span><span class="font-title-sm text-title-sm">Agency Settings</span></a><a aria-current="page" class="flex items-center justify-between px-space-sm py-2 rounded-lg transition-colors bg-primary-container text-on-primary-container font-semibold shadow-sm" data-path="device-fleet-&amp;-mdm" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[18px]">devices</span><span class="font-title-sm text-title-sm">Device Fleet &amp; MDM</span></div><span class="w-2 h-2 rounded-full bg-status-info"></span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-inverse-on-surface hover:bg-sidebar-navy hover:text-surface-clinical transition-colors" data-path="security-&amp;-audit-logs" href="#"><span class="material-symbols-outlined text-[18px]">shield</span><span class="font-title-sm text-title-sm">Security &amp; Audit Logs</span></a></div></nav></div><div class="p-space-md border-t border-sidebar-navy/60 bg-inverse-surface/20 flex items-center justify-between"><div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-status-success"></span><span class="font-label-sm text-label-sm text-outline-variant">Cloud Engine 2.14.8</span></div><span class="material-symbols-outlined text-outline-variant text-[18px]">dns</span></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface-clinical/90 backdrop-blur-md z-40 flex items-center justify-between px-gutter-md shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-space-lg flex-1 max-w-xl"><div class="relative w-full max-w-md"><span class="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-outline text-[18px]">search</span><input class="w-full pl-9 pr-14 py-2 bg-surface-slate rounded-lg text-body-md text-on-surface placeholder:text-outline cursor-pointer focus:outline-none" placeholder="Universal patient, claim, NPI, or staff search (Cmd + K)..." readonly="" type="text"/><div class="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-surface-muted text-outline font-label-sm text-label-sm font-semibold"><span class="text-[10px]">⌘</span><span>K</span></div></div><div class="hidden xl:flex items-center gap-2 px-space-sm py-1 rounded-full bg-badge-teal-bg text-tertiary"><span class="w-2 h-2 rounded-full bg-status-success animate-pulse"></span><span class="font-label-sm text-label-sm font-medium">EVV Aggregator Synced</span></div></div><div class="flex items-center gap-space-md"><div class="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-slate text-secondary"><span class="material-symbols-outlined text-status-success text-[16px]">verified_user</span><span class="font-label-sm text-label-sm font-medium tracking-tight">FL AHCA 59A-8 &amp; HIPAA Compliant</span></div><button class="relative p-2 rounded-lg text-on-surface-variant hover:bg-surface-slate hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-status-alert"></span></button><div class="h-6 w-px bg-border-subtle"></div><div class="flex items-center gap-space-sm pl-space-xs"><div class="flex flex-col items-end text-right"><span class="font-title-sm text-title-sm text-on-surface leading-tight">Dr. Elena Rostova</span><span class="font-label-sm text-label-sm text-on-surface-variant">BCBA-D, Clinical Exec</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="relative pt-16 w-full min-h-screen bg-background"><div class="flex flex-col w-full">
+<!-- Content Area Wrapper -->
+<div class="p-gutter-md lg:p-margin-lg space-y-space-lg max-w-[1720px] mx-auto w-full">
+<!-- TOP BREADCRUMB, TITLE & ACTION CONTROLS -->
+<div class="flex flex-col xl:flex-row xl:items-end justify-between gap-space-md">
+<div class="space-y-1.5">
+<nav class="flex items-center gap-2 font-label-md text-label-md text-outline">
+<span>Clinical Governance</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span>System &amp; Security</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-primary font-semibold">Device Fleet &amp; MDM</span>
+</nav>
+<div class="flex items-baseline gap-3 flex-wrap">
+<h1 class="font-headline-xl text-headline-xl text-on-surface tracking-tight">Mobile Device Fleet &amp; Security Management</h1>
+<span class="px-2.5 py-0.5 rounded-full bg-badge-blue-bg text-primary font-label-sm text-label-sm font-semibold tracking-wide uppercase">
+            Surveillance Engine v2.9
+          </span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-4xl">
+          Real-time surveillance of 76 active field caregiver devices, EVV GPS mobile app builds, biometric FIDO2/WebAuthn bindings, and AHCA Rule 59A-8 &amp; HIPAA MDM compliance.
+        </p>
+</div>
+<!-- Action Buttons -->
+<div class="flex items-center gap-space-sm flex-wrap xl:flex-nowrap">
+<button class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-lg bg-surface-clinical text-on-surface hover:bg-surface-slate shadow-sm font-title-sm text-title-sm transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[18px] text-secondary">file_download</span>
+<span>Export Fleet Audit (CSV/PDF)</span>
+</button>
+<button class="relative inline-flex items-center gap-2 px-3.5 py-2.5 rounded-lg bg-surface-clinical text-on-surface hover:bg-surface-slate shadow-sm font-title-sm text-title-sm transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary">system_update</span>
+<span>Push Mandatory Update</span>
+<span class="px-1.5 py-0.5 rounded bg-badge-amber-bg text-on-surface font-label-sm text-label-sm font-semibold ml-0.5">v4.8.2</span>
+</button>
+<button class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-status-info hover:bg-primary text-on-primary shadow-sm font-title-sm text-title-sm font-medium transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[20px]">add_to_home_screen</span>
+<span>+ Provision New Device</span>
+</button>
+</div>
+</div>
+<!-- EXECUTIVE FLEET KPI SUMMARY CARDS (4 CARDS) -->
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-space-md">
+<!-- Card 1 -->
+<div class="p-space-lg rounded-xl bg-surface-clinical shadow-sm flex flex-col justify-between relative overflow-hidden group">
+<div class="absolute -right-4 -bottom-4 w-28 h-28 bg-badge-blue-bg/40 rounded-full blur-2xl group-hover:scale-125 transition-transform"></div>
+<div class="flex items-start justify-between">
+<div class="space-y-1">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Total Paired Devices</span>
+<div class="flex items-baseline gap-2">
+<span class="font-metric-display text-metric-display text-on-surface">76</span>
+<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[12px]">trending_up</span>+4 MTD
+              </span>
+</div>
+</div>
+<div class="w-11 h-11 rounded-xl bg-badge-blue-bg flex items-center justify-center text-primary shadow-sm">
+<span class="material-symbols-outlined text-[24px]">devices_other</span>
+</div>
+</div>
+<div class="mt-space-md pt-space-sm flex items-center justify-between text-on-surface-variant font-label-md text-label-md">
+<span>71 iPhones • 5 Android Tabs</span>
+<span class="font-semibold text-tertiary">100% Enrolled</span>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="p-space-lg rounded-xl bg-surface-clinical shadow-sm flex flex-col justify-between relative overflow-hidden group">
+<div class="absolute -right-4 -bottom-4 w-28 h-28 bg-badge-teal-bg/40 rounded-full blur-2xl group-hover:scale-125 transition-transform"></div>
+<div class="flex items-start justify-between">
+<div class="space-y-1">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">MDM &amp; HIPAA Compliance Rate</span>
+<div class="flex items-baseline gap-2">
+<span class="font-metric-display text-metric-display text-tertiary">96.1%</span>
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-tertiary font-semibold">
+<span class="w-2 h-2 rounded-full bg-status-success"></span> Concordant
+              </span>
+</div>
+</div>
+<div class="w-11 h-11 rounded-xl bg-badge-teal-bg flex items-center justify-center text-tertiary shadow-sm">
+<span class="material-symbols-outlined text-[24px]">verified_user</span>
+</div>
+</div>
+<div class="mt-space-md pt-space-sm flex items-center justify-between text-on-surface-variant font-label-md text-label-md">
+<span>73 Compliant</span>
+<span class="text-status-warning font-semibold">3 Flagged Outliers</span>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="p-space-lg rounded-xl bg-surface-clinical shadow-sm flex flex-col justify-between relative overflow-hidden group">
+<div class="absolute -right-4 -bottom-4 w-28 h-28 bg-badge-amber-bg/50 rounded-full blur-2xl group-hover:scale-125 transition-transform"></div>
+<div class="flex items-start justify-between">
+<div class="space-y-1">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Pending App Updates</span>
+<div class="flex items-baseline gap-2">
+<span class="font-metric-display text-metric-display text-status-warning">5</span>
+<span class="font-title-sm text-title-sm text-on-surface-variant">Devices</span>
+</div>
+</div>
+<div class="w-11 h-11 rounded-xl bg-badge-amber-bg flex items-center justify-center text-status-warning shadow-sm">
+<span class="material-symbols-outlined text-[24px]">notification_important</span>
+</div>
+</div>
+<div class="mt-space-md pt-space-sm flex items-center justify-between text-on-surface-variant font-label-md text-label-md">
+<span>Running v4.7.1 Legacy</span>
+<span class="font-semibold text-status-warning">48h SLA Forced Gate</span>
+</div>
+</div>
+<!-- Card 4 -->
+<div class="p-space-lg rounded-xl bg-surface-clinical shadow-sm flex flex-col justify-between relative overflow-hidden group">
+<div class="absolute -right-4 -bottom-4 w-28 h-28 bg-badge-red-bg/50 rounded-full blur-2xl group-hover:scale-125 transition-transform"></div>
+<div class="flex items-start justify-between">
+<div class="space-y-1">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Quarantined / Revoked</span>
+<div class="flex items-baseline gap-2">
+<span class="font-metric-display text-metric-display text-status-alert">2</span>
+<span class="font-title-sm text-title-sm text-on-surface-variant">Tokens</span>
+</div>
+</div>
+<div class="w-11 h-11 rounded-xl bg-badge-red-bg flex items-center justify-center text-status-alert shadow-sm">
+<span class="material-symbols-outlined text-[24px]">phonelink_erase</span>
+</div>
+</div>
+<div class="mt-space-md pt-space-sm flex items-center justify-between text-on-surface-variant font-label-md text-label-md">
+<span>1 Jailbreak Detected</span>
+<span class="font-semibold text-status-alert">1 Remote Wipe</span>
+</div>
+</div>
+</div>
+<!-- SEARCH, FILTER & TAB CONTROLS TOOLBAR -->
+<div class="bg-surface-clinical rounded-xl shadow-sm p-space-md space-y-space-md">
+<!-- Top Filters Row -->
+<div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-space-md">
+<!-- Search -->
+<div class="relative flex-1 max-w-xl">
+<span class="absolute left-3.5 top-1/2 -translate-y-1/2 material-symbols-outlined text-outline text-[20px]">search</span>
+<input class="w-full pl-10 pr-4 py-2.5 bg-surface-slate rounded-lg text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-clinical transition-all" placeholder="Search caregiver name, staff ID, device model, serial/IMEI, or OS build..." type="text" value=""/>
+</div>
+<!-- Filter Selects -->
+<div class="flex items-center gap-2 flex-wrap">
+<!-- Platform Filter -->
+<div class="relative">
+<button class="inline-flex items-center justify-between gap-2 px-3 py-2 bg-surface-slate hover:bg-surface-container-low rounded-lg font-title-sm text-title-sm text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined text-secondary text-[18px]">phone_iphone</span>
+<span>All Platforms (iOS, Android)</span>
+<span class="material-symbols-outlined text-outline text-[16px]">expand_more</span>
+</button>
+</div>
+<!-- Compliance Filter -->
+<div class="relative">
+<button class="inline-flex items-center justify-between gap-2 px-3 py-2 bg-surface-slate hover:bg-surface-container-low rounded-lg font-title-sm text-title-sm text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined text-tertiary text-[18px]">verified</span>
+<span>All Statuses</span>
+<span class="material-symbols-outlined text-outline text-[16px]">expand_more</span>
+</button>
+</div>
+<!-- App Version Filter -->
+<div class="relative">
+<button class="inline-flex items-center justify-between gap-2 px-3 py-2 bg-surface-slate hover:bg-surface-container-low rounded-lg font-title-sm text-title-sm text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined text-primary text-[18px]">layers</span>
+<span>Build: v4.8.2 Active</span>
+<span class="material-symbols-outlined text-outline text-[16px]">expand_more</span>
+</button>
+</div>
+<!-- Regional Branch -->
+<div class="relative">
+<button class="inline-flex items-center justify-between gap-2 px-3 py-2 bg-surface-slate hover:bg-surface-container-low rounded-lg font-title-sm text-title-sm text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined text-outline text-[18px]">location_on</span>
+<span>Miami South HQ</span>
+<span class="material-symbols-outlined text-outline text-[16px]">expand_more</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Bottom Status Tabs -->
+<div class="flex items-center justify-between pt-space-xs overflow-x-auto">
+<div class="flex items-center gap-2">
+<button class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-primary-container text-on-primary-container font-title-sm text-title-sm font-semibold shadow-sm" type="button">
+<span>All Devices</span>
+<span class="w-5 h-5 rounded-full bg-surface-clinical/20 text-on-primary flex items-center justify-center font-label-sm text-label-sm">76</span>
+</button>
+<button class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-surface-slate hover:bg-surface-container text-on-surface-variant font-title-sm text-title-sm transition-colors" type="button">
+<span>Compliant</span>
+<span class="w-5 h-5 rounded-full bg-badge-teal-bg text-tertiary flex items-center justify-center font-label-sm text-label-sm font-semibold">71</span>
+</button>
+<button class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-surface-slate hover:bg-surface-container text-on-surface-variant font-title-sm text-title-sm transition-colors" type="button">
+<span>Update Overdue</span>
+<span class="w-5 h-5 rounded-full bg-badge-amber-bg text-status-warning flex items-center justify-center font-label-sm text-label-sm font-semibold">3</span>
+</button>
+<button class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-surface-slate hover:bg-surface-container text-on-surface-variant font-title-sm text-title-sm transition-colors" type="button">
+<span>Security Flagged / Revoked</span>
+<span class="w-5 h-5 rounded-full bg-badge-red-bg text-status-alert flex items-center justify-center font-label-sm text-label-sm font-semibold">2</span>
+</button>
+</div>
+<div class="hidden sm:flex items-center gap-2 text-outline font-label-md text-label-md">
+<span class="w-2 h-2 rounded-full bg-status-success animate-pulse"></span>
+<span>Live WebSocket MDM Sync • Buffer: 1.2s</span>
+</div>
+</div>
+</div>
+<!-- MAIN DATA TABLE & PAIRED DEVICE LEDGER -->
+<div class="bg-surface-clinical rounded-xl shadow-sm overflow-visible">
+<div class="overflow-x-auto overflow-y-visible">
+<table class="w-full text-left font-table-data text-table-data border-collapse">
+<thead>
+<tr class="bg-surface-slate text-outline font-label-sm text-label-sm uppercase tracking-wider">
+<th class="py-3 px-4 font-semibold" scope="col">Caregiver &amp; Role</th>
+<th class="py-3 px-4 font-semibold" scope="col">Paired Device &amp; Hardware ID</th>
+<th class="py-3 px-4 font-semibold" scope="col">App Version &amp; Build</th>
+<th class="py-3 px-4 font-semibold" scope="col">Biometrics &amp; Security Layer</th>
+<th class="py-3 px-4 font-semibold" scope="col">EVV Telemetry &amp; Heartbeat</th>
+<th class="py-3 px-4 font-semibold" scope="col">Compliance Status</th>
+<th class="py-3 px-4 font-semibold text-right" scope="col">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-none">
+<!-- ROW 1: Camila Rodriguez (With OPEN Active Popover Preview) -->
+<tr class="bg-surface-container-low/40 hover:bg-surface-container transition-colors group relative">
+<!-- Caregiver -->
+<td class="py-4 px-4 align-top">
+<div class="flex items-start gap-3">
+<div class="w-9 h-9 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-title-sm text-title-sm font-semibold">
+                    CR
+                  </div>
+<div>
+<div class="font-title-sm text-title-sm text-on-surface">Camila Rodriguez, CNA</div>
+<div class="font-label-sm text-label-sm text-outline flex items-center gap-1.5 mt-0.5">
+<span class="font-semibold text-secondary">#8821</span>
+<span>•</span>
+<span>Adult Complex Care</span>
+</div>
+</div>
+</div>
+</td>
+<!-- Paired Device -->
+<td class="py-4 px-4 align-top">
+<div class="space-y-0.5">
+<div class="font-title-sm text-title-sm text-on-surface flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">phone_iphone</span>
+<span>iPhone 15 Pro</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded bg-surface-container font-medium text-on-surface-variant">iOS 18.2</span>
+</div>
+<div class="font-label-sm text-label-sm text-outline font-mono">
+                    Serial: F2LX9012K8 • IMEI: •••• 8912
+                  </div>
+</div>
+</td>
+<!-- Mobile App Version -->
+<td class="py-4 px-4 align-top">
+<div class="space-y-1">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-status-success"></span>
+                    v4.8.2 (Build 240)
+                  </span>
+<div class="font-label-sm text-label-sm text-outline pl-1">Target Engine Match</div>
+</div>
+</td>
+<!-- Biometrics & Security -->
+<td class="py-4 px-4 align-top">
+<div class="space-y-1">
+<div class="flex items-center gap-1 text-on-surface font-label-md text-label-md">
+<span class="material-symbols-outlined text-tertiary text-[16px]">fingerprint</span>
+<span>Face ID Enforced</span>
+</div>
+<div class="font-label-sm text-label-sm text-outline flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">shield</span>
+<span>Secure Enclave • AES-256 MDM</span>
+</div>
+</div>
+</td>
+<!-- EVV Telemetry -->
+<td class="py-4 px-4 align-top">
+<div class="space-y-0.5">
+<div class="flex items-center gap-1 text-tertiary font-label-md text-label-md font-medium">
+<span class="w-2 h-2 rounded-full bg-status-success animate-ping"></span>
+<span>2 mins ago</span>
+</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-status-info">fmd_good</span>
+<span>Geofence Locked (Lat: 25.7483° N)</span>
+</div>
+</div>
+</td>
+<!-- Compliance Status -->
+<td class="py-4 px-4 align-top">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-bold tracking-tight">
+<span class="w-2 h-2 rounded-full bg-status-success"></span>
+                  100% COMPLIANT • HIPAA VERIFIED
+                </span>
+</td>
+<!-- Actions + VISIBLE POPOVER PREVIEW -->
+<td class="py-4 px-4 align-top text-right relative">
+<div class="inline-block relative">
+<button class="w-8 h-8 rounded-lg bg-surface-clinical hover:bg-surface-slate text-on-surface flex items-center justify-center shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+<!-- Expanded Flyout Popover (Row 1 Interactive Spec Showcase) -->
+<div class="absolute right-0 top-10 w-80 bg-surface-clinical rounded-xl shadow-2xl p-2 z-50 text-left">
+<div class="px-3 py-2 rounded-lg bg-surface-slate mb-1">
+<div class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Device Controls</div>
+<div class="font-title-sm text-title-sm text-on-surface truncate">#8821 • Camila Rodriguez (iPhone 15)</div>
+</div>
+<div class="space-y-1">
+<button class="w-full px-3 py-2 rounded-lg hover:bg-surface-slate text-left flex items-start gap-2.5 transition-colors group/item" type="button">
+<span class="material-symbols-outlined text-[18px] text-status-info group-hover/item:rotate-180 transition-transform">sync</span>
+<div>
+<div class="font-title-sm text-title-sm text-on-surface">Force Credential Refresh</div>
+<div class="font-label-sm text-label-sm text-outline">Re-authenticates FIDO2 token &amp; prompts biometric login</div>
+</div>
+</button>
+<button class="w-full px-3 py-2 rounded-lg hover:bg-surface-slate text-left flex items-start gap-2.5 transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px] text-tertiary">send_to_mobile</span>
+<div>
+<div class="font-title-sm text-title-sm text-on-surface">Push App Update Prompt</div>
+<div class="font-label-sm text-label-sm text-outline">Sends silent APNs push notification for install</div>
+</div>
+</button>
+<button class="w-full px-3 py-2 rounded-lg hover:bg-surface-slate text-left flex items-start gap-2.5 transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px] text-status-warning">lock</span>
+<div>
+<div class="font-title-sm text-title-sm text-on-surface">Remote Lock CareOS Session</div>
+<div class="font-label-sm text-label-sm text-outline">Instantly terminates active EVV session &amp; encrypts cache</div>
+</div>
+</button>
+<div class="h-px bg-surface-slate my-1"></div>
+<button class="w-full px-3 py-2 rounded-lg hover:bg-badge-red-bg text-left flex items-start gap-2.5 transition-colors group/item" type="button">
+<span class="material-symbols-outlined text-[18px] text-status-alert">phonelink_erase</span>
+<div>
+<div class="font-title-sm text-title-sm text-status-alert font-bold">Revoke Access &amp; Unpair</div>
+<div class="font-label-sm text-label-sm text-error">Decouples device &amp; revokes MDM certificates</div>
+</div>
+</button>
+</div>
+</div>
+</div>
+</td>
+</tr>
+<!-- ROW 2: Manuel Delgado (Update Required) -->
+<tr class="hover:bg-surface-slate transition-colors">
+<td class="py-4 px-4 align-top">
+<div class="flex items-start gap-3">
+<div class="w-9 h-9 rounded-full bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center font-title-sm text-title-sm font-semibold">
+                    MD
+                  </div>
+<div>
+<div class="font-title-sm text-title-sm text-on-surface">Manuel Delgado, CNA</div>
+<div class="font-label-sm text-label-sm text-outline flex items-center gap-1.5 mt-0.5">
+<span class="font-semibold text-secondary">#4811</span>
+<span>•</span>
+<span>Respite Care</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="space-y-0.5">
+<div class="font-title-sm text-title-sm text-on-surface flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">smartphone</span>
+<span>Samsung Galaxy S23</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded bg-surface-container font-medium text-on-surface-variant">Android 14</span>
+</div>
+<div class="font-label-sm text-label-sm text-outline font-mono">
+                    Serial: R5CT8011M2 • IMEI: •••• 4421
+                  </div>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="space-y-1">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-badge-amber-bg text-status-warning font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-status-warning"></span>
+                    v4.7.1 (Build 218)
+                  </span>
+<div class="font-label-sm text-label-sm text-status-warning pl-1 font-medium">Update Required</div>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="space-y-1">
+<div class="flex items-center gap-1 text-on-surface font-label-md text-label-md">
+<span class="material-symbols-outlined text-secondary text-[16px]">security</span>
+<span>Knox Vault Active</span>
+</div>
+<div class="font-label-sm text-label-sm text-outline flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">pin</span>
+<span>Biometric PIN Enabled</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="space-y-0.5">
+<div class="flex items-center gap-1 text-on-surface-variant font-label-md text-label-md font-medium">
+<span class="w-2 h-2 rounded-full bg-status-warning"></span>
+<span>18 mins ago</span>
+</div>
+<div class="font-label-sm text-label-sm text-outline flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">directions_car</span>
+<span>Transit Buffer (Coral Gables)</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-badge-amber-bg text-status-warning font-label-sm text-label-sm font-bold tracking-tight">
+<span class="w-2 h-2 rounded-full bg-status-warning"></span>
+                  UPDATE OVERDUE (24h left)
+                </span>
+</td>
+<td class="py-4 px-4 align-top text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1.5 rounded-lg text-secondary hover:bg-surface-container transition-colors" title="Push SMS Update Link" type="button">
+<span class="material-symbols-outlined text-[18px]">sms</span>
+</button>
+<button class="p-1.5 rounded-lg text-secondary hover:bg-surface-container transition-colors" title="Force Refresh" type="button">
+<span class="material-symbols-outlined text-[18px]">refresh</span>
+</button>
+<button class="p-1.5 rounded-lg text-status-alert hover:bg-badge-red-bg transition-colors" title="Revoke Device Access" type="button">
+<span class="material-symbols-outlined text-[18px]">block</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- ROW 3: Danielle Brooks, RBT (100% Compliant Tablet) -->
+<tr class="hover:bg-surface-slate transition-colors">
+<td class="py-4 px-4 align-top">
+<div class="flex items-start gap-3">
+<div class="w-9 h-9 rounded-full bg-badge-teal-bg text-tertiary flex items-center justify-center font-title-sm text-title-sm font-semibold">
+                    DB
+                  </div>
+<div>
+<div class="font-title-sm text-title-sm text-on-surface">Danielle Brooks, RBT</div>
+<div class="font-label-sm text-label-sm text-outline flex items-center gap-1.5 mt-0.5">
+<span class="font-semibold text-secondary">#2204</span>
+<span>•</span>
+<span>Registered Behavior Tech</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="space-y-0.5">
+<div class="font-title-sm text-title-sm text-on-surface flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">tablet_mac</span>
+<span>iPad Mini 6th Gen (Cellular)</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded bg-surface-container font-medium text-on-surface-variant">iPadOS 18.1</span>
+</div>
+<div class="font-label-sm text-label-sm text-outline font-mono">
+                    Serial: DMPY88129Q
+                  </div>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="space-y-1">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-status-success"></span>
+                    v4.8.2 (Build 240)
+                  </span>
+<div class="font-label-sm text-label-sm text-outline pl-1">Target Engine Match</div>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="space-y-1">
+<div class="flex items-center gap-1 text-on-surface font-label-md text-label-md">
+<span class="material-symbols-outlined text-tertiary text-[16px]">fingerprint</span>
+<span>Touch ID Active</span>
+</div>
+<div class="font-label-sm text-label-sm text-outline flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">vpn_key</span>
+<span>Hardware Keystore Bound</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="space-y-0.5">
+<div class="flex items-center gap-1 text-tertiary font-label-md text-label-md font-medium">
+<span class="w-2 h-2 rounded-full bg-status-success animate-pulse"></span>
+<span>4 mins ago</span>
+</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-tertiary">school</span>
+<span>Direct Session POS 03 (Sunset Elem)</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-bold tracking-tight">
+<span class="w-2 h-2 rounded-full bg-status-success"></span>
+                  100% COMPLIANT • ZERO DRIFT
+                </span>
+</td>
+<td class="py-4 px-4 align-top text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1.5 rounded-lg text-secondary hover:bg-surface-container transition-colors" title="Inspect Telemetry Logs" type="button">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+</button>
+<button class="p-1.5 rounded-lg text-secondary hover:bg-surface-container transition-colors" title="Force Refresh" type="button">
+<span class="material-symbols-outlined text-[18px]">refresh</span>
+</button>
+<button class="p-1.5 rounded-lg text-secondary hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- ROW 4: Darnell Simmons (QUARANTINED / ROOT DETECTED) -->
+<tr class="bg-badge-red-bg/20 hover:bg-badge-red-bg/30 transition-colors">
+<td class="py-4 px-4 align-top">
+<div class="flex items-start gap-3">
+<div class="w-9 h-9 rounded-full bg-badge-red-bg text-status-alert flex items-center justify-center font-title-sm text-title-sm font-semibold">
+                    DS
+                  </div>
+<div>
+<div class="font-title-sm text-title-sm text-on-surface">Darnell Simmons, HHA</div>
+<div class="font-label-sm text-label-sm text-outline flex items-center gap-1.5 mt-0.5">
+<span class="font-semibold text-secondary">#9410</span>
+<span>•</span>
+<span>Home Health Aide</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="space-y-0.5">
+<div class="font-title-sm text-title-sm text-on-surface flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-status-alert">smartphone</span>
+<span>Google Pixel 7</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded bg-surface-container font-medium text-on-surface-variant">Android 14</span>
+</div>
+<div class="font-label-sm text-label-sm text-outline font-mono">
+                    Serial: 28141FDE • IMEI: •••• 0924
+                  </div>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="space-y-1">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-badge-red-bg text-status-alert font-label-sm text-label-sm font-bold">
+<span class="material-symbols-outlined text-[12px]">warning</span>
+                    v4.6.0 (Build 190)
+                  </span>
+<div class="font-label-sm text-label-sm text-error pl-1 font-semibold">CRITICAL MISMATCH</div>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="space-y-1">
+<div class="flex items-center gap-1 text-status-alert font-label-md text-label-md font-semibold">
+<span class="material-symbols-outlined text-status-alert text-[16px]">gpp_bad</span>
+<span>Integrity API Warning</span>
+</div>
+<div class="font-label-sm text-label-sm text-status-alert flex items-center gap-1 font-medium">
+<span class="material-symbols-outlined text-[14px]">lock_open</span>
+<span>Root Detection Triggered</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="space-y-0.5">
+<div class="flex items-center gap-1 text-outline font-label-md text-label-md">
+<span class="w-2 h-2 rounded-full bg-outline"></span>
+<span>Yesterday 08:04 AM</span>
+</div>
+<div class="font-label-sm text-label-sm text-status-alert flex items-center gap-1 font-semibold">
+<span class="material-symbols-outlined text-[14px]">wrong_location</span>
+<span>Off-Premise Exception</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-badge-red-bg text-status-alert font-label-sm text-label-sm font-bold tracking-tight">
+<span class="w-2 h-2 rounded-full bg-status-alert"></span>
+                  QUARANTINED • DISPATCH BLOCKED
+                </span>
+</td>
+<td class="py-4 px-4 align-top text-right">
+<div class="flex items-center justify-end gap-1.5">
+<button class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-badge-red-bg text-status-alert hover:bg-error hover:text-on-error font-title-sm text-title-sm font-semibold transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">phonelink_erase</span>
+<span>Revoke Access Now</span>
+</button>
+<button class="p-1.5 rounded-lg text-outline hover:text-status-alert hover:bg-surface-clinical transition-colors" title="Wipe App Sandbox" type="button">
+<span class="material-symbols-outlined text-[18px]">delete_forever</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- ROW 5: Carla Jenkins, LPN (Pending Auto-Update) -->
+<tr class="hover:bg-surface-slate transition-colors">
+<td class="py-4 px-4 align-top">
+<div class="flex items-start gap-3">
+<div class="w-9 h-9 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center font-title-sm text-title-sm font-semibold">
+                    CJ
+                  </div>
+<div>
+<div class="font-title-sm text-title-sm text-on-surface">Carla Jenkins, LPN</div>
+<div class="font-label-sm text-label-sm text-outline flex items-center gap-1.5 mt-0.5">
+<span class="font-semibold text-secondary">#9403</span>
+<span>•</span>
+<span>Pediatric Skilled Nursing</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="space-y-0.5">
+<div class="font-title-sm text-title-sm text-on-surface flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">phone_iphone</span>
+<span>iPhone 14</span>
+<span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded bg-surface-container font-medium text-on-surface-variant">iOS 17.6</span>
+</div>
+<div class="font-label-sm text-label-sm text-outline font-mono">
+                    Serial: K89P0112V4
+                  </div>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="space-y-1">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-badge-blue-bg text-primary font-label-sm text-label-sm font-semibold">
+                    v4.8.1 (Build 235)
+                  </span>
+<div class="font-label-sm text-label-sm text-primary pl-1">Pending Auto-Update</div>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="space-y-1">
+<div class="flex items-center gap-1 text-on-surface font-label-md text-label-md">
+<span class="material-symbols-outlined text-tertiary text-[16px]">fingerprint</span>
+<span>Face ID Verified</span>
+</div>
+<div class="font-label-sm text-label-sm text-outline flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">shield</span>
+<span>FileVault Active</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="space-y-0.5">
+<div class="flex items-center gap-1 text-on-surface-variant font-label-md text-label-md">
+<span class="w-2 h-2 rounded-full bg-status-info"></span>
+<span>1 hour ago</span>
+</div>
+<div class="font-label-sm text-label-sm text-outline flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">bedtime</span>
+<span>Off-Duty / Next Shift Tomorrow</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-bold tracking-tight">
+<span class="w-2 h-2 rounded-full bg-status-success"></span>
+                  COMPLIANT (v4.8.1)
+                </span>
+</td>
+<td class="py-4 px-4 align-top text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1.5 rounded-lg text-secondary hover:bg-surface-container transition-colors" title="Force Credential Refresh" type="button">
+<span class="material-symbols-outlined text-[18px]">sync</span>
+</button>
+<button class="p-1.5 rounded-lg text-secondary hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- ROW 6: Devon Brooks, MS, BCBA (Tier 1 Supervisor Dual Provisioned) -->
+<tr class="hover:bg-surface-slate transition-colors">
+<td class="py-4 px-4 align-top">
+<div class="flex items-start gap-3">
+<div class="w-9 h-9 rounded-full bg-surface-slate text-primary flex items-center justify-center font-title-sm text-title-sm font-semibold shadow-sm">
+                    DB
+                  </div>
+<div>
+<div class="font-title-sm text-title-sm text-on-surface">Devon Brooks, MS, BCBA</div>
+<div class="font-label-sm text-label-sm text-outline flex items-center gap-1.5 mt-0.5">
+<span class="font-semibold text-secondary">#5088</span>
+<span>•</span>
+<span>Regional Clinical Supervisor</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="space-y-0.5">
+<div class="font-title-sm text-title-sm text-on-surface flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-tertiary">laptop_mac</span>
+<span>iPhone 15 Pro Max &amp; MBP M3</span>
+</div>
+<div class="font-label-sm text-label-sm text-tertiary font-medium">
+                    Dual Provisioned • MDM Enterprise
+                  </div>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="space-y-1">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-status-success"></span>
+                    v4.8.2 (Build 240)
+                  </span>
+<div class="font-label-sm text-label-sm text-outline pl-1">Tier 1 Supervisor Build</div>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="space-y-1">
+<div class="flex items-center gap-1 text-on-surface font-label-md text-label-md">
+<span class="material-symbols-outlined text-tertiary text-[16px]">token</span>
+<span>YubiKey 5C NFC Bound</span>
+</div>
+<div class="font-label-sm text-label-sm text-outline flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">key</span>
+<span>Hardware FIDO2 Level 3</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="space-y-0.5">
+<div class="flex items-center gap-1 text-tertiary font-label-md text-label-md font-medium">
+<span class="w-2 h-2 rounded-full bg-status-success animate-ping"></span>
+<span>Just now</span>
+</div>
+<div class="font-label-sm text-label-sm text-outline flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">desktop_windows</span>
+<span>Clinic Terminal &amp; MDM Active</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-bold tracking-tight">
+<span class="material-symbols-outlined text-[14px] text-tertiary">admin_panel_settings</span>
+                  ROOT PRIVILEGE • PROTECTED
+                </span>
+</td>
+<td class="py-4 px-4 align-top text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1.5 rounded-lg text-secondary hover:bg-surface-container transition-colors" title="Credential Audit" type="button">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+</button>
+<button class="p-1.5 rounded-lg text-secondary hover:bg-surface-container transition-colors" title="Session Re-auth" type="button">
+<span class="material-symbols-outlined text-[18px]">sync</span>
+</button>
+<button class="p-1.5 rounded-lg text-secondary hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- PAGINATION CONTROLS -->
+<div class="p-space-md bg-surface-clinical flex flex-col sm:flex-row items-center justify-between gap-space-md">
+<div class="flex items-center gap-3 text-on-surface-variant font-label-md text-label-md">
+<span>Showing <strong class="text-on-surface">1 - 6</strong> of <strong class="text-on-surface">76</strong> paired mobile devices</span>
+<span class="hidden sm:inline text-outline">•</span>
+<div class="hidden sm:flex items-center gap-1.5">
+<span class="text-outline">Items per page:</span>
+<select class="bg-surface-slate rounded px-2 py-0.5 text-on-surface font-title-sm text-title-sm focus:outline-none">
+<option>10</option>
+<option>25</option>
+<option>50</option>
+</select>
+</div>
+</div>
+<div class="flex items-center gap-1">
+<button class="p-2 rounded-lg text-outline-variant cursor-not-allowed" disabled="" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<button class="w-8 h-8 rounded-lg bg-primary text-on-primary font-title-sm text-title-sm font-semibold flex items-center justify-center shadow-sm" type="button">1</button>
+<button class="w-8 h-8 rounded-lg text-on-surface hover:bg-surface-slate font-title-sm text-title-sm flex items-center justify-center transition-colors" type="button">2</button>
+<button class="w-8 h-8 rounded-lg text-on-surface hover:bg-surface-slate font-title-sm text-title-sm flex items-center justify-center transition-colors" type="button">3</button>
+<span class="px-1 text-outline">...</span>
+<button class="w-8 h-8 rounded-lg text-on-surface hover:bg-surface-slate font-title-sm text-title-sm flex items-center justify-center transition-colors" type="button">13</button>
+<button class="p-2 rounded-lg text-on-surface hover:bg-surface-slate transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- BOTTOM REGULATORY ATTESTATION & SECURITY BANNER -->
+<div class="bg-surface-clinical rounded-xl shadow-sm p-space-lg flex flex-col lg:flex-row items-start lg:items-center justify-between gap-space-lg">
+<div class="flex items-start gap-space-md max-w-4xl">
+<div class="w-12 h-12 rounded-xl bg-badge-teal-bg text-tertiary flex-shrink-0 flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[28px]">gavel</span>
+</div>
+<div class="space-y-1">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-title-sm text-title-sm text-on-surface">Florida Admin Code Rule 59A-8.0095 &amp; HIPAA Security Rule § 164.312 Attestation</span>
+<span class="px-2 py-0.5 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">Active Attestation</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+            All mobile devices deployed for Electronic Visit Verification (EVV) and client data collection are cryptographically bound to agency PKI certificates. Device integrity verification and jailbreak/root telemetry scans execute on every network ping.
+          </p>
+<div class="flex items-center gap-3 pt-1 font-mono text-[11px] text-outline flex-wrap">
+<span class="flex items-center gap-1 text-tertiary font-sans font-semibold">
+<span class="w-2 h-2 rounded-full bg-status-success"></span>
+              Active Clearinghouse MDM Socket: Connected (14ms latency)
+            </span>
+<span>•</span>
+<span>Hash: sha256:d89a4fc3...e41b9</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-space-sm w-full lg:w-auto justify-end">
+<button class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-slate hover:bg-surface-container text-on-surface font-title-sm text-title-sm shadow-sm transition-colors whitespace-nowrap" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary">download</span>
+<span>Download MDM Security Log (PDF)</span>
+</button>
+</div>
+</div>
+</div>
+</div></main></div></body></html>

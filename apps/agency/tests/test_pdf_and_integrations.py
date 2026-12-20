@@ -791,6 +791,241 @@ def test_npi_registry_router_and_agency_profile_form_autopopulate():
     assert fields.get("Billing Provider Number", {}).get("/V") == "100088991"
 
 
+def test_cms485_builder_validation_and_dual_signature_audit_certificate():
+    """Verify 22-box CMS-485 EHR builder, 60-day validation, role-aware RN+MD dual signing, and Page 2 ESIGN Audit Certificate."""
+    import pypdf
+    import io
+
+    # 1x1 valid PNG data URL simulating canvas signature stroke
+    sample_png_data_url = (
+        "data:image/png;base64,"
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+    )
+
+    client_data = {
+        "id": "c-arthur",
+        "name": "Arthur Kowalski",
+        "medicaid_id": "4490112940",
+        "dob": "1938-07-29",
+        "address": "1842 N Prospect Ave, Apt 8B, Milwaukee, WI 53202",
+        "phone": "(414) 555-0184",
+        "physician": "Dr. Robert Chen, MD (NPI 1093847211 · Aurora Internal Med)",
+        "f2f_date": "2026-10-22",
+        "f2f_status": "Verified (Dr. Chen · ACA §6407)",
+        "diagnoses": [
+            {"code": "M19.90", "desc": "Primary generalized osteoarthritis"},
+            {"code": "I48.91", "desc": "Atrial fibrillation"},
+        ],
+        "medications": [
+            {"name": "Eliquis 5mg", "schedule": "BID", "alert": "HIGH-RISK ANTICOAGULANT"},
+            {"name": "Lisinopril 20mg", "schedule": "Daily", "alert": "Check orthostatic BP"},
+        ],
+    }
+    pcst_data = {"bathing_score": 3, "dressing_score": 3, "transfer_score": 2, "total_weekly_hours": 40.0, "total_weekly_units": 160}
+    care_plan_data = {"weekly_hours": 40.0, "weekly_units": 160, "effective_date": "2026-11-01"}
+
+    fields = PDFFormBuilder.build_cms485_fields(
+        client=client_data,
+        care_plan=care_plan_data,
+        pcst_screen=pcst_data,
+    )
+    assert fields["1_patient_medicaid_no"] == "4490112940"
+    assert fields["3_cert_period_from"] == "2026-11-01"
+    assert fields["3_cert_period_to"] == "2026-12-30"
+    assert fields["17_physician_npi"] == "1093847211"
+    assert "Eliquis 5mg" in fields["11_medications"]
+    assert "Bleeding precautions" in fields["13_safety_measures"]
+    assert "Bathing (Score 3 - Max Assist)" in fields["12_functional_limitations"]
+
+    val = PDFFormBuilder.validate_cms485_fields(fields)
+    assert val["is_clinically_complete"] is True
+    assert val["completeness_pct"] == 100
+    assert val["cert_period_days"] == 60
+    assert val["physician_npi_valid"] is True
+    assert val["signature_status"] == "UNSIGNED_DRAFT"
+
+    # Negative validation check (>60 days & bad NPI)
+    bad_fields = dict(fields)
+    bad_fields["3_cert_period_to"] = "2027-02-15"
+    bad_fields["17_physician_npi"] = "12345"
+    bad_val = PDFFormBuilder.validate_cms485_fields(bad_fields)
+    assert bad_val["is_clinically_complete"] is False
+    assert bad_val["physician_npi_valid"] is False
+    assert len(bad_val["warnings"]) >= 2
+
+    # Step 1: RN signs Box 18 ONLY (must NOT fill or hardcode Box 19 physician!)
+    rn_sig = ESignatureRecord(
+        signer_role="supervising_rn",
+        signer_name="Patricia Nolan, RN, BSN",
+        signer_identifier="WI-RN-184920-30",
+        signature_data=sample_png_data_url,
+        signed_at="2026-11-01T09:00:00Z",
+        ip_address="10.0.0.12",
+        did_fingerprint="did:integrity:rn_nolan_ed25519",
+    )
+    rn_pdf = PDFFormBuilder.fill_official_state_acroform(
+        form_type=FillablePDFFormType.CMS_485_PLAN_OF_CARE,
+        field_values=fields,
+        signatures=[rn_sig],
+        append_audit_certificate=False,
+    )
+    r_rn = pypdf.PdfReader(io.BytesIO(rn_pdf))
+    f_rn = r_rn.get_fields() or {}
+    assert len(r_rn.pages) == 1
+    assert "Patricia Nolan" in f_rn.get("18_nurse_signature", {}).get("/V", "")
+    assert f_rn.get("19_physician_signature", {}).get("/V", "") == ""
+
+    # Step 2: Physician co-signs Box 19 + append Page 2 ESIGN/UETA Audit Certificate
+    md_sig = ESignatureRecord(
+        signer_role="attending_physician",
+        signer_name="Dr. Robert Chen, MD",
+        signer_identifier="1093847211",
+        signature_data=sample_png_data_url,
+        signed_at="2026-11-01T14:30:00Z",
+        ip_address="172.56.21.90",
+        did_fingerprint="did:integrity:md_chen_ed25519",
+    )
+    dual_pdf = PDFFormBuilder.fill_official_state_acroform(
+        form_type=FillablePDFFormType.CMS_485_PLAN_OF_CARE,
+        field_values=fields,
+        signatures=[rn_sig, md_sig],
+        append_audit_certificate=True,
+    )
+    r_dual = pypdf.PdfReader(io.BytesIO(dual_pdf))
+    f_dual = r_dual.get_fields() or {}
+    assert len(r_dual.pages) == 2
+    assert "Patricia Nolan" in f_dual.get("18_nurse_signature", {}).get("/V", "")
+    assert "Dr. Robert Chen" in f_dual.get("19_physician_signature", {}).get("/V", "")
+    cert_text = r_dual.pages[1].extract_text() or ""
+    assert "ESIGN / UETA CRYPTOGRAPHIC SIGNATURE" in cert_text
+    assert "Patricia Nolan" in cert_text
+    assert "Dr. Robert Chen" in cert_text
+
+
+def test_cms485_api_autofill_dual_sign_dispatch_and_vault_binary():
+    """End-to-end API test for CMS-485 EHR autofill preview, record creation, RN+MD co-signing, magic-link dispatch, POST render-live, and vault PDF binary retrieval."""
+    from fastapi.testclient import TestClient
+    from clinical_core.api.server import app
+    import pypdf
+    import io
+
+    client = TestClient(app)
+
+    # 1. Live EHR autofill preview
+    r_prev = client.get("/api/forms/autofill-preview/CMS-485?client_id=c-arthur")
+    assert r_prev.status_code == 200
+    prev_data = r_prev.json()
+    assert prev_data["form_id"] == "CMS-485"
+    assert prev_data["fields"]["1_patient_medicaid_no"] == "4490112940"
+    assert prev_data["validation"]["is_clinically_complete"] is True
+
+    # 2. Autofill & persist record
+    r_auto = client.post(
+        "/api/forms/autofill",
+        json={
+            "form_id": "CMS-485",
+            "client_id": "c-arthur",
+            "custom_overrides": {"15_goals_discharge_plan": "Maintain independent home living with 0 falls."},
+        },
+    )
+    assert r_auto.status_code == 200
+    auto_data = r_auto.json()
+    record_id = auto_data["form_id"]
+    assert auto_data["fields"]["15_goals_discharge_plan"] == "Maintain independent home living with 0 falls."
+
+    # 3. RN signs Box 18 -> RN_SIGNED_PENDING_MD
+    r_rn = client.post(
+        f"/api/forms/{record_id}/sign",
+        json={
+            "signer_name": "Patricia Nolan, RN, BSN",
+            "signer_role": "supervising_rn",
+            "signer_identifier": "WI-RN-184920-30",
+            "signature_data": "/s/ Patricia Nolan, RN, BSN",
+        },
+    )
+    assert r_rn.status_code == 200
+    rn_data = r_rn.json()
+    assert rn_data["status"] == "RN_SIGNED_PENDING_MD"
+    assert rn_data["signatures_count"] == 1
+
+    # 4. Dispatch Physician Magic-Link E-Sign
+    r_disp = client.post(
+        f"/api/forms/{record_id}/dispatch-signature",
+        json={
+            "recipient_name": "Dr. Robert Chen, MD",
+            "recipient_role": "Physician",
+            "recipient_fax": "414-555-0144",
+            "physician_npi": "1093847211",
+        },
+    )
+    assert r_disp.status_code == 201
+    disp_data = r_disp.json()
+    assert disp_data["status"] == "DISPATCHED"
+    assert disp_data["fax_queued"] is True
+    assert "sig=" in disp_data["signed_hmac_url"]
+
+    # 5. Physician co-signs Box 19 -> FULLY_SIGNED_SEALED + archived to vault
+    r_md = client.post(
+        f"/api/forms/{record_id}/sign",
+        json={
+            "signer_name": "Dr. Robert Chen, MD",
+            "signer_role": "attending_physician",
+            "signer_identifier": "1093847211",
+            "signature_data": "/s/ Dr. Robert Chen, MD",
+        },
+    )
+    assert r_md.status_code == 200
+    md_data = r_md.json()
+    assert md_data["status"] == "FULLY_SIGNED_SEALED"
+    assert md_data["signatures_count"] == 2
+    vault_doc_id = md_data["vault_document_id"]
+    assert vault_doc_id is not None
+
+    # 6. Tamper protection: signing a fully sealed form returns 409
+    r_dup = client.post(
+        f"/api/forms/{record_id}/sign",
+        json={
+            "signer_name": "Unauthorized Signer",
+            "signer_role": "attending_physician",
+            "signer_identifier": "0000000000",
+        },
+    )
+    assert r_dup.status_code == 409
+
+    # 7. Vault serves exact sealed 2-page PDF binary
+    r_vault = client.get(f"/api/vault/documents/{vault_doc_id}/pdf")
+    assert r_vault.status_code == 200
+    assert r_vault.headers.get("X-Vault-Source") == "SEALED_BINARY"
+    v_reader = pypdf.PdfReader(io.BytesIO(r_vault.content))
+    assert len(v_reader.pages) == 2
+
+    # 8. POST /api/forms/render-live with custom overrides + signatures
+    r_post_pdf = client.post(
+        "/api/forms/render-live",
+        json={
+            "form_id": "CMS-485",
+            "client_id": "c-arthur",
+            "field_overrides": {"13_safety_measures": "Custom Fall Mat & Gait Belt Protocol"},
+            "signatures": [
+                {
+                    "signer_name": "Patricia Nolan, RN",
+                    "signer_role": "supervising_rn",
+                    "signer_identifier": "WI-RN-184920-30",
+                    "signature_data": "/s/ Patricia Nolan, RN",
+                }
+            ],
+            "append_audit_certificate": True,
+        },
+    )
+    assert r_post_pdf.status_code == 200
+    assert r_post_pdf.headers.get("X-Signatures-Count") == "1"
+    p_reader = pypdf.PdfReader(io.BytesIO(r_post_pdf.content))
+    assert len(p_reader.pages) == 2
+    p_fields = p_reader.get_fields() or {}
+    assert p_fields.get("13_safety_measures", {}).get("/V") == "Custom Fall Mat & Gait Belt Protocol"
+
+
+
 
 
 

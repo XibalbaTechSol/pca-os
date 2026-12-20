@@ -1,0 +1,678 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_dashboard" name="shell-type"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Rubik:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "secondary-container": "#a9c7ff", "tertiary-fixed": "#6ffbbe", "error-container": "#ffdad6", "secondary": "#405f90", "on-surface-variant": "#414754", "badge-red-bg": "#FEE2E2", "outline-variant": "#c1c6d7", "primary-fixed": "#d7e3ff", "on-primary-fixed": "#001b3f", "on-tertiary-fixed": "#002113", "inverse-on-surface": "#eaf1ff", "on-error": "#ffffff", "surface-bright": "#f8f9ff", "on-secondary-container": "#345383", "on-surface": "#0b1c30", "surface-container-low": "#eff4ff", "background": "#f8f9ff", "on-error-container": "#93000a", "on-primary-fixed-variant": "#00458f", "surface-container-high": "#dce9ff", "on-tertiary": "#ffffff", "badge-amber-bg": "#FEF3C7", "sidebar-surface": "#0F172A", "secondary-fixed-dim": "#a9c7ff", "primary-container": "#0072e4", "surface-tint": "#005cbb", "on-secondary-fixed-variant": "#274777", "surface-dim": "#cbdbf5", "inverse-surface": "#213145", "surface-container-highest": "#d3e4fe", "surface-variant": "#d3e4fe", "surface-container": "#e5eeff", "status-warning": "#F59E0B", "on-secondary-fixed": "#001b3d", "status-alert": "#EF4444", "outline": "#717786", "error": "#ba1a1a", "surface-slate": "#F8FAFC", "badge-teal-bg": "#E6FBF5", "surface-muted": "#F1F5F9", "surface-clinical": "#FFFFFF", "on-secondary": "#ffffff", "on-primary-container": "#fefcff", "on-primary": "#ffffff", "status-success": "#10B981", "surface-container-lowest": "#ffffff", "surface": "#f8f9ff", "on-tertiary-fixed-variant": "#005236", "primary-fixed-dim": "#abc7ff", "status-info": "#0080FF", "tertiary-fixed-dim": "#4edea3", "on-tertiary-container": "#f5fff6", "secondary-fixed": "#d6e3ff", "border-strong": "#CBD5E1", "border-subtle": "#E2E8F0", "badge-blue-bg": "#E8F2FD", "on-background": "#0b1c30", "primary": "#005ab6", "tertiary": "#006947", "tertiary-container": "#00855b", "sidebar-navy": "#1E293B", "inverse-primary": "#abc7ff" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "margin": "1rem", "space-lg": "1.5rem", "space-xl": "2rem", "gutter": "1rem", "margin-md": "1.5rem", "gutter-md": "1.5rem", "space-sm": "0.5rem", "space-md": "1rem", "margin-lg": "2rem", "space-2xl": "3rem", "space-xs": "0.25rem" }, "fontFamily": { "headline-xl": ["Rubik"], "headline-lg-mobile": ["Rubik"], "label-md": ["Inter"], "table-data": ["Inter"], "headline-lg": ["Rubik"], "headline-md": ["Rubik"], "body-md": ["Inter"], "label-sm": ["Inter"], "title-md": ["Inter"], "metric-display": ["Rubik"], "metric-display-sm": ["Rubik"], "headline-xl-mobile": ["Rubik"], "title-sm": ["Inter"], "body-lg": ["Inter"] }, "fontSize": { "headline-xl": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "headline-lg-mobile": ["20px", { "lineHeight": "28px", "fontWeight": "600" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }], "table-data": ["13px", { "lineHeight": "18px", "fontWeight": "400" }], "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-md": ["18px", { "lineHeight": "24px", "fontWeight": "500" }], "body-md": ["13px", { "lineHeight": "20px", "fontWeight": "400" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }], "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }], "metric-display": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "metric-display-sm": ["28px", { "lineHeight": "34px", "fontWeight": "600" }], "headline-xl-mobile": ["26px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }], "body-lg": ["15px", { "lineHeight": "22px", "fontWeight": "400" }] } } } };</script></head><body class="bg-background font-body-md text-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-sidebar-surface z-50 flex flex-col shadow-md text-on-surface-variant"><div class="h-16 px-space-md flex items-center justify-between border-b border-surface-container/10 bg-sidebar-surface"><div class="flex items-center gap-space-sm"><div class="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center text-on-primary shadow-sm"><span class="material-symbols-outlined text-[20px]">vital_signs</span></div><div><div class="flex items-center gap-space-xs"><span class="font-headline-md text-headline-md tracking-tight text-white font-bold">CareOS</span><span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-primary/20 text-inverse-primary tracking-wider uppercase font-semibold">AGENCY</span></div><span class="font-label-sm text-label-sm text-outline-variant block -mt-1">Enterprise Behavioral Health</span></div></div><button class="w-7 h-7 rounded flex items-center justify-center text-outline-variant hover:text-white hover:bg-sidebar-navy transition-colors" type="button"><span class="material-symbols-outlined text-[18px]">dock_to_right</span></button></div><div class="p-space-sm"><div class="p-2.5 rounded-lg bg-sidebar-navy flex items-center justify-between cursor-pointer hover:bg-slate-800 transition-colors border border-surface-container/10"><div><div class="flex items-center gap-1.5"><span class="font-title-sm text-title-sm text-white font-semibold truncate">Arriaga Care Partners</span><span class="px-1.5 py-0.2 rounded font-label-sm text-[10px] bg-tertiary-container/40 text-tertiary-fixed font-bold">AHCA ACTIVE</span></div><span class="font-label-sm text-label-sm text-outline-variant block mt-0.5">Miami • Standard 59A-8</span></div><span class="material-symbols-outlined text-[18px] text-outline-variant">unfold_more</span></div></div><div class="flex-1 overflow-y-auto px-space-sm py-space-xs flex flex-col gap-space-md"><nav class="flex flex-col gap-0.5"><span class="px-space-sm font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold mb-1 text-[11px]">OPERATIONS</span><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-navy hover:text-white transition-all" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[19px]">grid_view</span><span class="flex-1 font-body-md text-body-md">Dashboard</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-navy hover:text-white transition-all" data-path="shift-dispatch-schedule" href="#"><span class="material-symbols-outlined text-[19px]">calendar_clock</span><span class="flex-1 font-body-md text-body-md">Shift Dispatch &amp; Schedule</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-navy hover:text-white transition-all" data-path="client-dossiers" href="#"><span class="material-symbols-outlined text-[19px]">clinical_notes</span><span class="flex-1 font-body-md text-body-md">Client Dossiers</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-navy hover:text-white transition-all" data-path="caregiver-staff-directory" href="#"><span class="material-symbols-outlined text-[19px]">badge</span><span class="flex-1 font-body-md text-body-md">Caregiver &amp; Staff</span></a></nav><nav class="flex flex-col gap-0.5"><span class="px-space-sm font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold mb-1 text-[11px]">CLINICAL GOVERNANCE</span><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-navy hover:text-white transition-all" data-path="protocols-care-libraries" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[19px]">menu_book</span><span class="font-body-md text-body-md">Protocols &amp; Care</span></div><span class="px-1.5 py-0.5 rounded font-label-sm text-label-sm bg-badge-blue-bg/20 text-inverse-primary font-semibold">AHCA</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-navy hover:text-white transition-all" data-path="assessments-reassessments" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[19px]">assignment_turned_in</span><span class="font-body-md text-body-md">Assessments</span></div><span class="px-1.5 py-0.5 rounded font-label-sm text-label-sm bg-badge-amber-bg/20 text-status-warning font-semibold">5 Due</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-navy hover:text-white transition-all" data-path="quality-assurance-forms" href="#"><span class="material-symbols-outlined text-[19px]">verified</span><span class="flex-1 font-body-md text-body-md">QA &amp; Audit Forms</span></a></nav><nav class="flex flex-col gap-0.5"><div class="px-space-sm flex items-center justify-between mb-1"><span class="font-label-sm text-label-sm uppercase tracking-wider text-inverse-primary font-bold text-[11px]">REVENUE CYCLE &amp; BILLING</span><span class="material-symbols-outlined text-[16px] text-inverse-primary">expand_less</span></div><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-navy hover:text-white transition-all" data-path="billing-evv-claims-pipeline" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[19px]">payments</span><span class="font-body-md text-body-md">EVV Claims Pipeline</span></div><span class="px-1.5 py-0.5 rounded font-label-sm text-label-sm bg-badge-teal-bg/20 text-tertiary-fixed font-bold">$42.8k</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-navy hover:text-white transition-all" data-path="pending-visits-reconciliation" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[19px]">pending_actions</span><span class="font-body-md text-body-md">Pending Visits</span></div><span class="px-1.5 py-0.5 rounded font-label-sm text-label-sm bg-badge-red-bg/20 text-status-alert font-bold">18</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg bg-primary-container text-on-primary-container font-semibold shadow-xs" data-path="claims-history-edi-batches" href="#"><span class="material-symbols-outlined text-[19px]">dataset</span><span class="flex-1 font-body-md text-body-md">Claims EDI Batches</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-navy hover:text-white transition-all" data-path="financial-analytics-reports" href="#"><span class="material-symbols-outlined text-[19px]">bar_chart</span><span class="flex-1 font-body-md text-body-md">Financial Analytics</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-navy hover:text-white transition-all" data-path="client-eligibility-verification" href="#"><span class="material-symbols-outlined text-[19px]">sync_saved_locally</span><span class="flex-1 font-body-md text-body-md">270/271 Eligibility</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-navy hover:text-white transition-all" data-path="agency-billing-pos-settings" href="#"><span class="material-symbols-outlined text-[19px]">tune</span><span class="flex-1 font-body-md text-body-md">Billing &amp; POS Settings</span></a></nav></div><div class="p-space-sm border-t border-surface-container/10 bg-sidebar-navy/60"><div class="flex items-center justify-between p-2 rounded-lg hover:bg-sidebar-navy transition-colors cursor-pointer"><div class="flex items-center gap-space-sm"><div class="w-9 h-9 rounded-full bg-primary-container text-on-primary-container font-bold flex items-center justify-center font-title-sm relative"><span>ER</span><span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-status-success border-2 border-sidebar-surface"></span></div><div class="leading-tight text-left"><div><span class="font-title-sm text-title-sm text-white font-semibold block">Dr. Elena Rostova</span></div><span class="font-label-sm text-label-sm text-outline-variant block text-[11px]">Clinical Ops Director</span></div></div><button class="text-outline-variant hover:text-white p-1 rounded" type="button"><span class="material-symbols-outlined text-[18px]">more_vert</span></button></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 px-space-md flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-md flex-1 min-w-0"><div class="relative flex-1 max-w-md hidden md:block"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span><input class="w-full pl-9 pr-3 py-1.5 text-body-md rounded-lg bg-surface text-on-surface placeholder-on-surface-variant/70 focus:outline-none focus:ring-2 focus:ring-primary/20" placeholder="Search clients, authorizations, claims... [Cmd+K]" type="text"></div><div class="hidden xl:flex items-center gap-2 px-space-sm py-1 rounded-full bg-surface-container"><span class="w-2 h-2 rounded-full bg-status-success animate-pulse"></span><span class="font-label-sm text-label-sm text-on-surface font-medium">EVV Aggregator: Synced 2m ago</span></div><div class="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold"><span class="material-symbols-outlined text-[15px]">verified</span><span>FL AHCA Standard 59A-8</span></div></div><div class="flex items-center gap-space-sm shrink-0"><button class="px-space-md py-1.5 bg-primary text-on-primary rounded-lg font-label-md text-label-md font-semibold hover:bg-surface-tint transition-colors flex items-center gap-1 shadow-sm" type="button"><span class="material-symbols-outlined text-[16px]">add</span><span>New Dispatch</span></button><button class="relative w-9 h-9 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-status-alert text-on-primary font-label-sm text-label-sm flex items-center justify-center font-bold text-[10px]">5</span></button><div class="flex items-center gap-2 pl-space-xs py-1 px-2 rounded-lg bg-surface-container-low border border-border-subtle"><div class="w-7 h-7 rounded-full bg-primary text-on-primary font-bold flex items-center justify-center text-label-sm font-label-sm"><span>ER</span></div><div class="text-left leading-tight hidden sm:block"><div class="flex items-center gap-1"><span class="font-title-sm text-title-sm text-on-surface font-semibold">Dr. Elena Rostova</span><span class="font-label-sm text-label-sm px-1 rounded bg-secondary-container text-on-secondary-container font-medium">BCBA-D</span></div><div class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-status-success"></span><span class="font-label-sm text-label-sm text-on-surface-variant">Online / On Call</span></div></div></div></div></header><main class="relative w-full pt-16 bg-background min-h-screen"><div class="flex flex-col w-full">
+<!-- Sub-Header / Breadcrumbs & Context Band -->
+<div class="px-space-md lg:px-space-xl py-space-sm bg-surface-container-low flex flex-wrap items-center justify-between gap-space-sm shadow-[0_1px_3px_rgba(0,0,0,0.02)]">
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Revenue Cycle</span>
+<span class="material-symbols-outlined text-[14px] text-outline">chevron_right</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Billing</span>
+<span class="material-symbols-outlined text-[14px] text-outline">chevron_right</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold">Claims History &amp; EDI Clearinghouse Batches</span>
+</div>
+<div class="flex items-center gap-3">
+<div class="flex items-center gap-1.5 px-2.5 py-1 rounded bg-badge-teal-bg text-tertiary">
+<span class="material-symbols-outlined text-[16px]">sync_alt</span>
+<span class="font-label-sm text-label-sm font-semibold tracking-wide">Availity &amp; Change Healthcare: Live (999 ACK OK)</span>
+</div>
+<div class="h-3 w-px bg-surface-container-high hidden sm:block"></div>
+<div class="flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px] text-status-success">lock</span>
+<span>HIPAA 5010A1 Submissions</span>
+</div>
+</div>
+</div>
+<!-- Primary Page Canvas Area -->
+<div class="p-space-md lg:p-space-xl flex flex-col gap-space-lg">
+<!-- Header Section with Title, Description, and Actions -->
+<div class="flex flex-col xl:flex-row xl:items-center justify-between gap-space-md">
+<div class="max-w-3xl">
+<div class="flex items-center gap-2 mb-1">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight font-bold">Claims History &amp; EDI Batch Transmissions</h1>
+<span class="px-2 py-0.5 rounded font-label-sm text-label-sm font-bold bg-primary-fixed text-on-primary-fixed">EDI 837P / 835</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+          Complete electronic audit trail of transmitted EDI 837P claims batches, 277CA clearinghouse acknowledgements, and 835 electronic remittance reconciliations (ERA) for Medicaid LTC, MMA, and commercial behavioral health payers.
+        </p>
+</div>
+<!-- Action Buttons Bar -->
+<div class="flex flex-wrap items-center gap-space-sm shrink-0">
+<button class="px-3.5 py-2 rounded-lg bg-surface-container-lowest text-on-surface font-title-sm text-title-sm font-medium hover:bg-surface-container-high shadow-sm transition-all flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[18px] text-secondary">cloud_download</span>
+<span>Download 835 Remittance (ERA)</span>
+</button>
+<button class="px-3.5 py-2 rounded-lg bg-surface-container-lowest text-on-surface font-title-sm text-title-sm font-medium hover:bg-surface-container-high shadow-sm transition-all flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary">rule</span>
+<span>Manual Claims Reconciliation</span>
+</button>
+<button class="px-4 py-2 rounded-lg bg-primary-container text-on-primary-container font-title-sm text-title-sm font-semibold hover:bg-primary shadow-sm hover:shadow transition-all flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[19px]">upload_file</span>
+<span>+ Transmit Pending Batch (837P)</span>
+</button>
+</div>
+</div>
+<!-- 4 KPI Metrics Display Bar -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
+<!-- Metric 1: Total Claims Billed MTD -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-md text-label-md uppercase tracking-wider text-outline font-semibold">Total Claims Billed MTD</span>
+<div class="w-10 h-10 rounded-full bg-badge-blue-bg flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">send_and_archive</span>
+</div>
+</div>
+<div>
+<div class="flex items-baseline gap-2">
+<span class="font-metric-display-sm text-metric-display-sm text-on-surface font-bold">642</span>
+<span class="font-title-sm text-title-sm text-on-surface-variant font-medium">Claims</span>
+</div>
+<div class="flex items-center justify-between mt-1">
+<span class="font-label-sm text-label-sm text-outline font-medium">$194,820.00 Gross Value</span>
+<span class="font-label-sm text-label-sm text-tertiary font-semibold flex items-center">
+<span class="material-symbols-outlined text-[14px]">arrow_upward</span> +14.2% vs Sep
+            </span>
+</div>
+</div>
+</div>
+<!-- Metric 2: Paid / Cleared Remittances -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-md text-label-md uppercase tracking-wider text-outline font-semibold">Paid / Cleared Remittances</span>
+<div class="w-10 h-10 rounded-full bg-badge-teal-bg flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
+</div>
+</div>
+<div>
+<div class="flex items-baseline gap-2">
+<span class="font-metric-display-sm text-metric-display-sm text-on-surface font-bold">$168,450.00</span>
+</div>
+<div class="flex items-center justify-between mt-1">
+<span class="font-label-sm text-label-sm text-outline font-medium">86.4% Settled via 835 ERA</span>
+<span class="px-1.5 py-0.2 rounded font-label-sm text-label-sm bg-badge-teal-bg text-tertiary font-bold">Healthy</span>
+</div>
+</div>
+</div>
+<!-- Metric 3: Outstanding Claims in Payer Queue -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-md text-label-md uppercase tracking-wider text-outline font-semibold">Outstanding in Queue</span>
+<div class="w-10 h-10 rounded-full bg-badge-amber-bg flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[20px]">hourglass_top</span>
+</div>
+</div>
+<div>
+<div class="flex items-baseline gap-2">
+<span class="font-metric-display-sm text-metric-display-sm text-status-warning font-bold">59</span>
+<span class="font-title-sm text-title-sm text-on-surface-variant font-medium">Claims</span>
+</div>
+<div class="flex items-center justify-between mt-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">$24,180.00 Outstanding</span>
+<span class="font-label-sm text-label-sm font-semibold text-status-warning">58 in Batch #2771910257</span>
+</div>
+</div>
+</div>
+<!-- Metric 4: First-Pass Clean Rate -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-md text-label-md uppercase tracking-wider text-outline font-semibold">First-Pass Acceptance Rate</span>
+<div class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">verified_user</span>
+</div>
+</div>
+<div>
+<div class="flex items-baseline gap-2">
+<span class="font-metric-display-sm text-metric-display-sm text-on-surface font-bold">98.7%</span>
+<span class="font-title-sm text-title-sm text-status-success font-medium">Clean 277CA</span>
+</div>
+<div class="flex items-center justify-between mt-1">
+<span class="font-label-sm text-label-sm text-outline font-medium">Target: ≥ 98.0%</span>
+<span class="font-label-sm text-label-sm text-tertiary font-bold">AHCA Compliant</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Main Content Grid: Ledger & Interactive Drawer -->
+<div class="flex flex-col xl:flex-row gap-space-lg items-start">
+<!-- Ledger Main Container -->
+<div class="flex-1 w-full bg-surface-container-lowest rounded-xl shadow-sm flex flex-col overflow-hidden">
+<!-- Tab Bar & Filter Controls Header -->
+<div class="p-space-md bg-surface-container-low flex flex-col gap-space-md">
+<div class="flex flex-wrap items-center justify-between gap-space-sm">
+<!-- Tabs -->
+<div class="flex items-center gap-1 bg-surface-container-lowest p-1 rounded-lg shadow-xs">
+<button class="px-3 py-1.5 rounded-md font-label-md text-label-md font-semibold bg-primary text-on-primary shadow-xs" type="button">All Batches (84)</button>
+<button class="px-3 py-1.5 rounded-md font-label-md text-label-md font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high flex items-center gap-1.5 transition-colors" type="button">
+<span>Outstanding / Pending ERA</span>
+<span class="px-1.5 py-0.2 rounded-full font-label-sm text-label-sm bg-badge-amber-bg text-on-surface font-bold">6</span>
+</button>
+<button class="px-3 py-1.5 rounded-md font-label-md text-label-md font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors" type="button">Fully Reconciled (72)</button>
+<button class="px-3 py-1.5 rounded-md font-label-md text-label-md font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors" type="button">Archived Batches (6)</button>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Showing 8 of 84 Recent Transmissions</span>
+<button class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant" type="button">
+<span class="material-symbols-outlined text-[18px]">refresh</span>
+</button>
+</div>
+</div>
+<!-- Search, Payer and Date Range Filters -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-space-sm">
+<div class="md:col-span-5 relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+<input class="w-full pl-9 pr-3 py-2 text-body-md rounded-lg bg-surface-container-lowest text-on-surface placeholder-on-surface-variant/60 focus:outline-none shadow-xs" placeholder="Search by EDI Reference #, Clearinghouse Batch ID, Payer, or Date..." type="text" value="">
+</div>
+<div class="md:col-span-3">
+<div class="relative">
+<select class="w-full pl-3 pr-8 py-2 text-body-md rounded-lg bg-surface-container-lowest text-on-surface appearance-none focus:outline-none shadow-xs font-label-md">
+<option value="">All Payers (Medicaid LTC, Humana, Sunshine)</option>
+<option value="sunshine">Sunshine State Health (Medicaid)</option>
+<option value="humana">Humana Healthy Horizons</option>
+<option value="fl-medicaid">Florida AHCA Medicaid FFS</option>
+<option value="va">VA Community Care Network</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px] pointer-events-none">expand_more</span>
+</div>
+</div>
+<div class="md:col-span-2">
+<div class="relative">
+<select class="w-full pl-3 pr-8 py-2 text-body-md rounded-lg bg-surface-container-lowest text-on-surface appearance-none focus:outline-none shadow-xs font-label-md">
+<option value="">Status: All Types</option>
+<option value="accepted">277CA Accepted</option>
+<option value="reconciled">Fully Reconciled</option>
+<option value="outstanding">Outstanding Remits</option>
+<option value="rejected">Rejected / Needs Review</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px] pointer-events-none">expand_more</span>
+</div>
+</div>
+<div class="md:col-span-2 flex items-center justify-end">
+<button class="w-full py-2 px-3 rounded-lg bg-surface-container-lowest hover:bg-surface-container-high text-on-surface font-title-sm text-title-sm flex items-center justify-center gap-1.5 shadow-xs transition-colors" type="button">
+<span class="material-symbols-outlined text-[17px] text-secondary">date_range</span>
+<span>Oct 11 - Oct 22</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Historical Batch Ledger Data Table (Matching User's Reference Screen) -->
+<div class="w-full overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-slate text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider">
+<th class="py-3 px-4 font-semibold">Reference Number</th>
+<th class="py-3 px-4 font-semibold">Billing Date</th>
+<th class="py-3 px-4 font-semibold">Claims</th>
+<th class="py-3 px-4 font-semibold">Units</th>
+<th class="py-3 px-4 font-semibold">Billed Amount</th>
+<th class="py-3 px-4 font-semibold">Paid Amount</th>
+<th class="py-3 px-4 font-semibold text-right">Batch Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-transparent font-table-data text-table-data">
+<!-- Row 1: 3548200955 -->
+<tr class="hover:bg-surface-container-low transition-colors group cursor-pointer" onclick="selectBatch('3548200955', 'Sunshine State Health', '10/22/2024', '177', '2,726', '$33,257.20', '$33,257.20', '277CA Accepted', 'badge-teal-bg', 'text-tertiary', '0 Outstanding')">
+<td class="py-3.5 px-4 font-medium text-on-surface">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-primary font-semibold tracking-tight">3548200955</span>
+<span class="px-2 py-0.5 rounded font-label-sm text-label-sm bg-badge-teal-bg text-tertiary font-bold">277CA Accepted</span>
+</div>
+<div class="font-label-sm text-label-sm text-outline flex items-center gap-1 mt-0.5">
+<span>Batch 837P-FL-991</span>
+<span>•</span>
+<span>Sunshine Health MMA</span>
+</div>
+</td>
+<td class="py-3.5 px-4 text-on-surface-variant font-medium">10/22/2024</td>
+<td class="py-3.5 px-4 text-on-surface font-semibold">177</td>
+<td class="py-3.5 px-4 text-on-surface-variant">2726</td>
+<td class="py-3.5 px-4 text-on-surface font-semibold">$33,257.20</td>
+<td class="py-3.5 px-4 text-tertiary font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-tertiary">check_circle</span>
+<span>$33,257.20</span>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="flex items-center justify-end gap-1 opacity-80 group-hover:opacity-100">
+<button class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors" title="View Remittance Advice (EOB)">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors" title="Download 837P EDI Batch">
+<span class="material-symbols-outlined text-[18px]">download</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors" title="Clearinghouse 999 Ack">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 2: 979520751 -->
+<tr class="hover:bg-surface-container-low transition-colors group cursor-pointer bg-surface-container-lowest" onclick="selectBatch('979520751', 'Humana Behavioral Health', '10/19/2024', '2', '26', '$317.20', '$317.20', 'Fully Reconciled (835 ERA)', 'badge-teal-bg', 'text-tertiary', '0 Outstanding')">
+<td class="py-3.5 px-4 font-medium text-on-surface">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-primary font-semibold tracking-tight">979520751</span>
+<span class="px-2 py-0.5 rounded font-label-sm text-label-sm bg-badge-teal-bg text-tertiary font-bold">Fully Reconciled (835 ERA)</span>
+</div>
+<div class="font-label-sm text-label-sm text-outline flex items-center gap-1 mt-0.5">
+<span>Batch 837P-HUM-104</span>
+<span>•</span>
+<span>Humana Healthy Horizons</span>
+</div>
+</td>
+<td class="py-3.5 px-4 text-on-surface-variant font-medium">10/19/2024</td>
+<td class="py-3.5 px-4 text-on-surface font-semibold">2</td>
+<td class="py-3.5 px-4 text-on-surface-variant">26</td>
+<td class="py-3.5 px-4 text-on-surface font-semibold">$317.20</td>
+<td class="py-3.5 px-4 text-tertiary font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-tertiary">check_circle</span>
+<span>$317.20</span>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="flex items-center justify-end gap-1 opacity-80 group-hover:opacity-100">
+<button class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors" title="View Remittance Advice (EOB)">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors" title="Download 837P EDI Batch">
+<span class="material-symbols-outlined text-[18px]">download</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors" title="Clearinghouse 999 Ack">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 3: 3488110806 -->
+<tr class="hover:bg-surface-container-low transition-colors group cursor-pointer" onclick="selectBatch('3488110806', 'Florida Blue Behavioral', '10/19/2024', '1', '24', '$292.80', '$292.80', 'Paid in Full', 'badge-teal-bg', 'text-tertiary', '0 Outstanding')">
+<td class="py-3.5 px-4 font-medium text-on-surface">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-primary font-semibold tracking-tight">3488110806</span>
+<span class="px-2 py-0.5 rounded font-label-sm text-label-sm bg-badge-teal-bg text-tertiary font-bold">Paid in Full</span>
+</div>
+<div class="font-label-sm text-label-sm text-outline flex items-center gap-1 mt-0.5">
+<span>Single Encounter Claim</span>
+<span>•</span>
+<span>Florida Blue</span>
+</div>
+</td>
+<td class="py-3.5 px-4 text-on-surface-variant font-medium">10/19/2024</td>
+<td class="py-3.5 px-4 text-on-surface font-semibold">1</td>
+<td class="py-3.5 px-4 text-on-surface-variant">24</td>
+<td class="py-3.5 px-4 text-on-surface font-semibold">$292.80</td>
+<td class="py-3.5 px-4 text-tertiary font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-tertiary">check_circle</span>
+<span>$292.80</span>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="flex items-center justify-end gap-1 opacity-80 group-hover:opacity-100">
+<button class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors" title="View Remittance Advice (EOB)">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors" title="Download 837P EDI Batch">
+<span class="material-symbols-outlined text-[18px]">download</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors" title="Clearinghouse 999 Ack">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 4: 2192461232 -->
+<tr class="hover:bg-surface-container-low transition-colors group cursor-pointer bg-surface-container-lowest" onclick="selectBatch('2192461232', 'VA Community Care Network', '10/17/2024', '9', '192', '$2,342.40', '$2,342.40', 'In Payer Review', 'badge-blue-bg', 'text-primary', '0 Outstanding')">
+<td class="py-3.5 px-4 font-medium text-on-surface">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-primary font-semibold tracking-tight">2192461232</span>
+<span class="px-2 py-0.5 rounded font-label-sm text-label-sm bg-badge-blue-bg text-primary font-bold">In Payer Review</span>
+</div>
+<div class="font-label-sm text-label-sm text-outline flex items-center gap-1 mt-0.5">
+<span>VA Comm Care Batch</span>
+<span>•</span>
+<span>Optum VA Region 3</span>
+</div>
+</td>
+<td class="py-3.5 px-4 text-on-surface-variant font-medium">10/17/2024</td>
+<td class="py-3.5 px-4 text-on-surface font-semibold">9</td>
+<td class="py-3.5 px-4 text-on-surface-variant">192</td>
+<td class="py-3.5 px-4 text-on-surface font-semibold">$2,342.40</td>
+<td class="py-3.5 px-4 text-primary font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-primary">schedule</span>
+<span>$2,342.40</span>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="flex items-center justify-end gap-1 opacity-80 group-hover:opacity-100">
+<button class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors" title="View Remittance Advice (EOB)">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors" title="Download 837P EDI Batch">
+<span class="material-symbols-outlined text-[18px]">download</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors" title="Clearinghouse 999 Ack">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 5: 2771910257 (Highlighted row from user screenshot: '58 (58 Outstanding)') -->
+<tr class="bg-badge-amber-bg/40 hover:bg-badge-amber-bg/60 transition-colors group cursor-pointer border-l-4 border-l-status-warning" onclick="selectBatch('2771910257', 'Sunshine State Health (LTC)', '10/16/2024', '58 (58 Outstanding)', '2,786', '$33,989.20', '$0.00 (Pending Remit)', '58 Outstanding Claims', 'badge-amber-bg', 'text-on-surface', '58 Outstanding')">
+<td class="py-3.5 px-4 font-medium text-on-surface">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-primary font-bold tracking-tight">2771910257</span>
+<span class="px-2 py-0.5 rounded font-label-sm text-label-sm bg-badge-amber-bg text-on-surface font-bold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-status-warning animate-ping"></span>
+<span>58 (58 Outstanding)</span>
+</span>
+</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1 mt-0.5">
+<span class="font-semibold text-secondary">AHCA Medicaid LTC Weekly</span>
+<span>•</span>
+<span class="text-error font-medium">Awaiting 835 Remit</span>
+</div>
+</td>
+<td class="py-3.5 px-4 text-on-surface font-medium">10/16/2024</td>
+<td class="py-3.5 px-4 text-on-surface font-bold">
+<span>58</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant block font-medium">(58 Outstanding)</span>
+</td>
+<td class="py-3.5 px-4 text-on-surface font-semibold">2786</td>
+<td class="py-3.5 px-4 text-on-surface font-bold">$33,989.20</td>
+<td class="py-3.5 px-4 text-status-warning font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-status-warning">pending</span>
+<span>$0.00 <span class="font-label-sm text-label-sm text-on-surface-variant">(Pending)</span></span>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="px-2.5 py-1 rounded bg-surface-container-lowest font-label-sm text-label-sm text-primary font-bold hover:bg-surface-container-high transition-colors shadow-xs" title="Inspect Batch Details">
+                      Inspect
+                    </button>
+<button class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors" title="Download 837P EDI Batch">
+<span class="material-symbols-outlined text-[18px]">download</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 6: 1548183215 -->
+<tr class="hover:bg-surface-container-low transition-colors group cursor-pointer bg-surface-container-lowest" onclick="selectBatch('1548183215', 'Florida Medicaid FFS', '10/13/2024', '1', '18', '$219.60', '$219.60', 'Paid in Full', 'badge-teal-bg', 'text-tertiary', '0 Outstanding')">
+<td class="py-3.5 px-4 font-medium text-on-surface">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-primary font-semibold tracking-tight">1548183215</span>
+<span class="px-2 py-0.5 rounded font-label-sm text-label-sm bg-badge-teal-bg text-tertiary font-bold">Paid in Full</span>
+</div>
+<div class="font-label-sm text-label-sm text-outline flex items-center gap-1 mt-0.5">
+<span>Resubmission Batch</span>
+<span>•</span>
+<span>AHCA Direct FFS</span>
+</div>
+</td>
+<td class="py-3.5 px-4 text-on-surface-variant font-medium">10/13/2024</td>
+<td class="py-3.5 px-4 text-on-surface font-semibold">1</td>
+<td class="py-3.5 px-4 text-on-surface-variant">18</td>
+<td class="py-3.5 px-4 text-on-surface font-semibold">$219.60</td>
+<td class="py-3.5 px-4 text-tertiary font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-tertiary">check_circle</span>
+<span>$219.60</span>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="flex items-center justify-end gap-1 opacity-80 group-hover:opacity-100">
+<button class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors" title="View Remittance Advice (EOB)">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors" title="Download 837P EDI Batch">
+<span class="material-symbols-outlined text-[18px]">download</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors" title="Clearinghouse 999 Ack">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 7: 2302620292 -->
+<tr class="hover:bg-surface-container-low transition-colors group cursor-pointer" onclick="selectBatch('2302620292', 'Aetna Better Health', '10/13/2024', '1', '4', '$48.80', '$48.80', 'Settled', 'badge-teal-bg', 'text-tertiary', '0 Outstanding')">
+<td class="py-3.5 px-4 font-medium text-on-surface">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-primary font-semibold tracking-tight">2302620292</span>
+<span class="px-2 py-0.5 rounded font-label-sm text-label-sm bg-badge-teal-bg text-tertiary font-bold">Settled</span>
+</div>
+<div class="font-label-sm text-label-sm text-outline flex items-center gap-1 mt-0.5">
+<span>Prior Auth Adjustment</span>
+<span>•</span>
+<span>Aetna FL</span>
+</div>
+</td>
+<td class="py-3.5 px-4 text-on-surface-variant font-medium">10/13/2024</td>
+<td class="py-3.5 px-4 text-on-surface font-semibold">1</td>
+<td class="py-3.5 px-4 text-on-surface-variant">4</td>
+<td class="py-3.5 px-4 text-on-surface font-semibold">$48.80</td>
+<td class="py-3.5 px-4 text-tertiary font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-tertiary">check_circle</span>
+<span>$48.80</span>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="flex items-center justify-end gap-1 opacity-80 group-hover:opacity-100">
+<button class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors" title="View Remittance Advice (EOB)">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors" title="Download 837P EDI Batch">
+<span class="material-symbols-outlined text-[18px]">download</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors" title="Clearinghouse 999 Ack">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 8: 1310704999 (Partial Outstanding: 63 (1 Outstanding)) -->
+<tr class="hover:bg-surface-container-low transition-colors group cursor-pointer bg-surface-container-lowest" onclick="selectBatch('1310704999', 'Sunshine &amp; CMS Title 21', '10/11/2024', '63 (1 Outstanding)', '1,038', '$12,663.60', '$12,541.70', '63 (1 Outstanding)', 'badge-amber-bg', 'text-on-surface', '1 Outstanding')">
+<td class="py-3.5 px-4 font-medium text-on-surface">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-primary font-semibold tracking-tight">1310704999</span>
+<span class="px-2 py-0.5 rounded font-label-sm text-label-sm bg-badge-amber-bg text-on-surface font-semibold">63 (1 Outstanding)</span>
+</div>
+<div class="font-label-sm text-label-sm text-outline flex items-center gap-1 mt-0.5">
+<span>Monthly Comprehensive</span>
+<span>•</span>
+<span>FL CMS &amp; Sunshine</span>
+</div>
+</td>
+<td class="py-3.5 px-4 text-on-surface-variant font-medium">10/11/2024</td>
+<td class="py-3.5 px-4 text-on-surface font-semibold">
+<span>63</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">(1 Outstanding)</span>
+</td>
+<td class="py-3.5 px-4 text-on-surface-variant">1038</td>
+<td class="py-3.5 px-4 text-on-surface font-semibold">$12,663.60</td>
+<td class="py-3.5 px-4 text-on-surface font-medium flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-tertiary">check_circle</span>
+<span>$12,541.70</span>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="flex items-center justify-end gap-1 opacity-80 group-hover:opacity-100">
+<button class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors" title="View Remittance Advice (EOB)">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors" title="Download 837P EDI Batch">
+<span class="material-symbols-outlined text-[18px]">download</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant hover:text-primary transition-colors" title="Clearinghouse 999 Ack">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination & Bulk Download Strip -->
+<div class="p-space-md bg-surface-container-low flex flex-col sm:flex-row items-center justify-between gap-space-sm font-label-md text-label-md">
+<div class="flex items-center gap-2 text-on-surface-variant">
+<span>Showing rows 1–8 of 84 total batches</span>
+<span>•</span>
+<span class="text-tertiary font-semibold">EDI Standard ANSI X12 v5010</span>
+</div>
+<div class="flex items-center gap-1.5">
+<button class="px-2.5 py-1.5 rounded bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-high disabled:opacity-50" disabled="" type="button">
+<span class="material-symbols-outlined text-[16px]">chevron_left</span>
+</button>
+<button class="w-7 h-7 rounded bg-primary text-on-primary font-bold flex items-center justify-center" type="button">1</button>
+<button class="w-7 h-7 rounded bg-surface-container-lowest text-on-surface hover:bg-surface-container-high font-medium flex items-center justify-center" type="button">2</button>
+<button class="w-7 h-7 rounded bg-surface-container-lowest text-on-surface hover:bg-surface-container-high font-medium flex items-center justify-center" type="button">3</button>
+<span class="text-outline px-1">...</span>
+<button class="w-7 h-7 rounded bg-surface-container-lowest text-on-surface hover:bg-surface-container-high font-medium flex items-center justify-center" type="button">11</button>
+<button class="px-2.5 py-1.5 rounded bg-surface-container-lowest text-on-surface hover:bg-surface-container-high" type="button">
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Selected Batch Inspection Drawer (Faithfully focusing on Batch #2771910257) -->
+<div class="w-full xl:w-96 bg-surface-container-lowest rounded-xl shadow-md p-space-md flex flex-col gap-space-md shrink-0 border-t-4 border-t-status-warning" id="batchDrawer">
+<!-- Drawer Header -->
+<div class="flex items-start justify-between">
+<div>
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm uppercase font-bold text-outline">Selected Batch Details</span>
+<span class="w-2 h-2 rounded-full bg-status-warning"></span>
+</div>
+<h2 class="font-headline-md text-headline-md text-on-surface font-bold mt-0.5" id="drawerRef">#2771910257</h2>
+<span class="font-label-md text-label-md text-on-surface-variant block" id="drawerPayer">Sunshine State Health (Medicaid LTC)</span>
+</div>
+<button class="w-7 h-7 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface-variant flex items-center justify-center" type="button">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+<!-- Outstanding Alert Pill -->
+<div class="p-space-sm rounded-lg bg-badge-amber-bg text-on-surface flex items-start gap-2">
+<span class="material-symbols-outlined text-status-warning text-[20px] shrink-0 mt-0.5">warning</span>
+<div class="leading-tight">
+<span class="font-title-sm text-title-sm font-bold block" id="drawerAlertTitle">58 Outstanding Claims in Payer Review</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Batch transmitted on 10/16/2024. Payer ACK (277CA) received. ERA 835 remittance cycle expected within 48h.</span>
+</div>
+</div>
+<!-- Key Batch Transmission Specs -->
+<div class="bg-surface-slate rounded-lg p-space-sm flex flex-col gap-2">
+<div class="flex items-center justify-between text-body-md">
+<span class="text-outline font-label-md text-label-md font-medium">EDI Transaction Type</span>
+<span class="font-semibold text-on-surface">837P Professional Claim</span>
+</div>
+<div class="flex items-center justify-between text-body-md">
+<span class="text-outline font-label-md text-label-md font-medium">Clearinghouse Trace ID</span>
+<span class="font-semibold text-primary font-mono text-[12px]">AVAIL-FL-8839021-99</span>
+</div>
+<div class="flex items-center justify-between text-body-md">
+<span class="text-outline font-label-md text-label-md font-medium">Billed Claims / Units</span>
+<span class="font-semibold text-on-surface" id="drawerUnits">58 Claims / 2,786 Units</span>
+</div>
+<div class="flex items-center justify-between text-body-md">
+<span class="text-outline font-label-md text-label-md font-medium">Gross Billed Total</span>
+<span class="font-bold text-on-surface" id="drawerBilled">$33,989.20</span>
+</div>
+<div class="flex items-center justify-between text-body-md">
+<span class="text-outline font-label-md text-label-md font-medium">Remitted / Paid</span>
+<span class="font-bold text-status-warning" id="drawerPaid">$0.00 (Pending Remit)</span>
+</div>
+</div>
+<!-- Claim Level Adjudication Visualizer Mini-Bar -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between font-label-sm text-label-sm font-semibold">
+<span class="text-on-surface">Clearinghouse &amp; Payer Stages</span>
+<span class="text-tertiary">999 Ack Accepted</span>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-container flex overflow-hidden">
+<div class="bg-status-success w-1/3" title="Level 1: 999 Clearinghouse Functional ACK"></div>
+<div class="bg-primary w-1/3" title="Level 2: 277CA Payer Claim Acknowledgement"></div>
+<div class="bg-status-warning w-1/3 animate-pulse" title="Level 3: 835 Remittance Final Adjudication"></div>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span>999 Functional</span>
+<span>277CA Accepted</span>
+<span class="font-bold text-status-warning">835 Remittance (Due)</span>
+</div>
+</div>
+<!-- Sample Claims inside this Batch -->
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-title-sm font-semibold text-on-surface">Claims in Batch (Sample)</span>
+<a class="font-label-sm text-label-sm text-primary font-bold hover:underline" href="#">View All 58</a>
+</div>
+<div class="flex flex-col gap-1.5 max-h-48 overflow-y-auto pr-1">
+<div class="p-2 rounded bg-surface-container-low flex items-center justify-between">
+<div>
+<span class="font-title-sm text-title-sm font-semibold text-on-surface block">Lucas Vance (Autism ASD)</span>
+<span class="font-label-sm text-label-sm text-outline">DOS: 10/12–10/15 • CPT 97153 (48 Units)</span>
+</div>
+<span class="font-title-sm text-title-sm font-bold text-on-surface">$585.60</span>
+</div>
+<div class="p-2 rounded bg-surface-container-low flex items-center justify-between">
+<div>
+<span class="font-title-sm text-title-sm font-semibold text-on-surface block">Sophia Hernandez</span>
+<span class="font-label-sm text-label-sm text-outline">DOS: 10/13–10/16 • CPT 97155 (12 Units)</span>
+</div>
+<span class="font-title-sm text-title-sm font-bold text-on-surface">$292.80</span>
+</div>
+<div class="p-2 rounded bg-surface-container-low flex items-center justify-between">
+<div>
+<span class="font-title-sm text-title-sm font-semibold text-on-surface block">Mateo Castillo</span>
+<span class="font-label-sm text-label-sm text-outline">DOS: 10/14–10/15 • CPT 97151 (16 Units)</span>
+</div>
+<span class="font-title-sm text-title-sm font-bold text-on-surface">$410.40</span>
+</div>
+</div>
+</div>
+<!-- Action CTAs for Selected Batch -->
+<div class="pt-2 flex flex-col gap-2">
+<button class="w-full py-2.5 rounded-lg bg-primary-container text-on-primary-container font-title-sm text-title-sm font-semibold hover:bg-primary shadow-xs transition-colors flex items-center justify-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[18px]">query_stats</span>
+<span>Drill Down All Claims in Batch</span>
+</button>
+<div class="grid grid-cols-2 gap-2">
+<button class="py-2 rounded-lg bg-surface-container-low text-on-surface font-title-sm text-title-sm font-medium hover:bg-surface-container-high flex items-center justify-center gap-1 text-center transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px] text-primary">download</span>
+<span>837P Raw File</span>
+</button>
+<button class="py-2 rounded-lg bg-surface-container-low text-on-surface font-title-sm text-title-sm font-medium hover:bg-surface-container-high flex items-center justify-center gap-1 text-center transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px] text-tertiary">fact_check</span>
+<span>277CA Report</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Supplementary Compliance Footnote Banner -->
+<div class="rounded-xl p-space-md bg-surface-container-lowest shadow-sm flex flex-col md:flex-row items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-md">
+<div class="w-12 h-12 rounded-lg bg-badge-blue-bg flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[24px]">policy</span>
+</div>
+<div>
+<h3 class="font-title-md text-title-md text-on-surface font-semibold">Florida AHCA Title XIX &amp; HIPAA 5010 EDI Audit Log Compliance</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+            All submitted batches are permanently hashed and retained for 7 years in accordance with Florida Administrative Code 59G-1.050 and CMS Electronic Data Interchange regulatory guidelines.
+          </p>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<button class="px-3.5 py-1.5 rounded-lg bg-surface-container-low text-on-surface font-title-sm text-title-sm hover:bg-surface-container-high transition-colors" type="button">
+          Export Transmission Log (CSV)
+        </button>
+<button class="px-3.5 py-1.5 rounded-lg bg-surface-container-low text-on-surface font-title-sm text-title-sm hover:bg-surface-container-high transition-colors" type="button">
+          Clearinghouse Status API
+        </button>
+</div>
+</div>
+</div>
+<!-- Interactive JavaScript for Live Batch Selection in Drawer -->
+<script>
+    function selectBatch(ref, payer, date, claims, units, billed, paid, statusTag, bgBadge, textBadge, outstandingText) {
+      const drawer = document.getElementById('batchDrawer');
+      const drawerRef = document.getElementById('drawerRef');
+      const drawerPayer = document.getElementById('drawerPayer');
+      const drawerUnits = document.getElementById('drawerUnits');
+      const drawerBilled = document.getElementById('drawerBilled');
+      const drawerPaid = document.getElementById('drawerPaid');
+      const drawerAlertTitle = document.getElementById('drawerAlertTitle');
+
+      if (drawerRef) drawerRef.innerText = '#' + ref;
+      if (drawerPayer) drawerPayer.innerText = payer;
+      if (drawerUnits) drawerUnits.innerText = claims + ' Claims / ' + units + ' Units';
+      if (drawerBilled) drawerBilled.innerText = billed;
+      if (drawerPaid) drawerPaid.innerText = paid;
+      if (drawerAlertTitle) drawerAlertTitle.innerText = statusTag + ' (' + outstandingText + ')';
+    }
+  </script>
+</div></main></div>
+
+</body></html>

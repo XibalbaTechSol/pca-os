@@ -10,28 +10,60 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 import sqlite3
 
+from pathlib import Path
 from clinical_core.db.database import get_db, DEFAULT_DB_PATH
+from clinical_core.db.mongodb import get_mongo_db, is_mongo_available, mongo_health, utcnow_iso
 
 router = APIRouter(prefix="/api/system", tags=["System & Telemetry"])
 
 
 @router.get("/health")
 def get_health(db: sqlite3.Connection = Depends(get_db)):
-    """Health check endpoint verifying database connectivity and operational status."""
+    """Health check endpoint verifying MongoDB Atlas + SQLite connectivity."""
     cur = db.cursor()
     cur.execute("SELECT 1")
+    mh = mongo_health()
     return {
         "status": "HEALTHY",
         "service": "Nurse Rachel Unified Clinical Core Backend",
-        "version": "4.2.0",
-        "database": "SQLite WAL Mode (Active)",
-        "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat()
+        "version": "4.3.0",
+        "primary_database": "MongoDB Atlas (ShieldCloudCluster0/pca_os_clinical)" if mh.get("connected") else "SQLite WAL Mode (Fallback)",
+        "database": "MongoDB Atlas (ShieldCloudCluster0/pca_os_clinical)" if mh.get("connected") else "SQLite WAL Mode (Active)",
+        "mongodb": mh,
+        "timestamp": utcnow_iso(),
     }
 
 
 @router.get("/stats")
 def get_stats(db: sqlite3.Connection = Depends(get_db)):
-    """Return platform-wide operational census, visit, and financial telemetry."""
+    """Return platform-wide operational census, visit, agent, and financial telemetry."""
+    if is_mongo_available():
+        mdb = get_mongo_db()
+        if mdb is not None:
+            mh = mongo_health()
+            colls = mh.get("collections", {})
+            claims = list(mdb["claims"].find({}, {"_id": 0, "billed_amount": 1}))
+            total_billed = sum(float(c.get("billed_amount") or 0.0) for c in claims)
+            return {
+                "source": "mongodb",
+                "cluster": mh.get("cluster"),
+                "database": mh.get("database"),
+                "active_clients": colls.get("clients", 0),
+                "pipeline_referrals": colls.get("referrals", 0),
+                "total_evv_shifts": colls.get("evv_shifts", 0),
+                "total_claims": colls.get("claims", 0),
+                "total_billed_amount": round(total_billed, 2),
+                "vault_documents_sealed": colls.get("vault_documents", 0),
+                "agents_count": mh.get("agents_count", 0),
+                "agent_memories_count": mh.get("agent_memories_count", 0),
+                "agent_sessions_count": mh.get("agent_sessions_count", 0),
+                "agent_engine_memory_docs": mh.get("agent_engine_memory_docs", 0),
+                "agent_engine_sessions": mh.get("agent_engine_sessions", 0),
+                "dqa_survey_compliance": "100%",
+                "clean_claim_rate": "99.4%",
+                "uptime": "99.98%",
+            }
+
     cur = db.cursor()
     cur.execute("SELECT COUNT(*) AS count FROM clients")
     clients_count = cur.fetchone()["count"]
@@ -49,6 +81,7 @@ def get_stats(db: sqlite3.Connection = Depends(get_db)):
     vault_count = cur.fetchone()["count"]
 
     return {
+        "source": "sqlite",
         "active_clients": clients_count,
         "pipeline_referrals": referrals_count,
         "total_evv_shifts": shifts_count,

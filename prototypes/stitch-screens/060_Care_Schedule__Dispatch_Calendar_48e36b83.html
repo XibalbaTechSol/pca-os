@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Rubik:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={"darkMode":"class","theme":{"extend":{"colors":{"tertiary-fixed-dim":"#4edea3","inverse-on-surface":"#eaf1ff","inverse-primary":"#abc7ff","secondary-fixed-dim":"#a9c7ff","on-secondary-container":"#345383","secondary":"#405f90","surface-bright":"#f8f9ff","outline-variant":"#c1c6d7","badge-red-bg":"#FEE2E2","surface-clinical":"#FFFFFF","surface-variant":"#d3e4fe","outline":"#717786","on-secondary":"#ffffff","on-tertiary-fixed-variant":"#005236","on-secondary-fixed-variant":"#274777","secondary-fixed":"#d6e3ff","on-error-container":"#93000a","surface-muted":"#F1F5F9","primary":"#005ab6","status-info":"#0080FF","primary-container":"#0072e4","inverse-surface":"#213145","on-surface":"#0b1c30","on-secondary-fixed":"#001b3d","on-primary-fixed":"#001b3f","surface-container-highest":"#d3e4fe","surface-slate":"#F8FAFC","on-tertiary-container":"#f5fff6","border-subtle":"#E2E8F0","secondary-container":"#a9c7ff","on-background":"#0b1c30","sidebar-navy":"#1E293B","on-surface-variant":"#414754","surface-container-lowest":"#ffffff","primary-fixed-dim":"#abc7ff","on-tertiary-fixed":"#002113","badge-amber-bg":"#FEF3C7","on-primary-fixed-variant":"#00458f","surface-container":"#e5eeff","background":"#f8f9ff","surface-container-low":"#eff4ff","badge-blue-bg":"#E8F2FD","surface-container-high":"#dce9ff","status-alert":"#EF4444","error-container":"#ffdad6","status-success":"#10B981","tertiary-container":"#00855b","surface-dim":"#cbdbf5","status-warning":"#F59E0B","tertiary-fixed":"#6ffbbe","error":"#ba1a1a","surface":"#f8f9ff","surface-tint":"#005cbb","border-strong":"#CBD5E1","sidebar-surface":"#0F172A","badge-teal-bg":"#E6FBF5","on-primary-container":"#fefcff","tertiary":"#006947","primary-fixed":"#d7e3ff","on-primary":"#ffffff","on-tertiary":"#ffffff","on-error":"#ffffff"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-xl":"2rem","space-md":"1rem","space-xs":"0.25rem","space-2xl":"3rem","gutter":"1rem","gutter-md":"1.5rem","margin-lg":"2rem","space-sm":"0.5rem","margin-md":"1.5rem","margin":"1rem","space-lg":"1.5rem"},"fontFamily":{"title-sm":["Inter"],"title-md":["Inter"],"label-md":["Inter"],"headline-lg-mobile":["Rubik"],"headline-lg":["Rubik"],"headline-md":["Rubik"],"metric-display":["Rubik"],"table-data":["Inter"],"headline-xl-mobile":["Rubik"],"metric-display-sm":["Rubik"],"body-lg":["Inter"],"body-md":["Inter"],"label-sm":["Inter"],"headline-xl":["Rubik"]},"fontSize":{"title-sm":["14px",{"lineHeight":"20px","fontWeight":"600"}],"title-md":["16px",{"lineHeight":"24px","fontWeight":"600"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"500"}],"headline-lg-mobile":["20px",{"lineHeight":"28px","fontWeight":"600"}],"headline-lg":["24px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-md":["18px",{"lineHeight":"24px","fontWeight":"500"}],"metric-display":["36px",{"lineHeight":"44px","letterSpacing":"-0.02em","fontWeight":"600"}],"table-data":["13px",{"lineHeight":"18px","fontWeight":"400"}],"headline-xl-mobile":["26px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"600"}],"metric-display-sm":["28px",{"lineHeight":"34px","fontWeight":"600"}],"body-lg":["15px",{"lineHeight":"22px","fontWeight":"400"}],"body-md":["13px",{"lineHeight":"20px","fontWeight":"400"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"600"}],"headline-xl":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"600"}]}}}}</script></head><body class="bg-surface-slate font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-64 bg-sidebar-navy z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.06)]"><div class="flex flex-col flex-1 min-h-0"><div class="p-space-md flex flex-col gap-space-xs bg-sidebar-surface"><div class="flex items-center gap-space-sm"><img alt="Personal Care Agency OS Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBkMNORoXwcF51SJifr6EQWa7kccqTMT5P6qX6FZ-7UdZk--ZRubgDJVtyIX6MX2oSMLlii1f1xhexASvnixxk77ieMGnCTKdutXAISDaHJO6ntV8I9Xhtm1UZ0XUryGMUdhnKFxXZd4O8GalKuKarSjllK0BS8ytXIwFtJq11kxSRzBz40hH0SBcpEZUHJxK8n9boOMYusm8mEDyDFVcm28gu3L2-AqJNcrDF_gw"/><div class="flex flex-col min-w-0"><span class="font-headline-md text-headline-md text-surface tracking-tight truncate">CareOS</span><span class="font-label-sm text-label-sm text-outline-variant uppercase tracking-wider">Agency Edition</span></div></div><div class="mt-space-xs flex items-center justify-between px-space-sm py-1.5 rounded-lg bg-sidebar-navy text-surface-bright cursor-pointer hover:bg-opacity-80 transition-colors"><div class="flex items-center gap-1.5 min-w-0"><span class="material-symbols-outlined text-status-info text-sm flex-shrink-0">corporate_fare</span><span class="font-label-md text-label-md truncate text-surface-bright">Arriaga Care Partners - Miami North</span></div><span class="material-symbols-outlined text-outline-variant text-base flex-shrink-0">unfold_more</span></div></div><nav class="flex-1 overflow-y-auto px-space-sm py-space-md space-y-1" data-active-classes="bg-primary text-on-primary font-semibold shadow-sm"><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-surface hover:text-surface transition-colors" data-path="dashboard" href="#"><div class="flex items-center gap-space-sm min-w-0"><span class="material-symbols-outlined text-lg flex-shrink-0">dashboard</span><span class="font-body-md text-body-md truncate">Dashboard</span></div><span class="px-1.5 py-0.5 rounded-full bg-status-alert text-surface-clinical font-label-sm text-label-sm font-semibold">3 Alerts</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-surface hover:text-surface transition-colors" data-path="shift-dispatch-schedule" href="#"><div class="flex items-center gap-space-sm min-w-0"><span class="material-symbols-outlined text-lg flex-shrink-0">calendar_month</span><span class="font-body-md text-body-md truncate">Shift Dispatch &amp; Schedule</span></div><span class="px-1.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label-sm text-label-sm font-medium">18 Visits</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-surface hover:text-surface transition-colors" data-path="client-dossiers" href="#"><div class="flex items-center gap-space-sm min-w-0"><span class="material-symbols-outlined text-lg flex-shrink-0">groups</span><span class="font-body-md text-body-md truncate">Client Dossiers</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-surface hover:text-surface transition-colors" data-path="caregiver-staff" href="#"><div class="flex items-center gap-space-sm min-w-0"><span class="material-symbols-outlined text-lg flex-shrink-0">badge</span><span class="font-body-md text-body-md truncate">Caregiver &amp; Staff</span></div><span class="px-1.5 py-0.5 rounded-full bg-badge-amber-bg text-on-surface font-label-sm text-label-sm font-semibold">2 Expiring</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-surface hover:text-surface transition-colors" data-path="billing-evv-claims" href="#"><div class="flex items-center gap-space-sm min-w-0"><span class="material-symbols-outlined text-lg flex-shrink-0">receipt_long</span><span class="font-body-md text-body-md truncate">Billing &amp; EVV Claims</span></div><span class="px-1.5 py-0.5 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">$42.8k</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-surface hover:text-surface transition-colors" data-path="quality-assurance-forms" href="#"><div class="flex items-center gap-space-sm min-w-0"><span class="material-symbols-outlined text-lg flex-shrink-0">verified</span><span class="font-body-md text-body-md truncate">Quality Assurance &amp; Forms</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-surface hover:text-surface transition-colors" data-path="agency-settings" href="#"><div class="flex items-center gap-space-sm min-w-0"><span class="material-symbols-outlined text-lg flex-shrink-0">settings</span><span class="font-body-md text-body-md truncate">Agency Settings</span></div></a></nav></div><div class="p-space-sm bg-sidebar-surface m-space-xs rounded-xl"><div class="flex items-center gap-space-sm"><div class="relative flex-shrink-0"><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-2 ring-border-strong" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAI7752mD9dagj5zGDSy5ET5r-RZoohAolkSO0kvWaOEWy5bvBzhs7ZkqXUGsUBjhOvY7K3BVtDPHZeKXhtretoOKxtRjZeoU_WEi27coqD98Q_6eQHxA9fCkj_uhEsMPpRi0TQFATvKYRY8eeV-uLPZ4JrJ8-s1L9jYhS7antJrKcNnCC39Vjl9LSOIqtkG36LgOJuJJQTaf2yUctblhpg1E4Dj1IRQm0CNI4h2A"/><span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-status-success ring-2 ring-sidebar-surface"></span></div><div class="flex flex-col min-w-0 flex-1"><div class="flex items-center justify-between"><span class="font-title-sm text-title-sm text-surface truncate">Dr. Elena Rostova</span></div><span class="font-label-sm text-label-sm text-outline-variant truncate">Clinical Operations Director</span><div class="mt-1 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-status-success animate-pulse"></span><span class="font-label-sm text-label-sm text-status-success">Online / On Call</span></div></div></div></div></aside><div class="pl-64 flex flex-col min-h-screen"><header class="fixed top-0 left-64 right-0 h-14 bg-surface-clinical/95 backdrop-blur-xl z-40 flex items-center justify-between px-gutter-md shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-space-md flex-1 max-w-xl"><div class="relative w-full flex items-center"><span class="material-symbols-outlined absolute left-3 text-outline text-lg pointer-events-none">search</span><input class="w-full h-9 pl-9 pr-4 rounded-lg bg-surface-muted text-on-surface font-body-md text-body-md placeholder:text-outline focus:outline-none focus:bg-surface-clinical focus:ring-2 focus:ring-primary/25 transition-all" placeholder="Search clients, caregivers, authorizations, or NPI... [Cmd+K]" type="text"/></div></div><div class="flex items-center gap-space-md"><div class="hidden md:flex items-center gap-2 px-space-sm py-1 rounded-full bg-badge-teal-bg text-tertiary"><span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-status-success opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-status-success"></span></span><span class="font-label-sm text-label-sm font-medium">EVV Aggregator: Synced 2m ago</span></div><button class="inline-flex items-center gap-1.5 px-space-md py-1.5 rounded-lg bg-status-info text-on-primary font-title-sm text-title-sm hover:bg-primary transition-colors shadow-sm" type="button"><span class="material-symbols-outlined text-base">add</span><span>New Dispatch</span></button><div class="relative cursor-pointer p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-muted transition-colors"><span class="material-symbols-outlined text-xl">notifications</span><span class="absolute top-1 right-1 w-4 h-4 rounded-full bg-status-alert text-surface-clinical font-label-sm text-label-sm flex items-center justify-center font-bold">5</span></div><div class="h-6 w-px bg-border-subtle"></div><div class="flex items-center gap-space-sm pl-space-xs"><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-1 ring-border-strong" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAI7752mD9dagj5zGDSy5ET5r-RZoohAolkSO0kvWaOEWy5bvBzhs7ZkqXUGsUBjhOvY7K3BVtDPHZeKXhtretoOKxtRjZeoU_WEi27coqD98Q_6eQHxA9fCkj_uhEsMPpRi0TQFATvKYRY8eeV-uLPZ4JrJ8-s1L9jYhS7antJrKcNnCC39Vjl9LSOIqtkG36LgOJuJJQTaf2yUctblhpg1E4Dj1IRQm0CNI4h2A"/></div></div></header><main class="w-full pt-14 px-gutter-md pb-space-2xl bg-surface-slate flex-1"><div class="flex flex-col w-full">
+<!-- Top Schedule Metrics & Quick Stats Banner -->
+<div class="mb-space-md grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-sm">
+<div class="bg-surface-clinical p-space-sm rounded-xl shadow-sm flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-badge-blue-bg flex items-center justify-center text-status-info flex-shrink-0">
+<span class="material-symbols-outlined text-xl">event_available</span>
+</div>
+<div>
+<span class="font-headline-md text-headline-md text-on-surface">42 Visits</span>
+<p class="font-label-sm text-label-sm text-outline">Scheduled this week (98% staffed)</p>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">+6 vs LW</span>
+</div>
+<div class="bg-surface-clinical p-space-sm rounded-xl shadow-sm flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-badge-teal-bg flex items-center justify-center text-tertiary flex-shrink-0">
+<span class="material-symbols-outlined text-xl">fmd_good</span>
+</div>
+<div>
+<span class="font-headline-md text-headline-md text-on-surface">14 EVV Active</span>
+<p class="font-label-sm text-label-sm text-outline">Real-time GPS geofence locked</p>
+</div>
+</div>
+<span class="flex h-2.5 w-2.5 relative">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-status-success opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-status-success"></span>
+</span>
+</div>
+<div class="bg-surface-clinical p-space-sm rounded-xl shadow-sm flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-badge-amber-bg flex items-center justify-center text-status-warning flex-shrink-0">
+<span class="material-symbols-outlined text-xl">safety_check</span>
+</div>
+<div>
+<span class="font-headline-md text-headline-md text-on-surface">3 Overlaps</span>
+<p class="font-label-sm text-label-sm text-outline">Resolved via auto-transit buffer</p>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-muted text-on-surface-variant font-label-sm text-label-sm">Protected</span>
+</div>
+<div class="bg-surface-clinical p-space-sm rounded-xl shadow-sm flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary flex-shrink-0">
+<span class="material-symbols-outlined text-xl">timer</span>
+</div>
+<div>
+<span class="font-headline-md text-headline-md text-on-surface">82.4 hrs</span>
+<p class="font-label-sm text-label-sm text-outline">Booked / 96.0 hrs capacity</p>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-badge-blue-bg text-primary font-label-sm text-label-sm font-semibold">85.8% util</span>
+</div>
+</div>
+<!-- Primary Sub-Header / Schedule Action Controls Bar -->
+<div class="bg-surface-clinical p-space-md rounded-xl shadow-sm mb-space-md flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-space-md">
+<!-- Left Navigation: Today, Range, Chevron Controls -->
+<div class="flex flex-wrap items-center gap-space-sm">
+<div class="flex items-center bg-surface-muted rounded-lg p-0.5 shadow-inner">
+<button class="px-3 py-1.5 rounded-md font-title-sm text-title-sm text-on-surface hover:bg-surface-clinical transition-colors" type="button">Today</button>
+<div class="h-4 w-px bg-outline-variant mx-1"></div>
+<button aria-label="Previous Week" class="p-1.5 rounded-md text-outline hover:text-on-surface hover:bg-surface-clinical transition-colors" type="button">
+<span class="material-symbols-outlined text-base">chevron_left</span>
+</button>
+<button aria-label="Next Week" class="p-1.5 rounded-md text-outline hover:text-on-surface hover:bg-surface-clinical transition-colors" type="button">
+<span class="material-symbols-outlined text-base">chevron_right</span>
+</button>
+</div>
+<div class="flex items-center gap-space-xs px-space-sm py-1.5 rounded-lg bg-surface-bright cursor-pointer hover:bg-surface-container-low transition-colors">
+<span class="material-symbols-outlined text-primary text-lg">calendar_today</span>
+<span class="font-headline-md text-headline-md text-on-surface tracking-tight">Apr 13, 2025 – Apr 19, 2025</span>
+<span class="material-symbols-outlined text-outline text-base">expand_more</span>
+</div>
+<span class="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-status-success"></span> Week 16 • FY2025
+      </span>
+</div>
+<!-- Right Controls: View Switchers, Modality, Quick Actions -->
+<div class="flex flex-wrap items-center gap-space-sm justify-between xl:justify-end">
+<!-- Day / Week / Month / List segmented switcher matching reference UI -->
+<div class="flex items-center bg-surface-muted rounded-lg p-1 shadow-inner">
+<button class="px-3 py-1 rounded-md font-label-md text-label-md text-outline hover:text-on-surface transition-colors" type="button">Day</button>
+<button class="px-3 py-1 rounded-md font-title-sm text-title-sm bg-status-info text-on-primary shadow-sm" type="button">Week</button>
+<button class="px-3 py-1 rounded-md font-label-md text-label-md text-outline hover:text-on-surface transition-colors" type="button">Month</button>
+<button class="px-3 py-1 rounded-md font-label-md text-label-md text-outline hover:text-on-surface transition-colors" type="button">List</button>
+</div>
+<!-- Quick Action Buttons -->
+<div class="flex items-center gap-space-xs">
+<button class="p-2 rounded-lg bg-surface-muted text-on-surface-variant hover:bg-surface-container hover:text-primary transition-colors" title="Filter Presets" type="button">
+<span class="material-symbols-outlined text-lg">filter_alt</span>
+</button>
+<button class="p-2 rounded-lg bg-surface-muted text-on-surface-variant hover:bg-surface-container hover:text-primary transition-colors" title="Calendar Settings &amp; Display Rules" type="button">
+<span class="material-symbols-outlined text-lg">settings</span>
+</button>
+<!-- Primary Add Visit Button with prominent red badge/accent reminiscent of reference + button -->
+<div class="relative inline-flex">
+<button class="inline-flex items-center gap-2 px-space-md py-2 rounded-lg bg-status-alert hover:bg-error text-on-primary font-title-sm text-title-sm shadow-md transition-all active:scale-95 group" type="button">
+<span class="material-symbols-outlined text-xl transition-transform group-hover:rotate-90">add</span>
+<span>Schedule Visit</span>
+<span class="material-symbols-outlined text-sm">arrow_drop_down</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Calendar Workspace: Master Split (Left Filter Rail + Right Schedule Grid) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-md items-start">
+<!-- LEFT RAIL: Filters, Mini Month Picker, Clients & Safeguards (Col 1-3) -->
+<div class="lg:col-span-3 flex flex-col gap-space-md">
+<!-- Mini Month Calendar Picker Card -->
+<div class="bg-surface-clinical p-space-md rounded-xl shadow-sm">
+<div class="flex items-center justify-between mb-space-sm">
+<span class="font-title-sm text-title-sm text-on-surface">April 2025</span>
+<div class="flex items-center gap-1">
+<button class="p-1 rounded text-outline hover:bg-surface-muted text-xs" type="button">
+<span class="material-symbols-outlined text-sm">chevron_left</span>
+</button>
+<button class="p-1 rounded text-outline hover:bg-surface-muted text-xs" type="button">
+<span class="material-symbols-outlined text-sm">chevron_right</span>
+</button>
+</div>
+</div>
+<!-- Mini Calendar Grid -->
+<div class="grid grid-cols-7 gap-1 text-center font-label-sm text-label-sm text-outline mb-1">
+<span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+</div>
+<div class="grid grid-cols-7 gap-1 text-center font-table-data text-table-data text-on-surface-variant">
+<span class="text-outline-variant py-1">30</span>
+<span class="text-outline-variant py-1">31</span>
+<span class="py-1 hover:bg-surface-muted rounded cursor-pointer">1</span>
+<span class="py-1 hover:bg-surface-muted rounded cursor-pointer">2</span>
+<span class="py-1 hover:bg-surface-muted rounded cursor-pointer">3</span>
+<span class="py-1 hover:bg-surface-muted rounded cursor-pointer">4</span>
+<span class="py-1 hover:bg-surface-muted rounded cursor-pointer">5</span>
+<span class="py-1 hover:bg-surface-muted rounded cursor-pointer">6</span>
+<span class="py-1 hover:bg-surface-muted rounded cursor-pointer">7</span>
+<span class="py-1 hover:bg-surface-muted rounded cursor-pointer">8</span>
+<span class="py-1 hover:bg-surface-muted rounded cursor-pointer">9</span>
+<span class="py-1 hover:bg-surface-muted rounded cursor-pointer">10</span>
+<span class="py-1 hover:bg-surface-muted rounded cursor-pointer">11</span>
+<span class="py-1 hover:bg-surface-muted rounded cursor-pointer">12</span>
+<!-- Active Week Selection Highlight -->
+<span class="py-1 bg-badge-blue-bg font-semibold text-primary rounded-l-md cursor-pointer">13</span>
+<span class="py-1 bg-badge-blue-bg font-semibold text-primary cursor-pointer">14</span>
+<span class="py-1 bg-badge-blue-bg font-semibold text-primary cursor-pointer">15</span>
+<span class="py-1 bg-primary text-on-primary font-bold rounded-full cursor-pointer shadow-sm">16</span>
+<span class="py-1 bg-badge-blue-bg font-semibold text-primary cursor-pointer">17</span>
+<span class="py-1 bg-badge-blue-bg font-semibold text-primary cursor-pointer">18</span>
+<span class="py-1 bg-badge-blue-bg font-semibold text-primary rounded-r-md cursor-pointer">19</span>
+<span class="py-1 hover:bg-surface-muted rounded cursor-pointer">20</span>
+<span class="py-1 hover:bg-surface-muted rounded cursor-pointer">21</span>
+<span class="py-1 hover:bg-surface-muted rounded cursor-pointer">22</span>
+<span class="py-1 hover:bg-surface-muted rounded cursor-pointer">23</span>
+<span class="py-1 hover:bg-surface-muted rounded cursor-pointer">24</span>
+<span class="py-1 hover:bg-surface-muted rounded cursor-pointer">25</span>
+<span class="py-1 hover:bg-surface-muted rounded cursor-pointer">26</span>
+<span class="py-1 hover:bg-surface-muted rounded cursor-pointer">27</span>
+<span class="py-1 hover:bg-surface-muted rounded cursor-pointer">28</span>
+<span class="py-1 hover:bg-surface-muted rounded cursor-pointer">29</span>
+<span class="py-1 hover:bg-surface-muted rounded cursor-pointer">30</span>
+<span class="text-outline-variant py-1">1</span>
+<span class="text-outline-variant py-1">2</span>
+<span class="text-outline-variant py-1">3</span>
+</div>
+</div>
+<!-- Quick Toggles & Client Filter List -->
+<div class="bg-surface-clinical p-space-md rounded-xl shadow-sm space-y-space-md">
+<!-- Display My Visits Only Checkbox -->
+<label class="flex items-center justify-between cursor-pointer group">
+<span class="font-title-sm text-title-sm text-on-surface group-hover:text-primary transition-colors">Display My Visits Only</span>
+<input checked="" class="w-4 h-4 rounded text-status-info focus:ring-primary/25 cursor-pointer accent-status-info" type="checkbox"/>
+</label>
+<div class="h-px bg-border-subtle"></div>
+<!-- Filter By Client Search -->
+<div>
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-label-md text-label-md uppercase tracking-wider text-outline font-semibold">Filter By Client</span>
+<button class="font-label-sm text-label-sm text-primary hover:underline" type="button">Select All</button>
+</div>
+<div class="relative my-2">
+<span class="material-symbols-outlined absolute left-2.5 top-2.5 text-outline text-sm pointer-events-none">search</span>
+<input class="w-full h-8 pl-8 pr-2 bg-surface-muted rounded-lg font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-clinical shadow-inner" placeholder="Search 24 active clients..." type="text"/>
+</div>
+<!-- Client Multi-Select Options with Semantic Identity Tags -->
+<div class="space-y-1.5 mt-2 max-h-48 overflow-y-auto pr-1">
+<label class="flex items-center justify-between p-1.5 rounded-lg hover:bg-surface-muted cursor-pointer transition-colors">
+<div class="flex items-center gap-2">
+<input checked="" class="w-3.5 h-3.5 rounded text-status-info accent-status-info cursor-pointer" type="checkbox"/>
+<span class="w-2.5 h-2.5 rounded-full bg-status-alert flex-shrink-0"></span>
+<span class="font-body-md text-body-md text-on-surface font-medium truncate">Adrian Ruiz</span>
+</div>
+<span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-badge-red-bg text-error">Tier 3</span>
+</label>
+<label class="flex items-center justify-between p-1.5 rounded-lg hover:bg-surface-muted cursor-pointer transition-colors">
+<div class="flex items-center gap-2">
+<input checked="" class="w-3.5 h-3.5 rounded text-status-info accent-status-info cursor-pointer" type="checkbox"/>
+<span class="w-2.5 h-2.5 rounded-full bg-status-info flex-shrink-0"></span>
+<span class="font-body-md text-body-md text-on-surface font-medium truncate">Kevin Taylor</span>
+</div>
+<span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-badge-blue-bg text-primary">ABA 97155</span>
+</label>
+<label class="flex items-center justify-between p-1.5 rounded-lg hover:bg-surface-muted cursor-pointer transition-colors">
+<div class="flex items-center gap-2">
+<input checked="" class="w-3.5 h-3.5 rounded text-status-info accent-status-info cursor-pointer" type="checkbox"/>
+<span class="w-2.5 h-2.5 rounded-full bg-status-warning flex-shrink-0"></span>
+<span class="font-body-md text-body-md text-on-surface font-medium truncate">Matt Arnold</span>
+</div>
+<span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-badge-amber-bg text-on-surface">Clinic</span>
+</label>
+<label class="flex items-center justify-between p-1.5 rounded-lg hover:bg-surface-muted cursor-pointer transition-colors">
+<div class="flex items-center gap-2">
+<input checked="" class="w-3.5 h-3.5 rounded text-status-info accent-status-info cursor-pointer" type="checkbox"/>
+<span class="w-2.5 h-2.5 rounded-full bg-secondary flex-shrink-0"></span>
+<span class="font-body-md text-body-md text-on-surface font-medium truncate">Arthur Pendelton</span>
+</div>
+<span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-surface-muted text-on-surface-variant">Home</span>
+</label>
+<label class="flex items-center justify-between p-1.5 rounded-lg hover:bg-surface-muted cursor-pointer transition-colors">
+<div class="flex items-center gap-2">
+<input class="w-3.5 h-3.5 rounded text-status-info accent-status-info cursor-pointer" type="checkbox"/>
+<span class="w-2.5 h-2.5 rounded-full bg-status-success flex-shrink-0"></span>
+<span class="font-body-md text-body-md text-outline truncate">Eleanor Vance</span>
+</div>
+<span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-surface-muted text-outline">Paused</span>
+</label>
+</div>
+</div>
+<div class="h-px bg-border-subtle"></div>
+<!-- Assigned Providers / Calendars -->
+<div>
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-label-md text-label-md uppercase tracking-wider text-outline font-semibold">Care Providers</span>
+<span class="font-label-sm text-label-sm text-outline">3 Active</span>
+</div>
+<div class="space-y-2 mt-2">
+<label class="flex items-center justify-between p-1.5 rounded-lg bg-surface-muted/60 cursor-pointer">
+<div class="flex items-center gap-2 min-w-0">
+<input checked="" class="w-3.5 h-3.5 rounded accent-status-info cursor-pointer" type="checkbox"/>
+<div class="min-w-0">
+<span class="font-title-sm text-title-sm text-on-surface block truncate">David Pfeffer</span>
+<span class="font-label-sm text-label-sm text-outline block">RBT • Lead Field Tech</span>
+</div>
+</div>
+<span class="w-2 h-2 rounded-full bg-status-success"></span>
+</label>
+<label class="flex items-center justify-between p-1.5 rounded-lg bg-surface-muted/60 cursor-pointer">
+<div class="flex items-center gap-2 min-w-0">
+<input checked="" class="w-3.5 h-3.5 rounded accent-status-info cursor-pointer" type="checkbox"/>
+<div class="min-w-0">
+<span class="font-title-sm text-title-sm text-on-surface block truncate">Miriam Ortiz</span>
+<span class="font-label-sm text-label-sm text-outline block">BCBA / Clinical Director</span>
+</div>
+</div>
+<span class="w-2 h-2 rounded-full bg-status-success"></span>
+</label>
+<label class="flex items-center justify-between p-1.5 rounded-lg hover:bg-surface-muted cursor-pointer transition-colors">
+<div class="flex items-center gap-2 min-w-0">
+<input checked="" class="w-3.5 h-3.5 rounded accent-status-info cursor-pointer" type="checkbox"/>
+<div class="min-w-0">
+<span class="font-title-sm text-title-sm text-on-surface block truncate">Heath Grant</span>
+<span class="font-label-sm text-label-sm text-outline block">BCaBA Supervisor</span>
+</div>
+</div>
+<span class="w-2 h-2 rounded-full bg-status-warning" title="In Visit"></span>
+</label>
+</div>
+</div>
+<!-- Scheduling Safeguards & Rules Badge Box -->
+<div class="p-space-sm rounded-lg bg-surface-container-low space-y-1.5">
+<div class="flex items-center gap-1.5 text-primary">
+<span class="material-symbols-outlined text-base">verified_user</span>
+<span class="font-title-sm text-title-sm">Active Safeguards</span>
+</div>
+<div class="space-y-1 text-on-surface-variant font-label-sm text-label-sm">
+<div class="flex items-center justify-between">
+<span>AHCA Rule 59A-8:</span>
+<span class="font-semibold text-tertiary">Enforced</span>
+</div>
+<div class="flex items-center justify-between">
+<span>Transit Buffer (GPS):</span>
+<span class="font-semibold text-primary">25m Auto</span>
+</div>
+<div class="flex items-center justify-between">
+<span>Max Shift Ceiling:</span>
+<span class="font-semibold text-on-surface">8.0 hrs/day</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- RIGHT DISPATCH GRID: Master Weekly Schedule (Col 4-12) -->
+<div class="lg:col-span-9 bg-surface-clinical rounded-xl shadow-sm overflow-hidden flex flex-col">
+<!-- Week Calendar Header: Days of the week (Sun 13 - Sat 19) -->
+<div class="grid grid-cols-8 bg-surface-bright border-b border-border-subtle sticky top-0 z-20">
+<!-- Time Zone Label Column -->
+<div class="p-2 sm:p-3 text-center border-r border-border-subtle flex flex-col justify-center">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Time</span>
+<span class="font-label-sm text-label-sm text-outline font-semibold">EDT (UTC-4)</span>
+</div>
+<!-- Sunday 13 -->
+<div class="p-2 sm:p-3 text-center border-r border-border-subtle">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-error font-semibold block">Sun</span>
+<span class="font-headline-md text-headline-md text-error">13</span>
+</div>
+<!-- Monday 14 -->
+<div class="p-2 sm:p-3 text-center border-r border-border-subtle">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline block">Mon</span>
+<span class="font-headline-md text-headline-md text-on-surface">14</span>
+</div>
+<!-- Tuesday 15 -->
+<div class="p-2 sm:p-3 text-center border-r border-border-subtle">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline block">Tue</span>
+<span class="font-headline-md text-headline-md text-on-surface">15</span>
+</div>
+<!-- Wednesday 16 (TODAY - Active Highlight Indicator) -->
+<div class="p-2 sm:p-3 text-center border-r border-border-subtle bg-badge-blue-bg relative">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold block">Wed</span>
+<div class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-primary text-on-primary font-headline-md text-headline-md shadow-sm">
+            16
+          </div>
+</div>
+<!-- Thursday 17 -->
+<div class="p-2 sm:p-3 text-center border-r border-border-subtle">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline block">Thu</span>
+<span class="font-headline-md text-headline-md text-on-surface">17</span>
+</div>
+<!-- Friday 18 -->
+<div class="p-2 sm:p-3 text-center border-r border-border-subtle">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline block">Fri</span>
+<span class="font-headline-md text-headline-md text-on-surface">18</span>
+</div>
+<!-- Saturday 19 -->
+<div class="p-2 sm:p-3 text-center">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-error font-semibold block">Sat</span>
+<span class="font-headline-md text-headline-md text-error">19</span>
+</div>
+</div>
+<!-- Scrollable Hourly Schedule Grid Canvas -->
+<div class="relative overflow-x-auto max-h-[820px] divide-y divide-border-subtle select-none">
+<!-- Red Current Time Marker Line at 11:30 AM (Wednesday) -->
+<div class="absolute left-0 right-0 z-30 pointer-events-none flex items-center" style="top: 270px;">
+<!-- Left tag with actual time -->
+<div class="bg-status-alert text-on-primary font-label-sm text-label-sm px-1.5 py-0.5 rounded-r shadow-md font-bold">
+            11:30 AM
+          </div>
+<!-- Red pulsing dot on Wednesday column -->
+<div class="w-full h-0.5 bg-status-alert relative flex items-center">
+<div class="absolute w-3 h-3 rounded-full bg-status-alert ring-2 ring-surface-clinical -left-1"></div>
+</div>
+</div>
+<!-- 7:00 AM Row -->
+<div class="grid grid-cols-8 min-h-[64px]">
+<div class="p-2 border-r border-border-subtle text-right pr-3 font-table-data text-table-data text-outline">
+            7 AM
+          </div>
+<!-- Sun -->
+<div class="border-r border-border-subtle p-1 hover:bg-surface-bright transition-colors"></div>
+<!-- Mon -->
+<div class="border-r border-border-subtle p-1 hover:bg-surface-bright transition-colors">
+<div class="h-full rounded-md bg-badge-blue-bg p-1.5 text-xs border-l-4 border-status-info flex flex-col justify-between shadow-xs">
+<span class="font-title-sm text-xs text-primary truncate">97153 • Prep Shift</span>
+<span class="font-label-sm text-[10px] text-outline">David P.</span>
+</div>
+</div>
+<!-- Tue -->
+<div class="border-r border-border-subtle p-1 hover:bg-surface-bright transition-colors"></div>
+<!-- Wed (Active Day Visit) -->
+<div class="border-r border-border-subtle p-1 bg-surface-container-low/40 relative">
+<!-- 7:00 - 8:30 Behavior Treatment Visit Card -->
+<div class="absolute inset-x-1 top-1 h-[88px] rounded-lg bg-surface-clinical shadow-md border-l-4 border-status-info p-2 z-10 hover:shadow-lg transition-all cursor-pointer flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-bold text-primary">7:00 – 8:30 AM</span>
+<span class="material-symbols-outlined text-status-success text-xs" title="EVV Geofence Checked">verified</span>
+</div>
+<div class="font-title-sm text-title-sm text-on-surface truncate">Adrian Ruiz</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-xs text-status-info">clinical_notes</span>
+<span class="truncate">97153 Direct Tx • School</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-1 border-t border-border-subtle font-label-sm text-[10px] text-outline">
+<span class="truncate">D. Pfeffer (RBT)</span>
+<span class="px-1 py-0.2 rounded bg-badge-teal-bg text-tertiary font-bold">EVV Met</span>
+</div>
+</div>
+</div>
+<!-- Thu -->
+<div class="border-r border-border-subtle p-1 hover:bg-surface-bright transition-colors"></div>
+<!-- Fri -->
+<div class="border-r border-border-subtle p-1 hover:bg-surface-bright transition-colors">
+<div class="h-full rounded-md bg-badge-blue-bg p-1.5 text-xs border-l-4 border-status-info flex flex-col justify-between">
+<span class="font-title-sm text-xs text-primary truncate">97153 Direct Tx</span>
+<span class="font-label-sm text-[10px] text-outline">Adrian R. • School</span>
+</div>
+</div>
+<!-- Sat -->
+<div class="p-1 hover:bg-surface-bright transition-colors"></div>
+</div>
+<!-- 8:00 AM Row -->
+<div class="grid grid-cols-8 min-h-[64px]">
+<div class="p-2 border-r border-border-subtle text-right pr-3 font-table-data text-table-data text-outline">
+            8 AM
+          </div>
+<div class="border-r border-border-subtle p-1"></div>
+<div class="border-r border-border-subtle p-1">
+<div class="h-full rounded-md bg-surface-muted p-1.5 text-xs border-l-2 border-outline-variant flex flex-col justify-between">
+<span class="font-title-sm text-xs text-on-surface truncate">Documentation</span>
+<span class="font-label-sm text-[10px] text-outline">D. Pfeffer</span>
+</div>
+</div>
+<div class="border-r border-border-subtle p-1"></div>
+<!-- Wed: 8:30 Transit Buffer Indicator -->
+<div class="border-r border-border-subtle p-1 bg-surface-container-low/40 relative">
+<div class="absolute inset-x-1 bottom-1 h-[28px] rounded bg-surface-container flex items-center justify-between px-2 text-primary font-label-sm text-label-sm shadow-xs border-dashed border border-primary/30">
+<div class="flex items-center gap-1 truncate">
+<span class="material-symbols-outlined text-xs">directions_car</span>
+<span class="truncate">Transit: School → Home (22m)</span>
+</div>
+<span class="text-[10px] text-primary font-bold">8.4 mi</span>
+</div>
+</div>
+<div class="border-r border-border-subtle p-1">
+<div class="h-full rounded-md bg-badge-teal-bg p-1.5 text-xs border-l-4 border-status-success flex flex-col justify-between">
+<span class="font-title-sm text-xs text-tertiary truncate">97155 Supervision</span>
+<span class="font-label-sm text-[10px] text-outline">Miriam O. (BCBA)</span>
+</div>
+</div>
+<div class="border-r border-border-subtle p-1"></div>
+<div class="p-1"></div>
+</div>
+<!-- 9:00 AM Row -->
+<div class="grid grid-cols-8 min-h-[64px]">
+<div class="p-2 border-r border-border-subtle text-right pr-3 font-table-data text-table-data text-outline">
+            9 AM
+          </div>
+<div class="border-r border-border-subtle p-1"></div>
+<div class="border-r border-border-subtle p-1"></div>
+<div class="border-r border-border-subtle p-1">
+<div class="h-full rounded-md bg-badge-amber-bg p-1.5 text-xs border-l-4 border-status-warning flex flex-col justify-between">
+<span class="font-title-sm text-xs text-on-surface truncate">97156 Family Tr.</span>
+<span class="font-label-sm text-[10px] text-outline">M. Arnold • Clinic</span>
+</div>
+</div>
+<!-- Wed: 9:00 - 11:30 Supervised Session Card (Expanded Focus View) -->
+<div class="border-r border-border-subtle p-1 bg-surface-container-low/40 relative">
+<div class="absolute inset-x-1 top-1 h-[140px] rounded-lg bg-surface-clinical shadow-lg border-l-4 border-primary ring-1 ring-primary/20 p-2.5 z-20 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-1">
+<span class="px-1.5 py-0.5 rounded bg-badge-blue-bg text-primary font-label-sm text-label-sm font-bold">9:00 – 11:30 AM</span>
+<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-[10px] font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-status-success animate-pulse"></span> IN PROGRESS
+                  </span>
+</div>
+<div class="font-title-md text-title-md text-on-surface truncate">Kevin Taylor</div>
+<div class="font-label-md text-label-md text-on-surface-variant font-medium flex items-center gap-1">
+<span>97155 Indiv. Supervision</span>
+</div>
+<div class="mt-1 flex flex-wrap gap-1">
+<span class="px-1.5 py-0.5 rounded bg-surface-muted text-on-surface-variant font-label-sm text-[10px]">Dual Session</span>
+<span class="px-1.5 py-0.5 rounded bg-badge-teal-bg text-tertiary font-label-sm text-[10px]">EVV Synced</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-1 border-t border-border-subtle font-label-sm text-[11px]">
+<span class="text-outline">M. Ortiz &amp; D. Pfeffer</span>
+<!-- Interactive Quick Actions Drawer Trigger -->
+<div class="flex items-center gap-1">
+<button class="p-1 rounded bg-surface-muted hover:bg-badge-blue-bg hover:text-primary transition-colors" title="View Geofence Map" type="button">
+<span class="material-symbols-outlined text-xs">pin_drop</span>
+</button>
+<button class="p-1 rounded bg-surface-muted hover:bg-surface-container text-on-surface transition-colors" title="Edit Session" type="button">
+<span class="material-symbols-outlined text-xs">edit</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<div class="border-r border-border-subtle p-1"></div>
+<div class="border-r border-border-subtle p-1">
+<div class="h-full rounded-md bg-badge-blue-bg p-1.5 text-xs border-l-4 border-status-info flex flex-col justify-between">
+<span class="font-title-sm text-xs text-primary truncate">97153 Direct Tx</span>
+<span class="font-label-sm text-[10px] text-outline">K. Taylor</span>
+</div>
+</div>
+<div class="p-1"></div>
+</div>
+<!-- 10:00 AM Row -->
+<div class="grid grid-cols-8 min-h-[64px]">
+<div class="p-2 border-r border-border-subtle text-right pr-3 font-table-data text-table-data text-outline">
+            10 AM
+          </div>
+<div class="border-r border-border-subtle p-1"></div>
+<div class="border-r border-border-subtle p-1">
+<div class="h-full rounded-md bg-badge-blue-bg p-1.5 text-xs border-l-4 border-status-info flex flex-col justify-between">
+<span class="font-title-sm text-xs text-primary truncate">97153 Direct Tx</span>
+<span class="font-label-sm text-[10px] text-outline">Arthur P.</span>
+</div>
+</div>
+<div class="border-r border-border-subtle p-1"></div>
+<div class="border-r border-border-subtle p-1 bg-surface-container-low/40"></div>
+<div class="border-r border-border-subtle p-1">
+<div class="h-full rounded-md bg-badge-blue-bg p-1.5 text-xs border-l-4 border-status-info flex flex-col justify-between">
+<span class="font-title-sm text-xs text-primary truncate">97153 Direct Tx</span>
+<span class="font-label-sm text-[10px] text-outline">Arthur P.</span>
+</div>
+</div>
+<div class="border-r border-border-subtle p-1"></div>
+<div class="p-1"></div>
+</div>
+<!-- 11:00 AM Row -->
+<div class="grid grid-cols-8 min-h-[64px]">
+<div class="p-2 border-r border-border-subtle text-right pr-3 font-table-data text-table-data text-outline">
+            11 AM
+          </div>
+<div class="border-r border-border-subtle p-1"></div>
+<div class="border-r border-border-subtle p-1"></div>
+<div class="border-r border-border-subtle p-1">
+<div class="h-full rounded-md bg-badge-blue-bg p-1.5 text-xs border-l-4 border-status-info flex flex-col justify-between">
+<span class="font-title-sm text-xs text-primary truncate">97153 Direct Tx</span>
+<span class="font-label-sm text-[10px] text-outline">Adrian R.</span>
+</div>
+</div>
+<div class="border-r border-border-subtle p-1 bg-surface-container-low/40"></div>
+<div class="border-r border-border-subtle p-1"></div>
+<div class="border-r border-border-subtle p-1">
+<div class="h-full rounded-md bg-badge-amber-bg p-1.5 text-xs border-l-4 border-status-warning flex flex-col justify-between">
+<span class="font-title-sm text-xs text-on-surface truncate">97156 Family Tr.</span>
+<span class="font-label-sm text-[10px] text-outline">Matt A.</span>
+</div>
+</div>
+<div class="p-1"></div>
+</div>
+<!-- 12:00 PM (Noon) Row -->
+<div class="grid grid-cols-8 min-h-[64px] bg-surface-bright/50">
+<div class="p-2 border-r border-border-subtle text-right pr-3 font-table-data text-table-data text-outline">
+            12 PM
+          </div>
+<div class="border-r border-border-subtle p-1"></div>
+<div class="border-r border-border-subtle p-1 flex items-center justify-center">
+<span class="font-label-sm text-[11px] text-outline uppercase tracking-wider">Lunch / Rest</span>
+</div>
+<div class="border-r border-border-subtle p-1 flex items-center justify-center">
+<span class="font-label-sm text-[11px] text-outline uppercase tracking-wider">Lunch</span>
+</div>
+<div class="border-r border-border-subtle p-1 bg-surface-container-low/40 flex items-center justify-center">
+<span class="font-label-sm text-[11px] text-primary font-semibold">Caregiver Lunch Break</span>
+</div>
+<div class="border-r border-border-subtle p-1 flex items-center justify-center">
+<span class="font-label-sm text-[11px] text-outline uppercase tracking-wider">Lunch</span>
+</div>
+<div class="border-r border-border-subtle p-1 flex items-center justify-center">
+<span class="font-label-sm text-[11px] text-outline uppercase tracking-wider">Lunch</span>
+</div>
+<div class="p-1"></div>
+</div>
+<!-- 1:00 PM Row -->
+<div class="grid grid-cols-8 min-h-[64px]">
+<div class="p-2 border-r border-border-subtle text-right pr-3 font-table-data text-table-data text-outline">
+            1 PM
+          </div>
+<div class="border-r border-border-subtle p-1"></div>
+<div class="border-r border-border-subtle p-1">
+<div class="h-full rounded-md bg-badge-teal-bg p-1.5 text-xs border-l-4 border-status-success flex flex-col justify-between">
+<span class="font-title-sm text-xs text-tertiary truncate">97155 Supervision</span>
+<span class="font-label-sm text-[10px] text-outline">Heath G. (BCaBA)</span>
+</div>
+</div>
+<div class="border-r border-border-subtle p-1"></div>
+<!-- Wed: 1:00 - 3:00 Family Training Visit Card -->
+<div class="border-r border-border-subtle p-1 bg-surface-container-low/40 relative">
+<div class="absolute inset-x-1 top-1 h-[116px] rounded-lg bg-surface-clinical shadow-sm border-l-4 border-status-warning p-2 z-10 hover:shadow-md transition-all flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-bold text-on-surface">1:00 – 3:00 PM</span>
+<span class="px-1.5 py-0.2 rounded bg-badge-amber-bg text-on-surface font-label-sm text-[10px] font-semibold">Clinic R3</span>
+</div>
+<div class="font-title-sm text-title-sm text-on-surface truncate">Matt Arnold</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-xs text-status-warning">family_restroom</span>
+<span class="truncate">97156 Family Tr.</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-1 border-t border-border-subtle font-label-sm text-[10px] text-outline">
+<span class="truncate">Miriam Ortiz (RN)</span>
+<span class="text-tertiary font-medium">Auth #8841-A</span>
+</div>
+</div>
+</div>
+<div class="border-r border-border-subtle p-1">
+<div class="h-full rounded-md bg-badge-blue-bg p-1.5 text-xs border-l-4 border-status-info flex flex-col justify-between">
+<span class="font-title-sm text-xs text-primary truncate">97153 Direct Tx</span>
+<span class="font-label-sm text-[10px] text-outline">Kevin T.</span>
+</div>
+</div>
+<div class="border-r border-border-subtle p-1"></div>
+<div class="p-1"></div>
+</div>
+<!-- 2:00 PM Row -->
+<div class="grid grid-cols-8 min-h-[64px]">
+<div class="p-2 border-r border-border-subtle text-right pr-3 font-table-data text-table-data text-outline">
+            2 PM
+          </div>
+<div class="border-r border-border-subtle p-1"></div>
+<div class="border-r border-border-subtle p-1"></div>
+<div class="border-r border-border-subtle p-1">
+<div class="h-full rounded-md bg-badge-blue-bg p-1.5 text-xs border-l-4 border-status-info flex flex-col justify-between">
+<span class="font-title-sm text-xs text-primary truncate">97153 Direct Tx</span>
+<span class="font-label-sm text-[10px] text-outline">Arthur P.</span>
+</div>
+</div>
+<div class="border-r border-border-subtle p-1 bg-surface-container-low/40"></div>
+<div class="border-r border-border-subtle p-1"></div>
+<div class="border-r border-border-subtle p-1">
+<div class="h-full rounded-md bg-badge-blue-bg p-1.5 text-xs border-l-4 border-status-info flex flex-col justify-between">
+<span class="font-title-sm text-xs text-primary truncate">97153 Direct Tx</span>
+<span class="font-label-sm text-[10px] text-outline">David P.</span>
+</div>
+</div>
+<div class="p-1"></div>
+</div>
+<!-- 3:00 PM Row -->
+<div class="grid grid-cols-8 min-h-[64px]">
+<div class="p-2 border-r border-border-subtle text-right pr-3 font-table-data text-table-data text-outline">
+            3 PM
+          </div>
+<div class="border-r border-border-subtle p-1"></div>
+<div class="border-r border-border-subtle p-1">
+<div class="h-full rounded-md bg-badge-blue-bg p-1.5 text-xs border-l-4 border-status-info flex flex-col justify-between">
+<span class="font-title-sm text-xs text-primary truncate">97153 Direct Tx</span>
+<span class="font-label-sm text-[10px] text-outline">Adrian R.</span>
+</div>
+</div>
+<div class="border-r border-border-subtle p-1"></div>
+<!-- Wed: 3:30 - 5:30 Behavior Treatment -->
+<div class="border-r border-border-subtle p-1 bg-surface-container-low/40 relative">
+<div class="absolute inset-x-1 top-6 h-[108px] rounded-lg bg-surface-clinical shadow-sm border-l-4 border-secondary p-2 z-10 hover:shadow-md transition-all flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-bold text-on-surface">3:30 – 5:30 PM</span>
+<span class="material-symbols-outlined text-outline text-xs">home</span>
+</div>
+<div class="font-title-sm text-title-sm text-on-surface truncate">Arthur Pendelton</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="truncate">97153 Behavior Tx • Home</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-1 border-t border-border-subtle font-label-sm text-[10px] text-outline">
+<span class="truncate">Beatrice V. (CNA)</span>
+<span class="px-1 py-0.2 rounded bg-surface-muted text-on-surface-variant">Scheduled</span>
+</div>
+</div>
+</div>
+<div class="border-r border-border-subtle p-1">
+<div class="h-full rounded-md bg-badge-amber-bg p-1.5 text-xs border-l-4 border-status-warning flex flex-col justify-between">
+<span class="font-title-sm text-xs text-on-surface truncate">97156 Family Tr.</span>
+<span class="font-label-sm text-[10px] text-outline">Matt A.</span>
+</div>
+</div>
+<div class="border-r border-border-subtle p-1"></div>
+<div class="p-1"></div>
+</div>
+<!-- 4:00 PM Row -->
+<div class="grid grid-cols-8 min-h-[64px]">
+<div class="p-2 border-r border-border-subtle text-right pr-3 font-table-data text-table-data text-outline">
+            4 PM
+          </div>
+<div class="border-r border-border-subtle p-1"></div>
+<div class="border-r border-border-subtle p-1"></div>
+<div class="border-r border-border-subtle p-1">
+<div class="h-full rounded-md bg-badge-teal-bg p-1.5 text-xs border-l-4 border-status-success flex flex-col justify-between">
+<span class="font-title-sm text-xs text-tertiary truncate">97155 Supervision</span>
+<span class="font-label-sm text-[10px] text-outline">Miriam O.</span>
+</div>
+</div>
+<div class="border-r border-border-subtle p-1 bg-surface-container-low/40"></div>
+<div class="border-r border-border-subtle p-1"></div>
+<div class="border-r border-border-subtle p-1">
+<div class="h-full rounded-md bg-badge-blue-bg p-1.5 text-xs border-l-4 border-status-info flex flex-col justify-between">
+<span class="font-title-sm text-xs text-primary truncate">97153 Direct Tx</span>
+<span class="font-label-sm text-[10px] text-outline">K. Taylor</span>
+</div>
+</div>
+<div class="p-1"></div>
+</div>
+<!-- 5:00 PM Row -->
+<div class="grid grid-cols-8 min-h-[64px]">
+<div class="p-2 border-r border-border-subtle text-right pr-3 font-table-data text-table-data text-outline">
+            5 PM
+          </div>
+<div class="border-r border-border-subtle p-1"></div>
+<div class="border-r border-border-subtle p-1">
+<div class="h-full rounded-md bg-surface-muted p-1.5 text-xs border-l-2 border-outline-variant flex flex-col justify-between">
+<span class="font-title-sm text-xs text-on-surface truncate">Daily Note Log</span>
+<span class="font-label-sm text-[10px] text-outline">All Staff</span>
+</div>
+</div>
+<div class="border-r border-border-subtle p-1"></div>
+<div class="border-r border-border-subtle p-1 bg-surface-container-low/40"></div>
+<div class="border-r border-border-subtle p-1">
+<div class="h-full rounded-md bg-surface-muted p-1.5 text-xs border-l-2 border-outline-variant flex flex-col justify-between">
+<span class="font-title-sm text-xs text-on-surface truncate">Note Wrap-up</span>
+<span class="font-label-sm text-[10px] text-outline">Heath G.</span>
+</div>
+</div>
+<div class="border-r border-border-subtle p-1"></div>
+<div class="p-1"></div>
+</div>
+</div>
+<!-- Calendar Table Footer / Status Strip -->
+<div class="bg-surface-bright px-space-md py-2.5 border-t border-border-subtle flex flex-wrap items-center justify-between text-outline font-label-sm text-label-sm gap-space-sm">
+<div class="flex items-center gap-space-md flex-wrap">
+<span class="flex items-center gap-1.5 text-on-surface">
+<span class="w-2.5 h-2.5 rounded-full bg-status-info"></span> 97153 Direct Tx (28 visits)
+          </span>
+<span class="flex items-center gap-1.5 text-on-surface">
+<span class="w-2.5 h-2.5 rounded-full bg-status-success"></span> 97155 Supervision (8 visits)
+          </span>
+<span class="flex items-center gap-1.5 text-on-surface">
+<span class="w-2.5 h-2.5 rounded-full bg-status-warning"></span> 97156 Family Training (6 visits)
+          </span>
+<span class="flex items-center gap-1.5 text-primary">
+<span class="material-symbols-outlined text-xs">directions_car</span> Transit Buffered
+          </span>
+</div>
+<div class="flex items-center gap-1 text-on-surface-variant font-medium">
+<span class="material-symbols-outlined text-status-success text-base">lock</span>
+<span>AHCA Rule 59A-8 Validated • Real-time EVV Telemetry Synchronized</span>
+</div>
+</div>
+</div>
+</div>
+</div></main></div></body></html>

@@ -11,6 +11,9 @@ dependencies = [
     "pydantic>=2.10.0",
     "pypdf>=7.0.0",
     "reportlab>=5.1.0",
+    "pymongo>=4.10.0",
+    "dnspython>=2.6.0",
+    "python-dotenv>=1.0.1",
     # clinical_core.api.server is a FastAPI app; these were previously only
     # installed ad-hoc by the Dockerfile/CI, which left the declared package
     # uninstallable on its own (CI collection error on main).

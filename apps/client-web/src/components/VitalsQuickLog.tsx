@@ -33,60 +33,62 @@ export const VitalsQuickLog: React.FC<VitalsQuickLogProps> = ({ onLogVitals, dis
   };
 
   return (
-    <section className="bg-slate-800/60 border border-slate-700/60 rounded-2xl p-6 backdrop-blur-sm shadow-xl">
-      <div className="flex items-center justify-between mb-5">
+    <section className="bg-white border border-[#EAECF0] rounded-xl p-6 transition-shadow hover:shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
+      <div className="flex items-start justify-between gap-3 mb-5">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-teal-500/10 text-teal-400 border border-teal-500/20">
-            <Activity className="w-6 h-6" />
+          <div className="w-10 h-10 rounded-lg bg-[#EFF8FF] text-[#1570EF] border border-[#D1E9FF] flex items-center justify-center shrink-0">
+            <Activity className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-white tracking-tight">Record Vital Signs</h2>
-            <p className="text-xs text-slate-400">Validated against physiological boundaries</p>
+            <h2 className="text-base font-semibold text-[#101828] tracking-tight">Record Vital Signs</h2>
+            <p className="text-xs text-[#667085] mt-0.5">Validated against physiological boundaries</p>
           </div>
         </div>
         {loggedNotification && (
-          <span className="flex items-center gap-1.5 text-xs text-emerald-400 font-semibold bg-emerald-500/10 border border-emerald-500/30 px-3 py-1 rounded-full animate-fade-in">
+          <span className="inline-flex items-center gap-1.5 text-xs text-[#027A48] font-medium bg-[#ECFDF3] border border-[#A6F4C5] px-2.5 py-1 rounded-full shrink-0">
             <Check className="w-3.5 h-3.5" /> Logged & Signed
           </span>
         )}
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-5">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="grid grid-cols-2 gap-3">
           {/* Blood Pressure */}
-          <div className="bg-slate-900/70 p-4 rounded-xl border border-slate-700/50">
-            <div className="flex items-center gap-2 text-slate-400 text-xs font-semibold mb-2">
-              <Heart className="w-4 h-4 text-rose-400" />
+          <div className="bg-[#F9FAFB] p-3.5 rounded-lg border border-[#EAECF0]">
+            <div className="flex items-center gap-1.5 text-[#475467] text-xs font-medium mb-2">
+              <Heart className="w-3.5 h-3.5 text-[#D92D20]" />
               <span>Blood Pressure</span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               <input
                 type="number"
                 min="60"
                 max="240"
                 value={systolic}
                 disabled={disabled}
+                aria-label="Systolic blood pressure"
                 onChange={(e) => setSystolic(Number(e.target.value))}
-                className="w-16 bg-slate-800 text-white font-mono font-bold text-lg text-center rounded-lg p-2 border border-slate-600 focus:outline-none focus:border-teal-500"
+                className="w-full min-w-0 bg-white text-[#101828] font-mono tabular-nums font-semibold text-base text-center rounded-lg h-10 px-2 border border-[#D0D5DD] focus:outline-none focus:border-[#84CAFF] focus:ring-4 focus:ring-[#D1E9FF]"
               />
-              <span className="text-slate-500 font-bold">/</span>
+              <span className="text-[#98A2B3] font-semibold">/</span>
               <input
                 type="number"
                 min="40"
                 max="140"
                 value={diastolic}
                 disabled={disabled}
+                aria-label="Diastolic blood pressure"
                 onChange={(e) => setDiastolic(Number(e.target.value))}
-                className="w-16 bg-slate-800 text-white font-mono font-bold text-lg text-center rounded-lg p-2 border border-slate-600 focus:outline-none focus:border-teal-500"
+                className="w-full min-w-0 bg-white text-[#101828] font-mono tabular-nums font-semibold text-base text-center rounded-lg h-10 px-2 border border-[#D0D5DD] focus:outline-none focus:border-[#84CAFF] focus:ring-4 focus:ring-[#D1E9FF]"
               />
             </div>
-            <span className="text-[11px] text-slate-500 mt-1 block">mmHg</span>
+            <span className="text-[11px] text-[#667085] mt-1.5 block">mmHg</span>
           </div>
 
           {/* Heart Rate */}
-          <div className="bg-slate-900/70 p-4 rounded-xl border border-slate-700/50">
-            <div className="flex items-center gap-2 text-slate-400 text-xs font-semibold mb-2">
-              <Activity className="w-4 h-4 text-emerald-400" />
+          <div className="bg-[#F9FAFB] p-3.5 rounded-lg border border-[#EAECF0]">
+            <div className="flex items-center gap-1.5 text-[#475467] text-xs font-medium mb-2">
+              <Activity className="w-3.5 h-3.5 text-[#067647]" />
               <span>Pulse / Rate</span>
             </div>
             <input
@@ -95,16 +97,17 @@ export const VitalsQuickLog: React.FC<VitalsQuickLogProps> = ({ onLogVitals, dis
               max="200"
               value={heartRate}
               disabled={disabled}
+              aria-label="Heart rate"
               onChange={(e) => setHeartRate(Number(e.target.value))}
-              className="w-20 bg-slate-800 text-white font-mono font-bold text-lg text-center rounded-lg p-2 border border-slate-600 focus:outline-none focus:border-teal-500"
+              className="w-full bg-white text-[#101828] font-mono tabular-nums font-semibold text-base text-center rounded-lg h-10 px-2 border border-[#D0D5DD] focus:outline-none focus:border-[#84CAFF] focus:ring-4 focus:ring-[#D1E9FF]"
             />
-            <span className="text-[11px] text-slate-500 mt-1 block">BPM</span>
+            <span className="text-[11px] text-[#667085] mt-1.5 block">BPM</span>
           </div>
 
           {/* Blood Glucose */}
-          <div className="bg-slate-900/70 p-4 rounded-xl border border-slate-700/50">
-            <div className="flex items-center gap-2 text-slate-400 text-xs font-semibold mb-2">
-              <Droplets className="w-4 h-4 text-amber-400" />
+          <div className="bg-[#F9FAFB] p-3.5 rounded-lg border border-[#EAECF0]">
+            <div className="flex items-center gap-1.5 text-[#475467] text-xs font-medium mb-2">
+              <Droplets className="w-3.5 h-3.5 text-[#B54708]" />
               <span>Blood Glucose</span>
             </div>
             <input
@@ -113,16 +116,17 @@ export const VitalsQuickLog: React.FC<VitalsQuickLogProps> = ({ onLogVitals, dis
               max="500"
               value={bloodGlucose}
               disabled={disabled}
+              aria-label="Blood glucose"
               onChange={(e) => setBloodGlucose(Number(e.target.value))}
-              className="w-20 bg-slate-800 text-white font-mono font-bold text-lg text-center rounded-lg p-2 border border-slate-600 focus:outline-none focus:border-teal-500"
+              className="w-full bg-white text-[#101828] font-mono tabular-nums font-semibold text-base text-center rounded-lg h-10 px-2 border border-[#D0D5DD] focus:outline-none focus:border-[#84CAFF] focus:ring-4 focus:ring-[#D1E9FF]"
             />
-            <span className="text-[11px] text-slate-500 mt-1 block">mg/dL</span>
+            <span className="text-[11px] text-[#667085] mt-1.5 block">mg/dL</span>
           </div>
 
           {/* Oxygen Saturation */}
-          <div className="bg-slate-900/70 p-4 rounded-xl border border-slate-700/50">
-            <div className="flex items-center gap-2 text-slate-400 text-xs font-semibold mb-2">
-              <Thermometer className="w-4 h-4 text-cyan-400" />
+          <div className="bg-[#F9FAFB] p-3.5 rounded-lg border border-[#EAECF0]">
+            <div className="flex items-center gap-1.5 text-[#475467] text-xs font-medium mb-2">
+              <Thermometer className="w-3.5 h-3.5 text-[#1570EF]" />
               <span>Oxygen (SpO2)</span>
             </div>
             <input
@@ -131,23 +135,24 @@ export const VitalsQuickLog: React.FC<VitalsQuickLogProps> = ({ onLogVitals, dis
               max="100"
               value={spo2}
               disabled={disabled}
+              aria-label="Oxygen saturation"
               onChange={(e) => setSpo2(Number(e.target.value))}
-              className="w-20 bg-slate-800 text-white font-mono font-bold text-lg text-center rounded-lg p-2 border border-slate-600 focus:outline-none focus:border-teal-500"
+              className="w-full bg-white text-[#101828] font-mono tabular-nums font-semibold text-base text-center rounded-lg h-10 px-2 border border-[#D0D5DD] focus:outline-none focus:border-[#84CAFF] focus:ring-4 focus:ring-[#D1E9FF]"
             />
-            <span className="text-[11px] text-slate-500 mt-1 block">%</span>
+            <span className="text-[11px] text-[#667085] mt-1.5 block">% room air</span>
           </div>
         </div>
 
         <button
           type="submit"
           disabled={disabled}
-          className={`w-full py-4 rounded-xl font-bold text-base tracking-wide flex items-center justify-center gap-2 shadow-lg transition-all ${
+          className={`w-full h-11 rounded-lg font-medium text-sm flex items-center justify-center gap-2 transition-colors ${
             disabled
-              ? 'bg-slate-700 text-slate-400 cursor-not-allowed'
-              : 'bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 text-white shadow-teal-900/30'
+              ? 'bg-[#F2F4F7] text-[#98A2B3] border border-[#EAECF0] cursor-not-allowed'
+              : 'bg-[#1570EF] hover:bg-[#2E90FA] active:bg-[#175CD3] text-white'
           }`}
         >
-          <Activity className="w-5 h-5" />
+          <Activity className="w-4 h-4" />
           <span>Save Vitals to Encrypted Chart</span>
         </button>
       </form>

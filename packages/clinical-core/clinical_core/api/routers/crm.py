@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 import sqlite3
 
 from clinical_core.db.database import get_db
+from clinical_core.db.mongodb import get_mongo_db, is_mongo_available, serialize_docs, utcnow_iso
 
 router = APIRouter(prefix="/api/crm", tags=["CRM & Payer Contracts"])
 
@@ -37,6 +38,18 @@ class CaregiverMatchQuery(BaseModel):
 @router.get("/clients")
 def list_crm_clients(db: sqlite3.Connection = Depends(get_db)):
     """List all CRM client profiles with payer status and assigned staff."""
+    if is_mongo_available():
+        mdb = get_mongo_db()
+        if mdb is not None:
+            proj = {
+                "_id": 0, "id": 1, "name": 1, "dob": 1, "medicaid_id": 1, "phone": 1,
+                "address": 1, "emergency_contact": 1, "physician": 1, "payer_id": 1,
+                "payer_name": 1, "assigned_pcw": 1, "assigned_rn": 1, "status": 1,
+                "program": 1, "created_at": 1,
+            }
+            rows = list(mdb["clients"].find({}, proj).sort("name", 1))
+            return {"source": "mongodb", "total": len(rows), "clients": rows}
+
     cur = db.cursor()
     cur.execute("""
         SELECT id, name, dob, medicaid_id, phone, address, emergency_contact, physician,
@@ -44,14 +57,42 @@ def list_crm_clients(db: sqlite3.Connection = Depends(get_db)):
         FROM clients ORDER BY name ASC
     """)
     rows = [dict(r) for r in cur.fetchall()]
-    return {"total": len(rows), "clients": rows}
+    return {"source": "sqlite", "total": len(rows), "clients": rows}
 
 
 @router.post("/clients", status_code=201)
 def create_crm_client(payload: ClientCreatePayload, db: sqlite3.Connection = Depends(get_db)):
     """Register a new patient into the agency CRM."""
     client_id = f"c-{payload.name.lower().replace(' ', '-')[:12]}"
-    now = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    now = utcnow_iso()
+    doc = {
+        "id": client_id,
+        "name": payload.name,
+        "dob": payload.dob,
+        "medicaid_id": payload.medicaid_id,
+        "phone": payload.phone,
+        "address": payload.address,
+        "emergency_contact": payload.emergency_contact or "Pending",
+        "physician": payload.physician,
+        "payer_id": payload.payer_id,
+        "payer_name": payload.payer_name,
+        "assigned_pcw": payload.assigned_pcw,
+        "assigned_rn": payload.assigned_rn,
+        "status": "Active",
+        "program": "T19 Personal Care (PCA)",
+        "referral_source": "Direct Intake",
+        "f2f_date": datetime.date.today().isoformat(),
+        "f2f_status": "Pending Verification",
+        "notes": payload.notes or "",
+        "created_at": now,
+        "updated_at": now,
+    }
+
+    if is_mongo_available():
+        mdb = get_mongo_db()
+        if mdb is not None:
+            mdb["clients"].update_one({"id": client_id}, {"$set": doc}, upsert=True)
+            return {"status": "SUCCESS", "source": "mongodb", "id": client_id, "name": payload.name, "created_at": now}
 
     cur = db.cursor()
     cur.execute("""
@@ -70,12 +111,22 @@ def create_crm_client(payload: ClientCreatePayload, db: sqlite3.Connection = Dep
     ))
     db.commit()
 
-    return {"status": "SUCCESS", "id": client_id, "name": payload.name, "created_at": now}
+    return {"status": "SUCCESS", "source": "sqlite", "id": client_id, "name": payload.name, "created_at": now}
 
 
 @router.get("/payer-contracts")
 def get_payer_contracts(db: sqlite3.Connection = Depends(get_db)):
     """List all Wisconsin Medicaid and MCO payer contracts."""
+    if is_mongo_available():
+        mdb = get_mongo_db()
+        if mdb is not None:
+            rows = serialize_docs(list(mdb["payer_contracts"].find({}).sort("code", 1)))
+            if rows:
+                for d in rows:
+                    if isinstance(d.get("contacts_json"), str):
+                        d["contacts"] = json.loads(d["contacts_json"])
+                return {"source": "mongodb", "total": len(rows), "payer_contracts": rows}
+
     cur = db.cursor()
     cur.execute("SELECT * FROM payer_contracts ORDER BY code ASC")
     rows = []
@@ -83,7 +134,7 @@ def get_payer_contracts(db: sqlite3.Connection = Depends(get_db)):
         d = dict(r)
         d["contacts"] = json.loads(d["contacts_json"]) if d.get("contacts_json") else {}
         rows.append(d)
-    return {"total": len(rows), "payer_contracts": rows}
+    return {"source": "sqlite", "total": len(rows), "payer_contracts": rows}
 
 
 @router.post("/caregiver-match")

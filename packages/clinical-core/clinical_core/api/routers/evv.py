@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 import sqlite3
 
 from clinical_core.db.database import get_db
+from clinical_core.db.mongodb import get_mongo_db, is_mongo_available, serialize_docs
 from clinical_core.integrations import census_geocoder, sandata_client
 
 router = APIRouter(prefix="/api/evv", tags=["Electronic Visit Verification (EVV)"])
@@ -150,7 +151,35 @@ def list_evv_shifts(
     status_filter: Optional[str] = None,
     db: sqlite3.Connection = Depends(get_db),
 ):
-    """List all EVV shift logs with Sandata Visit Maintenance exception classification."""
+    """List all EVV shift logs (MongoDB Atlas primary) with Sandata Visit Maintenance exception classification."""
+    if is_mongo_available():
+        mdb = get_mongo_db()
+        if mdb is not None:
+            q: Dict[str, Any] = {}
+            if client_id:
+                q["client_id"] = client_id
+            if caregiver_id:
+                q["caregiver_id"] = caregiver_id
+            rows = [_enrich_shift(d) for d in serialize_docs(list(mdb["evv_shifts"].find(q).sort("start_time", -1)))]
+            if status_filter and status_filter.upper() != "ALL":
+                sf = status_filter.upper()
+                rows = [r for r in rows if r["sandata_visit_status"] == sf]
+            counts = {
+                "all": len(rows),
+                "incomplete": sum(1 for r in rows if r["sandata_visit_status"] == "INCOMPLETE"),
+                "exception": sum(1 for r in rows if r["sandata_visit_status"] == "EXCEPTION"),
+                "verified": sum(1 for r in rows if r["sandata_visit_status"] == "VERIFIED"),
+                "submitted": sum(1 for r in rows if r["sandata_visit_status"] == "SUBMITTED"),
+                "omitted": sum(1 for r in rows if r["sandata_visit_status"] == "OMITTED"),
+            }
+            return {
+                "source": "mongodb",
+                "total": len(rows),
+                "counts": counts,
+                "reason_codes": SANDATA_REASON_CODES,
+                "shifts": rows,
+            }
+
     cur = db.cursor()
     _ensure_evv_columns(cur)
     query = """
@@ -221,6 +250,28 @@ def clock_in(payload: ClockInPayload, db: sqlite3.Connection = Depends(get_db)):
         distance_ft = None
         geofence_status = f"UNVERIFIABLE ({geocode.get('status', 'GEOCODE_FAILED')}: no client coordinate to check against)"
 
+    if is_mongo_available():
+        mdb = get_mongo_db()
+        if mdb is not None:
+            mdb["evv_shifts"].insert_one({
+                "id": shift_pk,
+                "shift_id": shift_id,
+                "client_id": payload.client_id,
+                "client_name": client["name"],
+                "caregiver_id": payload.caregiver_id,
+                "caregiver_name": payload.caregiver_name,
+                "service_code": payload.service_code,
+                "start_time": now,
+                "clock_in_lat": payload.lat,
+                "clock_in_lng": payload.lng,
+                "distance_ft": distance_ft,
+                "geofence_status": geofence_status,
+                "status": "ACTIVE",
+                "sandata_sync_status": "PENDING_CLOCKOUT",
+                "verification_method": payload.verification_method,
+                "created_at": now,
+            })
+
     cur.execute("""
         INSERT INTO evv_shifts
         (id, shift_id, client_id, client_name, caregiver_id, caregiver_name,
@@ -264,6 +315,26 @@ def clock_out(payload: ClockOutPayload, db: sqlite3.Connection = Depends(get_db)
     duration_minutes = max(15, int((now_dt - start_dt).total_seconds() / 60))
     # Federal 8-minute rule for T1019 units
     units = max(1, round(duration_minutes / 15))
+
+    if is_mongo_available():
+        mdb = get_mongo_db()
+        if mdb is not None:
+            mdb["evv_shifts"].update_one(
+                {"id": shift["id"]},
+                {"$set": {
+                    "end_time": now,
+                    "duration_minutes": duration_minutes,
+                    "units": units,
+                    "clock_out_lat": payload.lat,
+                    "clock_out_lng": payload.lng,
+                    "adls_completed_json": json.dumps(payload.adls_completed),
+                    "adls_completed": payload.adls_completed,
+                    "notes": payload.notes,
+                    "client_verified": 1 if payload.client_verified else 0,
+                    "status": "COMPLETED",
+                    "sandata_sync_status": "PENDING_SYNC",
+                }},
+            )
 
     cur.execute("""
         UPDATE evv_shifts
@@ -531,6 +602,13 @@ def sync_sandata(db: sqlite3.Connection = Depends(get_db)):
         return {**result, "shifts_pending": len(pending_shifts)}
 
     new_status = "SYNC_SUBMITTED" if result["status"] == "OK" else "SYNC_FAILED"
+    if is_mongo_available():
+        mdb = get_mongo_db()
+        if mdb is not None:
+            mdb["evv_shifts"].update_many(
+                {"id": {"$in": [s["id"] for s in pending_shifts]}},
+                {"$set": {"sandata_sync_status": new_status}},
+            )
     for shift in pending_shifts:
         cur.execute("UPDATE evv_shifts SET sandata_sync_status = ? WHERE id = ?", (new_status, shift["id"]))
     db.commit()

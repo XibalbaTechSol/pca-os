@@ -19,6 +19,7 @@ interface UnifiedAgencyHubModalProps {
   isOpen: boolean;
   onClose: () => void;
   agencyName?: string;
+  embedded?: boolean;
 }
 
 type ChannelFilter = 'all' | 'referral' | 'fax' | 'phone' | 'renewal' | 'email';
@@ -36,6 +37,7 @@ export function UnifiedAgencyHubModal({
   isOpen,
   onClose,
   agencyName = 'Lakeshore Health Services LLC',
+  embedded = false,
 }: UnifiedAgencyHubModalProps) {
   const [authMode, setAuthMode] = useState<AuthMode>('google');
   const [activeFilter, setActiveFilter] = useState<ChannelFilter>('all');
@@ -122,8 +124,8 @@ export function UnifiedAgencyHubModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-md animate-fade-in">
-      <div className="flex max-h-[92vh] w-full max-w-5xl flex-col rounded-3xl border border-slate-700 bg-slate-900 shadow-2xl overflow-hidden">
+    <div className={embedded ? 'w-full' : 'fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-md animate-fade-in'}>
+      <div className={embedded ? 'flex min-h-[calc(100vh-8.5rem)] w-full flex-col rounded-xl border border-slate-700 bg-slate-900 shadow-sm overflow-hidden' : 'flex max-h-[92vh] w-full max-w-5xl flex-col rounded-3xl border border-slate-700 bg-slate-900 shadow-2xl overflow-hidden'}>
         {/* Top Header */}
         <div className="flex items-center justify-between border-b border-slate-800 bg-slate-950/80 px-6 py-4">
           <div className="flex items-center gap-3">

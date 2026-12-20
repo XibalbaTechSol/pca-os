@@ -770,7 +770,7 @@ export default {
         const outId = btn.getAttribute("data-srfax-receipt");
         const out = fs.outbound.find((o) => o.id === outId);
         if (out) {
-          alert(`=== SRFAX OFFICIAL CARRIER TRANSMISSION RECEIPT ===\nTransmission ID: ${out.id}\nDestination: ${out.to}\nDocument: ${out.docType}\nPages: ${out.pages}\nDuration: ${out.duration || "1m 18s"}\nTimestamp: ${out.sentAt}\nCarrier Protocol: T.38 / V.17 (14,400 bps)\nCarrier Response: 200 OK (Remote Terminal Verified)\nIntegrity Hash: ${out.hash}\nHIPAA Attestation: Encrypted in transit under 45 CFR § 164.530(c).`);
+          showToast(`SRFax Receipt ${out.id}: ${out.to} · ${out.docType} (${out.pages}p) · 200 OK · ${out.hash}`, "success", 6000);
         }
       };
     });

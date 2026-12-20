@@ -28,7 +28,7 @@ export default {
   shortLabel: "Wisconsin DSPS RN/LPN license lookup + verification log",
   icon: "shield",
   badge: "WI DSPS",
-  category: "Operations & Compliance",
+  category: "Quality & Compliance",
 
   render(container, ctx = {}) {
     const self = this;
@@ -66,11 +66,11 @@ export default {
 
       container.innerHTML = `
         <div style="display:flex;flex-direction:column;gap:16px;width:100%;max-width:1200px;margin:0 auto">
-          <nord-card padding="m" style="border:1px solid var(--nord4,#d8dee9);border-top:4px solid #5e81ac">
+          <nord-card padding="m" style="border:1px solid var(--nord4,#EAECF0);border-top:4px solid #1570EF">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
               <div>
                 <h2 style="margin:0 0 4px">Wisconsin DSPS License Verification</h2>
-                <p style="margin:0;color:var(--nord3,#4c566a);font-size:.9rem;max-width:640px">
+                <p style="margin:0;color:var(--nord3,#667085);font-size:.9rem;max-width:640px">
                   license.wi.gov sends <code>X-Frame-Options: SAMEORIGIN</code> and a matching
                   <code>frame-ancestors 'self'</code> policy — confirmed against the site's own
                   response headers, so it cannot be embedded here. Open it directly, search, then
@@ -78,51 +78,51 @@ export default {
                 </p>
               </div>
               <a href="${LOOKUP_URL}" target="_blank" rel="noopener noreferrer"
-                 style="white-space:nowrap;font-weight:700;color:#fff;background:#5e81ac;text-decoration:none;border-radius:8px;padding:12px 20px;font-size:.95rem">
+                 style="white-space:nowrap;font-weight:700;color:#fff;background:#1570EF;text-decoration:none;border-radius:8px;padding:12px 20px;font-size:.95rem">
                 Open Wisconsin License Lookup ↗
               </a>
             </div>
           </nord-card>
 
-          <nord-card padding="m" style="border:1px solid var(--nord4,#d8dee9)">
+          <nord-card padding="m" style="border:1px solid var(--nord4,#EAECF0)">
             <h3 style="margin:0 0 10px">Log a verification result</h3>
             <form id="nr-lic-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end">
               <label style="display:flex;flex-direction:column;gap:4px;font-size:.82rem">
                 Staff name
-                <input name="staff_name" required style="padding:8px;border:1px solid var(--nord4,#d8dee9);border-radius:6px" />
+                <input name="staff_name" required style="padding:8px;border:1px solid var(--nord4,#EAECF0);border-radius:6px" />
               </label>
               <label style="display:flex;flex-direction:column;gap:4px;font-size:.82rem">
                 License type
-                <select name="license_type" style="padding:8px;border:1px solid var(--nord4,#d8dee9);border-radius:6px">
+                <select name="license_type" style="padding:8px;border:1px solid var(--nord4,#EAECF0);border-radius:6px">
                   <option>RN</option><option>LPN</option><option>CNA</option><option>Other</option>
                 </select>
               </label>
               <label style="display:flex;flex-direction:column;gap:4px;font-size:.82rem">
                 License number
-                <input name="license_number" style="padding:8px;border:1px solid var(--nord4,#d8dee9);border-radius:6px" />
+                <input name="license_number" style="padding:8px;border:1px solid var(--nord4,#EAECF0);border-radius:6px" />
               </label>
               <label style="display:flex;flex-direction:column;gap:4px;font-size:.82rem">
                 Status found
-                <select name="status" style="padding:8px;border:1px solid var(--nord4,#d8dee9);border-radius:6px">
+                <select name="status" style="padding:8px;border:1px solid var(--nord4,#EAECF0);border-radius:6px">
                   <option>ACTIVE</option><option>EXPIRED</option><option>NOT_FOUND</option><option>SUSPENDED</option>
                 </select>
               </label>
               <label style="display:flex;flex-direction:column;gap:4px;font-size:.82rem">
                 Verified by
-                <input name="verified_by" required style="padding:8px;border:1px solid var(--nord4,#d8dee9);border-radius:6px" />
+                <input name="verified_by" required style="padding:8px;border:1px solid var(--nord4,#EAECF0);border-radius:6px" />
               </label>
-              <button type="submit" style="padding:9px 16px;border:none;border-radius:6px;background:#5e81ac;color:#fff;font-weight:600;cursor:pointer">
+              <button type="submit" style="padding:9px 16px;border:none;border-radius:6px;background:#1570EF;color:#fff;font-weight:600;cursor:pointer">
                 Save record
               </button>
             </form>
           </nord-card>
 
-          <nord-card padding="m" style="border:1px solid var(--nord4,#d8dee9)">
+          <nord-card padding="m" style="border:1px solid var(--nord4,#EAECF0)">
             <h3 style="margin:0 0 10px">Verification log</h3>
             ${ns.verifications.length === 0
-              ? `<p style="color:var(--nord3,#4c566a);font-size:.88rem">No records yet. Nothing in this app claims a license is verified until someone actually checks it here.</p>`
+              ? `<p style="color:var(--nord3,#667085);font-size:.88rem">No records yet. Nothing in this app claims a license is verified until someone actually checks it here.</p>`
               : `<table style="width:100%;border-collapse:collapse;font-size:.85rem">
-                  <thead><tr style="text-align:left;border-bottom:2px solid var(--nord4,#d8dee9)">
+                  <thead><tr style="text-align:left;border-bottom:2px solid var(--nord4,#EAECF0)">
                     <th style="padding:6px">Staff</th><th style="padding:6px">License</th><th style="padding:6px">State</th>
                     <th style="padding:6px">Status</th><th style="padding:6px">Verified by</th><th style="padding:6px">Date</th>
                   </tr></thead>
@@ -131,9 +131,9 @@ export default {
           </nord-card>
 
           ${ns.nursysStatus ? `
-          <nord-card padding="m" style="border:1px solid var(--nord4,#d8dee9);background:#f7f9fb">
+          <nord-card padding="m" style="border:1px solid var(--nord4,#EAECF0);background:#f7f9fb">
             <strong style="font-size:.85rem">Nursys e-Notify API:</strong>
-            <span style="font-size:.85rem;color:var(--nord3,#4c566a)"> ${ns.nursysStatus.status} — ${ns.nursysStatus.detail || ""}</span>
+            <span style="font-size:.85rem;color:var(--nord3,#667085)"> ${ns.nursysStatus.status} — ${ns.nursysStatus.detail || ""}</span>
           </nord-card>` : ""}
         </div>
 

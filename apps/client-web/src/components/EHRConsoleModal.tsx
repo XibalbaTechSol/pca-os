@@ -19,6 +19,7 @@ interface EHRConsoleModalProps {
   onClose: () => void;
   patientName?: string;
   medicaidId?: string;
+  embedded?: boolean;
 }
 
 type EHRTab = 'overview' | 'diagnoses' | 'medications' | 'soap_notes' | 'wounds' | 'incidents';
@@ -28,6 +29,7 @@ export const EHRConsoleModal: React.FC<EHRConsoleModalProps> = ({
   onClose,
   patientName = 'Eleanor M. Jenkins',
   medicaidId = 'WI9840218843',
+  embedded = false,
 }) => {
   const { setPartialContext, registerAction, context } = usePageContext();
   const [activeTab, setActiveTab] = useState<EHRTab>('overview');
@@ -120,37 +122,37 @@ export const EHRConsoleModal: React.FC<EHRConsoleModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-md animate-fade-in">
-      <div className="flex h-[92vh] w-full max-w-5xl flex-col rounded-3xl border border-slate-700 bg-slate-900 shadow-2xl overflow-hidden">
+    <div className={embedded ? 'w-full' : 'fixed inset-0 z-50 flex items-center justify-center bg-[#344054]/60 p-4 backdrop-blur-md animate-fade-in'}>
+      <div className={embedded ? 'flex min-h-[calc(100vh-8.5rem)] w-full flex-col rounded-xl border border-[#EAECF0] bg-white shadow-sm overflow-hidden' : 'flex h-[92vh] w-full max-w-5xl flex-col rounded-xl border border-[#D0D5DD] bg-white shadow-2xl overflow-hidden'}>
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-800 bg-slate-950/80 px-6 py-4">
+        <div className="flex items-center justify-between border-b border-[#EAECF0] bg-[#F9FAFB] px-6 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500/10 text-teal-400">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EFF8FF] text-[#1570EF]">
               <FileHeart className="h-5 w-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base font-bold text-slate-100">Integrated EHR Clinical Chart</h2>
-                <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-400 border border-emerald-500/20">
+                <h2 className="text-base font-bold text-[#101828]">Integrated EHR Clinical Chart</h2>
+                <span className="rounded-full bg-[#ECFDF3] px-2 py-0.5 text-[10px] font-bold text-[#027A48] border border-[#A6F4C5]">
                   DNR &bull; Full Chart Active
                 </span>
               </div>
-              <p className="text-xs text-slate-400">
-                Patient: <strong className="text-slate-200">{patientName}</strong> &bull; DOB: 03/15/1948 &bull; ForwardHealth MID: <span className="font-mono text-teal-300">{medicaidId}</span>
+              <p className="text-xs text-[#667085]">
+                Patient: <strong className="text-[#344054]">{patientName}</strong> &bull; DOB: 03/15/1948 &bull; ForwardHealth MID: <span className="font-mono text-[#175CD3]">{medicaidId}</span>
               </p>
             </div>
           </div>
-          <button onClick={onClose} className="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-slate-200">
+          <button onClick={onClose} className="rounded-lg p-2 text-[#667085] hover:bg-[#F2F4F7] hover:text-[#101828]">
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex border-b border-slate-800 bg-slate-950/40 px-6 py-2 gap-2 overflow-x-auto text-xs">
+        <div className="flex border-b border-[#EAECF0] bg-[#F9FAFB] px-6 py-2 gap-2 overflow-x-auto text-xs">
           <button
             onClick={() => setActiveTab('overview')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition-all ${
-              activeTab === 'overview' ? 'bg-teal-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-slate-200'
+              activeTab === 'overview' ? 'bg-[#1570EF] text-white font-bold' : 'text-[#667085] hover:text-[#101828]'
             }`}
           >
             <Activity className="h-3.5 w-3.5" /> Chart Overview
@@ -158,7 +160,7 @@ export const EHRConsoleModal: React.FC<EHRConsoleModalProps> = ({
           <button
             onClick={() => setActiveTab('diagnoses')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition-all ${
-              activeTab === 'diagnoses' ? 'bg-teal-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-slate-200'
+              activeTab === 'diagnoses' ? 'bg-[#1570EF] text-white font-bold' : 'text-[#667085] hover:text-[#101828]'
             }`}
           >
             <Stethoscope className="h-3.5 w-3.5" /> Diagnoses (ICD-10)
@@ -166,7 +168,7 @@ export const EHRConsoleModal: React.FC<EHRConsoleModalProps> = ({
           <button
             onClick={() => setActiveTab('medications')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition-all ${
-              activeTab === 'medications' ? 'bg-teal-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-slate-200'
+              activeTab === 'medications' ? 'bg-[#1570EF] text-white font-bold' : 'text-[#667085] hover:text-[#101828]'
             }`}
           >
             <Pill className="h-3.5 w-3.5" /> Medications & High-Risk
@@ -174,7 +176,7 @@ export const EHRConsoleModal: React.FC<EHRConsoleModalProps> = ({
           <button
             onClick={() => setActiveTab('soap_notes')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition-all ${
-              activeTab === 'soap_notes' ? 'bg-teal-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-slate-200'
+              activeTab === 'soap_notes' ? 'bg-[#1570EF] text-white font-bold' : 'text-[#667085] hover:text-[#101828]'
             }`}
           >
             <FileHeart className="h-3.5 w-3.5" /> Nursing SOAP Notes ({soapList.length})
@@ -182,7 +184,7 @@ export const EHRConsoleModal: React.FC<EHRConsoleModalProps> = ({
           <button
             onClick={() => setActiveTab('wounds')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition-all ${
-              activeTab === 'wounds' ? 'bg-teal-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-slate-200'
+              activeTab === 'wounds' ? 'bg-[#1570EF] text-white font-bold' : 'text-[#667085] hover:text-[#101828]'
             }`}
           >
             <Shield className="h-3.5 w-3.5" /> Skin & Wounds (1)
@@ -190,7 +192,7 @@ export const EHRConsoleModal: React.FC<EHRConsoleModalProps> = ({
           <button
             onClick={() => setActiveTab('incidents')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition-all ${
-              activeTab === 'incidents' ? 'bg-teal-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-slate-200'
+              activeTab === 'incidents' ? 'bg-[#1570EF] text-white font-bold' : 'text-[#667085] hover:text-[#101828]'
             }`}
           >
             <AlertTriangle className="h-3.5 w-3.5" /> Incident Logs
@@ -203,67 +205,67 @@ export const EHRConsoleModal: React.FC<EHRConsoleModalProps> = ({
           {activeTab === 'overview' && (
             <div className="space-y-4 text-xs">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-4 space-y-2">
-                  <div className="text-slate-400 font-semibold">Primary Care Providers</div>
-                  <div className="font-bold text-slate-100 text-sm">Dr. Robert Chen, MD</div>
-                  <div className="text-slate-400">Milwaukee Internal Medicine &bull; NPI: 1982736450</div>
-                  <div className="text-teal-400 font-mono mt-1">Supervising RN: Rachel Vance, RN</div>
+                <div className="rounded-2xl border border-[#EAECF0] bg-[#F9FAFB] p-4 space-y-2">
+                  <div className="text-[#667085] font-semibold">Primary Care Providers</div>
+                  <div className="font-bold text-[#101828] text-sm">Dr. Robert Chen, MD</div>
+                  <div className="text-[#667085]">Milwaukee Internal Medicine &bull; NPI: 1982736450</div>
+                  <div className="text-[#1570EF] font-mono mt-1">Supervising RN: Rachel Vance, RN</div>
                 </div>
 
-                <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-4 space-y-2">
-                  <div className="text-slate-400 font-semibold">Medicaid & Authorization</div>
-                  <div className="font-bold text-slate-100 text-sm">Wisconsin Title XIX (T19) Fee-for-Service</div>
-                  <div className="text-slate-400">PA #99214 &bull; 28.5 hrs/wk (114 units/wk)</div>
-                  <div className="text-emerald-400 flex items-center gap-1 font-semibold mt-1">
+                <div className="rounded-2xl border border-[#EAECF0] bg-[#F9FAFB] p-4 space-y-2">
+                  <div className="text-[#667085] font-semibold">Medicaid & Authorization</div>
+                  <div className="font-bold text-[#101828] text-sm">Wisconsin Title XIX (T19) Fee-for-Service</div>
+                  <div className="text-[#667085]">PA #99214 &bull; 28.5 hrs/wk (114 units/wk)</div>
+                  <div className="text-[#027A48] flex items-center gap-1 font-semibold mt-1">
                     <CheckCircle2 className="h-3.5 w-3.5" /> Eligibility Active Through Dec 2026
                   </div>
                 </div>
 
-                <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-4 space-y-2">
-                  <div className="text-slate-400 font-semibold">Advance Directives & Safety</div>
-                  <div className="font-bold text-amber-300 text-sm">DNR (Do Not Resuscitate) on File</div>
-                  <div className="text-slate-400">Allergies: Penicillin (Severe Angioedema)</div>
-                  <div className="text-indigo-400 font-mono mt-1">Wisconsin POLST Signed 2026-01-15</div>
+                <div className="rounded-2xl border border-[#EAECF0] bg-[#F9FAFB] p-4 space-y-2">
+                  <div className="text-[#667085] font-semibold">Advance Directives & Safety</div>
+                  <div className="font-bold text-[#B54708] text-sm">DNR (Do Not Resuscitate) on File</div>
+                  <div className="text-[#667085]">Allergies: Penicillin (Severe Angioedema)</div>
+                  <div className="text-[#3E4784] font-mono mt-1">Wisconsin POLST Signed 2026-01-15</div>
                 </div>
               </div>
 
               {/* Longitudinal Health Timeline */}
-              <div className="rounded-2xl border border-slate-800 bg-slate-950/40 p-4 space-y-3">
-                <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-                  <span className="font-bold text-slate-200">Longitudinal Vitals & Clinical Trend (Last 7 Days)</span>
-                  <span className="font-mono text-teal-400 text-[11px]">Daily BLE Sync Active</span>
+              <div className="rounded-2xl border border-[#EAECF0] bg-[#F9FAFB] p-4 space-y-3">
+                <div className="flex items-center justify-between border-b border-[#EAECF0] pb-2">
+                  <span className="font-bold text-[#344054]">Longitudinal Vitals & Clinical Trend (Last 7 Days)</span>
+                  <span className="font-mono text-[#1570EF] text-[11px]">Daily BLE Sync Active</span>
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
-                  <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
-                    <div className="text-slate-500 text-[11px]">Mean Blood Pressure</div>
-                    <div className="text-lg font-bold text-emerald-400 font-mono">124/80</div>
-                    <div className="text-[10px] text-slate-400">Optimal (Target &lt; 130/85)</div>
+                  <div className="rounded-xl border border-[#EAECF0] bg-white p-3">
+                    <div className="text-[#667085] text-[11px]">Mean Blood Pressure</div>
+                    <div className="text-lg font-bold text-[#027A48] font-mono">124/80</div>
+                    <div className="text-[10px] text-[#667085]">Optimal (Target &lt; 130/85)</div>
                   </div>
-                  <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
-                    <div className="text-slate-500 text-[11px]">Resting Pulse</div>
-                    <div className="text-lg font-bold text-teal-300 font-mono">72 bpm</div>
-                    <div className="text-[10px] text-slate-400">Normal Sinus Rhythm</div>
+                  <div className="rounded-xl border border-[#EAECF0] bg-white p-3">
+                    <div className="text-[#667085] text-[11px]">Resting Pulse</div>
+                    <div className="text-lg font-bold text-[#175CD3] font-mono">72 bpm</div>
+                    <div className="text-[10px] text-[#667085]">Normal Sinus Rhythm</div>
                   </div>
-                  <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
-                    <div className="text-slate-500 text-[11px]">Oxygen Saturation</div>
-                    <div className="text-lg font-bold text-sky-400 font-mono">98%</div>
-                    <div className="text-[10px] text-slate-400">Room Air (PulseOx)</div>
+                  <div className="rounded-xl border border-[#EAECF0] bg-white p-3">
+                    <div className="text-[#667085] text-[11px]">Oxygen Saturation</div>
+                    <div className="text-lg font-bold text-[#1570EF] font-mono">98%</div>
+                    <div className="text-[10px] text-[#667085]">Room Air (PulseOx)</div>
                   </div>
-                  <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
-                    <div className="text-slate-500 text-[11px]">EVV Shift Adherence</div>
-                    <div className="text-lg font-bold text-purple-400 font-mono">100%</div>
-                    <div className="text-[10px] text-slate-400">Sandata Alt-EVV Certified</div>
+                  <div className="rounded-xl border border-[#EAECF0] bg-white p-3">
+                    <div className="text-[#667085] text-[11px]">EVV Shift Adherence</div>
+                    <div className="text-lg font-bold text-[#5925DC] font-mono">100%</div>
+                    <div className="text-[10px] text-[#667085]">Sandata Alt-EVV Certified</div>
                   </div>
                 </div>
               </div>
 
               {/* Cryptographic Seal Card */}
-              <div className="rounded-2xl border border-teal-500/30 bg-teal-950/20 p-4 flex items-center justify-between font-mono text-[11px]">
-                <div className="flex items-center gap-2 text-teal-300">
+              <div className="rounded-2xl border border-[#B2DDFF] bg-[#EFF8FF] p-4 flex items-center justify-between font-mono text-[11px]">
+                <div className="flex items-center gap-2 text-[#175CD3]">
                   <Lock className="h-4 w-4" />
                   <span>Immutable EHR SHA-256 Seal: SEAL_EHR_79F218840C1A990B...</span>
                 </div>
-                <span className="text-slate-400">Verified by did:integrity:68fed133...</span>
+                <span className="text-[#667085]">Verified by did:integrity:68fed133...</span>
               </div>
             </div>
           )}
@@ -294,22 +296,22 @@ export const EHRConsoleModal: React.FC<EHRConsoleModalProps> = ({
                   notes: 'Diet-controlled. Personal care plan includes diabetic meal preparation and skin inspection.',
                 },
               ].map((dx) => (
-                <div key={dx.code} className="rounded-2xl border border-slate-800 bg-slate-950/50 p-4 space-y-1">
+                <div key={dx.code} className="rounded-2xl border border-[#EAECF0] bg-[#F9FAFB] p-4 space-y-1">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-sm font-bold text-teal-300">{dx.code}</span>
-                      <span className="text-slate-200 font-bold">{dx.title}</span>
+                      <span className="font-mono text-sm font-bold text-[#175CD3]">{dx.code}</span>
+                      <span className="text-[#344054] font-bold">{dx.title}</span>
                     </div>
                     <span
                       className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                        dx.severity === 'Primary' ? 'bg-teal-500/20 text-teal-300 border border-teal-500/30' : 'bg-slate-800 text-slate-400'
+                        dx.severity === 'Primary' ? 'bg-[#EFF8FF] text-[#175CD3] border border-[#B2DDFF]' : 'bg-[#F2F4F7] text-[#667085]'
                       }`}
                     >
                       {dx.severity}
                     </span>
                   </div>
-                  <p className="text-slate-400">{dx.notes}</p>
-                  <div className="text-[10px] text-slate-500 font-mono pt-1">Diagnosed by: Dr. Robert Chen, MD &bull; Onset: {dx.onset}</div>
+                  <p className="text-[#667085]">{dx.notes}</p>
+                  <div className="text-[10px] text-[#667085] font-mono pt-1">Diagnosed by: Dr. Robert Chen, MD &bull; Onset: {dx.onset}</div>
                 </div>
               ))}
             </div>
@@ -351,24 +353,24 @@ export const EHRConsoleModal: React.FC<EHRConsoleModalProps> = ({
                   key={med.name}
                   className={`rounded-2xl border p-4 space-y-2 ${
                     med.isHighRisk
-                      ? 'border-amber-500/40 bg-amber-950/10'
-                      : 'border-slate-800 bg-slate-950/50'
+                      ? 'border-[#FEDF89] bg-[#FFFAEB]'
+                      : 'border-[#EAECF0] bg-[#F9FAFB]'
                   }`}
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Pill className={`h-4 w-4 ${med.isHighRisk ? 'text-amber-400' : 'text-teal-400'}`} />
-                      <span className="font-bold text-slate-100 text-sm">{med.name}</span>
-                      <span className="font-mono text-slate-400">({med.dosage} - {med.route})</span>
+                      <Pill className={`h-4 w-4 ${med.isHighRisk ? 'text-[#B54708]' : 'text-[#1570EF]'}`} />
+                      <span className="font-bold text-[#101828] text-sm">{med.name}</span>
+                      <span className="font-mono text-[#667085]">({med.dosage} - {med.route})</span>
                     </div>
                     {med.isHighRisk && (
-                      <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-300 border border-amber-500/30">
+                      <span className="rounded-full bg-[#FFFAEB] px-2 py-0.5 text-[10px] font-bold text-[#B54708] border border-[#FEDF89]">
                         HIGH RISK MEDICATION
                       </span>
                     )}
                   </div>
-                  <div className="text-slate-300 font-semibold">Frequency: {med.freq} &bull; Indication: {med.indication}</div>
-                  <p className="text-slate-400 text-[11px]">{med.instructions}</p>
+                  <div className="text-[#475467] font-semibold">Frequency: {med.freq} &bull; Indication: {med.indication}</div>
+                  <p className="text-[#667085] text-[11px]">{med.instructions}</p>
                 </div>
               ))}
             </div>
@@ -378,57 +380,67 @@ export const EHRConsoleModal: React.FC<EHRConsoleModalProps> = ({
           {activeTab === 'soap_notes' && (
             <div className="space-y-4 text-xs">
               {/* Add Note Form */}
-              <form onSubmit={handleAddSOAP} className="rounded-2xl border border-slate-700 bg-slate-950/60 p-4 space-y-3">
+              <form onSubmit={handleAddSOAP} className="rounded-2xl border border-[#D0D5DD] bg-[#F9FAFB] p-4 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-slate-200 flex items-center gap-1.5">
-                    <Plus className="h-4 w-4 text-teal-400" /> New RN Clinical SOAP Progress Note
+                  <span className="font-bold text-[#344054] flex items-center gap-1.5">
+                    <Plus className="h-4 w-4 text-[#1570EF]" /> New RN Clinical SOAP Progress Note
                   </span>
-                  <span className="text-slate-500 text-[11px]">Author: Rachel Vance, RN</span>
+                  <span className="text-[#667085] text-[11px]">Author: Rachel Vance, RN</span>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <div className="relative">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2 min-h-[20px]">
+                      <label htmlFor="soap-subjective-input" className="text-[11px] font-semibold text-[#344054]">
+                        Subjective
+                      </label>
+                      {context.lastAutofilledFields.includes('soapSubjective') && (
+                        <span className="rounded-full bg-[#EFF8FF] px-2 py-0.5 text-[9px] font-mono font-bold text-[#175CD3] border border-[#B2DDFF] inline-flex items-center gap-1 shrink-0">
+                          <Sparkles className="h-2.5 w-2.5" /> Auto-filled by Nurse Rachel
+                        </span>
+                      )}
+                    </div>
                     <textarea
                       id="soap-subjective-input"
                       placeholder="Subjective (client complaints, reported symptoms, caregiver input)..."
                       value={newSoapSubjective}
                       onChange={(e) => setNewSoapSubjective(e.target.value)}
-                      className={`w-full rounded-xl border bg-slate-900 p-2.5 text-slate-200 focus:border-teal-500 focus:outline-none h-20 text-xs transition-all ${
+                      className={`w-full rounded-xl border bg-white p-2.5 text-[#344054] focus:border-[#84CAFF] focus:outline-none h-24 text-xs transition-all ${
                         context.lastAutofilledFields.includes('soapSubjective')
-                          ? 'border-teal-400 ring-2 ring-teal-400/50 bg-teal-500/10'
-                          : 'border-slate-700'
+                          ? 'border-[#1570EF] ring-2 ring-[#D1E9FF] bg-[#EFF8FF]'
+                          : 'border-[#D0D5DD]'
                       }`}
                       required
                     />
-                    {context.lastAutofilledFields.includes('soapSubjective') && (
-                      <span className="absolute top-2 right-2 rounded-full bg-teal-500/20 px-2 py-0.5 text-[9px] font-mono font-bold text-teal-300 border border-teal-500/40 flex items-center gap-1 animate-pulse">
-                        <Sparkles className="h-2.5 w-2.5" /> Auto-filled by Nurse Rachel
-                      </span>
-                    )}
                   </div>
 
-                  <div className="relative">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2 min-h-[20px]">
+                      <label htmlFor="soap-assessment-input" className="text-[11px] font-semibold text-[#344054]">
+                        Assessment &amp; Plan
+                      </label>
+                      {context.lastAutofilledFields.includes('soapAssessment') && (
+                        <span className="rounded-full bg-[#EFF8FF] px-2 py-0.5 text-[9px] font-mono font-bold text-[#175CD3] border border-[#B2DDFF] inline-flex items-center gap-1 shrink-0">
+                          <Sparkles className="h-2.5 w-2.5" /> Auto-filled by Nurse Rachel
+                        </span>
+                      )}
+                    </div>
                     <textarea
                       id="soap-assessment-input"
                       placeholder="Assessment & Plan (clinical evaluation, safety goals, order follow-ups)..."
                       value={newSoapAssessment}
                       onChange={(e) => setNewSoapAssessment(e.target.value)}
-                      className={`w-full rounded-xl border bg-slate-900 p-2.5 text-slate-200 focus:border-teal-500 focus:outline-none h-20 text-xs transition-all ${
+                      className={`w-full rounded-xl border bg-white p-2.5 text-[#344054] focus:border-[#84CAFF] focus:outline-none h-24 text-xs transition-all ${
                         context.lastAutofilledFields.includes('soapAssessment')
-                          ? 'border-teal-400 ring-2 ring-teal-400/50 bg-teal-500/10'
-                          : 'border-slate-700'
+                          ? 'border-[#1570EF] ring-2 ring-[#D1E9FF] bg-[#EFF8FF]'
+                          : 'border-[#D0D5DD]'
                       }`}
                       required
                     />
-                    {context.lastAutofilledFields.includes('soapAssessment') && (
-                      <span className="absolute top-2 right-2 rounded-full bg-teal-500/20 px-2 py-0.5 text-[9px] font-mono font-bold text-teal-300 border border-teal-500/40 flex items-center gap-1 animate-pulse">
-                        <Sparkles className="h-2.5 w-2.5" /> Auto-filled by Nurse Rachel
-                      </span>
-                    )}
                   </div>
                 </div>
                 <button
                   type="submit"
-                  className="rounded-xl bg-teal-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-teal-400 transition-all flex items-center gap-1.5"
+                  className="rounded-xl bg-[#1570EF] px-4 py-2 text-xs font-bold text-white hover:bg-[#2E90FA] transition-all flex items-center gap-1.5"
                 >
                   <Lock className="h-3.5 w-3.5" /> Sign & Cryptographically Seal SOAP Note
                 </button>
@@ -436,21 +448,21 @@ export const EHRConsoleModal: React.FC<EHRConsoleModalProps> = ({
 
               {/* SOAP Note Timeline */}
               {soapList.map((note) => (
-                <div key={note.id} className="rounded-2xl border border-slate-800 bg-slate-950/50 p-4 space-y-2">
-                  <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+                <div key={note.id} className="rounded-2xl border border-[#EAECF0] bg-[#F9FAFB] p-4 space-y-2">
+                  <div className="flex items-center justify-between border-b border-[#EAECF0] pb-2">
                     <div>
-                      <span className="font-bold text-slate-100">{note.type}</span>
-                      <span className="text-slate-500 text-[11px] block">{note.author} &bull; {note.date}</span>
+                      <span className="font-bold text-[#101828]">{note.type}</span>
+                      <span className="text-[#667085] text-[11px] block">{note.author} &bull; {note.date}</span>
                     </div>
-                    <span className="rounded bg-teal-500/10 px-2 py-0.5 text-[10px] font-mono text-teal-400 border border-teal-500/20">
+                    <span className="rounded bg-[#EFF8FF] px-2 py-0.5 text-[10px] font-mono text-[#1570EF] border border-[#D1E9FF]">
                       {note.seal}
                     </span>
                   </div>
                   <div className="space-y-1 pt-1">
-                    <div><strong className="text-teal-300">S:</strong> <span className="text-slate-300">{note.subjective}</span></div>
-                    <div><strong className="text-teal-300">O:</strong> <span className="text-slate-300">{note.objective}</span></div>
-                    <div><strong className="text-teal-300">A:</strong> <span className="text-slate-300">{note.assessment}</span></div>
-                    <div><strong className="text-teal-300">P:</strong> <span className="text-slate-300">{note.plan}</span></div>
+                    <div><strong className="text-[#175CD3]">S:</strong> <span className="text-[#475467]">{note.subjective}</span></div>
+                    <div><strong className="text-[#175CD3]">O:</strong> <span className="text-[#475467]">{note.objective}</span></div>
+                    <div><strong className="text-[#175CD3]">A:</strong> <span className="text-[#475467]">{note.assessment}</span></div>
+                    <div><strong className="text-[#175CD3]">P:</strong> <span className="text-[#475467]">{note.plan}</span></div>
                   </div>
                 </div>
               ))}
@@ -460,34 +472,34 @@ export const EHRConsoleModal: React.FC<EHRConsoleModalProps> = ({
           {/* 5. WOUNDS */}
           {activeTab === 'wounds' && (
             <div className="space-y-3 text-xs">
-              <div className="rounded-2xl border border-amber-500/40 bg-amber-950/10 p-4 space-y-2">
+              <div className="rounded-2xl border border-[#FEDF89] bg-[#FFFAEB] p-4 space-y-2">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Shield className="h-4 w-4 text-amber-400" />
-                    <span className="font-bold text-slate-100 text-sm">Sacral Area - Stage 2 Pressure Injury</span>
+                    <Shield className="h-4 w-4 text-[#B54708]" />
+                    <span className="font-bold text-[#101828] text-sm">Sacral Area - Stage 2 Pressure Injury</span>
                   </div>
-                  <span className="rounded bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-300 border border-amber-500/30">
+                  <span className="rounded bg-[#FFFAEB] px-2 py-0.5 text-[10px] font-bold text-[#B54708] border border-[#FEDF89]">
                     STAGE 2 ACTIVE
                   </span>
                 </div>
                 <div className="grid grid-cols-3 gap-2 text-center py-1">
-                  <div className="rounded-lg bg-slate-900/60 p-2 border border-slate-800">
-                    <span className="text-slate-500 text-[10px] block">Dimensions</span>
-                    <span className="font-mono font-bold text-slate-200">1.2 cm &times; 0.8 cm</span>
+                  <div className="rounded-lg bg-white p-2 border border-[#EAECF0]">
+                    <span className="text-[#667085] text-[10px] block">Dimensions</span>
+                    <span className="font-mono font-bold text-[#344054]">1.2 cm &times; 0.8 cm</span>
                   </div>
-                  <div className="rounded-lg bg-slate-900/60 p-2 border border-slate-800">
-                    <span className="text-slate-500 text-[10px] block">Wound Bed</span>
-                    <span className="font-semibold text-emerald-400">100% Granulation</span>
+                  <div className="rounded-lg bg-white p-2 border border-[#EAECF0]">
+                    <span className="text-[#667085] text-[10px] block">Wound Bed</span>
+                    <span className="font-semibold text-[#027A48]">100% Granulation</span>
                   </div>
-                  <div className="rounded-lg bg-slate-900/60 p-2 border border-slate-800">
-                    <span className="text-slate-500 text-[10px] block">Drainage</span>
-                    <span className="font-semibold text-slate-300">Scant Serous</span>
+                  <div className="rounded-lg bg-white p-2 border border-[#EAECF0]">
+                    <span className="text-[#667085] text-[10px] block">Drainage</span>
+                    <span className="font-semibold text-[#475467]">Scant Serous</span>
                   </div>
                 </div>
-                <p className="text-slate-300">
+                <p className="text-[#475467]">
                   <strong>Treatment Care Plan:</strong> Cleanse with Normal Saline, apply skin barrier prep to periwound, cover with thin hydrocolloid dressing Q3D. PCW assists with Q2H repositioning while seated.
                 </p>
-                <div className="text-[10px] text-slate-500 font-mono">Assessed by: Rachel Vance, RN on 2026-11-04</div>
+                <div className="text-[10px] text-[#667085] font-mono">Assessed by: Rachel Vance, RN on 2026-11-04</div>
               </div>
             </div>
           )}
@@ -495,20 +507,20 @@ export const EHRConsoleModal: React.FC<EHRConsoleModalProps> = ({
           {/* 6. INCIDENTS */}
           {activeTab === 'incidents' && (
             <div className="space-y-3 text-xs">
-              <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-4 space-y-2">
+              <div className="rounded-2xl border border-[#EAECF0] bg-[#F9FAFB] p-4 space-y-2">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <AlertTriangle className="h-4 w-4 text-indigo-400" />
-                    <span className="font-bold text-slate-100">Assisted Gentle Lowering to Floor</span>
+                    <AlertTriangle className="h-4 w-4 text-[#3E4784]" />
+                    <span className="font-bold text-[#101828]">Assisted Gentle Lowering to Floor</span>
                   </div>
-                  <span className="rounded bg-slate-800 px-2 py-0.5 text-[10px] text-slate-400">
+                  <span className="rounded bg-[#F2F4F7] px-2 py-0.5 text-[10px] text-[#667085]">
                     Resolved &bull; Non-Reportable
                   </span>
                 </div>
-                <p className="text-slate-300">
+                <p className="text-[#475467]">
                   During bedroom ambulation, client reported sudden knee buckle. Caregiver Brenda Thorne, PCW properly used gait belt to gently guide client to carpeted floor without impact. Zero injury or head contact.
                 </p>
-                <div className="text-slate-400 font-mono text-[11px]">
+                <div className="text-[#667085] font-mono text-[11px]">
                   Vitals Post-Event: BP 128/82, HR 76 &bull; Supervising RN & Family notified within 15 minutes.
                 </div>
               </div>
@@ -517,12 +529,12 @@ export const EHRConsoleModal: React.FC<EHRConsoleModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t border-slate-800 bg-slate-950/80 px-6 py-3 text-xs text-slate-400">
+        <div className="flex items-center justify-between border-t border-[#EAECF0] bg-[#F9FAFB] px-6 py-3 text-xs text-[#667085]">
           <div className="flex items-center gap-2 font-mono">
-            <Lock className="h-3.5 w-3.5 text-teal-400" />
+            <Lock className="h-3.5 w-3.5 text-[#1570EF]" />
             <span>HL7 FHIR R4 & Wisconsin ForwardHealth EHR Compliant &bull; HIPAA Encrypted</span>
           </div>
-          <span className="text-slate-500 text-[11px]">Auto-Synced with Edge Vault</span>
+          <span className="text-[#667085] text-[11px]">Auto-Synced with Edge Vault</span>
         </div>
       </div>
     </div>

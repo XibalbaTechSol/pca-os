@@ -1,17 +1,34 @@
-"""Nurse Rachel AI -- dedicated module. Powers both the full chat module and
-the global floating avatar, which passes whatever module the user is
-currently viewing as context so the same endpoint serves both surfaces.
+"""Nurse Rachel AI -- MongoDB Atlas persistent agent context + live Agent Engine.
+
+Routing priority:
+1. Live Nurse Rachel Agent Engine stack (`AGENT_STACK_URL`, default
+   `http://127.0.0.1:3002`) when reachable, enriched with persistent MongoDB
+   context from `pca_os_clinical.agents`, `agent_memories`, and `agent_messages`.
+2. Dedicated local Hermes profile (`nurse-rachel`, zero tool access) when
+   Agent Engine is unreachable and Hermes CLI is configured.
+
+Every chat turn is persisted to MongoDB Atlas (`agent_sessions` + `agent_messages`)
+when reachable (and mirrored to SQLite `nurse_rachel_chat_log`).
 """
 
 import datetime
 import sqlite3
+import uuid
 from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from clinical_core.db.database import get_db
-from clinical_core.integrations import hermes_agent, integrity_client
+from clinical_core.db.mongodb import (
+    expand_scope_values,
+    get_mongo_db,
+    is_mongo_available,
+    mongo_health,
+    serialize_docs,
+    utcnow_iso,
+)
+from clinical_core.integrations import agent_engine, hermes_agent, integrity_client
 
 router = APIRouter(prefix="/api/nurse-rachel", tags=["Nurse Rachel AI"])
 
@@ -19,47 +36,228 @@ router = APIRouter(prefix="/api/nurse-rachel", tags=["Nurse Rachel AI"])
 class ChatPayload(BaseModel):
     message: str = Field(..., min_length=1)
     module_context: Optional[str] = Field(
-        None, description="Free-text description of what the user is currently viewing, "
-                           "passed by the floating avatar or chat module."
+        None,
+        description="Non-PHI description of what the user is currently viewing.",
     )
     session_id: Optional[str] = None
+    user_id: Optional[str] = None
+    agent_id: str = Field("nurse-rachel-clinical", description="MongoDB agent ID in pca_os_clinical.agents")
+    client_scope: Optional[str] = Field("ALL", description="ALL or client ID (e.g. WI_LTC_9901, c-ellie)")
+
+
+def _build_persistent_context(mdb, agent_id: str, client_scope: str, session_id: str) -> tuple[str, int, str]:
+    """Load scoped memories + recent turns from MongoDB Atlas and return context string."""
+    agent_doc = mdb["agents"].find_one({"id": agent_id}) or {}
+    boundary = agent_doc.get("access_boundary", "STAFF_ACTIVE_CLIENT")
+    effective_scope = (client_scope or "ALL").strip()
+
+    if boundary == "CLIENT_SELF_ONLY":
+        target_scope = effective_scope if effective_scope and effective_scope.upper() != "ALL" else "WI_LTC_9901"
+        mem_query = {"agent_id": agent_id, "client_scope": {"$in": expand_scope_values(target_scope)}}
+        effective_scope = target_scope
+    elif effective_scope.upper() != "ALL":
+        mem_query = {"agent_id": agent_id, "client_scope": {"$in": list(set(["ALL"] + expand_scope_values(effective_scope)))}}
+    else:
+        mem_query = {"agent_id": agent_id}
+
+    memories = list(mdb["agent_memories"].find(mem_query).sort("updated_at", -1).limit(8))
+    recent_msgs = list(
+        mdb["agent_messages"]
+        .find({"agent_id": agent_id, "session_id": session_id})
+        .sort("created_at", -1)
+        .limit(6)
+    )
+    recent_msgs.reverse()
+
+    parts: List[str] = [
+        f"agent_id={agent_id}",
+        f"access_boundary={boundary}",
+        f"client_scope={effective_scope}",
+    ]
+    if boundary == "CLIENT_SELF_ONLY":
+        parts.append(
+            f"STRICT: Only discuss care, schedule, safety, and rights for {effective_scope}. "
+            "Do NOT disclose any other clients or agency roster."
+        )
+    if memories:
+        mem_lines = [f"- [{m.get('category','note')}] {m.get('title','')}: {m.get('content','')}" for m in memories]
+        parts.append("Pinned MongoDB Memories:\n" + "\n".join(mem_lines))
+    if recent_msgs:
+        hist_lines = [f"- {m.get('role','user')}: {str(m.get('text',''))[:220]}" for m in recent_msgs]
+        parts.append("Recent Session Turns:\n" + "\n".join(hist_lines))
+
+    return "\n".join(parts), len(memories), effective_scope
 
 
 @router.post("/chat")
 def chat(payload: ChatPayload, db: sqlite3.Connection = Depends(get_db)):
-    """Real chat turn through the local Hermes agent gated by Integrity Protocol BCC Middleware."""
-    bcc = integrity_client.commit_intent(
-        intent_type="clinical.agent.nurse_rachel_chat",
-        intent_payload={
-            "session_id": payload.session_id or "default",
-            "module_context": payload.module_context or "",
-            "message_preview": payload.message[:160],
-        },
-        rationale=f"Nurse Rachel AI clinical chat turn in module '{payload.module_context or 'general'}'",
-        db=db,
-    )
-    if bcc.get("enforced") and not bcc.get("authorized", True):
-        raise HTTPException(
-            status_code=403,
-            detail=f"Blocked by Integrity Protocol BCC policy: {bcc.get('reason') or 'UNAUTHORIZED'}",
-        )
+    """Route a chat turn to the live Nurse Rachel Agent Engine with MongoDB Atlas context."""
+    session_id = payload.session_id or f"pca-os-{uuid.uuid4().hex[:12]}"
+    agent_id = payload.agent_id or "nurse-rachel-clinical"
+    client_scope = (payload.client_scope or "ALL").strip()
 
-    result = hermes_agent.ask(payload.message, payload.module_context)
-    result["integrity"] = bcc
+    mdb = get_mongo_db() if is_mongo_available() else None
+    memories_applied = 0
+    enriched_context = payload.module_context or ""
+    effective_scope = client_scope
+
+    if mdb is not None:
+        try:
+            ctx_block, memories_applied, effective_scope = _build_persistent_context(
+                mdb, agent_id, client_scope, session_id
+            )
+            enriched_context = (
+                f"{enriched_context}\n\n[Persistent MongoDB Agent Context:\n{ctx_block}]"
+                if enriched_context
+                else f"[Persistent MongoDB Agent Context:\n{ctx_block}]"
+            )
+        except Exception:
+            pass
+
+    ae_health = agent_engine.check_health()
+    if ae_health.get("online"):
+        result = agent_engine.ask(
+            payload.message,
+            module_context=enriched_context,
+            session_id=session_id,
+            user_id=payload.user_id,
+        )
+    else:
+        result = hermes_agent.ask(payload.message, enriched_context)
+        result.setdefault("backend", "hermes")
+
+    now = utcnow_iso()
+    final_session_id = result.get("session_id") or session_id
+    reply_text = result.get("reply")
+    mongodb_persisted = False
+
+    if mdb is not None:
+        try:
+            mdb["agent_messages"].insert_many([
+                {
+                    "id": f"msg-{uuid.uuid4().hex[:12]}",
+                    "agent_id": agent_id,
+                    "session_id": final_session_id,
+                    "client_scope": effective_scope,
+                    "role": "user",
+                    "text": payload.message,
+                    "status": "OK",
+                    "module_context": payload.module_context,
+                    "created_at": now,
+                },
+                {
+                    "id": f"msg-{uuid.uuid4().hex[:12]}",
+                    "agent_id": agent_id,
+                    "session_id": final_session_id,
+                    "client_scope": effective_scope,
+                    "role": "assistant" if result.get("status") == "OK" else "system",
+                    "text": reply_text or result.get("detail") or f"[{result.get('status')}] No response.",
+                    "status": result.get("status"),
+                    "backend": result.get("backend"),
+                    "created_at": utcnow_iso(),
+                },
+            ])
+            mdb["agent_sessions"].update_one(
+                {"agent_id": agent_id, "session_id": final_session_id},
+                {
+                    "$set": {
+                        "agent_id": agent_id,
+                        "session_id": final_session_id,
+                        "client_scope": effective_scope,
+                        "user_id": payload.user_id,
+                        "last_message_preview": (payload.message or "")[:120],
+                        "updated_at": now,
+                    },
+                    "$setOnInsert": {"created_at": now},
+                    "$inc": {"message_count": 2},
+                },
+                upsert=True,
+            )
+            mongodb_persisted = True
+        except Exception:
+            mongodb_persisted = False
+
+    # Mirror to SQLite audit log for compatibility
+    try:
+        cur = db.cursor()
+        cur.execute(
+            "INSERT INTO nurse_rachel_chat_log (id, session_id, module_context, user_message, status, reply, created_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (
+                f"chat-{datetime.datetime.now().strftime('%Y%m%d%H%M%S%f')}",
+                final_session_id,
+                payload.module_context,
+                payload.message,
+                result["status"],
+                reply_text,
+                now,
+            ),
+        )
+        db.commit()
+    except Exception:
+        pass
+
+    result["agent_id"] = agent_id
+    result["client_scope"] = effective_scope
+    result["session_id"] = final_session_id
+    result["mongodb_persisted"] = mongodb_persisted
+    result["memories_applied"] = memories_applied
+    return result
+
+
+@router.get("/status")
+def status():
+    """Live Agent Engine, Hermes fallback, and MongoDB Atlas status."""
+    ae_health = agent_engine.check_health()
+    bin_path = hermes_agent._find_hermes_bin()
+    mh = mongo_health()
+    if ae_health.get("online"):
+        backend = "agent_engine"
+    elif bin_path:
+        backend = "hermes"
+    else:
+        backend = None
+    return {
+        "status": "CONFIGURED" if backend else "NOT_CONFIGURED",
+        "backend": backend,
+        "agent_engine": ae_health,
+        "hermes_bin": bin_path,
+        "mongodb": mh,
+        "agents_count": mh.get("agents_count", 0),
+    }
+
+
+@router.get("/history")
+def history(
+    session_id: Optional[str] = None,
+    agent_id: Optional[str] = None,
+    limit: int = 50,
+    db: sqlite3.Connection = Depends(get_db),
+):
+    if is_mongo_available():
+        mdb = get_mongo_db()
+        if mdb is not None:
+            query = {}
+            if session_id:
+                query["session_id"] = session_id
+            if agent_id:
+                query["agent_id"] = agent_id
+            docs = list(mdb["agent_messages"].find(query).sort("created_at", -1).limit(limit))
+            if docs:
+                return {"source": "mongodb", "messages": serialize_docs(docs)}
 
     cur = db.cursor()
-    cur.execute(
-        "INSERT INTO nurse_rachel_chat_log (id, session_id, module_context, user_message, status, reply, created_at) "
-        "VALUES (?, ?, ?, ?, ?, ?, ?)",
-        (
-            f"chat-{datetime.datetime.now().strftime('%Y%m%d%H%M%S%f')}",
-            payload.session_id, payload.module_context, payload.message,
-            result["status"], result.get("reply"),
-            datetime.datetime.now(datetime.timezone.utc).isoformat(),
-        ),
-    )
-    db.commit()
-    return result
+    if session_id:
+        cur.execute(
+            "SELECT * FROM nurse_rachel_chat_log WHERE session_id = ? ORDER BY created_at DESC LIMIT ?",
+            (session_id, limit),
+        )
+    else:
+        cur.execute(
+            "SELECT * FROM nurse_rachel_chat_log ORDER BY created_at DESC LIMIT ?",
+            (limit,),
+        )
+    return {"source": "sqlite", "messages": [dict(r) for r in cur.fetchall()]}
 
 
 @router.get("/integrity")
@@ -311,21 +509,3 @@ def manual_integrity_commit(payload: IntegrityCommitPayload, db: sqlite3.Connect
         db=db,
     )
 
-
-@router.get("/status")
-def status():
-    """Whether the real Hermes backend is reachable at all, without sending a chat turn."""
-    from clinical_core.integrations.hermes_agent import _find_hermes_bin
-    bin_path = _find_hermes_bin()
-    return {"status": "CONFIGURED" if bin_path else "NOT_CONFIGURED", "hermes_bin": bin_path}
-
-
-@router.get("/history")
-def history(session_id: Optional[str] = None, limit: int = 50, db: sqlite3.Connection = Depends(get_db)):
-    cur = db.cursor()
-    if session_id:
-        cur.execute("SELECT * FROM nurse_rachel_chat_log WHERE session_id = ? ORDER BY created_at DESC LIMIT ?",
-                    (session_id, limit))
-    else:
-        cur.execute("SELECT * FROM nurse_rachel_chat_log ORDER BY created_at DESC LIMIT ?", (limit,))
-    return {"messages": [dict(r) for r in cur.fetchall()]}

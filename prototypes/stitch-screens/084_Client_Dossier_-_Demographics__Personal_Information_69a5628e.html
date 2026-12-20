@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Rubik:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "sidebar-surface": "#0F172A", "surface-container-lowest": "#ffffff", "tertiary-fixed": "#6ffbbe", "surface": "#f8f9ff", "on-secondary-container": "#345383", "surface-container": "#e5eeff", "outline": "#717786", "primary": "#005ab6", "on-secondary-fixed": "#001b3d", "secondary-container": "#a9c7ff", "inverse-surface": "#213145", "sidebar-navy": "#1E293B", "on-secondary": "#ffffff", "on-primary": "#ffffff", "tertiary-fixed-dim": "#4edea3", "on-surface": "#0b1c30", "on-tertiary-fixed": "#002113", "outline-variant": "#c1c6d7", "border-strong": "#CBD5E1", "on-surface-variant": "#414754", "secondary": "#405f90", "error": "#ba1a1a", "on-error": "#ffffff", "tertiary-container": "#00855b", "on-error-container": "#93000a", "on-tertiary": "#ffffff", "primary-container": "#0072e4", "secondary-fixed-dim": "#a9c7ff", "primary-fixed": "#d7e3ff", "inverse-primary": "#abc7ff", "surface-container-low": "#eff4ff", "surface-tint": "#005cbb", "secondary-fixed": "#d6e3ff", "border-subtle": "#E2E8F0", "on-primary-fixed-variant": "#00458f", "primary-fixed-dim": "#abc7ff", "badge-amber-bg": "#FEF3C7", "status-success": "#10B981", "surface-muted": "#F1F5F9", "badge-teal-bg": "#E6FBF5", "status-info": "#0080FF", "on-tertiary-fixed-variant": "#005236", "surface-container-highest": "#d3e4fe", "surface-container-high": "#dce9ff", "on-secondary-fixed-variant": "#274777", "status-warning": "#F59E0B", "badge-red-bg": "#FEE2E2", "error-container": "#ffdad6", "on-background": "#0b1c30", "surface-dim": "#cbdbf5", "status-alert": "#EF4444", "inverse-on-surface": "#eaf1ff", "on-primary-fixed": "#001b3f", "surface-bright": "#f8f9ff", "on-primary-container": "#fefcff", "surface-slate": "#F8FAFC", "tertiary": "#006947", "surface-variant": "#d3e4fe", "background": "#f8f9ff", "badge-blue-bg": "#E8F2FD", "surface-clinical": "#FFFFFF", "on-tertiary-container": "#f5fff6" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "margin-lg": "2rem", "space-sm": "0.5rem", "gutter": "1rem", "space-2xl": "3rem", "space-xs": "0.25rem", "gutter-md": "1.5rem", "space-md": "1rem", "margin": "1rem", "space-lg": "1.5rem", "margin-md": "1.5rem", "space-xl": "2rem" }, "fontFamily": { "headline-lg-mobile": ["Rubik"], "headline-xl-mobile": ["Rubik"], "metric-display-sm": ["Rubik"], "headline-md": ["Rubik"], "metric-display": ["Rubik"], "label-sm": ["Inter"], "table-data": ["Inter"], "title-md": ["Inter"], "label-md": ["Inter"], "body-lg": ["Inter"], "title-sm": ["Inter"], "headline-xl": ["Rubik"], "body-md": ["Inter"], "headline-lg": ["Rubik"] }, "fontSize": { "headline-lg-mobile": ["20px", { "lineHeight": "28px", "fontWeight": "600" }], "headline-xl-mobile": ["26px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "metric-display-sm": ["28px", { "lineHeight": "34px", "fontWeight": "600" }], "headline-md": ["18px", { "lineHeight": "24px", "fontWeight": "500" }], "metric-display": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }], "table-data": ["13px", { "lineHeight": "18px", "fontWeight": "400" }], "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }], "body-lg": ["15px", { "lineHeight": "22px", "fontWeight": "400" }], "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }], "headline-xl": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "body-md": ["13px", { "lineHeight": "20px", "fontWeight": "400" }], "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }] } } } }</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-sidebar-surface z-50 flex flex-col justify-between text-slate-300 shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col flex-1 overflow-y-auto"><div class="px-space-md py-space-md border-b border-slate-800/80"><div class="flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded-lg bg-status-info flex items-center justify-center text-on-primary font-headline-md text-headline-md">C</div><span class="font-headline-md text-headline-md tracking-tight font-bold text-white">CareOS</span></div><span class="px-space-xs py-0.5 rounded text-[10px] font-bold tracking-wider uppercase bg-primary-container/20 text-secondary-fixed border border-primary-container/40">AGENCY</span></div><div class="mt-space-md bg-sidebar-navy/60 rounded-lg p-space-sm border border-slate-700/50"><div class="flex items-center justify-between"><div class="flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-status-success"></span><span class="text-xs font-semibold text-white truncate max-w-[170px]">Arriaga Care Partners - Miami</span></div><span class="material-symbols-outlined text-slate-400 text-[18px]">unfold_more</span></div><div class="mt-1 flex items-center justify-between text-[11px] text-slate-400"><span class="font-label-sm">AHCA #29999482</span><span>Miami South HQ</span></div></div></div><nav class="flex-1 px-space-sm py-space-md space-y-space-md" data-active-classes="bg-status-info text-white font-semibold shadow-sm"><div class="space-y-1"><div class="px-space-sm text-[10px] font-bold uppercase tracking-wider text-slate-500">Operations &amp; Care</div><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-all" data-path="dashboard" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">dashboard</span><span class="text-body-md">Dashboard</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-all" data-path="shift-dispatch" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">schedule</span><span class="text-body-md">Shift Dispatch</span></div><span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-primary-container text-white">18 Visits</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-all" data-path="client-dossiers" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">badge</span><span class="text-body-md">Client Dossiers</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-all" data-path="caregiver-directory" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">group</span><span class="text-body-md">Caregiver &amp; Staff</span></div><span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/20 text-amber-300">2 Expiring</span></a></div><div class="space-y-1"><div class="px-space-sm text-[10px] font-bold uppercase tracking-wider text-slate-500">Clinical Governance</div><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-all" data-path="protocols-libraries" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">menu_book</span><span class="text-body-md">Protocols &amp; Libraries</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-all" data-path="assessments-evaluations" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">clinical_notes</span><span class="text-body-md">Assessments &amp; Evals</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-all" data-path="qa-audit-forms" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">verified</span><span class="text-body-md">QA &amp; Audit Forms</span></div></a></div><div class="space-y-1"><div class="px-space-sm text-[10px] font-bold uppercase tracking-wider text-slate-500">Revenue Cycle &amp; Billing</div><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-all" data-path="billing-evv-claims" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">receipt_long</span><span class="text-body-md">Billing &amp; EVV</span></div><span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/20 text-emerald-300">$42.8k</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-all" data-path="claims-edi-batches" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">inventory_2</span><span class="text-body-md">Claims EDI Batches</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-all" data-path="financial-analytics" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">trending_up</span><span class="text-body-md">Financial Analytics</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-all" data-path="eligibility" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">fact_check</span><span class="text-body-md">270/271 Eligibility</span></div></a></div><div class="space-y-1"><div class="px-space-sm text-[10px] font-bold uppercase tracking-wider text-slate-500">System Config</div><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-all" data-path="agency-settings" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">tune</span><span class="text-body-md">Settings &amp; Telemetry</span></div></a></div></nav></div><div class="p-space-sm bg-slate-900 border-t border-slate-800"><div class="p-space-sm rounded-lg bg-sidebar-navy/40 flex items-center gap-space-sm mb-2"><div class="relative"><div class="w-9 h-9 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-status-success ring-2 ring-sidebar-surface"></span></div><div class="flex-1 min-w-0"><p class="text-xs font-semibold text-white truncate">Dr. Elena Rostova</p><p class="text-[11px] text-slate-400 truncate">Clinical Director • On Call</p></div></div><div class="flex items-center justify-between px-space-xs text-[10px] text-slate-500"><span class="font-label-sm">EVV: FL-04 • SYNC 100%</span><span>v4.18.2 Prod</span></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-14 bg-surface-clinical/90 backdrop-blur-md z-40 border-b border-border-subtle"><div class="h-14 w-full px-gutter-md flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-md flex-1 max-w-2xl"><div class="relative flex-1"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">search</span><input class="w-full pl-9 pr-3 py-1.5 text-body-md bg-surface-slate rounded-lg border border-border-strong text-on-surface placeholder-slate-400 focus:outline-none focus:border-status-info focus:ring-1 focus:ring-status-info" placeholder="[Cmd+K] Search clients, targets, behaviors, compliance..." type="text"/></div><div class="hidden xl:flex items-center gap-space-xs"><div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-badge-teal-bg text-tertiary text-label-sm font-label-sm"><span class="w-2 h-2 rounded-full bg-status-success"></span><span>EVV Aggregator: Synced 2m ago</span></div><div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-badge-blue-bg text-primary text-label-sm font-label-sm"><span class="material-symbols-outlined text-[14px]">verified_user</span><span>FL AHCA 59A-8 Compliant</span></div></div></div><div class="flex items-center gap-space-md"><button class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-status-info hover:bg-primary-container text-white rounded-lg text-title-sm font-title-sm shadow-sm transition-colors" type="button"><span class="material-symbols-outlined text-[18px]">add</span><span>New Document / Upload</span></button><button class="relative p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-slate transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-1 right-1 w-4 h-4 rounded-full bg-status-alert text-white text-[10px] font-bold flex items-center justify-center">5</span></button><div class="flex items-center gap-2 pl-space-xs border-l border-border-subtle"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="hidden sm:block text-left"><div class="text-xs font-semibold text-on-surface leading-tight">Dr. Elena Rostova, BCBA-D</div><div class="text-[11px] text-on-surface-variant leading-tight">Clinical Director • On Call</div></div></div></div></div></header><main class="relative pt-14 bg-surface min-h-screen"><div class="flex flex-col w-full">
+<!-- Client Profile Hero Band -->
+<div class="relative bg-surface-clinical shadow-sm px-gutter-md pt-space-lg pb-space-md">
+<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-space-md">
+<!-- Left: Identity, Avatar & Vital Status -->
+<div class="flex items-start gap-space-md min-w-0">
+<div class="relative flex-shrink-0">
+<div class="w-16 h-16 rounded-xl bg-gradient-to-br from-primary to-primary-container flex items-center justify-center text-white font-headline-xl text-headline-xl shadow-md">
+            AR
+          </div>
+<span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-status-success ring-4 ring-surface-clinical"></span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex flex-wrap items-center gap-space-sm">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight truncate">Amelia Everett Rampling</h1>
+<span class="px-2 py-0.5 rounded-full bg-surface-muted text-on-surface-variant font-label-sm text-label-sm">#FL-MED-449102</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-muted text-on-surface-variant font-label-sm text-label-sm">Case #4446</span>
+<span class="px-2.5 py-0.5 rounded-full bg-badge-red-bg text-error font-label-sm text-label-sm flex items-center gap-1 font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+              Acuity L3 High
+            </span>
+<span class="px-2.5 py-0.5 rounded-full bg-badge-amber-bg text-status-warning font-label-sm text-label-sm flex items-center gap-1 font-semibold">
+<span class="material-symbols-outlined text-[14px]">timer</span>
+              AHCA 59G Recert: 34d remaining
+            </span>
+</div>
+<div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-on-surface-variant font-body-md text-body-md">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-slate-400">cake</span>
+              DOB: 04/28/2016 (8yo Female)
+            </span>
+<span class="text-slate-300">•</span>
+<span class="flex items-center gap-1 font-title-sm text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-primary">medical_services</span>
+              Dx: F84.0 Autism Spectrum Disorder
+            </span>
+<span class="text-slate-300">•</span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-slate-400">verified_user</span>
+              Sunshine Health LTC (Medicaid MMA)
+            </span>
+</div>
+</div>
+</div>
+<!-- Right: Primary Action Buttons -->
+<div class="flex flex-wrap items-center gap-space-sm lg:self-center">
+<button class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-badge-blue-bg hover:bg-secondary-fixed text-primary rounded-lg font-title-sm text-title-sm transition-all shadow-sm" id="btn-ping" onclick="simulatePing()">
+<span class="material-symbols-outlined text-[18px]" id="ping-icon">cell_tower</span>
+<span id="ping-label">Run 270 Eligibility Ping</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-surface-slate hover:bg-surface-muted text-on-surface rounded-lg font-title-sm text-title-sm transition-all shadow-sm">
+<span class="material-symbols-outlined text-[18px] text-slate-500">picture_as_pdf</span>
+<span>Export Dossier PDF</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-4 py-2 bg-status-info hover:bg-primary-container text-white rounded-lg font-title-sm text-title-sm shadow-sm transition-all">
+<span class="material-symbols-outlined text-[18px]">edit_note</span>
+<span>Edit Profile</span>
+</button>
+</div>
+</div>
+<!-- Clinical Details Fast-Strip (Bento Row) -->
+<div class="mt-space-md grid grid-cols-2 md:grid-cols-4 gap-space-sm pt-space-sm bg-surface-slate rounded-xl p-3">
+<div class="flex flex-col min-w-0 px-2">
+<span class="text-slate-400 font-label-sm text-label-sm uppercase tracking-wider">Lead BCBA Supervisor</span>
+<div class="flex items-center gap-1.5 mt-0.5">
+<span class="w-2 h-2 rounded-full bg-status-success"></span>
+<span class="font-title-sm text-title-sm text-on-surface truncate">Miriam Ortiz, BCBA</span>
+</div>
+<span class="font-label-sm text-label-sm text-slate-500 truncate">#1-19-38291 • Miami South</span>
+</div>
+<div class="flex flex-col min-w-0 px-2">
+<span class="text-slate-400 font-label-sm text-label-sm uppercase tracking-wider">Authorized Guardian / DPOA</span>
+<div class="flex items-center gap-1.5 mt-0.5">
+<span class="font-title-sm text-title-sm text-on-surface truncate">Ashly Smith (Mother)</span>
+</div>
+<span class="font-label-sm text-label-sm text-primary font-semibold truncate">(305) 555-0192</span>
+</div>
+<div class="flex flex-col min-w-0 px-2">
+<span class="text-slate-400 font-label-sm text-label-sm uppercase tracking-wider">Active Auth Window</span>
+<div class="flex items-center gap-1.5 mt-0.5">
+<span class="material-symbols-outlined text-[15px] text-tertiary">check_circle</span>
+<span class="font-title-sm text-title-sm text-on-surface truncate">Thru Nov 30, 2025</span>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary font-semibold truncate">60 Units / wk (Adaptive ABA)</span>
+</div>
+<div class="flex flex-col min-w-0 px-2">
+<span class="text-slate-400 font-label-sm text-label-sm uppercase tracking-wider">FL EVV Protocol</span>
+<div class="flex items-center gap-1.5 mt-0.5">
+<span class="w-2 h-2 rounded-full bg-status-info"></span>
+<span class="font-title-sm text-title-sm text-on-surface truncate">Tellus / Netsmart V4</span>
+</div>
+<span class="font-label-sm text-label-sm text-status-success font-semibold truncate">Geofence Validated 100%</span>
+</div>
+</div>
+<!-- Client Dossier Tabbed Navigation Matrix -->
+<div class="mt-space-md flex items-center gap-2 overflow-x-auto no-scrollbar pt-1">
+<a class="relative inline-flex items-center gap-2 px-4 py-2.5 bg-primary text-white rounded-lg font-title-sm text-title-sm shadow-sm transition-all whitespace-nowrap" href="#">
+<span class="material-symbols-outlined text-[18px]">badge</span>
+<span>Info &amp; Demographics</span>
+<span class="w-2 h-2 rounded-full bg-tertiary-fixed"></span>
+</a>
+<a class="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-slate rounded-lg font-title-sm text-title-sm transition-all whitespace-nowrap" href="#">
+<span class="material-symbols-outlined text-[18px] text-slate-400">family_restroom</span>
+<span>Caregivers / Guardians</span>
+</a>
+<a class="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-slate rounded-lg font-title-sm text-title-sm transition-all whitespace-nowrap" href="#">
+<span class="material-symbols-outlined text-[18px] text-slate-400">description</span>
+<span>Documents</span>
+<span class="px-1.5 py-0.2 rounded-full bg-surface-muted text-on-surface-variant font-label-sm text-label-sm font-bold">38</span>
+</a>
+<a class="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-slate rounded-lg font-title-sm text-title-sm transition-all whitespace-nowrap" href="#">
+<span class="material-symbols-outlined text-[18px] text-slate-400">group_work</span>
+<span>Providers</span>
+</a>
+<a class="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-slate rounded-lg font-title-sm text-title-sm transition-all whitespace-nowrap" href="#">
+<span class="material-symbols-outlined text-[18px] text-slate-400">psychology</span>
+<span>Skills &amp; Behaviors</span>
+<span class="px-1.5 py-0.5 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">24 Targets</span>
+</a>
+<a class="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-slate rounded-lg font-title-sm text-title-sm transition-all whitespace-nowrap" href="#">
+<span class="material-symbols-outlined text-[18px] text-slate-400">handshake</span>
+<span>Interventions</span>
+</a>
+<a class="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-slate rounded-lg font-title-sm text-title-sm transition-all whitespace-nowrap" href="#">
+<span class="material-symbols-outlined text-[18px] text-slate-400">fact_check</span>
+<span>Competencies</span>
+</a>
+</div>
+</div>
+<!-- Main Content Workspace (Grid Layout with Whitespace & Visual Depth) -->
+<div class="px-gutter-md py-space-lg flex flex-col gap-space-lg">
+<!-- Top Row: Demographics & EVV Geofence Parameters -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg">
+<!-- Section 1: Demographics & Personal Identifiers (7 cols) -->
+<div class="xl:col-span-7 bg-surface-clinical rounded-xl shadow-sm p-space-lg flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between pb-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-badge-blue-bg text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">fingerprint</span>
+</div>
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface">Demographics &amp; Personal Identifiers</h2>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Florida AHCA 59A-8 &amp; HIPAA Protected Clinical Master Record</p>
+</div>
+</div>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">verified</span>
+              FL ACCESS Verified
+            </span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-x-space-md gap-y-space-md pt-space-sm">
+<!-- Full Legal Name -->
+<div class="p-3 bg-surface rounded-lg">
+<span class="font-label-sm text-label-sm text-slate-400 uppercase tracking-wider block">Legal Full Name</span>
+<span class="font-title-sm text-title-sm text-on-surface block mt-0.5">Amelia Everett Rampling</span>
+<span class="font-label-md text-label-md text-primary font-medium mt-0.5 block">Preferred Nickname: "Mia"</span>
+</div>
+<!-- Date of Birth & Category -->
+<div class="p-3 bg-surface rounded-lg">
+<span class="font-label-sm text-label-sm text-slate-400 uppercase tracking-wider block">Date of Birth &amp; Clinical Cohort</span>
+<span class="font-title-sm text-title-sm text-on-surface block mt-0.5">04/28/2016 (8 Years, 10 Months)</span>
+<span class="font-label-md text-label-md text-on-surface-variant mt-0.5 block">Pediatric Early Intervention Phase II</span>
+</div>
+<!-- Biological Gender -->
+<div class="p-3 bg-surface rounded-lg">
+<span class="font-label-sm text-label-sm text-slate-400 uppercase tracking-wider block">Legal Sex / Gender Identity</span>
+<div class="flex items-center gap-2 mt-0.5">
+<span class="font-title-sm text-title-sm text-on-surface">Female</span>
+<span class="text-slate-400 text-body-md">•</span>
+<span class="font-label-md text-label-md text-on-surface-variant">Cisgender</span>
+<span class="px-2 py-0.5 rounded bg-surface-muted text-on-surface-variant text-[11px] font-medium">Pronouns: She/Her</span>
+</div>
+</div>
+<!-- SSN / State ID -->
+<div class="p-3 bg-surface rounded-lg">
+<span class="font-label-sm text-label-sm text-slate-400 uppercase tracking-wider block">State Identifier / SSN Mask</span>
+<div class="flex items-center justify-between mt-0.5">
+<span class="font-title-sm text-title-sm text-on-surface font-mono tracking-wider">•••-••-9182</span>
+<span class="material-symbols-outlined text-slate-400 text-[18px] cursor-pointer hover:text-primary" title="Audit-logged unmask">visibility_off</span>
+</div>
+<span class="font-label-sm text-label-sm text-status-success font-medium block mt-0.5">e-Signature FL-SSA Synchronized</span>
+</div>
+<!-- Languages -->
+<div class="p-3 bg-surface rounded-lg">
+<span class="font-label-sm text-label-sm text-slate-400 uppercase tracking-wider block">Spoken &amp; Comprehension Languages</span>
+<div class="flex items-center gap-2 mt-0.5">
+<span class="font-title-sm text-title-sm text-on-surface">English (US)</span>
+<span class="px-1.5 py-0.5 rounded bg-primary-fixed text-primary font-label-sm text-label-sm font-semibold">Primary</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant block mt-1">Secondary: Spanish (Bilingual Caregiver Directive)</span>
+</div>
+<!-- Race / Ethnicity & Birthplace -->
+<div class="p-3 bg-surface rounded-lg">
+<span class="font-label-sm text-label-sm text-slate-400 uppercase tracking-wider block">Demographics &amp; Origin</span>
+<span class="font-title-sm text-title-sm text-on-surface block mt-0.5">Hispanic / Latino (Cuban-American)</span>
+<span class="font-label-md text-label-md text-on-surface-variant block mt-1">Born: Miami, FL (Miami-Dade County)</span>
+</div>
+</div>
+</div>
+<!-- Clinical Acuity & Safeguard Banner -->
+<div class="mt-space-md p-3.5 bg-badge-red-bg/50 rounded-lg flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-error text-[24px]">crisis_alert</span>
+<div>
+<p class="font-title-sm text-title-sm text-error">Acuity L3 Safety Protocol Active: Elopement Risk</p>
+<p class="font-label-md text-label-md text-on-surface-variant">BIP requires line-of-sight supervision within 10ft at all transition times (POS 12 &amp; 03).</p>
+</div>
+</div>
+<span class="px-2.5 py-1 rounded bg-error text-white font-label-sm text-label-sm font-semibold tracking-wider uppercase">BIP Rev. 2024-C</span>
+</div>
+</div>
+<!-- Section 2: Residential Address & EVV Geofence Parameters (5 cols) -->
+<div class="xl:col-span-5 bg-surface-clinical rounded-xl shadow-sm p-space-lg flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between pb-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-badge-teal-bg text-tertiary flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">location_on</span>
+</div>
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface">EVV Geofence &amp; Locations</h2>
+<p class="font-label-sm text-label-sm text-on-surface-variant">AHCA Rule 59G-1.070 Telehealth &amp; In-Home Compliance</p>
+</div>
+</div>
+<div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">
+<span class="w-2 h-2 rounded-full bg-status-success animate-pulse"></span>
+<span>GPS Lock 100%</span>
+</div>
+</div>
+<!-- Interactive Geofence Visualizer Card -->
+<div class="mt-space-sm relative rounded-xl overflow-hidden bg-slate-900 text-white p-4 shadow-inner">
+<div class="absolute inset-0 opacity-20 pointer-events-none bg-[radial-gradient(#0080ff_1px,transparent_1px)] [background-size:16px_16px]"></div>
+<div class="relative z-10 flex items-start justify-between">
+<div>
+<span class="px-2 py-0.5 rounded text-[10px] font-bold tracking-wider uppercase bg-primary text-white">POS 12: Primary Residence</span>
+<h3 class="font-headline-md text-headline-md text-white mt-1">7440 SW 24th St, Apt 4B</h3>
+<p class="font-body-md text-body-md text-slate-300">Miami, FL 33155 • Miami-Dade County</p>
+</div>
+<div class="text-right">
+<div class="font-label-sm text-label-sm text-tertiary-fixed font-mono">LAT: 25.7481° N</div>
+<div class="font-label-sm text-label-sm text-tertiary-fixed font-mono">LNG: -80.3155° W</div>
+</div>
+</div>
+<!-- Mini Visual Geofence Radar / Satellite representation -->
+<div class="relative z-10 my-3 py-2 px-3 rounded-lg bg-slate-800/80 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="relative w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
+<div class="w-4 h-4 rounded-full bg-status-info animate-ping absolute"></div>
+<span class="material-symbols-outlined text-white text-[16px] relative z-10">my_location</span>
+</div>
+<div>
+<div class="text-xs font-semibold text-white">Strict Geofence Radius: 500 ft (152.4 m)</div>
+<div class="text-[11px] text-slate-400">FL EVV Rule: Auto-flag exceptions if clock-in exceeds 500ft</div>
+</div>
+</div>
+<span class="material-symbols-outlined text-tertiary-fixed text-[20px]">verified</span>
+</div>
+<div class="relative z-10 grid grid-cols-2 gap-2 text-xs">
+<div class="bg-slate-800/60 p-2 rounded">
+<span class="text-slate-400 block text-[10px] uppercase font-bold">Access Gate / Security</span>
+<span class="font-semibold text-slate-200">Callbox #8821 (Dial Ortiz)</span>
+</div>
+<div class="bg-slate-800/60 p-2 rounded">
+<span class="text-slate-400 block text-[10px] uppercase font-bold">Household Hazards</span>
+<span class="font-semibold text-slate-200">Small dog (Frenchie, crated)</span>
+</div>
+</div>
+</div>
+<!-- Secondary Location Strip -->
+<div class="mt-space-sm p-3 bg-surface rounded-lg flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[20px]">school</span>
+<div>
+<span class="font-label-sm text-label-sm text-slate-400 uppercase tracking-wider block">Secondary Location (POS 03 - School)</span>
+<span class="font-title-sm text-title-sm text-on-surface">Sunset Elementary • Room 114</span>
+<span class="font-label-md text-label-md text-on-surface-variant block">10201 SW 48th St, Miami, FL 33165 (MOU on File)</span>
+</div>
+</div>
+<span class="px-2 py-1 rounded bg-secondary-fixed text-primary font-label-sm text-label-sm font-semibold">Authorized</span>
+</div>
+</div>
+<div class="mt-space-sm pt-2 flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant">
+<span>Caregiver EVV App: Mobile iOS / Android Compatible</span>
+<button class="text-primary hover:underline font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">map</span>
+<span>View Street Map &amp; Transit</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Middle Row: Insurance Payer Profile & Clearinghouse EDI Engine -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg">
+<!-- Section 3: Insurance, Payer & Medicaid Coverage Profile (12 cols) -->
+<div class="xl:col-span-12 bg-surface-clinical rounded-xl shadow-sm p-space-lg">
+<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-space-sm pb-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-badge-amber-bg text-status-warning flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">health_and_safety</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h2 class="font-headline-md text-headline-md text-on-surface">Payer &amp; Medicaid Coverage Profile</h2>
+<span class="px-2.5 py-0.5 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-status-success"></span>
+                  270/271 Real-Time Active
+                </span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Centene Managed Medical Assistance (MMA) • Sunshine State Health Plan</p>
+</div>
+</div>
+<!-- Real-Time Clearinghouse Status Indicator -->
+<div class="flex items-center gap-3 bg-surface p-2 rounded-xl">
+<div class="w-8 h-8 rounded-lg bg-badge-teal-bg text-tertiary flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">cloud_done</span>
+</div>
+<div class="text-left">
+<div class="font-title-sm text-title-sm text-on-surface">Availity Gateway 271 Verified</div>
+<div class="font-label-sm text-label-sm text-slate-500">Trace #AV-991048-2849 • Today 08:30 AM EST</div>
+</div>
+<button class="p-1.5 hover:bg-surface-slate rounded text-primary" onclick="reCheckEligibility()" title="Refresh 270 Eligibility">
+<span class="material-symbols-outlined text-[18px]">sync</span>
+</button>
+</div>
+</div>
+<!-- 4-Column Payer Attributes Matrix -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-md">
+<!-- Payer Card 1: Primary Plan -->
+<div class="p-space-md rounded-xl bg-surface flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-sm text-label-sm text-slate-400 uppercase tracking-wider font-bold">Primary Health Plan</span>
+<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-badge-blue-bg text-primary">COMMERCIAL / MEDICAID</span>
+</div>
+<div class="font-title-md text-title-md text-on-surface">Sunshine Health Plan</div>
+<div class="text-xs font-semibold text-slate-500 mt-0.5">Centene Corporation • SMMC Specialty</div>
+<div class="mt-4 space-y-2">
+<div class="flex justify-between items-center text-xs">
+<span class="text-slate-500">Member Policy ID:</span>
+<span class="font-mono font-semibold text-on-surface">FLM-8820149-01</span>
+</div>
+<div class="flex justify-between items-center text-xs">
+<span class="text-slate-500">EDI Payer ID:</span>
+<span class="font-mono font-semibold text-on-surface">74205</span>
+</div>
+<div class="flex justify-between items-center text-xs">
+<span class="text-slate-500">Group Number:</span>
+<span class="font-mono font-semibold text-on-surface">FL-SMMC-LTC</span>
+</div>
+</div>
+</div>
+<div class="mt-4 pt-3 bg-surface-clinical rounded-lg p-2.5 flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-slate-500">Copay Obligation:</span>
+<span class="font-title-sm text-title-sm text-status-success font-bold">$0.00 / Visit</span>
+</div>
+</div>
+<!-- Payer Card 2: Waiver & Program Tier -->
+<div class="p-space-md rounded-xl bg-surface flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-sm text-label-sm text-slate-400 uppercase tracking-wider font-bold">Program &amp; Waiver Tier</span>
+<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-badge-teal-bg text-tertiary">TITLE XIX</span>
+</div>
+<div class="font-title-md text-title-md text-on-surface">FL iBudget Waiver / APD</div>
+<div class="text-xs font-semibold text-slate-500 mt-0.5">Agency for Persons with Disabilities</div>
+<div class="mt-4 space-y-2">
+<div class="flex justify-between items-center text-xs">
+<span class="text-slate-500">Waiver Cost Center:</span>
+<span class="font-semibold text-on-surface">iBudget Tier 1 Comprehensive</span>
+</div>
+<div class="flex justify-between items-center text-xs">
+<span class="text-slate-500">Annual Allotment:</span>
+<span class="font-semibold text-on-surface">$72,480.00 Authorized</span>
+</div>
+<div class="flex justify-between items-center text-xs">
+<span class="text-slate-500">Medicaid Sub-Category:</span>
+<span class="font-semibold text-on-surface">SSI Related Child</span>
+</div>
+</div>
+</div>
+<div class="mt-4 pt-3 bg-surface-clinical rounded-lg p-2.5 flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-slate-500">Benefit Max:</span>
+<span class="font-title-sm text-title-sm text-primary font-bold">Unlimited Medically Needy</span>
+</div>
+</div>
+<!-- Payer Card 3: Prior Authorization Summary -->
+<div class="p-space-md rounded-xl bg-surface flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-sm text-label-sm text-slate-400 uppercase tracking-wider font-bold">Prior Authorization (PA)</span>
+<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-badge-teal-bg text-tertiary">ACTIVE</span>
+</div>
+<div class="font-title-md text-title-md text-on-surface">PA #AUTH-2024-99214</div>
+<div class="text-xs font-semibold text-slate-500 mt-0.5">CPT 97153 (Tech), 97155 (BCBA Sup)</div>
+<div class="mt-4 space-y-2">
+<div class="flex justify-between items-center text-xs">
+<span class="text-slate-500">97153 Units (Direct):</span>
+<span class="font-semibold text-on-surface">48 Units / wk (12 hrs)</span>
+</div>
+<div class="flex justify-between items-center text-xs">
+<span class="text-slate-500">97155 Units (Sup):</span>
+<span class="font-semibold text-on-surface">8 Units / wk (2 hrs)</span>
+</div>
+<div class="flex justify-between items-center text-xs">
+<span class="text-slate-500">97156 Units (Parent):</span>
+<span class="font-semibold text-on-surface">4 Units / wk (1 hr)</span>
+</div>
+</div>
+</div>
+<div class="mt-4 pt-3 bg-surface-clinical rounded-lg p-2.5 flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-slate-500">Auth Validity:</span>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">12/01/24 - 11/30/25</span>
+</div>
+</div>
+<!-- Payer Card 4: Managed Care Coordinator & Assigned Case Manager -->
+<div class="p-space-md rounded-xl bg-surface flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-sm text-label-sm text-slate-400 uppercase tracking-wider font-bold">Assigned Case Manager</span>
+<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-surface-muted text-on-surface">SUNSHINE LTC</span>
+</div>
+<div class="font-title-md text-title-md text-on-surface">Sandra Gomez, LCSW</div>
+<div class="text-xs font-semibold text-slate-500 mt-0.5">Special Needs Clinical Liaison</div>
+<div class="mt-4 space-y-2">
+<div class="flex items-center gap-2 text-xs">
+<span class="material-symbols-outlined text-[15px] text-slate-400">call</span>
+<span class="font-semibold text-primary">(866) 796-0530 ext. 4192</span>
+</div>
+<div class="flex items-center gap-2 text-xs">
+<span class="material-symbols-outlined text-[15px] text-slate-400">mail</span>
+<span class="text-slate-600 truncate">sgomez@sunshinehealth.centene.com</span>
+</div>
+<div class="flex items-center gap-2 text-xs">
+<span class="material-symbols-outlined text-[15px] text-slate-400">fax</span>
+<span class="text-slate-600 font-mono">Fax: (877) 501-7231</span>
+</div>
+</div>
+</div>
+<div class="mt-4 pt-3 bg-surface-clinical rounded-lg p-2 flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-slate-500">Annual Review Due:</span>
+<span class="font-title-sm text-title-sm text-status-warning font-semibold">October 14, 2025</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Row: Clinical Guardianship & Statutory Compliance Vault -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg">
+<!-- Section 4: Clinical Guardianship & Emergency Contacts (7 cols) -->
+<div class="xl:col-span-7 bg-surface-clinical rounded-xl shadow-sm p-space-lg">
+<div class="flex items-center justify-between pb-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">contact_phone</span>
+</div>
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface">Clinical Guardianship &amp; Authorized Network</h2>
+<p class="font-label-sm text-label-sm text-on-surface-variant">FL Statute § 744 Legal Custody &amp; HIPAA Disclosure Authorization</p>
+</div>
+</div>
+<button class="inline-flex items-center gap-1 px-3 py-1 bg-surface hover:bg-surface-slate rounded-lg text-primary font-title-sm text-title-sm">
+<span class="material-symbols-outlined text-[16px]">person_add</span>
+<span>Add Contact</span>
+</button>
+</div>
+<!-- Guardian Stack -->
+<div class="space-y-3">
+<!-- Primary Guardian / DPOA -->
+<div class="p-space-md rounded-xl bg-surface flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div class="flex items-start gap-3">
+<div class="w-10 h-10 rounded-full bg-primary-fixed text-primary flex items-center justify-center font-bold text-sm">
+                AS
+              </div>
+<div>
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface font-bold">Ashly Smith</span>
+<span class="px-2 py-0.5 rounded bg-primary text-white font-label-sm text-label-sm font-semibold">Primary Guardian / Mother</span>
+<span class="px-2 py-0.5 rounded bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">DPOA &amp; Legal Signatory</span>
+</div>
+<div class="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-on-surface-variant">
+<span class="flex items-center gap-1 font-semibold text-primary">
+<span class="material-symbols-outlined text-[14px]">call</span> (305) 555-0192
+                  </span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">mail</span> ashly.smith@clientportal.care
+                  </span>
+<span class="flex items-center gap-1 text-slate-500">
+<span class="material-symbols-outlined text-[14px]">home</span> Same as Client Address
+                  </span>
+</div>
+<!-- Permission Pills -->
+<div class="mt-2 flex flex-wrap items-center gap-1.5">
+<span class="px-2 py-0.5 rounded bg-surface-clinical text-slate-600 text-[11px] font-medium flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-status-success">check</span> Medical Consent
+                  </span>
+<span class="px-2 py-0.5 rounded bg-surface-clinical text-slate-600 text-[11px] font-medium flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-status-success">check</span> Timesheet Sign-off
+                  </span>
+<span class="px-2 py-0.5 rounded bg-surface-clinical text-slate-600 text-[11px] font-medium flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-status-success">check</span> Client Portal Full Admin
+                  </span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-2 self-end md:self-center">
+<span class="px-2 py-1 rounded bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">Active Portal User</span>
+</div>
+</div>
+<!-- Secondary Emergency Contact / Father -->
+<div class="p-space-md rounded-xl bg-surface flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div class="flex items-start gap-3">
+<div class="w-10 h-10 rounded-full bg-secondary-fixed text-secondary flex items-center justify-center font-bold text-sm">
+                DR
+              </div>
+<div>
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface font-bold">David Rampling</span>
+<span class="px-2 py-0.5 rounded bg-surface-muted text-on-surface-variant font-label-sm text-label-sm font-semibold">Secondary Contact / Father</span>
+<span class="px-2 py-0.5 rounded bg-badge-blue-bg text-primary font-label-sm text-label-sm font-semibold">Emergency Pickup</span>
+</div>
+<div class="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-on-surface-variant">
+<span class="flex items-center gap-1 font-semibold text-on-surface">
+<span class="material-symbols-outlined text-[14px]">call</span> (305) 555-4410
+                  </span>
+<span class="flex items-center gap-1 text-slate-500">
+<span class="material-symbols-outlined text-[14px]">apartment</span> Work: (305) 555-8800 (City of Coral Gables)
+                  </span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-2 self-end md:self-center">
+<span class="font-label-sm text-label-sm text-slate-500">Tier 2 Escalation</span>
+</div>
+</div>
+<!-- Physician / Neurologist -->
+<div class="p-space-md rounded-xl bg-surface flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div class="flex items-start gap-3">
+<div class="w-10 h-10 rounded-full bg-badge-teal-bg text-tertiary flex items-center justify-center font-bold text-sm">
+                MC
+              </div>
+<div>
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface font-bold">Dr. Marcus Chen, MD</span>
+<span class="px-2 py-0.5 rounded bg-surface-container text-primary font-label-sm text-label-sm font-semibold">Pediatric Neurologist (PCP)</span>
+</div>
+<div class="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-on-surface-variant">
+<span>Nicklaus Children's Pediatric Neurology • NPI: 1982847102</span>
+<span class="text-slate-300">•</span>
+<span class="text-primary font-semibold">Clinic: (305) 662-8330</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-2 self-end md:self-center">
+<span class="px-2.5 py-1 rounded bg-surface-clinical text-slate-600 font-label-sm text-label-sm font-semibold">Rx Auth on File</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Section 5: Statutory Compliance & Audit Vault Metadata (5 cols) -->
+<div class="xl:col-span-5 bg-surface-clinical rounded-xl shadow-sm p-space-lg flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between pb-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-muted text-on-surface flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">policy</span>
+</div>
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface">Compliance &amp; Immutable Audit Vault</h2>
+<p class="font-label-sm text-label-sm text-on-surface-variant">FL AHCA 59A-8 &amp; 21 CFR Part 11 Electronic Signature Log</p>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">SHA-256 Intact</span>
+</div>
+<div class="mt-space-md space-y-space-sm">
+<!-- Regulatory Seal -->
+<div class="p-3 bg-surface rounded-lg flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-status-success/20 text-status-success flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">gavel</span>
+</div>
+<div class="min-w-0 flex-1">
+<div class="flex justify-between items-center">
+<span class="font-title-sm text-title-sm text-on-surface">Florida AHCA Rule 59G-4.089</span>
+<span class="font-label-sm text-label-sm text-status-success font-bold">COMPLIANT</span>
+</div>
+<p class="font-body-md text-body-md text-slate-500 text-xs">Behavioral Analysis Services Prior Authorization Standard met.</p>
+</div>
+</div>
+<!-- Hash Fingerprint -->
+<div class="p-3 bg-surface rounded-lg">
+<div class="flex justify-between items-center text-xs text-slate-400 font-label-sm text-label-sm mb-1 uppercase font-bold">
+<span>Cryptographic Dossier Hash</span>
+<span class="text-status-success font-semibold">Immutable Vault</span>
+</div>
+<div class="font-mono text-xs text-slate-700 bg-surface-clinical p-2 rounded truncate select-all">
+                sha256:7c92ba38f0d81e82813184cfb7d0a271b8e41bf8203c942
+              </div>
+</div>
+<!-- Reviewer Timestamp -->
+<div class="p-3 bg-surface rounded-lg space-y-2 text-xs">
+<div class="flex justify-between">
+<span class="text-slate-500">Last Clinical Audit:</span>
+<span class="font-semibold text-on-surface">Today, 09:15 AM EST</span>
+</div>
+<div class="flex justify-between">
+<span class="text-slate-500">Auditing Official:</span>
+<span class="font-semibold text-primary">Dr. Elena Rostova, BCBA-D</span>
+</div>
+<div class="flex justify-between">
+<span class="text-slate-500">Next Mandated Review:</span>
+<span class="font-semibold text-status-warning">March 28, 2025 (30-day cycle)</span>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-space-md pt-space-sm flex items-center justify-between">
+<div class="flex items-center gap-1.5 text-xs text-slate-400">
+<span class="material-symbols-outlined text-[16px]">lock</span>
+<span>256-bit AES at rest</span>
+</div>
+<button class="text-primary hover:underline font-title-sm text-title-sm flex items-center gap-1">
+<span>View Full Audit Trail</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+  function simulatePing() {
+    const btn = document.getElementById('btn-ping');
+    const icon = document.getElementById('ping-icon');
+    const label = document.getElementById('ping-label');
+    
+    if (!btn || !icon || !label) return;
+
+    btn.classList.add('opacity-75');
+    icon.classList.add('animate-spin');
+    label.innerText = 'Pinging Availity 270 Gateway...';
+
+    setTimeout(() => {
+      icon.classList.remove('animate-spin');
+      btn.classList.remove('opacity-75');
+      btn.classList.remove('bg-badge-blue-bg', 'text-primary');
+      btn.classList.add('bg-badge-teal-bg', 'text-tertiary');
+      icon.innerText = 'done_all';
+      label.innerText = '271 Active: Verified 100%';
+
+      setTimeout(() => {
+        btn.classList.remove('bg-badge-teal-bg', 'text-tertiary');
+        btn.classList.add('bg-badge-blue-bg', 'text-primary');
+        icon.innerText = 'cell_tower';
+        label.innerText = 'Run 270 Eligibility Ping';
+      }, 4000);
+    }, 1200);
+  }
+
+  function reCheckEligibility() {
+    simulatePing();
+  }
+</script></main></div></body></html>

@@ -17,8 +17,10 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 import uvicorn
 
-from clinical_core.db.database import get_connection, init_db
+from clinical_core.db.database import get_connection, get_db, init_db
+from clinical_core.db.mongodb import init_mongo_from_sqlite, mongo_health
 from clinical_core.api.routers import (
+    agents,
     referrals,
     care_maximizer,
     pcst,
@@ -44,6 +46,10 @@ from clinical_core.api.routers import (
     licensure,
     geocoding,
     nurse_rachel_ai,
+    calendar,
+    assessments,
+    supervision,
+    payroll,
     openui,
     auth,
     agency_settings,
@@ -59,8 +65,17 @@ async def lifespan(app: FastAPI):
         secret = os.environ.get("PCA_AUTH_SECRET", "")
         if not secret or secret == "pca-agency-os-dev-hmac-secret-2026" or len(secret) < 24:
             raise RuntimeError("PCA_AUTH_SECRET (>=24 chars) must be set when PCA_ENV=production.")
-    # Startup: ensure DB and default seed data are ready
+    # Startup: ensure DB and default seed data are ready, then idempotently seed MongoDB Atlas
     init_db()
+    try:
+        gen = get_db()
+        conn = next(gen)
+        try:
+            init_mongo_from_sqlite(conn)
+        finally:
+            gen.close()
+    except Exception:
+        init_mongo_from_sqlite(None)
     yield
     # Shutdown logic if needed
 
@@ -198,7 +213,8 @@ async def hipaa_user_action_audit_middleware(request: Request, call_next):
 
     return response
 
-# Mount all 24 modular routers
+# Mount all modular routers
+app.include_router(agents.router)
 app.include_router(referrals.router)
 app.include_router(care_maximizer.router)
 app.include_router(pcst.router)
@@ -224,6 +240,10 @@ app.include_router(icd10.router)
 app.include_router(licensure.router)
 app.include_router(geocoding.router)
 app.include_router(nurse_rachel_ai.router)
+app.include_router(calendar.router)
+app.include_router(assessments.router)
+app.include_router(supervision.router)
+app.include_router(payroll.router)
 app.include_router(openui.router)
 app.include_router(auth.router)
 app.include_router(agency_settings.router)
@@ -233,13 +253,23 @@ app.include_router(era_incidents.router)
 
 @app.get("/api/health")
 def api_health():
-    """Root API health check."""
+    """Root API health check including live MongoDB Atlas status."""
+    mh = mongo_health()
     return {
         "status": "HEALTHY",
         "service": "Personal Care Agency OS Backend API",
         "port": int(os.environ.get("PORT", os.environ.get("NURSE_RACHEL_API_PORT", "7005"))),
-        "modules_active": 30,
+        "modules_active": 35,
         "env": os.environ.get("PCA_ENV", "development"),
+        "database": "mongodb_atlas" if mh.get("connected") else "sqlite_fallback",
+        "mongodb": {
+            "connected": mh.get("connected", False),
+            "cluster": mh.get("cluster"),
+            "database": mh.get("database"),
+            "agents_count": mh.get("agents_count", 0),
+            "agent_memories_count": mh.get("agent_memories_count", 0),
+            "agent_engine_memory_docs": mh.get("agent_engine_memory_docs", 0),
+        },
     }
 
 

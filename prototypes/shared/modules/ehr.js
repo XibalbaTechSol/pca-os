@@ -22,7 +22,7 @@ export default {
   shortLabel: "Patient roster, chart, ICD-10, e-MAR & vitals",
   icon: "vitals",
   badge: "Clinical",
-  category: "Clinical & Care",
+  category: "Clinical Care",
 
   render(container, ctx = {}) {
     const s = getOSState();
@@ -72,15 +72,15 @@ export default {
         .join(" ").toLowerCase().replace(/"/g, "");
       return `
         <tr class="ehr-row" data-open-chart="${c.clientId}" data-search="${search}"
-            style="cursor:pointer;border-top:1px solid var(--nord5,#e5e9f0)">
+            style="cursor:pointer;border-top:1px solid var(--nord5,#EAECF0)">
           <td style="padding:9px 10px">
-            <strong style="color:var(--nord0,#2e3440)">${c.name}</strong>
+            <strong style="color:var(--nord0,#101828)">${c.name}</strong>
             <div class="muted" style="font-size:.68rem">DOB ${c.dob}</div>
           </td>
           <td style="padding:9px 10px"><code class="tnum">${c.mid || c.medicaidId}</code></td>
           <td style="padding:9px 10px;font-size:.74rem">${c.program}</td>
           <td style="padding:9px 10px;font-size:.74rem">
-            <strong class="tnum" style="color:var(--nord10,#5e81ac)">${dx.code}</strong>
+            <strong class="tnum" style="color:var(--nord10,#1570EF)">${dx.code}</strong>
             <span class="muted"> · ${(c.diagnoses || []).length} active</span>
           </td>
           <td style="padding:9px 10px;font-size:.73rem">${c.assignedPcw ? c.assignedPcw.split(" (")[0] : "Unassigned"}</td>
@@ -91,11 +91,11 @@ export default {
 
     container.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:14px;width:100%">
-        <nord-card padding="m" style="background:#fff;border:1px solid var(--nord4,#d8dee9)">
+        <nord-card padding="m" style="background:#fff;border:1px solid var(--nord4,#EAECF0)">
           <div class="row between" style="flex-wrap:wrap;gap:12px">
             <div>
               <span class="badge-ai">${icon("vitals")} Electronic Health Record · Patient Roster</span>
-              <h2 style="margin:4px 0 2px;font-size:1.25rem;color:var(--nord0,#2e3440)">Active Patient Charts</h2>
+              <h2 style="margin:4px 0 2px;font-size:1.25rem;color:var(--nord0,#101828)">Active Patient Charts</h2>
               <p class="muted" style="margin:0;font-size:.78rem">${clientList.length} longitudinal charts · select a patient to open their clinical record.</p>
             </div>
             <div style="min-width:220px;flex:1;max-width:340px">
@@ -110,19 +110,19 @@ export default {
             ${chips.map((k) => `
               <button type="button" class="ehr-filter" data-filter="${k}"
                 style="font:inherit;font-size:.72rem;font-weight:600;cursor:pointer;padding:4px 11px;border-radius:999px;
-                       border:1px solid ${k === filter ? "var(--nord10,#5e81ac)" : "var(--nord4,#d8dee9)"};
+                       border:1px solid ${k === filter ? "var(--nord10,#1570EF)" : "var(--nord4,#EAECF0)"};
                        background:${k === filter ? "var(--rachel-ai-bg)" : "#fff"};
-                       color:${k === filter ? "var(--rachel-ai)" : "var(--nord3,#4c566a)"}">
+                       color:${k === filter ? "var(--rachel-ai)" : "var(--nord3,#667085)"}">
                 ${k} (${counts[k]})
               </button>`).join("")}
           </div>
         </nord-card>
 
-        <nord-card padding="s" style="background:#fff;border:1px solid var(--nord4,#d8dee9)">
+        <nord-card padding="s" style="background:#fff;border:1px solid var(--nord4,#EAECF0)">
           <div style="overflow-x:auto">
             <table style="width:100%;border-collapse:collapse;font-size:.78rem">
               <thead>
-                <tr style="text-align:left;color:var(--nord3,#4c566a);font-size:.68rem;text-transform:uppercase;letter-spacing:.04em">
+                <tr style="text-align:left;color:var(--nord3,#667085);font-size:.68rem;text-transform:uppercase;letter-spacing:.04em">
                   <th style="padding:8px 10px">Patient</th>
                   <th style="padding:8px 10px">Medicaid MID</th>
                   <th style="padding:8px 10px">Program</th>
@@ -184,7 +184,7 @@ export default {
     const s = getOSState();
     container.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:14px;width:100%">
-        <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
+        <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0)">
           <div class="row" style="gap:8px;margin-bottom:10px">
             <nord-button size="s" variant="plain" id="btn-ehr-back">${icon("route")}&nbsp;Patient List</nord-button>
             <div class="row" style="gap:6px;flex-wrap:wrap">
@@ -197,11 +197,11 @@ export default {
           <div class="row between" style="flex-wrap:wrap;gap:12px">
             <div>
               <span class="badge-ai">${icon("vitals")} Electronic Health Record · Certified Stage 3 EHR</span>
-              <h2 style="margin:4px 0 2px;font-size:1.25rem;color:var(--nord0,#2e3440)">
+              <h2 style="margin:4px 0 2px;font-size:1.25rem;color:var(--nord0,#101828)">
                 ${rec.name} · Longitudinal Clinical Patient Chart
               </h2>
-              <p class="muted" style="margin:0;font-size:.78rem;color:var(--nord3,#4c566a)">
-                DOB: <strong>${rec.dob}</strong> · Medicaid MID: <code class="tnum" style="background:var(--nord6,#eceff4);padding:1px 5px;border-radius:4px">${rec.mid || rec.medicaidId}</code> · Program: <strong>${rec.program}</strong>
+              <p class="muted" style="margin:0;font-size:.78rem;color:var(--nord3,#667085)">
+                DOB: <strong>${rec.dob}</strong> · Medicaid MID: <code class="tnum" style="background:var(--nord6,#F9FAFB);padding:1px 5px;border-radius:4px">${rec.mid || rec.medicaidId}</code> · Program: <strong>${rec.program}</strong>
               </p>
             </div>
             <div class="row" style="gap:6px;align-items:center">
@@ -216,47 +216,47 @@ export default {
             </div>
           </div>
 
-          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:10px;margin-top:14px;padding:10px;background:var(--nord6,#eceff4);border-radius:6px;border:1px solid var(--nord5,#e5e9f0);font-size:.75rem">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:10px;margin-top:14px;padding:10px;background:var(--nord6,#F9FAFB);border-radius:6px;border:1px solid var(--nord5,#EAECF0);font-size:.75rem">
             <div>
-              <span style="font-size:.66rem;font-weight:700;color:var(--nord3,#4c566a);text-transform:uppercase">Allergies</span>
-              <div style="font-weight:700;color:var(--nord11,#bf616a)">${rec.allergies || "No Known Drug Allergies (NKDA)"}</div>
+              <span style="font-size:.66rem;font-weight:700;color:var(--nord3,#667085);text-transform:uppercase">Allergies</span>
+              <div style="font-weight:700;color:var(--nord11,#B42318)">${rec.allergies || "No Known Drug Allergies (NKDA)"}</div>
             </div>
             <div>
-              <span style="font-size:.66rem;font-weight:700;color:var(--nord3,#4c566a);text-transform:uppercase">Code Status</span>
-              <div style="font-weight:700;color:var(--nord10,#5e81ac)">${rec.codeStatus || "Full Code"}</div>
+              <span style="font-size:.66rem;font-weight:700;color:var(--nord3,#667085);text-transform:uppercase">Code Status</span>
+              <div style="font-weight:700;color:var(--nord10,#1570EF)">${rec.codeStatus || "Full Code"}</div>
             </div>
             <div>
-              <span style="font-size:.66rem;font-weight:700;color:var(--nord3,#4c566a);text-transform:uppercase">Blood Pressure</span>
+              <span style="font-size:.66rem;font-weight:700;color:var(--nord3,#667085);text-transform:uppercase">Blood Pressure</span>
               <div class="tnum" style="font-weight:700">${rec.vitals.bp}</div>
             </div>
             <div>
-              <span style="font-size:.66rem;font-weight:700;color:var(--nord3,#4c566a);text-transform:uppercase">Heart Rate / SpO2</span>
+              <span style="font-size:.66rem;font-weight:700;color:var(--nord3,#667085);text-transform:uppercase">Heart Rate / SpO2</span>
               <div class="tnum" style="font-weight:700">${rec.vitals.hr} · ${rec.vitals.spo2}</div>
             </div>
             <div>
-              <span style="font-size:.66rem;font-weight:700;color:var(--nord3,#4c566a);text-transform:uppercase">Fall Risk</span>
-              <div style="font-weight:700;color:var(--nord11,#bf616a)">${rec.fallRisk || "Screen on next visit"}</div>
+              <span style="font-size:.66rem;font-weight:700;color:var(--nord3,#667085);text-transform:uppercase">Fall Risk</span>
+              <div style="font-weight:700;color:var(--nord11,#B42318)">${rec.fallRisk || "Screen on next visit"}</div>
             </div>
             <div>
-              <span style="font-size:.66rem;font-weight:700;color:var(--nord3,#4c566a);text-transform:uppercase">F2F Compliance</span>
-              <div style="font-weight:700;color:var(--nord14,#a3be8c)">${rec.f2fStatus}</div>
+              <span style="font-size:.66rem;font-weight:700;color:var(--nord3,#667085);text-transform:uppercase">F2F Compliance</span>
+              <div style="font-weight:700;color:var(--nord14,#027A48)">${rec.f2fStatus}</div>
             </div>
           </div>
         </nord-card>
 
         <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">
           <div style="display:flex;flex-direction:column;gap:14px">
-            <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
+            <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0)">
               <div class="row between" style="margin-bottom:10px">
                 <span class="badge-ai">${icon("wound")} ICD-10-CM Clinical Diagnoses</span>
                 <nord-badge variant="highlight">${rec.diagnoses.length} Active</nord-badge>
               </div>
               <div style="display:flex;flex-direction:column;gap:6px">
                 ${rec.diagnoses.map((d, i) => `
-                  <div style="padding:8px 10px;border:1px solid var(--nord5,#e5e9f0);border-radius:6px;background:${i === 0 ? "rgba(94, 129, 172, 0.05)" : "#ffffff"};display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.76rem">
+                  <div style="padding:8px 10px;border:1px solid var(--nord5,#EAECF0);border-radius:6px;background:${i === 0 ? "rgba(94, 129, 172, 0.05)" : "#ffffff"};display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.76rem">
                     <div>
-                      <strong class="tnum" style="color:var(--nord10,#5e81ac);font-size:.82rem">${d.code}</strong>
-                      <div style="color:var(--nord0,#2e3440);margin-top:2px">${d.desc}</div>
+                      <strong class="tnum" style="color:var(--nord10,#1570EF);font-size:.82rem">${d.code}</strong>
+                      <div style="color:var(--nord0,#101828);margin-top:2px">${d.desc}</div>
                     </div>
                     <span class="chip ${i === 0 ? "info" : ""}">${i === 0 ? "Primary Dx" : "Secondary"}</span>
                   </div>`).join("")}
@@ -264,7 +264,7 @@ export default {
             </nord-card>
 
             <!-- Track 2: Interactive e-MAR (Electronic Medication Administration Record) & High-Risk Med Sentinel -->
-            <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
+            <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0)">
               <div class="row between" style="margin-bottom:8px;flex-wrap:wrap;gap:6px">
                 <div>
                   <span class="badge-ai">${icon("pill")} Interactive e-MAR &amp; Medication Sentinel</span>
@@ -278,9 +278,9 @@ export default {
                 ${["all", "morning", "evening"].map((sh) => `
                   <button type="button" class="nr-emar-shift-btn" data-shift-filter="${sh}"
                           style="font:inherit;font-size:.70rem;font-weight:600;padding:3px 9px;border-radius:999px;cursor:pointer;
-                                 border:1px solid ${(s.eMarState?.selectedShift || "all") === sh ? "var(--nord10,#5e81ac)" : "var(--nord4,#d8dee9)"};
+                                 border:1px solid ${(s.eMarState?.selectedShift || "all") === sh ? "var(--nord10,#1570EF)" : "var(--nord4,#EAECF0)"};
                                  background:${(s.eMarState?.selectedShift || "all") === sh ? "var(--rachel-ai-bg)" : "#fff"};
-                                 color:${(s.eMarState?.selectedShift || "all") === sh ? "var(--rachel-ai)" : "var(--nord3,#4c566a)"}">
+                                 color:${(s.eMarState?.selectedShift || "all") === sh ? "var(--rachel-ai)" : "var(--nord3,#667085)"}">
                     ${sh === "all" ? "All Shifts" : sh === "morning" ? "Morning 08:00 AM" : "Evening 08:00 PM"}
                   </button>
                 `).join("")}
@@ -290,17 +290,17 @@ export default {
                 <!-- Arthur Kowalski High-Risk Eliquis Anticoagulant Sentinel Card -->
                 <div style="padding:10px;border-radius:6px;background:#fef2f2;border:1px solid #fecaca;margin-bottom:10px;font-size:.74rem">
                   <div class="row between" style="margin-bottom:4px">
-                    <strong style="color:#991b1b;font-size:.78rem">🛡️ High-Risk Anticoagulant Sentinel: Eliquis (apixaban) 5mg BID</strong>
+                    <strong style="color:#991b1b;font-size:.78rem"> High-Risk Anticoagulant Sentinel: Eliquis (apixaban) 5mg BID</strong>
                     <nord-badge variant="danger">Hemorrhage Precaution</nord-badge>
                   </div>
                   <div style="color:#7f1d1d;line-height:1.4;margin-bottom:6px">
                     Client has Atrial Fibrillation (I48.91). Under Wis. Admin. Code § DHS 107.112, PCWs prompt self-administration. <strong>Mandatory Safety Checkpoints:</strong>
                   </div>
                   <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;font-size:.70rem;color:#374151">
-                    <div>✅ Electric safety razor only (No blades)</div>
-                    <div>✅ Gait belt pivot transfer mandatory</div>
-                    <div>✅ Inspect for skin ecchymosis/petechiae</div>
-                    <div>✅ Verbal self-admin confirmation</div>
+                    <div> Electric safety razor only (No blades)</div>
+                    <div> Gait belt pivot transfer mandatory</div>
+                    <div> Inspect for skin ecchymosis/petechiae</div>
+                    <div> Verbal self-admin confirmation</div>
                   </div>
                 </div>
               ` : ""}
@@ -308,9 +308,9 @@ export default {
               <!-- Medication Administration Entries -->
               <div style="display:flex;flex-direction:column;gap:8px">
                 ${(s.eMarState?.medicationLogs || []).filter((m) => m.clientId === rec.clientId && ((s.eMarState?.selectedShift || "all") === "all" || m.shift === (s.eMarState?.selectedShift || "all"))).map((m) => `
-                  <div style="padding:10px;border-radius:6px;border:1px solid ${m.highRiskSentinel ? "#fca5a5" : "var(--nord4,#d8dee9)"};background:${m.highRiskSentinel ? "#fff5f5" : "var(--nord6,#eceff4)"};font-size:.74rem">
+                  <div style="padding:10px;border-radius:6px;border:1px solid ${m.highRiskSentinel ? "#fca5a5" : "var(--nord4,#EAECF0)"};background:${m.highRiskSentinel ? "#fff5f5" : "var(--nord6,#F9FAFB)"};font-size:.74rem">
                     <div class="row between" style="margin-bottom:4px">
-                      <strong style="color:var(--nord0,#2e3440);font-size:.8rem">${m.medName}</strong>
+                      <strong style="color:var(--nord0,#101828);font-size:.8rem">${m.medName}</strong>
                       <span class="chip ${m.status === "PROMPTED_TAKEN" ? "success" : m.status === "PENDING" ? "warn" : "danger"}">
                         ${m.status === "PROMPTED_TAKEN" ? `Taken (${m.promptTime})` : m.status === "PENDING" ? "Scheduled" : m.status}
                       </span>
@@ -348,40 +348,40 @@ export default {
           </div>
 
           <div style="display:flex;flex-direction:column;gap:14px">
-            <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
+            <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0)">
               <div class="row between" style="margin-bottom:10px">
                 <span class="badge-ai">${icon("spark")} Nurse Rachel AI Clinical Scribe</span>
                 <nord-badge variant="success">Wis. DHS 107.112 Compliant</nord-badge>
               </div>
               <div style="margin-bottom:12px">
-                <strong style="font-size:.78rem;display:block;margin-bottom:4px;color:var(--nord1,#3b4252)">RN Supervisory Bedside Assessment Note:</strong>
-                <div style="padding:10px;border-radius:6px;background:var(--nord6,#eceff4);font-size:.75rem;line-height:1.5;color:var(--nord0,#2e3440);border:1px solid var(--nord5,#e5e9f0)">
+                <strong style="font-size:.78rem;display:block;margin-bottom:4px;color:var(--nord1,#344054)">RN Supervisory Bedside Assessment Note:</strong>
+                <div style="padding:10px;border-radius:6px;background:var(--nord6,#F9FAFB);font-size:.75rem;line-height:1.5;color:var(--nord0,#101828);border:1px solid var(--nord5,#EAECF0)">
                   ${rec.rawNurseNotes}
                 </div>
               </div>
               <div>
-                <strong style="font-size:.78rem;display:block;margin-bottom:4px;color:var(--nord10,#5e81ac)">Nurse Rachel Synthesized Medical Necessity Justification:</strong>
-                <div style="padding:10px;border-radius:6px;background:rgba(94, 129, 172, 0.08);border:1px solid rgba(94, 129, 172, 0.25);font-size:.75rem;line-height:1.5;color:var(--nord0,#2e3440)">
+                <strong style="font-size:.78rem;display:block;margin-bottom:4px;color:var(--nord10,#1570EF)">Nurse Rachel Synthesized Medical Necessity Justification:</strong>
+                <div style="padding:10px;border-radius:6px;background:rgba(94, 129, 172, 0.08);border:1px solid rgba(94, 129, 172, 0.25);font-size:.75rem;line-height:1.5;color:var(--nord0,#101828)">
                   ${rec.aiSummarizedNarrative}
                 </div>
               </div>
             </nord-card>
 
-            <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
+            <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0)">
               <div class="row between" style="margin-bottom:10px">
                 <span class="badge-ai">${icon("clock")} Clinical Encounters &amp; Regulatory Milestones</span>
                 <nord-badge variant="neutral">Audit Ready</nord-badge>
               </div>
               <div style="display:flex;flex-direction:column;gap:8px;font-size:.75rem">
-                <div class="row between" style="padding:7px 10px;border-radius:5px;border:1px solid var(--nord5,#e5e9f0);background:#fff">
+                <div class="row between" style="padding:7px 10px;border-radius:5px;border:1px solid var(--nord5,#EAECF0);background:#fff">
                   <div><strong>Physician 30-Day Face-to-Face Visit</strong><div class="muted">${rec.physician}</div></div>
                   <span class="chip success">${rec.f2fDate}</span>
                 </div>
-                <div class="row between" style="padding:7px 10px;border-radius:5px;border:1px solid var(--nord5,#e5e9f0);background:#fff">
+                <div class="row between" style="padding:7px 10px;border-radius:5px;border:1px solid var(--nord5,#EAECF0);background:#fff">
                   <div><strong>RN 60-Day In-Person Supervisory Evaluation</strong><div class="muted">${rec.assignedRn || "Patricia Nolan, RN, BSN"}</div></div>
                   <span class="chip info">Current · Due in 28d</span>
                 </div>
-                <div class="row between" style="padding:7px 10px;border-radius:5px;border:1px solid var(--nord5,#e5e9f0);background:#fff">
+                <div class="row between" style="padding:7px 10px;border-radius:5px;border:1px solid var(--nord5,#EAECF0);background:#fff">
                   <div><strong>PCW Care Plan Delivery &amp; Delegated Tasks</strong><div class="muted">${rec.assignedPcw}</div></div>
                   <span class="chip success">Active Weekly</span>
                 </div>
@@ -389,11 +389,11 @@ export default {
             </nord-card>
 
             <!-- STATUTORY FORMS GENERATOR (1-CLICK AUTOFILL FROM EHR) -->
-            <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9);border-top:3px solid #2563eb">
+            <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0);border-top:3px solid #2563eb">
               <div class="row between" style="margin-bottom:10px;flex-wrap:wrap;gap:8px">
                 <div>
                   <span class="badge-ai">${icon("doc")} Statutory State &amp; CMS Form Generator</span>
-                  <h3 style="margin:2px 0 0;font-size:1.02rem;color:var(--nord0,#2e3440)">Autofill Official Government Forms from ${rec.name}'s Chart</h3>
+                  <h3 style="margin:2px 0 0;font-size:1.02rem;color:var(--nord0,#101828)">Autofill Official Government Forms from ${rec.name}'s Chart</h3>
                   <p class="muted" style="margin:0;font-size:.72rem">1-click populate patient demographics, ICD-10 codes, physician orders, and Lakeshore Health agency profile into authentic state AcroForms.</p>
                 </div>
                 <nord-badge variant="success">10 Forms Ready</nord-badge>
@@ -447,16 +447,16 @@ export default {
             </nord-card>
 
             <!-- Patient Document Vault & Sealed Statutory Records -->
-            <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
+            <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0)">
               <div class="row between" style="margin-bottom:10px">
                 <span class="badge-ai">${icon("doc")} Patient Vault &amp; Sealed Statutory Records</span>
                 <nord-badge variant="highlight">${(rec.savedFiles || []).length} Sealed</nord-badge>
               </div>
               <div style="display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto">
                 ${(rec.savedFiles || []).map((f) => `
-                  <div style="padding:8px 10px;border:1px solid var(--nord5,#e5e9f0);border-radius:6px;background:#ffffff;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.74rem">
+                  <div style="padding:8px 10px;border:1px solid var(--nord5,#EAECF0);border-radius:6px;background:#ffffff;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.74rem">
                     <div style="min-width:0;flex:1">
-                      <strong style="color:var(--nord0,#2e3440);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${f.name}">${f.name}</strong>
+                      <strong style="color:var(--nord0,#101828);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${f.name}">${f.name}</strong>
                       <div class="muted" style="font-size:.68rem">${f.type} · ${f.date || f.uploadedAt || "Sealed"}</div>
                     </div>
                     <button

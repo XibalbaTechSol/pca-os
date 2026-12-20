@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from clinical_core.db.database import get_db
+from clinical_core.db.mongodb import get_mongo_db, is_mongo_available, serialize_doc, serialize_docs, utcnow_iso
 
 router = APIRouter(prefix="/api/contacts", tags=["Directory Contacts"])
 
@@ -185,7 +186,17 @@ def list_contacts(
     label: Optional[str] = None,
     db: sqlite3.Connection = Depends(get_db),
 ):
-    """List all directory contacts with Insightly-style labels and entity links."""
+    """List all directory contacts (MongoDB Atlas primary) with Insightly-style labels and entity links."""
+    if not label and is_mongo_available():
+        mdb = get_mongo_db()
+        if mdb is not None:
+            q = {"category": category} if category else {}
+            docs = serialize_docs(list(mdb["contacts"].find(q).sort("name", 1)))
+            cur = db.cursor()
+            cur.execute("SELECT DISTINCT label FROM contact_labels ORDER BY label ASC")
+            all_labels = [r["label"] for r in cur.fetchall()]
+            return {"source": "mongodb", "total": len(docs), "contacts": docs, "all_labels": all_labels}
+
     cur = db.cursor()
     if label:
         cur.execute(
@@ -204,12 +215,19 @@ def list_contacts(
     rows = _hydrate_contacts(cur, [dict(r) for r in cur.fetchall()])
     cur.execute("SELECT DISTINCT label FROM contact_labels ORDER BY label ASC")
     all_labels = [r["label"] for r in cur.fetchall()]
-    return {"total": len(rows), "contacts": rows, "all_labels": all_labels}
+    return {"source": "sqlite", "total": len(rows), "contacts": rows, "all_labels": all_labels}
 
 
 @router.get("/{contact_id}")
 def get_contact(contact_id: str, db: sqlite3.Connection = Depends(get_db)):
     """Retrieve details, labels, and entity links for a specific contact."""
+    if is_mongo_available():
+        mdb = get_mongo_db()
+        if mdb is not None:
+            doc = mdb["contacts"].find_one({"id": contact_id})
+            if doc:
+                return serialize_doc(doc)
+
     cur = db.cursor()
     cur.execute("SELECT * FROM contacts WHERE id = ?", (contact_id,))
     row = cur.fetchone()
@@ -220,9 +238,29 @@ def get_contact(contact_id: str, db: sqlite3.Connection = Depends(get_db)):
 
 @router.post("", status_code=201)
 def create_contact(payload: ContactCreatePayload, db: sqlite3.Connection = Depends(get_db)):
-    """Add a new contact with optional initial labels."""
+    """Add a new contact with optional initial labels (MongoDB Atlas primary)."""
     contact_id = f"cont-{uuid.uuid4().hex[:8]}"
-    now = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    now = utcnow_iso()
+    doc = {
+        "id": contact_id,
+        "name": payload.name,
+        "category": payload.category,
+        "role": payload.role,
+        "organization": payload.organization,
+        "phone": payload.phone,
+        "fax": payload.fax,
+        "email": payload.email,
+        "address": payload.address,
+        "notes": payload.notes,
+        "labels": [l.strip() for l in (payload.labels or []) if l.strip()],
+        "created_at": now,
+    }
+
+    if is_mongo_available():
+        mdb = get_mongo_db()
+        if mdb is not None:
+            mdb["contacts"].insert_one(dict(doc))
+            return {"status": "SUCCESS", "source": "mongodb", "id": contact_id, "name": payload.name, "created_at": now, "contact": doc}
 
     cur = db.cursor()
     cur.execute(
@@ -245,7 +283,7 @@ def create_contact(payload: ContactCreatePayload, db: sqlite3.Connection = Depen
             )
     db.commit()
 
-    return {"status": "SUCCESS", "id": contact_id, "name": payload.name, "created_at": now}
+    return {"status": "SUCCESS", "source": "sqlite", "id": contact_id, "name": payload.name, "created_at": now, "contact": doc}
 
 
 @router.post("/{contact_id}/labels", status_code=201)
@@ -377,10 +415,21 @@ def delete_contact_note(contact_id: str, note_id: str, db: sqlite3.Connection = 
 
 @router.delete("/{contact_id}")
 def delete_contact(contact_id: str, db: sqlite3.Connection = Depends(get_db)):
-    """Remove a contact and its labels/links from the agency directory."""
+    """Remove a contact and its labels/links from the agency directory (MongoDB Atlas primary)."""
+    if is_mongo_available():
+        mdb = get_mongo_db()
+        if mdb is not None:
+            mdb["contacts"].delete_one({"id": contact_id})
+            cur = db.cursor()
+            cur.execute("DELETE FROM contact_labels WHERE contact_id = ?", (contact_id,))
+            cur.execute("DELETE FROM contact_links WHERE contact_id = ?", (contact_id,))
+            cur.execute("DELETE FROM contacts WHERE id = ?", (contact_id,))
+            db.commit()
+            return {"status": "SUCCESS", "source": "mongodb", "id": contact_id}
+
     cur = db.cursor()
     cur.execute("DELETE FROM contact_labels WHERE contact_id = ?", (contact_id,))
     cur.execute("DELETE FROM contact_links WHERE contact_id = ?", (contact_id,))
     cur.execute("DELETE FROM contacts WHERE id = ?", (contact_id,))
     db.commit()
-    return {"status": "SUCCESS", "id": contact_id}
+    return {"status": "SUCCESS", "source": "sqlite", "id": contact_id}

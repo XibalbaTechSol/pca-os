@@ -223,7 +223,7 @@ export default {
   shortLabel: "CMS NPPES Lookup & 1-Click Provider Auto-Fill",
   icon: "users",
   badge: "NPPES",
-  category: "Operations & Compliance",
+  category: "Quality & Compliance",
 
   render(container, ctx = {}) {
     const s = getOSState();
@@ -344,7 +344,7 @@ export default {
               validateLuhnNpi(ns.query.trim()) ? `
                 <span class="chip success" style="font-size:.68rem">✓ NPI ${ns.query.trim()} passes CMS Luhn Check Digit Formula</span>
               ` : `
-                <span class="chip danger" style="font-size:.68rem">⚠ NPI ${ns.query.trim()} fails Luhn check-digit verification</span>
+                <span class="chip danger" style="font-size:.68rem"> NPI ${ns.query.trim()} fails Luhn check-digit verification</span>
               `
             ) : `
               <span class="muted" style="font-size:.68rem">Enter a 10-digit number to run check-digit formula</span>
@@ -387,7 +387,7 @@ export default {
 
           ${ns.errorMessage ? `
             <nord-card padding="m" style="background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:.82rem">
-              ${icon("alert") || "⚠"} ${ns.errorMessage}
+              ${icon("alert") || ""} ${ns.errorMessage}
             </nord-card>
           ` : ns.searched && !ns.loading && ns.results.length === 0 ? `
             <nord-card padding="m" style="background:#f8fafc;border:1px solid #e2e8f0;color:#475569;font-size:.82rem">
@@ -438,7 +438,7 @@ export default {
                     </div>
                     ${p.clientAssociation ? `
                       <div style="margin-top:4px;padding-top:4px;border-top:1px dashed #cbd5e1;color:#0369a1;font-weight:600;font-size:.70rem">
-                        🔗 Clinical Link: ${p.clientAssociation}
+                         Clinical Link: ${p.clientAssociation}
                       </div>
                     ` : ""}
                   </div>

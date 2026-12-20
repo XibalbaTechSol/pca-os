@@ -353,6 +353,23 @@ CREATE TABLE IF NOT EXISTS exclusion_screens (
     screened_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS clinical_notes (
+    id TEXT PRIMARY KEY,
+    client_id TEXT NOT NULL REFERENCES clients(id),
+    client_name TEXT NOT NULL,
+    note_type TEXT NOT NULL DEFAULT 'SOAP',
+    author_name TEXT NOT NULL,
+    author_role TEXT,
+    subjective TEXT DEFAULT '',
+    objective TEXT DEFAULT '',
+    assessment TEXT DEFAULT '',
+    plan TEXT DEFAULT '',
+    visit_date TEXT,
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_clinical_notes_client ON clinical_notes (client_id);
+CREATE INDEX IF NOT EXISTS idx_clinical_notes_author ON clinical_notes (author_name);
+
 CREATE TABLE IF NOT EXISTS nurse_rachel_chat_log (
     id TEXT PRIMARY KEY,
     session_id TEXT,

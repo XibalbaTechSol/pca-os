@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Rubik:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "sidebar-surface": "#0F172A", "surface-container-lowest": "#ffffff", "tertiary-fixed": "#6ffbbe", "surface": "#f8f9ff", "on-secondary-container": "#345383", "surface-container": "#e5eeff", "outline": "#717786", "primary": "#005ab6", "on-secondary-fixed": "#001b3d", "secondary-container": "#a9c7ff", "inverse-surface": "#213145", "sidebar-navy": "#1E293B", "on-secondary": "#ffffff", "on-primary": "#ffffff", "tertiary-fixed-dim": "#4edea3", "on-surface": "#0b1c30", "on-tertiary-fixed": "#002113", "outline-variant": "#c1c6d7", "border-strong": "#CBD5E1", "on-surface-variant": "#414754", "secondary": "#405f90", "error": "#ba1a1a", "on-error": "#ffffff", "tertiary-container": "#00855b", "on-error-container": "#93000a", "on-tertiary": "#ffffff", "primary-container": "#0072e4", "secondary-fixed-dim": "#a9c7ff", "primary-fixed": "#d7e3ff", "inverse-primary": "#abc7ff", "surface-container-low": "#eff4ff", "surface-tint": "#005cbb", "secondary-fixed": "#d6e3ff", "border-subtle": "#E2E8F0", "on-primary-fixed-variant": "#00458f", "primary-fixed-dim": "#abc7ff", "badge-amber-bg": "#FEF3C7", "status-success": "#10B981", "surface-muted": "#F1F5F9", "badge-teal-bg": "#E6FBF5", "status-info": "#0080FF", "on-tertiary-fixed-variant": "#005236", "surface-container-highest": "#d3e4fe", "surface-container-high": "#dce9ff", "on-secondary-fixed-variant": "#274777", "status-warning": "#F59E0B", "badge-red-bg": "#FEE2E2", "error-container": "#ffdad6", "on-background": "#0b1c30", "surface-dim": "#cbdbf5", "status-alert": "#EF4444", "inverse-on-surface": "#eaf1ff", "on-primary-fixed": "#001b3f", "surface-bright": "#f8f9ff", "on-primary-container": "#fefcff", "surface-slate": "#F8FAFC", "tertiary": "#006947", "surface-variant": "#d3e4fe", "background": "#f8f9ff", "badge-blue-bg": "#E8F2FD", "surface-clinical": "#FFFFFF", "on-tertiary-container": "#f5fff6" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "margin-lg": "2rem", "space-sm": "0.5rem", "gutter": "1rem", "space-2xl": "3rem", "space-xs": "0.25rem", "gutter-md": "1.5rem", "space-md": "1rem", "margin": "1rem", "space-lg": "1.5rem", "margin-md": "1.5rem", "space-xl": "2rem" }, "fontFamily": { "headline-lg-mobile": ["Rubik"], "headline-xl-mobile": ["Rubik"], "metric-display-sm": ["Rubik"], "headline-md": ["Rubik"], "metric-display": ["Rubik"], "label-sm": ["Inter"], "table-data": ["Inter"], "title-md": ["Inter"], "label-md": ["Inter"], "body-lg": ["Inter"], "title-sm": ["Inter"], "headline-xl": ["Rubik"], "body-md": ["Inter"], "headline-lg": ["Rubik"] }, "fontSize": { "headline-lg-mobile": ["20px", { "lineHeight": "28px", "fontWeight": "600" }], "headline-xl-mobile": ["26px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "metric-display-sm": ["28px", { "lineHeight": "34px", "fontWeight": "600" }], "headline-md": ["18px", { "lineHeight": "24px", "fontWeight": "500" }], "metric-display": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }], "table-data": ["13px", { "lineHeight": "18px", "fontWeight": "400" }], "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }], "body-lg": ["15px", { "lineHeight": "22px", "fontWeight": "400" }], "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }], "headline-xl": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "body-md": ["13px", { "lineHeight": "20px", "fontWeight": "400" }], "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }] } } } }</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-sidebar-surface z-50 flex flex-col justify-between text-slate-300 shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col flex-1 overflow-y-auto"><div class="px-space-md py-space-md border-b border-slate-800/80"><div class="flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded-lg bg-status-info flex items-center justify-center text-on-primary font-headline-md text-headline-md">C</div><span class="font-headline-md text-headline-md tracking-tight font-bold text-white">CareOS</span></div><span class="px-space-xs py-0.5 rounded text-[10px] font-bold tracking-wider uppercase bg-primary-container/20 text-secondary-fixed border border-primary-container/40">AGENCY</span></div><div class="mt-space-md bg-sidebar-navy/60 rounded-lg p-space-sm border border-slate-700/50"><div class="flex items-center justify-between"><div class="flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-status-success"></span><span class="text-xs font-semibold text-white truncate max-w-[170px]">Arriaga Care Partners - Miami</span></div><span class="material-symbols-outlined text-slate-400 text-[18px]">unfold_more</span></div><div class="mt-1 flex items-center justify-between text-[11px] text-slate-400"><span class="font-label-sm">AHCA #29999482</span><span>Miami South HQ</span></div></div></div><nav class="flex-1 px-space-sm py-space-md space-y-space-md" data-active-classes="bg-status-info text-white font-semibold shadow-sm"><div class="space-y-1"><div class="px-space-sm text-[10px] font-bold uppercase tracking-wider text-slate-500">Operations &amp; Care</div><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-all" data-path="dashboard" href="#"><span class="text-body-md">Dashboard</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-all" data-path="shift-dispatch" href="#"><span class="text-body-md">Shift Dispatch</span><span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-primary-container text-white">18 Visits</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-all" data-path="client-dossiers" href="#"><span class="text-body-md">Client Dossiers</span></a><a aria-current="page" class="flex items-center justify-between px-space-sm py-2 rounded-lg transition-all bg-status-info text-white font-semibold shadow-sm" data-path="guardian-telephony-hub" href="#"><span class="text-body-md">Guardian Telephony Hub</span><span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300">Active Call</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-all" data-path="caregiver-directory" href="#"><span class="text-body-md">Caregiver &amp; Staff</span><span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/20 text-amber-300">2 Expiring</span></a></div><div class="space-y-1"><div class="px-space-sm text-[10px] font-bold uppercase tracking-wider text-slate-500">Clinical Governance</div><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-all" data-path="protocols-libraries" href="#"><span class="text-body-md">Protocols &amp; Libraries</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-all" data-path="assessments-evaluations" href="#"><span class="text-body-md">Assessments &amp; Evals</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-all" data-path="qa-audit-forms" href="#"><span class="text-body-md">QA &amp; Audit Forms</span></a></div><div class="space-y-1"><div class="px-space-sm text-[10px] font-bold uppercase tracking-wider text-slate-500">Revenue Cycle &amp; Billing</div><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-all" data-path="billing-evv-claims" href="#"><span class="text-body-md">Billing &amp; EVV</span><span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/20 text-emerald-300">$42.8k</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-all" data-path="claims-edi-batches" href="#"><span class="text-body-md">Claims EDI Batches</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-all" data-path="financial-analytics" href="#"><span class="text-body-md">Financial Analytics</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-all" data-path="eligibility" href="#"><span class="text-body-md">270/271 Eligibility</span></a></div><div class="space-y-1"><div class="px-space-sm text-[10px] font-bold uppercase tracking-wider text-slate-500">Governance &amp; Settings</div><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-all" data-path="agency-settings" href="#"><span class="text-body-md">Settings &amp; Telemetry</span></a></div></nav></div><div class="p-space-sm bg-slate-900 border-t border-slate-800"><div class="p-space-sm rounded-lg bg-sidebar-navy/40 flex items-center gap-space-sm mb-2"><div class="relative"><div class="w-9 h-9 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-status-success ring-2 ring-sidebar-surface"></span></div><div class="flex-1 min-w-0"><p class="text-xs font-semibold text-white truncate">Dr. Elena Rostova</p><p class="text-[11px] text-slate-400 truncate">Clinical Director • On Call</p></div></div><div class="flex items-center justify-between px-space-xs text-[10px] text-slate-500"><span class="font-label-sm">EVV: FL-04 • SYNC 100%</span><span>v4.18.2 Prod</span></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-14 bg-surface-clinical/90 backdrop-blur-md z-40 border-b border-border-subtle"><div class="h-14 w-full px-gutter-md flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-md flex-1 max-w-2xl"><div class="relative flex-1"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">search</span><input class="w-full pl-9 pr-3 py-1.5 text-body-md bg-surface-slate rounded-lg border border-border-strong text-on-surface placeholder-slate-400 focus:outline-none focus:border-status-info focus:ring-1 focus:ring-status-info" placeholder="[Cmd+K] Search clients, targets, behaviors, compliance..." type="text"/></div><div class="hidden xl:flex items-center gap-space-xs"><div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-badge-teal-bg text-tertiary text-label-sm font-label-sm"><span class="w-2 h-2 rounded-full bg-status-success"></span><span>EVV Aggregator: Synced 2m ago</span></div><div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-badge-blue-bg text-primary text-label-sm font-label-sm"><span class="material-symbols-outlined text-[14px]">verified_user</span><span>FL AHCA 59A-8 Compliant</span></div></div></div><div class="flex items-center gap-space-md"><button class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-status-info hover:bg-primary-container text-white rounded-lg text-title-sm font-title-sm shadow-sm transition-colors" type="button"><span class="material-symbols-outlined text-[18px]">add</span><span>New Document / Upload</span></button><button class="relative p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-slate transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-1 right-1 w-4 h-4 rounded-full bg-status-alert text-white text-[10px] font-bold flex items-center justify-center">5</span></button><div class="flex items-center gap-2 pl-space-xs border-l border-border-subtle"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="hidden sm:block text-left"><div class="text-xs font-semibold text-on-surface leading-tight">Dr. Elena Rostova, BCBA-D</div><div class="text-[11px] text-on-surface-variant leading-tight">Clinical Director • On Call</div></div></div></div></div></header><main class="relative pt-14 bg-surface min-h-screen"><div class="flex flex-col w-full relative">
+<!-- Underlying Context: Dimmed Clinical Dossier (Amelia Everett Rampling) -->
+<div class="w-full px-gutter-md py-space-md opacity-40 blur-[1px] pointer-events-none select-none transition-all">
+<div class="flex items-center justify-between pb-space-sm mb-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary font-headline-md text-headline-md">AR</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="font-headline-lg text-headline-lg text-on-surface">Amelia Everett Rampling</span>
+<span class="px-2 py-0.5 rounded text-label-sm font-label-sm bg-badge-blue-bg text-primary">Case #4446</span>
+<span class="px-2 py-0.5 rounded text-label-sm font-label-sm bg-badge-teal-bg text-tertiary">Active • Florida APD iBudget</span>
+</div>
+<p class="font-table-data text-table-data text-on-surface-variant">FL-MED-449102 • DOB: 04/12/2014 • POS 12 (Home Care)</p>
+</div>
+</div>
+<div class="flex gap-2">
+<span class="px-3 py-1.5 rounded-lg bg-surface-container text-on-secondary-container text-label-md font-label-md">Sunshine Health LTC</span>
+</div>
+</div>
+<div class="grid grid-cols-4 gap-space-md">
+<div class="p-space-md rounded-xl bg-surface-clinical shadow-sm space-y-1">
+<span class="text-label-sm font-label-sm text-on-surface-variant uppercase">Primary Diagnosis</span>
+<p class="text-title-sm font-title-sm text-on-surface">F84.0 ASD • G40.9 Epilepsy</p>
+</div>
+<div class="p-space-md rounded-xl bg-surface-clinical shadow-sm space-y-1">
+<span class="text-label-sm font-label-sm text-on-surface-variant uppercase">Authorized Weekly Units</span>
+<p class="text-title-sm font-title-sm text-on-surface">32.0 hrs / week (Adaptive Behavior)</p>
+</div>
+<div class="p-space-md rounded-xl bg-surface-clinical shadow-sm space-y-1">
+<span class="text-label-sm font-label-sm text-on-surface-variant uppercase">Primary DPOA</span>
+<p class="text-title-sm font-title-sm text-status-info">Ashly Smith (Mother)</p>
+</div>
+<div class="p-space-md rounded-xl bg-surface-clinical shadow-sm space-y-1">
+<span class="text-label-sm font-label-sm text-on-surface-variant uppercase">Assigned BCBA</span>
+<p class="text-title-sm font-title-sm text-on-surface">Miriam Ortiz, MS, BCBA</p>
+</div>
+</div>
+</div>
+<!-- Modal Backdrop / Scrim -->
+<div class="fixed inset-0 top-14 left-72 bg-sidebar-navy/60 backdrop-blur-sm z-50 flex items-center justify-center p-space-md overflow-y-auto">
+<!-- Primary Telephony & Communications Hub Modal -->
+<div class="relative w-full max-w-5xl bg-surface-clinical rounded-xl shadow-2xl flex flex-col overflow-hidden max-h-[942px]">
+<!-- Top Modal / Drawer Header -->
+<div class="px-gutter-md py-space-md bg-surface-slate flex flex-col gap-space-sm">
+<div class="flex items-start justify-between gap-space-md">
+<div class="flex items-start gap-space-md">
+<div class="w-12 h-12 rounded-xl bg-status-info/10 text-status-info flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[28px]" style="font-variation-settings: 'FILL' 1;">phone_in_talk</span>
+</div>
+<div class="space-y-0.5">
+<div class="flex items-center gap-2 flex-wrap">
+<h2 class="font-headline-md text-headline-md text-on-surface font-semibold tracking-tight">Ashly Smith</h2>
+<span class="px-2 py-0.5 rounded text-label-sm font-label-sm bg-badge-blue-bg text-primary">Mother &amp; Legal DPOA / Healthcare Surrogate</span>
+<span class="px-2 py-0.5 rounded text-label-sm font-label-sm bg-surface-container text-on-surface-variant">Client: Amelia Everett Rampling (#FL-MED-449102 • Case #4446)</span>
+</div>
+<div class="flex items-center gap-3 text-body-md font-body-md text-on-surface-variant flex-wrap">
+<span class="font-semibold text-on-surface text-title-sm font-title-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-tertiary">verified</span>
+                  (305) 555-0192
+                </span>
+<span class="text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wide">Mobile • Twilio SIP Core Miami Gateway</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">• Sunshine Health LTC / APD iBudget</span>
+</div>
+</div>
+</div>
+<!-- Controls: Minimize / Close -->
+<div class="flex items-center gap-1">
+<button class="p-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-muted rounded-lg transition-colors" title="Minimize to Docked Floating Widget" type="button">
+<span class="material-symbols-outlined text-[20px]">picture_in_picture_alt</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-muted rounded-lg transition-colors" title="Close Hub" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+</div>
+<!-- Telephony Telemetry Badges Strip -->
+<div class="flex items-center justify-between pt-space-xs flex-wrap gap-2">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-badge-teal-bg text-tertiary text-label-sm font-label-sm">
+<span class="w-2 h-2 rounded-full bg-status-success animate-pulse"></span>
+              VoIP Gateway Live (Latency: 18ms)
+            </span>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-low text-primary text-label-sm font-label-sm">
+<span class="material-symbols-outlined text-[13px]">lock</span>
+              HIPAA &amp; AHCA Rule 59A-8 Cryptographic Voice Log Active
+            </span>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-badge-blue-bg text-primary text-label-sm font-label-sm">
+<span class="material-symbols-outlined text-[13px]">sms</span>
+              2-Way SMS Carrier Verified
+            </span>
+</div>
+<span class="text-label-sm font-label-sm text-on-surface-variant font-mono">TLS 1.3 • WebRTC 48kHz Opus</span>
+</div>
+</div>
+<!-- Primary Communication Action Bar -->
+<div class="px-gutter-md py-space-sm bg-surface-container-lowest flex items-center justify-between gap-space-sm flex-wrap">
+<div class="flex items-center gap-2 flex-wrap">
+<button class="relative inline-flex items-center gap-2 px-4 py-2 bg-status-info hover:bg-primary-container text-white rounded-lg text-title-sm font-title-sm shadow-sm transition-all group" id="btn-start-call" type="button">
+<span class="relative flex h-2.5 w-2.5">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-white"></span>
+</span>
+<span class="material-symbols-outlined text-[18px]">call</span>
+<span>Start Encrypted VoIP Outbound Call</span>
+</button>
+<button class="inline-flex items-center gap-2 px-3.5 py-2 bg-surface-slate hover:bg-surface-muted text-on-surface rounded-lg text-title-sm font-title-sm transition-colors" onclick="switchHubTab('tab-sms')" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary">chat_bubble</span>
+<span>Send Quick SMS Broadcast</span>
+</button>
+<button class="inline-flex items-center gap-2 px-3.5 py-2 bg-surface-slate hover:bg-surface-muted text-on-surface rounded-lg text-title-sm font-title-sm transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px] text-tertiary">calendar_clock</span>
+<span>Schedule Tele-Consult (CPT 97156)</span>
+</button>
+</div>
+<div>
+<button class="inline-flex items-center gap-1.5 px-3 py-2 bg-badge-red-bg hover:bg-error-container text-error rounded-lg text-title-sm font-title-sm transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">emergency</span>
+<span>Priority 1 Escalation Ring</span>
+</button>
+</div>
+</div>
+<!-- Navigation Tabs -->
+<div class="px-gutter-md bg-surface-clinical flex items-center justify-between">
+<div class="flex gap-space-lg">
+<button class="py-3 px-1 font-title-sm text-title-sm font-semibold text-primary flex items-center gap-2 transition-all" id="tab-btn-dialer" onclick="switchHubTab('tab-dialer')" type="button">
+<span class="material-symbols-outlined text-[18px]">dialpad</span>
+<span>Live Softphone &amp; Dialing Console</span>
+<span class="w-2 h-2 rounded-full bg-status-success"></span>
+</button>
+<button class="py-3 px-1 font-title-sm text-title-sm text-on-surface-variant hover:text-on-surface flex items-center gap-2 transition-all" id="tab-btn-sms" onclick="switchHubTab('tab-sms')" type="button">
+<span class="material-symbols-outlined text-[18px]">mark_chat_unread</span>
+<span>2-Way HIPAA SMS Messenger</span>
+<span class="px-1.5 py-0.2 rounded-full bg-primary text-white text-[10px] font-bold">3</span>
+</button>
+<button class="py-3 px-1 font-title-sm text-title-sm text-on-surface-variant hover:text-on-surface flex items-center gap-2 transition-all" id="tab-btn-audit" onclick="switchHubTab('tab-audit')" type="button">
+<span class="material-symbols-outlined text-[18px]">history_toggle_off</span>
+<span>Telephony &amp; Voice Audit Ledger</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant font-mono">AHCA 7-Yr</span>
+</button>
+</div>
+<div class="text-label-sm font-label-sm text-on-surface-variant">
+          Attending: <span class="font-semibold text-on-surface">Dr. Elena Rostova, BCBA-D</span>
+</div>
+</div>
+<!-- Tab Content Canvas -->
+<div class="flex-1 overflow-y-auto p-gutter-md bg-surface">
+<!-- ==================== TAB A: LIVE SOFTPHONE & DIALING CONSOLE ==================== -->
+<div class="hub-tab-panel space-y-space-md" id="tab-dialer">
+<div class="grid grid-cols-12 gap-space-md">
+<!-- Left 7 Cols: Softphone Call Deck -->
+<div class="col-span-12 lg:col-span-7 bg-surface-clinical rounded-xl p-space-md shadow-sm flex flex-col justify-between space-y-space-md">
+<!-- Call Status Hero Banner -->
+<div class="p-space-md rounded-xl bg-surface-slate flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="relative">
+<div class="w-12 h-12 rounded-full bg-status-info text-white flex items-center justify-center font-headline-md text-headline-md">
+                      AS
+                    </div>
+<span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-status-success ring-2 ring-white"></span>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-md text-on-surface">Ashly Smith • Outbound Ready</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">+1 (305) 555-0192 • Line Assigned: Florida Primary Direct</p>
+</div>
+</div>
+<div class="text-right">
+<span class="font-mono text-title-md font-title-md text-on-surface font-semibold" id="call-timer-display">00:00:00</span>
+<p class="text-label-sm font-label-sm text-tertiary flex items-center justify-end gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-status-success"></span> SIP Trunk Ready
+                  </p>
+</div>
+</div>
+<!-- Audio Waveform Visualization Area -->
+<div class="p-space-md rounded-xl bg-sidebar-surface text-white space-y-2 relative overflow-hidden">
+<div class="flex items-center justify-between text-label-sm font-label-sm text-slate-400">
+<span class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[14px] text-tertiary-fixed">graphic_eq</span>
+                    Active WebRTC Audio Stream (Bidirectional Encrypted)
+                  </span>
+<span class="font-mono text-tertiary-fixed">Packet Loss: 0.00% • Jitter: 1.2ms</span>
+</div>
+<!-- Inline Audio Waveform SVG -->
+<div class="h-16 w-full flex items-center justify-center">
+<svg class="w-full h-12 text-status-info opacity-90" preserveaspectratio="none" viewbox="0 0 400 50">
+<path d="M 0 25 Q 15 5, 30 25 T 60 25 T 90 42 T 120 10 T 150 25 T 180 38 T 210 12 T 240 25 T 270 45 T 300 8 T 330 25 T 360 35 T 400 25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.5"></path>
+<path d="M 0 25 Q 20 15, 40 25 T 80 32 T 120 20 T 160 30 T 200 18 T 240 32 T 280 20 T 320 28 T 360 22 T 400 25" fill="none" opacity="0.45" stroke="#4edea3" stroke-linecap="round" stroke-width="1.5"></path>
+</svg>
+</div>
+<div class="flex items-center justify-between pt-1 text-label-sm font-label-sm text-slate-400">
+<span>Microphone: HyperX SoloCast Clinical Array</span>
+<span class="text-emerald-400 font-mono flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">mic</span> Noise Suppression Active
+                  </span>
+</div>
+</div>
+<!-- In-Call Operations Console (Mute, Hold, Keypad, 3-Way Conference, Transfer) -->
+<div class="grid grid-cols-5 gap-2">
+<button class="flex flex-col items-center justify-center p-2.5 rounded-lg bg-surface-slate hover:bg-surface-muted transition-colors text-on-surface" type="button">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant">mic_off</span>
+<span class="text-label-sm font-label-sm mt-1">Mute</span>
+</button>
+<button class="flex flex-col items-center justify-center p-2.5 rounded-lg bg-surface-slate hover:bg-surface-muted transition-colors text-on-surface" type="button">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant">pause_circle</span>
+<span class="text-label-sm font-label-sm mt-1">Hold Line</span>
+</button>
+<button class="flex flex-col items-center justify-center p-2.5 rounded-lg bg-surface-slate hover:bg-surface-muted transition-colors text-on-surface" type="button">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant">dialpad</span>
+<span class="text-label-sm font-label-sm mt-1">DTMF Pad</span>
+</button>
+<button class="flex flex-col items-center justify-center p-2.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-primary transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">person_add</span>
+<span class="text-label-sm font-label-sm mt-1 font-semibold">+ 3-Way BCBA</span>
+</button>
+<button class="flex flex-col items-center justify-center p-2.5 rounded-lg bg-surface-slate hover:bg-surface-muted transition-colors text-on-surface" type="button">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant">phone_forwarded</span>
+<span class="text-label-sm font-label-sm mt-1">Transfer CM</span>
+</button>
+</div>
+<!-- Conference Add Fast Picker -->
+<div class="p-space-sm rounded-lg bg-surface-slate flex items-center justify-between text-body-md font-body-md">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">group_add</span>
+<span class="text-on-surface font-semibold text-title-sm font-title-sm">Quick Add to Call:</span>
+<span class="text-on-surface-variant">Miriam Ortiz (Assigned BCBA) or Sandra Gomez, LCSW</span>
+</div>
+<button class="px-2.5 py-1 rounded bg-surface-clinical hover:bg-surface-container text-primary text-label-sm font-label-sm shadow-sm transition-colors" type="button">
+                  Invite Miriam Ortiz (Online)
+                </button>
+</div>
+<!-- Main Outbound Action Footer -->
+<div class="flex items-center gap-3 pt-2">
+<button class="flex-1 py-3 bg-status-info hover:bg-primary-container text-white font-title-sm text-title-sm font-semibold rounded-lg shadow-sm flex items-center justify-center gap-2 transition-all" type="button">
+<span class="material-symbols-outlined text-[20px]">call</span>
+<span>Connect Voice Line Now (Dial Out)</span>
+</button>
+<button class="px-4 py-3 bg-badge-red-bg hover:bg-error-container text-error font-title-sm text-title-sm font-semibold rounded-lg transition-colors flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[20px]">call_end</span>
+<span>Cancel</span>
+</button>
+</div>
+</div>
+<!-- Right 5 Cols: Regulatory Classification & Clinical AI Scribe -->
+<div class="col-span-12 lg:col-span-5 space-y-space-md flex flex-col justify-between">
+<!-- Clinical Purpose / Billing Code Classification -->
+<div class="bg-surface-clinical rounded-xl p-space-md shadow-sm space-y-space-sm">
+<div class="flex items-center justify-between">
+<h4 class="font-title-sm text-title-sm font-semibold text-on-surface flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[18px]">label</span>
+                    Call Purpose Classification
+                  </h4>
+<span class="text-label-sm font-label-sm text-status-info bg-badge-blue-bg px-2 py-0.5 rounded">Required for EHR Ledger</span>
+</div>
+<p class="text-table-data font-table-data text-on-surface-variant">
+                  Select applicable clinical intervention or administrative tracking purpose:
+                </p>
+<div class="space-y-1.5">
+<label class="flex items-center justify-between p-2 rounded-lg bg-surface-slate hover:bg-surface-container-low cursor-pointer transition-colors">
+<div class="flex items-center gap-2">
+<input checked="" class="text-primary focus:ring-status-info" name="call_purpose" type="radio"/>
+<span class="text-title-sm font-title-sm text-on-surface">Parent Guidance / Coaching</span>
+</div>
+<span class="px-2 py-0.5 rounded text-label-sm font-label-sm bg-badge-teal-bg text-tertiary font-mono">CPT 97156</span>
+</label>
+<label class="flex items-center justify-between p-2 rounded-lg bg-surface-slate hover:bg-surface-container-low cursor-pointer transition-colors">
+<div class="flex items-center gap-2">
+<input class="text-primary focus:ring-status-info" name="call_purpose" type="radio"/>
+<span class="text-title-sm font-title-sm text-on-surface">EVV Timesheet Sign-off Verification</span>
+</div>
+<span class="px-2 py-0.5 rounded text-label-sm font-label-sm bg-surface-container text-on-surface-variant font-mono">FL EVV 59A</span>
+</label>
+<label class="flex items-center justify-between p-2 rounded-lg bg-surface-slate hover:bg-surface-container-low cursor-pointer transition-colors">
+<div class="flex items-center gap-2">
+<input class="text-primary focus:ring-status-info" name="call_purpose" type="radio"/>
+<span class="text-title-sm font-title-sm text-on-surface">Allergy / Seizure Protocol Update</span>
+</div>
+<span class="px-2 py-0.5 rounded text-label-sm font-label-sm bg-badge-amber-bg text-on-surface font-mono">Care Plan Rev.</span>
+</label>
+<label class="flex items-center justify-between p-2 rounded-lg bg-surface-slate hover:bg-surface-container-low cursor-pointer transition-colors">
+<div class="flex items-center gap-2">
+<input class="text-primary focus:ring-status-info" name="call_purpose" type="radio"/>
+<span class="text-title-sm font-title-sm text-on-surface">AHCA Adverse Incident Notice</span>
+</div>
+<span class="px-2 py-0.5 rounded text-label-sm font-label-sm bg-badge-red-bg text-error font-mono">Rule 24-Hour</span>
+</label>
+</div>
+</div>
+<!-- Real-time Clinical AI Scribe & Attestation Toggle -->
+<div class="bg-surface-clinical rounded-xl p-space-md shadow-sm space-y-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-lg bg-tertiary/10 text-tertiary flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">clinical_notes</span>
+</div>
+<span class="font-title-sm text-title-sm font-semibold text-on-surface">AI Real-time Clinical Scribe</span>
+</div>
+<!-- Styled Clinical Switch -->
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-border-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-status-info"></div>
+</label>
+</div>
+<p class="text-body-md font-body-md text-on-surface-variant">
+                  Auto-transcribes conversation into Amelia Everett Rampling's EHR Contact Log under <strong class="text-on-surface font-semibold">Florida Medicaid Rule 59G-4.089</strong> compliance standards.
+                </p>
+<div class="p-2.5 rounded-lg bg-surface-slate text-label-sm font-label-sm text-on-surface-variant flex items-start gap-2">
+<span class="material-symbols-outlined text-tertiary text-[16px] flex-shrink-0 mt-0.5">verified_user</span>
+<span>Audio is dual-party consent flagged under FL Statute § 934.03. Pre-call automated notice will playback to recipient.</span>
+</div>
+</div>
+<!-- Quick Dossier Access Link -->
+<div class="p-space-sm bg-surface-container-low rounded-xl flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">folder_shared</span>
+<span class="text-title-sm font-title-sm text-on-surface">Open Amelia's Full Care Plan</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">open_in_new</span>
+</div>
+</div>
+</div>
+</div>
+<!-- ==================== TAB B: TWO-WAY HIPAA SMS MESSENGER ==================== -->
+<div class="hub-tab-panel hidden space-y-space-md" id="tab-sms">
+<div class="grid grid-cols-12 gap-space-md">
+<!-- Left 8 Cols: Live SMS Dialogue Thread -->
+<div class="col-span-12 lg:col-span-8 bg-surface-clinical rounded-xl shadow-sm flex flex-col h-[520px]">
+<!-- Messenger Header -->
+<div class="px-space-md py- space-sm py-2.5 bg-surface-slate flex items-center justify-between rounded-t-xl">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-status-success"></span>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">Secure SMS Channel • Ashly Smith (Mother)</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">(305) 555-0192</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="px-2 py-0.5 rounded text-label-sm font-label-sm bg-badge-teal-bg text-tertiary">Opted-In FL AHCA</span>
+<button class="text-on-surface-variant hover:text-on-surface text-label-sm font-label-sm flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[16px]">print</span> Print Thread
+                  </button>
+</div>
+</div>
+<!-- Chronological Message History Box -->
+<div class="flex-1 overflow-y-auto p-space-md space-y-space-md">
+<div class="flex justify-center">
+<span class="px-3 py-1 rounded-full bg-surface-slate text-on-surface-variant text-label-sm font-label-sm">
+                    Today • Tuesday, May 14, 2025
+                  </span>
+</div>
+<!-- Message 1: Automated EVV System Outbound -->
+<div class="flex flex-col items-start max-w-[85%]">
+<div class="flex items-center gap-1.5 mb-1">
+<span class="text-label-sm font-label-sm font-semibold text-primary">CareOS Dispatch Automated EVV</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">08:05 AM</span>
+</div>
+<div class="p-space-sm rounded-xl rounded-tl-none bg-surface-container text-on-surface text-body-md font-body-md shadow-sm">
+<strong>CareOS Alert:</strong> CNA Mercedes Valdes has arrived at POS 12 (08:05 AM). In-Home morning respite and adaptive check-in verified via GPS geofence.
+                  </div>
+<span class="text-label-sm font-label-sm text-tertiary mt-0.5 flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">done_all</span> Delivered to Carrier
+                  </span>
+</div>
+<!-- Message 2: Ashly Smith Inbound -->
+<div class="flex flex-col items-end ml-auto max-w-[85%]">
+<div class="flex items-center gap-1.5 mb-1">
+<span class="text-label-sm font-label-sm font-semibold text-on-surface">Ashly Smith (Mother)</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">08:12 AM</span>
+</div>
+<div class="p-space-sm rounded-xl rounded-tr-none bg-status-info text-white text-body-md font-body-md shadow-sm">
+                    Thank you! She is in the kitchen with Amelia working on breakfast prep. I signed the daily attendance slip on the parent portal from my phone.
+                  </div>
+<span class="text-label-sm font-label-sm text-on-surface-variant mt-0.5">Received via Twilio Webhook</span>
+</div>
+<!-- Message 3: BCBA Clinician Outbound -->
+<div class="flex flex-col items-start max-w-[85%]">
+<div class="flex items-center gap-1.5 mb-1">
+<span class="text-label-sm font-label-sm font-semibold text-tertiary">Miriam Ortiz, MS, BCBA</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">10:45 AM</span>
+</div>
+<div class="p-space-sm rounded-xl rounded-tl-none bg-surface-slate text-on-surface text-body-md font-body-md shadow-sm">
+                    Hi Ashly, this is Miriam. Just a quick reminder for our 1:1 Parent Guidance session tomorrow (Wednesday) at 10:00 AM via telehealth or home visit. We will review Amelia's functional communication training (PECS) progress.
+                  </div>
+<span class="text-label-sm font-label-sm text-tertiary mt-0.5 flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">done_all</span> Delivered • Read 10:48 AM
+                  </span>
+</div>
+<!-- Message 4: Ashly Smith Inbound Reply -->
+<div class="flex flex-col items-end ml-auto max-w-[85%]">
+<div class="flex items-center gap-1.5 mb-1">
+<span class="text-label-sm font-label-sm font-semibold text-on-surface">Ashly Smith (Mother)</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">10:52 AM</span>
+</div>
+<div class="p-space-sm rounded-xl rounded-tr-none bg-status-info text-white text-body-md font-body-md shadow-sm">
+                    Perfect, see you at 10am tomorrow at our home. Also Dr. Rostova, if you see this, Amelia took her morning allergy dose without issue today.
+                  </div>
+<span class="text-label-sm font-label-sm text-on-surface-variant mt-0.5">Received</span>
+</div>
+</div>
+<!-- SMS Input Composer Area -->
+<div class="p-space-sm bg-surface-clinical rounded-b-xl space-y-2">
+<div class="relative">
+<textarea class="w-full p-2.5 text-body-md font-body-md bg-surface-slate rounded-lg text-on-surface placeholder-on-surface-variant focus:outline-none focus:ring-1 focus:ring-status-info resize-none" id="sms-composer-input" placeholder="Type a HIPAA-compliant encrypted SMS to Ashly Smith..." rows="2"></textarea>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<button class="p-1.5 rounded hover:bg-surface-muted text-on-surface-variant transition-colors" title="Attach Document Link" type="button">
+<span class="material-symbols-outlined text-[18px]">attachment</span>
+</button>
+<button class="p-1.5 rounded hover:bg-surface-muted text-on-surface-variant transition-colors" title="Insert Consent Token" type="button">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+</button>
+<span class="text-label-sm font-label-sm text-on-surface-variant">142 / 160 GSM chars (1 SMS segment)</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-label-sm font-label-sm text-tertiary flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">lock</span> HIPAA Filter Active
+                    </span>
+<button class="px-4 py-1.5 bg-status-info hover:bg-primary-container text-white rounded-lg text-title-sm font-title-sm font-semibold flex items-center gap-1.5 shadow-sm transition-colors" type="button">
+<span>Send SMS</span>
+<span class="material-symbols-outlined text-[16px]">send</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Right 4 Cols: Pre-Approved HIPAA Macro Dispatcher -->
+<div class="col-span-12 lg:col-span-4 bg-surface-clinical rounded-xl p-space-md shadow-sm space-y-space-md">
+<div>
+<h4 class="font-title-sm text-title-sm font-semibold text-on-surface flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[18px]">bolt</span>
+                  Pre-Approved HIPAA SMS Macros
+                </h4>
+<p class="text-table-data font-table-data text-on-surface-variant mt-1">
+                  1-Click compliant notification dispatches directly to Ashly Smith's verified mobile number:
+                </p>
+</div>
+<div class="space-y-2.5">
+<!-- Macro 1 -->
+<div class="p-space-sm rounded-lg bg-surface-slate hover:bg-surface-container-low transition-colors cursor-pointer group">
+<div class="flex items-center justify-between mb-1">
+<span class="text-title-sm font-title-sm font-semibold text-on-surface group-hover:text-primary">Send EVV Signature Link</span>
+<span class="material-symbols-outlined text-primary text-[16px]">touch_app</span>
+</div>
+<p class="text-table-data font-table-data text-on-surface-variant">
+                    “Hello Ashly, please review and e-sign the attendance verification for today's shift at careos.care/evv/4446”
+                  </p>
+<button class="mt-2 w-full py-1 text-center bg-surface-clinical hover:bg-status-info hover:text-white rounded text-label-sm font-label-sm font-semibold text-primary transition-colors" type="button">
+                    Insert &amp; Dispatch Macro
+                  </button>
+</div>
+<!-- Macro 2 -->
+<div class="p-space-sm rounded-lg bg-surface-slate hover:bg-surface-container-low transition-colors cursor-pointer group">
+<div class="flex items-center justify-between mb-1">
+<span class="text-title-sm font-title-sm font-semibold text-on-surface group-hover:text-primary">AHCA Form 3008 Recertification</span>
+<span class="material-symbols-outlined text-primary text-[16px]">assignment_late</span>
+</div>
+<p class="text-table-data font-table-data text-on-surface-variant">
+                    “Notice: Amelia's AHCA Form 3008 Medical Recertification is due in 15 days. Please confirm your physician appointment date.”
+                  </p>
+<button class="mt-2 w-full py-1 text-center bg-surface-clinical hover:bg-status-info hover:text-white rounded text-label-sm font-label-sm font-semibold text-primary transition-colors" type="button">
+                    Insert &amp; Dispatch Macro
+                  </button>
+</div>
+<!-- Macro 3 -->
+<div class="p-space-sm rounded-lg bg-surface-slate hover:bg-surface-container-low transition-colors cursor-pointer group">
+<div class="flex items-center justify-between mb-1">
+<span class="text-title-sm font-title-sm font-semibold text-on-surface group-hover:text-primary">Share eMAR Medication Update</span>
+<span class="material-symbols-outlined text-primary text-[16px]">medication</span>
+</div>
+<p class="text-table-data font-table-data text-on-surface-variant">
+                    “CareOS eMAR Alert: Afternoon medication for Amelia was administered on time per physician order.”
+                  </p>
+<button class="mt-2 w-full py-1 text-center bg-surface-clinical hover:bg-status-info hover:text-white rounded text-label-sm font-label-sm font-semibold text-primary transition-colors" type="button">
+                    Insert &amp; Dispatch Macro
+                  </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- ==================== TAB C: TELEPHONY & AUDIT LEDGER ==================== -->
+<div class="hub-tab-panel hidden space-y-space-md" id="tab-audit">
+<!-- Statutory Notice Banner -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex items-start gap-space-md">
+<div class="w-10 h-10 rounded-lg bg-primary text-white flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[24px]">gavel</span>
+</div>
+<div class="space-y-1">
+<div class="flex items-center gap-2">
+<h4 class="font-title-md text-title-md font-semibold text-on-surface">Florida AHCA Rule 59A-8.0095 &amp; 42 CFR § 440.130(d) Audio Communications Safeguard</h4>
+<span class="px-2 py-0.5 rounded text-label-sm font-label-sm bg-badge-teal-bg text-tertiary">Ledger Tamper-Proof</span>
+</div>
+<p class="text-body-md font-body-md text-on-surface-variant">
+                All voice recordings, automated IVR routing, and outbound/inbound SMS traffic associated with this guardian phone number are cryptographically sealed with SHA-256 HMAC tokens and stored under Florida Agency for Health Care Administration 7-year statutory retention guidelines.
+              </p>
+</div>
+</div>
+<!-- Chronological Telephony History Table -->
+<div class="bg-surface-clinical rounded-xl shadow-sm overflow-hidden">
+<div class="px-space-md py-3 bg-surface-slate flex items-center justify-between">
+<span class="font-title-sm text-title-sm font-semibold text-on-surface">Communications Log: (305) 555-0192 • Amelia Everett Rampling</span>
+<div class="flex items-center gap-2">
+<span class="text-label-sm font-label-sm text-on-surface-variant">Showing 4 recorded interactions</span>
+<button class="px-2.5 py-1 bg-surface-clinical rounded text-label-sm font-label-sm text-primary font-semibold hover:bg-surface-container transition-colors" type="button">
+                  Export PDF Ledger
+                </button>
+</div>
+</div>
+<table class="w-full text-left font-table-data text-table-data">
+<thead class="bg-surface-slate text-on-surface-variant text-label-sm font-label-sm uppercase">
+<tr>
+<th class="py-3 px-space-md">Timestamp &amp; Type</th>
+<th class="py-3 px-space-md">Channel &amp; Duration</th>
+<th class="py-3 px-space-md">Assigned Staff / Role</th>
+<th class="py-3 px-space-md">Clinical Tag / Purpose</th>
+<th class="py-3 px-space-md">Cryptographic Verification</th>
+<th class="py-3 px-space-md text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y-0">
+<!-- Row 1: Inbound Call CPT 97156 -->
+<tr class="hover:bg-surface-slate transition-colors">
+<td class="py-3 px-space-md">
+<div class="font-semibold text-on-surface">May 14, 2025 • 09:14 AM</div>
+<span class="inline-flex items-center gap-1 text-[11px] text-tertiary">
+<span class="material-symbols-outlined text-[13px]">phone_callback</span> Inbound Direct
+                    </span>
+</td>
+<td class="py-3 px-space-md">
+<span class="font-mono text-on-surface font-medium">8m 42s</span>
+<p class="text-[11px] text-on-surface-variant">48kHz WebRTC FL-MIA</p>
+</td>
+<td class="py-3 px-space-md">
+<div class="text-on-surface font-medium">Miriam Ortiz, MS</div>
+<span class="text-[11px] text-on-surface-variant">Attending BCBA</span>
+</td>
+<td class="py-3 px-space-md">
+<span class="px-2 py-0.5 rounded text-label-sm font-label-sm bg-badge-teal-bg text-tertiary font-mono">
+                      CPT 97156 Parent Guidance
+                    </span>
+</td>
+<td class="py-3 px-space-md">
+<div class="flex items-center gap-1 font-mono text-[11px] text-on-surface-variant">
+<span class="material-symbols-outlined text-tertiary text-[14px]">lock_clock</span>
+                      SHA: 9f8a...3b21
+                    </div>
+<span class="text-[10px] text-tertiary">AHCA Scribe Attached</span>
+</td>
+<td class="py-3 px-space-md text-right">
+<button class="p-1 rounded hover:bg-surface-container text-primary" title="Playback Audio Recording" type="button">
+<span class="material-symbols-outlined text-[18px]">play_circle</span>
+</button>
+</td>
+</tr>
+<!-- Row 2: Automated SMS EVV -->
+<tr class="hover:bg-surface-slate transition-colors">
+<td class="py-3 px-space-md">
+<div class="font-semibold text-on-surface">May 12, 2025 • 05:02 PM</div>
+<span class="inline-flex items-center gap-1 text-[11px] text-primary">
+<span class="material-symbols-outlined text-[13px]">sms</span> Outbound Automated
+                    </span>
+</td>
+<td class="py-3 px-space-md">
+<span class="text-on-surface font-medium">1 SMS Segment</span>
+<p class="text-[11px] text-on-surface-variant">Twilio SID: SM912a</p>
+</td>
+<td class="py-3 px-space-md">
+<div class="text-on-surface font-medium">CareOS EVV System</div>
+<span class="text-[11px] text-on-surface-variant">Automated Broadcast</span>
+</td>
+<td class="py-3 px-space-md">
+<span class="px-2 py-0.5 rounded text-label-sm font-label-sm bg-surface-container text-on-surface font-mono">
+                      EVV Clock-Out Attestation
+                    </span>
+</td>
+<td class="py-3 px-space-md">
+<div class="flex items-center gap-1 font-mono text-[11px] text-on-surface-variant">
+<span class="material-symbols-outlined text-tertiary text-[14px]">verified</span>
+                      Carrier Delivered &amp; Read
+                    </div>
+</td>
+<td class="py-3 px-space-md text-right">
+<button class="p-1 rounded hover:bg-surface-container text-on-surface-variant" title="View Payload" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+</td>
+</tr>
+<!-- Row 3: Outbound Clinician Call -->
+<tr class="hover:bg-surface-slate transition-colors">
+<td class="py-3 px-space-md">
+<div class="font-semibold text-on-surface">May 08, 2025 • 03:20 PM</div>
+<span class="inline-flex items-center gap-1 text-[11px] text-status-info">
+<span class="material-symbols-outlined text-[13px]">phone_forwarded</span> Outbound Call
+                    </span>
+</td>
+<td class="py-3 px-space-md">
+<span class="font-mono text-on-surface font-medium">14m 10s</span>
+<p class="text-[11px] text-on-surface-variant">Recorded &amp; Scribed</p>
+</td>
+<td class="py-3 px-space-md">
+<div class="text-on-surface font-medium">Dr. Marcus Chen, MD</div>
+<span class="text-[11px] text-on-surface-variant">Consulting Pediatric Neurologist</span>
+</td>
+<td class="py-3 px-space-md">
+<span class="px-2 py-0.5 rounded text-label-sm font-label-sm bg-badge-amber-bg text-on-surface font-mono">
+                      Neurology &amp; Seizure Care Plan
+                    </span>
+</td>
+<td class="py-3 px-space-md">
+<div class="flex items-center gap-1 font-mono text-[11px] text-on-surface-variant">
+<span class="material-symbols-outlined text-tertiary text-[14px]">lock_clock</span>
+                      SHA: 4e11...c980
+                    </div>
+<span class="text-[10px] text-tertiary">Clinical Plan Updated</span>
+</td>
+<td class="py-3 px-space-md text-right">
+<button class="p-1 rounded hover:bg-surface-container text-primary" title="Playback Audio Recording" type="button">
+<span class="material-symbols-outlined text-[18px]">play_circle</span>
+</button>
+</td>
+</tr>
+<!-- Row 4: Care Plan Review Inbound Call -->
+<tr class="hover:bg-surface-slate transition-colors">
+<td class="py-3 px-space-md">
+<div class="font-semibold text-on-surface">April 28, 2025 • 11:05 AM</div>
+<span class="inline-flex items-center gap-1 text-[11px] text-tertiary">
+<span class="material-symbols-outlined text-[13px]">phone_callback</span> Inbound Direct
+                    </span>
+</td>
+<td class="py-3 px-space-md">
+<span class="font-mono text-on-surface font-medium">6m 18s</span>
+<p class="text-[11px] text-on-surface-variant">Recorded</p>
+</td>
+<td class="py-3 px-space-md">
+<div class="text-on-surface font-medium">Sandra Gomez, LCSW</div>
+<span class="text-[11px] text-on-surface-variant">Lead Care Coordinator</span>
+</td>
+<td class="py-3 px-space-md">
+<span class="px-2 py-0.5 rounded text-label-sm font-label-sm bg-surface-container text-on-surface font-mono">
+                      APD iBudget Allocation Review
+                    </span>
+</td>
+<td class="py-3 px-space-md">
+<div class="flex items-center gap-1 font-mono text-[11px] text-on-surface-variant">
+<span class="material-symbols-outlined text-tertiary text-[14px]">lock_clock</span>
+                      SHA: 1a77...78fe
+                    </div>
+</td>
+<td class="py-3 px-space-md text-right">
+<button class="p-1 rounded hover:bg-surface-container text-primary" title="Playback Audio Recording" type="button">
+<span class="material-symbols-outlined text-[18px]">play_circle</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<!-- Docked Bottom Telephony Status Strip -->
+<div class="px-gutter-md py-space-sm bg-surface-slate flex items-center justify-between text-body-md font-body-md">
+<div class="flex items-center gap-space-md">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-status-success"></span>
+<span class="text-title-sm font-title-sm font-semibold text-on-surface">Twilio WebRTC Client Active</span>
+</div>
+<span class="text-on-surface-variant text-label-sm font-label-sm">Session ID: #FL-CALL-884920</span>
+<span class="text-on-surface-variant text-label-sm font-label-sm">Dossier: Amelia Rampling (#4446)</span>
+</div>
+<div class="flex items-center gap-3">
+<button class="text-on-surface-variant hover:text-on-surface text-label-sm font-label-sm flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[16px]">help</span> Help &amp; Carrier Diagnostics
+          </button>
+<button class="px-3 py-1 bg-surface-clinical hover:bg-surface-muted text-on-surface rounded text-label-sm font-label-sm font-semibold shadow-sm transition-colors" type="button">
+            Close Dialog
+          </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+  function switchHubTab(targetId) {
+    // Hide all tab panels
+    const panels = document.querySelectorAll('.hub-tab-panel');
+    panels.forEach(p => p.classList.add('hidden'));
+
+    // Show target panel
+    const target = document.getElementById(targetId);
+    if (target) {
+      target.classList.remove('hidden');
+    }
+
+    // Reset button styles
+    const buttons = [
+      { id: 'tab-btn-dialer', activeClass: 'text-primary' },
+      { id: 'tab-btn-sms', activeClass: 'text-primary' },
+      { id: 'tab-btn-audit', activeClass: 'text-primary' }
+    ];
+
+    buttons.forEach(b => {
+      const el = document.getElementById(b.id);
+      if (el) {
+        el.classList.remove('text-primary', 'font-semibold');
+        el.classList.add('text-on-surface-variant');
+      }
+    });
+
+    // Highlight active button
+    let activeBtnId = 'tab-btn-dialer';
+    if (targetId === 'tab-sms') activeBtnId = 'tab-btn-sms';
+    if (targetId === 'tab-audit') activeBtnId = 'tab-btn-audit';
+
+    const activeEl = document.getElementById(activeBtnId);
+    if (activeEl) {
+      activeEl.classList.add('text-primary', 'font-semibold');
+      activeEl.classList.remove('text-on-surface-variant');
+    }
+  }
+
+  // Interactive Call Button Micro-Interaction
+  const callBtn = document.getElementById('btn-start-call');
+  const timerDisplay = document.getElementById('call-timer-display');
+  let callInterval = null;
+  let callSeconds = 0;
+  let isCalling = false;
+
+  if (callBtn && timerDisplay) {
+    callBtn.addEventListener('click', function() {
+      if (!isCalling) {
+        isCalling = true;
+        callBtn.classList.remove('bg-status-info', 'hover:bg-primary-container');
+        callBtn.classList.add('bg-badge-red-bg', 'text-error', 'hover:bg-error-container');
+        callBtn.innerHTML = '<span class="material-symbols-outlined text-[18px]">call_end</span><span>End Active VoIP Call (Amelia Dossier)</span>';
+        
+        callSeconds = 0;
+        callInterval = setInterval(() => {
+          callSeconds++;
+          const hrs = String(Math.floor(callSeconds / 3600)).padStart(2, '0');
+          const mins = String(Math.floor((callSeconds % 3600) / 60)).padStart(2, '0');
+          const secs = String(callSeconds % 60).padStart(2, '0');
+          timerDisplay.textContent = hrs + ':' + mins + ':' + secs;
+        }, 1000);
+      } else {
+        isCalling = false;
+        clearInterval(callInterval);
+        callBtn.classList.add('bg-status-info', 'hover:bg-primary-container');
+        callBtn.classList.remove('bg-badge-red-bg', 'text-error', 'hover:bg-error-container');
+        callBtn.innerHTML = '<span class="relative flex h-2.5 w-2.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span><span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-white"></span></span><span class="material-symbols-outlined text-[18px]">call</span><span>Start Encrypted VoIP Outbound Call</span>';
+        timerDisplay.textContent = '00:00:00';
+      }
+    });
+  }
+</script></main></div></body></html>

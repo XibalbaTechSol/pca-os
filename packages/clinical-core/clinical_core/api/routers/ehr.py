@@ -3,6 +3,7 @@
 import json
 import hashlib
 import datetime
+import difflib
 from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -11,6 +12,17 @@ import sqlite3
 from clinical_core.db.database import get_db
 
 router = APIRouter(prefix="/api/ehr", tags=["EHR & Clinical Charting"])
+
+
+class ClinicalNoteCreatePayload(BaseModel):
+    note_type: str = "SOAP"
+    author_name: str
+    author_role: Optional[str] = None
+    subjective: str = ""
+    objective: str = ""
+    assessment: str = ""
+    plan: str = ""
+    visit_date: Optional[str] = None
 
 
 class VitalsLogPayload(BaseModel):
@@ -265,6 +277,82 @@ def list_ehr_clients(db: sqlite3.Connection = Depends(get_db)):
     cur.execute("SELECT id, name, dob, medicaid_id, physician, assigned_pcw, assigned_rn, status FROM clients ORDER BY name ASC")
     rows = [dict(r) for r in cur.fetchall()]
     return {"total": len(rows), "clients": rows}
+
+
+@router.get("/reports/similarity")
+def similarity_report(threshold: float = 0.82, db: sqlite3.Connection = Depends(get_db)):
+    """Flag clinical notes whose SOAP text is near-duplicate across different
+    clients or visit dates -- the OIG 'cloned note' billing-fraud signal real
+    personal care agencies get audited on. Computed with difflib.SequenceMatcher
+    over actually-persisted notes; an empty result is honest (no notes yet or
+    none above threshold), not a sign the check didn't run."""
+    cur = db.cursor()
+    cur.execute("SELECT * FROM clinical_notes ORDER BY visit_date ASC")
+    rows = [dict(r) for r in cur.fetchall()]
+
+    def note_text(n: Dict[str, Any]) -> str:
+        return " ".join([
+            n.get("subjective") or "", n.get("objective") or "",
+            n.get("assessment") or "", n.get("plan") or "",
+        ]).strip().lower()
+
+    flagged: List[Dict[str, Any]] = []
+    for i in range(len(rows)):
+        for j in range(i + 1, len(rows)):
+            a, b = rows[i], rows[j]
+            if a["client_id"] == b["client_id"] and a["visit_date"] == b["visit_date"]:
+                continue  # same visit, not a cloning signal
+            ta, tb = note_text(a), note_text(b)
+            if not ta or not tb:
+                continue
+            score = difflib.SequenceMatcher(None, ta, tb).ratio()
+            if score >= threshold:
+                flagged.append({
+                    "noteA": {"id": a["id"], "client": a["client_name"], "author": a["author_name"], "date": a["visit_date"]},
+                    "noteB": {"id": b["id"], "client": b["client_name"], "author": b["author_name"], "date": b["visit_date"]},
+                    "similarity": round(score, 4),
+                    "sameAuthor": a["author_name"] == b["author_name"],
+                    "sameClient": a["client_id"] == b["client_id"],
+                })
+    flagged.sort(key=lambda f: f["similarity"], reverse=True)
+    return {
+        "status": "OK",
+        "threshold": threshold,
+        "total_notes_scanned": len(rows),
+        "flagged_pairs": flagged,
+    }
+
+
+@router.get("/{client_id}/notes")
+def list_clinical_notes(client_id: str, db: sqlite3.Connection = Depends(get_db)):
+    """List persisted clinical (SOAP) notes for a client, most recent first."""
+    cur = db.cursor()
+    cur.execute("SELECT * FROM clinical_notes WHERE client_id = ? ORDER BY visit_date DESC", (client_id,))
+    return {"notes": [dict(r) for r in cur.fetchall()]}
+
+
+@router.post("/{client_id}/notes")
+def create_clinical_note(client_id: str, payload: ClinicalNoteCreatePayload, db: sqlite3.Connection = Depends(get_db)):
+    """Persist a new clinical (SOAP) note -- real storage, not UI-only state."""
+    cur = db.cursor()
+    cur.execute("SELECT name FROM clients WHERE id = ?", (client_id,))
+    row = cur.fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="Client not found")
+
+    now = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    note_id = f"note-{datetime.datetime.now().strftime('%Y%m%d%H%M%S%f')}"
+    cur.execute("""
+        INSERT INTO clinical_notes
+        (id, client_id, client_name, note_type, author_name, author_role, subjective, objective, assessment, plan, visit_date, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    """, (
+        note_id, client_id, row["name"], payload.note_type, payload.author_name, payload.author_role,
+        payload.subjective, payload.objective, payload.assessment, payload.plan,
+        payload.visit_date or now, now,
+    ))
+    db.commit()
+    return {"status": "SUCCESS", "note_id": note_id, "client_id": client_id, "created_at": now}
 
 
 @router.get("/{client_id}")

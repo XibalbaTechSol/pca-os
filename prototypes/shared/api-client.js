@@ -11,7 +11,40 @@ import { getOSState, updateOSState } from "./os-state.js";
 
 const API_BASE = ""; // Relative path /api/* proxied by serve-apps.mjs to port 7005
 
-/** Display an elegant non-blocking clinical toast notification */
+/** Shared client scope helpers bridging CRM IDs and Wisconsin LTC IDs */
+const CLIENT_SCOPE_KEY = "nr_active_client_scope";
+const SCOPE_TO_AGENT_MAP = {
+  ALL: "ALL",
+  WI_LTC_9901: "WI_LTC_9901",
+  "c-ellie": "WI_LTC_9901",
+  WI_LTC_9902: "WI_LTC_9902",
+  "c-arthur": "WI_LTC_9902",
+  WI_LTC_9903: "WI_LTC_9903",
+  "c-maria": "WI_LTC_9903",
+};
+
+export function getActiveClientScope() {
+  if (typeof sessionStorage === "undefined") return "ALL";
+  return sessionStorage.getItem(CLIENT_SCOPE_KEY) || "ALL";
+}
+
+export function setActiveClientScope(val) {
+  const next = val || "ALL";
+  if (typeof sessionStorage !== "undefined") {
+    sessionStorage.setItem(CLIENT_SCOPE_KEY, next);
+  }
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("nr:client-scope-change", { detail: next }));
+  }
+  return next;
+}
+
+export function resolveAgentScope(val) {
+  const key = val || getActiveClientScope();
+  return SCOPE_TO_AGENT_MAP[key] || key;
+}
+
+/** Display a crisp non-blocking CareOS clinical toast notification */
 export function showToast(message, type = "info", durationMs = 3500) {
   if (typeof document === "undefined") return;
 
@@ -36,41 +69,43 @@ export function showToast(message, type = "info", durationMs = 3500) {
   }
 
   const toast = document.createElement("div");
-  const bgColors = {
-    info: "#1e293b",
-    success: "#065f46",
-    warning: "#854d0e",
-    error: "#991b1b",
+  const accentColors = {
+    info: "#1570EF",
+    success: "#027A48",
+    warning: "#B54708",
+    error: "#B42318",
   };
-  const borderColors = {
-    info: "#3b82f6",
-    success: "#10b981",
-    warning: "#f59e0b",
-    error: "#ef4444",
+  const softBg = {
+    info: "#FFFFFF",
+    success: "#ECFDF3",
+    warning: "#FFFAEB",
+    error: "#FEF3F2",
   };
 
   toast.style.cssText = `
-    background: ${bgColors[type] || bgColors.info};
-    color: #ffffff;
-    border-left: 4px solid ${borderColors[type] || borderColors.info};
-    padding: 12px 18px;
-    border-radius: 8px;
+    background: ${softBg[type] || "#FFFFFF"};
+    color: #101828;
+    border: 1px solid #EAECF0;
+    border-left: 4px solid ${accentColors[type] || accentColors.info};
+    padding: 12px 16px;
+    border-radius: 10px;
     font-size: 13px;
     line-height: 1.45;
-    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 10px 24px -6px rgba(16, 24, 40, 0.14);
     pointer-events: auto;
     display: flex;
     align-items: flex-start;
     gap: 10px;
-    transition: opacity 0.3s ease, transform 0.3s ease;
+    transition: opacity 0.25s ease, transform 0.25s ease;
     opacity: 0;
     transform: translateY(10px);
   `;
 
   toast.innerHTML = `
-    <div style="flex: 1; word-break: break-word;">${message}</div>
-    <button style="background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 16px; padding: 0 4px;" aria-label="Close">&times;</button>
+    <div style="flex: 1; word-break: break-word;"></div>
+    <button type="button" style="background: none; border: none; color: #667085; cursor: pointer; font-size: 16px; line-height: 1; padding: 0 2px;" aria-label="Close">&times;</button>
   `;
+  toast.querySelector("div").textContent = String(message ?? "");
 
   const closeBtn = toast.querySelector("button");
   const dismiss = () => {
@@ -273,6 +308,15 @@ export const apiClient = {
 
   // 7. CRM & Payer Contracts
   crm: {
+    async listClients() {
+      const live = await request("/api/crm/clients");
+      return live?.clients || [];
+    },
+    async createClient(payload) {
+      const live = await request("/api/crm/clients", { method: "POST", body: JSON.stringify(payload) });
+      if (live) showToast(`Client saved to MongoDB Atlas: ${payload.name}`, "success");
+      return live;
+    },
     async getPayerContracts() {
       const live = await request("/api/crm/payer-contracts");
       return live?.payer_contracts || [];
@@ -371,6 +415,14 @@ export const apiClient = {
       if (live) showToast("Telehealth WebRTC room ready: " + live.room_id, "success");
       return live;
     },
+    async listLogs(channel = null, clientId = null) {
+      const params = new URLSearchParams();
+      if (channel) params.set("channel", channel);
+      if (clientId) params.set("client_id", clientId);
+      const qs = params.toString() ? `?${params.toString()}` : "";
+      const live = await request(`/api/comms/logs${qs}`);
+      return live?.communications || [];
+    },
     async sendMessage(payload) {
       const live = await request("/api/comms/messages/send", { method: "POST", body: JSON.stringify(payload) });
       if (live) showToast(`Message sent to ${payload.recipient_name}`, "success");
@@ -446,6 +498,89 @@ export const apiClient = {
     async generateBinder() {
       const live = await request("/api/governance/generate-dqa-binder", { method: "POST" });
       if (live) showToast(`Statutory Surveyor Binder sealed (${live.packet_hash})`, "success");
+      return live;
+    },
+  },
+
+  // 15. Directory Contacts (MongoDB Atlas)
+  contacts: {
+    async list(category = null) {
+      const qs = category ? `?category=${encodeURIComponent(category)}` : "";
+      const live = await request(`/api/contacts${qs}`);
+      return live?.contacts || [];
+    },
+    async create(payload) {
+      const live = await request("/api/contacts", { method: "POST", body: JSON.stringify(payload) });
+      if (live) showToast(`Contact saved to Atlas: ${payload.name}`, "success");
+      return live;
+    },
+    async remove(contactId) {
+      const live = await request(`/api/contacts/${encodeURIComponent(contactId)}`, { method: "DELETE" });
+      if (live) showToast("Contact removed.", "info");
+      return live;
+    },
+  },
+
+  // 16. HR & Staff Credentials (MongoDB Atlas)
+  hr: {
+    async listStaff() {
+      const live = await request("/api/hr/staff");
+      return live?.staff || [];
+    },
+    async onboard(payload) {
+      const live = await request("/api/hr/staff", { method: "POST", body: JSON.stringify(payload) });
+      if (live) showToast(`Staff onboarded in Atlas: ${payload.name}`, "success");
+      return live;
+    },
+    async complianceSummary() {
+      return await request("/api/hr/compliance-summary");
+    },
+  },
+
+  // 17. Calendar Sessions (MongoDB Atlas)
+  calendar: {
+    async listSessions(params = {}) {
+      const qs = new URLSearchParams(params).toString();
+      const live = await request(`/api/calendar/sessions${qs ? `?${qs}` : ""}`);
+      return live?.sessions || [];
+    },
+    async createSession(payload) {
+      const live = await request("/api/calendar/sessions", { method: "POST", body: JSON.stringify(payload) });
+      if (live) showToast("Visit session saved to MongoDB Atlas.", "success");
+      return live;
+    },
+  },
+
+  // 18. Persistent MongoDB Agents & Context Memories
+  agents: {
+    async list() {
+      return await request("/api/agents");
+    },
+    async listSessions(agentId, clientScope = null) {
+      const qs = clientScope && clientScope !== "ALL" ? `?client_scope=${encodeURIComponent(clientScope)}` : "";
+      const live = await request(`/api/agents/${encodeURIComponent(agentId)}/sessions${qs}`);
+      return live?.sessions || [];
+    },
+    async getSession(agentId, sessionId) {
+      return await request(`/api/agents/${encodeURIComponent(agentId)}/sessions/${encodeURIComponent(sessionId)}`);
+    },
+    async listContext(agentId, clientScope = "ALL") {
+      const qs = `?client_scope=${encodeURIComponent(clientScope || "ALL")}`;
+      return await request(`/api/agents/${encodeURIComponent(agentId)}/context${qs}`);
+    },
+    async saveContext(agentId, payload) {
+      const live = await request(`/api/agents/${encodeURIComponent(agentId)}/context`, {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      if (live) showToast(`Pinned context to MongoDB Atlas: ${payload.title}`, "success");
+      return live;
+    },
+    async deleteContext(agentId, memoryId) {
+      const live = await request(`/api/agents/${encodeURIComponent(agentId)}/context/${encodeURIComponent(memoryId)}`, {
+        method: "DELETE",
+      });
+      if (live) showToast("Context memory removed from Atlas.", "info");
       return live;
     },
   },

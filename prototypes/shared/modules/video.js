@@ -87,7 +87,7 @@ export default {
           <!-- WISCONSIN DHS 105.17 COMPLIANCE BANNER: CAN A NURSE CONDUCT A 60-DAY VIA VIDEO? -->
           <div style="margin-top:12px;padding:10px 14px;background:#f0fdf4;border:1px solid #86efac;border-radius:6px;font-size:.74rem;color:#166534;line-height:1.45">
             <div class="row between" style="margin-bottom:4px">
-              <strong>⚖️ STATUTORY COMPLIANCE: Can a Nurse Conduct a 60-Day Supervisory Visit via Video?</strong>
+              <strong> STATUTORY COMPLIANCE: Can a Nurse Conduct a 60-Day Supervisory Visit via Video?</strong>
               <span class="chip success" style="font-size:.65rem">FORWARDHEALTH POLICY #510: PERMITTED</span>
             </div>
             <div>

@@ -4,16 +4,18 @@
 
 import { icon } from "../icons.js";
 import { getOSState, updateOSState, WISCONSIN_PAYER_CONTRACTS } from "../os-state.js";
+import { apiClient, getActiveClientScope, showToast } from "../api-client.js";
 
-function showCrmToast(msg) {
-  const existing = document.querySelector("#nr-crm-toast");
-  if (existing) existing.remove();
-  const toast = document.createElement("div");
-  toast.id = "nr-crm-toast";
-  toast.style.cssText = "position:fixed;bottom:24px;right:24px;background:#0f172a;color:#fff;padding:12px 20px;border-radius:8px;font-size:0.8rem;box-shadow:0 10px 25px rgba(0,0,0,0.25);z-index:99999;border-left:4px solid #10b981;display:flex;align-items:center;gap:10px";
-  toast.innerHTML = `<span>✓</span> <span>${msg}</span>`;
-  document.body.appendChild(toast);
-  setTimeout(() => { if (toast.parentNode) toast.remove(); }, 3500);
+let _crmHydrated = false;
+let _crmSource = "local";
+const SCOPE_TO_CRM = {
+  WI_LTC_9901: "c-ellie",
+  WI_LTC_9902: "c-arthur",
+  WI_LTC_9903: "c-maria",
+};
+
+function showCrmToast(msg, type = "success") {
+  showToast(msg, type);
 }
 
 export default {
@@ -23,11 +25,70 @@ export default {
   shortLabel: "Intake pipeline, payer 271 & care team",
   icon: "users",
   badge: "CRM",
-  category: "Clinical & Care",
+  category: "Scheduling & Intake",
   render(container, ctx = {}) {
     const s = getOSState();
     const records = s.ehrCrmRecords || {};
     const clientList = Object.values(records);
+
+    // Sync active client scope from global header selector
+    const activeScope = getActiveClientScope();
+    const scopedCrmId = SCOPE_TO_CRM[activeScope] || activeScope;
+    if (scopedCrmId && scopedCrmId !== "ALL" && records[scopedCrmId] && s.activeCrmId !== scopedCrmId) {
+      s.activeCrmId = scopedCrmId;
+    }
+
+    // Hydrate live clients & payer contracts from MongoDB Atlas once per session
+    if (!_crmHydrated) {
+      _crmHydrated = true;
+      Promise.all([apiClient.crm.listClients(), apiClient.crm.getPayerContracts()]).then(([clients, contractsRows]) => {
+        let updated = false;
+        updateOSState((draft) => {
+          if (Array.isArray(clients) && clients.length) {
+            _crmSource = "MongoDB Atlas";
+            draft.ehrCrmRecords = draft.ehrCrmRecords || {};
+            clients.forEach((c) => {
+              const existing = draft.ehrCrmRecords[c.id];
+              if (existing) {
+                existing.phone = c.phone || existing.phone;
+                existing.address = c.address || existing.address;
+                existing.medicaidId = c.medicaid_id || existing.medicaidId;
+                existing.program = c.payer_name || existing.program;
+                existing.crmStatus = c.status || existing.crmStatus;
+                existing.assignedWorker = c.assigned_pcw || existing.assignedWorker;
+              } else {
+                draft.ehrCrmRecords[c.id] = {
+                  clientId: c.id,
+                  name: c.name,
+                  dob: c.dob || "",
+                  medicaidId: c.medicaid_id || "",
+                  phone: c.phone || "",
+                  address: c.address || "",
+                  pcp: c.physician || "",
+                  pcpFax: "",
+                  program: c.payer_name || c.program || "ForwardHealth Title XIX",
+                  crmStatus: c.status || "Active",
+                  referralSource: "MongoDB Atlas",
+                  assignedWorker: c.assigned_pcw || "Unassigned",
+                  vitals: {},
+                  savedFiles: [],
+                };
+              }
+            });
+            updated = true;
+          }
+          if (Array.isArray(contractsRows) && contractsRows.length) {
+            draft.payerContractsState = draft.payerContractsState || { activeView: "profile", contracts: WISCONSIN_PAYER_CONTRACTS, careManagersDirectory: [] };
+            if (!draft.payerContractsState.contracts?.length) {
+              draft.payerContractsState.contracts = contractsRows;
+            }
+            updated = true;
+          }
+        });
+        if (updated && container.isConnected) this.render(container, ctx);
+      }).catch(() => {});
+    }
+
     if (!clientList.length) {
       container.innerHTML = `<nord-card padding="m"><p class="muted">No CRM records found.</p></nord-card>`;
       return;
@@ -44,7 +105,8 @@ export default {
       contracts: WISCONSIN_PAYER_CONTRACTS,
       careManagersDirectory: [],
     };
-    const activeView = contractsState.activeView || "profile";
+    const rawView = contractsState.activeView;
+    const activeView = ["profile", "contracts", "directory"].includes(rawView) ? rawView : "profile";
     const contracts = contractsState.contracts || WISCONSIN_PAYER_CONTRACTS;
     const careManagers = contractsState.careManagersDirectory || [];
 
@@ -54,15 +116,15 @@ export default {
     container.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:14px;width:100%">
         <!-- TOP BANNER -->
-        <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
+        <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0)">
           <div class="row between" style="flex-wrap:wrap;gap:12px">
             <div>
               <span class="badge-ai">${icon("users")} Client Relationship Management &amp; Wisconsin MCO Payer Network</span>
-              <h2 style="margin:4px 0 2px;font-size:1.25rem;color:var(--nord0,#2e3440)">
+              <h2 style="margin:4px 0 2px;font-size:1.25rem;color:var(--nord0,#101828)">
                 ${rec.name} · Multi-Payer Enrollment &amp; Care Coordination
               </h2>
-              <p class="muted" style="margin:0;font-size:.78rem;color:var(--nord3,#4c566a)">
-                Referral Origin: <strong>${rec.referralSource}</strong> · Active Payer: <span style="color:var(--nord10,#5e81ac);font-weight:700">${rec.program || "ForwardHealth Title XIX"}</span> · Status: <strong>${rec.crmStatus}</strong>
+              <p class="muted" style="margin:0;font-size:.78rem;color:var(--nord3,#667085)">
+                Referral Origin: <strong>${rec.referralSource}</strong> · Active Payer: <span style="color:var(--nord10,#1570EF);font-weight:700">${rec.program || "ForwardHealth Title XIX"}</span> · Status: <strong>${rec.crmStatus}</strong>
               </p>
             </div>
             <div class="row" style="gap:8px;flex-wrap:wrap">
@@ -75,14 +137,15 @@ export default {
                   ${icon("user")}&nbsp;${c.name.split(" ")[0]}
                 </button>
               `).join("")}
-              <button id="btn-crm-refresh-271" style="padding:6px 14px;background:#0284c7;color:#fff;border:none;border-radius:6px;font-size:.76rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px">
+              <button id="btn-crm-refresh-271" style="padding:6px 14px;background:#1570EF;color:#fff;border:none;border-radius:6px;font-size:.76rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px">
                 ${icon("refresh")}&nbsp;Re-verify 271
               </button>
+              <nord-badge variant="${_crmSource === "MongoDB Atlas" ? "success" : "neutral"}">${_crmSource}</nord-badge>
             </div>
           </div>
 
           <!-- SUB-NAVIGATION TABS -->
-          <div class="row" style="gap:6px;margin-top:14px;border-bottom:1px solid var(--nord4,#d8dee9);padding-bottom:10px;flex-wrap:wrap">
+          <div class="row" style="gap:6px;margin-top:14px;border-bottom:1px solid var(--nord4,#EAECF0);padding-bottom:10px;flex-wrap:wrap">
             <button
               class="nr-tab-btn ${activeView === "profile" ? "active" : ""}"
               data-crm-view="profile"
@@ -113,7 +176,7 @@ export default {
             <!-- COLUMN 1: PAYER 270/271 & DEMOGRAPHICS -->
             <div style="display:flex;flex-direction:column;gap:14px">
               <!-- MULTI-PAYER ENROLLMENT SWITCHER -->
-              <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
+              <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0)">
                 <div class="row between" style="margin-bottom:8px">
                   <span class="badge-ai">${icon("idcard")} Primary Payer Enrollment &amp; Fee Schedule</span>
                   <nord-badge variant="success">${currentContract.status}</nord-badge>
@@ -139,35 +202,35 @@ export default {
               </nord-card>
 
               <!-- FORWARDHEALTH 270/271 ELIGIBILITY -->
-              <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
+              <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0)">
                 <div class="row between" style="margin-bottom:12px">
                   <span class="badge-ai">${icon("idcard")} Real-Time 270/271 Eligibility Sentinel</span>
                   <nord-badge variant="success">Active Coverage</nord-badge>
                 </div>
 
-                <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;font-size:.75rem;padding:12px;border-radius:6px;background:var(--nord6,#eceff4);border:1px solid var(--nord5,#e5e9f0);margin-bottom:12px">
-                  <div><strong style="color:var(--nord1,#3b4252)">Medicaid MID:</strong> <code class="tnum">${rec.mid || rec.medicaidId}</code></div>
-                  <div><strong style="color:var(--nord1,#3b4252)">Benefit Plan:</strong> ${rec.program}</div>
-                  <div><strong style="color:var(--nord1,#3b4252)">Copayment:</strong> <span style="color:var(--nord14,#4c7a34);font-weight:700">$0.00 / Copay Exempt</span></div>
-                  <div><strong style="color:var(--nord1,#3b4252)">Prior Auth Status:</strong> <span style="font-weight:600;color:var(--nord10,#5e81ac)">160 u/wk Approved</span></div>
-                  <div style="grid-column:span 2"><strong style="color:var(--nord1,#3b4252)">EDI 271 Verified Status:</strong> <div style="color:var(--nord10,#5e81ac);font-weight:600;margin-top:2px">${rec.payer271}</div></div>
+                <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;font-size:.75rem;padding:12px;border-radius:6px;background:var(--nord6,#F9FAFB);border:1px solid var(--nord5,#EAECF0);margin-bottom:12px">
+                  <div><strong style="color:var(--nord1,#344054)">Medicaid MID:</strong> <code class="tnum">${rec.mid || rec.medicaidId}</code></div>
+                  <div><strong style="color:var(--nord1,#344054)">Benefit Plan:</strong> ${rec.program}</div>
+                  <div><strong style="color:var(--nord1,#344054)">Copayment:</strong> <span style="color:var(--nord14,#4c7a34);font-weight:700">$0.00 / Copay Exempt</span></div>
+                  <div><strong style="color:var(--nord1,#344054)">Prior Auth Status:</strong> <span style="font-weight:600;color:var(--nord10,#1570EF)">160 u/wk Approved</span></div>
+                  <div style="grid-column:span 2"><strong style="color:var(--nord1,#344054)">EDI 271 Verified Status:</strong> <div style="color:var(--nord10,#1570EF);font-weight:600;margin-top:2px">${rec.payer271}</div></div>
                 </div>
 
                 <div style="display:flex;flex-direction:column;gap:6px;font-size:.75rem">
                   <div><strong>Residential Address:</strong> ${rec.address}</div>
                   <div><strong>Primary Telephone:</strong> <span class="tnum">${rec.phone}</span></div>
-                  <div><strong>Geofence Coordinates:</strong> <span class="tnum" style="color:var(--nord10,#5e81ac)">43.0583° N, 87.8912° W (Radius: 64 ft)</span></div>
+                  <div><strong>Geofence Coordinates:</strong> <span class="tnum" style="color:var(--nord10,#1570EF)">43.0583° N, 87.8912° W (Radius: 64 ft)</span></div>
                 </div>
               </nord-card>
 
               <!-- LEGAL GUARDIAN & DPOA -->
-              <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
+              <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0)">
                 <div class="row between" style="margin-bottom:10px">
                   <span class="badge-ai">${icon("user")} Legal Guardian &amp; Healthcare POA</span>
                   <nord-badge variant="neutral">DPOA-HC On File</nord-badge>
                 </div>
-                <div style="padding:10px;border-radius:6px;background:var(--nord6,#eceff4);font-size:.76rem;line-height:1.5;border:1px solid var(--nord5,#e5e9f0)">
-                  <div style="font-weight:700;color:var(--nord0,#2e3440)">${rec.emergencyContact}</div>
+                <div style="padding:10px;border-radius:6px;background:var(--nord6,#F9FAFB);font-size:.76rem;line-height:1.5;border:1px solid var(--nord5,#EAECF0)">
+                  <div style="font-weight:700;color:var(--nord0,#101828)">${rec.emergencyContact}</div>
                   <div class="muted">Authorized to receive clinical updates, e-sign annual consent forms, and approve care plan revisions under Wis. Stat. § 155.</div>
                 </div>
               </nord-card>
@@ -176,7 +239,7 @@ export default {
             <!-- COLUMN 2: CARE TEAM & COORDINATION -->
             <div style="display:flex;flex-direction:column;gap:14px">
               <!-- ASSIGNED CARE TEAM -->
-              <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
+              <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0)">
                 <div class="row between" style="margin-bottom:10px">
                   <span class="badge-ai">${icon("users")} Multi-Disciplinary Care Team</span>
                   <nord-badge variant="highlight">4 Assigned Providers</nord-badge>
@@ -184,7 +247,7 @@ export default {
 
                 <div style="display:flex;flex-direction:column;gap:8px">
                   <!-- Ordering MD -->
-                  <div style="padding:8px 10px;border-radius:6px;border:1px solid var(--nord5,#e5e9f0);background:#fff;display:flex;justify-content:space-between;align-items:center;font-size:.76rem">
+                  <div style="padding:8px 10px;border-radius:6px;border:1px solid var(--nord5,#EAECF0);background:#fff;display:flex;justify-content:space-between;align-items:center;font-size:.76rem">
                     <div>
                       <strong>${rec.physician}</strong>
                       <div class="muted">${rec.pcpFax}</div>
@@ -193,7 +256,7 @@ export default {
                   </div>
 
                   <!-- Assigned RN -->
-                  <div style="padding:8px 10px;border-radius:6px;border:1px solid var(--nord5,#e5e9f0);background:#fff;display:flex;justify-content:space-between;align-items:center;font-size:.76rem">
+                  <div style="padding:8px 10px;border-radius:6px;border:1px solid var(--nord5,#EAECF0);background:#fff;display:flex;justify-content:space-between;align-items:center;font-size:.76rem">
                     <div>
                       <strong>${rec.assignedRn || "Patricia Nolan, RN, BSN"}</strong>
                       <div class="muted">Supervisory Registered Nurse · +1 (414) 555-0112</div>
@@ -202,7 +265,7 @@ export default {
                   </div>
 
                   <!-- Assigned PCW -->
-                  <div style="padding:8px 10px;border-radius:6px;border:1px solid var(--nord5,#e5e9f0);background:#fff;display:flex;justify-content:space-between;align-items:center;font-size:.76rem">
+                  <div style="padding:8px 10px;border-radius:6px;border:1px solid var(--nord5,#EAECF0);background:#fff;display:flex;justify-content:space-between;align-items:center;font-size:.76rem">
                     <div>
                       <strong>${rec.assignedPcw}</strong>
                       <div class="muted">Direct Care Worker · ${rec.pcwPhone}</div>
@@ -211,7 +274,7 @@ export default {
                   </div>
 
                   <!-- MCO / ADRC Case Manager -->
-                  <div style="padding:8px 10px;border-radius:6px;border:1px solid var(--nord5,#e5e9f0);background:#fff;display:flex;justify-content:space-between;align-items:center;font-size:.76rem">
+                  <div style="padding:8px 10px;border-radius:6px;border:1px solid var(--nord5,#EAECF0);background:#fff;display:flex;justify-content:space-between;align-items:center;font-size:.76rem">
                     <div>
                       <strong>Marcus Vance</strong>
                       <div class="muted">Milwaukee County ADRC Case Manager · +1 (414) 289-6880</div>
@@ -222,7 +285,7 @@ export default {
               </nord-card>
 
               <!-- CARE COORDINATION ACTIONS -->
-              <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
+              <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0)">
                 <div class="row between" style="margin-bottom:10px">
                   <span class="badge-ai">${icon("send")} Quick Care Coordination Actions</span>
                 </div>
@@ -244,7 +307,7 @@ export default {
 
         <!-- SUB-VIEW 2: WISCONSIN PAYER CONTRACTS MATRIX -->
         ${activeView === "contracts" ? `
-          <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
+          <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0)">
             <div class="row between" style="margin-bottom:14px;flex-wrap:wrap;gap:8px">
               <div>
                 <span class="badge-ai">${icon("idcard")}&nbsp;Wisconsin Long-Term Care Payer Contracts &amp; Fee Schedules</span>
@@ -261,21 +324,21 @@ export default {
             <div style="overflow-x:auto">
               <table style="width:100%;border-collapse:collapse;font-size:.76rem">
                 <thead>
-                  <tr style="background:var(--nord6,#eceff4);text-align:left;border-bottom:1px solid var(--nord4,#d8dee9)">
-                    <th style="padding:8px 10px;color:var(--nord1,#3b4252)">Payer Organization</th>
-                    <th style="padding:8px 10px;color:var(--nord1,#3b4252)">Program Type</th>
-                    <th style="padding:8px 10px;color:var(--nord1,#3b4252)">Contract #</th>
-                    <th style="padding:8px 10px;color:var(--nord1,#3b4252)">T1019 Rate</th>
-                    <th style="padding:8px 10px;color:var(--nord1,#3b4252)">Clearinghouse Routing</th>
-                    <th style="padding:8px 10px;color:var(--nord1,#3b4252)">Authorization Protocol</th>
-                    <th style="padding:8px 10px;color:var(--nord1,#3b4252)">Network Status</th>
+                  <tr style="background:var(--nord6,#F9FAFB);text-align:left;border-bottom:1px solid var(--nord4,#EAECF0)">
+                    <th style="padding:8px 10px;color:var(--nord1,#344054)">Payer Organization</th>
+                    <th style="padding:8px 10px;color:var(--nord1,#344054)">Program Type</th>
+                    <th style="padding:8px 10px;color:var(--nord1,#344054)">Contract #</th>
+                    <th style="padding:8px 10px;color:var(--nord1,#344054)">T1019 Rate</th>
+                    <th style="padding:8px 10px;color:var(--nord1,#344054)">Clearinghouse Routing</th>
+                    <th style="padding:8px 10px;color:var(--nord1,#344054)">Authorization Protocol</th>
+                    <th style="padding:8px 10px;color:var(--nord1,#344054)">Network Status</th>
                   </tr>
                 </thead>
                 <tbody>
                   ${contracts.map((c) => `
-                    <tr style="border-bottom:1px solid var(--nord5,#e5e9f0)">
+                    <tr style="border-bottom:1px solid var(--nord5,#EAECF0)">
                       <td style="padding:9px 10px">
-                        <strong style="color:var(--nord0,#2e3440)">${c.name}</strong><br/>
+                        <strong style="color:var(--nord0,#101828)">${c.name}</strong><br/>
                         <span class="muted" style="font-size:.68rem">Payer ID: <code>${c.payerId}</code></span>
                       </td>
                       <td style="padding:9px 10px"><span class="chip">${c.type}</span></td>
@@ -294,7 +357,7 @@ export default {
 
         <!-- SUB-VIEW 3: REGIONAL ADRC & CARE MANAGER DIRECTORY -->
         ${activeView === "directory" ? `
-          <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
+          <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0)">
             <div class="row between" style="margin-bottom:14px;flex-wrap:wrap;gap:8px">
               <div>
                 <span class="badge-ai">${icon("contacts")}&nbsp;Regional Aging &amp; Disability Resource Center (ADRC) &amp; MCO Directory</span>
@@ -311,18 +374,18 @@ export default {
             <div style="overflow-x:auto">
               <table style="width:100%;border-collapse:collapse;font-size:.76rem">
                 <thead>
-                  <tr style="background:var(--nord6,#eceff4);text-align:left;border-bottom:1px solid var(--nord4,#d8dee9)">
-                    <th style="padding:8px 10px;color:var(--nord1,#3b4252)">Care Manager / Coordinator</th>
-                    <th style="padding:8px 10px;color:var(--nord1,#3b4252)">Organization &amp; Role</th>
-                    <th style="padding:8px 10px;color:var(--nord1,#3b4252)">Direct Phone</th>
-                    <th style="padding:8px 10px;color:var(--nord1,#3b4252)">Secure Email</th>
-                    <th style="padding:8px 10px;color:var(--nord1,#3b4252)">Mutual Clients</th>
-                    <th style="padding:8px 10px;color:var(--nord1,#3b4252)">Actions</th>
+                  <tr style="background:var(--nord6,#F9FAFB);text-align:left;border-bottom:1px solid var(--nord4,#EAECF0)">
+                    <th style="padding:8px 10px;color:var(--nord1,#344054)">Care Manager / Coordinator</th>
+                    <th style="padding:8px 10px;color:var(--nord1,#344054)">Organization &amp; Role</th>
+                    <th style="padding:8px 10px;color:var(--nord1,#344054)">Direct Phone</th>
+                    <th style="padding:8px 10px;color:var(--nord1,#344054)">Secure Email</th>
+                    <th style="padding:8px 10px;color:var(--nord1,#344054)">Mutual Clients</th>
+                    <th style="padding:8px 10px;color:var(--nord1,#344054)">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   ${careManagers.map((cm) => `
-                    <tr style="border-bottom:1px solid var(--nord5,#e5e9f0)">
+                    <tr style="border-bottom:1px solid var(--nord5,#EAECF0)">
                       <td style="padding:9px 10px"><strong>${cm.name}</strong></td>
                       <td style="padding:9px 10px">
                         <strong>${cm.org}</strong><br/>
@@ -396,19 +459,24 @@ export default {
       };
     }
 
-    // Re-verify 271
+    // Re-verify 271 (wired to live backend API)
     const ref271Btn = container.querySelector("#btn-crm-refresh-271");
     if (ref271Btn) {
-      ref271Btn.onclick = () => {
+      ref271Btn.onclick = async () => {
+        ref271Btn.disabled = true;
+        const res = await apiClient.referrals.verify271(rec.clientId);
+        ref271Btn.disabled = false;
         updateOSState((st) => {
           st.phiTokensScrubbed += 14;
         }, {
           app: "Agency OS",
           tool: "verify_forwardhealth_271",
-          status: "PERMITTED",
-          detail: `Scrubbed 14 PHI tokens via HMAC; verified 271 eligibility in 0.39ms for ${rec.name}.`,
+          status: res ? "PERMITTED" : "FALLBACK",
+          detail: `270/271 eligibility check requested for ${rec.name} (${res?.status || "local cache"}).`,
         });
-        showCrmToast(`Real-Time 271 Verified: Active coverage confirmed for ${rec.name} ($0 Copay · MAPP Active).`);
+        if (!res) {
+          showCrmToast(`271 eligibility check queued for ${rec.name} (cached active coverage).`, "info");
+        }
         this.render(container, ctx);
       };
     }
