@@ -22,6 +22,10 @@ import {
   VisualPerceptionSnapshot,
   InteractiveDOMNode,
 } from '../services/uiPerceptionEngine';
+import {
+  checkNurseRachelHealth,
+  sendToNurseRachel,
+} from '../services/nurseRachelAgent';
 
 type CopilotViewTab = 'chat' | 'perception_dual';
 
@@ -38,6 +42,8 @@ export const NurseRachelCopilot: React.FC = () => {
   const [inputMessage, setInputMessage] = useState<string>('');
   const [isListening, setIsListening] = useState<boolean>(false);
   const [isContextInspectorOpen, setIsContextInspectorOpen] = useState<boolean>(false);
+  const [agentOnline, setAgentOnline] = useState<boolean | null>(null);
+  const [isSending, setIsSending] = useState<boolean>(false);
 
   // Dual Perception Telemetry States
   const [machineState, setMachineState] = useState<MachinePerceptionSnapshot | null>(null);
@@ -55,11 +61,46 @@ export const NurseRachelCopilot: React.FC = () => {
   ]);
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const scopeSignatureRef = useRef<string>(`${context.activeRole}:${context.patient?.id ?? 'WI_LTC_9901'}`);
+
+  // Reset Copilot transcript whenever role or active client scope changes (prevents cross-client/role leakage)
+  useEffect(() => {
+    const nextSig = `${context.activeRole}:${context.patient?.id ?? 'WI_LTC_9901'}`;
+    if (scopeSignatureRef.current !== nextSig) {
+      scopeSignatureRef.current = nextSig;
+      const isClient = context.activeRole === 'client';
+      const pName = context.patient?.name || 'Eleanor M. Jenkins';
+      const pId = context.patient?.id || 'WI_LTC_9901';
+      setChatMessages([
+        {
+          id: `msg_welcome_${Date.now()}`,
+          sender: 'agent',
+          text: isClient
+            ? `Hello! I am Nurse Rachel, your personal care companion (Client Scope: ${pName} · ${pId}). I can explain your care plan, scheduled visits, and Wisconsin client rights in plain English.`
+            : `Scope switched to ${pName} (${pId}). I am actively tracking your screen context (${context.viewTitle}).`,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        },
+      ]);
+    }
+  }, [context.activeRole, context.patient?.id, context.patient?.name, context.viewTitle]);
 
   // Auto-scroll chat to bottom
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [chatMessages, isCopilotOpen]);
+
+  // Check live Agent Engine reachability on mount and whenever Copilot opens
+  useEffect(() => {
+    let active = true;
+    const probe = async () => {
+      const status = await checkNurseRachelHealth();
+      if (active) setAgentOnline(status.online);
+    };
+    probe();
+    return () => {
+      active = false;
+    };
+  }, [isCopilotOpen]);
 
   // Refresh dual perception on tab switch or manual refresh
   const triggerPerceptionScan = async () => {
@@ -84,7 +125,36 @@ export const NurseRachelCopilot: React.FC = () => {
 
   // Generate context-aware suggested actions dynamically
   const getContextualActions = (): SuggestedCopilotAction[] => {
-    const { currentView, activeTab: pageTab, activeModal } = context;
+    const { currentView, activeTab: pageTab, activeModal, activeRole, patient } = context;
+    const activePatientName = patient?.name || 'Eleanor M. Jenkins';
+    const activeClientId = patient?.id || 'WI_LTC_9901';
+
+    // Strict Client / Guardian self-only actions
+    if (activeRole === 'client') {
+      return [
+        {
+          id: 'client_check_care_plan',
+          label: 'Check My Care Plan & Vitals',
+          description: `Review scheduled care hours and latest vitals for ${activePatientName}`,
+          category: 'clinical',
+          icon: 'Activity',
+        },
+        {
+          id: 'client_explain_rights',
+          label: 'Explain My Rights & EVV',
+          description: 'Plain-language guide to Wisconsin client rights and visit check-in',
+          category: 'regulatory',
+          icon: 'Scale',
+        },
+        {
+          id: 'client_open_telehealth',
+          label: 'Open Telehealth with RN',
+          description: 'Connect with your supervising RN case manager over secure video',
+          category: 'workflow',
+          icon: 'PhoneCall',
+        },
+      ];
+    }
 
     // 1. EHR Console
     if (currentView === 'ehr' || activeModal === 'ehr') {
@@ -241,8 +311,8 @@ export const NurseRachelCopilot: React.FC = () => {
     return [
       {
         id: 'open_ehr_console',
-        label: 'Open EHR Chart (Eleanor Jenkins)',
-        description: 'Review longitudinal medical history, ICD-10s, and SOAP notes',
+        label: `Open EHR Chart (${activePatientName})`,
+        description: `Review longitudinal history (${activeClientId}), ICD-10s, and SOAP notes`,
         category: 'workflow',
         icon: 'Stethoscope',
       },
@@ -303,7 +373,7 @@ export const NurseRachelCopilot: React.FC = () => {
   // Primary Agent Reasoning & Action Execution Engine
   const handleUserCommand = async (rawText: string) => {
     const text = rawText.trim();
-    if (!text) return;
+    if (!text || isSending) return;
 
     const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
@@ -318,6 +388,82 @@ export const NurseRachelCopilot: React.FC = () => {
     setInputMessage('');
 
     const lower = text.toLowerCase();
+    const isClientScope = context.activeRole === 'client';
+    const activePatientName = context.patient?.name || 'Eleanor M. Jenkins';
+    const activeClientId = context.patient?.id || 'WI_LTC_9901';
+
+    // 0. Role & Client Scope Guardrail
+    const blockedInClientScope =
+      lower === 'open_ehr_console' ||
+      lower === 'open_crm_pipeline' ||
+      lower === 'autofill_soap_supervisory' ||
+      lower === 'autofill_soap_wound' ||
+      lower === 'advance_arthur_lead' ||
+      lower.startsWith('filter_') ||
+      lower.includes('open crm') ||
+      lower.includes('open ehr') ||
+      lower.includes('auto-fill soap') ||
+      lower.includes('fill soap') ||
+      lower.includes('advance_arthur_lead');
+
+    if (isClientScope && blockedInClientScope) {
+      setChatMessages((prev) => [
+        ...prev,
+        {
+          id: `agent_${Date.now()}`,
+          sender: 'agent',
+          text: 'Access restricted: Agency and RN clinical tools are not available in Client / Guardian scope.',
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        },
+      ]);
+      return;
+    }
+
+    // 0B. Client / Guardian Quick Actions
+    if (lower === 'client_check_care_plan') {
+      const vitals = context.patient?.currentVitals;
+      setChatMessages((prev) => [
+        ...prev,
+        {
+          id: `agent_${Date.now()}`,
+          sender: 'agent',
+          text: `Your active Care Plan (${activeClientId}) for ${activePatientName} authorizes ${context.patient?.carePlanHours ?? 28.5} hrs/week of personal care under Wisconsin ForwardHealth. Latest vitals on file: BP ${vitals?.bp ?? '126/80'} mmHg, Heart Rate ${vitals?.hr ?? 74} bpm, SpO2 ${vitals?.spo2 ?? 98}%.`,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        },
+      ]);
+      return;
+    }
+
+    if (lower === 'client_explain_rights') {
+      setChatMessages((prev) => [
+        ...prev,
+        {
+          id: `agent_${Date.now()}`,
+          sender: 'agent',
+          text: 'Under Wisconsin Client Rights (DHS 105.17 & Form F-11049) and federal EVV rules (21st Century Cures Act § 12006(a)), you have the right to dignity, privacy, choosing/changing your agency, reviewing your Care Plan, and knowing who is scheduled to visit and when. EVV simply records the caregiver check-in/out time and location to protect your authorized care hours.',
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          statutoryCitation: {
+            code: 'Wis. Admin. Code § DHS 105.17 / F-11049',
+            rule: 'Client Rights & 21st Century Cures Act EVV transparency for personal care recipients.',
+          },
+        },
+      ]);
+      return;
+    }
+
+    if (lower === 'client_open_telehealth') {
+      await executeAction('openModal', 'telehealth');
+      setChatMessages((prev) => [
+        ...prev,
+        {
+          id: `agent_${Date.now()}`,
+          sender: 'agent',
+          text: 'Opening your secure Telehealth video room with your supervising RN case manager.',
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        },
+      ]);
+      return;
+    }
 
     // 1. Clinical Safety Guardrail
     if (
@@ -338,21 +484,21 @@ export const NurseRachelCopilot: React.FC = () => {
       return;
     }
 
-    // 2. Intent: Auto-fill SOAP note for 60-day supervisory review
+    // 2. Explicit UI Automation: Auto-fill SOAP note for 60-day supervisory review
     if (
-      lower.includes('supervisory') ||
-      (lower.includes('soap') && lower.includes('60')) ||
-      lower.includes('autofill_soap_supervisory') ||
-      (lower.includes('fill') && lower.includes('soap'))
+      lower === 'autofill_soap_supervisory' ||
+      lower.includes('auto-fill soap') ||
+      lower.includes('fill soap')
     ) {
       const subjective =
-        'Client Eleanor M. Jenkins reports steady improvement in bilateral knee flexion with morning physical therapy. Denies chest pain, nocturnal dyspnea, or dizziness. Expresses complete satisfaction with assigned personal care worker Maria.';
+        `Client ${activePatientName} (${activeClientId}) reports steady progress with morning care routine. Denies acute chest pain, sudden dyspnea, or uncontrolled dizziness. Expresses satisfaction with assigned personal care team.`;
+      const vitals = context.patient?.currentVitals;
       const objective =
-        'BP 126/80 mmHg, HR 74 bpm, SpO2 98% on room air. Ambulated 45 feet across living room with rolling walker. Sacral Stage 2 pressure ulcer dressing clean, dry, and intact. PCW attendance verified against Sandata EVV.';
+        `BP ${vitals?.bp ?? '126/80'} mmHg, HR ${vitals?.hr ?? 74} bpm, SpO2 ${vitals?.spo2 ?? 98}% on room air. Active conditions reviewed: ${(context.patient?.conditions ?? ['Osteoarthritis']).join(', ')}. PCW attendance verified against Sandata EVV.`;
       const assessment =
-        'Client remains medically stable and safely maintained in her private residence under current 28.5 hr/wk Title XIX Personal Care Service plan. Meets Wisconsin PCST eligibility criteria without need for acute level of care escalation.';
+        `Client remains safely maintained in private residence under current ${context.patient?.carePlanHours ?? 28.5} hr/wk Title XIX Personal Care Service plan. Meets Wisconsin PCST eligibility criteria without acute escalation.`;
       const plan =
-        'Continue active Wisconsin ForwardHealth T1019 personal care plan (28.5 hrs/week). Continue weekly wound cleansing and hydrocolloid dressing changes. Next on-site supervisory review scheduled in 60 days per Wis. DHS 105.17(2)(b).';
+        `Continue active Wisconsin ForwardHealth T1019 personal care plan (${context.patient?.carePlanHours ?? 28.5} hrs/week) for ${activePatientName}. Next on-site supervisory review scheduled per Wis. DHS 105.17(2)(b).`;
 
       await executeAction('fillSOAPNote', { subjective, objective, assessment, plan });
       highlightFields(['soapSubjective', 'soapObjective', 'soapAssessment', 'soapPlan']);
@@ -379,15 +525,10 @@ export const NurseRachelCopilot: React.FC = () => {
       return;
     }
 
-    // 3. Intent: Auto-fill Wound Dressing SOAP Note
-    if (
-      lower.includes('wound') ||
-      lower.includes('sacral') ||
-      lower.includes('dressing') ||
-      lower.includes('autofill_soap_wound')
-    ) {
+    // 3. Explicit UI Automation: Auto-fill Wound Dressing SOAP Note
+    if (lower === 'autofill_soap_wound') {
       const subjective =
-        'Client denies sharp pain at sacral region, rating tenderness 2/10 during repositioning. PCW assisted with offloading every 2 hours as ordered.';
+        `Client ${activePatientName} (${activeClientId}) denies sharp pain at sacral region, rating tenderness 2/10 during repositioning. PCW assisted with offloading every 2 hours as ordered.`;
       const objective =
         'Stage 2 pressure ulcer over sacrum measured at 1.8 cm x 1.2 cm x 0.1 cm. Wound bed demonstrates 95% beefy red granulation tissue with no peri-wound maceration or erythema. No purulent exudate or foul odor noted.';
       const assessment =
@@ -415,13 +556,8 @@ export const NurseRachelCopilot: React.FC = () => {
       return;
     }
 
-    // 4. Intent: Advance CRM Lead
-    if (
-      lower.includes('advance') ||
-      lower.includes('lead') ||
-      lower.includes('pipeline') ||
-      lower.includes('advance_arthur_lead')
-    ) {
+    // 4. Explicit UI Automation: Advance CRM Lead
+    if (lower === 'advance_arthur_lead') {
       await executeAction('advanceLead', {
         leadId: 'LEAD_101',
         targetStage: 'Assessment Scheduled',
@@ -445,15 +581,14 @@ export const NurseRachelCopilot: React.FC = () => {
       return;
     }
 
-    // 5. Intent: Filter Caregivers
+    // 5. Explicit UI Automation: Filter Caregivers
     if (
-      lower.includes('caregiver') ||
-      lower.includes('match') ||
-      lower.includes('filter_bilingual_caregivers') ||
-      lower.includes('filter_hoyer_caregivers') ||
-      lower.includes('spanish')
+      lower === 'filter_bilingual_caregivers' ||
+      lower === 'filter_hoyer_caregivers'
     ) {
-      const skills = lower.includes('spanish') ? ['Bilingual Spanish'] : ['Hoyer Transfer Certified', 'Dementia Care'];
+      const skills = lower.includes('bilingual')
+        ? ['Bilingual Spanish']
+        : ['Hoyer Transfer Certified', 'Dementia Care'];
       await executeAction('filterCaregivers', {
         maxDistanceMiles: 10,
         skills,
@@ -476,12 +611,8 @@ export const NurseRachelCopilot: React.FC = () => {
       return;
     }
 
-    // 6. Intent: Auto-fill Kiosk Vitals
-    if (
-      lower.includes('vitals') ||
-      lower.includes('blood pressure') ||
-      lower.includes('autofill_kiosk_vitals')
-    ) {
+    // 6. Explicit UI Automation: Auto-fill Kiosk Vitals
+    if (lower === 'autofill_kiosk_vitals' || lower.includes('fill vitals')) {
       await executeAction('fillVitals', {
         systolic: 122,
         diastolic: 80,
@@ -508,12 +639,11 @@ export const NurseRachelCopilot: React.FC = () => {
       return;
     }
 
-    // 7A. Intent: Auto-fill ForwardHealth PA/RF (F-11018)
+    // 7A. Explicit UI Automation: Auto-fill ForwardHealth PA/RF (F-11018)
     if (
-      lower.includes('parf') ||
-      lower.includes('f-11018') ||
-      lower.includes('autofill_parf') ||
-      lower.includes('prior auth')
+      lower === 'autofill_parf' ||
+      lower.includes('auto-fill parf') ||
+      lower.includes('fill parf')
     ) {
       await executeAction('openModal', 'pdf_esign');
       await executeAction('fillPARF', {});
@@ -523,7 +653,7 @@ export const NurseRachelCopilot: React.FC = () => {
         {
           id: `agent_${Date.now()}`,
           sender: 'agent',
-          text: 'Wisconsin ForwardHealth Prior Authorization Request Form (PA/RF F-11018) has been auto-filled with HCPCS T1019 (2,964 units / 26 weeks), ICD-10 codes (M19.90, L89.152), and the Wis. Admin. Code § DHS 107.112 medical necessity narrative.',
+          text: `Wisconsin ForwardHealth Prior Authorization Request Form (PA/RF F-11018) for ${activePatientName} (${activeClientId}) has been auto-filled with HCPCS T1019, ICD-10 codes, and the Wis. Admin. Code § DHS 107.112 medical necessity narrative.`,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           statutoryCitation: {
             code: 'Wis. Admin. Code § DHS 107.112',
@@ -539,12 +669,11 @@ export const NurseRachelCopilot: React.FC = () => {
       return;
     }
 
-    // 7B. Intent: Auto-fill WI PCST (F-11133)
+    // 7B. Explicit UI Automation: Auto-fill WI PCST (F-11133)
     if (
-      lower.includes('pcst') ||
-      lower.includes('f-11133') ||
-      lower.includes('autofill_pcst') ||
-      lower.includes('screening tool')
+      lower === 'autofill_pcst' ||
+      lower.includes('auto-fill pcst') ||
+      lower.includes('fill pcst')
     ) {
       await executeAction('openModal', 'pdf_esign');
       await executeAction('fillPCST', {});
@@ -566,12 +695,11 @@ export const NurseRachelCopilot: React.FC = () => {
       return;
     }
 
-    // 7C. Intent: Auto-fill CMS-485 Plan of Care
+    // 7C. Explicit UI Automation: Auto-fill CMS-485 Plan of Care
     if (
-      lower.includes('485') ||
-      lower.includes('cms-485') ||
-      lower.includes('autofill_cms_485') ||
-      lower.includes('plan of care')
+      lower === 'autofill_cms_485' ||
+      lower.includes('auto-fill 485') ||
+      lower.includes('fill 485')
     ) {
       await executeAction('openModal', 'pdf_esign');
       await executeAction('fillCMS485', {
@@ -603,8 +731,8 @@ export const NurseRachelCopilot: React.FC = () => {
       return;
     }
 
-    // 8. Intent: Regulatory Inquiries (RAG)
-    if (lower.includes('cures act') || lower.includes('evv') || lower.includes('cite_cures_act')) {
+    // 8. Quick Action: Cite Cures Act
+    if (lower === 'cite_cures_act') {
       setChatMessages((prev) => [
         ...prev,
         {
@@ -638,22 +766,22 @@ export const NurseRachelCopilot: React.FC = () => {
       return;
     }
 
-    // 9. Intent: UI Navigation
-    if (lower.includes('open ehr') || lower.includes('open_ehr_console')) {
+    // 9. Explicit UI Navigation
+    if (lower === 'open_ehr_console' || lower.includes('open ehr')) {
       await executeAction('openModal', 'ehr');
       setChatMessages((prev) => [
         ...prev,
         {
           id: `agent_${Date.now()}`,
           sender: 'agent',
-          text: 'Opening the Integrated EHR Console for Eleanor M. Jenkins.',
+          text: `Opening the Integrated EHR Console for ${activePatientName} (${activeClientId}).`,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         },
       ]);
       return;
     }
 
-    if (lower.includes('open crm') || lower.includes('open_crm_pipeline')) {
+    if (lower === 'open_crm_pipeline' || lower.includes('open crm')) {
       await executeAction('openModal', 'crm');
       setChatMessages((prev) => [
         ...prev,
@@ -667,16 +795,96 @@ export const NurseRachelCopilot: React.FC = () => {
       return;
     }
 
-    // 10. General Conversational / Contextual Assistant Response
+    if (lower === 'switch_to_soap_notes') {
+      await executeAction('switchTab', 'soap_notes');
+      setChatMessages((prev) => [
+        ...prev,
+        {
+          id: `agent_${Date.now()}`,
+          sender: 'agent',
+          text: 'Switched the EHR Chart to the SOAP Notes tab.',
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          actionExecuted: {
+            actionId: 'switch_to_soap_notes',
+            actionLabel: 'Navigate to EHR SOAP Notes',
+            fieldsAffected: ['Active Tab: soap_notes'],
+          },
+        },
+      ]);
+      return;
+    }
+
+    if (lower === 'switch_to_matcher') {
+      await executeAction('switchTab', 'caregiver_matcher');
+      setChatMessages((prev) => [
+        ...prev,
+        {
+          id: `agent_${Date.now()}`,
+          sender: 'agent',
+          text: 'Switched Agency CRM to the GPS Caregiver Matcher tab.',
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          actionExecuted: {
+            actionId: 'switch_to_matcher',
+            actionLabel: 'Navigate to Caregiver Matcher',
+            fieldsAffected: ['Active Tab: caregiver_matcher'],
+          },
+        },
+      ]);
+      return;
+    }
+
+    // 10. Live Nurse Rachel Agent (Atlas Agent Engine via /agent-api proxy)
+    const pendingId = `agent_${Date.now()}`;
+    setIsSending(true);
     setChatMessages((prev) => [
       ...prev,
       {
-        id: `agent_${Date.now()}`,
+        id: pendingId,
         sender: 'agent',
-        text: `I have analyzed your request ("${text}") within the active context of ${context.viewTitle}. You can tap any of the suggested action pills above or ask me specifically to auto-fill form fields, navigate views, or inspect the interface through dual-modality vision & machine telemetry.`,
+        text: 'Nurse Rachel is reviewing your request…',
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       },
     ]);
+
+    let reply: string;
+    try {
+      reply = await sendToNurseRachel(text, {
+        scopeKey: context.activeRole,
+        context: {
+          view: context.viewTitle,
+          tab: context.activeTab ?? '',
+          role: context.activeRole,
+          client_scope: activeClientId,
+          client_name: activePatientName,
+          access_boundary: isClientScope
+            ? `CLIENT_SELF_ONLY: Only discuss care, vitals, schedule, and rights for ${activeClientId} (${activePatientName}). Do NOT list or reveal other clients, agency roster, staff-only compliance audits, CRM leads, or internal agency notes.`
+            : 'STAFF_ACTIVE_CLIENT',
+        },
+      });
+      setAgentOnline(true);
+    } catch (error) {
+      setAgentOnline(false);
+      reply = `I could not reach the live Nurse Rachel agent: ${
+        error instanceof Error ? error.message : 'unknown error'
+      }`;
+    } finally {
+      setIsSending(false);
+    }
+
+    setChatMessages((prev) =>
+      prev.map((msg) =>
+        msg.id === pendingId
+          ? {
+              ...msg,
+              text: reply,
+              timestamp: new Date().toLocaleTimeString([], {
+                hour: '2-digit',
+                minute: '2-digit',
+              }),
+            }
+          : msg,
+      ),
+    );
   };
 
   const handleActionClick = (action: SuggestedCopilotAction) => {
@@ -695,42 +903,40 @@ export const NurseRachelCopilot: React.FC = () => {
     <>
       {/* 1. Minimized Floating Pill (Always visible across all screens at z-[100]) */}
       {!isCopilotOpen && (
-        <div className="fixed bottom-6 right-6 z-[100] animate-bounce-subtle">
-          <div className="flex items-center gap-2 rounded-full border border-teal-500/40 bg-slate-900/95 p-1.5 shadow-2xl backdrop-blur-xl transition-all hover:border-teal-400">
+        <div className="fixed bottom-4 right-4 z-[100]">
+          <div className="flex items-center gap-1.5 rounded-full border border-[#D0D5DD] bg-white p-1 shadow-[0_8px_20px_-4px_rgba(16,24,40,0.12)] transition-colors hover:border-[#84CAFF]">
             {/* Quick Mic Button */}
             <button
               type="button"
               onClick={toggleVoice}
-              className={`flex h-11 w-11 items-center justify-center rounded-full transition-all ${
+              className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors ${
                 isListening
-                  ? 'bg-rose-600 text-white animate-pulse shadow-rose-500/50 shadow-lg'
-                  : 'bg-teal-500/10 text-teal-400 hover:bg-teal-500/20'
+                  ? 'bg-[#D92D20] text-white'
+                  : 'bg-[#EFF8FF] text-[#1570EF] hover:bg-[#D1E9FF]'
               }`}
               title="Speak to Nurse Rachel"
+              aria-label="Speak to Nurse Rachel"
             >
-              {isListening ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
+              {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
             </button>
 
             {/* Expandable Badge / Pill */}
             <button
               type="button"
               onClick={toggleCopilot}
-              className="flex items-center gap-2.5 px-3 py-1.5 text-left group"
+              className="flex items-center gap-2 pr-3 pl-1 py-1 text-left group"
             >
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-tr from-teal-600 to-emerald-400 text-white shadow-md">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#1570EF] text-white shrink-0">
                 <Sparkles className="h-4 w-4" />
               </div>
-              <div className="pr-2">
+              <div className="hidden sm:block">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-bold text-slate-100 group-hover:text-teal-300 transition-colors">
+                  <span className="text-xs font-semibold text-[#101828] group-hover:text-[#1570EF] transition-colors">
                     Nurse Rachel Copilot
                   </span>
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-teal-500"></span>
-                  </span>
+                  <span className="inline-flex rounded-full h-2 w-2 bg-[#12B76A]" />
                 </div>
-                <div className="text-[10px] text-teal-400 font-mono truncate max-w-[180px]">
+                <div className="text-[10px] text-[#667085] font-mono truncate max-w-[165px]">
                   {context.viewTitle} {context.activeTab ? `· ${context.activeTab}` : ''}
                 </div>
               </div>
@@ -741,27 +947,39 @@ export const NurseRachelCopilot: React.FC = () => {
 
       {/* 2. Expanded Copilot Console Panel (z-[100]) */}
       {isCopilotOpen && (
-        <div className="fixed bottom-6 right-6 z-[100] flex h-[88vh] max-h-[780px] w-96 md:w-[500px] flex-col rounded-3xl border border-teal-500/30 bg-slate-900/95 shadow-2xl backdrop-blur-2xl overflow-hidden animate-slide-up">
+        <div className="fixed bottom-6 right-6 z-[100] flex h-[88vh] max-h-[780px] w-96 md:w-[500px] flex-col rounded-xl border border-[#B2DDFF] bg-white shadow-2xl backdrop-blur-2xl overflow-hidden animate-slide-up">
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-slate-800 bg-slate-950/80 px-5 py-3">
+          <div className="flex items-center justify-between border-b border-[#EAECF0] bg-[#F9FAFB] px-5 py-3">
             <div className="flex items-center gap-3">
-              <div className="relative flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-tr from-teal-600 to-emerald-500 text-white shadow-md">
+              <div className="relative flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-tr from-[#1570EF] to-[#1570EF] text-white shadow-md">
                 <Sparkles className="h-5 w-5" />
                 <span className="absolute -bottom-0.5 -right-0.5 flex h-3 w-3">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#12B76A] opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-3 w-3 bg-[#067647]"></span>
                 </span>
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-bold text-slate-100">Nurse Rachel, RN</h3>
-                  <span className="rounded-full bg-teal-500/10 px-2 py-0.5 text-[9px] font-mono text-teal-400 border border-teal-500/20">
-                    Dual-Perception
+                  <h3 className="text-sm font-bold text-[#101828]">Nurse Rachel, RN</h3>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-medium border ${
+                      agentOnline === true
+                        ? 'bg-[#ECFDF3] text-[#027A48] border-[#A6F4C5]'
+                        : agentOnline === false
+                        ? 'bg-[#FFFAEB] text-[#B54708] border-[#FEDF89]'
+                        : 'bg-[#F2F4F7] text-[#475467] border-[#EAECF0]'
+                    }`}
+                  >
+                    {agentOnline === true
+                      ? 'Agent Online'
+                      : agentOnline === false
+                      ? 'Agent Offline'
+                      : 'Checking…'}
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-400 flex items-center gap-1.5">
-                  <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
-                  Screen: <strong className="text-teal-300 font-medium">{context.viewTitle}</strong>
+                <p className="text-[11px] text-[#667085] flex items-center gap-1.5">
+                  <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#12B76A]"></span>
+                  Screen: <strong className="text-[#175CD3] font-medium">{context.viewTitle}</strong>
                 </p>
               </div>
             </div>
@@ -772,8 +990,8 @@ export const NurseRachelCopilot: React.FC = () => {
                 onClick={() => setIsContextInspectorOpen((prev) => !prev)}
                 className={`p-1.5 rounded-lg border transition-colors ${
                   isContextInspectorOpen
-                    ? 'bg-teal-500/20 text-teal-300 border-teal-500/40'
-                    : 'bg-slate-800/60 text-slate-400 border-slate-700 hover:text-slate-200'
+                    ? 'bg-[#EFF8FF] text-[#175CD3] border-[#B2DDFF]'
+                    : 'bg-[#F2F4F7] text-[#667085] border-[#D0D5DD] hover:text-[#101828]'
                 }`}
                 title="Inspect Page Context"
               >
@@ -782,7 +1000,7 @@ export const NurseRachelCopilot: React.FC = () => {
               <button
                 type="button"
                 onClick={toggleCopilot}
-                className="p-1.5 rounded-lg bg-slate-800/60 text-slate-400 hover:text-slate-200 hover:bg-slate-800 border border-slate-700 transition-colors"
+                className="p-1.5 rounded-lg bg-[#F2F4F7] text-[#667085] hover:text-[#101828] hover:bg-[#F2F4F7] border border-[#D0D5DD] transition-colors"
                 title="Minimize Copilot"
               >
                 <Minimize2 className="h-4 w-4" />
@@ -791,14 +1009,14 @@ export const NurseRachelCopilot: React.FC = () => {
           </div>
 
           {/* Mode Switcher Tabs */}
-          <div className="flex items-center border-b border-slate-800 bg-slate-950/50 px-4 py-1 text-xs">
+          <div className="flex items-center border-b border-[#EAECF0] bg-[#F9FAFB] px-4 py-1 text-xs">
             <button
               type="button"
               onClick={() => setActiveTab('chat')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-medium transition-colors ${
                 activeTab === 'chat'
-                  ? 'bg-teal-500/15 text-teal-300 border border-teal-500/30'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-[#EFF8FF] text-[#175CD3] border border-[#B2DDFF]'
+                  : 'text-[#667085] hover:text-[#101828]'
               }`}
             >
               <Sparkles className="h-3.5 w-3.5" /> Clinical Copilot & Chat
@@ -808,8 +1026,8 @@ export const NurseRachelCopilot: React.FC = () => {
               onClick={() => setActiveTab('perception_dual')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-medium transition-colors ${
                 activeTab === 'perception_dual'
-                  ? 'bg-sky-500/15 text-sky-300 border border-sky-500/30'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-[#EFF8FF] text-[#175CD3] border border-[#B2DDFF]'
+                  : 'text-[#667085] hover:text-[#101828]'
               }`}
             >
               <Crosshair className="h-3.5 w-3.5" /> Dual-Modality Perception
@@ -818,38 +1036,38 @@ export const NurseRachelCopilot: React.FC = () => {
 
           {/* Collapsible Page Context Inspector */}
           {isContextInspectorOpen && (
-            <div className="border-b border-teal-500/20 bg-slate-950/90 p-3.5 text-xs font-mono text-slate-300 space-y-2 animate-fade-in max-h-48 overflow-y-auto">
-              <div className="flex items-center justify-between text-teal-400 font-bold text-[11px]">
+            <div className="border-b border-[#D1E9FF] bg-[#F9FAFB] p-3.5 text-xs font-mono text-[#475467] space-y-2 animate-fade-in max-h-48 overflow-y-auto">
+              <div className="flex items-center justify-between text-[#1570EF] font-bold text-[11px]">
                 <span className="flex items-center gap-1.5">
                   <Shield className="h-3.5 w-3.5" /> Full Screen Context Given to Agent
                 </span>
-                <span className="text-[10px] text-slate-500">Integrity Sealed</span>
+                <span className="text-[10px] text-[#667085]">Integrity Sealed</span>
               </div>
               <div className="grid grid-cols-2 gap-2 text-[10px]">
                 <div>
-                  <span className="text-slate-500">Active View:</span> {context.currentView}
+                  <span className="text-[#667085]">Active View:</span> {context.currentView}
                 </div>
                 <div>
-                  <span className="text-slate-500">Active Tab:</span> {context.activeTab || 'N/A'}
+                  <span className="text-[#667085]">Active Tab:</span> {context.activeTab || 'N/A'}
                 </div>
                 <div>
-                  <span className="text-slate-500">Persona Role:</span> {context.activeRole}
+                  <span className="text-[#667085]">Persona Role:</span> {context.activeRole}
                 </div>
                 <div>
-                  <span className="text-slate-500">User:</span> {context.activeUser.name}
+                  <span className="text-[#667085]">User:</span> {context.activeUser.name}
                 </div>
               </div>
               {context.patient && (
-                <div className="rounded-lg bg-slate-900 border border-slate-800 p-2 text-[10px]">
-                  <span className="text-teal-400 font-bold">Patient:</span> {context.patient.name} ({context.patient.medicaidId}) &bull; DNR: {context.patient.dnrStatus ? 'Yes' : 'No'}
-                  <div className="text-slate-400 mt-1">
+                <div className="rounded-lg bg-white border border-[#EAECF0] p-2 text-[10px]">
+                  <span className="text-[#1570EF] font-bold">Patient:</span> {context.patient.name} ({context.patient.medicaidId}) &bull; DNR: {context.patient.dnrStatus ? 'Yes' : 'No'}
+                  <div className="text-[#667085] mt-1">
                     Conditions: {context.patient.conditions.join(', ')}
                   </div>
                 </div>
               )}
               {context.visibleAlerts.length > 0 && (
-                <div className="text-[10px] text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded p-1.5">
-                  ⚠️ Alerts: {context.visibleAlerts.join(' | ')}
+                <div className="text-[10px] text-[#B54708] bg-[#FFFAEB] border border-[#FEDF89] rounded p-1.5">
+                  Alerts: {context.visibleAlerts.join(' | ')}
                 </div>
               )}
             </div>
@@ -859,12 +1077,12 @@ export const NurseRachelCopilot: React.FC = () => {
           {activeTab === 'chat' && (
             <>
               {/* Contextual One-Click Suggested Actions Ribbon */}
-              <div className="border-b border-slate-800 bg-slate-950/40 px-4 py-2.5">
+              <div className="border-b border-[#EAECF0] bg-[#F9FAFB] px-4 py-2.5">
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-teal-400 flex items-center gap-1">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#1570EF] flex items-center gap-1">
                     <Sparkles className="h-3 w-3" /> Context Quick Actions
                   </span>
-                  <span className="text-[9px] text-slate-500">Click to execute</span>
+                  <span className="text-[9px] text-[#667085]">Click to execute</span>
                 </div>
                 <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
                   {currentActions.map((action) => (
@@ -872,10 +1090,10 @@ export const NurseRachelCopilot: React.FC = () => {
                       key={action.id}
                       type="button"
                       onClick={() => handleActionClick(action)}
-                      className="shrink-0 flex items-center gap-1.5 rounded-full bg-slate-800/80 hover:bg-teal-500/20 border border-slate-700 hover:border-teal-500/40 px-2.5 py-1 text-[11px] text-slate-200 hover:text-teal-200 transition-all shadow-sm"
+                      className="shrink-0 flex items-center gap-1.5 rounded-full bg-[#F2F4F7] hover:bg-[#D1E9FF] border border-[#D0D5DD] hover:border-[#84CAFF] px-2.5 py-1 text-[11px] text-[#344054] hover:text-[#194185] transition-all shadow-sm"
                       title={action.description}
                     >
-                      <span className="text-teal-400">🪄</span>
+                      <Sparkles className="h-3 w-3 text-[#1570EF] shrink-0" />
                       <span className="font-medium whitespace-nowrap">{action.label}</span>
                     </button>
                   ))}
@@ -894,8 +1112,8 @@ export const NurseRachelCopilot: React.FC = () => {
                     <div
                       className={`max-w-[88%] rounded-2xl p-3 shadow-md ${
                         msg.sender === 'user'
-                          ? 'bg-teal-600 text-white rounded-br-none'
-                          : 'bg-slate-800/90 text-slate-200 border border-slate-700/80 rounded-bl-none'
+                          ? 'bg-[#1570EF] text-white rounded-br-none'
+                          : 'bg-white text-[#344054] border border-[#EAECF0] rounded-bl-none'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-3 mb-1 text-[10px] opacity-75">
@@ -904,24 +1122,24 @@ export const NurseRachelCopilot: React.FC = () => {
                         </span>
                         <span className="font-mono">{msg.timestamp}</span>
                       </div>
-                      <p className="leading-relaxed">{msg.text}</p>
+                      <p className="leading-relaxed whitespace-pre-wrap">{msg.text}</p>
                       {msg.statutoryCitation && (
-                        <div className="mt-2 rounded-xl bg-slate-900/90 border border-teal-500/30 p-2 text-[10px] text-teal-300 font-mono">
-                          <div className="flex items-center gap-1 font-bold text-teal-400 mb-0.5">
+                        <div className="mt-2 rounded-xl bg-white border border-[#B2DDFF] p-2 text-[10px] text-[#175CD3] font-mono">
+                          <div className="flex items-center gap-1 font-bold text-[#1570EF] mb-0.5">
                             <Scale className="h-3 w-3" /> {msg.statutoryCitation.code}
                           </div>
-                          <p className="text-slate-300 leading-normal">{msg.statutoryCitation.rule}</p>
+                          <p className="text-[#475467] leading-normal">{msg.statutoryCitation.rule}</p>
                         </div>
                       )}
                       {msg.actionExecuted && (
-                        <div className="mt-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-2 text-[10px] text-emerald-200">
-                          <div className="flex items-center justify-between font-bold text-emerald-400 mb-1">
+                        <div className="mt-2.5 rounded-xl bg-[#ECFDF3] border border-[#A6F4C5] p-2 text-[10px] text-[#054F31]">
+                          <div className="flex items-center justify-between font-bold text-[#027A48] mb-1">
                             <span className="flex items-center gap-1">
                               <CheckCircle2 className="h-3.5 w-3.5" /> Action Executed
                             </span>
-                            <span className="font-mono text-[9px] text-emerald-500">Live UI Synced</span>
+                            <span className="font-mono text-[9px] text-[#027A48]">Live UI Synced</span>
                           </div>
-                          <div className="text-slate-300 text-[10px]">
+                          <div className="text-[#475467] text-[10px]">
                             <strong>Modified:</strong> {msg.actionExecuted.fieldsAffected.join(', ')}
                           </div>
                         </div>
@@ -933,7 +1151,7 @@ export const NurseRachelCopilot: React.FC = () => {
               </div>
 
               {/* Input & Speech Bar */}
-              <div className="border-t border-slate-800 bg-slate-950/80 p-3">
+              <div className="border-t border-[#EAECF0] bg-[#F9FAFB] p-3">
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
@@ -946,8 +1164,8 @@ export const NurseRachelCopilot: React.FC = () => {
                     onClick={toggleVoice}
                     className={`p-2.5 rounded-xl font-bold flex items-center justify-center transition-all ${
                       isListening
-                        ? 'bg-rose-600 text-white animate-pulse shadow-md shadow-rose-600/50'
-                        : 'bg-teal-600/20 hover:bg-teal-600/30 text-teal-300 border border-teal-500/30'
+                        ? 'bg-[#D92D20] text-white animate-pulse shadow-md shadow-sm'
+                        : 'bg-[#EFF8FF] hover:bg-[#D1E9FF] text-[#175CD3] border border-[#B2DDFF]'
                     }`}
                     title={isListening ? 'Stop Listening' : 'Voice Dictation'}
                   >
@@ -957,19 +1175,22 @@ export const NurseRachelCopilot: React.FC = () => {
                   <input
                     type="text"
                     value={inputMessage}
+                    disabled={isSending}
                     onChange={(e) => setInputMessage(e.target.value)}
                     placeholder={
-                      isListening
+                      isSending
+                        ? 'Waiting for Nurse Rachel…'
+                        : isListening
                         ? 'Listening... (Speak your request)'
-                        : 'Ask Rachel to fill forms, match caregivers, cite rules...'
+                        : 'Ask Nurse Rachel (audits, EVV, CMS-485, roster, rules)...'
                     }
-                    className="flex-1 bg-slate-900 border border-slate-700/80 rounded-xl px-3.5 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-teal-500 transition-colors"
+                    className="flex-1 bg-white border border-[#EAECF0] rounded-xl px-3.5 py-2 text-xs text-[#101828] placeholder-[#667085] focus:outline-none focus:border-[#84CAFF] transition-colors disabled:opacity-60"
                   />
 
                   <button
                     type="submit"
-                    disabled={!inputMessage.trim()}
-                    className="p-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 disabled:opacity-40 disabled:hover:bg-teal-600 text-white flex items-center justify-center transition-colors shadow-sm"
+                    disabled={isSending || !inputMessage.trim()}
+                    className="p-2.5 rounded-xl bg-[#1570EF] hover:bg-[#2E90FA] disabled:opacity-40 disabled:hover:bg-[#1570EF] text-white flex items-center justify-center transition-colors shadow-sm"
                     title="Send Command"
                   >
                     <Send className="h-4 w-4" />
@@ -983,12 +1204,12 @@ export const NurseRachelCopilot: React.FC = () => {
           {activeTab === 'perception_dual' && (
             <div className="flex-1 overflow-y-auto p-4 space-y-4 text-xs">
               {/* Header Controls */}
-              <div className="flex items-center justify-between rounded-2xl bg-slate-950/70 border border-slate-800 p-3">
+              <div className="flex items-center justify-between rounded-2xl bg-[#F9FAFB] border border-[#EAECF0] p-3">
                 <div>
-                  <h4 className="font-bold text-sky-300 flex items-center gap-1.5">
-                    <Crosshair className="h-4 w-4 text-sky-400" /> Perception Telemetry
+                  <h4 className="font-bold text-[#175CD3] flex items-center gap-1.5">
+                    <Crosshair className="h-4 w-4 text-[#1570EF]" /> Perception Telemetry
                   </h4>
-                  <p className="text-[10px] text-slate-400">
+                  <p className="text-[10px] text-[#667085]">
                     Dual Sight: Optical Canvas Set-of-Marks + Semantic DOM Graph
                   </p>
                 </div>
@@ -996,7 +1217,7 @@ export const NurseRachelCopilot: React.FC = () => {
                   type="button"
                   onClick={triggerPerceptionScan}
                   disabled={isScanningPerception}
-                  className="flex items-center gap-1 rounded-xl bg-sky-600/20 hover:bg-sky-600/30 text-sky-300 border border-sky-500/30 px-3 py-1.5 text-xs font-medium transition-colors"
+                  className="flex items-center gap-1 rounded-xl bg-[#EFF8FF] hover:bg-[#D1E9FF] text-[#175CD3] border border-[#B2DDFF] px-3 py-1.5 text-xs font-medium transition-colors"
                 >
                   <RefreshCw className={`h-3.5 w-3.5 ${isScanningPerception ? 'animate-spin' : ''}`} />
                   Scan UI
@@ -1004,40 +1225,40 @@ export const NurseRachelCopilot: React.FC = () => {
               </div>
 
               {/* 1. VISUAL SIGHT STREAM: Set-of-Marks (SoM) Canvas */}
-              <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-3 space-y-2">
+              <div className="rounded-2xl border border-[#EAECF0] bg-[#F9FAFB] p-3 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-slate-200 flex items-center gap-1.5">
-                    <Camera className="h-4 w-4 text-sky-400" /> Optical Sight: Set-of-Marks (SoM) Grid
+                  <span className="font-bold text-[#344054] flex items-center gap-1.5">
+                    <Camera className="h-4 w-4 text-[#1570EF]" /> Optical Sight: Set-of-Marks (SoM) Grid
                   </span>
-                  <span className="text-[10px] font-mono text-sky-400">
+                  <span className="text-[10px] font-mono text-[#1570EF]">
                     {visualState?.nodesAnnotatedCount || 0} Nodes Grounded
                   </span>
                 </div>
                 {visualState?.dataUrl ? (
-                  <div className="relative rounded-xl border border-slate-700 bg-slate-950 overflow-hidden max-h-48 flex items-center justify-center">
+                  <div className="relative rounded-xl border border-[#D0D5DD] bg-[#F9FAFB] overflow-hidden max-h-48 flex items-center justify-center">
                     <img
                       src={visualState.dataUrl}
                       alt="Agent Visual Perception"
                       className="w-full h-auto object-contain opacity-90"
                     />
-                    <div className="absolute top-2 left-2 rounded-md bg-slate-900/90 border border-sky-500/40 px-2 py-0.5 text-[9px] font-mono text-sky-300">
+                    <div className="absolute top-2 left-2 rounded-md bg-white border border-[#B2DDFF] px-2 py-0.5 text-[9px] font-mono text-[#175CD3]">
                       Viewport: {visualState.width}x{visualState.height}px
                     </div>
                   </div>
                 ) : (
-                  <div className="h-32 rounded-xl border border-dashed border-slate-800 flex items-center justify-center text-slate-500 text-xs">
+                  <div className="h-32 rounded-xl border border-dashed border-[#EAECF0] flex items-center justify-center text-[#667085] text-xs">
                     Generating visual rasterization...
                   </div>
                 )}
               </div>
 
               {/* 2. MACHINE-LEVEL PERCEPTION STREAM: Interactive DOM Tree */}
-              <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-3 space-y-2">
+              <div className="rounded-2xl border border-[#EAECF0] bg-[#F9FAFB] p-3 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-slate-200 flex items-center gap-1.5">
-                    <Cpu className="h-4 w-4 text-teal-400" /> Machine Mind: Interactive Node Graph
+                  <span className="font-bold text-[#344054] flex items-center gap-1.5">
+                    <Cpu className="h-4 w-4 text-[#1570EF]" /> Machine Mind: Interactive Node Graph
                   </span>
-                  <span className="text-[10px] font-mono text-slate-400">
+                  <span className="text-[10px] font-mono text-[#667085]">
                     Inputs: {machineState?.summary.totalInputs} &bull; Buttons: {machineState?.summary.totalButtons}
                   </span>
                 </div>
@@ -1050,31 +1271,31 @@ export const NurseRachelCopilot: React.FC = () => {
                         onClick={() => setSelectedNode(node)}
                         className={`rounded-xl border p-2 text-[11px] cursor-pointer transition-all ${
                           selectedNode?.index === node.index
-                            ? 'border-teal-400 bg-teal-500/15'
-                            : 'border-slate-800/80 bg-slate-900/80 hover:border-slate-700'
+                            ? 'border-[#1570EF] bg-[#EFF8FF]'
+                            : 'border-[#EAECF0] bg-white hover:border-[#D0D5DD]'
                         }`}
                       >
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
-                            <span className="rounded bg-sky-500/20 px-1.5 py-0.2 font-mono text-[10px] font-bold text-sky-300 border border-sky-500/30">
+                            <span className="rounded bg-[#EFF8FF] px-1.5 py-0.2 font-mono text-[10px] font-bold text-[#175CD3] border border-[#B2DDFF]">
                               #{node.index}
                             </span>
-                            <span className="font-bold text-slate-100">{node.label}</span>
+                            <span className="font-bold text-[#101828]">{node.label}</span>
                           </div>
-                          <span className="font-mono text-[9px] text-slate-400">
+                          <span className="font-mono text-[9px] text-[#667085]">
                             {node.tagName} ({node.rect.x},{node.rect.y})
                           </span>
                         </div>
 
                         {node.currentValue && (
-                          <div className="mt-1 text-[10px] text-slate-300 bg-slate-950/80 rounded px-2 py-1 font-mono truncate">
-                            Value: <span className="text-teal-300">{node.currentValue}</span>
+                          <div className="mt-1 text-[10px] text-[#475467] bg-[#F9FAFB] rounded px-2 py-1 font-mono truncate">
+                            Value: <span className="text-[#175CD3]">{node.currentValue}</span>
                           </div>
                         )}
 
                         {selectedNode?.index === node.index && (
-                          <div className="mt-2 pt-2 border-t border-slate-800 flex items-center justify-between">
-                            <span className="text-[10px] text-slate-400">
+                          <div className="mt-2 pt-2 border-t border-[#EAECF0] flex items-center justify-between">
+                            <span className="text-[10px] text-[#667085]">
                               Size: {node.rect.width}x{node.rect.height}px
                             </span>
                             <button
@@ -1083,7 +1304,7 @@ export const NurseRachelCopilot: React.FC = () => {
                                 e.stopPropagation();
                                 handleTestFillNode(node);
                               }}
-                              className="rounded-lg bg-teal-600 hover:bg-teal-500 text-white px-2 py-0.5 text-[10px] font-medium"
+                              className="rounded-lg bg-[#1570EF] hover:bg-[#2E90FA] text-white px-2 py-0.5 text-[10px] font-medium"
                             >
                               Simulate Machine Fill
                             </button>
@@ -1093,7 +1314,7 @@ export const NurseRachelCopilot: React.FC = () => {
                     ))}
                   </div>
                 ) : (
-                  <div className="h-24 rounded-xl border border-dashed border-slate-800 flex items-center justify-center text-slate-500 text-xs">
+                  <div className="h-24 rounded-xl border border-dashed border-[#EAECF0] flex items-center justify-center text-[#667085] text-xs">
                     Traversing DOM node graph...
                   </div>
                 )}

@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Rubik:wght@500;600&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "inverse-surface": "#213145", "secondary": "#405f90", "outline-variant": "#c1c6d7", "primary": "#005ab6", "surface-slate": "#F8FAFC", "secondary-container": "#a9c7ff", "status-info": "#0080FF", "surface-clinical": "#FFFFFF", "primary-container": "#0072e4", "surface-dim": "#cbdbf5", "sidebar-navy": "#1E293B", "on-primary-container": "#fefcff", "border-subtle": "#E2E8F0", "tertiary-container": "#00855b", "on-tertiary": "#ffffff", "on-tertiary-fixed-variant": "#005236", "inverse-primary": "#abc7ff", "status-warning": "#F59E0B", "on-secondary-container": "#345383", "status-alert": "#EF4444", "primary-fixed-dim": "#abc7ff", "surface-container-high": "#dce9ff", "badge-red-bg": "#FEE2E2", "badge-blue-bg": "#E8F2FD", "on-error": "#ffffff", "badge-amber-bg": "#FEF3C7", "on-surface-variant": "#414754", "secondary-fixed-dim": "#a9c7ff", "on-primary-fixed": "#001b3f", "status-success": "#10B981", "on-primary-fixed-variant": "#00458f", "surface-container": "#e5eeff", "on-error-container": "#93000a", "surface-tint": "#005cbb", "surface-container-highest": "#d3e4fe", "on-secondary-fixed-variant": "#274777", "on-surface": "#0b1c30", "error-container": "#ffdad6", "tertiary": "#006947", "on-tertiary-fixed": "#002113", "on-secondary": "#ffffff", "error": "#ba1a1a", "inverse-on-surface": "#eaf1ff", "on-tertiary-container": "#f5fff6", "background": "#f8f9ff", "badge-teal-bg": "#E6FBF5", "surface-variant": "#d3e4fe", "on-secondary-fixed": "#001b3d", "on-primary": "#ffffff", "surface-muted": "#F1F5F9", "tertiary-fixed": "#6ffbbe", "sidebar-surface": "#0F172A", "primary-fixed": "#d7e3ff", "outline": "#717786", "secondary-fixed": "#d6e3ff", "on-background": "#0b1c30", "surface-bright": "#f8f9ff", "surface": "#f8f9ff", "surface-container-low": "#eff4ff", "tertiary-fixed-dim": "#4edea3", "border-strong": "#CBD5E1", "surface-container-lowest": "#ffffff" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "margin": "1rem", "space-md": "1rem", "space-xl": "2rem", "space-xs": "0.25rem", "margin-md": "1.5rem", "space-2xl": "3rem", "margin-lg": "2rem", "gutter": "1rem", "space-sm": "0.5rem", "gutter-md": "1.5rem", "space-lg": "1.5rem" }, fontFamily: { "metric-display-sm": ["Rubik"], "title-md": ["Inter"], "headline-lg": ["Rubik"], "label-sm": ["Inter"], "metric-display": ["Rubik"], "headline-lg-mobile": ["Rubik"], "headline-md": ["Rubik"], "headline-xl-mobile": ["Rubik"], "label-md": ["Inter"], "title-sm": ["Inter"], "headline-xl": ["Rubik"], "body-lg": ["Inter"], "body-md": ["Inter"], "table-data": ["Inter"] }, fontSize: { "metric-display-sm": ["28px", { "lineHeight": "34px", "fontWeight": "600" }], "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }], "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }], "metric-display": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "headline-lg-mobile": ["20px", { "lineHeight": "28px", "fontWeight": "600" }], "headline-md": ["18px", { "lineHeight": "24px", "fontWeight": "500" }], "headline-xl-mobile": ["26px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }], "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }], "headline-xl": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "body-lg": ["15px", { "lineHeight": "22px", "fontWeight": "400" }], "body-md": ["13px", { "lineHeight": "20px", "fontWeight": "400" }], "table-data": ["13px", { "lineHeight": "18px", "fontWeight": "400" }] } } } }</script><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-body-md text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe"><div class="h-20 px-gutter flex items-center justify-between"><div class="flex items-center gap-space-sm"><button aria-label="Back" class="w-11 h-11 flex items-center justify-center rounded-lg hover:bg-surface-muted text-on-surface transition-colors" onclick="history.back()"><span class="material-symbols-outlined text-[22px]">arrow_back</span></button><div class="flex flex-col"><div class="flex items-center gap-space-xs"><h1 class="font-title-sm text-title-sm text-on-surface">Customize Care Plan</h1></div><div class="flex items-center gap-space-xs mt-0.5"><span class="inline-flex items-center gap-1 bg-badge-teal-bg text-tertiary px-2 py-0.5 rounded-full font-label-sm text-label-sm font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-status-success"></span>Arthur Pendelton</span><span class="font-label-sm text-label-sm text-secondary">#FL-MED-449102</span></div></div></div><div class="flex items-center gap-space-xs"><button aria-label="Care Plan Options" class="w-11 h-11 flex items-center justify-center rounded-lg hover:bg-surface-muted text-on-surface-variant transition-colors"><span class="material-symbols-outlined text-[22px]">more_vert</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full pt-20 bg-surface"><div class="flex flex-col w-full pb-32">
+<!-- Top Context Header Area -->
+<div class="px-gutter pt-space-sm space-y-space-md">
+<!-- Client Overview Card -->
+<div class="bg-surface-clinical rounded-xl p-space-md shadow-sm space-y-space-sm">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="relative w-12 h-12 rounded-full overflow-hidden shrink-0 bg-surface-container flex items-center justify-center shadow-inner">
+<img class="w-full h-full object-cover" data-alt="A warm, compassionate, high-resolution portrait photograph of Arthur, an 84-year-old Caucasian male with soft silver-white hair and gentle crinkles around his eyes, smiling softly in a brightly lit modern living room with calm teal-accented healthcare surroundings, clinical natural depth of field." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAD2iOMDCedkIYJhzvrFjkvpIWBbyVF-mVN5yzGHUXeS4CLkjNdhlLYsdSgbM3D9_M7UClVGxoN3FxymaHvKHz2F1XOoCsirYuRf1rls35ehoHngQU2qvUnVo2I4D-PGidGgyWY9LgTvdkT4TIZL2p5P8bh9xz5AO3XNC5Jvp3DmE8JQwtK5imszIpHiN3TSaggcBktZXTy9zh9uM8hiz-7kf0bEHymlcdXCHZGIA"/>
+<span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-status-success ring-2 ring-surface-clinical"></span>
+</div>
+<div class="min-w-0">
+<div class="flex items-center gap-1.5 flex-wrap">
+<h2 class="font-title-md text-title-md text-on-surface truncate">Arthur Pendelton</h2>
+<span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-badge-teal-bg text-tertiary font-semibold">84 yo • M</span>
+</div>
+<p class="font-body-md text-body-md text-secondary truncate mt-0.5">Sunshine Health LTC • Medicaid #FL-MED-449102</p>
+</div>
+</div>
+<button aria-label="Quick Clinical Notes" class="w-9 h-9 rounded-lg bg-surface-container-low flex items-center justify-center text-primary active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[20px]">medical_information</span>
+</button>
+</div>
+<!-- Diagnosis Tag & Mode -->
+<div class="flex items-center justify-between gap-2 pt-space-xs flex-wrap">
+<div class="flex items-center gap-1.5 text-on-surface-variant font-label-md text-label-md bg-surface-slate px-2.5 py-1 rounded-lg">
+<span class="material-symbols-outlined text-status-warning text-[16px]">diagnosis</span>
+<span class="font-semibold text-on-surface">Primary Dx:</span>
+<span class="truncate">Parkinson's / Gait Instability</span>
+</div>
+<div class="flex items-center gap-1 font-label-sm text-label-sm bg-badge-blue-bg text-primary px-2 py-0.5 rounded-full font-semibold">
+<span class="material-symbols-outlined text-[14px]">verified</span>
+          AHCA 59A-8 Compliant
+        </div>
+</div>
+<!-- Quick Metrics Strip -->
+<div class="grid grid-cols-3 gap-2 pt-space-xs">
+<div class="bg-surface-slate rounded-lg p-2 flex flex-col items-center justify-center text-center">
+<span class="font-metric-display-sm text-headline-lg-mobile text-tertiary leading-none">14</span>
+<span class="font-label-sm text-label-sm text-secondary mt-1">Protocols Active</span>
+</div>
+<div class="bg-surface-slate rounded-lg p-2 flex flex-col items-center justify-center text-center">
+<span class="font-metric-display-sm text-headline-lg-mobile text-primary leading-none">14d</span>
+<span class="font-label-sm text-label-sm text-secondary mt-1">Next RN Review</span>
+</div>
+<div class="bg-surface-slate rounded-lg p-2 flex flex-col items-center justify-center text-center">
+<div class="flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-status-success animate-pulse"></span>
+<span class="font-label-md text-label-md font-semibold text-on-surface leading-none">Optimal</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary mt-1">Auth Burn Rate</span>
+</div>
+</div>
+<!-- Draft Status Banner -->
+<div class="flex items-center justify-between px-3 py-2 rounded-lg bg-surface-container-high text-on-secondary-container font-label-md text-label-md">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">edit_document</span>
+<span class="font-semibold">Customization Mode (Draft v3.2)</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary">Auto-saving</span>
+</div>
+</div>
+</div>
+<!-- Accordion Sections Group -->
+<div class="px-gutter mt-space-md space-y-space-md">
+<!-- Accordion Section 1: Medication Management & MAR Protocols -->
+<div class="bg-surface-clinical rounded-xl shadow-sm overflow-hidden transition-all duration-200" id="accordion-medication">
+<!-- Accordion Header -->
+<button aria-expanded="true" class="w-full text-left p-space-md flex items-start justify-between gap-space-sm bg-surface-clinical hover:bg-surface-slate transition-colors" onclick="toggleAccordion('medication-content', 'medication-icon')">
+<div class="space-y-1">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+<h3 class="font-title-sm text-title-sm text-on-surface">Medication Management &amp; MAR</h3>
+<span class="bg-badge-teal-bg text-tertiary px-2 py-0.5 rounded-full font-label-sm text-label-sm font-semibold">4 Active Rx</span>
+</div>
+<p class="font-body-md text-body-md text-secondary">Administer per Florida Board of Nursing non-delegated schedule</p>
+</div>
+<div class="w-8 h-8 rounded-lg bg-surface-slate flex items-center justify-center text-on-surface shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[20px] transition-transform duration-200 rotate-180" id="medication-icon">expand_more</span>
+</div>
+</button>
+<!-- Accordion Content -->
+<div class="px-space-md pb-space-md space-y-space-sm" id="medication-content">
+<!-- Medication Item A -->
+<div class="bg-surface-slate rounded-lg p-space-sm space-y-space-xs">
+<div class="flex items-start justify-between gap-2">
+<div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[18px]">pill</span>
+<h4 class="font-title-sm text-title-sm text-on-surface">Sinemet (Carbidopa/Levodopa)</h4>
+</div>
+<p class="font-label-md text-label-md text-secondary mt-0.5">25 / 100 mg • Oral Tablet</p>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-badge-blue-bg text-primary font-semibold">Scheduled</span>
+</div>
+<div class="flex items-center gap-1.5 text-on-surface-variant font-label-sm text-label-sm bg-surface-clinical px-2.5 py-1.5 rounded-lg shadow-sm">
+<span class="material-symbols-outlined text-[16px] text-tertiary">schedule</span>
+<span>08:00 AM &amp; 01:00 PM (With meal buffer)</span>
+</div>
+<div class="pt-1 space-y-2">
+<!-- Toggle 1 -->
+<label class="flex items-center justify-between gap-3 cursor-pointer py-1">
+<span class="font-body-md text-body-md text-on-surface">Caregiver Prompts &amp; Log Verification</span>
+<div class="relative inline-flex items-center shrink-0">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-border-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-surface-clinical after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface-clinical after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-status-info shadow-inner"></div>
+</div>
+</label>
+<!-- Toggle 2 -->
+<label class="flex items-center justify-between gap-3 cursor-pointer py-1">
+<span class="font-body-md text-body-md text-on-surface">Require In-App Pill Count Verification</span>
+<div class="relative inline-flex items-center shrink-0">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-border-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-surface-clinical after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface-clinical after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-status-info shadow-inner"></div>
+</div>
+</label>
+</div>
+<!-- Precaution Pill -->
+<div class="flex items-start gap-1.5 bg-badge-amber-bg text-on-surface p-2 rounded-lg text-label-sm font-label-sm">
+<span class="material-symbols-outlined text-status-warning text-[16px] shrink-0 mt-0.5">warning</span>
+<span>Crushed pill precaution: Do not crush extended release formulation.</span>
+</div>
+</div>
+<!-- Medication Item B -->
+<div class="bg-surface-slate rounded-lg p-space-sm space-y-space-xs">
+<div class="flex items-start justify-between gap-2">
+<div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[18px]">cardiology</span>
+<h4 class="font-title-sm text-title-sm text-on-surface">Metoprolol Tartrate (50mg)</h4>
+</div>
+<p class="font-label-md text-label-md text-secondary mt-0.5">Oral Tablet • Once Daily</p>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-badge-teal-bg text-tertiary font-semibold">Vitals Gated</span>
+</div>
+<div class="flex items-center gap-1.5 text-on-surface-variant font-label-sm text-label-sm bg-surface-clinical px-2.5 py-1.5 rounded-lg shadow-sm">
+<span class="material-symbols-outlined text-[16px] text-tertiary">alarm</span>
+<span>09:00 AM (Daily with Blood Pressure check)</span>
+</div>
+<!-- Toggle -->
+<label class="flex items-center justify-between gap-3 cursor-pointer py-1">
+<span class="font-body-md text-body-md text-on-surface">Pre-administration Vitals Gate (Systolic &gt;100 mmHg)</span>
+<div class="relative inline-flex items-center shrink-0">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-border-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-surface-clinical after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface-clinical after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-status-info shadow-inner"></div>
+</div>
+</label>
+<div class="inline-flex items-center gap-1 bg-surface-container text-primary font-label-sm text-label-sm px-2.5 py-1 rounded-md">
+<span class="material-symbols-outlined text-[14px]">bluetooth_connected</span>
+            BP Synced from Bluetooth Telemetry
+          </div>
+</div>
+<!-- Medication Item C -->
+<div class="bg-surface-slate rounded-lg p-space-sm space-y-space-xs">
+<div class="flex items-start justify-between gap-2">
+<div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-secondary text-[18px]">healing</span>
+<h4 class="font-title-sm text-title-sm text-on-surface">PRN Tylenol (500mg)</h4>
+</div>
+<p class="font-label-md text-label-md text-secondary mt-0.5">As needed for arthritic joint pain (Max 2000mg/24h)</p>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-container text-secondary font-semibold">PRN</span>
+</div>
+<!-- Toggle (OFF) -->
+<label class="flex items-center justify-between gap-3 cursor-pointer py-1">
+<span class="font-body-md text-body-md text-on-surface">RN Supervisor Tele-approval Required</span>
+<div class="relative inline-flex items-center shrink-0">
+<input class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-border-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-surface-clinical after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface-clinical after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-status-info shadow-inner"></div>
+</div>
+</label>
+</div>
+<!-- Add Button -->
+<button class="w-full py-2.5 px-3 rounded-lg bg-surface-slate text-primary font-label-md text-label-md font-semibold flex items-center justify-center gap-1.5 hover:bg-surface-container-high transition-colors active:scale-[0.99]">
+<span class="material-symbols-outlined text-[18px]">add_circle</span>
+          Add Prescribed Medication / Route
+        </button>
+</div>
+</div>
+<!-- Accordion Section 2: ADLs & Mobility -->
+<div class="bg-surface-clinical rounded-xl shadow-sm overflow-hidden transition-all duration-200" id="accordion-adls">
+<!-- Accordion Header -->
+<button aria-expanded="true" class="w-full text-left p-space-md flex items-start justify-between gap-space-sm bg-surface-clinical hover:bg-surface-slate transition-colors" onclick="toggleAccordion('adls-content', 'adls-icon')">
+<div class="space-y-1">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<h3 class="font-title-sm text-title-sm text-on-surface">Activities of Daily Living (ADLs) &amp; Mobility</h3>
+<span class="bg-badge-blue-bg text-primary px-2 py-0.5 rounded-full font-label-sm text-label-sm font-semibold">Tier 3 Personal Care</span>
+</div>
+<p class="font-body-md text-body-md text-secondary">Mandated EVV verification items for CNA / HHA shift sign-off</p>
+</div>
+<div class="w-8 h-8 rounded-lg bg-surface-slate flex items-center justify-center text-on-surface shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[20px] transition-transform duration-200 rotate-180" id="adls-icon">expand_more</span>
+</div>
+</button>
+<!-- Accordion Content -->
+<div class="px-space-md pb-space-md space-y-space-sm" id="adls-content">
+<!-- ADL Item A: Bed Bath -->
+<div class="bg-surface-slate rounded-lg p-space-sm space-y-space-xs">
+<div class="flex items-center justify-between">
+<h4 class="font-title-sm text-title-sm text-on-surface">Assisted Bed Bath &amp; Personal Hygiene</h4>
+<span class="font-label-sm text-label-sm text-secondary">Mon, Wed, Fri • Morning</span>
+</div>
+<!-- Segmented Assistance Level Control -->
+<div class="pt-1">
+<p class="font-label-sm text-label-sm text-secondary mb-1.5 font-medium">Assistance Level Required:</p>
+<div class="grid grid-cols-2 gap-1.5 bg-surface-clinical p-1 rounded-lg shadow-sm">
+<button class="py-1.5 px-2 rounded font-label-sm text-label-sm font-semibold text-secondary hover:text-on-surface transition-all text-center" type="button">
+                Max Assist (2 Caregivers)
+              </button>
+<button class="py-1.5 px-2 rounded font-label-sm text-label-sm font-semibold bg-tertiary text-on-tertiary shadow-sm transition-all text-center flex items-center justify-center gap-1" type="button">
+<span class="material-symbols-outlined text-[14px]">check</span>
+                Extensive (1 Caregiver)
+              </button>
+</div>
+</div>
+<!-- Photo Log Toggle -->
+<label class="flex items-center justify-between gap-3 cursor-pointer pt-2">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-tertiary text-[18px]">add_a_photo</span>
+<span class="font-body-md text-body-md text-on-surface">Skin Integrity &amp; Pressure Ulcer Photo Log</span>
+</div>
+<div class="relative inline-flex items-center shrink-0">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-border-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-surface-clinical after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface-clinical after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-status-info shadow-inner"></div>
+</div>
+</label>
+</div>
+<!-- ADL Item B: Transfer & Ambulation -->
+<div class="bg-surface-slate rounded-lg p-space-sm space-y-space-xs">
+<div class="flex items-start justify-between gap-2">
+<div>
+<h4 class="font-title-sm text-title-sm text-on-surface">Transfer &amp; Ambulation (Walker &amp; Gait Belt)</h4>
+<div class="flex items-center gap-1 text-tertiary font-label-sm text-label-sm mt-0.5">
+<span class="material-symbols-outlined text-[14px]">policy</span>
+<span>Mandatory AHCA Rule 59A-8.0095 Safeguard</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-badge-red-bg text-error font-semibold">High Fall Risk</span>
+</div>
+<div class="space-y-2 pt-1">
+<label class="flex items-center justify-between gap-3 cursor-pointer">
+<span class="font-body-md text-body-md text-on-surface">Gait Belt Mandatory for all bed-to-chair transfers</span>
+<div class="relative inline-flex items-center shrink-0">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-border-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-surface-clinical after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface-clinical after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-status-info shadow-inner"></div>
+</div>
+</label>
+<label class="flex items-center justify-between gap-3 cursor-pointer">
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface">Allow unassisted wheelchair propulsion indoors</span>
+<span class="font-label-sm text-label-sm text-error font-medium">Restricted by Attending Phys.</span>
+</div>
+<div class="relative inline-flex items-center shrink-0">
+<input class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-border-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-surface-clinical after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface-clinical after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-status-info shadow-inner"></div>
+</div>
+</label>
+</div>
+<!-- Parameter Tag -->
+<div class="bg-surface-clinical p-2 rounded-lg flex items-center justify-between shadow-sm">
+<span class="font-label-sm text-label-sm text-secondary">Tolerance Parameter:</span>
+<span class="font-label-md text-label-md font-semibold text-on-surface">Max continuous standing: 10 mins</span>
+</div>
+</div>
+<!-- ADL Item C: Nutrition & Hydration -->
+<div class="bg-surface-slate rounded-lg p-space-sm space-y-space-xs">
+<div class="flex items-center justify-between">
+<h4 class="font-title-sm text-title-sm text-on-surface">Nutrition &amp; Hydration Schedule</h4>
+<span class="font-label-sm text-label-sm bg-badge-teal-bg text-tertiary font-semibold px-2 py-0.5 rounded">1,800 mL / day Min</span>
+</div>
+<label class="flex items-center justify-between gap-3 cursor-pointer py-1">
+<span class="font-body-md text-body-md text-on-surface">Low-Sodium Diabetic Meal Prep</span>
+<div class="relative inline-flex items-center shrink-0">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-border-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-surface-clinical after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface-clinical after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-status-info shadow-inner"></div>
+</div>
+</label>
+</div>
+</div>
+</div>
+<!-- Accordion Section 3: Emergency Protocols & Sentinel Event Triggers -->
+<div class="bg-surface-clinical rounded-xl shadow-sm overflow-hidden transition-all duration-200" id="accordion-emergency">
+<!-- Accordion Header -->
+<button aria-expanded="false" class="w-full text-left p-space-md flex items-start justify-between gap-space-sm bg-surface-clinical hover:bg-surface-slate transition-colors" onclick="toggleAccordion('emergency-content', 'emergency-icon')">
+<div class="space-y-1">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="w-2 h-2 rounded-full bg-status-alert"></span>
+<h3 class="font-title-sm text-title-sm text-on-surface">Emergency &amp; Sentinel Event Triggers</h3>
+<span class="bg-badge-red-bg text-error px-2 py-0.5 rounded-full font-label-sm text-label-sm font-semibold">AHCA 24h Escalation</span>
+</div>
+<p class="font-body-md text-body-md text-secondary">Immediate automated routing for acute incidents and supervisor alerts</p>
+</div>
+<div class="w-8 h-8 rounded-lg bg-surface-slate flex items-center justify-center text-on-surface shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[20px] transition-transform duration-200" id="emergency-icon">expand_more</span>
+</div>
+</button>
+<!-- Accordion Content (Initially expanded for clinical readiness) -->
+<div class="px-space-md pb-space-md space-y-space-sm" id="emergency-content">
+<!-- Emergency Item A: Fall Incident -->
+<div class="bg-surface-slate rounded-lg p-space-sm space-y-space-xs">
+<div class="flex items-center justify-between">
+<h4 class="font-title-sm text-title-sm text-on-surface">Fall Incident &amp; Rapid Triage Protocol</h4>
+<span class="material-symbols-outlined text-status-alert text-[18px]">emergency</span>
+</div>
+<div class="space-y-2 pt-1">
+<label class="flex items-start justify-between gap-3 cursor-pointer">
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface">Immediate 911 / EMS Auto-Dial for unwitnessed falls</span>
+<span class="font-label-sm text-label-sm text-error font-medium">Auto-dispatch enabled</span>
+</div>
+<div class="relative inline-flex items-center shrink-0 mt-0.5">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-border-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-surface-clinical after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface-clinical after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-status-alert shadow-inner"></div>
+</div>
+</label>
+<label class="flex items-start justify-between gap-3 cursor-pointer">
+<span class="font-body-md text-body-md text-on-surface">Push Emergency Alert to Dr. Elena Rostova, BCBA-D / On-Call Supervisor</span>
+<div class="relative inline-flex items-center shrink-0 mt-0.5">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-border-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-surface-clinical after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface-clinical after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-status-info shadow-inner"></div>
+</div>
+</label>
+</div>
+</div>
+<!-- Emergency Item B: Wandering & Geofence -->
+<div class="bg-surface-slate rounded-lg p-space-sm space-y-space-xs">
+<div class="flex items-center justify-between">
+<h4 class="font-title-sm text-title-sm text-on-surface">Wandering &amp; Geofence Departure Trigger</h4>
+<span class="material-symbols-outlined text-primary text-[18px]">share_location</span>
+</div>
+<div class="bg-surface-clinical p-2 rounded-lg flex items-center justify-between shadow-sm">
+<span class="font-label-sm text-label-sm text-secondary">Active Perimeter:</span>
+<span class="font-label-md text-label-md font-semibold text-primary">500ft Residence Polygon Anchor</span>
+</div>
+<label class="flex items-center justify-between gap-3 cursor-pointer py-1">
+<span class="font-body-md text-body-md text-on-surface">Broadcast SMS to Family Proxy (Sarah Pendelton)</span>
+<div class="relative inline-flex items-center shrink-0">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-border-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-surface-clinical after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface-clinical after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-status-info shadow-inner"></div>
+</div>
+</label>
+</div>
+</div>
+</div>
+</div>
+<!-- Sticky Clinical Customization Action Bar -->
+<div class="fixed bottom-0 left-0 right-0 z-40 bg-surface-clinical/95 backdrop-blur-md pb-safe shadow-[0_-4px_20px_rgba(0,0,0,0.06)] px-gutter pt-3">
+<div class="max-w-md mx-auto space-y-2">
+<!-- Primary Save Action Button -->
+<button class="w-full bg-status-info hover:bg-primary text-surface-clinical font-title-sm text-title-sm py-3 px-4 rounded-xl flex items-center justify-center gap-2 shadow-md active:scale-[0.98] transition-all">
+<span class="material-symbols-outlined text-[20px]">task_alt</span>
+<span>Save to Dossier (14 Protocols Updated)</span>
+</button>
+<!-- Secondary Links -->
+<div class="flex items-center justify-between px-2 pt-0.5">
+<button class="font-label-md text-label-md text-primary font-semibold hover:underline flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">picture_as_pdf</span>
+          Review Statutory Packet (PDF)
+        </button>
+<button class="font-label-md text-label-md text-secondary hover:text-error transition-colors">
+          Discard Changes
+        </button>
+</div>
+<!-- Sync Disclaimer Footnote -->
+<div class="flex items-center justify-center gap-1 text-center pb-1">
+<span class="material-symbols-outlined text-secondary text-[12px]">lock</span>
+<p class="font-label-sm text-[10px] text-secondary leading-tight">
+          256-bit encrypted • Syncs with CareOS Field Telemetry and Caregiver App
+        </p>
+</div>
+</div>
+</div>
+</div>
+<script>
+  function toggleAccordion(contentId, iconId) {
+    const content = document.getElementById(contentId);
+    const icon = document.getElementById(iconId);
+    if (!content || !icon) return;
+
+    if (content.classList.contains('hidden')) {
+      content.classList.remove('hidden');
+      icon.classList.add('rotate-180');
+    } else {
+      content.classList.add('hidden');
+      icon.classList.remove('rotate-180');
+    }
+  }
+</script></main></body></html>

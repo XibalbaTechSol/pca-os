@@ -36,7 +36,7 @@ export default {
   shortLabel: "Real X12 837P/270/271 and Claim.MD XML, raw",
   icon: "doc",
   badge: "Real Docs",
-  category: "Operations & Compliance",
+  category: "Billing & EVV",
 
   render(container, ctx = {}) {
     const self = this;

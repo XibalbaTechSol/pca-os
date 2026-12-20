@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Rubik:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={"darkMode":"class","theme":{"extend":{"colors":{"tertiary-fixed-dim":"#4edea3","inverse-on-surface":"#eaf1ff","inverse-primary":"#abc7ff","secondary-fixed-dim":"#a9c7ff","on-secondary-container":"#345383","secondary":"#405f90","surface-bright":"#f8f9ff","outline-variant":"#c1c6d7","badge-red-bg":"#FEE2E2","surface-clinical":"#FFFFFF","surface-variant":"#d3e4fe","outline":"#717786","on-secondary":"#ffffff","on-tertiary-fixed-variant":"#005236","on-secondary-fixed-variant":"#274777","secondary-fixed":"#d6e3ff","on-error-container":"#93000a","surface-muted":"#F1F5F9","primary":"#005ab6","status-info":"#0080FF","primary-container":"#0072e4","inverse-surface":"#213145","on-surface":"#0b1c30","on-secondary-fixed":"#001b3d","on-primary-fixed":"#001b3f","surface-container-highest":"#d3e4fe","surface-slate":"#F8FAFC","on-tertiary-container":"#f5fff6","border-subtle":"#E2E8F0","secondary-container":"#a9c7ff","on-background":"#0b1c30","sidebar-navy":"#1E293B","on-surface-variant":"#414754","surface-container-lowest":"#ffffff","primary-fixed-dim":"#abc7ff","on-tertiary-fixed":"#002113","badge-amber-bg":"#FEF3C7","on-primary-fixed-variant":"#00458f","surface-container":"#e5eeff","background":"#f8f9ff","surface-container-low":"#eff4ff","badge-blue-bg":"#E8F2FD","surface-container-high":"#dce9ff","status-alert":"#EF4444","error-container":"#ffdad6","status-success":"#10B981","tertiary-container":"#00855b","surface-dim":"#cbdbf5","status-warning":"#F59E0B","tertiary-fixed":"#6ffbbe","error":"#ba1a1a","surface":"#f8f9ff","surface-tint":"#005cbb","border-strong":"#CBD5E1","sidebar-surface":"#0F172A","badge-teal-bg":"#E6FBF5","on-primary-container":"#fefcff","tertiary":"#006947","primary-fixed":"#d7e3ff","on-primary":"#ffffff","on-tertiary":"#ffffff","on-error":"#ffffff"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-xl":"2rem","space-md":"1rem","space-xs":"0.25rem","space-2xl":"3rem","gutter":"1rem","gutter-md":"1.5rem","margin-lg":"2rem","space-sm":"0.5rem","margin-md":"1.5rem","margin":"1rem","space-lg":"1.5rem"},"fontFamily":{"title-sm":["Inter"],"title-md":["Inter"],"label-md":["Inter"],"headline-lg-mobile":["Rubik"],"headline-lg":["Rubik"],"headline-md":["Rubik"],"metric-display":["Rubik"],"table-data":["Inter"],"headline-xl-mobile":["Rubik"],"metric-display-sm":["Rubik"],"body-lg":["Inter"],"body-md":["Inter"],"label-sm":["Inter"],"headline-xl":["Rubik"]},"fontSize":{"title-sm":["14px",{"lineHeight":"20px","fontWeight":"600"}],"title-md":["16px",{"lineHeight":"24px","fontWeight":"600"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"500"}],"headline-lg-mobile":["20px",{"lineHeight":"28px","fontWeight":"600"}],"headline-lg":["24px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-md":["18px",{"lineHeight":"24px","fontWeight":"500"}],"metric-display":["36px",{"lineHeight":"44px","letterSpacing":"-0.02em","fontWeight":"600"}],"table-data":["13px",{"lineHeight":"18px","fontWeight":"400"}],"headline-xl-mobile":["26px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"600"}],"metric-display-sm":["28px",{"lineHeight":"34px","fontWeight":"600"}],"body-lg":["15px",{"lineHeight":"22px","fontWeight":"400"}],"body-md":["13px",{"lineHeight":"20px","fontWeight":"400"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"600"}],"headline-xl":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"600"}]}}}}</script></head><body class="bg-surface-slate font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-64 bg-sidebar-navy z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.06)]"><div class="flex flex-col flex-1 min-h-0"><div class="p-space-md flex flex-col gap-space-xs bg-sidebar-surface"><div class="flex items-center gap-space-sm"><img alt="Personal Care Agency OS Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBkMNORoXwcF51SJifr6EQWa7kccqTMT5P6qX6FZ-7UdZk--ZRubgDJVtyIX6MX2oSMLlii1f1xhexASvnixxk77ieMGnCTKdutXAISDaHJO6ntV8I9Xhtm1UZ0XUryGMUdhnKFxXZd4O8GalKuKarSjllK0BS8ytXIwFtJq11kxSRzBz40hH0SBcpEZUHJxK8n9boOMYusm8mEDyDFVcm28gu3L2-AqJNcrDF_gw"/><div class="flex flex-col min-w-0"><span class="font-headline-md text-headline-md text-surface tracking-tight truncate">CareOS</span><span class="font-label-sm text-label-sm text-outline-variant uppercase tracking-wider">Agency Edition</span></div></div><div class="mt-space-xs flex items-center justify-between px-space-sm py-1.5 rounded-lg bg-sidebar-navy text-surface-bright cursor-pointer hover:bg-opacity-80 transition-colors"><div class="flex items-center gap-1.5 min-w-0"><span class="material-symbols-outlined text-status-info text-sm flex-shrink-0">corporate_fare</span><span class="font-label-md text-label-md truncate text-surface-bright">Arriaga Care Partners - Miami North</span></div><span class="material-symbols-outlined text-outline-variant text-base flex-shrink-0">unfold_more</span></div></div><nav class="flex-1 overflow-y-auto px-space-sm py-space-md space-y-1" data-active-classes="bg-primary text-on-primary font-semibold shadow-sm"><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-surface hover:text-surface transition-colors" data-path="dashboard" href="#"><div class="flex items-center gap-space-sm min-w-0"><span class="material-symbols-outlined text-lg flex-shrink-0">dashboard</span><span class="font-body-md text-body-md truncate">Dashboard</span></div><span class="px-1.5 py-0.5 rounded-full bg-status-alert text-surface-clinical font-label-sm text-label-sm font-semibold">3 Alerts</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-surface hover:text-surface transition-colors" data-path="shift-dispatch-schedule" href="#"><div class="flex items-center gap-space-sm min-w-0"><span class="material-symbols-outlined text-lg flex-shrink-0">calendar_month</span><span class="font-body-md text-body-md truncate">Shift Dispatch &amp; Schedule</span></div><span class="px-1.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label-sm text-label-sm font-medium">18 Visits</span></a><a aria-current="page" class="flex items-center justify-between px-space-sm py-2 rounded-lg transition-colors bg-primary text-on-primary font-semibold shadow-sm" data-path="client-dossiers" href="#"><div class="flex items-center gap-space-sm min-w-0"><span class="material-symbols-outlined text-lg flex-shrink-0">groups</span><span class="font-body-md text-body-md truncate">Client Dossiers</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-surface hover:text-surface transition-colors" data-path="caregiver-staff" href="#"><div class="flex items-center gap-space-sm min-w-0"><span class="material-symbols-outlined text-lg flex-shrink-0">badge</span><span class="font-body-md text-body-md truncate">Caregiver &amp; Staff</span></div><span class="px-1.5 py-0.5 rounded-full bg-badge-amber-bg text-on-surface font-label-sm text-label-sm font-semibold">2 Expiring</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-surface hover:text-surface transition-colors" data-path="billing-evv-claims" href="#"><div class="flex items-center gap-space-sm min-w-0"><span class="material-symbols-outlined text-lg flex-shrink-0">receipt_long</span><span class="font-body-md text-body-md truncate">Billing &amp; EVV Claims</span></div><span class="px-1.5 py-0.5 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">$42.8k</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-surface hover:text-surface transition-colors" data-path="quality-assurance-forms" href="#"><div class="flex items-center gap-space-sm min-w-0"><span class="material-symbols-outlined text-lg flex-shrink-0">verified</span><span class="font-body-md text-body-md truncate">Quality Assurance &amp; Forms</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-surface hover:text-surface transition-colors" data-path="agency-settings" href="#"><div class="flex items-center gap-space-sm min-w-0"><span class="material-symbols-outlined text-lg flex-shrink-0">settings</span><span class="font-body-md text-body-md truncate">Agency Settings</span></div></a></nav></div><div class="p-space-sm bg-sidebar-surface m-space-xs rounded-xl"><div class="flex items-center gap-space-sm"><div class="relative flex-shrink-0"><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-2 ring-border-strong" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAI7752mD9dagj5zGDSy5ET5r-RZoohAolkSO0kvWaOEWy5bvBzhs7ZkqXUGsUBjhOvY7K3BVtDPHZeKXhtretoOKxtRjZeoU_WEi27coqD98Q_6eQHxA9fCkj_uhEsMPpRi0TQFATvKYRY8eeV-uLPZ4JrJ8-s1L9jYhS7antJrKcNnCC39Vjl9LSOIqtkG36LgOJuJJQTaf2yUctblhpg1E4Dj1IRQm0CNI4h2A"/><span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-status-success ring-2 ring-sidebar-surface"></span></div><div class="flex flex-col min-w-0 flex-1"><div class="flex items-center justify-between"><span class="font-title-sm text-title-sm text-surface truncate">Dr. Elena Rostova</span></div><span class="font-label-sm text-label-sm text-outline-variant truncate">Clinical Operations Director</span><div class="mt-1 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-status-success animate-pulse"></span><span class="font-label-sm text-label-sm text-status-success">Online / On Call</span></div></div></div></div></aside><div class="pl-64 flex flex-col min-h-screen"><header class="fixed top-0 left-64 right-0 h-14 bg-surface-clinical/95 backdrop-blur-xl z-40 flex items-center justify-between px-gutter-md shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-space-md flex-1 max-w-xl"><div class="relative w-full flex items-center"><span class="material-symbols-outlined absolute left-3 text-outline text-lg pointer-events-none">search</span><input class="w-full h-9 pl-9 pr-4 rounded-lg bg-surface-muted text-on-surface font-body-md text-body-md placeholder:text-outline focus:outline-none focus:bg-surface-clinical focus:ring-2 focus:ring-primary/25 transition-all" placeholder="Search clients, caregivers, authorizations, or NPI... [Cmd+K]" type="text"/></div></div><div class="flex items-center gap-space-md"><div class="hidden md:flex items-center gap-2 px-space-sm py-1 rounded-full bg-badge-teal-bg text-tertiary"><span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-status-success opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-status-success"></span></span><span class="font-label-sm text-label-sm font-medium">EVV Aggregator: Synced 2m ago</span></div><button class="inline-flex items-center gap-1.5 px-space-md py-1.5 rounded-lg bg-status-info text-on-primary font-title-sm text-title-sm hover:bg-primary transition-colors shadow-sm" type="button"><span class="material-symbols-outlined text-base">add</span><span>New Dispatch</span></button><div class="relative cursor-pointer p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-muted transition-colors"><span class="material-symbols-outlined text-xl">notifications</span><span class="absolute top-1 right-1 w-4 h-4 rounded-full bg-status-alert text-surface-clinical font-label-sm text-label-sm flex items-center justify-center font-bold">5</span></div><div class="h-6 w-px bg-border-subtle"></div><div class="flex items-center gap-space-sm pl-space-xs"><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-1 ring-border-strong" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAI7752mD9dagj5zGDSy5ET5r-RZoohAolkSO0kvWaOEWy5bvBzhs7ZkqXUGsUBjhOvY7K3BVtDPHZeKXhtretoOKxtRjZeoU_WEi27coqD98Q_6eQHxA9fCkj_uhEsMPpRi0TQFATvKYRY8eeV-uLPZ4JrJ8-s1L9jYhS7antJrKcNnCC39Vjl9LSOIqtkG36LgOJuJJQTaf2yUctblhpg1E4Dj1IRQm0CNI4h2A"/></div></div></header><main class="w-full pt-14 px-gutter-md pb-space-2xl bg-surface-slate flex-1"><div class="flex flex-col w-full">
+<!-- Top Command & Action Bar -->
+<div class="flex flex-col xl:flex-row xl:items-center justify-between gap-space-md mb-space-md">
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs text-secondary font-label-md text-label-md">
+<span>Clinical Operations</span>
+<span class="material-symbols-outlined text-sm">chevron_right</span>
+<span class="text-on-surface">Client &amp; Care Plan Management</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight mt-0.5">Client Care Dossiers</h1>
+</div>
+<!-- Actions & Filter Pills -->
+<div class="flex flex-wrap items-center gap-space-sm">
+<div class="relative min-w-[260px] flex-1 sm:flex-none">
+<span class="material-symbols-outlined absolute left-3 top-2.5 text-outline text-lg pointer-events-none">search</span>
+<input class="w-full h-10 pl-9 pr-3 rounded-lg bg-surface-clinical text-on-surface font-body-md text-body-md placeholder:text-outline shadow-sm focus:outline-none focus:bg-surface-container-low transition-all" placeholder="Filter by name, MRN, payer..." type="text"/>
+</div>
+<button class="inline-flex items-center gap-1.5 px-space-md h-10 rounded-lg bg-status-info hover:bg-primary text-on-primary font-title-sm text-title-sm transition-all shadow-sm" onclick="openDrawer('new-client')" type="button">
+<span class="material-symbols-outlined text-base">person_add</span>
+<span>+ Admit New Client</span>
+</button>
+</div>
+</div>
+<!-- Filter Pills Bar -->
+<div class="flex items-center gap-2 overflow-x-auto pb-space-sm mb-space-md">
+<button class="px-3 py-1.5 rounded-full bg-sidebar-navy text-on-primary font-label-md text-label-md shadow-sm whitespace-nowrap flex items-center gap-1.5">
+<span>All Active</span>
+<span class="w-4 h-4 rounded-full bg-status-info text-[10px] flex items-center justify-center font-bold">142</span>
+</button>
+<button class="px-3 py-1.5 rounded-full bg-surface-clinical hover:bg-surface-container-low text-on-surface font-label-md text-label-md shadow-sm whitespace-nowrap transition-colors flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-status-alert"></span>
+<span>High Acuity / 24-7</span>
+<span class="text-outline text-label-sm font-semibold">19</span>
+</button>
+<button class="px-3 py-1.5 rounded-full bg-surface-clinical hover:bg-surface-container-low text-on-surface font-label-md text-label-md shadow-sm whitespace-nowrap transition-colors">
+<span>Medicaid Waiver</span>
+<span class="text-outline text-label-sm font-semibold ml-1">84</span>
+</button>
+<button class="px-3 py-1.5 rounded-full bg-surface-clinical hover:bg-surface-container-low text-on-surface font-label-md text-label-md shadow-sm whitespace-nowrap transition-colors">
+<span>Private Duty</span>
+<span class="text-outline text-label-sm font-semibold ml-1">39</span>
+</button>
+<button class="px-3 py-1.5 rounded-full bg-badge-amber-bg text-on-surface font-label-md text-label-md shadow-sm whitespace-nowrap flex items-center gap-1.5">
+<span class="material-symbols-outlined text-status-warning text-sm">schedule_send</span>
+<span>Re-evaluation Due</span>
+<span class="font-bold text-status-warning text-label-sm">7</span>
+</button>
+</div>
+<!-- Client Summary Metrics Bar -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-space-sm mb-space-lg">
+<div class="p-4 rounded-xl bg-surface-clinical shadow-sm flex items-center gap-3">
+<div class="w-11 h-11 rounded-full bg-badge-blue-bg flex items-center justify-center text-status-info flex-shrink-0">
+<span class="material-symbols-outlined text-xl">groups</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider font-semibold">Active Clients</span>
+<div class="flex items-baseline gap-1.5">
+<span class="font-headline-lg text-headline-lg text-on-surface tracking-tight">142</span>
+<span class="font-label-sm text-label-sm text-status-success font-medium">+4 this mo</span>
+</div>
+</div>
+</div>
+<div class="p-4 rounded-xl bg-surface-clinical shadow-sm flex items-center gap-3">
+<div class="w-11 h-11 rounded-full bg-badge-teal-bg flex items-center justify-center text-tertiary flex-shrink-0">
+<span class="material-symbols-outlined text-xl">assignment_turned_in</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider font-semibold">Open Care Plans</span>
+<div class="flex items-baseline gap-1.5">
+<span class="font-headline-lg text-headline-lg text-on-surface tracking-tight">138</span>
+<span class="font-label-sm text-label-sm text-outline font-medium">97.2% active</span>
+</div>
+</div>
+</div>
+<div class="p-4 rounded-xl bg-surface-clinical shadow-sm flex items-center gap-3">
+<div class="w-11 h-11 rounded-full bg-badge-amber-bg flex items-center justify-center text-status-warning flex-shrink-0">
+<span class="material-symbols-outlined text-xl">notification_important</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider font-semibold">Re-Assessments</span>
+<div class="flex items-baseline gap-1.5">
+<span class="font-headline-lg text-headline-lg text-status-warning tracking-tight">7</span>
+<span class="font-label-sm text-label-sm text-outline font-medium">Due in &lt;14d</span>
+</div>
+</div>
+</div>
+<div class="p-4 rounded-xl bg-surface-clinical shadow-sm flex items-center gap-3">
+<div class="w-11 h-11 rounded-full bg-surface-variant flex items-center justify-center text-primary flex-shrink-0">
+<span class="material-symbols-outlined text-xl">timelapse</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider font-semibold">Authorized Weekly</span>
+<div class="flex items-baseline gap-1.5">
+<span class="font-headline-lg text-headline-lg text-on-surface tracking-tight">3,420</span>
+<span class="font-label-sm text-label-sm text-outline font-medium">hrs total</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Main Split-Pane Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<!-- LEFT SIDE: Client Directory (5 cols on 12-col grid) -->
+<div class="lg:col-span-5 flex flex-col gap-space-sm">
+<div class="flex items-center justify-between px-1">
+<span class="font-title-sm text-title-sm text-on-surface">Client Directory (142)</span>
+<span class="font-label-sm text-label-sm text-outline">Sorted by Acuity &amp; Schedule</span>
+</div>
+<!-- Active Client Card (Selected: Arthur Pendelton) -->
+<div class="p-4 rounded-xl bg-surface-clinical shadow-md cursor-pointer transition-all relative overflow-hidden bg-gradient-to-r from-badge-blue-bg/40 via-surface-clinical to-surface-clinical">
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-status-info"></div>
+<div class="flex items-start justify-between gap-2 mb-2">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-primary-fixed text-primary font-headline-md text-headline-md flex items-center justify-center flex-shrink-0 font-bold">
+              AP
+            </div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-title-md text-title-md text-on-surface font-semibold truncate">Arthur Pendelton</span>
+<span class="px-2 py-0.5 rounded-full bg-badge-blue-bg text-status-info font-label-sm text-label-sm font-semibold">Active - Lvl 2</span>
+</div>
+<span class="font-body-md text-body-md text-outline">Age 74 • Parkinson's Stage 2</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-status-info">arrow_forward</span>
+</div>
+<div class="mt-3 pt-3 bg-surface-slate/70 -mx-4 -mb-4 px-4 py-2.5 flex items-center justify-between text-label-md font-label-md">
+<div class="flex items-center gap-1.5 text-on-surface-variant truncate">
+<span class="material-symbols-outlined text-base text-outline">badge</span>
+<span class="truncate">Caregiver: <strong class="text-on-surface font-medium">Carmen Ortiz, CNA</strong></span>
+</div>
+<div class="flex items-center gap-1.5 text-on-surface whitespace-nowrap">
+<span class="text-outline">Hours:</span>
+<span class="font-semibold text-status-info">28 / 35 hrs</span>
+</div>
+</div>
+</div>
+<!-- Card 2: Maria Santos -->
+<div class="p-4 rounded-xl bg-surface-clinical shadow-sm hover:shadow-md cursor-pointer transition-all relative overflow-hidden">
+<div class="flex items-start justify-between gap-2 mb-2">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-badge-teal-bg text-tertiary font-headline-md text-headline-md flex items-center justify-center flex-shrink-0 font-bold">
+              MS
+            </div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-title-md text-title-md text-on-surface font-semibold truncate">Maria Santos</span>
+<span class="px-2 py-0.5 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">Active - Lvl 1</span>
+</div>
+<span class="font-body-md text-body-md text-outline">Age 81 • Post-Stroke Rehab &amp; HTN</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline">chevron_right</span>
+</div>
+<div class="mt-3 pt-3 bg-surface-slate/50 -mx-4 -mb-4 px-4 py-2.5 flex items-center justify-between text-label-md font-label-md">
+<div class="flex items-center gap-1.5 text-on-surface-variant truncate">
+<span class="material-symbols-outlined text-base text-outline">badge</span>
+<span class="truncate">Caregiver: <strong class="text-on-surface font-medium">Yuliana Vance, HHA</strong></span>
+</div>
+<div class="flex items-center gap-1.5 text-on-surface whitespace-nowrap">
+<span class="text-outline">Hours:</span>
+<span class="font-semibold text-on-surface">32 / 40 hrs</span>
+</div>
+</div>
+</div>
+<!-- Card 3: David Greenberg (Acuity Alert) -->
+<div class="p-4 rounded-xl bg-surface-clinical shadow-sm hover:shadow-md cursor-pointer transition-all relative overflow-hidden">
+<div class="flex items-start justify-between gap-2 mb-2">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-badge-amber-bg text-status-warning font-headline-md text-headline-md flex items-center justify-center flex-shrink-0 font-bold">
+              DG
+            </div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-title-md text-title-md text-on-surface font-semibold truncate">David Greenberg</span>
+<span class="px-2 py-0.5 rounded-full bg-badge-amber-bg text-on-surface font-label-sm text-label-sm font-semibold">Acuity Lvl 3</span>
+</div>
+<span class="font-body-md text-body-md text-outline">Age 68 • Advanced ALS / Ventilator Dep.</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline">chevron_right</span>
+</div>
+<div class="mt-3 pt-3 bg-surface-slate/50 -mx-4 -mb-4 px-4 py-2.5 flex items-center justify-between text-label-md font-label-md">
+<div class="flex items-center gap-1.5 text-on-surface-variant truncate">
+<span class="material-symbols-outlined text-base text-outline">badge</span>
+<span class="truncate">Caregiver: <strong class="text-on-surface font-medium">Ronald Miller, RN</strong></span>
+</div>
+<div class="flex items-center gap-1.5 text-on-surface whitespace-nowrap">
+<span class="text-outline">Hours:</span>
+<span class="font-semibold text-status-alert">52 / 56 hrs</span>
+</div>
+</div>
+</div>
+<!-- Card 4: Eleanor Vance -->
+<div class="p-4 rounded-xl bg-surface-clinical shadow-sm hover:shadow-md cursor-pointer transition-all relative overflow-hidden">
+<div class="flex items-start justify-between gap-2 mb-2">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-secondary-fixed text-secondary font-headline-md text-headline-md flex items-center justify-center flex-shrink-0 font-bold">
+              EV
+            </div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-title-md text-title-md text-on-surface font-semibold truncate">Eleanor Vance</span>
+<span class="px-2 py-0.5 rounded-full bg-badge-amber-bg text-status-warning font-label-sm text-label-sm font-semibold">Review Due</span>
+</div>
+<span class="font-body-md text-body-md text-outline">Age 89 • Mild Cognitive Impairment</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline">chevron_right</span>
+</div>
+<div class="mt-3 pt-3 bg-surface-slate/50 -mx-4 -mb-4 px-4 py-2.5 flex items-center justify-between text-label-md font-label-md">
+<div class="flex items-center gap-1.5 text-on-surface-variant truncate">
+<span class="material-symbols-outlined text-base text-outline">badge</span>
+<span class="truncate">Caregiver: <strong class="text-on-surface font-medium">Aaliyah James, HHA</strong></span>
+</div>
+<div class="flex items-center gap-1.5 text-on-surface whitespace-nowrap">
+<span class="text-outline">Hours:</span>
+<span class="font-semibold text-on-surface">18 / 20 hrs</span>
+</div>
+</div>
+</div>
+<!-- Card 5: Hector Delgado -->
+<div class="p-4 rounded-xl bg-surface-clinical shadow-sm hover:shadow-md cursor-pointer transition-all relative overflow-hidden">
+<div class="flex items-start justify-between gap-2 mb-2">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-primary-fixed-dim text-on-surface font-headline-md text-headline-md flex items-center justify-center flex-shrink-0 font-bold">
+              HD
+            </div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-title-md text-title-md text-on-surface font-semibold truncate">Hector Delgado</span>
+<span class="px-2 py-0.5 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">Active - Lvl 2</span>
+</div>
+<span class="font-body-md text-body-md text-outline">Age 64 • Bilateral Diabetic Neuropathy</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline">chevron_right</span>
+</div>
+<div class="mt-3 pt-3 bg-surface-slate/50 -mx-4 -mb-4 px-4 py-2.5 flex items-center justify-between text-label-md font-label-md">
+<div class="flex items-center gap-1.5 text-on-surface-variant truncate">
+<span class="material-symbols-outlined text-base text-outline">badge</span>
+<span class="truncate">Caregiver: <strong class="text-on-surface font-medium">Carlos Perez, CNA</strong></span>
+</div>
+<div class="flex items-center gap-1.5 text-on-surface whitespace-nowrap">
+<span class="text-outline">Hours:</span>
+<span class="font-semibold text-on-surface">24 / 25 hrs</span>
+</div>
+</div>
+</div>
+<!-- Pagination / More indicator -->
+<div class="p-3 bg-surface-clinical text-center rounded-xl shadow-sm text-outline font-label-md text-label-md hover:text-on-surface cursor-pointer">
+        Viewing 5 of 142 clients • Load more
+      </div>
+</div>
+<!-- RIGHT SIDE: Deep Client Dossier View (7 cols on 12-col grid) -->
+<div class="lg:col-span-7 flex flex-col gap-space-md">
+<!-- Top Dossier Banner -->
+<div class="p-space-md rounded-2xl bg-surface-clinical shadow-sm flex flex-col gap-space-md relative overflow-hidden">
+<div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-space-sm pb-space-sm border-b border-border-subtle">
+<div class="flex items-center gap-space-sm">
+<div class="relative">
+<img class="w-16 h-16 rounded-2xl object-cover shadow-sm" data-alt="Warm documentary portrait of Arthur Pendelton, an elderly man in his mid-70s with gentle smile and silver hair, seated by natural window light in a clean modern home living room with soft clinical warmth." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD2tLZTJF4S4UG4G8Jp2fsW1tOOOJBt5cWjWKuLHbv3iTIPzZS4gZUtk-q5hvAGnzNpQ3N1VWE3Q8wKhggO3CXIIc1y2HcGAl7nv2iJzRJYElFLd6n1xNHH3kOeb28s984I_lOg2cDVjvAte7INo18Q7rc_I6wE9fdhYfhdkV94VxjxM02401SK3baj0c7UOJhkMM2mWDPKxPOejW29Ahav-oGFqialpbrerpjTrg"/>
+<span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-status-success ring-2 ring-surface-clinical"></span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<h2 class="font-headline-md text-headline-md text-on-surface font-bold">Arthur Pendelton</h2>
+<span class="px-2 py-0.5 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">Active Client</span>
+</div>
+<span class="font-body-md text-body-md text-outline">MRN: <strong class="text-on-surface font-mono font-medium">FL-MED-449102</strong> • DOB: May 14, 1950 (74 yrs)</span>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-primary font-title-sm text-title-sm flex items-center gap-1 transition-colors" onclick="openModal('note-modal')">
+<span class="material-symbols-outlined text-base">edit_note</span>
+<span>Daily Care Note</span>
+</button>
+<button class="px-3 py-1.5 rounded-lg bg-status-info text-on-primary hover:bg-primary font-title-sm text-title-sm flex items-center gap-1 transition-colors shadow-sm" onclick="openDrawer('protocol-drawer')">
+<span class="material-symbols-outlined text-base">update</span>
+<span>Update Protocol</span>
+</button>
+</div>
+</div>
+<!-- Banner Clinical Metadata Grid -->
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-space-sm pt-1">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline uppercase font-semibold">Medicaid LTC ID</span>
+<span class="font-title-sm text-title-sm text-on-surface font-mono mt-0.5">MC-8839-204</span>
+<span class="font-label-sm text-label-sm text-status-success">Eligible &amp; Active</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline uppercase font-semibold">Emergency Contact</span>
+<a class="font-title-sm text-title-sm text-status-info hover:underline flex items-center gap-1 mt-0.5" href="tel:3055550198">
+<span class="material-symbols-outlined text-sm">phone</span>
+<span>(305) 555-0198</span>
+</a>
+<span class="font-label-sm text-label-sm text-outline">Sarah Pendelton (Daughter)</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline uppercase font-semibold">Attending Physician</span>
+<span class="font-title-sm text-title-sm text-on-surface mt-0.5">Dr. Marcus Chen, MD</span>
+<span class="font-label-sm text-label-sm text-outline">Neurology Assoc. of Miami</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline uppercase font-semibold">Home Safety Risk</span>
+<div class="flex items-center gap-1.5 mt-0.5">
+<span class="w-2.5 h-2.5 rounded-full bg-status-alert"></span>
+<span class="font-title-sm text-title-sm text-status-alert font-bold">High Fall Risk</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">Morse Fall Score: 65</span>
+</div>
+</div>
+</div>
+<!-- Tabbed Navigation -->
+<div class="flex items-center gap-2 border-b border-border-subtle px-1">
+<button class="pb-3 border-b-2 border-status-info text-status-info font-title-sm text-title-sm flex items-center gap-1.5 font-semibold">
+<span class="material-symbols-outlined text-base">clinical_notes</span>
+<span>Care Plan &amp; ADL Protocol</span>
+</button>
+<button class="pb-3 border-b-2 border-transparent text-outline hover:text-on-surface font-title-sm text-title-sm flex items-center gap-1.5 transition-colors">
+<span class="material-symbols-outlined text-base">verified_user</span>
+<span>Prior Authorizations</span>
+<span class="px-1.5 py-0.2 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">1 Active</span>
+</button>
+<button class="pb-3 border-b-2 border-transparent text-outline hover:text-on-surface font-title-sm text-title-sm flex items-center gap-1.5 transition-colors">
+<span class="material-symbols-outlined text-base">history</span>
+<span>Visit History &amp; EVV Logs</span>
+</button>
+<button class="pb-3 border-b-2 border-transparent text-outline hover:text-on-surface font-title-sm text-title-sm flex items-center gap-1.5 transition-colors">
+<span class="material-symbols-outlined text-base">group</span>
+<span>Care Team</span>
+</button>
+</div>
+<!-- Prior Authorization Focus Card -->
+<div class="p-space-md rounded-2xl bg-surface-clinical shadow-sm flex flex-col gap-3 border border-border-subtle">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+<div class="flex items-center gap-2">
+<span class="p-2 rounded-lg bg-badge-teal-bg text-tertiary material-symbols-outlined text-xl">shield</span>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-title-md text-title-md text-on-surface">Sunshine State Health (Medicaid LTC)</span>
+<span class="px-2 py-0.5 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">Approved</span>
+</div>
+<span class="font-label-md text-label-md text-outline">Auth ID: <strong class="text-on-surface font-mono">FL-88391-PCA</strong> • Valid: Jan 1 - Dec 31, 2025</span>
+</div>
+</div>
+<div class="text-right flex sm:flex-col items-center sm:items-end justify-between">
+<span class="font-label-sm text-label-sm text-outline">Authorized Weekly</span>
+<span class="font-title-md text-title-md text-on-surface font-bold">35.0 hrs / week</span>
+</div>
+</div>
+<!-- Progress bar for units used -->
+<div class="mt-1 flex flex-col gap-1.5 bg-surface-slate p-3 rounded-xl">
+<div class="flex justify-between items-center text-label-md font-label-md">
+<span class="text-on-surface font-medium">Cumulative Unit Utilization (T1019 Personal Care)</span>
+<span class="text-on-surface font-bold">1,120 / 1,820 Units Used <span class="text-status-info">(61.5%)</span></span>
+</div>
+<div class="w-full h-2.5 rounded-full bg-border-subtle overflow-hidden flex">
+<div class="h-full bg-status-info rounded-full" style="width: 61.5%"></div>
+</div>
+<div class="flex justify-between items-center text-label-sm font-label-sm text-outline">
+<span>Burn Rate: On Track (68 days remaining in auth cycle)</span>
+<span>700 Units Remaining</span>
+</div>
+</div>
+</div>
+<!-- Clinical ADL/IADL Matrix & Care Protocol -->
+<div class="p-space-md rounded-2xl bg-surface-clinical shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-xl">checklist</span>
+<h3 class="font-headline-md text-headline-md text-on-surface font-semibold">Active ADL &amp; IADL Care Protocols</h3>
+</div>
+<span class="font-label-sm text-label-sm text-outline">Updated by RN Case Mgr 3 days ago</span>
+</div>
+<!-- Critical Precautions Callout -->
+<div class="p-3.5 rounded-xl bg-badge-amber-bg/60 flex items-start gap-3">
+<span class="material-symbols-outlined text-status-warning text-xl flex-shrink-0 mt-0.5">warning</span>
+<div class="flex flex-col text-on-surface">
+<span class="font-title-sm text-title-sm font-bold text-on-surface">Mandatory Precautions &amp; Clinical Alerts</span>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">
+<strong>Fall Risk:</strong> Must utilize gait belt for all bed-to-chair transfers. Client experiences freezing of gait episodes in the morning.
+              <strong>Diabetic Diet:</strong> Low sodium, carbohydrate-controlled nutrition. Blood glucose logs required before breakfast and dinner.
+            </p>
+</div>
+</div>
+<!-- Matrix Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-sm">
+<!-- Protocol 1: Bathing -->
+<div class="p-3.5 rounded-xl bg-surface-slate flex flex-col justify-between gap-3 hover:bg-surface-container-low transition-colors">
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-status-info text-lg">shower</span>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">Bathing Assistance</span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-badge-blue-bg text-status-info font-label-sm text-label-sm font-semibold">Max Assist</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                Shower chair transfer assistance required. Assist with back, lower extremities, and shampoo. Monitor water temperature closely due to sensory neuropathy.
+              </p>
+</div>
+<div class="flex items-center justify-between pt-2 border-t border-border-subtle font-label-sm text-label-sm text-outline">
+<span>Frequency: Mon, Wed, Fri</span>
+<span class="text-tertiary font-semibold flex items-center gap-0.5">
+<span class="material-symbols-outlined text-sm">check_circle</span> Verified in EVV
+              </span>
+</div>
+</div>
+<!-- Protocol 2: Medication Reminder -->
+<div class="p-3.5 rounded-xl bg-surface-slate flex flex-col justify-between gap-3 hover:bg-surface-container-low transition-colors">
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-status-warning text-lg">medication</span>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">Medication Reminder</span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-badge-amber-bg text-on-surface font-label-sm text-label-sm font-semibold">Prompt &amp; Log</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                Remind client to take pre-portioned blister pack (Sinemet 25/100mg) promptly at 08:00 AM and 01:00 PM with small snack to prevent nausea.
+              </p>
+</div>
+<div class="flex items-center justify-between pt-2 border-t border-border-subtle font-label-sm text-label-sm text-outline">
+<span>Frequency: Daily (BID)</span>
+<span class="text-status-warning font-semibold flex items-center gap-0.5">
+<span class="material-symbols-outlined text-sm">schedule</span> Due at 1:00 PM
+              </span>
+</div>
+</div>
+<!-- Protocol 3: Transfer Assist -->
+<div class="p-3.5 rounded-xl bg-surface-slate flex flex-col justify-between gap-3 hover:bg-surface-container-low transition-colors">
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-lg">transfer_within_a_station</span>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">Transfer &amp; Ambulation</span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-badge-blue-bg text-status-info font-label-sm text-label-sm font-semibold">Moderate Assist</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                Gait belt strictly required. Walker must be placed in front of client before rising. Clear all area rugs and floor obstacles from hallway pathway.
+              </p>
+</div>
+<div class="flex items-center justify-between pt-2 border-t border-border-subtle font-label-sm text-label-sm text-outline">
+<span>Frequency: Continuous</span>
+<span class="text-on-surface font-medium">Clearance: Bed to Living Area</span>
+</div>
+</div>
+<!-- Protocol 4: Meal Prep & Hydration -->
+<div class="p-3.5 rounded-xl bg-surface-slate flex flex-col justify-between gap-3 hover:bg-surface-container-low transition-colors">
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary text-lg">restaurant</span>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">Meal Prep &amp; Nutrition</span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">Standby Assist</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                Prepare low-sugar lunch and offer 16oz water or sugar-free electrolyte solution to maintain adequate hydration. Cut food into bite-sized portions.
+              </p>
+</div>
+<div class="flex items-center justify-between pt-2 border-t border-border-subtle font-label-sm text-label-sm text-outline">
+<span>Target: 1,800 mL Daily</span>
+<span class="text-tertiary font-semibold flex items-center gap-0.5">
+<span class="material-symbols-outlined text-sm">water_drop</span> Target 60% Met
+              </span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Slide-Over Drawer: Update Care Protocol -->
+<div aria-labelledby="slide-over-title" aria-modal="true" class="fixed inset-0 z-50 overflow-hidden hidden" id="protocol-drawer" role="dialog">
+<div class="absolute inset-0 bg-sidebar-navy/50 backdrop-blur-sm transition-opacity" onclick="closeDrawer('protocol-drawer')"></div>
+<div class="pointer-events-none fixed inset-y-0 right-0 flex max-w-full pl-10">
+<div class="pointer-events-auto w-screen max-w-md bg-surface-clinical shadow-2xl flex flex-col justify-between">
+<div class="p-space-lg border-b border-border-subtle flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-status-info text-2xl">edit_document</span>
+<div class="flex flex-col">
+<h2 class="font-headline-md text-headline-md text-on-surface font-semibold" id="slide-over-title">Update Care Protocol</h2>
+<span class="font-label-sm text-label-sm text-outline">Arthur Pendelton (FL-MED-449102)</span>
+</div>
+</div>
+<button class="p-1 rounded-lg hover:bg-surface-slate text-outline hover:text-on-surface" onclick="closeDrawer('protocol-drawer')">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<div class="flex-1 overflow-y-auto p-space-lg space-y-space-md">
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold">ADL Functional Category</label>
+<select class="w-full h-10 px-3 rounded-lg bg-surface-slate border border-border-strong text-on-surface font-body-md text-body-md focus:outline-none focus:border-status-info">
+<option>Bathing &amp; Personal Hygiene</option>
+<option>Transfer &amp; Bed Mobility</option>
+<option>Medication Cueing &amp; Setup</option>
+<option>Meal Preparation &amp; Feeding</option>
+<option>Continence Care &amp; Toileting</option>
+</select>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Assistance Level Required</label>
+<div class="grid grid-cols-3 gap-2">
+<label class="flex items-center justify-center p-2 rounded-lg border border-border-strong text-label-md font-label-md cursor-pointer hover:bg-surface-slate has-[:checked]:bg-badge-blue-bg has-[:checked]:border-status-info has-[:checked]:text-status-info">
+<input class="sr-only" name="assist-level" type="radio"/>
+<span>Standby</span>
+</label>
+<label class="flex items-center justify-center p-2 rounded-lg border border-border-strong text-label-md font-label-md cursor-pointer hover:bg-surface-slate has-[:checked]:bg-badge-blue-bg has-[:checked]:border-status-info has-[:checked]:text-status-info">
+<input checked="" class="sr-only" name="assist-level" type="radio"/>
+<span>Moderate</span>
+</label>
+<label class="flex items-center justify-center p-2 rounded-lg border border-border-strong text-label-md font-label-md cursor-pointer hover:bg-surface-slate has-[:checked]:bg-badge-blue-bg has-[:checked]:border-status-info has-[:checked]:text-status-info">
+<input class="sr-only" name="assist-level" type="radio"/>
+<span>Maximum</span>
+</label>
+</div>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Required Protocol Directive</label>
+<textarea class="w-full p-3 rounded-lg bg-surface-slate border border-border-strong text-on-surface font-body-md text-body-md focus:outline-none focus:border-status-info" placeholder="Specify instructions for CNA/HHA..." rows="4"></textarea>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Clinical Precautions to Flag</label>
+<div class="space-y-2">
+<label class="flex items-center gap-2 p-2 rounded-lg bg-surface-slate cursor-pointer">
+<input checked="" class="rounded border-border-strong text-status-info focus:ring-status-info" type="checkbox"/>
+<span class="font-body-md text-body-md text-on-surface">Fall Risk (Requires 1-person physical standby)</span>
+</label>
+<label class="flex items-center gap-2 p-2 rounded-lg bg-surface-slate cursor-pointer">
+<input checked="" class="rounded border-border-strong text-status-info focus:ring-status-info" type="checkbox"/>
+<span class="font-body-md text-body-md text-on-surface">Diabetic Protocol &amp; Hypoglycemia Monitoring</span>
+</label>
+<label class="flex items-center gap-2 p-2 rounded-lg bg-surface-slate cursor-pointer">
+<input class="rounded border-border-strong text-status-info focus:ring-status-info" type="checkbox"/>
+<span class="font-body-md text-body-md text-on-surface">Choking / Aspiration Precautions</span>
+</label>
+</div>
+</div>
+</div>
+<div class="p-space-lg border-t border-border-subtle bg-surface-slate flex items-center justify-end gap-space-sm">
+<button class="px-4 py-2 rounded-lg border border-border-strong bg-surface-clinical text-on-surface font-title-sm text-title-sm hover:bg-surface-slate transition-colors" onclick="closeDrawer('protocol-drawer')">
+            Cancel
+          </button>
+<button class="px-4 py-2 rounded-lg bg-status-info hover:bg-primary text-on-primary font-title-sm text-title-sm transition-colors shadow-sm" onclick="closeDrawer('protocol-drawer')">
+            Save Protocol
+          </button>
+</div>
+</div>
+</div>
+</div>
+<!-- Modal: Add Daily Care Note -->
+<div aria-modal="true" class="fixed inset-0 z-50 flex items-center justify-center hidden" id="note-modal" role="dialog">
+<div class="fixed inset-0 bg-sidebar-navy/60 backdrop-blur-sm" onclick="closeModal('note-modal')"></div>
+<div class="relative w-full max-w-lg mx-4 bg-surface-clinical rounded-2xl shadow-2xl overflow-hidden">
+<div class="p-space-md bg-surface-slate border-b border-border-subtle flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-xl">post_add</span>
+<span class="font-headline-md text-headline-md text-on-surface font-semibold">Add Daily Care Narrative</span>
+</div>
+<button class="p-1 rounded-lg hover:bg-border-subtle text-outline hover:text-on-surface" onclick="closeModal('note-modal')">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<div class="p-space-md space-y-3">
+<div class="flex items-center justify-between text-label-md font-label-md text-outline">
+<span>Client: <strong class="text-on-surface">Arthur Pendelton</strong></span>
+<span>Date: Today (Shift 08:00 - 14:00)</span>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-outline font-semibold uppercase">Care Observation Note</label>
+<textarea class="w-full p-3 rounded-lg bg-surface-slate border border-border-strong text-on-surface font-body-md text-body-md focus:outline-none focus:border-status-info" placeholder="Enter clinical shift notes, gait tolerance, mood, or skin condition..." rows="4"></textarea>
+</div>
+<div class="flex items-center gap-4">
+<label class="flex items-center gap-2 font-body-md text-body-md text-on-surface cursor-pointer">
+<input class="rounded border-border-strong text-status-info focus:ring-status-info" type="checkbox"/>
+<span>Notify Supervising RN</span>
+</label>
+<label class="flex items-center gap-2 font-body-md text-body-md text-on-surface cursor-pointer">
+<input class="rounded border-border-strong text-status-info focus:ring-status-info" type="checkbox"/>
+<span>EVV Compliant Entry</span>
+</label>
+</div>
+</div>
+<div class="p-space-md bg-surface-slate border-t border-border-subtle flex justify-end gap-2">
+<button class="px-3 py-1.5 rounded-lg border border-border-strong bg-surface-clinical text-on-surface font-title-sm text-title-sm" onclick="closeModal('note-modal')">
+          Discard
+        </button>
+<button class="px-4 py-1.5 rounded-lg bg-status-info hover:bg-primary text-on-primary font-title-sm text-title-sm shadow-sm" onclick="closeModal('note-modal')">
+          Submit Note
+        </button>
+</div>
+</div>
+</div>
+</div>
+<script>
+  function openDrawer(id) {
+    var el = document.getElementById(id);
+    if (el) el.classList.remove('hidden');
+  }
+  function closeDrawer(id) {
+    var el = document.getElementById(id);
+    if (el) el.classList.add('hidden');
+  }
+  function openModal(id) {
+    var el = document.getElementById(id);
+    if (el) el.classList.remove('hidden');
+  }
+  function closeModal(id) {
+    var el = document.getElementById(id);
+    if (el) el.classList.add('hidden');
+  }
+</script></main></div></body></html>

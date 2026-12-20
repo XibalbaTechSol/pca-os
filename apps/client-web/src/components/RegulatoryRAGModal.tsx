@@ -13,6 +13,7 @@ import {
 interface RegulatoryRAGModalProps {
   isOpen: boolean;
   onClose: () => void;
+  embedded?: boolean;
 }
 
 interface StatutoryEntry {
@@ -108,7 +109,7 @@ const REGULATORY_ENTRIES: StatutoryEntry[] = [
   },
 ];
 
-export const RegulatoryRAGModal: React.FC<RegulatoryRAGModalProps> = ({ isOpen, onClose }) => {
+export const RegulatoryRAGModal: React.FC<RegulatoryRAGModalProps> = ({ isOpen, onClose, embedded = false }) => {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [activeEntry, setActiveEntry] = useState<StatutoryEntry | null>(REGULATORY_ENTRIES[0]);
@@ -129,41 +130,41 @@ export const RegulatoryRAGModal: React.FC<RegulatoryRAGModalProps> = ({ isOpen, 
   });
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-md animate-fade-in">
-      <div className="flex h-[90vh] w-full max-w-5xl flex-col rounded-3xl border border-slate-700 bg-slate-900 shadow-2xl overflow-hidden">
+    <div className={embedded ? 'w-full' : 'fixed inset-0 z-50 flex items-center justify-center bg-[#344054]/60 p-4 backdrop-blur-md animate-fade-in'}>
+      <div className={embedded ? 'flex min-h-[calc(100vh-8.5rem)] w-full flex-col rounded-xl border border-[#EAECF0] bg-white shadow-sm overflow-hidden' : 'flex h-[90vh] w-full max-w-5xl flex-col rounded-xl border border-[#D0D5DD] bg-white shadow-2xl overflow-hidden'}>
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-800 bg-slate-950/80 px-6 py-4">
+        <div className="flex items-center justify-between border-b border-[#EAECF0] bg-[#F9FAFB] px-6 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500/10 text-teal-400">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EFF8FF] text-[#1570EF]">
               <Scale className="h-5 w-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base font-bold text-slate-100">Nurse Rachel Regulatory RAG Knowledge Base</h2>
-                <span className="rounded-full bg-teal-500/10 px-2.5 py-0.5 text-[10px] font-bold text-teal-400 border border-teal-500/20">
+                <h2 className="text-base font-bold text-[#101828]">Nurse Rachel Regulatory RAG Knowledge Base</h2>
+                <span className="rounded-full bg-[#EFF8FF] px-2.5 py-0.5 text-[10px] font-bold text-[#1570EF] border border-[#D1E9FF]">
                   Grounding Engine
                 </span>
               </div>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[#667085]">
                 Grounds AI reasoning in 21st Century Cures Act § 12006, Wis. DHS 105.17, ACA § 6407, and ForwardHealth
               </p>
             </div>
           </div>
-          <button onClick={onClose} className="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-slate-200">
+          <button onClick={onClose} className="rounded-lg p-2 text-[#667085] hover:bg-[#F2F4F7] hover:text-[#101828]">
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* Search & Filter Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-slate-950/40 px-6 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EAECF0] bg-[#F9FAFB] px-6 py-3">
           <div className="relative flex-1 min-w-[280px]">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
+            <Search className="absolute left-3 top-2.5 h-4 w-4 text-[#667085]" />
             <input
               type="text"
               placeholder="Search statutes, e.g. 'EVV GPS', 'DHS 105.17', '60-day clock', 'MAPP premium'..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 pl-9 pr-4 py-2 text-xs text-slate-200 placeholder-slate-500 focus:border-teal-500 focus:outline-none"
+              className="w-full rounded-xl border border-[#D0D5DD] bg-[#F9FAFB] pl-9 pr-4 py-2 text-xs text-[#344054] placeholder-[#667085] focus:border-[#84CAFF] focus:outline-none"
             />
           </div>
 
@@ -174,8 +175,8 @@ export const RegulatoryRAGModal: React.FC<RegulatoryRAGModalProps> = ({ isOpen, 
                 onClick={() => setSelectedCategory(cat)}
                 className={`px-2.5 py-1 rounded-lg font-semibold transition-all ${
                   selectedCategory === cat
-                    ? 'bg-teal-500 text-slate-950 font-bold'
-                    : 'text-slate-400 hover:bg-slate-800'
+                    ? 'bg-[#1570EF] text-white font-bold'
+                    : 'text-[#667085] hover:bg-[#F2F4F7]'
                 }`}
               >
                 {cat === 'all' ? 'All Codes' : cat}
@@ -185,9 +186,9 @@ export const RegulatoryRAGModal: React.FC<RegulatoryRAGModalProps> = ({ isOpen, 
         </div>
 
         {/* Quick Question Chips */}
-        <div className="flex items-center gap-2 overflow-x-auto border-b border-slate-800/80 bg-slate-950/20 px-6 py-2 text-[11px]">
-          <span className="text-slate-500 shrink-0 flex items-center gap-1">
-            <Sparkles className="h-3 w-3 text-teal-400" /> Grounding Queries:
+        <div className="flex items-center gap-2 overflow-x-auto border-b border-[#EAECF0] bg-[#F9FAFB] px-6 py-2 text-[11px]">
+          <span className="text-[#667085] shrink-0 flex items-center gap-1">
+            <Sparkles className="h-3 w-3 text-[#1570EF]" /> Grounding Queries:
           </span>
           {[
             'Cures Act EVV GPS Mandate',
@@ -200,7 +201,7 @@ export const RegulatoryRAGModal: React.FC<RegulatoryRAGModalProps> = ({ isOpen, 
             <button
               key={prompt}
               onClick={() => setSearchQuery(prompt)}
-              className="rounded-full border border-slate-800 bg-slate-900 px-2.5 py-0.5 text-slate-300 hover:border-teal-500/40 hover:text-teal-300 transition-all shrink-0"
+              className="rounded-full border border-[#EAECF0] bg-white px-2.5 py-0.5 text-[#475467] hover:border-[#84CAFF] hover:text-[#194185] transition-all shrink-0"
             >
               {prompt}
             </button>
@@ -208,7 +209,7 @@ export const RegulatoryRAGModal: React.FC<RegulatoryRAGModalProps> = ({ isOpen, 
           {searchQuery && (
             <button
               onClick={() => setSearchQuery('')}
-              className="text-[10px] text-teal-400 underline hover:text-teal-300 shrink-0 ml-2"
+              className="text-[10px] text-[#1570EF] underline hover:text-[#194185] shrink-0 ml-2"
             >
               Reset
             </button>
@@ -218,9 +219,9 @@ export const RegulatoryRAGModal: React.FC<RegulatoryRAGModalProps> = ({ isOpen, 
         {/* Main Content Area: Split List & Detail */}
         <div className="flex flex-1 overflow-hidden">
           {/* Left Column: Statutory Index */}
-          <div className="w-2/5 border-r border-slate-800 overflow-y-auto p-4 space-y-2.5 bg-slate-950/30">
+          <div className="w-2/5 border-r border-[#EAECF0] overflow-y-auto p-4 space-y-2.5 bg-[#F9FAFB]">
             {filteredEntries.length === 0 ? (
-              <div className="p-8 text-center text-xs text-slate-500">
+              <div className="p-8 text-center text-xs text-[#667085]">
                 No statutory records match query "{searchQuery}".
               </div>
             ) : (
@@ -232,20 +233,20 @@ export const RegulatoryRAGModal: React.FC<RegulatoryRAGModalProps> = ({ isOpen, 
                     onClick={() => setActiveEntry(entry)}
                     className={`cursor-pointer rounded-2xl border p-3.5 transition-all text-xs ${
                       isSelected
-                        ? 'border-teal-500 bg-teal-500/10 shadow-md'
-                        : 'border-slate-800 bg-slate-900/60 hover:border-slate-700'
+                        ? 'border-[#1570EF] bg-[#EFF8FF] shadow-md'
+                        : 'border-[#EAECF0] bg-white hover:border-[#D0D5DD]'
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1">
-                      <span className="font-mono text-[10px] font-bold text-teal-400">
+                      <span className="font-mono text-[10px] font-bold text-[#1570EF]">
                         {entry.section}
                       </span>
-                      <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[9px] font-semibold text-slate-400">
+                      <span className="rounded bg-[#F2F4F7] px-1.5 py-0.5 text-[9px] font-semibold text-[#667085]">
                         {entry.category}
                       </span>
                     </div>
-                    <div className="font-bold text-slate-200 line-clamp-1 mb-1">{entry.title}</div>
-                    <p className="text-[11px] text-slate-400 line-clamp-2 leading-relaxed">
+                    <div className="font-bold text-[#344054] line-clamp-1 mb-1">{entry.title}</div>
+                    <p className="text-[11px] text-[#667085] line-clamp-2 leading-relaxed">
                       {entry.summary}
                     </p>
                   </div>
@@ -255,62 +256,62 @@ export const RegulatoryRAGModal: React.FC<RegulatoryRAGModalProps> = ({ isOpen, 
           </div>
 
           {/* Right Column: Grounded Guidance Details */}
-          <div className="w-3/5 overflow-y-auto p-6 space-y-4 bg-slate-900">
+          <div className="w-3/5 overflow-y-auto p-6 space-y-4 bg-white">
             {activeEntry ? (
               <div className="space-y-4">
-                <div className="border-b border-slate-800 pb-3">
+                <div className="border-b border-[#EAECF0] pb-3">
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="rounded-full bg-teal-500/10 px-2.5 py-0.5 text-[10px] font-mono text-teal-400 border border-teal-500/30">
+                    <span className="rounded-full bg-[#EFF8FF] px-2.5 py-0.5 text-[10px] font-mono text-[#1570EF] border border-[#B2DDFF]">
                       {activeEntry.statute}
                     </span>
-                    <span className="font-mono text-xs font-bold text-teal-300">
+                    <span className="font-mono text-xs font-bold text-[#175CD3]">
                       § {activeEntry.section}
                     </span>
                   </div>
-                  <h3 className="text-lg font-bold text-slate-100">{activeEntry.title}</h3>
+                  <h3 className="text-lg font-bold text-[#101828]">{activeEntry.title}</h3>
                 </div>
 
                 {/* Statutory Text & Summary */}
-                <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-4 space-y-2">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-slate-300">
-                    <BookOpen className="h-4 w-4 text-teal-400" />
+                <div className="rounded-2xl border border-[#EAECF0] bg-[#F9FAFB] p-4 space-y-2">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#475467]">
+                    <BookOpen className="h-4 w-4 text-[#1570EF]" />
                     <span>Statutory Text & Federal/State Intent</span>
                   </div>
-                  <p className="text-xs text-slate-300 leading-relaxed font-sans">
+                  <p className="text-xs text-[#475467] leading-relaxed font-sans">
                     {activeEntry.summary}
                   </p>
                 </div>
 
                 {/* Compliance Rule */}
-                <div className="rounded-2xl border border-emerald-500/30 bg-emerald-950/20 p-4 space-y-1.5">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-400">
+                <div className="rounded-2xl border border-[#A6F4C5] bg-[#ECFDF3] p-4 space-y-1.5">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#027A48]">
                     <ShieldCheck className="h-4 w-4" />
                     <span>Integrity Protocol Enforced Rule</span>
                   </div>
-                  <p className="text-xs text-emerald-200 leading-relaxed">
+                  <p className="text-xs text-[#054F31] leading-relaxed">
                     {activeEntry.complianceRule}
                   </p>
                 </div>
 
                 {/* Audit & Penalties Risk */}
-                <div className="rounded-2xl border border-amber-500/30 bg-amber-950/20 p-4 space-y-1.5">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-amber-400">
+                <div className="rounded-2xl border border-[#FEDF89] bg-[#FFFAEB] p-4 space-y-1.5">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#B54708]">
                     <AlertTriangle className="h-4 w-4" />
                     <span>Medicaid Audit & Recoupment Risk</span>
                   </div>
-                  <p className="text-xs text-amber-200 leading-relaxed font-mono">
+                  <p className="text-xs text-[#93370D] leading-relaxed font-mono">
                     {activeEntry.penalties}
                   </p>
                 </div>
 
                 {/* Related Keywords */}
                 <div className="pt-2">
-                  <span className="text-[11px] text-slate-500 block mb-1">Semantic Index Keywords:</span>
+                  <span className="text-[11px] text-[#667085] block mb-1">Semantic Index Keywords:</span>
                   <div className="flex flex-wrap gap-1.5">
                     {activeEntry.keywords.map((kw) => (
                       <span
                         key={kw}
-                        className="rounded-lg bg-slate-800 px-2 py-0.5 text-[10px] font-mono text-slate-400 border border-slate-700/50"
+                        className="rounded-lg bg-[#F2F4F7] px-2 py-0.5 text-[10px] font-mono text-[#667085] border border-[#EAECF0]"
                       >
                         #{kw}
                       </span>
@@ -319,7 +320,7 @@ export const RegulatoryRAGModal: React.FC<RegulatoryRAGModalProps> = ({ isOpen, 
                 </div>
               </div>
             ) : (
-              <div className="flex h-full items-center justify-center text-xs text-slate-500">
+              <div className="flex h-full items-center justify-center text-xs text-[#667085]">
                 Select a statute from the index to view RAG guidance.
               </div>
             )}
@@ -327,12 +328,12 @@ export const RegulatoryRAGModal: React.FC<RegulatoryRAGModalProps> = ({ isOpen, 
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t border-slate-800 bg-slate-950/80 px-6 py-3 text-xs text-slate-400">
+        <div className="flex items-center justify-between border-t border-[#EAECF0] bg-[#F9FAFB] px-6 py-3 text-xs text-[#667085]">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 text-teal-400" />
+            <CheckCircle2 className="h-4 w-4 text-[#1570EF]" />
             <span>Real-time RAG grounding enabled across Voice Assistant & PreToolUse AIS Governor</span>
           </div>
-          <span className="font-mono text-slate-500 text-[11px]">Wisconsin Medicaid 2026 Release</span>
+          <span className="font-mono text-[#667085] text-[11px]">Wisconsin Medicaid 2026 Release</span>
         </div>
       </div>
     </div>

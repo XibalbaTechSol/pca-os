@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>OpenUI Playground — Personal Care Agency OS</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary-container": "#003f38",
+            "primary-fixed": "#c4e7ff",
+            "secondary-container": "#04b4a2",
+            "on-secondary": "#003731",
+            "primary-container": "#00a7e0",
+            "on-secondary-fixed": "#00201c",
+            "on-error": "#690005",
+            "error-container": "#93000a",
+            "on-tertiary-fixed-variant": "#39485a",
+            "outline": "#88929b",
+            "on-secondary-fixed-variant": "#005048",
+            "on-primary-fixed": "#001e2c",
+            "on-primary-container": "#00374d",
+            "surface-container-low": "#191c20",
+            "surface-dim": "#111418",
+            "secondary-fixed-dim": "#4fdbc8",
+            "on-surface": "#e1e2e8",
+            "surface-container-highest": "#32353a",
+            "inverse-on-surface": "#2e3135",
+            "surface-variant": "#32353a",
+            "tertiary-container": "#8e9db2",
+            "surface-tint": "#7bd0ff",
+            "secondary-fixed": "#71f8e4",
+            "on-primary-fixed-variant": "#004c69",
+            "surface-container-high": "#272a2f",
+            "on-error-container": "#ffdad6",
+            "inverse-surface": "#e1e2e8",
+            "surface-container": "#1d2024",
+            "tertiary-fixed": "#d4e4fa",
+            "surface": "#111418",
+            "on-surface-variant": "#bec8d2",
+            "error": "#ffb4ab",
+            "surface-container-lowest": "#0b0e12",
+            "background": "#111418",
+            "outline-variant": "#3e4850",
+            "secondary": "#4fdbc8",
+            "on-primary": "#00354a",
+            "on-background": "#e1e2e8",
+            "tertiary": "#b9c8de",
+            "on-tertiary": "#233143",
+            "surface-bright": "#36393e",
+            "on-tertiary-container": "#263446",
+            "on-tertiary-fixed": "#0d1c2d",
+            "tertiary-fixed-dim": "#b9c8de",
+            "primary": "#7bd0ff",
+            "inverse-primary": "#00668a",
+            "primary-fixed-dim": "#7bd0ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "IBM Plex Sans"
+            ],
+            "display": [
+              "IBM Plex Sans"
+            ],
+            "body": [
+              "Inter"
+            ],
+            "label": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0e12;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3e4850;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #88929b;
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary overflow-hidden">
+<!-- Fixed Left Navigation Rail -->
+<aside class="fixed top-0 left-0 h-screen w-64 bg-surface-container-low border-r border-outline-variant flex flex-col justify-between z-40 rounded-none shadow-none">
+<div class="flex flex-col min-h-0 flex-1">
+<!-- Brand Header -->
+<div class="h-14 px-4 flex items-center gap-3 border-b border-outline-variant shrink-0">
+<div aria-label="Personal Care Agency OS geometric square mark" class="w-7 h-7 bg-surface-container-high border border-primary flex items-center justify-center shrink-0 rounded-none">
+<div class="w-2.5 h-2.5 bg-primary"></div>
+</div>
+<div class="min-w-0">
+<div class="font-headline font-semibold text-sm text-on-surface tracking-tight truncate">Personal Care Agency OS</div>
+<div class="font-label text-[11px] text-outline tabular-nums truncate">WI-PCA-44910 · Port 7001</div>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav class="flex-1 overflow-y-auto py-3 space-y-4">
+<div>
+<div class="px-4 pb-1.5 font-label text-[10px] tracking-widest text-outline uppercase">Clinical &amp; Care</div>
+<a class="flex items-center gap-3 px-4 py-2 text-xs text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="assignment_ind">assignment_ind</span>
+<span class="truncate">Referrals &amp; Prior Auth</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-2 text-xs text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="groups">groups</span>
+<span class="truncate">Client Roster</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-2 text-xs text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="medical_services">medical_services</span>
+<span class="truncate">Care Plans &amp; e-MAR</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-2 text-xs text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="schedule">schedule</span>
+<span class="truncate">EVV &amp; Scheduling</span>
+</a>
+</div>
+<div>
+<div class="px-4 pb-1.5 font-label text-[10px] tracking-widest text-outline uppercase">Communications</div>
+<a class="flex items-center gap-3 px-4 py-2 text-xs text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="chat">chat</span>
+<span class="truncate">Secure Messaging</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-2 text-xs text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="fax">fax</span>
+<span class="truncate">Fax &amp; Documents</span>
+</a>
+</div>
+<div>
+<div class="px-4 pb-1.5 font-label text-[10px] tracking-widest text-outline uppercase">Operations &amp; Compliance</div>
+<a class="flex items-center gap-3 px-4 py-2 text-xs bg-surface-container-high border-l-2 border-primary text-on-surface font-medium transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px] text-primary" data-icon="verified_user">verified_user</span>
+<span class="truncate">Compliance &amp; DHS 105.17</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-2 text-xs text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="receipt_long">receipt_long</span>
+<span class="truncate">Billing &amp; X12 EDI</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-2 text-xs text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="security">security</span>
+<span class="truncate">Audit &amp; Hermes Log</span>
+</a>
+</div>
+</nav>
+</div>
+<!-- Bottom Pinned Dock -->
+<div class="border-t border-outline-variant bg-surface-container-low shrink-0">
+<button class="w-full px-4 py-2.5 flex items-center justify-between text-xs font-label text-primary hover:bg-surface-container-high transition-colors duration-150 border-b border-outline-variant" type="button">
+<span class="truncate">Switch App · Agency Desktop :7001</span>
+<span class="material-symbols-outlined text-[16px]" data-icon="open_in_new">open_in_new</span>
+</button>
+<div class="px-4 py-3 flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[20px] text-secondary shrink-0" data-icon="account_circle">account_circle</span>
+<div class="min-w-0">
+<div class="text-xs text-on-surface font-medium truncate">Patricia Nolan, RN, BSN · Supervising RN</div>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Workspace Shell -->
+<div class="ml-64 flex flex-col h-screen overflow-hidden bg-surface-container-lowest">
+<!-- Compact Top Bar -->
+<header class="h-14 shrink-0 bg-surface-container-low border-b border-outline-variant px-6 flex items-center justify-between z-30">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px] text-primary" data-icon="terminal">terminal</span>
+<div>
+<h1 class="font-headline font-semibold text-base text-on-surface tracking-tight leading-none">OpenUI Playground</h1>
+<p class="font-label text-[11px] text-outline mt-0.5">Lakeshore Health Services · WI-PCA-44910</p>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<div class="px-2.5 py-1 border border-secondary bg-surface-container text-secondary font-label text-xs tabular-nums rounded-none">
+          Hermes-HIPAA · AIS 0.98 (GREEN)
+        </div>
+<button class="px-3 py-1.5 border border-outline-variant bg-surface-container hover:bg-surface-container-high text-on-surface text-xs font-medium rounded-sm transition-colors duration-150 flex items-center gap-1.5" onclick="logAction('[OPENUI] Exported TSX component: SupervisoryAssessmentForm.tsx (4.2 KB)')" type="button">
+<span class="material-symbols-outlined text-[15px]" data-icon="code">code</span>
+<span>Export TSX</span>
+</button>
+<button class="px-3 py-1.5 border border-primary bg-surface-container hover:bg-surface-container-high text-primary text-xs font-medium rounded-sm transition-colors duration-150 flex items-center gap-1.5" onclick="logAction('[SCHEMA] Published schema v1.4.2 to Agency Registry :7001 — 200 OK')" type="button">
+<span class="material-symbols-outlined text-[15px]" data-icon="publish">publish</span>
+<span>Publish Schema</span>
+</button>
+<button aria-label="Settings" class="p-1.5 text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface rounded-sm transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="settings">settings</span>
+</button>
+</div>
+</header>
+<!-- Top Prompt Bar -->
+<section class="shrink-0 bg-surface-container border-b border-outline-variant px-4 py-3">
+<div class="flex items-center gap-2">
+<div class="flex-1 flex items-center bg-surface-container-lowest border border-outline-variant focus-within:border-primary px-3 py-1.5 rounded-sm">
+<span class="material-symbols-outlined text-[16px] text-primary mr-2" data-icon="auto_awesome">auto_awesome</span>
+<input class="w-full bg-transparent border-none p-0 text-xs font-body text-on-surface focus:ring-0 placeholder:text-outline" id="promptInput" type="text" value="Generate CMS-485 &amp; DHS 105.17 Supervisory Assessment Form with ICD-10 autofill, 60-day clock indicator, and Ed25519 signature seal"/>
+</div>
+<select class="bg-surface-container-lowest border border-outline-variant text-on-surface-variant font-label text-xs px-3 py-1.5 rounded-sm focus:border-primary focus:ring-0">
+<option>MODEL: CLAUDE-CLINICAL-3.5</option>
+<option>MODEL: HERMES-MED-70B</option>
+<option>MODEL: GPT-4O-HIPAA</option>
+</select>
+<button class="bg-primary text-on-primary hover:bg-primary-fixed font-medium text-xs px-4 py-1.5 rounded-sm transition-colors duration-150 flex items-center gap-1.5 shrink-0" onclick="generateSurface()" type="button">
+<span class="material-symbols-outlined text-[16px]" data-icon="play_arrow">play_arrow</span>
+<span>Generate Surface</span>
+</button>
+</div>
+<!-- Quick-Preset Chips -->
+<div class="flex items-center gap-2 mt-2">
+<span class="font-label text-[10px] text-outline uppercase tracking-wider">Presets:</span>
+<button class="px-2 py-0.5 text-[11px] font-label bg-surface-container-high border border-primary text-primary rounded-sm" onclick="setPreset('CMS-485 Supervisory')" type="button">CMS-485 Supervisory</button>
+<button class="px-2 py-0.5 text-[11px] font-label bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:border-primary hover:text-on-surface rounded-sm transition-colors" onclick="setPreset('EVV Exception Card')" type="button">EVV Exception Card</button>
+<button class="px-2 py-0.5 text-[11px] font-label bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:border-primary hover:text-on-surface rounded-sm transition-colors" onclick="setPreset('e-MAR Black-Box Alert')" type="button">e-MAR Black-Box Alert</button>
+<button class="px-2 py-0.5 text-[11px] font-label bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:border-primary hover:text-on-surface rounded-sm transition-colors" onclick="setPreset('X12 837P Claim')" type="button">X12 837P Claim</button>
+</div>
+</section>
+<!-- Main Split View + Drawers -->
+<div class="flex-1 flex min-h-0 overflow-hidden">
+<!-- 1. Left Collapsible Component Palette Drawer -->
+<aside class="w-56 shrink-0 bg-surface-container-low border-r border-outline-variant flex flex-col overflow-y-auto">
+<div class="px-3 py-2 border-b border-outline-variant flex items-center justify-between">
+<span class="font-label text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider">Component Palette</span>
+<span class="material-symbols-outlined text-[16px] text-outline" data-icon="dock_to_left">dock_to_left</span>
+</div>
+<div class="p-3 space-y-4">
+<div>
+<div class="font-label text-[10px] text-outline uppercase tracking-wider mb-1.5">Form Inputs</div>
+<div class="space-y-1">
+<button class="w-full px-2.5 py-1.5 bg-surface-container border border-outline-variant hover:border-primary text-left rounded-sm transition-colors flex items-center justify-between group" onclick="logAction('[OPENUI] Inserted block ui.input.text into canvas')" type="button">
+<span class="text-xs text-on-surface group-hover:text-primary">Text</span>
+<span class="font-label text-[10px] text-outline">ui.input.text</span>
+</button>
+<button class="w-full px-2.5 py-1.5 bg-surface-container border border-outline-variant hover:border-primary text-left rounded-sm transition-colors flex items-center justify-between group" onclick="logAction('[OPENUI] Inserted block ui.input.date into canvas')" type="button">
+<span class="text-xs text-on-surface group-hover:text-primary">Date</span>
+<span class="font-label text-[10px] text-outline">ui.input.date</span>
+</button>
+<button class="w-full px-2.5 py-1.5 bg-surface-container border border-outline-variant hover:border-primary text-left rounded-sm transition-colors flex items-center justify-between group" onclick="logAction('[OPENUI] Inserted block ui.ehr.icd10 into canvas')" type="button">
+<span class="text-xs text-on-surface group-hover:text-primary">ICD-10 Picker</span>
+<span class="font-label text-[10px] text-outline">ui.ehr.icd10</span>
+</button>
+<button class="w-full px-2.5 py-1.5 bg-surface-container border border-outline-variant hover:border-primary text-left rounded-sm transition-colors flex items-center justify-between group" onclick="logAction('[OPENUI] Inserted block ui.crypto.ed25519 into canvas')" type="button">
+<span class="text-xs text-on-surface group-hover:text-primary">Signature Seal</span>
+<span class="font-label text-[10px] text-outline">ui.crypto.ed25519</span>
+</button>
+</div>
+</div>
+<div>
+<div class="font-label text-[10px] text-outline uppercase tracking-wider mb-1.5">Clinical Blocks</div>
+<div class="space-y-1">
+<button class="w-full px-2.5 py-1.5 bg-surface-container border border-outline-variant hover:border-primary text-left rounded-sm transition-colors flex items-center justify-between group" onclick="logAction('[OPENUI] Inserted block ui.clin.vitals into canvas')" type="button">
+<span class="text-xs text-on-surface group-hover:text-primary">Vitals Strip</span>
+<span class="font-label text-[10px] text-outline">ui.clin.vitals</span>
+</button>
+<button class="w-full px-2.5 py-1.5 bg-surface-container border border-outline-variant hover:border-primary text-left rounded-sm transition-colors flex items-center justify-between group" onclick="logAction('[OPENUI] Inserted block ui.emar.med_row into canvas')" type="button">
+<span class="text-xs text-on-surface group-hover:text-primary">Medication Row</span>
+<span class="font-label text-[10px] text-outline">ui.emar.med_row</span>
+</button>
+<button class="w-full px-2.5 py-1.5 bg-surface-container border border-outline-variant hover:border-primary text-left rounded-sm transition-colors flex items-center justify-between group" onclick="logAction('[OPENUI] Inserted block ui.evv.exception into canvas')" type="button">
+<span class="text-xs text-on-surface group-hover:text-primary">EVV Exception</span>
+<span class="font-label text-[10px] text-outline">ui.evv.exception</span>
+</button>
+</div>
+</div>
+<div>
+<div class="font-label text-[10px] text-outline uppercase tracking-wider mb-1.5">Actions</div>
+<div class="space-y-1">
+<button class="w-full px-2.5 py-1.5 bg-surface-container border border-outline-variant hover:border-primary text-left rounded-sm transition-colors flex items-center justify-between group" onclick="logAction('[OPENUI] Inserted block ui.btn.primary into canvas')" type="button">
+<span class="text-xs text-on-surface group-hover:text-primary">Primary CTA</span>
+<span class="font-label text-[10px] text-outline">ui.btn.primary</span>
+</button>
+<button class="w-full px-2.5 py-1.5 bg-surface-container border border-outline-variant hover:border-primary text-left rounded-sm transition-colors flex items-center justify-between group" onclick="logAction('[OPENUI] Inserted block ui.hermes.stamp into canvas')" type="button">
+<span class="text-xs text-on-surface group-hover:text-primary">Audit Stamp</span>
+<span class="font-label text-[10px] text-outline">ui.hermes.stamp</span>
+</button>
+</div>
+</div>
+</div>
+</aside>
+<!-- 2. Center-Left Live Component Preview -->
+<main class="flex-1 bg-surface-container-lowest border-r border-outline-variant flex flex-col min-w-0 overflow-hidden">
+<div class="px-4 py-2 bg-surface-container-low border-b border-outline-variant flex items-center justify-between shrink-0">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 bg-secondary"></span>
+<span class="font-label text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider">Live Component Preview · 100%</span>
+</div>
+<span class="font-label text-[11px] text-outline tabular-nums">640 × 520</span>
+</div>
+<div class="flex-1 p-5 overflow-y-auto">
+<!-- Rendered Clinical Card -->
+<div class="bg-surface-container border border-outline-variant rounded-sm p-5 max-w-2xl mx-auto">
+<!-- Form Header -->
+<div class="flex items-start justify-between gap-4 pb-4 border-b border-outline-variant">
+<div>
+<div class="font-label text-[10px] text-primary uppercase tracking-wider mb-1">DHS 105.17 · CMS-485</div>
+<h2 class="font-headline font-semibold text-base text-on-surface tracking-tight">Supervisory Assessment Form</h2>
+<p class="text-xs text-on-surface-variant mt-0.5">Client: Arthur Pendelton · MID: WI-884920114</p>
+</div>
+<div class="px-2.5 py-1 border border-secondary bg-surface-container-low text-secondary font-label text-xs tabular-nums shrink-0 rounded-none">
+                60-Day Clock: Day 42 (ON TRACK)
+              </div>
+</div>
+<!-- Form Body -->
+<div class="grid grid-cols-2 gap-4 py-4">
+<div class="col-span-2">
+<div class="flex items-center justify-between mb-1">
+<label class="font-label text-[11px] text-on-surface-variant uppercase">ICD-10 Primary Diagnosis</label>
+<span class="font-label text-[10px] text-secondary">EHR AUTOFILL · SYNCED</span>
+</div>
+<div class="flex items-center bg-surface-container-lowest border border-outline-variant px-3 py-2 rounded-sm">
+<span class="font-label text-xs text-primary mr-2">G20</span>
+<span class="text-xs text-on-surface flex-1">Parkinson's Disease</span>
+<span class="material-symbols-outlined text-[16px] text-outline" data-icon="search">search</span>
+</div>
+</div>
+<div>
+<label class="block font-label text-[11px] text-on-surface-variant uppercase mb-1">Supervising RN</label>
+<input class="w-full bg-surface-container-lowest border border-outline-variant px-3 py-2 text-xs text-on-surface font-body rounded-sm focus:ring-0 focus:border-primary" readonly="" type="text" value="Patricia Nolan, RN, BSN"/>
+</div>
+<div>
+<label class="block font-label text-[11px] text-on-surface-variant uppercase mb-1">Assessment Date</label>
+<input class="w-full bg-surface-container-lowest border border-outline-variant px-3 py-2 text-xs text-on-surface font-label tabular-nums rounded-sm focus:ring-0 focus:border-primary" readonly="" type="text" value="2025-05-14"/>
+</div>
+<div class="col-span-2">
+<label class="block font-label text-[11px] text-on-surface-variant uppercase mb-1">Supervisory Findings</label>
+<textarea class="w-full bg-surface-container-lowest border border-outline-variant px-3 py-2 text-xs text-on-surface font-body rounded-sm focus:ring-0 focus:border-primary" rows="3">PCWs adhering to ADL transfer protocol. Gait belt utilized during ambulation. No skin integrity breakdown observed. Care plan remains appropriate for 60-day recertification.</textarea>
+</div>
+</div>
+<!-- Form Footer -->
+<div class="pt-4 border-t border-outline-variant flex items-center justify-between">
+<div class="font-label text-[11px] text-outline tabular-nums">
+                SEAL: <span class="text-on-surface-variant">ed25519:9f8a...3c1e</span>
+</div>
+<button class="bg-primary text-on-primary hover:bg-primary-fixed font-medium text-xs px-4 py-2 rounded-sm transition-colors duration-150 flex items-center gap-1.5" onclick="logAction('[HERMES] Ed25519 signature seal applied — SHA256: 9f8a71b2...3c1e (VERIFIED)')" type="button">
+<span class="material-symbols-outlined text-[16px]" data-icon="verified">verified</span>
+<span>Ed25519 Signature Seal</span>
+</button>
+</div>
+</div>
+</div>
+</main>
+<!-- 3. Center-Right Editable DSL/JSON Source Editor -->
+<section class="w-96 shrink-0 bg-surface-container-low border-r border-outline-variant flex flex-col overflow-hidden">
+<div class="px-3 py-2 border-b border-outline-variant flex items-center justify-between shrink-0">
+<span class="font-label text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider">DSL / JSON Schema</span>
+<span class="px-1.5 py-0.5 border border-secondary text-secondary font-label text-[10px] rounded-none">VALID · DRAFT-07</span>
+</div>
+<div class="flex-1 overflow-y-auto p-3 font-label text-[11px] leading-relaxed tabular-nums bg-surface-container-lowest">
+<div class="flex"><span class="w-7 text-outline select-none">01</span><span class="text-on-surface">{</span></div>
+<div class="flex"><span class="w-7 text-outline select-none">02</span><span class="pl-3 text-primary">"$schema"</span><span class="text-on-surface">: </span><span class="text-secondary">"https://openui.clinical/draft-07"</span><span class="text-on-surface">,</span></div>
+<div class="flex"><span class="w-7 text-outline select-none">03</span><span class="pl-3 text-primary">"component"</span><span class="text-on-surface">: </span><span class="text-secondary">"SupervisoryAssessmentForm"</span><span class="text-on-surface">,</span></div>
+<div class="flex"><span class="w-7 text-outline select-none">04</span><span class="pl-3 text-primary">"regulation"</span><span class="text-on-surface">: [</span><span class="text-secondary">"CMS-485"</span><span class="text-on-surface">, </span><span class="text-secondary">"DHS 105.17"</span><span class="text-on-surface">],</span></div>
+<div class="flex"><span class="w-7 text-outline select-none">05</span><span class="pl-3 text-primary">"clock_60_day"</span><span class="text-on-surface">: {</span></div>
+<div class="flex"><span class="w-7 text-outline select-none">06</span><span class="pl-6 text-primary">"day"</span><span class="text-on-surface">: </span><span class="text-tertiary">42</span><span class="text-on-surface">,</span></div>
+<div class="flex"><span class="w-7 text-outline select-none">07</span><span class="pl-6 text-primary">"status"</span><span class="text-on-surface">: </span><span class="text-secondary">"ON TRACK"</span></div>
+<div class="flex"><span class="w-7 text-outline select-none">08</span><span class="pl-3 text-on-surface">},</span></div>
+<div class="flex"><span class="w-7 text-outline select-none">09</span><span class="pl-3 text-primary">"fields"</span><span class="text-on-surface">: [</span></div>
+<div class="flex"><span class="w-7 text-outline select-none">10</span><span class="pl-6 text-on-surface">{ </span><span class="text-primary">"id"</span><span class="text-on-surface">: </span><span class="text-secondary">"icd10"</span><span class="text-on-surface">, </span><span class="text-primary">"type"</span><span class="text-on-surface">: </span><span class="text-secondary">"ui.ehr.icd10"</span><span class="text-on-surface">, </span><span class="text-primary">"val"</span><span class="text-on-surface">: </span><span class="text-secondary">"G20"</span><span class="text-on-surface"> },</span></div>
+<div class="flex"><span class="w-7 text-outline select-none">11</span><span class="pl-6 text-on-surface">{ </span><span class="text-primary">"id"</span><span class="text-on-surface">: </span><span class="text-secondary">"rn_id"</span><span class="text-on-surface">, </span><span class="text-primary">"type"</span><span class="text-on-surface">: </span><span class="text-secondary">"ui.input.text"</span><span class="text-on-surface">, </span><span class="text-primary">"req"</span><span class="text-on-surface">: </span><span class="text-tertiary">true</span><span class="text-on-surface"> },</span></div>
+<div class="flex"><span class="w-7 text-outline select-none">12</span><span class="pl-6 text-on-surface">{ </span><span class="text-primary">"id"</span><span class="text-on-surface">: </span><span class="text-secondary">"date"</span><span class="text-on-surface">, </span><span class="text-primary">"type"</span><span class="text-on-surface">: </span><span class="text-secondary">"ui.input.date"</span><span class="text-on-surface"> },</span></div>
+<div class="flex"><span class="w-7 text-outline select-none">13</span><span class="pl-6 text-on-surface">{ </span><span class="text-primary">"id"</span><span class="text-on-surface">: </span><span class="text-secondary">"findings"</span><span class="text-on-surface">, </span><span class="text-primary">"type"</span><span class="text-on-surface">: </span><span class="text-secondary">"ui.input.textarea"</span><span class="text-on-surface"> }</span></div>
+<div class="flex"><span class="w-7 text-outline select-none">14</span><span class="pl-3 text-on-surface">],</span></div>
+<div class="flex"><span class="w-7 text-outline select-none">15</span><span class="pl-3 text-primary">"seal"</span><span class="text-on-surface">: </span><span class="text-secondary">"ui.crypto.ed25519"</span></div>
+<div class="flex"><span class="w-7 text-outline select-none">16</span><span class="text-on-surface">}</span></div>
+</div>
+</section>
+<!-- 4. Far-Right Action-Binding Inspector -->
+<aside class="w-72 shrink-0 bg-surface-container-low flex flex-col overflow-y-auto">
+<div class="px-3 py-2 border-b border-outline-variant shrink-0">
+<span class="font-label text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider">Action-Binding Inspector</span>
+</div>
+<div class="p-3 space-y-3">
+<div class="bg-surface-container border border-outline-variant p-2.5 rounded-sm">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label text-xs text-on-surface">ehr.autofill_icd10</span>
+<span class="px-1.5 py-0.5 border border-secondary text-secondary font-label text-[10px]">BOUND</span>
+</div>
+<div class="font-label text-[10px] text-outline">Trigger: onMount · Target: #icd10</div>
+<div class="mt-1.5 p-1.5 bg-surface-container-lowest border border-outline-variant font-label text-[10px] text-on-surface-variant">
+              { "mid": "WI-884920114", "code": "G20" }
+            </div>
+</div>
+<div class="bg-surface-container border border-outline-variant p-2.5 rounded-sm">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label text-xs text-on-surface">ed25519.sign_seal</span>
+<span class="px-1.5 py-0.5 border border-secondary text-secondary font-label text-[10px]">BOUND</span>
+</div>
+<div class="font-label text-[10px] text-outline">Trigger: onClick · Key: WI-RN-184920</div>
+<div class="mt-1.5 p-1.5 bg-surface-container-lowest border border-outline-variant font-label text-[10px] text-on-surface-variant">
+              { "alg": "Ed25519", "hash": "SHA-256" }
+            </div>
+</div>
+<div class="bg-surface-container border border-outline-variant p-2.5 rounded-sm">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label text-xs text-on-surface">hermes.audit_log</span>
+<span class="px-1.5 py-0.5 border border-primary text-primary font-label text-[10px]">READY</span>
+</div>
+<div class="font-label text-[10px] text-outline">Trigger: onSealSuccess · AIS: 0.98</div>
+<div class="mt-1.5 p-1.5 bg-surface-container-lowest border border-outline-variant font-label text-[10px] text-on-surface-variant">
+              { "hipaa_tier": "STRICT", "port": 7001 }
+            </div>
+</div>
+</div>
+</aside>
+</div>
+<!-- Bottom Console Strip -->
+<footer class="h-28 shrink-0 bg-surface-container-lowest border-t border-outline-variant px-4 py-2 font-label text-[11px] overflow-y-auto space-y-1 tabular-nums" id="consoleStrip">
+<div class="flex items-center gap-2">
+<span class="text-outline">14:22:01.104</span>
+<span class="text-primary">[OPENUI]</span>
+<span class="text-on-surface-variant">Compiled SupervisoryAssessmentForm (CMS-485 &amp; DHS 105.17) in 42ms — 200 OK</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-outline">14:22:01.148</span>
+<span class="text-secondary">[SCHEMA]</span>
+<span class="text-on-surface-variant">Draft-07 validation passed: 4 fields, 3 action bindings, 0 warnings</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-outline">14:22:01.210</span>
+<span class="text-secondary">[HERMES]</span>
+<span class="text-on-surface-variant">HIPAA AIS 0.98 (GREEN) · ehr.autofill_icd10 bound to WI-884920114</span>
+</div>
+</footer>
+</div>
+<script>
+    function logAction(message) {
+      const strip = document.getElementById('consoleStrip');
+      const now = new Date();
+      const ts = now.toTimeString().split(' ')[0] + '.' + String(now.getMilliseconds()).padStart(3, '0');
+      const tagMatch = message.match(/^\[(.*?)\]\s*(.*)$/);
+      const tag = tagMatch ? tagMatch[1] : 'OPENUI';
+      const text = tagMatch ? tagMatch[2] : message;
+      const tagColor = tag === 'OPENUI' ? 'text-primary' : 'text-secondary';
+
+      const row = document.createElement('div');
+      row.className = 'flex items-center gap-2';
+      row.innerHTML = `<span class="text-outline">${ts}</span><span class="${tagColor}">[${tag}]</span><span class="text-on-surface-variant">${text}</span>`;
+      strip.appendChild(row);
+      strip.scrollTop = strip.scrollHeight;
+    }
+
+    function setPreset(name) {
+      const input = document.getElementById('promptInput');
+      const presets = {
+        'CMS-485 Supervisory': 'Generate CMS-485 & DHS 105.17 Supervisory Assessment Form with ICD-10 autofill, 60-day clock indicator, and Ed25519 signature seal',
+        'EVV Exception Card': 'Generate EVV Exception Card for geofence drift >64 ft with GPS coordinates, caregiver attestation, and supervisor override',
+        'e-MAR Black-Box Alert': 'Generate e-MAR Black-Box Medication Alert row with high-alertcrimson banner, dose verification, and RN cosign',
+        'X12 837P Claim': 'Generate X12 837P Medicaid Claim Inspector with T1019 units, 999 ack status, and NPI validation'
+      };
+      input.value = presets[name] || presets['CMS-485 Supervisory'];
+      logAction(`[OPENUI] Loaded preset: ${name}`);
+    }
+
+    function generateSurface() {
+      logAction('[OPENUI] Compiling prompt via CLAUDE-CLINICAL-3.5...');
+      setTimeout(() => {
+        logAction('[SCHEMA] Draft-07 validation passed — 200 OK');
+      }, 250);
+    }
+  </script>
+  <script type="module" src="../../runtime/mongo-bridge.js"></script>
+</body></html>

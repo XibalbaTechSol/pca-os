@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SRFax Cloud — Personal Care Agency OS</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-error-container": "#ffdad6",
+            "on-tertiary-fixed": "#0d1c2d",
+            "primary-fixed": "#c4e7ff",
+            "inverse-surface": "#e1e2e8",
+            "surface-dim": "#111418",
+            "secondary-fixed": "#71f8e4",
+            "inverse-primary": "#00668a",
+            "on-tertiary-container": "#263446",
+            "secondary-fixed-dim": "#4fdbc8",
+            "primary": "#7bd0ff",
+            "on-primary-fixed-variant": "#004c69",
+            "on-secondary-fixed-variant": "#005048",
+            "tertiary": "#b9c8de",
+            "outline-variant": "#3e4850",
+            "on-primary-fixed": "#001e2c",
+            "error": "#ffb4ab",
+            "inverse-on-surface": "#2e3135",
+            "surface-bright": "#36393e",
+            "secondary-container": "#04b4a2",
+            "on-background": "#e1e2e8",
+            "surface-container-high": "#272a2f",
+            "on-secondary": "#003731",
+            "primary-fixed-dim": "#7bd0ff",
+            "tertiary-container": "#8e9db2",
+            "on-surface": "#e1e2e8",
+            "background": "#111418",
+            "error-container": "#93000a",
+            "on-surface-variant": "#bec8d2",
+            "on-secondary-fixed": "#00201c",
+            "on-tertiary-fixed-variant": "#39485a",
+            "on-primary": "#00354a",
+            "tertiary-fixed-dim": "#b9c8de",
+            "on-secondary-container": "#003f38",
+            "secondary": "#4fdbc8",
+            "surface-container-highest": "#32353a",
+            "surface-container-low": "#191c20",
+            "tertiary-fixed": "#d4e4fa",
+            "outline": "#88929b",
+            "surface": "#111418",
+            "surface-variant": "#32353a",
+            "surface-tint": "#7bd0ff",
+            "primary-container": "#00a7e0",
+            "surface-container": "#1d2024",
+            "on-tertiary": "#233143",
+            "surface-container-lowest": "#0b0e12",
+            "on-primary-container": "#00374d",
+            "on-error": "#690005"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": ["IBM Plex Sans"],
+            "display": ["IBM Plex Sans"],
+            "body": ["Inter"],
+            "label": ["JetBrains Mono"]
+          },
+          "fontSize": {}
+        }
+      }
+    }
+  </script>
+<style>
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 350, 'GRAD' 0, 'opsz' 20;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #111418; }
+    ::-webkit-scrollbar-thumb { background: #32353a; }
+    ::-webkit-scrollbar-thumb:hover { background: #3e4850; }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body antialiased selection:bg-primary/20 selection:text-primary overflow-hidden">
+<!-- Fixed Left Navigation Rail (248px / w-62) -->
+<aside class="fixed top-0 left-0 h-screen w-[248px] bg-surface-container-low border-r border-outline-variant rounded-none flex flex-col justify-between z-40">
+<div class="flex flex-col overflow-y-auto">
+<!-- Brand Header -->
+<div class="h-14 px-4 flex items-center gap-3 border-b border-outline-variant shrink-0">
+<div class="w-7 h-7 bg-primary/10 border border-primary flex items-center justify-center shrink-0 rounded-none">
+<div class="w-2.5 h-2.5 bg-primary"></div>
+</div>
+<div class="min-w-0">
+<div class="font-headline font-semibold text-sm text-on-surface tracking-tight truncate">Personal Care Agency OS</div>
+<div class="font-label text-[10px] text-on-surface-variant tabular-nums truncate">WI-PCA-44910 · Port 7001</div>
+</div>
+</div>
+<!-- Navigation Categories -->
+<nav class="py-3 flex flex-col gap-4">
+<!-- CLINICAL & CARE -->
+<div>
+<div class="px-4 pb-1.5 font-label text-[10px] tracking-[0.08em] text-outline uppercase">CLINICAL &amp; CARE</div>
+<ul class="flex flex-col">
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]">assignment_ind</span>
+<span class="truncate">Referrals &amp; Prior Auth</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]">groups</span>
+<span class="truncate">Client Roster</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]">medical_services</span>
+<span class="truncate">Care Plans &amp; e-MAR</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]">schedule</span>
+<span class="truncate">EVV &amp; Scheduling</span>
+</a>
+</li>
+</ul>
+</div>
+<!-- COMMUNICATIONS -->
+<div>
+<div class="px-4 pb-1.5 font-label text-[10px] tracking-[0.08em] text-outline uppercase">COMMUNICATIONS</div>
+<ul class="flex flex-col">
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]">chat</span>
+<span class="truncate">Secure Messaging</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] border-l-2 border-primary bg-surface-container-high text-on-surface font-medium transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px] text-primary">fax</span>
+<span class="truncate">Fax &amp; Documents</span>
+</a>
+</li>
+</ul>
+</div>
+<!-- OPERATIONS & COMPLIANCE -->
+<div>
+<div class="px-4 pb-1.5 font-label text-[10px] tracking-[0.08em] text-outline uppercase">OPERATIONS &amp; COMPLIANCE</div>
+<ul class="flex flex-col">
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+<span class="truncate">Compliance &amp; DHS 105.17</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+<span class="truncate">Billing &amp; X12 EDI</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]">security</span>
+<span class="truncate">Audit &amp; Hermes Log</span>
+</a>
+</li>
+</ul>
+</div>
+</nav>
+</div>
+<!-- Bottom Pinned Dock -->
+<div class="border-t border-outline-variant bg-surface-container-low shrink-0">
+<button class="w-full px-4 py-2.5 flex items-center justify-between text-xs font-label text-primary hover:bg-surface-container-high border-b border-outline-variant transition-colors duration-150" type="button">
+<span class="truncate">Switch App · Agency Desktop :7001</span>
+<span class="material-symbols-outlined text-[16px]">open_in_new</span>
+</button>
+<div class="px-4 py-3 flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[20px] text-secondary shrink-0">account_circle</span>
+<span class="text-xs text-on-surface-variant truncate">Patricia Nolan, RN, BSN · Supervising RN</span>
+</div>
+</div>
+</aside>
+<!-- Fixed Top Clinical Header Bar (56px / h-14) -->
+<header class="fixed top-0 left-[248px] right-0 h-14 bg-surface-container-low border-b border-outline-variant rounded-none flex items-center justify-between px-6 z-30">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px] text-primary">fax</span>
+<div class="flex items-baseline gap-3">
+<h1 class="font-headline font-semibold text-base text-on-surface tracking-tight">SRFax Cloud</h1>
+<span class="text-xs text-on-surface-variant font-label">Lakeshore Health Services · WI-PCA-44910</span>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<div class="px-2.5 py-1 border border-secondary bg-secondary/10 text-secondary font-label text-xs tabular-nums rounded-none">
+        Hermes-HIPAA · AIS 0.98 (GREEN)
+      </div>
+<button aria-label="Settings" class="p-1.5 border border-outline-variant bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150 rounded-none" type="button">
+<span class="material-symbols-outlined text-[18px]">settings</span>
+</button>
+</div>
+</header>
+<!-- Main Workspace -->
+<main class="ml-[248px] pt-14 h-screen flex flex-col bg-surface-container-lowest">
+<!-- Sub-Navigation Bar -->
+<div class="h-11 px-6 bg-surface-container-low border-b border-outline-variant flex items-center justify-between shrink-0">
+<div class="flex items-center h-full gap-1" id="subnav-tabs">
+<button class="subnav-tab h-full px-3.5 text-xs font-medium border-b-2 border-primary text-primary bg-surface-container/60 transition-colors duration-150" data-tab="inbound" type="button">
+          Inbound (14)
+        </button>
+<button class="subnav-tab h-full px-3.5 text-xs font-medium border-b-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/50 transition-colors duration-150" data-tab="compose" type="button">
+          Compose &amp; Send
+        </button>
+<button class="subnav-tab h-full px-3.5 text-xs font-medium border-b-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/50 transition-colors duration-150" data-tab="outbox" type="button">
+          Sent Outbox
+        </button>
+<button class="subnav-tab h-full px-3.5 text-xs font-medium border-b-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/50 transition-colors duration-150" data-tab="queue" type="button">
+          Transmission Queue
+        </button>
+<button class="subnav-tab h-full px-3.5 text-xs font-medium border-b-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/50 transition-colors duration-150" data-tab="audit" type="button">
+          HIPAA Audit Log
+        </button>
+<button class="subnav-tab h-full px-3.5 text-xs font-medium border-b-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/50 transition-colors duration-150" data-tab="config" type="button">
+          Line Config
+        </button>
+</div>
+<div class="px-2.5 py-1 border border-error/50 bg-error/10 text-error font-label text-[11px] tabular-nums rounded-none flex items-center gap-2"><span class="w-1.5 h-1.5 bg-error inline-block"></span><span>SRFax Line (414) 555-0180 · TLS 1.3 OFFLINE</span></div>
+</div>
+<!-- Split-Pane Layout (42% Left List / 58% Right Preview) -->
+<div class="px-6 py-2.5 bg-error/10 border-b border-error/50 flex items-center justify-between gap-4 shrink-0 rounded-none"><div class="flex items-center gap-2.5 min-w-0"><span class="material-symbols-outlined text-[18px] text-error shrink-0">error</span><span class="font-label text-xs text-error truncate">SRFAX CLOUD &amp; HERMES-HIPAA OCR SYNC FAILED · Unable to reach SRFax TLS 1.3 gateway · Showing cached inbound faxes</span></div><div class="flex items-center gap-2 shrink-0"><button class="px-3 py-1 bg-error text-on-error font-headline font-medium text-xs hover:bg-error/90 transition-colors duration-150 rounded-none" type="button">Retry Sync</button><button class="px-3 py-1 border border-error/50 bg-surface-container text-error font-headline font-medium text-xs hover:bg-surface-container-high transition-colors duration-150 rounded-none" type="button">View Hermes Log</button></div></div><div class="flex-1 flex min-h-0">
+<!-- Left Inbound Fax List (42%) -->
+<section class="w-[42%] border-r border-outline-variant bg-surface flex flex-col min-h-0">
+<!-- Filter / Search Strip -->
+<div class="px-4 py-2.5 border-b border-outline-variant bg-surface-container-low flex items-center justify-between gap-2 shrink-0">
+<div class="relative flex-1">
+<span class="material-symbols-outlined text-[16px] text-outline absolute left-2.5 top-1/2 -translate-y-1/2">search</span>
+<input class="w-full pl-8 pr-3 py-1.5 bg-surface-container-lowest border border-outline-variant text-xs text-on-surface placeholder:text-outline focus:border-primary focus:ring-0 rounded-none" placeholder="Filter by sender, fax #, MID, or patient..." type="text"/>
+</div>
+<span class="font-label text-[11px] text-on-surface-variant tabular-nums shrink-0">45 CFR § 164.530(c)</span>
+</div>
+<!-- Fax Rows -->
+<div class="flex-1 overflow-y-auto divide-y divide-outline-variant" id="fax-list">
+<!-- Row 1 (Selected) -->
+<div class="fax-row cursor-pointer px-4 py-3.5 border-l-2 border-primary bg-surface-container-high transition-colors duration-150" data-fax="1">
+<div class="flex items-start justify-between gap-2 mb-1">
+<span class="font-headline font-semibold text-[13px] text-on-surface">Froedtert Health HIM Dept</span>
+<span class="px-1.5 py-0.5 border border-primary/50 bg-primary/10 text-primary font-label text-[10px] tracking-wide shrink-0 rounded-none">UNFILED</span>
+</div>
+<div class="text-xs text-on-surface mb-2">30-Day MD F2F Order: Arthur Kowalski</div>
+<div class="flex items-center justify-between font-label text-[11px] text-on-surface-variant tabular-nums">
+<span>(414) 555-0193 · 4 pgs</span>
+<span>10:18 CST · OCR 99.4%</span>
+</div>
+</div>
+<!-- Row 2 -->
+<div class="fax-row cursor-pointer px-4 py-3.5 border-l-2 border-transparent hover:bg-surface-container transition-colors duration-150" data-fax="2">
+<div class="flex items-start justify-between gap-2 mb-1">
+<span class="font-headline font-medium text-[13px] text-on-surface">Dr. Robert Chen, MD</span>
+<span class="px-1.5 py-0.5 border border-secondary/50 bg-secondary/10 text-secondary font-label text-[10px] tracking-wide shrink-0 rounded-none">FILED TO EHR</span>
+</div>
+<div class="text-xs text-on-surface-variant mb-2">Signed CMS-485 Plan of Care: Eleanor Jenkins</div>
+<div class="flex items-center justify-between font-label text-[11px] text-outline tabular-nums">
+<span>(414) 555-0193 · 2 pgs</span>
+<span>09:42 CST · OCR 98.9%</span>
+</div>
+</div>
+<!-- Row 3 -->
+<div class="fax-row cursor-pointer px-4 py-3.5 border-l-2 border-transparent hover:bg-surface-container transition-colors duration-150" data-fax="3">
+<div class="flex items-start justify-between gap-2 mb-1">
+<span class="font-headline font-medium text-[13px] text-on-surface">ForwardHealth PA Dept</span>
+<span class="px-1.5 py-0.5 border border-secondary/50 bg-secondary/10 text-secondary font-label text-[10px] tracking-wide shrink-0 rounded-none">FILED TO EHR</span>
+</div>
+<div class="text-xs text-on-surface-variant mb-2">PA Approval Notice #PA26-88410</div>
+<div class="flex items-center justify-between font-label text-[11px] text-outline tabular-nums">
+<span>(608) 221-4746 · 3 pgs</span>
+<span>Yesterday · OCR 99.1%</span>
+</div>
+</div>
+<!-- Row 4 -->
+<div class="fax-row cursor-pointer px-4 py-3.5 border-l-2 border-transparent hover:bg-surface-container transition-colors duration-150" data-fax="4">
+<div class="flex items-start justify-between gap-2 mb-1">
+<span class="font-headline font-medium text-[13px] text-on-surface">Ascension Columbia St. Mary's</span>
+<span class="px-1.5 py-0.5 border border-error/50 bg-error/10 text-error font-label text-[10px] tracking-wide shrink-0 rounded-none">NEEDS REVIEW</span>
+</div>
+<div class="text-xs text-on-surface-variant mb-2">Hospital Discharge Summary ADT-A03</div>
+<div class="flex items-center justify-between font-label text-[11px] text-outline tabular-nums">
+<span>(414) 555-0881 · 7 pgs</span>
+<span>Yesterday · OCR 91.2%</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Right Document Preview Pane (58%) -->
+<section class="w-[58%] bg-surface-container-lowest flex flex-col min-h-0">
+<!-- Preview Toolbar -->
+<div class="px-4 py-2 bg-surface-container-low border-b border-outline-variant flex items-center justify-between shrink-0">
+<div class="flex items-center gap-2">
+<button class="px-3 py-1.5 bg-primary text-on-primary font-headline font-medium text-xs flex items-center gap-1.5 hover:bg-primary-fixed transition-colors duration-150 rounded-none" type="button">
+<span class="material-symbols-outlined text-[16px]">folder_shared</span>
+<span>File to Client EHR</span>
+</button>
+<button class="px-2.5 py-1.5 border border-outline-variant bg-surface-container text-on-surface text-xs flex items-center gap-1.5 hover:bg-surface-container-high transition-colors duration-150 rounded-none" type="button">
+<span class="material-symbols-outlined text-[16px]">download</span>
+<span>Download PDF</span>
+</button>
+<button class="px-2.5 py-1.5 border border-outline-variant bg-surface-container text-on-surface text-xs flex items-center gap-1.5 hover:bg-surface-container-high transition-colors duration-150 rounded-none" type="button">
+<span class="material-symbols-outlined text-[16px]">print</span>
+<span>Print</span>
+</button>
+</div>
+<div class="flex items-center gap-2 font-label text-xs text-on-surface-variant tabular-nums">
+<button class="px-2 py-1 border border-outline-variant bg-surface-container hover:bg-surface-container-high text-on-surface rounded-none" id="zoom-btn" type="button">Zoom 100%</button>
+<span class="px-2 py-1 border border-outline-variant bg-surface-container">Page 1 of 4</span>
+</div>
+</div>
+<!-- Document Canvas -->
+<div class="flex-1 overflow-y-auto p-6 flex flex-col items-center">
+<div class="w-full max-w-[640px] bg-surface-container border border-outline-variant p-7 text-on-surface rounded-none" id="fax-document">
+<!-- Fax Header -->
+<div class="flex items-start justify-between border-b border-outline-variant pb-4 mb-5">
+<div>
+<div class="font-headline font-semibold text-sm tracking-tight text-on-surface">FROEDTERT &amp; MEDICAL COLLEGE OF WISCONSIN</div>
+<div class="font-label text-[11px] text-on-surface-variant mt-0.5">Health Information Management · 9200 W Wisconsin Ave, Milwaukee, WI 53226</div>
+</div>
+<div class="text-right font-label text-[11px] text-on-surface-variant tabular-nums">
+<div>FAX: (414) 555-0193</div>
+<div>2026-04-12 10:18:04 CST</div>
+</div>
+</div>
+<!-- Document Title -->
+<div class="mb-5">
+<div class="font-label text-[10px] tracking-[0.08em] text-primary uppercase mb-1">FACE-TO-FACE ENCOUNTER CERTIFICATION (42 CFR § 440.70)</div>
+<h2 class="font-headline font-semibold text-base text-on-surface">30-Day Physician Face-to-Face Order — Personal Care Services</h2>
+</div>
+<!-- Patient Grid -->
+<div class="grid grid-cols-2 gap-3 p-3 bg-surface-container-low border border-outline-variant mb-5 text-xs">
+<div>
+<span class="font-label text-[10px] text-outline uppercase block">MEMBER NAME</span>
+<span class="font-medium text-on-surface">Arthur Kowalski</span>
+</div>
+<div>
+<span class="font-label text-[10px] text-outline uppercase block">MEDICAID ID (MID)</span>
+<span class="font-label tabular-nums text-on-surface">4490112940</span>
+</div>
+<div>
+<span class="font-label text-[10px] text-outline uppercase block">PRIMARY ICD-10</span>
+<span class="font-label tabular-nums text-on-surface">G20 (Parkinson's Disease)</span>
+</div>
+<div>
+<span class="font-label text-[10px] text-outline uppercase block">ENCOUNTER DATE</span>
+<span class="font-label tabular-nums text-on-surface">2026-04-09</span>
+</div>
+</div>
+<!-- Clinical Order Body -->
+<div class="space-y-3 text-[13px] leading-relaxed text-on-surface-variant mb-6">
+<p>
+                I certify that the above-named Medicaid member was examined in person on <span class="font-label text-on-surface">2026-04-09</span> for clinical conditions requiring medically necessary Personal Care Worker (PCW) assistance under Wisconsin DHS 107.112.
+              </p>
+<p>
+<strong class="text-on-surface font-medium">Authorized Services (T1019):</strong> Assistance with bathing, dressing, transfers, ambulation, and medication reminders. Approved frequency: 28.0 hours/week. Supervising RN: Patricia Nolan, RN, BSN (Lakeshore Health Services, WI-PCA-44910).
+              </p>
+</div>
+<!-- Signature Block -->
+<div class="pt-4 border-t border-outline-variant flex items-end justify-between text-xs">
+<div>
+<div class="font-label text-[11px] text-secondary mb-1">/s/ Marcus Vance, MD · NPI 1841290441</div>
+<div class="text-on-surface-variant">Attending Neurologist · Froedtert Hospital</div>
+</div>
+<div class="font-label text-[10px] text-outline tabular-nums">
+                SHA-256: 9f4c...82a1
+              </div>
+</div>
+</div>
+</div>
+<!-- OCR Extracted Metadata Panel -->
+<div class="px-6 py-3 bg-surface-container-low border-t border-outline-variant shrink-0">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label text-[10px] tracking-[0.08em] text-outline uppercase">OCR EXTRACTED METADATA · HERMES-HIPAA PIPELINE</span>
+<span class="font-label text-[11px] text-secondary tabular-nums">OCR Confidence: 99.4%</span>
+</div>
+<div class="grid grid-cols-4 gap-3 font-label text-xs tabular-nums">
+<div class="px-2.5 py-1.5 bg-surface-container border border-outline-variant">
+<span class="text-[10px] text-outline block">Member</span>
+<span class="text-on-surface">Arthur Kowalski</span>
+</div>
+<div class="px-2.5 py-1.5 bg-surface-container border border-outline-variant">
+<span class="text-[10px] text-outline block">MID</span>
+<span class="text-on-surface">4490112940</span>
+</div>
+<div class="px-2.5 py-1.5 bg-surface-container border border-outline-variant">
+<span class="text-[10px] text-outline block">ICD-10</span>
+<span class="text-on-surface">G20</span>
+</div>
+<div class="px-2.5 py-1.5 bg-surface-container border border-outline-variant">
+<span class="text-[10px] text-outline block">OCR Confidence</span>
+<span class="text-secondary">99.4%</span>
+</div>
+</div>
+</div>
+</section>
+</div>
+</main>
+<script>
+    document.querySelectorAll('.fax-row').forEach(row => {
+      row.addEventListener('click', () => {
+        document.querySelectorAll('.fax-row').forEach(r => {
+          r.classList.remove('border-primary', 'bg-surface-container-high');
+          r.classList.add('border-transparent');
+        });
+        row.classList.remove('border-transparent');
+        row.classList.add('border-primary', 'bg-surface-container-high');
+      });
+    });
+
+    document.querySelectorAll('.subnav-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.subnav-tab').forEach(t => {
+          t.classList.remove('border-primary', 'text-primary', 'bg-surface-container/60');
+          t.classList.add('border-transparent', 'text-on-surface-variant');
+        });
+        tab.classList.remove('border-transparent', 'text-on-surface-variant');
+        tab.classList.add('border-primary', 'text-primary', 'bg-surface-container/60');
+      });
+    });
+
+    let zoomed = false;
+    document.getElementById('zoom-btn').addEventListener('click', (e) => {
+      zoomed = !zoomed;
+      e.target.textContent = zoomed ? 'Zoom 125%' : 'Zoom 100%';
+      document.getElementById('fax-document').style.transform = zoomed ? 'scale(1.06)' : 'scale(1)';
+      document.getElementById('fax-document').style.transformOrigin = 'top center';
+    });
+  </script>
+  <script type="module" src="../../runtime/mongo-bridge.js"></script>
+</body></html>

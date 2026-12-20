@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>CareOS EVV Mobile Clock-In</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,300..900;1,300..900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Rubik', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#0080ff',
+              600: '#006cd9',
+              700: '#0052a6',
+              900: '#0b1b36',
+            },
+            clinical: {
+              emerald: '#059669',
+              mint: '#10b981',
+              amber: '#d97706',
+              danger: '#dc2626',
+            }
+          },
+          boxShadow: {
+            'glow-pulse': '0 0 28px rgba(0, 128, 255, 0.45), 0 0 60px rgba(0, 128, 255, 0.25)',
+            'glow-active': '0 0 32px rgba(16, 185, 129, 0.5), 0 0 70px rgba(16, 185, 129, 0.3)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #0b1120;
+      color: #f8fafc;
+      font-family: 'Rubik', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    .radar-pulse {
+      animation: pulse-ring 2.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+    .radar-pulse-delay {
+      animation: pulse-ring 2.8s cubic-bezier(0.215, 0.61, 0.355, 1) 0.9s infinite;
+    }
+    @keyframes pulse-ring {
+      0% {
+        transform: scale(0.65);
+        opacity: 0.9;
+      }
+      80%, 100% {
+        transform: scale(1.6);
+        opacity: 0;
+      }
+    }
+    .radar-sweep {
+      background: conic-gradient(from 0deg at 50% 50%, rgba(0, 128, 255, 0.25) 0deg, rgba(0, 128, 255, 0.0) 65deg, transparent 65deg);
+      animation: sweep 4s linear infinite;
+    }
+    @keyframes sweep {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .beacon-ping {
+      animation: ping-custom 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+    @keyframes ping-custom {
+      75%, 100% {
+        transform: scale(2.2);
+        opacity: 0;
+      }
+    }
+    .glow-border {
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12), 0 8px 24px -4px rgba(0,0,0,0.4);
+    }
+  </style>
+</head>
+<body class="flex justify-center items-start min-h-screen bg-[#070b14] p-0 sm:py-6 sm:px-4">
+
+  <!-- Mobile Device Frame Container (iPhone 15 Pro Ratio) -->
+  <main class="w-full max-w-[412px] bg-[#0c1322] border-0 sm:border sm:border-slate-800 sm:rounded-[44px] shadow-2xl overflow-hidden flex flex-col relative min-h-screen sm:min-h-[892px]">
+
+    <!-- System Status Bar (iOS standard) -->
+    <header class="px-7 pt-3.5 pb-2 flex justify-between items-center text-xs font-semibold text-slate-300 z-30 select-none">
+      <span class="tracking-tight text-white font-mono text-[13px]">9:41</span>
+      <!-- Dynamic Island / Sensor Notch Pill -->
+      <div class="h-4 w-24 bg-black rounded-full flex items-center justify-center space-x-1.5 px-2">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="text-[9px] text-emerald-400 font-mono tracking-widest font-bold">EVV LIVE</span>
+      </div>
+      <div class="flex items-center space-x-1.5 text-slate-200">
+        <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L4.35 19.4c-.39.39-.39 1.02 0 1.41.39.39 1.02.39 1.41 0l1.9-1.9C9.28 19.59 10.59 20 12 20c4.97 0 9-4.03 9-9s-4.03-9-9-9zm0 15c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6z"/></svg>
+        <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12 4C7.31 4 3.07 5.9 0 8.98L12 21 24 8.98C20.93 5.9 16.69 4 12 4zm0 3.5c3.55 0 6.77 1.42 9.16 3.73L12 18.35 2.84 11.23C5.23 8.92 8.45 7.5 12 7.5z"/></svg>
+        <span class="text-[11px] font-mono text-slate-300">100%</span>
+      </div>
+    </header>
+
+    <!-- Top App Bar with High-Contrast Status & Caregiver Identity -->
+    <div class="px-4 py-2.5 bg-[#0f172a]/95 backdrop-blur-md border-b border-slate-800/80 flex items-center justify-between z-30">
+      <div class="flex items-center space-x-2.5">
+        <button class="w-9 h-9 rounded-xl bg-slate-800/90 hover:bg-slate-750 flex items-center justify-center text-slate-300 border border-slate-700/60 active:scale-95 transition-transform" aria-label="Back">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <div>
+          <div class="flex items-center space-x-1.5">
+            <h1 class="text-sm font-bold text-white tracking-tight">CareOS Field EVV</h1>
+            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-500/20 text-blue-400 border border-blue-500/30 font-mono">FL 59A-8</span>
+          </div>
+          <p class="text-[11px] text-slate-400 flex items-center space-x-1">
+            <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            <span>Camila Rodriguez, CNA (#8821)</span>
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center space-x-1">
+        <button class="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center active:scale-95 transition" title="SOS Emergency Protocol">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L1 21h22L12 2zm1 14h-2v-2h2v2zm0-4h-2V7h2v5z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Active Compliance & Offline Status Strip -->
+    <div class="px-4 py-1.5 bg-[#141e33] border-b border-slate-800 flex items-center justify-between text-[11px] font-mono z-20">
+      <div class="flex items-center space-x-1.5 text-emerald-400 font-semibold">
+        <svg class="w-3.5 h-3.5 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        <span>GPS CONCORDANCE: 99.8%</span>
+      </div>
+      <div class="text-slate-400 flex items-center space-x-1">
+        <svg class="w-3 h-3 text-emerald-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+        <span>HHAeXchange Sync</span>
+      </div>
+    </div>
+
+    <!-- MAIN INTERACTIVE SECTION: Real-Time GPS Map with Glowing Action Button Centered -->
+    <div class="relative w-full h-[370px] bg-[#070e1b] overflow-hidden select-none border-b border-slate-800">
+      
+      <!-- Vector Map Background Simulation (Streets, Blocks, Water, Residence Polygon) -->
+      <svg class="absolute inset-0 w-full h-full object-cover opacity-65" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 370">
+        <defs>
+          <linearGradient id="mapBg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#091122"/>
+            <stop offset="100%" stop-color="#050a16"/>
+          </linearGradient>
+          <pattern id="streetGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#162238" stroke-width="1.2"/>
+          </pattern>
+        </defs>
+
+        <!-- Base Background & Grid -->
+        <rect width="100%" height="100%" fill="url(#mapBg)"/>
+        <rect width="100%" height="100%" fill="url(#streetGrid)"/>
+
+        <!-- Realistic Street Geometry (Miami-Dade / Biscayne style) -->
+        <!-- Arterial Highway (Palmetto / US-1) -->
+        <path d="M -20 180 Q 140 160 210 220 T 420 290" fill="none" stroke="#223354" stroke-width="14"/>
+        <path d="M -20 180 Q 140 160 210 220 T 420 290" fill="none" stroke="#334d75" stroke-width="4"/>
+
+        <!-- Secondary Avenues -->
+        <path d="M 80 -20 L 70 390" fill="none" stroke="#1c2b45" stroke-width="8"/>
+        <path d="M 310 -20 L 325 390" fill="none" stroke="#1c2b45" stroke-width="7"/>
+        <path d="M -20 70 L 420 60" fill="none" stroke="#1a273f" stroke-width="6"/>
+        <path d="M -20 310 L 420 320" fill="none" stroke="#1a273f" stroke-width="6"/>
+
+        <!-- Residential Cul-de-sacs and local roads -->
+        <path d="M 70 140 C 130 135 150 90 200 90" fill="none" stroke="#142033" stroke-width="4"/>
+        <path d="M 200 185 L 200 280" fill="none" stroke="#142033" stroke-width="4"/>
+        <path d="M 120 230 Q 180 250 200 185" fill="none" stroke="#142033" stroke-width="3"/>
+        <path d="M 270 120 L 320 160" fill="none" stroke="#142033" stroke-width="3"/>
+
+        <!-- Client Home Property Lot & 500ft Statutory Geofence Boundary -->
+        <!-- Geofence 500ft Circle (AHCA Rule 59G-1.070) -->
+        <circle cx="200" cy="185" r="92" fill="#0080ff" fill-opacity="0.08" stroke="#0080ff" stroke-opacity="0.5" stroke-width="2" stroke-dasharray="6,4"/>
+        <circle cx="200" cy="185" r="92" fill="none" stroke="#0080ff" stroke-opacity="0.25" stroke-width="8"/>
+
+        <!-- Client Residential Marker Anchor -->
+        <g transform="translate(200, 185)">
+          <!-- Compass Grid Accent -->
+          <circle r="12" fill="#1e3a8a" fill-opacity="0.4" stroke="#60a5fa" stroke-width="1.5"/>
+          <path d="M 0 -8 L 6 0 L 0 8 L -6 0 Z" fill="#60a5fa"/>
+        </g>
+
+        <!-- Route Path Travel Buffer from Caregiver Car to Client Door -->
+        <path d="M 125 150 Q 160 160 196 182" fill="none" stroke="#10b981" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="6 3"/>
+      </svg>
+
+      <!-- Animated Radar Scan Layer -->
+      <div class="absolute inset-0 pointer-events-none flex items-center justify-center">
+        <div class="w-[320px] h-[320px] rounded-full border border-blue-500/20 relative flex items-center justify-center">
+          <div class="absolute inset-0 rounded-full radar-sweep"></div>
+          <div class="w-48 h-48 rounded-full border border-blue-400/30"></div>
+          <div class="w-72 h-72 rounded-full border border-blue-500/15"></div>
+        </div>
+      </div>
+
+      <!-- Map Floating Information Badges (Top Left & Top Right) -->
+      <!-- Current GPS Accuracy & Rule Concordance -->
+      <div class="absolute top-3 left-3 z-10 bg-slate-900/90 backdrop-blur-md px-2.5 py-1.5 rounded-xl border border-slate-700/80 shadow-lg flex items-center space-x-2">
+        <span class="relative flex h-2.5 w-2.5">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+        </span>
+        <div class="text-[11px] leading-tight">
+          <div class="font-bold text-white font-mono">GPS: ±4.2 ft (Precise)</div>
+          <div class="text-[10px] text-emerald-400 font-medium">Inside 500ft Geofence (48 ft away)</div>
+        </div>
+      </div>
+
+      <!-- Map Quick Map Zoom & Re-Center Controls -->
+      <div class="absolute top-3 right-3 z-10 flex flex-col space-y-1.5">
+        <button class="w-8 h-8 rounded-lg bg-slate-900/90 border border-slate-700/80 text-white flex items-center justify-center shadow active:bg-slate-800" aria-label="Center Map">
+          <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </button>
+        <button class="w-8 h-8 rounded-lg bg-slate-900/90 border border-slate-700/80 text-white flex items-center justify-center shadow text-xs font-bold font-mono active:bg-slate-800" aria-label="Layer Switcher">
+          SAT
+        </button>
+      </div>
+
+      <!-- Client Location Pin Marker with Distance Tag -->
+      <div class="absolute top-[88px] left-[138px] z-10 flex flex-col items-center pointer-events-none transform -translate-x-1/2">
+        <div class="bg-blue-600 text-white px-2 py-0.5 rounded-full text-[10px] font-bold shadow-lg border border-blue-300 font-mono flex items-center space-x-1">
+          <svg class="w-3 h-3 text-white fill-current" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>
+          <span>Client: Arthur P.</span>
+        </div>
+        <div class="w-2.5 h-2.5 bg-blue-500 rounded-full border-2 border-white shadow-md mt-0.5"></div>
+      </div>
+
+      <!-- CENTERED PROMINENT GLOWING CLOCK-IN / OUT BUTTON -->
+      <div class="absolute inset-0 flex flex-col items-center justify-center z-20 pointer-events-auto">
+        
+        <!-- Radar Ring Expansions for the Button -->
+        <div class="absolute w-44 h-44 rounded-full bg-blue-500/20 radar-pulse pointer-events-none"></div>
+        <div class="absolute w-44 h-44 rounded-full bg-blue-500/15 radar-pulse-delay pointer-events-none"></div>
+
+        <!-- Master Glowing Clock-In Touch Target (136px for ergonomic 1-handed thumb hit) -->
+        <button id="clockBtn" class="group relative w-36 h-36 rounded-full bg-gradient-to-br from-blue-500 via-blue-600 to-indigo-700 shadow-glow-pulse border-4 border-white/90 flex flex-col items-center justify-center text-white active:scale-95 transition-all duration-200 cursor-pointer focus:outline-none">
+          
+          <!-- Outer subtle rotating halo ring -->
+          <div class="absolute -inset-1 rounded-full bg-gradient-to-r from-blue-400 to-cyan-300 opacity-60 blur-sm group-hover:opacity-100 transition duration-300"></div>
+          
+          <!-- Inner Button Surface -->
+          <div class="relative w-full h-full rounded-full bg-gradient-to-b from-[#1a73e8] to-[#0d47a1] flex flex-col items-center justify-center p-2 text-center shadow-inner">
+            <!-- Icon -->
+            <div class="w-10 h-10 rounded-full bg-white/15 flex items-center justify-center mb-1 text-white backdrop-blur-sm border border-white/20">
+              <svg class="w-6 h-6 fill-current animate-pulse" viewBox="0 0 24 24">
+                <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm4.2 14.2L11 13V7h1.5v5.2l4.5 2.7-.8 1.3z"/>
+              </svg>
+            </div>
+            <!-- Primary Label -->
+            <span class="text-base font-black tracking-wider uppercase drop-shadow-md text-white font-sans">CLOCK IN</span>
+            <!-- Shift Time Subtext -->
+            <span class="text-[10px] font-mono tracking-widest text-cyan-200 font-semibold mt-0.5">10:00 AM SHIFT</span>
+          </div>
+        </button>
+
+        <!-- Tap Helper Pill -->
+        <div class="mt-3 px-3 py-1 rounded-full bg-[#0b1324]/90 border border-blue-400/40 backdrop-blur-md shadow-lg flex items-center space-x-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 beacon-ping"></span>
+          <span class="text-[11px] font-bold text-slate-200 font-mono">READY TO PUNCH IN</span>
+        </div>
+      </div>
+
+      <!-- Bottom Map Floating Travel Time Pill -->
+      <div class="absolute bottom-3 left-3 right-3 z-10 flex items-center justify-between px-3 py-2 bg-slate-900/90 backdrop-blur-md rounded-xl border border-slate-800 text-xs shadow-lg">
+        <div class="flex items-center space-x-2">
+          <div class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          </div>
+          <div>
+            <div class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Transit Time Logged</div>
+            <div class="text-white font-mono font-bold text-xs flex items-center space-x-1">
+              <span>18 mins (6.4 mi)</span>
+              <span class="text-emerald-400 text-[10px]">• On-Time</span>
+            </div>
+          </div>
+        </div>
+        <div class="text-right">
+          <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-800 text-slate-300 border border-slate-700">FL 45m Cap OK</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- SCROLLABLE LOWER WORKSPACE: Visit Summary & Biometric Safeguard -->
+    <div class="flex-1 overflow-y-auto px-4 py-4 space-y-3.5 bg-[#0c1322]">
+
+      <!-- Mandatory Biometric Verification & Identity Safeguard Toggle Card (AHCA & EVV Mandate) -->
+      <div class="bg-gradient-to-r from-blue-950/40 via-slate-900 to-indigo-950/30 p-3.5 rounded-2xl border border-blue-500/30 shadow-md">
+        <div class="flex items-start justify-between">
+          <div class="flex items-start space-x-2.5">
+            <div class="w-9 h-9 rounded-xl bg-blue-500/20 border border-blue-400/40 text-blue-400 flex items-center justify-center flex-shrink-0 mt-0.5">
+              <!-- FaceID / Biometric Fingerprint Icon -->
+              <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                <path d="M12 2a10 10 0 0 0-10 10c0 3.1 1.4 5.8 3.6 7.6l1.4-1.4A8 8 0 0 1 4 12a8 8 0 0 1 16 0c0 2.5-1.1 4.7-3 6.2l1.4 1.4c2.4-1.9 3.6-4.7 3.6-7.6A10 10 0 0 0 12 2zm0 4a6 6 0 0 0-6 6c0 1.8.8 3.5 2.1 4.6l1.4-1.4A4 4 0 0 1 8 12a4 4 0 0 1 8 0c0 1.3-.6 2.5-1.5 3.2l1.4 1.4A6 6 0 0 0 18 12a6 6 0 0 0-6-6zm0 4a2 2 0 0 0-2 2c0 .6.3 1.1.7 1.4l1.3 1.3 1.3-1.3c.4-.3.7-.8.7-1.4a2 2 0 0 0-2-2z"/>
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center space-x-2">
+                <h3 class="text-xs font-bold text-white uppercase tracking-wider font-mono">Biometric ID Verification</h3>
+                <span class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">MANDATORY</span>
+              </div>
+              <p class="text-[11px] text-slate-300 mt-0.5 leading-snug">FaceID / TouchID match required upon punch-in to certify physical presence under AHCA 59A-8.</p>
+            </div>
+          </div>
+          
+          <!-- Modern iOS-Style Toggle Switch -->
+          <label class="relative inline-flex items-center cursor-pointer flex-shrink-0 ml-2 mt-1">
+            <input type="checkbox" checked class="sr-only peer">
+            <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600 shadow-inner"></div>
+          </label>
+        </div>
+
+        <!-- Biometric Telemetry Token Status Bar -->
+        <div class="mt-2.5 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[10px] font-mono text-slate-400">
+          <span class="flex items-center space-x-1">
+            <svg class="w-3 h-3 text-emerald-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+            <span class="text-slate-300">Biometric Sensor Calibrated</span>
+          </span>
+          <span class="text-blue-400">Key: FIDO2-9941</span>
+        </div>
+      </div>
+
+      <!-- Scheduled Visit Details Card (High-Contrast Outdoor Layout) -->
+      <div class="bg-slate-900/90 rounded-2xl border border-slate-800 p-3.5 space-y-3 shadow-sm">
+        
+        <!-- Client Identity & Procedural Taxonomy -->
+        <div class="flex items-start justify-between">
+          <div class="flex items-center space-x-3">
+            <div class="w-11 h-11 rounded-2xl bg-blue-600/20 border border-blue-500/40 flex items-center justify-center font-bold text-blue-400 text-sm font-mono shadow">
+              AP
+            </div>
+            <div>
+              <div class="flex items-center space-x-1.5">
+                <h2 class="text-sm font-bold text-white">Arthur "Artie" Pendelton</h2>
+                <span class="text-[11px] font-mono text-slate-400">(84yo)</span>
+              </div>
+              <p class="text-[11px] text-slate-400">ID: #FL-MED-449102 • Sunshine Health LTC</p>
+            </div>
+          </div>
+          <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+            High Fall Risk
+          </span>
+        </div>
+
+        <!-- Encounter Grid Metadata (Time, Procedure, POS, Auth Balance) -->
+        <div class="grid grid-cols-2 gap-2 text-xs font-mono">
+          
+          <div class="p-2.5 rounded-xl bg-slate-800/80 border border-slate-700/60">
+            <span class="text-[10px] text-slate-400 font-sans block uppercase font-semibold">Scheduled Shift</span>
+            <div class="text-white font-bold text-sm mt-0.5 flex items-center space-x-1">
+              <span>10:00 - 14:00</span>
+            </div>
+            <span class="text-[10px] text-emerald-400 mt-0.5 block">4.0 hrs (16 units)</span>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-slate-800/80 border border-slate-700/60">
+            <span class="text-[10px] text-slate-400 font-sans block uppercase font-semibold">Procedure & Code</span>
+            <div class="text-blue-400 font-bold text-sm mt-0.5">T1019 Personal Care</div>
+            <span class="text-[10px] text-slate-300 mt-0.5 block">POS 12 - Residence</span>
+          </div>
+
+        </div>
+
+        <!-- Residence & Geofence Physical Address -->
+        <div class="p-2.5 rounded-xl bg-[#091120] border border-slate-800 flex items-center justify-between text-xs">
+          <div class="flex items-center space-x-2">
+            <svg class="w-4 h-4 text-blue-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.94a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
+            <div class="text-[11px] leading-tight">
+              <span class="text-white font-medium block">7440 SW 24th St, Miami, FL 33155</span>
+              <span class="text-slate-400 text-[10px]">Gate Code: #8821 • Dog on premises (crating ok)</span>
+            </div>
+          </div>
+          <button class="px-2 py-1 rounded bg-slate-800 text-blue-400 font-mono text-[11px] font-bold border border-slate-700 active:scale-95" title="Navigate via Apple/Google Maps">
+            NAV
+          </button>
+        </div>
+
+        <!-- Key Clinical Protocols Scheduled For This Encounter -->
+        <div>
+          <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider block mb-1.5 font-mono">Care Directives Today (3)</span>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="px-2 py-1 rounded-lg bg-slate-800/90 text-slate-200 text-[10px] border border-slate-700 flex items-center space-x-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
+              <span>Assisted Bed Bath & ADLs</span>
+            </span>
+            <span class="px-2 py-1 rounded-lg bg-slate-800/90 text-slate-200 text-[10px] border border-slate-700 flex items-center space-x-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+              <span>Gait Belt 2-Person Transfer</span>
+            </span>
+            <span class="px-2 py-1 rounded-lg bg-slate-800/90 text-slate-200 text-[10px] border border-slate-700 flex items-center space-x-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              <span>Noon Sinemet eMAR Log</span>
+            </span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Quick Action Buttons for Field Personnel (1-Handed Bottom Accessibility) -->
+      <div class="grid grid-cols-2 gap-2 pb-6">
+        <button class="py-2.5 px-3 rounded-xl bg-slate-800/90 border border-slate-700/80 text-slate-200 text-xs font-bold flex items-center justify-center space-x-1.5 active:bg-slate-750 active:scale-98 transition">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <span>Care Plan Dossier</span>
+        </button>
+
+        <button class="py-2.5 px-3 rounded-xl bg-slate-800/90 border border-slate-700/80 text-slate-200 text-xs font-bold flex items-center justify-center space-x-1.5 active:bg-slate-750 active:scale-98 transition">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+          <span>Call Coordinator</span>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Bottom Field Navigation Bar (CareOS Mobile Standard) -->
+    <nav class="h-16 bg-[#090e1a]/95 border-t border-slate-800 flex items-center justify-around px-2 z-30 select-none">
+      
+      <!-- Dispatch / Clock-In (Active) -->
+      <button class="flex flex-col items-center justify-center text-blue-400 space-y-1">
+        <div class="relative">
+          <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm1 14h-2v-6h2v6zm0-8h-2V6h2v2z"/></svg>
+          <span class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400"></span>
+        </div>
+        <span class="text-[10px] font-bold tracking-tight">Clock-In</span>
+      </button>
+
+      <!-- Schedule -->
+      <button class="flex flex-col items-center justify-center text-slate-400 hover:text-slate-200 space-y-1">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <span class="text-[10px] font-medium tracking-tight">Schedule</span>
+      </button>
+
+      <!-- eMAR Meds -->
+      <button class="flex flex-col items-center justify-center text-slate-400 hover:text-slate-200 space-y-1">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+        <span class="text-[10px] font-medium tracking-tight">eMAR</span>
+      </button>
+
+      <!-- Care Feed / Chat -->
+      <button class="flex flex-col items-center justify-center text-slate-400 hover:text-slate-200 space-y-1">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+        <span class="text-[10px] font-medium tracking-tight">Family Chat</span>
+      </button>
+
+      <!-- Profile & Compliance -->
+      <button class="flex flex-col items-center justify-center text-slate-400 hover:text-slate-200 space-y-1">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+        <span class="text-[10px] font-medium tracking-tight">Profile</span>
+      </button>
+
+    </nav>
+
+    <!-- iOS Home Indicator Bar -->
+    <div class="h-5 bg-[#090e1a] flex justify-center items-center pb-1 z-30">
+      <div class="w-32 h-1 bg-slate-600 rounded-full"></div>
+    </div>
+
+  </main>
+
+  <script>
+    // Interactive button toggle logic for testing field experience
+    const clockBtn = document.getElementById('clockBtn');
+    let isClockedIn = false;
+
+    if (clockBtn) {
+      clockBtn.addEventListener('click', function() {
+        isClockedIn = !isClockedIn;
+        const label = this.querySelector('span.text-base');
+        const sub = this.querySelector('span.text-\\[10px\\]');
+        
+        if (isClockedIn) {
+          this.className = "group relative w-36 h-36 rounded-full bg-gradient-to-br from-emerald-500 via-teal-600 to-emerald-800 shadow-glow-active border-4 border-white/90 flex flex-col items-center justify-center text-white active:scale-95 transition-all duration-200 cursor-pointer focus:outline-none";
+          label.textContent = "CLOCK OUT";
+          label.className = "text-base font-black tracking-wider uppercase drop-shadow-md text-white font-sans";
+          sub.textContent = "00:00:14 ACTIVE";
+          sub.className = "text-[10px] font-mono tracking-widest text-emerald-200 font-semibold mt-0.5";
+        } else {
+          this.className = "group relative w-36 h-36 rounded-full bg-gradient-to-br from-blue-500 via-blue-600 to-indigo-700 shadow-glow-pulse border-4 border-white/90 flex flex-col items-center justify-center text-white active:scale-95 transition-all duration-200 cursor-pointer focus:outline-none";
+          label.textContent = "CLOCK IN";
+          sub.textContent = "10:00 AM SHIFT";
+        }
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Cortex Telemetry Console — Personal Care Agency OS</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "outline-variant": "#3e4850",
+            "on-secondary": "#003731",
+            "on-tertiary-fixed-variant": "#39485a",
+            "surface-variant": "#32353a",
+            "tertiary-fixed": "#d4e4fa",
+            "primary-container": "#00a7e0",
+            "on-surface": "#e1e2e8",
+            "outline": "#88929b",
+            "on-tertiary-fixed": "#0d1c2d",
+            "on-secondary-fixed": "#00201c",
+            "secondary-container": "#04b4a2",
+            "surface-container": "#1d2024",
+            "on-primary-fixed": "#001e2c",
+            "tertiary": "#b9c8de",
+            "primary-fixed": "#c4e7ff",
+            "on-error-container": "#ffdad6",
+            "on-error": "#690005",
+            "surface-container-lowest": "#0b0e12",
+            "tertiary-fixed-dim": "#b9c8de",
+            "secondary-fixed-dim": "#4fdbc8",
+            "surface-bright": "#36393e",
+            "primary-fixed-dim": "#7bd0ff",
+            "secondary": "#4fdbc8",
+            "inverse-primary": "#00668a",
+            "on-secondary-container": "#003f38",
+            "surface-container-highest": "#32353a",
+            "secondary-fixed": "#71f8e4",
+            "on-tertiary": "#233143",
+            "surface-tint": "#7bd0ff",
+            "on-primary-container": "#00374d",
+            "on-background": "#e1e2e8",
+            "error-container": "#93000a",
+            "on-primary": "#00354a",
+            "surface": "#111418",
+            "background": "#111418",
+            "on-tertiary-container": "#263446",
+            "on-primary-fixed-variant": "#004c69",
+            "inverse-on-surface": "#2e3135",
+            "on-surface-variant": "#bec8d2",
+            "primary": "#7bd0ff",
+            "surface-dim": "#111418",
+            "inverse-surface": "#e1e2e8",
+            "on-secondary-fixed-variant": "#005048",
+            "surface-container-high": "#272a2f",
+            "error": "#ffb4ab",
+            "surface-container-low": "#191c20",
+            "tertiary-container": "#8e9db2"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "IBM Plex Sans"
+            ],
+            "display": [
+              "IBM Plex Sans"
+            ],
+            "body": [
+              "Inter"
+            ],
+            "label": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+      font-size: 18px;
+      line-height: 1;
+      vertical-align: middle;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0e12;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3e4850;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #88929b;
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary overflow-x-hidden">
+<!-- Fixed 248px Left Navigation Rail -->
+<aside class="fixed top-0 left-0 h-screen w-[248px] flex flex-col justify-between z-40 bg-surface-container-low border-r border-outline-variant rounded-none shadow-none">
+<!-- Brand Header -->
+<div>
+<div class="h-14 px-4 flex items-center gap-3 border-b border-outline-variant">
+<div aria-label="Personal Care Agency OS geometric square mark" class="w-7 h-7 bg-primary/10 border border-primary flex items-center justify-center shrink-0 rounded-none">
+<div class="w-3 h-3 bg-primary"></div>
+</div>
+<div class="min-w-0">
+<div class="font-headline font-semibold text-sm text-on-surface tracking-tight truncate">Personal Care Agency OS</div>
+<div class="font-label text-[11px] text-outline tabular-nums truncate">WI-PCA-44910 · Port 7001</div>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav aria-label="Primary Navigation" class="py-3 flex flex-col gap-0.5">
+<div class="px-4 pt-1 pb-1.5 font-label text-[10px] tracking-[0.08em] text-outline uppercase">CLINICAL &amp; CARE</div>
+<a class="flex items-center gap-3 px-4 py-2 text-[13px] text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">assignment_ind</span>
+<span class="truncate">Referrals &amp; Prior Auth</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-2 text-[13px] text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">groups</span>
+<span class="truncate">Client Roster</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-2 text-[13px] text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">medical_services</span>
+<span class="truncate">Care Plans &amp; e-MAR</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-2 text-[13px] text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">schedule</span>
+<span class="truncate">EVV &amp; Scheduling</span>
+</a>
+<div class="px-4 pt-3 pb-1.5 font-label text-[10px] tracking-[0.08em] text-outline uppercase">COMMUNICATIONS</div>
+<a class="flex items-center gap-3 px-4 py-2 text-[13px] text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">chat</span>
+<span class="truncate">Secure Messaging</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-2 text-[13px] text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">fax</span>
+<span class="truncate">Fax &amp; Documents</span>
+</a>
+<div class="px-4 pt-3 pb-1.5 font-label text-[10px] tracking-[0.08em] text-outline uppercase">OPERATIONS &amp; COMPLIANCE</div>
+<a class="flex items-center gap-3 px-4 py-2 text-[13px] text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">verified_user</span>
+<span class="truncate">Compliance &amp; DHS 105.17</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-2 text-[13px] text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">receipt_long</span>
+<span class="truncate">Billing &amp; X12 EDI</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-2 text-[13px] bg-surface-container-high border-l-2 border-primary text-on-surface font-medium transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-primary">security</span>
+<span class="truncate">Audit &amp; Hermes Log</span>
+</a>
+</nav>
+</div>
+<!-- Bottom Pinned Dock -->
+<div class="border-t border-outline-variant bg-surface-container-low">
+<div class="px-4 py-2.5 border-b border-outline-variant flex items-center justify-between hover:bg-surface-container-high cursor-pointer transition-colors duration-150">
+<span class="font-label text-[11px] text-on-surface-variant truncate">Switch App · Agency Desktop :7001</span>
+<span class="material-symbols-outlined text-outline" style="font-size: 16px;">swap_horiz</span>
+</div>
+<div class="px-4 py-3 flex items-center gap-2.5">
+<span class="material-symbols-outlined text-secondary">account_circle</span>
+<span class="text-xs text-on-surface-variant truncate">Patricia Nolan, RN, BSN · Supervising RN</span>
+</div>
+</div>
+</aside>
+<!-- Fixed 56px Top Clinical Header Bar -->
+<header class="fixed top-0 left-[248px] right-0 h-14 flex items-center justify-between px-6 z-30 bg-surface-container-low border-b border-outline-variant rounded-none shadow-none">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary">monitoring</span>
+<h1 class="font-headline font-semibold text-base text-on-surface tracking-tight">Cortex Telemetry Console</h1>
+<span class="text-outline-variant">|</span>
+<span class="font-label text-xs text-outline">Lakeshore Health Services · WI-PCA-44910</span>
+</div>
+<div class="flex items-center gap-3">
+<!-- Live Status Pill (Sharp 2px) -->
+<div class="px-2.5 py-1 border border-secondary bg-secondary/10 text-secondary font-label text-xs tabular-nums flex items-center gap-2 rounded-[2px]">
+<span class="w-1.5 h-1.5 bg-secondary inline-block"></span>
+<span>Hermes-HIPAA · AIS 0.98 (GREEN)</span>
+</div>
+<!-- Time-Range Selector -->
+<div aria-label="Time range" class="flex items-center border border-outline-variant bg-surface-container-lowest rounded-[2px]" role="group">
+<button class="time-range-btn px-2.5 py-1 font-label text-xs bg-surface-container-high text-primary font-medium border-r border-outline-variant" data-range="15m" type="button">15m</button>
+<button class="time-range-btn px-2.5 py-1 font-label text-xs text-on-surface-variant hover:bg-surface-container-high border-r border-outline-variant transition-colors" data-range="1h" type="button">1h</button>
+<button class="time-range-btn px-2.5 py-1 font-label text-xs text-on-surface-variant hover:bg-surface-container-high transition-colors" data-range="24h" type="button">24h</button>
+</div>
+<!-- Pause Stream / Export Trace -->
+<button class="px-3 py-1 border border-outline-variant bg-surface-container text-on-surface hover:bg-surface-container-high font-label text-xs flex items-center gap-1.5 rounded-[2px] transition-colors" id="pauseStreamBtn" type="button">
+<span class="material-symbols-outlined text-primary" style="font-size: 15px;">pause</span>
+<span>Pause Stream</span>
+</button>
+<button class="px-3 py-1 border border-primary bg-primary/10 text-primary hover:bg-primary/20 font-label text-xs flex items-center gap-1.5 rounded-[2px] transition-colors" id="exportTraceBtn" type="button">
+<span class="material-symbols-outlined" style="font-size: 15px;">download</span>
+<span>Export Trace</span>
+</button>
+<button aria-label="Settings" class="p-1.5 border border-outline-variant bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface rounded-[2px] transition-colors" type="button">
+<span class="material-symbols-outlined" style="font-size: 18px;">settings</span>
+</button>
+</div>
+</header>
+<!-- Main Workspace -->
+<main class="ml-[248px] pt-14 min-h-screen flex">
+<!-- Left / Center Observability Workspace (~70%) -->
+<section class="w-[70%] p-5 flex flex-col gap-4 border-r border-outline-variant">
+<!-- Top KPI & Sparkline Strip (4 Sharp-Cornered Cards) -->
+<div class="grid grid-cols-4 gap-3">
+<!-- KPI 1: Active Agents -->
+<div class="bg-surface-container border border-outline-variant p-3.5 rounded-[2px] flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label text-[11px] text-outline uppercase tracking-wider">Active Agents</span>
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-secondary text-secondary bg-secondary/10 rounded-[2px]">ONLINE</span>
+</div>
+<div class="mt-2 flex items-baseline justify-between">
+<span class="font-label text-2xl font-semibold text-on-surface tabular-nums">4 / 4</span>
+<!-- Mini Bar Sparkline -->
+<div class="flex items-end gap-1 h-6">
+<div class="w-1.5 h-3 bg-secondary/40"></div>
+<div class="w-1.5 h-4 bg-secondary/60"></div>
+<div class="w-1.5 h-5 bg-secondary/80"></div>
+<div class="w-1.5 h-6 bg-secondary"></div>
+<div class="w-1.5 h-6 bg-secondary"></div>
+<div class="w-1.5 h-5 bg-secondary"></div>
+</div>
+</div>
+<div class="mt-2 font-label text-[11px] text-on-surface-variant tabular-nums">100% Fleet Uptime · 0 Restarts</div>
+</div>
+<!-- KPI 2: Token Throughput -->
+<div class="bg-surface-container border border-outline-variant p-3.5 rounded-[2px] flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label text-[11px] text-outline uppercase tracking-wider">Token Throughput</span>
+<span class="font-label text-[10px] text-primary tabular-nums">+6.2%</span>
+</div>
+<div class="mt-2 flex items-baseline justify-between gap-2">
+<span class="font-label text-2xl font-semibold text-on-surface tabular-nums">18.4k <span class="text-xs text-outline font-normal">tok/min</span></span>
+</div>
+<div class="mt-1.5">
+<svg class="w-full h-6 overflow-visible" viewbox="0 0 120 24">
+<polyline fill="none" points="0,18 15,15 30,17 45,10 60,12 75,7 90,9 105,4 120,6" stroke="#7bd0ff" stroke-width="1.5"></polyline>
+</svg>
+</div>
+</div>
+<!-- KPI 3: P95 Inference Latency -->
+<div class="bg-surface-container border border-outline-variant p-3.5 rounded-[2px] flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label text-[11px] text-outline uppercase tracking-wider">P95 Inference Latency</span>
+<span class="font-label text-[10px] text-secondary tabular-nums">-12 ms</span>
+</div>
+<div class="mt-2 flex items-baseline justify-between gap-2">
+<span class="font-label text-2xl font-semibold text-on-surface tabular-nums">142 <span class="text-xs text-outline font-normal">ms</span></span>
+</div>
+<div class="mt-1.5">
+<svg class="w-full h-6 overflow-visible" viewbox="0 0 120 24">
+<polyline fill="none" points="0,8 15,11 30,9 45,14 60,12 75,15 90,11 105,13 120,9" stroke="#4fdbc8" stroke-width="1.5"></polyline>
+</svg>
+</div>
+</div>
+<!-- KPI 4: Policy / Egress Blocks -->
+<div class="bg-surface-container border border-outline-variant p-3.5 rounded-[2px] flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label text-[11px] text-outline uppercase tracking-wider">Policy / Egress Blocks</span>
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-secondary text-secondary bg-secondary/10 rounded-[2px]">HIPAA</span>
+</div>
+<div class="mt-2 flex items-baseline justify-between">
+<span class="font-label text-2xl font-semibold text-on-surface tabular-nums">0 Egress</span>
+</div>
+<div class="mt-2 font-label text-[11px] text-secondary tabular-nums">142/142 Pass · Zero PHI Leak</div>
+</div>
+</div>
+<!-- Agent Activity Timeline (Horizontal Swimlane) -->
+<div class="bg-surface-container border border-outline-variant rounded-[2px]">
+<div class="px-4 py-2.5 border-b border-outline-variant flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="font-headline font-semibold text-[13px] text-on-surface">Agent Activity Timeline</span>
+<span class="font-label text-[11px] text-outline">Execution Spans (UTC-05:00)</span>
+</div>
+<div class="flex items-center gap-4 font-label text-[11px] text-on-surface-variant">
+<span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 bg-primary inline-block"></span>Inference / Tool</span>
+<span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 bg-secondary inline-block"></span>RAG / Sync</span>
+</div>
+</div>
+<div class="p-4 flex flex-col gap-3">
+<!-- Time Axis -->
+<div class="grid grid-cols-12 items-center font-label text-[10px] text-outline tabular-nums">
+<div class="col-span-3">AGENT RUNTIME</div>
+<div class="col-span-9 flex justify-between border-b border-outline-variant pb-1">
+<span>14:38:00</span>
+<span>14:39:00</span>
+<span>14:40:00</span>
+<span>14:41:00</span>
+<span>14:42:00</span>
+</div>
+</div>
+<!-- Lane 1: Hermes-HIPAA Local -->
+<div class="grid grid-cols-12 items-center">
+<div class="col-span-3 font-label text-xs text-on-surface pr-3 truncate">Hermes-HIPAA Local</div>
+<div class="col-span-9 h-6 bg-surface-container-lowest border border-outline-variant relative">
+<div class="absolute top-1 bottom-1 left-[8%] w-[14%] bg-primary" title="ehr.read_chart (18ms)"></div>
+<div class="absolute top-1 bottom-1 left-[34%] w-[18%] bg-primary" title="phi.redact_stream (24ms)"></div>
+<div class="absolute top-1 bottom-1 left-[68%] w-[22%] bg-primary" title="ehr.read_chart (18ms)"></div>
+</div>
+</div>
+<!-- Lane 2: Nurse Rachel AI -->
+<div class="grid grid-cols-12 items-center">
+<div class="col-span-3 font-label text-xs text-on-surface pr-3 truncate">Nurse Rachel AI</div>
+<div class="col-span-9 h-6 bg-surface-container-lowest border border-outline-variant relative">
+<div class="absolute top-1 bottom-1 left-[15%] w-[20%] bg-secondary" title="rag.query_dhs (94ms)"></div>
+<div class="absolute top-1 bottom-1 left-[52%] w-[16%] bg-primary" title="careplan.assess (112ms)"></div>
+<div class="absolute top-1 bottom-1 left-[78%] w-[15%] bg-secondary" title="rag.query_dhs (94ms)"></div>
+</div>
+</div>
+<!-- Lane 3: Sandata EVV Sync -->
+<div class="grid grid-cols-12 items-center">
+<div class="col-span-3 font-label text-xs text-on-surface pr-3 truncate">Sandata EVV Sync</div>
+<div class="col-span-9 h-6 bg-surface-container-lowest border border-outline-variant relative">
+<div class="absolute top-1 bottom-1 left-[5%] w-[10%] bg-secondary" title="evv.geofence_check (31ms)"></div>
+<div class="absolute top-1 bottom-1 left-[42%] w-[12%] bg-secondary" title="evv.visit_commit (44ms)"></div>
+<div class="absolute top-1 bottom-1 left-[84%] w-[10%] bg-secondary" title="evv.geofence_check (29ms)"></div>
+</div>
+</div>
+<!-- Lane 4: X12 837P Scrubber -->
+<div class="grid grid-cols-12 items-center">
+<div class="col-span-3 font-label text-xs text-on-surface pr-3 truncate">X12 837P Scrubber</div>
+<div class="col-span-9 h-6 bg-surface-container-lowest border border-outline-variant relative">
+<div class="absolute top-1 bottom-1 left-[24%] w-[12%] bg-primary" title="edi.validate_t1019 (62ms)"></div>
+<div class="absolute top-1 bottom-1 left-[60%] w-[14%] bg-primary" title="edi.999_ack_parse (38ms)"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Per-Agent Health Table -->
+<div class="bg-surface-container border border-outline-variant rounded-[2px] overflow-hidden">
+<div class="px-4 py-2.5 border-b border-outline-variant flex items-center justify-between">
+<span class="font-headline font-semibold text-[13px] text-on-surface">Per-Agent Health Matrix</span>
+<span class="font-label text-[11px] text-outline tabular-nums">4 Active Runtimes</span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant bg-surface-container-low font-label text-[11px] text-outline uppercase">
+<th class="py-2 px-4 font-medium">Agent ID</th>
+<th class="py-2 px-4 font-medium">Model / Runtime</th>
+<th class="py-2 px-4 font-medium">Status</th>
+<th class="py-2 px-4 font-medium text-right">Latency (p50/p95)</th>
+<th class="py-2 px-4 font-medium text-right">Token Rate</th>
+<th class="py-2 px-4 font-medium text-right">Error Rate</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-[13px]">
+<tr class="hover:bg-surface-container-high transition-colors">
+<td class="py-2 px-4 font-label text-xs text-primary">hermes-hipaa-01</td>
+<td class="py-2 px-4 text-on-surface-variant">Llama-3.3-70B-HIPAA · vLLM</td>
+<td class="py-2 px-4"><span class="font-label text-[10px] px-1.5 py-0.5 border border-secondary text-secondary bg-secondary/10 rounded-[2px]">ONLINE</span></td>
+<td class="py-2 px-4 font-label text-xs text-on-surface text-right tabular-nums">42 / 118 ms</td>
+<td class="py-2 px-4 font-label text-xs text-on-surface text-right tabular-nums">8.6k tok/m</td>
+<td class="py-2 px-4 font-label text-xs text-secondary text-right tabular-nums">0.00%</td>
+</tr>
+<tr class="hover:bg-surface-container-high transition-colors">
+<td class="py-2 px-4 font-label text-xs text-primary">nurse-rachel-ai</td>
+<td class="py-2 px-4 text-on-surface-variant">Claude-3.5-Sonnet-Gov · RAG</td>
+<td class="py-2 px-4"><span class="font-label text-[10px] px-1.5 py-0.5 border border-secondary text-secondary bg-secondary/10 rounded-[2px]">VERIFIED</span></td>
+<td class="py-2 px-4 font-label text-xs text-on-surface text-right tabular-nums">68 / 142 ms</td>
+<td class="py-2 px-4 font-label text-xs text-on-surface text-right tabular-nums">6.2k tok/m</td>
+<td class="py-2 px-4 font-label text-xs text-secondary text-right tabular-nums">0.00%</td>
+</tr>
+<tr class="hover:bg-surface-container-high transition-colors">
+<td class="py-2 px-4 font-label text-xs text-primary">sandata-evv-sync</td>
+<td class="py-2 px-4 text-on-surface-variant">Hermes-Edge-8B · Rust Worker</td>
+<td class="py-2 px-4"><span class="font-label text-[10px] px-1.5 py-0.5 border border-primary text-primary bg-primary/10 rounded-[2px]">ACTIVE</span></td>
+<td class="py-2 px-4 font-label text-xs text-on-surface text-right tabular-nums">19 / 44 ms</td>
+<td class="py-2 px-4 font-label text-xs text-on-surface text-right tabular-nums">2.1k tok/m</td>
+<td class="py-2 px-4 font-label text-xs text-secondary text-right tabular-nums">0.00%</td>
+</tr>
+<tr class="hover:bg-surface-container-high transition-colors">
+<td class="py-2 px-4 font-label text-xs text-primary">x12-837p-scrubber</td>
+<td class="py-2 px-4 text-on-surface-variant">Deterministic-EDI · HIPAA-X12</td>
+<td class="py-2 px-4"><span class="font-label text-[10px] px-1.5 py-0.5 border border-secondary text-secondary bg-secondary/10 rounded-[2px]">VERIFIED</span></td>
+<td class="py-2 px-4 font-label text-xs text-on-surface text-right tabular-nums">28 / 62 ms</td>
+<td class="py-2 px-4 font-label text-xs text-on-surface text-right tabular-nums">1.5k tok/m</td>
+<td class="py-2 px-4 font-label text-xs text-secondary text-right tabular-nums">0.00%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Live Event Stream -->
+<div class="bg-surface-container border border-outline-variant rounded-[2px] flex flex-col">
+<div class="px-4 py-2.5 border-b border-outline-variant flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="font-headline font-semibold text-[13px] text-on-surface">Live Event Stream</span>
+<span class="w-1.5 h-1.5 bg-secondary inline-block" id="streamStatusDot"></span>
+</div>
+<div aria-label="Event filters" class="flex items-center gap-1.5" role="group">
+<button class="log-filter-btn px-2 py-0.5 font-label text-[11px] border border-primary bg-primary/10 text-primary rounded-[2px]" data-filter="all" type="button">All</button>
+<button class="log-filter-btn px-2 py-0.5 font-label text-[11px] border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-high rounded-[2px]" data-filter="tool" type="button">Tool Calls</button>
+<button class="log-filter-btn px-2 py-0.5 font-label text-[11px] border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-high rounded-[2px]" data-filter="warn" type="button">Warnings</button>
+<button class="log-filter-btn px-2 py-0.5 font-label text-[11px] border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-high rounded-[2px]" data-filter="blocked" type="button">Blocked</button>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-2 font-label text-xs divide-y divide-outline-variant/50 max-h-56 overflow-y-auto tabular-nums" id="logStreamContainer">
+<div class="log-row px-2.5 py-1.5 flex items-center justify-between bg-surface-container-high border-l-2 border-primary cursor-pointer" data-trace="trc_8f9c2a4e1b" data-type="tool">
+<div class="truncate">
+<span class="text-outline">14:42:18.041</span>
+<span class="text-primary ml-2">[HERMES]</span>
+<span class="text-on-surface ml-2">ehr.read_chart</span>
+<span class="text-outline ml-1">-&gt;</span>
+<span class="text-secondary ml-1">200 OK (18ms)</span>
+</div>
+<span class="text-[11px] text-outline shrink-0 ml-2">trc_8f9c2a4e1b</span>
+</div>
+<div class="log-row px-2.5 py-1.5 flex items-center justify-between hover:bg-surface-container-high cursor-pointer" data-trace="trc_7d4b1e9c0a" data-type="tool">
+<div class="truncate">
+<span class="text-outline">14:42:11.892</span>
+<span class="text-secondary ml-2">[RACHEL]</span>
+<span class="text-on-surface ml-2">rag.query_dhs</span>
+<span class="text-outline ml-1">-&gt;</span>
+<span class="text-secondary ml-1">GROUNDED (94ms)</span>
+</div>
+<span class="text-[11px] text-outline shrink-0 ml-2">trc_7d4b1e9c0a</span>
+</div>
+<div class="log-row px-2.5 py-1.5 flex items-center justify-between hover:bg-surface-container-high cursor-pointer" data-trace="trc_5a2f8c3d7e" data-type="tool">
+<div class="truncate">
+<span class="text-outline">14:41:59.310</span>
+<span class="text-primary ml-2">[SANDATA]</span>
+<span class="text-on-surface ml-2">evv.geofence_check</span>
+<span class="text-outline ml-1">-&gt;</span>
+<span class="text-secondary ml-1">VERIFIED 12ft (29ms)</span>
+</div>
+<span class="text-[11px] text-outline shrink-0 ml-2">trc_5a2f8c3d7e</span>
+</div>
+<div class="log-row px-2.5 py-1.5 flex items-center justify-between hover:bg-surface-container-high cursor-pointer" data-trace="trc_3c9e1b4f2d" data-type="warn">
+<div class="truncate">
+<span class="text-outline">14:41:44.105</span>
+<span class="text-tertiary ml-2">[X12-EDI]</span>
+<span class="text-on-surface ml-2">edi.validate_t1019</span>
+<span class="text-outline ml-1">-&gt;</span>
+<span class="text-tertiary ml-1">RETRY_MODIFIER_U1 (62ms)</span>
+</div>
+<span class="text-[11px] text-outline shrink-0 ml-2">trc_3c9e1b4f2d</span>
+</div>
+<div class="log-row px-2.5 py-1.5 flex items-center justify-between hover:bg-surface-container-high cursor-pointer" data-trace="trc_1b7d9a6e4c" data-type="tool">
+<div class="truncate">
+<span class="text-outline">14:41:28.774</span>
+<span class="text-primary ml-2">[HERMES]</span>
+<span class="text-on-surface ml-2">phi.redact_stream</span>
+<span class="text-outline ml-1">-&gt;</span>
+<span class="text-secondary ml-1">0_LEAK_PASS (24ms)</span>
+</div>
+<span class="text-[11px] text-outline shrink-0 ml-2">trc_1b7d9a6e4c</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Right Inspector Panel (~30%) -->
+<aside class="w-[30%] bg-surface-container-low p-5 flex flex-col justify-between gap-4">
+<div class="flex flex-col gap-4">
+<!-- Header -->
+<div class="pb-3 border-b border-outline-variant flex items-center justify-between">
+<div>
+<h2 class="font-headline font-semibold text-sm text-on-surface">Trace Inspector</h2>
+<div class="font-label text-xs text-primary tabular-nums mt-0.5" id="inspectorTraceId">trc_8f9c2a4e1b</div>
+</div>
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-secondary text-secondary bg-secondary/10 rounded-[2px]">SEALED</span>
+</div>
+<!-- Structured Key-Value Metadata -->
+<div class="bg-surface-container border border-outline-variant rounded-[2px] divide-y divide-outline-variant text-xs">
+<div class="px-3 py-2 flex items-center justify-between">
+<span class="text-outline">Agent DID</span>
+<span class="font-label text-on-surface tabular-nums" id="inspectorDid">did:pca:hermes-01</span>
+</div>
+<div class="px-3 py-2 flex items-center justify-between">
+<span class="text-outline">Model</span>
+<span class="font-label text-on-surface" id="inspectorModel">Llama-3.3-70B-HIPAA</span>
+</div>
+<div class="px-3 py-2 flex items-center justify-between">
+<span class="text-outline">Latency Breakdown</span>
+<span class="font-label text-secondary tabular-nums" id="inspectorLatency">18ms (12ms net / 6ms exec)</span>
+</div>
+<div class="px-3 py-2 flex items-center justify-between">
+<span class="text-outline">Input / Output Tokens</span>
+<span class="font-label text-on-surface tabular-nums" id="inspectorTokens">412 in / 128 out</span>
+</div>
+<div class="px-3 py-2 flex items-center justify-between gap-2">
+<span class="text-outline shrink-0">SHA-256 Receipt</span>
+<span class="font-label text-on-surface-variant truncate tabular-nums" id="inspectorHash">9f86d081884c7d659a2feaa0c55ad015</span>
+</div>
+</div>
+<!-- Monospace JSON Payload / Span Attributes Viewer -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<span class="font-label text-[11px] text-outline uppercase tracking-wider">Span Attributes &amp; Payload</span>
+<span class="font-label text-[10px] text-outline">JSON</span>
+</div>
+<pre class="bg-surface-container-lowest border border-outline-variant p-3 font-label text-[11px] text-on-surface-variant leading-relaxed overflow-x-auto rounded-[2px] max-h-72" id="inspectorJson">{
+  "trace_id": "trc_8f9c2a4e1b",
+  "span_id": "spn_44019a",
+  "agent": "hermes-hipaa-01",
+  "tool": "ehr.read_chart",
+  "status": "200 OK",
+  "duration_ms": 18,
+  "hipaa_ais_score": 0.98,
+  "egress_blocked": false,
+  "attributes": {
+    "medicaid_id_masked": "WI-***-8841",
+    "dhs_105_17_compliant": true,
+    "ed25519_sig": "valid"
+  }
+}</pre>
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="pt-3 border-t border-outline-variant flex flex-col gap-2">
+<button class="w-full py-2 px-3 border border-outline-variant bg-surface-container text-on-surface hover:bg-surface-container-high font-label text-xs flex items-center justify-center gap-2 rounded-[2px] transition-colors" id="copyJsonBtn" type="button">
+<span class="material-symbols-outlined" style="font-size: 16px;">content_copy</span>
+<span>Copy Trace JSON</span>
+</button>
+<button class="w-full py-2 px-3 border border-primary bg-primary/10 text-primary hover:bg-primary/20 font-label text-xs flex items-center justify-center gap-2 rounded-[2px] transition-colors" id="verifySealBtn" type="button">
+<span class="material-symbols-outlined" style="font-size: 16px;">verified</span>
+<span>Verify Ed25519 Seal</span>
+</button>
+</div>
+</aside>
+</main>
+<script>
+    (function () {
+      const traceData = {
+        "trc_8f9c2a4e1b": {
+          did: "did:pca:hermes-01",
+          model: "Llama-3.3-70B-HIPAA",
+          latency: "18ms (12ms net / 6ms exec)",
+          tokens: "412 in / 128 out",
+          hash: "9f86d081884c7d659a2feaa0c55ad015",
+          json: {
+            trace_id: "trc_8f9c2a4e1b",
+            span_id: "spn_44019a",
+            agent: "hermes-hipaa-01",
+            tool: "ehr.read_chart",
+            status: "200 OK",
+            duration_ms: 18,
+            hipaa_ais_score: 0.98,
+            egress_blocked: false,
+            attributes: {
+              medicaid_id_masked: "WI-***-8841",
+              dhs_105_17_compliant: true,
+              ed25519_sig: "valid"
+            }
+          }
+        },
+        "trc_7d4b1e9c0a": {
+          did: "did:pca:rachel-rag-02",
+          model: "Claude-3.5-Sonnet-Gov",
+          latency: "94ms (22ms vec / 72ms gen)",
+          tokens: "1024 in / 310 out",
+          hash: "4b227777d4dd1fc61c6f884f48641d02",
+          json: {
+            trace_id: "trc_7d4b1e9c0a",
+            span_id: "spn_44018c",
+            agent: "nurse-rachel-ai",
+            tool: "rag.query_dhs",
+            status: "GROUNDED",
+            duration_ms: 94,
+            hipaa_ais_score: 0.99,
+            egress_blocked: false,
+            attributes: {
+              statute_ref: "DHS 105.17(2)(b)",
+              citations_verified: 3,
+              ed25519_sig: "valid"
+            }
+          }
+        },
+        "trc_5a2f8c3d7e": {
+          did: "did:pca:sandata-evv-03",
+          model: "Hermes-Edge-8B",
+          latency: "29ms (19ms gps / 10ms ack)",
+          tokens: "180 in / 42 out",
+          hash: "e3b0c44298fc1c149afbf4c8996fb924",
+          json: {
+            trace_id: "trc_5a2f8c3d7e",
+            span_id: "spn_44015f",
+            agent: "sandata-evv-sync",
+            tool: "evv.geofence_check",
+            status: "VERIFIED 12ft",
+            duration_ms: 29,
+            hipaa_ais_score: 0.98,
+            egress_blocked: false,
+            attributes: {
+              drift_feet: 12,
+              max_allowed_feet: 64,
+              ed25519_sig: "valid"
+            }
+          }
+        },
+        "trc_3c9e1b4f2d": {
+          did: "did:pca:x12-edi-04",
+          model: "Deterministic-EDI",
+          latency: "62ms (40ms parse / 22ms rule)",
+          tokens: "640 in / 96 out",
+          hash: "d4735e3a265e16eee03f59718b9b5d03",
+          json: {
+            trace_id: "trc_3c9e1b4f2d",
+            span_id: "spn_44012b",
+            agent: "x12-837p-scrubber",
+            tool: "edi.validate_t1019",
+            status: "RETRY_MODIFIER_U1",
+            duration_ms: 62,
+            hipaa_ais_score: 0.97,
+            egress_blocked: false,
+            attributes: {
+              hcpcs: "T1019",
+              modifier_applied: "U1",
+              ed25519_sig: "valid"
+            }
+          }
+        },
+        "trc_1b7d9a6e4c": {
+          did: "did:pca:hermes-01",
+          model: "Llama-3.3-70B-HIPAA",
+          latency: "24ms (14ms scan / 10ms mask)",
+          tokens: "512 in / 512 out",
+          hash: "4e07408562bedb8b60ce05c1decfe3ad",
+          json: {
+            trace_id: "trc_1b7d9a6e4c",
+            span_id: "spn_44009d",
+            agent: "hermes-hipaa-01",
+            tool: "phi.redact_stream",
+            status: "0_LEAK_PASS",
+            duration_ms: 24,
+            hipaa_ais_score: 0.99,
+            egress_blocked: false,
+            attributes: {
+              entities_redacted: 4,
+              ed25519_sig: "valid"
+            }
+          }
+        }
+      };
+
+      // Time-range selector
+      document.querySelectorAll('.time-range-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.time-range-btn').forEach(b => {
+            b.classList.remove('bg-surface-container-high', 'text-primary', 'font-medium');
+            b.classList.add('text-on-surface-variant');
+          });
+          btn.classList.add('bg-surface-container-high', 'text-primary', 'font-medium');
+          btn.classList.remove('text-on-surface-variant');
+        });
+      });
+
+      // Pause / Resume Stream
+      const pauseBtn = document.getElementById('pauseStreamBtn');
+      const streamDot = document.getElementById('streamStatusDot');
+      let paused = false;
+      pauseBtn.addEventListener('click', () => {
+        paused = !paused;
+        if (paused) {
+          pauseBtn.innerHTML = '<span class="material-symbols-outlined text-secondary" style="font-size: 15px;">play_arrow</span><span>Resume Stream</span>';
+          streamDot.classList.remove('bg-secondary');
+          streamDot.classList.add('bg-outline');
+        } else {
+          pauseBtn.innerHTML = '<span class="material-symbols-outlined text-primary" style="font-size: 15px;">pause</span><span>Pause Stream</span>';
+          streamDot.classList.remove('bg-outline');
+          streamDot.classList.add('bg-secondary');
+        }
+      });
+
+      // Log Filters
+      document.querySelectorAll('.log-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.log-filter-btn').forEach(b => {
+            b.classList.remove('border-primary', 'bg-primary/10', 'text-primary');
+            b.classList.add('border-outline-variant', 'bg-surface-container-lowest', 'text-on-surface-variant');
+          });
+          btn.classList.add('border-primary', 'bg-primary/10', 'text-primary');
+          btn.classList.remove('border-outline-variant', 'bg-surface-container-lowest', 'text-on-surface-variant');
+
+          const filter = btn.getAttribute('data-filter');
+          document.querySelectorAll('.log-row').forEach(row => {
+            if (filter === 'all' || row.getAttribute('data-type') === filter) {
+              row.classList.remove('hidden');
+            } else {
+              row.classList.add('hidden');
+            }
+          });
+        });
+      });
+
+      // Row Selection -> Update Inspector
+      document.querySelectorAll('.log-row').forEach(row => {
+        row.addEventListener('click', () => {
+          document.querySelectorAll('.log-row').forEach(r => {
+            r.classList.remove('bg-surface-container-high', 'border-l-2', 'border-primary');
+          });
+          row.classList.add('bg-surface-container-high', 'border-l-2', 'border-primary');
+
+          const traceId = row.getAttribute('data-trace');
+          const data = traceData[traceId];
+          if (data) {
+            document.getElementById('inspectorTraceId').textContent = traceId;
+            document.getElementById('inspectorDid').textContent = data.did;
+            document.getElementById('inspectorModel').textContent = data.model;
+            document.getElementById('inspectorLatency').textContent = data.latency;
+            document.getElementById('inspectorTokens').textContent = data.tokens;
+            document.getElementById('inspectorHash').textContent = data.hash;
+            document.getElementById('inspectorJson').textContent = JSON.stringify(data.json, null, 2);
+          }
+        });
+      });
+
+      // Copy Trace JSON
+      const copyBtn = document.getElementById('copyJsonBtn');
+      copyBtn.addEventListener('click', () => {
+        const jsonText = document.getElementById('inspectorJson').textContent;
+        navigator.clipboard?.writeText(jsonText);
+        copyBtn.innerHTML = '<span class="material-symbols-outlined text-secondary" style="font-size: 16px;">check</span><span class="text-secondary">Copied to Clipboard</span>';
+        setTimeout(() => {
+          copyBtn.innerHTML = '<span class="material-symbols-outlined" style="font-size: 16px;">content_copy</span><span>Copy Trace JSON</span>';
+        }, 1800);
+      });
+
+      // Verify Ed25519 Seal
+      const verifyBtn = document.getElementById('verifySealBtn');
+      verifyBtn.addEventListener('click', () => {
+        verifyBtn.innerHTML = '<span class="material-symbols-outlined text-secondary" style="font-size: 16px;">verified_user</span><span class="text-secondary">Ed25519 Seal Verified · Valid</span>';
+        verifyBtn.classList.remove('border-primary', 'bg-primary/10', 'text-primary');
+        verifyBtn.classList.add('border-secondary', 'bg-secondary/10', 'text-secondary');
+        setTimeout(() => {
+          verifyBtn.innerHTML = '<span class="material-symbols-outlined" style="font-size: 16px;">verified</span><span>Verify Ed25519 Seal</span>';
+          verifyBtn.classList.add('border-primary', 'bg-primary/10', 'text-primary');
+          verifyBtn.classList.remove('border-secondary', 'bg-secondary/10', 'text-secondary');
+        }, 2500);
+      });
+    })();
+  </script>
+  <script type="module" src="../../runtime/mongo-bridge.js"></script>
+</body></html>

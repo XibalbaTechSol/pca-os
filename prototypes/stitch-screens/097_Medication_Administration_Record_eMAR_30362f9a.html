@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Rubik:wght@500;600&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"tertiary-container":"#00855b","surface-dim":"#cbdbf5","on-background":"#0b1c30","status-info":"#0080FF","outline-variant":"#c1c6d7","badge-red-bg":"#FEE2E2","sidebar-navy":"#1E293B","surface-tint":"#005cbb","status-warning":"#F59E0B","error":"#ba1a1a","secondary-fixed-dim":"#a9c7ff","secondary-container":"#a9c7ff","on-surface-variant":"#414754","on-primary-fixed":"#001b3f","primary-fixed":"#d7e3ff","surface":"#f8f9ff","surface-muted":"#F1F5F9","outline":"#717786","surface-clinical":"#FFFFFF","surface-container-high":"#dce9ff","tertiary-fixed-dim":"#4edea3","on-primary-fixed-variant":"#00458f","surface-container-lowest":"#ffffff","on-error":"#ffffff","surface-variant":"#d3e4fe","inverse-primary":"#abc7ff","error-container":"#ffdad6","on-secondary-fixed-variant":"#274777","on-primary":"#ffffff","primary-container":"#0072e4","surface-container-highest":"#d3e4fe","secondary":"#405f90","tertiary":"#006947","border-subtle":"#E2E8F0","surface-slate":"#F8FAFC","surface-container":"#e5eeff","status-success":"#10B981","tertiary-fixed":"#6ffbbe","secondary-fixed":"#d6e3ff","primary":"#005ab6","surface-container-low":"#eff4ff","background":"#f8f9ff","on-tertiary-fixed-variant":"#005236","sidebar-surface":"#0F172A","on-tertiary-fixed":"#002113","on-error-container":"#93000a","on-secondary-fixed":"#001b3d","badge-blue-bg":"#E8F2FD","badge-amber-bg":"#FEF3C7","inverse-surface":"#213145","border-strong":"#CBD5E1","inverse-on-surface":"#eaf1ff","surface-bright":"#f8f9ff","on-tertiary":"#ffffff","on-secondary-container":"#345383","on-primary-container":"#fefcff","on-secondary":"#ffffff","badge-teal-bg":"#E6FBF5","on-tertiary-container":"#f5fff6","status-alert":"#EF4444","on-surface":"#0b1c30","primary-fixed-dim":"#abc7ff"},borderRadius:{DEFAULT:"0.25rem",lg:"0.5rem",xl:"0.75rem",full:"9999px"},spacing:{"margin-lg":"2rem","space-xs":"0.25rem",gutter:"1rem","margin-md":"1.5rem","space-lg":"1.5rem","space-sm":"0.5rem","gutter-md":"1.5rem","space-2xl":"3rem","space-xl":"2rem",margin:"1rem","space-md":"1rem"},fontFamily:{"label-md":["Inter"],"headline-xl-mobile":["Rubik"],"headline-xl":["Rubik"],"metric-display-sm":["Rubik"],"body-lg":["Inter"],"headline-lg-mobile":["Rubik"],"headline-lg":["Rubik"],"metric-display":["Rubik"],"title-sm":["Inter"],"body-md":["Inter"],"label-sm":["Inter"],"title-md":["Inter"],"table-data":["Inter"],"headline-md":["Rubik"]},fontSize:{"label-md":["12px",{lineHeight:"16px",letterSpacing:"0.02em",fontWeight:"500"}],"headline-xl-mobile":["26px",{lineHeight:"32px",letterSpacing:"-0.01em",fontWeight:"600"}],"headline-xl":["32px",{lineHeight:"40px",letterSpacing:"-0.02em",fontWeight:"600"}],"metric-display-sm":["28px",{lineHeight:"34px",fontWeight:"600"}],"body-lg":["15px",{lineHeight:"22px",fontWeight:"400"}],"headline-lg-mobile":["20px",{lineHeight:"28px",fontWeight:"600"}],"headline-lg":["24px",{lineHeight:"32px",letterSpacing:"-0.01em",fontWeight:"600"}],"metric-display":["36px",{lineHeight:"44px",letterSpacing:"-0.02em",fontWeight:"600"}],"title-sm":["14px",{lineHeight:"20px",fontWeight:"600"}],"body-md":["13px",{lineHeight:"20px",fontWeight:"400"}],"label-sm":["11px",{lineHeight:"14px",letterSpacing:"0.04em",fontWeight:"600"}],"title-md":["16px",{lineHeight:"24px",fontWeight:"600"}],"table-data":["13px",{lineHeight:"18px",fontWeight:"400"}],"headline-md":["18px",{lineHeight:"24px",fontWeight:"500"}]}}}};</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-64 bg-sidebar-surface z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.06)]"><div class="flex flex-col flex-1"><div class="h-14 px-gutter flex items-center justify-between bg-sidebar-navy/60"><div class="flex items-center gap-space-sm"><div class="w-7 h-7 rounded-lg bg-primary-container flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">health_and_safety</span></div><div class="flex flex-col"><span class="font-title-sm text-title-sm text-white tracking-tight leading-none">CareOS</span><span class="font-label-sm text-label-sm text-slate-400 leading-tight">AGENCY EDITION</span></div></div><span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-badge-teal-bg text-tertiary font-semibold">FL AHCA</span></div><div class="px-gutter pt-space-md pb-space-xs"><span class="font-label-sm text-label-sm uppercase tracking-wider text-slate-400">Clinical Navigation</span></div><nav class="flex-1 px-space-sm space-y-space-xs" data-active-classes="bg-primary-container text-on-primary font-title-sm shadow-[0_1px_4px_rgba(0,0,0,0.12)]"><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-slate-300 font-body-md text-body-md hover:bg-sidebar-navy hover:text-white transition-all" data-path="operations" href="#"><span class="material-symbols-outlined text-[20px]">grid_view</span><span>Operations</span></a><a aria-current="page" class="flex items-center gap-space-sm px-space-md py-2 rounded-lg transition-all bg-primary-container text-on-primary font-title-sm shadow-[0_1px_4px_rgba(0,0,0,0.12)]" data-path="clinical-governance" href="#"><span class="material-symbols-outlined text-[20px]">verified</span><span>Clinical Governance</span></a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-slate-300 font-body-md text-body-md hover:bg-sidebar-navy hover:text-white transition-all" data-path="revenue-cycle-and-billing" href="#"><span class="material-symbols-outlined text-[20px]">payments</span><span>Revenue Cycle &amp; Billing</span></a><a class="flex items-center gap-space-sm px-space-md py-2 rounded-lg text-slate-300 font-body-md text-body-md hover:bg-sidebar-navy hover:text-white transition-all" data-path="agency-settings" href="#"><span class="material-symbols-outlined text-[20px]">tune</span><span>Agency Settings</span></a></nav></div><div class="p-space-md bg-sidebar-navy/40 m-space-sm rounded-xl space-y-space-sm"><div class="flex items-center justify-between"><span class="font-label-sm text-label-sm text-slate-300 uppercase tracking-wider">EVV Aggregator</span><div class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-status-success animate-pulse"></span><span class="font-label-sm text-label-sm text-status-success font-semibold">Live</span></div></div><div class="text-slate-400 font-body-md text-body-md text-xs leading-snug">Tellus / HHAeXchange auto-sync active for 48 active caregivers.</div></div></aside><div class="pl-64"><header class="fixed top-0 left-64 right-0 h-14 bg-surface-clinical/90 backdrop-blur-xl z-40 shadow-[0_1px_8px_rgba(15,23,42,0.04)] px-gutter-md flex items-center justify-between"><div class="flex items-center gap-space-md"><div class="flex items-center bg-surface-slate rounded-lg px-space-md py-1.5 w-72 max-w-sm"><span class="material-symbols-outlined text-outline text-[18px] mr-space-sm">search</span><span class="font-body-md text-body-md text-outline flex-1">Search patients, claims...</span><kbd class="font-label-sm text-label-sm bg-white px-1.5 py-0.5 rounded shadow-[0_1px_2px_rgba(0,0,0,0.06)] text-on-surface-variant font-semibold">Cmd+K</kbd></div><div class="hidden xl:flex items-center gap-space-xs px-2.5 py-1 rounded bg-badge-teal-bg"><span class="material-symbols-outlined text-tertiary text-[16px]">verified_user</span><span class="font-label-sm text-label-sm text-tertiary font-semibold">AHCA 59A-8 Validated</span></div></div><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs px-2.5 py-1 rounded-full bg-badge-blue-bg"><span class="w-2 h-2 rounded-full bg-status-info"></span><span class="font-label-sm text-label-sm text-primary font-semibold">EVV Florida Synced</span></div><button aria-label="Notifications" class="relative p-1.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded-lg transition-colors"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-1 right-1 w-2 h-2 bg-status-alert rounded-full"></span></button><div class="flex items-center gap-space-sm pl-space-sm"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="hidden sm:flex flex-col text-left"><span class="font-title-sm text-title-sm leading-tight text-on-surface">Dr. Elena Rostova</span><span class="font-label-sm text-label-sm text-on-surface-variant leading-none">Clinical Director, BCBA-D</span></div></div></div></header><main class="w-full pt-14 bg-surface min-h-screen px-gutter-md py-gutter-md"><div class="flex flex-col w-full pb-32">
+<!-- BREADCRUMB & REGULATORY BANNER -->
+<div class="flex flex-wrap items-center justify-between gap-space-sm mb-space-md">
+<div class="flex items-center gap-space-xs text-on-surface-variant">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Clinical Governance</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Client Care Plan</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="font-title-sm text-title-sm text-primary font-semibold">Medication Administration Record (eMAR)</span>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-badge-teal-bg text-tertiary font-label-md text-label-md">
+<span class="w-2 h-2 rounded-full bg-status-success"></span>
+        FL AHCA Rule 59A-8.0095 Verified
+      </span>
+<span class="px-2.5 py-1 rounded-lg bg-surface-container text-on-surface-variant font-label-md text-label-md flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-primary">sync</span>
+        Live eRx Omnicell Bridge: Active
+      </span>
+</div>
+</div>
+<!-- PRIMARY CLIENT CONTEXT BANNER -->
+<div class="bg-surface-clinical rounded-xl shadow-sm p-space-lg mb-space-lg relative overflow-hidden">
+<div class="absolute -right-12 -top-12 w-48 h-48 bg-primary/5 rounded-full pointer-events-none blur-2xl"></div>
+<div class="flex flex-col xl:flex-row xl:items-start justify-between gap-space-lg">
+<!-- Client Bio Section -->
+<div class="flex items-start gap-space-md min-w-0">
+<div class="relative flex-shrink-0">
+<div class="w-16 h-16 rounded-xl bg-surface-container-high flex items-center justify-center text-primary font-headline-lg text-headline-lg shadow-sm">
+            AP
+          </div>
+<span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-status-success flex items-center justify-center text-white text-[12px] shadow-sm">
+<span class="material-symbols-outlined text-[13px]">check</span>
+</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex flex-wrap items-center gap-x-space-sm gap-y-1">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Arthur Pendelton</h1>
+<span class="font-body-md text-body-md text-on-surface-variant font-medium">(84 yo • Male • DOB: 04/12/1940)</span>
+<span class="px-2 py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-on-surface-variant font-mono">Medicaid #FL-MED-449102</span>
+</div>
+<div class="flex flex-wrap items-center gap-x-space-md gap-y-1 mt-1 text-on-surface-variant font-body-md text-body-md">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-outline">apartment</span>
+              Room 204B / Home Care In-Residence
+            </span>
+<span class="text-outline">•</span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-outline">stethoscope</span>
+              MD: <strong class="text-on-surface font-title-sm">Dr. Marcus Chen, MD</strong> (Neurology)
+            </span>
+<span class="text-outline">•</span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-outline">medical_services</span>
+              RN Sup: <strong class="text-on-surface font-title-sm">Miriam Ortiz, RN, BSN</strong>
+</span>
+<span class="text-outline">•</span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-outline">person</span>
+              Caregiver: <strong class="text-on-surface font-title-sm">Mercedes Valdes, CNA</strong>
+</span>
+</div>
+<!-- Diagnoses Pill Row -->
+<div class="flex flex-wrap items-center gap-space-xs mt-space-sm">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider mr-1">Diagnoses:</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-secondary-container font-label-md text-label-md">Parkinson's Disease (G20)</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-secondary-container font-label-md text-label-md">Hypertension (I10)</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-secondary-container font-label-md text-label-md">Mild Cognitive Impairment (G31.84)</span>
+</div>
+</div>
+</div>
+<!-- Real-time Safety Badges Cluster -->
+<div class="flex flex-wrap xl:flex-col items-start xl:items-end gap-space-xs flex-shrink-0">
+<div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-badge-red-bg text-error font-title-sm text-title-sm shadow-sm animate-pulse">
+<span class="material-symbols-outlined text-[18px]">warning</span>
+<span>Allergy: Penicillin / Sulfa (Severe Anaphylaxis)</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-badge-amber-bg text-on-surface font-label-md text-label-md font-semibold">
+<span class="material-symbols-outlined text-[16px] text-status-warning">personal_injury</span>
+            Fall Risk: HIGH (Gait Belt Mandated)
+          </span>
+<span class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-slate text-on-surface font-label-md text-label-md font-semibold">
+<span class="material-symbols-outlined text-[16px] text-primary">favorite</span>
+            Full Code
+          </span>
+</div>
+<div class="font-label-sm text-label-sm text-outline mt-1">
+          Active Rx Ledger: <span class="font-semibold text-on-surface">6 Total</span> (4 Scheduled • 1 PRN • 1 Discontinued)
+        </div>
+</div>
+</div>
+<!-- QUICK DATE & SHIFT SELECTOR STRIP -->
+<div class="mt-space-lg pt-space-md border-t-0 bg-surface-container-low rounded-lg p-space-md flex flex-wrap items-center justify-between gap-space-md">
+<div class="flex flex-wrap items-center gap-space-md">
+<!-- Date Selector -->
+<div class="flex items-center gap-space-xs bg-surface-clinical px-3 py-1.5 rounded-lg shadow-sm">
+<button aria-label="Previous Day" class="p-1 text-outline hover:text-on-surface hover:bg-surface-slate rounded">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<div class="flex items-center gap-2 px-2">
+<span class="material-symbols-outlined text-primary text-[18px]">calendar_today</span>
+<span class="font-title-sm text-title-sm text-on-surface">Today • Thursday, Nov 14, 2024</span>
+</div>
+<button aria-label="Next Day" class="p-1 text-outline hover:text-on-surface hover:bg-surface-slate rounded">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+<!-- Shift Picker -->
+<div class="flex items-center gap-2 bg-surface-clinical px-3 py-1.5 rounded-lg shadow-sm">
+<span class="material-symbols-outlined text-status-warning text-[18px]">wb_sunny</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wide text-outline">Shift:</span>
+<span class="font-title-sm text-title-sm text-on-surface">Morning Shift (08:00 AM - 04:00 PM)</span>
+<span class="material-symbols-outlined text-[16px] text-outline ml-1">arrow_drop_down</span>
+</div>
+</div>
+<!-- Filter Segment Chips -->
+<div class="flex flex-wrap items-center gap-1.5">
+<button class="px-3 py-1 rounded-full bg-primary text-on-primary font-label-md text-label-md shadow-sm">All Active (5)</button>
+<button class="px-3 py-1 rounded-full bg-surface-clinical text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label-md text-label-md shadow-sm transition-all">Morning (2)</button>
+<button class="px-3 py-1 rounded-full bg-surface-clinical text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label-md text-label-md shadow-sm transition-all">Mid-Day (1)</button>
+<button class="px-3 py-1 rounded-full bg-surface-clinical text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label-md text-label-md shadow-sm transition-all">Evening (1)</button>
+<button class="px-3 py-1 rounded-full bg-surface-clinical text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label-md text-label-md shadow-sm transition-all">PRN On-Call (1)</button>
+</div>
+</div>
+</div>
+<!-- TOP METRICS STRIP -->
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-space-md mb-space-lg">
+<!-- Metric 1: Adherence -->
+<div class="bg-surface-clinical rounded-xl p-space-md shadow-sm flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Shift Adherence Rate</span>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-metric-display-sm text-metric-display-sm text-on-surface">75.0%</span>
+<span class="font-label-md text-label-md text-tertiary font-semibold flex items-center">
+<span class="material-symbols-outlined text-[14px]">trending_up</span> 3 of 4 Doses
+          </span>
+</div>
+<span class="font-body-md text-body-md text-on-surface-variant mt-1">Scheduled morning doses completed on-time.</span>
+</div>
+<div class="w-11 h-11 rounded-full bg-badge-teal-bg flex items-center justify-center flex-shrink-0 text-tertiary">
+<span class="material-symbols-outlined text-[24px]">verified</span>
+</div>
+</div>
+<!-- Metric 2: SLA Window -->
+<div class="bg-surface-clinical rounded-xl p-space-md shadow-sm flex items-start justify-between relative overflow-hidden">
+<div class="absolute top-0 left-0 w-1.5 h-full bg-status-warning"></div>
+<div class="flex flex-col pl-1">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Administration SLA Window</span>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-metric-display-sm text-metric-display-sm text-on-surface">28 min</span>
+<span class="font-label-md text-label-md text-on-error-container bg-badge-red-bg px-2 py-0.5 rounded font-semibold">
+            Closing Soon
+          </span>
+</div>
+<span class="font-body-md text-body-md text-on-surface-variant mt-1">1 mid-day dose due (11:45 AM - 12:45 PM window).</span>
+</div>
+<div class="w-11 h-11 rounded-full bg-badge-amber-bg flex items-center justify-center flex-shrink-0 text-status-warning">
+<span class="material-symbols-outlined text-[24px]">alarm</span>
+</div>
+</div>
+<!-- Metric 3: Vitals Gating -->
+<div class="bg-surface-clinical rounded-xl p-space-md shadow-sm flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Pre-Admin Vitals Gating</span>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-metric-display-sm text-metric-display-sm text-primary">122/78</span>
+<span class="font-label-md text-label-md text-outline">mmHg • 72 bpm</span>
+</div>
+<span class="font-body-md text-body-md text-status-success font-semibold flex items-center gap-1 mt-1">
+<span class="material-symbols-outlined text-[16px]">bluetooth_connected</span> Omron BT Synced • Gate Cleared
+        </span>
+</div>
+<div class="w-11 h-11 rounded-full bg-badge-blue-bg flex items-center justify-center flex-shrink-0 text-primary">
+<span class="material-symbols-outlined text-[24px]">vital_signs</span>
+</div>
+</div>
+<!-- Metric 4: Controlled Substance Attestation -->
+<div class="bg-surface-clinical rounded-xl p-space-md shadow-sm flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Witness / Dual Check</span>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-metric-display-sm text-metric-display-sm text-on-surface">1 Dose</span>
+<span class="font-label-md text-label-md bg-badge-blue-bg text-primary px-2 py-0.5 rounded font-semibold">Dual Sign-off</span>
+</div>
+<span class="font-body-md text-body-md text-on-surface-variant mt-1">Controlled Schedule IV requiring witness co-signature.</span>
+</div>
+<div class="w-11 h-11 rounded-full bg-surface-container-high flex items-center justify-center flex-shrink-0 text-secondary">
+<span class="material-symbols-outlined text-[24px]">fingerprint</span>
+</div>
+</div>
+</div>
+<!-- MAIN TWO-COLUMN WORKFLOW AREA -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<!-- LEFT COLUMN: TIME-BANDED eMAR DOSING TIMELINE (8 COLS) -->
+<div class="lg:col-span-8 flex flex-col gap-space-lg">
+<!-- ================= BAND 1: MORNING ADMINISTRATION ================= -->
+<div class="bg-surface-clinical rounded-xl shadow-sm overflow-hidden">
+<!-- Band Header -->
+<div class="bg-surface-container-low px-space-lg py-3 flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="w-3 h-3 rounded-full bg-status-success ring-4 ring-status-success/20"></span>
+<h2 class="font-title-md text-title-md text-on-surface">Morning Window (08:00 AM - 09:00 AM)</h2>
+<span class="font-label-sm text-label-sm text-outline">Target 08:30 AM</span>
+</div>
+<span class="px-2.5 py-1 rounded bg-badge-teal-bg text-tertiary font-title-sm text-title-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">done_all</span> All Given (2/2)
+          </span>
+</div>
+<div class="p-space-lg space-y-space-md">
+<!-- Item 1: Sinemet -->
+<div class="p-space-md rounded-xl bg-surface-slate transition-all hover:bg-surface-container-low relative">
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-space-md">
+<div class="flex items-start gap-space-md">
+<!-- Completed Checkbox (Immutable) -->
+<div class="mt-1 flex-shrink-0">
+<div class="w-6 h-6 rounded-md bg-status-success text-white flex items-center justify-center shadow-sm cursor-not-allowed">
+<span class="material-symbols-outlined text-[18px]">check</span>
+</div>
+</div>
+<div class="flex flex-col">
+<div class="flex flex-wrap items-center gap-space-xs">
+<span class="font-title-md text-title-md text-on-surface">Sinemet (Carbidopa-Levodopa)</span>
+<span class="font-label-md text-label-md px-2 py-0.5 rounded bg-surface-container font-mono text-on-surface-variant">25 / 100 mg</span>
+<span class="px-2 py-0.5 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-status-success"></span> GIVEN
+                    </span>
+</div>
+<div class="font-body-md text-body-md text-on-surface-variant mt-1">
+                    Route: <strong class="text-on-surface">Oral Tablet with applesauce (food buffer)</strong> • Directive: <span class="italic">1 tablet BID. Do not crush extended release formulation.</span>
+</div>
+<!-- Execution Audit Log Meta -->
+<div class="mt-3 flex flex-wrap items-center gap-x-space-md gap-y-1 bg-surface-clinical p-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md shadow-sm">
+<span class="flex items-center gap-1 text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-tertiary">check_circle</span>
+                      Given by <strong class="text-on-surface">Mercedes Valdes, CNA</strong> at <strong>08:14 AM</strong>
+</span>
+<span class="text-outline">•</span>
+<span class="flex items-center gap-1 text-tertiary">
+<span class="material-symbols-outlined text-[16px]">sensors</span> EVV GPS Geofence Validated
+                    </span>
+<span class="text-outline">•</span>
+<span class="text-outline font-mono">Blister Pack Count: 42 Rem.</span>
+</div>
+</div>
+</div>
+<!-- Quick Verification Trigger -->
+<div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 flex-shrink-0">
+<span class="font-label-sm text-label-sm text-outline font-mono">NDC #0054-0062-25</span>
+<button class="px-2.5 py-1 text-on-surface-variant hover:text-primary hover:bg-surface-clinical rounded-lg font-label-md text-label-md flex items-center gap-1 transition-all">
+<span class="material-symbols-outlined text-[16px]">history</span> Dose History
+                </button>
+</div>
+</div>
+</div>
+<!-- Item 2: Metoprolol Tartrate -->
+<div class="p-space-md rounded-xl bg-surface-slate transition-all hover:bg-surface-container-low relative">
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-space-md">
+<div class="flex items-start gap-space-md">
+<!-- Completed Checkbox -->
+<div class="mt-1 flex-shrink-0">
+<div class="w-6 h-6 rounded-md bg-status-success text-white flex items-center justify-center shadow-sm cursor-not-allowed">
+<span class="material-symbols-outlined text-[18px]">check</span>
+</div>
+</div>
+<div class="flex flex-col">
+<div class="flex flex-wrap items-center gap-space-xs">
+<span class="font-title-md text-title-md text-on-surface">Metoprolol Tartrate</span>
+<span class="font-label-md text-label-md px-2 py-0.5 rounded bg-surface-container font-mono text-on-surface-variant">50 mg</span>
+<span class="px-2 py-0.5 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-status-success"></span> GIVEN
+                    </span>
+</div>
+<div class="font-body-md text-body-md text-on-surface-variant mt-1">
+                    Route: <strong class="text-on-surface">Oral Tablet with full glass of water</strong> • Directive: <span class="italic">1 tablet every morning. Vitals Gated: Systolic BP must be &gt;100 mmHg.</span>
+</div>
+<!-- Vitals Gate Clearance Snapshot -->
+<div class="mt-3 flex flex-wrap items-center gap-x-space-md gap-y-1 bg-surface-clinical p-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md shadow-sm">
+<span class="flex items-center gap-1 text-status-success font-semibold">
+<span class="material-symbols-outlined text-[16px]">verified</span> Pre-Admin Vitals Pass: 122/78 mmHg (HR 72 bpm)
+                    </span>
+<span class="text-outline">•</span>
+<span class="text-outline">Recorded 08:10 AM by Mercedes Valdes, CNA</span>
+<span class="text-outline">•</span>
+<span class="font-mono text-outline">Omron BT Bridge #9842</span>
+</div>
+</div>
+</div>
+<!-- NDC & Monograph info -->
+<div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 flex-shrink-0">
+<span class="font-label-sm text-label-sm text-outline font-mono">NDC #0093-0108-01</span>
+<button class="px-2.5 py-1 text-on-surface-variant hover:text-primary hover:bg-surface-clinical rounded-lg font-label-md text-label-md flex items-center gap-1 transition-all">
+<span class="material-symbols-outlined text-[16px]">info</span> Safety Monograph
+                </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- ================= BAND 2: MID-DAY ADMINISTRATION (ACTION REQUIRED) ================= -->
+<div class="bg-surface-clinical rounded-xl shadow-md overflow-hidden relative">
+<div class="absolute top-0 left-0 right-0 h-1 bg-status-warning"></div>
+<!-- Band Header -->
+<div class="bg-badge-amber-bg/30 px-space-lg py-3 flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="w-3 h-3 rounded-full bg-status-warning animate-ping"></span>
+<h2 class="font-title-md text-title-md text-on-surface">Mid-Day Administration (12:00 PM - 01:00 PM Window)</h2>
+</div>
+<span class="px-2.5 py-1 rounded bg-badge-amber-bg text-on-surface font-title-sm text-title-sm flex items-center gap-1 font-semibold">
+<span class="material-symbols-outlined text-[16px] text-status-warning">schedule</span> DUE NOW (Window closes in 28 mins)
+          </span>
+</div>
+<div class="p-space-lg">
+<!-- Item 3: Donepezil HCl -->
+<div class="p-space-lg rounded-xl bg-surface-container-low transition-all">
+<div class="flex flex-col lg:flex-row lg:items-start justify-between gap-space-md">
+<div class="flex items-start gap-space-md">
+<!-- Interactive Action Checkbox Trigger -->
+<div class="mt-1 flex-shrink-0">
+<button aria-label="Mark Administered" class="w-7 h-7 rounded-lg bg-surface-clinical shadow-sm flex items-center justify-center text-primary hover:bg-primary-container hover:text-white transition-all" id="admin-checkbox-btn">
+<span class="material-symbols-outlined text-[20px]">check_box_outline_blank</span>
+</button>
+</div>
+<div class="flex flex-col">
+<div class="flex flex-wrap items-center gap-space-xs">
+<span class="font-headline-md text-headline-md text-on-surface">Donepezil HCl (Aricept)</span>
+<span class="font-label-md text-label-md px-2 py-0.5 rounded bg-surface-clinical font-mono text-on-surface-variant shadow-sm">10 mg</span>
+<span class="px-2.5 py-0.5 rounded-full bg-badge-amber-bg text-on-surface font-label-sm text-label-sm font-semibold flex items-center gap-1 shadow-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-status-warning animate-pulse"></span> PENDING CONFIRMATION
+                    </span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-secondary-container font-label-sm text-label-sm">
+                      Target: 12:00 PM (Lunch)
+                    </span>
+</div>
+<div class="font-body-md text-body-md text-on-surface-variant mt-2 leading-relaxed">
+                    Route: <strong class="text-on-surface">Oral Disintegrating Tablet (ODT)</strong> • Directive: <span class="text-on-surface font-medium">1 tablet mid-day with lunch. Place directly on tongue, allow to fully dissolve, and instruct client to swallow saliva followed by water.</span>
+</div>
+<!-- Clinical Alert for Swallowing Assessment -->
+<div class="mt-3 flex items-start gap-2 bg-badge-amber-bg/50 p-3 rounded-lg text-on-surface font-body-md text-body-md shadow-sm">
+<span class="material-symbols-outlined text-status-warning text-[20px] flex-shrink-0">psychology</span>
+<div>
+<strong class="font-title-sm text-title-sm text-on-surface">Cognitive Swallowing Verification:</strong>
+                      Client has documented mild dysphagia. Observe 3-minute oral clearance to ensure complete disintegration and avoid pocketing.
+                    </div>
+</div>
+<!-- Dual Signature Barcode Verification Prompt -->
+<div class="mt-4 flex flex-wrap items-center gap-space-sm">
+<div class="flex items-center gap-2 bg-surface-clinical px-3 py-1.5 rounded-lg text-outline font-label-md text-label-md shadow-sm">
+<span class="material-symbols-outlined text-[18px] text-primary">barcode_scanner</span>
+<span>Scan Blister Pack UPC: <strong class="text-on-surface font-mono">00054-3291-11</strong></span>
+</div>
+<span class="px-2 py-1 rounded bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">check</span> Pre-Dose Vitals OK
+                    </span>
+</div>
+</div>
+</div>
+<!-- Call to Action Cluster -->
+<div class="flex flex-col sm:flex-row lg:flex-col gap-2 flex-shrink-0 w-full lg:w-48 mt-space-sm lg:mt-0">
+<button class="w-full px-4 py-2.5 rounded-lg bg-status-info text-on-primary font-title-sm text-title-sm hover:bg-primary transition-all shadow-md flex items-center justify-center gap-2 active:scale-95">
+<span class="material-symbols-outlined text-[18px]">vaccines</span>
+<span>Administer &amp; Confirm</span>
+</button>
+<button class="w-full px-4 py-2 rounded-lg bg-surface-clinical text-error font-title-sm text-title-sm hover:bg-badge-red-bg transition-all shadow-sm flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[18px]">cancel</span>
+<span>Mark Refusal / Missed</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- ================= BAND 3: EVENING ADMINISTRATION (UPCOMING) ================= -->
+<div class="bg-surface-clinical rounded-xl shadow-sm overflow-hidden opacity-90">
+<!-- Band Header -->
+<div class="bg-surface-slate px-space-lg py-3 flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="w-3 h-3 rounded-full bg-outline"></span>
+<h2 class="font-title-md text-title-md text-on-surface">Evening Window (05:00 PM - 06:00 PM)</h2>
+<span class="font-label-sm text-label-sm text-outline">Target 05:30 PM (Dinner)</span>
+</div>
+<span class="px-2.5 py-1 rounded bg-surface-container text-on-surface-variant font-label-md text-label-md flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-outline">lock_clock</span> Window opens in 5 hrs 18 mins
+          </span>
+</div>
+<div class="p-space-lg space-y-space-md">
+<!-- Item 4: Sinemet Evening -->
+<div class="p-space-md rounded-xl bg-surface-slate">
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-space-md">
+<div class="flex items-start gap-space-md">
+<!-- Locked Checkbox -->
+<div class="mt-1 flex-shrink-0">
+<div class="w-6 h-6 rounded-md bg-surface-muted text-outline flex items-center justify-center cursor-not-allowed">
+<span class="material-symbols-outlined text-[16px]">lock</span>
+</div>
+</div>
+<div class="flex flex-col">
+<div class="flex flex-wrap items-center gap-space-xs">
+<span class="font-title-md text-title-md text-on-surface">Sinemet (Carbidopa-Levodopa) • Dose 2 of 2</span>
+<span class="font-label-md text-label-md px-2 py-0.5 rounded bg-surface-container font-mono text-on-surface-variant">25 / 100 mg</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+                      SCHEDULED
+                    </span>
+</div>
+<div class="font-body-md text-body-md text-on-surface-variant mt-1">
+                    Route: <strong class="text-on-surface">Oral Tablet</strong> • Directive: <span class="italic">Evening maintenance dose with dinner. Ensure client remains upright for 30 minutes post-dose.</span>
+</div>
+<div class="mt-2 text-outline font-label-md text-label-md">
+                    Assigned Shift: Evening Caregiver (R. Gomez, CNA)
+                  </div>
+</div>
+</div>
+<div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 flex-shrink-0">
+<span class="font-label-sm text-label-sm text-outline font-mono">NDC #0054-0062-25</span>
+<span class="px-2.5 py-1 rounded bg-surface-container text-outline font-label-sm text-label-sm">Locked</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- ================= BAND 4: PRN (AS NEEDED) MEDICATIONS ================= -->
+<div class="bg-surface-clinical rounded-xl shadow-sm overflow-hidden">
+<div class="bg-badge-teal-bg/30 px-space-lg py-3 flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-tertiary text-[20px]">medication</span>
+<h2 class="font-title-md text-title-md text-on-surface">PRN (Pro Re Nata / As Needed) Orders</h2>
+</div>
+<span class="px-2.5 py-1 rounded bg-badge-teal-bg text-tertiary font-label-md text-label-md font-semibold">
+            1 Active Order • Available
+          </span>
+</div>
+<div class="p-space-lg">
+<!-- Item 5: Tylenol PRN -->
+<div class="p-space-md rounded-xl bg-surface-slate flex flex-col sm:flex-row sm:items-start justify-between gap-space-md">
+<div class="flex items-start gap-space-md">
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary flex-shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[22px]">healing</span>
+</div>
+<div class="flex flex-col">
+<div class="flex flex-wrap items-center gap-space-xs">
+<span class="font-title-md text-title-md text-on-surface">Acetaminophen (Tylenol Extra Strength)</span>
+<span class="font-label-md text-label-md px-2 py-0.5 rounded bg-surface-clinical font-mono text-on-surface-variant shadow-sm">500 mg Caplet</span>
+<span class="px-2 py-0.5 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">
+                    AVAILABLE TO ADMINISTER
+                  </span>
+</div>
+<div class="font-body-md text-body-md text-on-surface-variant mt-1">
+                  Indication: <strong class="text-on-surface">Mild-to-moderate arthritic joint pain or headache</strong> • Max: <strong class="text-error">2,000 mg / 24 hrs</strong>
+</div>
+<div class="mt-3 flex flex-wrap items-center gap-x-space-md gap-y-1 bg-surface-clinical p-2.5 rounded-lg text-on-surface-variant font-label-md text-label-md shadow-sm">
+<span class="flex items-center gap-1 text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-primary">schedule</span>
+                    Last Given: <strong class="text-on-surface">Yesterday at 02:15 PM</strong> (22 hours ago)
+                  </span>
+<span class="text-outline">•</span>
+<span class="text-tertiary font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">verified_user</span> RN Tele-approval On File (M. Ortiz, RN)
+                  </span>
+</div>
+</div>
+</div>
+<!-- Action Button -->
+<div class="flex-shrink-0 sm:self-center">
+<button class="w-full sm:w-auto px-4 py-2 rounded-lg bg-surface-clinical text-primary hover:bg-primary hover:text-white font-title-sm text-title-sm transition-all shadow-sm flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[18px]">add_circle</span>
+<span>Log PRN Dose</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- ================= BAND 5: RECENT AUDIT EXCEPTION / MISSED HISTORY ================= -->
+<div class="bg-surface-clinical rounded-xl shadow-sm overflow-hidden">
+<div class="bg-badge-red-bg/20 px-space-lg py-3 flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-error text-[20px]">assignment_late</span>
+<h2 class="font-title-md text-title-md text-on-surface">Exception &amp; Missed Dose Ledger (Past 24 Hours)</h2>
+</div>
+<span class="px-2.5 py-1 rounded bg-badge-red-bg text-error font-label-md text-label-md font-semibold">
+            1 Documented Incident
+          </span>
+</div>
+<div class="p-space-lg">
+<!-- Item 6: Atorvastatin Missed -->
+<div class="p-space-md rounded-xl bg-surface-slate flex flex-col sm:flex-row sm:items-start justify-between gap-space-md">
+<div class="flex items-start gap-space-md">
+<div class="w-10 h-10 rounded-lg bg-badge-red-bg flex items-center justify-center text-error flex-shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[22px]">error_outline</span>
+</div>
+<div class="flex flex-col">
+<div class="flex flex-wrap items-center gap-space-xs">
+<span class="font-title-md text-title-md text-on-surface">Atorvastatin Calcium (Lipitor)</span>
+<span class="font-label-md text-label-md px-2 py-0.5 rounded bg-surface-clinical font-mono text-on-surface-variant shadow-sm">20 mg</span>
+<span class="px-2.5 py-0.5 rounded-full bg-badge-red-bg text-error font-label-sm text-label-sm font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">close</span> MISSED / REFUSED
+                  </span>
+</div>
+<div class="font-body-md text-body-md text-on-surface-variant mt-1">
+                  Scheduled Window: <strong class="text-on-surface">Yesterday (Nov 13) at 09:00 PM Bedtime</strong> • Protocol: <span class="font-mono text-outline">AHCA Form 3008-B</span>
+</div>
+<div class="mt-2 bg-surface-clinical p-3 rounded-lg text-on-surface font-body-md text-body-md shadow-sm">
+<span class="font-semibold text-error">Incident Note:</span> Client was asleep at scheduled window; refused upon caregiver attempt to wake, expressing gastrointestinal discomfort. Notified RN Miriam Ortiz at 09:22 PM. Physician non-urgent update transmitted.
+                </div>
+</div>
+</div>
+<div class="flex-shrink-0 sm:self-center">
+<button class="w-full sm:w-auto px-3 py-1.5 rounded-lg bg-surface-clinical text-on-surface-variant hover:text-on-surface font-label-md text-label-md shadow-sm flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[16px]">description</span> View AHCA Incident #9104
+              </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- RIGHT COLUMN: CLINICAL DECISION SUPPORT & MONOGRAPH PREVIEW (4 COLS) -->
+<div class="lg:col-span-4 flex flex-col gap-space-lg">
+<!-- CURRENT MEDICATION MONOGRAPH INSPECTOR -->
+<div class="bg-surface-clinical rounded-xl shadow-sm p-space-lg sticky top-20">
+<div class="flex items-center justify-between pb-space-sm border-b-0">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">science</span>
+<span class="font-title-md text-title-md text-on-surface">Safety Monograph</span>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-container font-mono text-outline">Lexicomp Live</span>
+</div>
+<!-- Drug Header in Monograph -->
+<div class="mt-space-md p-space-md rounded-xl bg-surface-container-low">
+<div class="flex items-center justify-between">
+<span class="font-title-md text-title-md text-on-surface">Donepezil HCl (Aricept)</span>
+<span class="font-label-sm text-label-sm bg-status-info text-white px-2 py-0.5 rounded font-semibold">Active Dose</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Reversible Acetylcholinesterase Inhibitor for symptomatic management of Alzheimer's &amp; MCI.</p>
+</div>
+<!-- Critical Alerts List -->
+<div class="mt-space-md space-y-space-sm">
+<div class="p-3 rounded-lg bg-badge-red-bg/40 flex items-start gap-2 text-error">
+<span class="material-symbols-outlined text-[18px] flex-shrink-0 mt-0.5">report_problem</span>
+<div class="font-label-md text-label-md">
+<strong class="font-title-sm text-title-sm">Bradycardia Risk:</strong> May induce vagotonic effects on heart rate. Concomitant use with Metoprolol requires systolic BP &gt; 100 and HR &gt; 60.
+            </div>
+</div>
+<div class="p-3 rounded-lg bg-surface-slate flex items-start gap-2 text-on-surface">
+<span class="material-symbols-outlined text-primary text-[18px] flex-shrink-0 mt-0.5">food_bank</span>
+<div class="font-label-md text-label-md">
+<strong class="font-title-sm text-title-sm">Food Directive:</strong> Best administered with mid-day meal or snack to minimize GI nausea and cholinergic spasms.
+            </div>
+</div>
+<div class="p-3 rounded-lg bg-surface-slate flex items-start gap-2 text-on-surface">
+<span class="material-symbols-outlined text-tertiary text-[18px] flex-shrink-0 mt-0.5">inventory_2</span>
+<div class="font-label-md text-label-md">
+<strong class="font-title-sm text-title-sm">Storage &amp; Handling:</strong> Blister-packed oral disintegrating tablet. Keep dry; peel foil backing carefully; do not push through foil.
+            </div>
+</div>
+</div>
+<!-- Real-Time Barcode Scanner Verification Module -->
+<div class="mt-space-lg p-space-md rounded-xl bg-sidebar-navy text-white">
+<div class="flex items-center justify-between mb-2">
+<span class="font-title-sm text-title-sm text-slate-200 flex items-center gap-1.5">
+<span class="material-symbols-outlined text-status-success text-[18px]">qr_code_scanner</span>
+              2D Barcode Verification
+            </span>
+<span class="w-2 h-2 rounded-full bg-status-success animate-ping"></span>
+</div>
+<p class="font-body-md text-body-md text-slate-300 text-xs">Scan pharmacy unit-dose blister barcode before offering tablet to patient.</p>
+<div class="mt-3 flex items-center gap-2">
+<div class="flex-1 bg-sidebar-surface rounded-lg px-3 py-2 text-slate-400 font-mono font-label-md text-label-md flex items-center justify-between">
+<span>SCAN PENDING...</span>
+<span class="material-symbols-outlined text-slate-500 text-[18px]">barcode</span>
+</div>
+<button class="px-3 py-2 rounded-lg bg-primary-container text-white font-title-sm text-title-sm hover:bg-primary transition-all shadow-sm">
+              Scan
+            </button>
+</div>
+</div>
+<!-- Pharmacy & Prescriber Quick Contacts -->
+<div class="mt-space-lg pt-space-md border-t-0 bg-surface-slate p-space-md rounded-xl space-y-2">
+<div class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Dispensing Pharmacy</div>
+<div class="flex items-center justify-between text-on-surface">
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm">Guardian Institutional Rx #441</span>
+<span class="font-label-md text-label-md text-on-surface-variant font-mono">Rx #99281-01 • (813) 555-0199</span>
+</div>
+<button aria-label="Call Pharmacy" class="p-2 rounded-lg bg-surface-clinical text-primary hover:bg-surface-container shadow-sm">
+<span class="material-symbols-outlined text-[18px]">phone</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- STICKY BOTTOM BAR FOR PHARMACIST & SUPERVISORY RN DIGITAL SIGN-OFF -->
+<div class="fixed bottom-0 left-64 right-0 z-40 bg-surface-clinical/95 backdrop-blur-xl shadow-xl px-gutter-md py-3 transition-all">
+<div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-space-md">
+<!-- Summary Counts & Attestation Statement -->
+<div class="flex items-center gap-space-md min-w-0">
+<!-- Live Shift Pill Summary -->
+<div class="hidden xl:flex items-center gap-2 flex-shrink-0">
+<div class="px-3 py-1 rounded-lg bg-surface-slate flex items-center gap-2">
+<span class="font-label-sm text-label-sm text-outline">Active Shift:</span>
+<span class="font-title-sm text-title-sm text-on-surface">4 Prescribed</span>
+<span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
+<span class="font-title-sm text-title-sm text-status-success font-semibold">2 Given</span>
+<span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
+<span class="font-title-sm text-title-sm text-status-warning font-semibold">1 Pending</span>
+<span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
+<span class="font-title-sm text-title-sm text-error font-semibold">0 Missed</span>
+</div>
+</div>
+<!-- Regulatory Attestation Disclaimer -->
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2 text-on-surface font-title-sm text-title-sm truncate">
+<span class="material-symbols-outlined text-tertiary text-[18px] flex-shrink-0">verified_user</span>
+<span>Miriam Ortiz, RN, BSN • Lic #RN-94021</span>
+<span class="px-2 py-0.5 rounded bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-mono">FIPS 140-2 Token Active</span>
+</div>
+<p class="font-body-md text-body-md text-outline text-xs truncate max-w-2xl">
+            "I certify under Florida AHCA Rule 59A-8.0095 that the medications documented have been administered or accounted for in strict accordance with active physician orders."
+          </p>
+</div>
+</div>
+<!-- Action CTA Buttons -->
+<div class="flex items-center gap-space-sm flex-shrink-0">
+<button class="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-lg bg-surface-slate text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-title-sm text-title-sm transition-all shadow-sm">
+<span class="material-symbols-outlined text-[18px]">contact_support</span>
+<span>Flag Rx Query</span>
+</button>
+<button class="px-3 py-2 rounded-lg bg-surface-slate text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-title-sm text-title-sm transition-all shadow-sm">
+          Save Draft
+        </button>
+<button class="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-on-primary font-title-sm text-title-sm hover:bg-surface-tint active:scale-95 transition-all shadow-md">
+<span class="material-symbols-outlined text-[18px]">lock</span>
+<span>Affix Signature &amp; Lock Shift eMAR</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- INTERACTIVE BEHAVIOR SCRIPT -->
+<script>
+  (function() {
+    const adminBtn = document.getElementById('admin-checkbox-btn');
+    if (adminBtn) {
+      let completed = false;
+      adminBtn.addEventListener('click', function() {
+        completed = !completed;
+        if (completed) {
+          adminBtn.className = 'w-7 h-7 rounded-lg bg-status-success text-white flex items-center justify-center shadow-sm transition-all';
+          adminBtn.innerHTML = '<span class="material-symbols-outlined text-[20px]">check</span>';
+        } else {
+          adminBtn.className = 'w-7 h-7 rounded-lg bg-surface-clinical shadow-sm flex items-center justify-center text-primary hover:bg-primary-container hover:text-white transition-all';
+          adminBtn.innerHTML = '<span class="material-symbols-outlined text-[20px]">check_box_outline_blank</span>';
+        }
+      });
+    }
+  })();
+</script></main></div></body></html>

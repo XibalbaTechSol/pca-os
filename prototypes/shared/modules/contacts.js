@@ -2,6 +2,40 @@
 // Provides centralized directory of Clients, Caregivers/PCWs, Ordering Physicians, and County Case Workers with labels, linking, and add-contact workflow.
 import { icon } from "../icons.js";
 import { getOSState, updateOSState } from "../os-state.js";
+import { apiClient, showToast } from "../api-client.js";
+
+let _contactsHydrated = false;
+let _contactsSource = "local";
+
+function mapApiContact(c) {
+  const catMap = {
+    Physician: "Physicians",
+    Payer: "County & Payers",
+    Regulatory: "County & Payers",
+    Hospital: "Physicians",
+    Caregiver: "Caregivers",
+    Client: "Clients",
+  };
+  const cat = catMap[c.category] || c.category || "County & Payers";
+  return {
+    id: c.id,
+    name: c.name || "Unknown Contact",
+    category: cat,
+    role: c.role || c.organization || c.category || "Directory Contact",
+    medicaidId: c.organization || c.id || "",
+    phone: c.phone || "",
+    email: c.email || "",
+    fax: c.fax || "",
+    address: c.address || "",
+    primaryCare: c.organization || "MongoDB Atlas Directory",
+    assignedWorker: c.notes || "Synced from Atlas",
+    status: "Atlas Synced",
+    statusVariant: "success",
+    labels: [cat, c.organization || "MongoDB Atlas"].filter(Boolean),
+    linkedContactIds: [],
+    _fromApi: true,
+  };
+}
 
 const DEFAULT_CONTACTS = [
   {
@@ -166,7 +200,7 @@ export default {
   shortLabel: "Clinical Rolodex · Labels, Linking & Care Circles",
   icon: "idcard",
   badge: "Directory",
-  category: "Clinical & Care",
+  category: "Scheduling & Intake",
   render(container, ctx = {}) {
     const s = getOSState();
     if (!s.contactsState) {
@@ -178,6 +212,36 @@ export default {
         showAddWorkflow: false,
         activeLinkingContactId: null,
       };
+    }
+
+    // Hydrate live directory contacts from MongoDB Atlas once per session
+    if (!_contactsHydrated) {
+      _contactsHydrated = true;
+      apiClient.contacts.list().then((rows) => {
+        if (Array.isArray(rows) && rows.length) {
+          _contactsSource = "MongoDB Atlas";
+          updateOSState((draft) => {
+            if (!draft.contactsState) {
+              draft.contactsState = {
+                contacts: [...DEFAULT_CONTACTS],
+                filterCategory: "All",
+                filterLabel: "All",
+                searchQuery: "",
+                showAddWorkflow: false,
+                activeLinkingContactId: null,
+              };
+            }
+            const existingIds = new Set(draft.contactsState.contacts.map((x) => x.id));
+            const existingNames = new Set(draft.contactsState.contacts.map((x) => (x.name || "").toLowerCase()));
+            rows.forEach((row) => {
+              if (!existingIds.has(row.id) && !existingNames.has((row.name || "").toLowerCase())) {
+                draft.contactsState.contacts.push(mapApiContact(row));
+              }
+            });
+          });
+          if (container.isConnected) this.render(container, ctx);
+        }
+      }).catch(() => {});
     }
 
     const { contacts, filterCategory, filterLabel, searchQuery, showAddWorkflow, activeLinkingContactId } = s.contactsState;
@@ -214,14 +278,14 @@ export default {
     container.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:14px;width:100%">
         <!-- Top Banner -->
-        <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
+        <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0)">
           <div class="row between" style="flex-wrap:wrap;gap:10px">
             <div>
               <span class="badge-ai">${icon("idcard")} Master Clinical Contacts &amp; Labeled Care Circles</span>
-              <h2 style="margin:4px 0 2px;font-size:1.25rem;color:var(--nord0,#2e3440)">
+              <h2 style="margin:4px 0 2px;font-size:1.25rem;color:var(--nord0,#101828)">
                 Care Team Directory · ${contacts.length} Linked Clinical Records
               </h2>
-              <p class="muted" style="margin:0;font-size:.78rem;color:var(--nord3,#4c566a)">
+              <p class="muted" style="margin:0;font-size:.78rem;color:var(--nord3,#667085)">
                 Clinical taxonomy, cross-contact relationship linking (Clients ↔ PCWs ↔ Ordering Physicians ↔ ADRC Case Managers), and instant multi-channel dispatch.
               </p>
             </div>
@@ -230,6 +294,7 @@ export default {
                 ${icon("plus")}&nbsp;Add Contact Workflow
               </nord-button>
               <nord-badge variant="success">HIPAA BAA Verified</nord-badge>
+              <nord-badge variant="${_contactsSource === "MongoDB Atlas" ? "success" : "neutral"}">${_contactsSource}</nord-badge>
             </div>
           </div>
         </nord-card>
@@ -238,11 +303,11 @@ export default {
         ${
           showAddWorkflow
             ? `
-          <nord-card padding="l" style="background:#ffffff;border:2px solid var(--nord10,#5e81ac);box-shadow:0 8px 24px rgba(46,52,64,0.12);border-radius:10px" id="add-contact-workflow-panel">
-            <div class="row between" style="margin-bottom:14px;border-bottom:1px solid var(--nord4,#e5e9f0);padding-bottom:10px">
+          <nord-card padding="l" style="background:#ffffff;border:2px solid var(--nord10,#1570EF);box-shadow:0 8px 24px rgba(46,52,64,0.12);border-radius:10px" id="add-contact-workflow-panel">
+            <div class="row between" style="margin-bottom:14px;border-bottom:1px solid var(--nord4,#EAECF0);padding-bottom:10px">
               <div class="row" style="gap:8px;align-items:center">
                 <span class="badge-ai">${icon("plus")} Multi-Step Add Contact Workflow</span>
-                <strong style="font-size:1.1rem;color:var(--nord0,#2e3440)">Register New Care Team Member</strong>
+                <strong style="font-size:1.1rem;color:var(--nord0,#101828)">Register New Care Team Member</strong>
               </div>
               <nord-button size="s" variant="plain" id="btn-close-add-workflow">Cancel</nord-button>
             </div>
@@ -251,8 +316,8 @@ export default {
               <!-- Step 1: Category & Role -->
               <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
                 <div>
-                  <label style="font-size:.76rem;font-weight:700;color:var(--nord1,#3b4252);display:block;margin-bottom:4px">Category *</label>
-                  <select id="new-cat" class="nr-input" style="width:100%;padding:7px 10px;border-radius:6px;border:1px solid var(--nord4,#d8dee9);font-size:.78rem">
+                  <label style="font-size:.76rem;font-weight:700;color:var(--nord1,#344054);display:block;margin-bottom:4px">Category *</label>
+                  <select id="new-cat" class="nr-input" style="width:100%;padding:7px 10px;border-radius:6px;border:1px solid var(--nord4,#EAECF0);font-size:.78rem">
                     <option value="Clients">Clients</option>
                     <option value="Caregivers" selected>Caregivers (PCW / CNA / RN)</option>
                     <option value="Physicians">Physicians (MD / DO / NP)</option>
@@ -260,50 +325,50 @@ export default {
                   </select>
                 </div>
                 <div>
-                  <label style="font-size:.76rem;font-weight:700;color:var(--nord1,#3b4252);display:block;margin-bottom:4px">Role / Clinical Title *</label>
-                  <input id="new-role" class="nr-input" required placeholder="e.g. Lead PCW / Attending MD / ADRC Case Mgr" style="width:100%;padding:7px 10px;border-radius:6px;border:1px solid var(--nord4,#d8dee9);font-size:.78rem" />
+                  <label style="font-size:.76rem;font-weight:700;color:var(--nord1,#344054);display:block;margin-bottom:4px">Role / Clinical Title *</label>
+                  <input id="new-role" class="nr-input" required placeholder="e.g. Lead PCW / Attending MD / ADRC Case Mgr" style="width:100%;padding:7px 10px;border-radius:6px;border:1px solid var(--nord4,#EAECF0);font-size:.78rem" />
                 </div>
               </div>
 
               <!-- Step 2: Demographics -->
               <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">
                 <div>
-                  <label style="font-size:.76rem;font-weight:700;color:var(--nord1,#3b4252);display:block;margin-bottom:4px">Full Name *</label>
-                  <input id="new-name" class="nr-input" required placeholder="First & Last Name" style="width:100%;padding:7px 10px;border-radius:6px;border:1px solid var(--nord4,#d8dee9);font-size:.78rem" />
+                  <label style="font-size:.76rem;font-weight:700;color:var(--nord1,#344054);display:block;margin-bottom:4px">Full Name *</label>
+                  <input id="new-name" class="nr-input" required placeholder="First & Last Name" style="width:100%;padding:7px 10px;border-radius:6px;border:1px solid var(--nord4,#EAECF0);font-size:.78rem" />
                 </div>
                 <div>
-                  <label style="font-size:.76rem;font-weight:700;color:var(--nord1,#3b4252);display:block;margin-bottom:4px">Phone Number *</label>
-                  <input id="new-phone" class="nr-input" required placeholder="+1-414-555-0100" style="width:100%;padding:7px 10px;border-radius:6px;border:1px solid var(--nord4,#d8dee9);font-size:.78rem" />
+                  <label style="font-size:.76rem;font-weight:700;color:var(--nord1,#344054);display:block;margin-bottom:4px">Phone Number *</label>
+                  <input id="new-phone" class="nr-input" required placeholder="+1-414-555-0100" style="width:100%;padding:7px 10px;border-radius:6px;border:1px solid var(--nord4,#EAECF0);font-size:.78rem" />
                 </div>
                 <div>
-                  <label style="font-size:.76rem;font-weight:700;color:var(--nord1,#3b4252);display:block;margin-bottom:4px">Medicaid MID / NPI / Staff ID</label>
-                  <input id="new-mid" class="nr-input" placeholder="e.g. 4490129999 or NPI" style="width:100%;padding:7px 10px;border-radius:6px;border:1px solid var(--nord4,#d8dee9);font-size:.78rem" />
+                  <label style="font-size:.76rem;font-weight:700;color:var(--nord1,#344054);display:block;margin-bottom:4px">Medicaid MID / NPI / Staff ID</label>
+                  <input id="new-mid" class="nr-input" placeholder="e.g. 4490129999 or NPI" style="width:100%;padding:7px 10px;border-radius:6px;border:1px solid var(--nord4,#EAECF0);font-size:.78rem" />
                 </div>
               </div>
 
               <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
                 <div>
-                  <label style="font-size:.76rem;font-weight:700;color:var(--nord1,#3b4252);display:block;margin-bottom:4px">Email Address</label>
-                  <input id="new-email" type="email" class="nr-input" placeholder="name@organization.org" style="width:100%;padding:7px 10px;border-radius:6px;border:1px solid var(--nord4,#d8dee9);font-size:.78rem" />
+                  <label style="font-size:.76rem;font-weight:700;color:var(--nord1,#344054);display:block;margin-bottom:4px">Email Address</label>
+                  <input id="new-email" type="email" class="nr-input" placeholder="name@organization.org" style="width:100%;padding:7px 10px;border-radius:6px;border:1px solid var(--nord4,#EAECF0);font-size:.78rem" />
                 </div>
                 <div>
-                  <label style="font-size:.76rem;font-weight:700;color:var(--nord1,#3b4252);display:block;margin-bottom:4px">eFax Number (Optional)</label>
-                  <input id="new-fax" class="nr-input" placeholder="+1-414-555-0101" style="width:100%;padding:7px 10px;border-radius:6px;border:1px solid var(--nord4,#d8dee9);font-size:.78rem" />
+                  <label style="font-size:.76rem;font-weight:700;color:var(--nord1,#344054);display:block;margin-bottom:4px">eFax Number (Optional)</label>
+                  <input id="new-fax" class="nr-input" placeholder="+1-414-555-0101" style="width:100%;padding:7px 10px;border-radius:6px;border:1px solid var(--nord4,#EAECF0);font-size:.78rem" />
                 </div>
               </div>
 
               <!-- Step 3: Labels & Tags -->
               <div>
-                <label style="font-size:.76rem;font-weight:700;color:var(--nord1,#3b4252);display:block;margin-bottom:4px">Clinical Labels &amp; Badges (Comma-separated)</label>
-                <input id="new-labels" class="nr-input" placeholder="e.g. Lead PCW, DOJ Cleared, EVV Verified, Bilingual (ES)" value="DOJ Cleared, EVV Verified" style="width:100%;padding:7px 10px;border-radius:6px;border:1px solid var(--nord4,#d8dee9);font-size:.78rem" />
+                <label style="font-size:.76rem;font-weight:700;color:var(--nord1,#344054);display:block;margin-bottom:4px">Clinical Labels &amp; Badges (Comma-separated)</label>
+                <input id="new-labels" class="nr-input" placeholder="e.g. Lead PCW, DOJ Cleared, EVV Verified, Bilingual (ES)" value="DOJ Cleared, EVV Verified" style="width:100%;padding:7px 10px;border-radius:6px;border:1px solid var(--nord4,#EAECF0);font-size:.78rem" />
               </div>
 
               <!-- Step 4: Link Related Contacts -->
               <div>
-                <label style="font-size:.76rem;font-weight:700;color:var(--nord1,#3b4252);display:block;margin-bottom:4px">Link to Existing Contacts (Care Circle)</label>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;max-height:110px;overflow-y:auto;padding:8px;border:1px solid var(--nord4,#d8dee9);border-radius:6px;background:var(--nord6,#eceff4)">
+                <label style="font-size:.76rem;font-weight:700;color:var(--nord1,#344054);display:block;margin-bottom:4px">Link to Existing Contacts (Care Circle)</label>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;max-height:110px;overflow-y:auto;padding:8px;border:1px solid var(--nord4,#EAECF0);border-radius:6px;background:var(--nord6,#F9FAFB)">
                   ${contacts.map((c) => `
-                    <label style="display:inline-flex;align-items:center;gap:4px;font-size:.74rem;background:#fff;padding:3px 8px;border-radius:4px;border:1px solid var(--nord5,#e5e9f0);cursor:pointer">
+                    <label style="display:inline-flex;align-items:center;gap:4px;font-size:.74rem;background:#fff;padding:3px 8px;border-radius:4px;border:1px solid var(--nord5,#EAECF0);cursor:pointer">
                       <input type="checkbox" name="link-contact" value="${c.id}" />
                       <strong>${c.name}</strong> (${c.role.split(" ")[0]})
                     </label>
@@ -328,10 +393,10 @@ export default {
         ${
           activeLinkingContactId
             ? `
-          <nord-card padding="m" style="background:rgba(94, 129, 172, 0.08);border:2px dashed var(--nord10,#5e81ac);border-radius:8px">
+          <nord-card padding="m" style="background:rgba(94, 129, 172, 0.08);border:2px dashed var(--nord10,#1570EF);border-radius:8px">
             <div class="row between" style="margin-bottom:8px">
               <div>
-                <strong style="color:var(--nord10,#5e81ac);font-size:.92rem">
+                <strong style="color:var(--nord10,#1570EF);font-size:.92rem">
                   Link Contact to: ${contacts.find((c) => c.id === activeLinkingContactId)?.name}
                 </strong>
                 <p class="muted" style="margin:2px 0 0;font-size:.74rem">Select an existing care team member to establish a mutual link.</p>
@@ -353,18 +418,18 @@ export default {
         }
 
         <!-- Search Bar and Category & Label Filter Strips -->
-        <nord-card padding="s" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
+        <nord-card padding="s" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0)">
           <div style="display:flex;flex-direction:column;gap:10px">
             <div class="row between" style="flex-wrap:wrap;gap:10px">
               <!-- Search input -->
               <div style="flex:1;min-width:260px;position:relative">
-                <input id="contacts-search-input" class="nr-input" value="${searchQuery}" placeholder="Search by name, role, phone, NPI, or label (e.g. 'VIP', 'EVV', 'DOJ')..." style="width:100%;font-size:.78rem;padding:7px 10px;border-radius:6px;border:1px solid var(--nord4,#d8dee9);background:#fff" />
+                <input id="contacts-search-input" class="nr-input" value="${searchQuery}" placeholder="Search by name, role, phone, NPI, or label (e.g. 'VIP', 'EVV', 'DOJ')..." style="width:100%;font-size:.78rem;padding:7px 10px;border-radius:6px;border:1px solid var(--nord4,#EAECF0);background:#fff" />
               </div>
 
               <!-- Category Pills -->
               <div class="row" style="gap:6px;flex-wrap:wrap">
                 ${categories.map((cat) => `
-                  <button type="button" class="nr-cat-pill" data-cat="${cat}" style="padding:5px 12px;border-radius:999px;font-size:.74rem;font-weight:600;border:1px solid ${cat === filterCategory ? "var(--nord10,#5e81ac)" : "var(--nord4,#d8dee9)"};background:${cat === filterCategory ? "var(--nord10,#5e81ac)" : "#ffffff"};color:${cat === filterCategory ? "#ffffff" : "var(--nord0,#2e3440)"};cursor:pointer;transition:all 0.15s">
+                  <button type="button" class="nr-cat-pill" data-cat="${cat}" style="padding:5px 12px;border-radius:999px;font-size:.74rem;font-weight:600;border:1px solid ${cat === filterCategory ? "var(--nord10,#1570EF)" : "var(--nord4,#EAECF0)"};background:${cat === filterCategory ? "var(--nord10,#1570EF)" : "#ffffff"};color:${cat === filterCategory ? "#ffffff" : "var(--nord0,#101828)"};cursor:pointer;transition:all 0.15s">
                     ${cat} (${cat === "All" ? contacts.length : contacts.filter((c) => c.category === cat).length})
                   </button>
                 `).join("")}
@@ -372,10 +437,10 @@ export default {
             </div>
 
             <!-- Labels Filter Strip -->
-            <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center;padding-top:6px;border-top:1px dashed var(--nord4,#e5e9f0)">
-              <span style="font-size:.7rem;font-weight:700;color:var(--nord3,#4c566a);text-transform:uppercase;letter-spacing:.04em">Filter by Label:</span>
+            <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center;padding-top:6px;border-top:1px dashed var(--nord4,#EAECF0)">
+              <span style="font-size:.7rem;font-weight:700;color:var(--nord3,#667085);text-transform:uppercase;letter-spacing:.04em">Filter by Label:</span>
               ${popularLabels.map((lbl) => `
-                <button type="button" class="nr-label-pill" data-label="${lbl}" style="padding:3px 9px;border-radius:6px;font-size:.69rem;font-weight:600;border:1px solid ${lbl === filterLabel ? "var(--nord9,#81a1c1)" : "var(--nord4,#d8dee9)"};background:${lbl === filterLabel ? "var(--nord1,#3b4252)" : "var(--nord6,#eceff4)"};color:${lbl === filterLabel ? "#ffffff" : "var(--nord1,#3b4252)"};cursor:pointer">
+                <button type="button" class="nr-label-pill" data-label="${lbl}" style="padding:3px 9px;border-radius:6px;font-size:.69rem;font-weight:600;border:1px solid ${lbl === filterLabel ? "var(--nord9,#175CD3)" : "var(--nord4,#EAECF0)"};background:${lbl === filterLabel ? "var(--nord1,#344054)" : "var(--nord6,#F9FAFB)"};color:${lbl === filterLabel ? "#ffffff" : "var(--nord1,#344054)"};cursor:pointer">
                   ${lbl}
                 </button>
               `).join("")}
@@ -388,16 +453,16 @@ export default {
           ${filtered.map((c) => {
             const linked = getLinkedContacts(c);
             return `
-            <nord-card padding="m" style="border:1px solid var(--nord4,#d8dee9);border-radius:8px;background:#ffffff;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 1px 3px rgba(46,52,64,0.05)">
+            <nord-card padding="m" style="border:1px solid var(--nord4,#EAECF0);border-radius:8px;background:#ffffff;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 1px 3px rgba(46,52,64,0.05)">
               <div>
                 <div class="row between" style="margin-bottom:6px">
                   <div class="row" style="gap:8px">
-                    <div style="width:38px;height:38px;border-radius:50%;background:var(--nord5,#e5e9f0);color:var(--nord10,#5e81ac);display:grid;place-items:center;font-weight:700;font-size:.85rem;border:1px solid var(--nord4,#d8dee9)">
+                    <div style="width:38px;height:38px;border-radius:50%;background:var(--nord5,#EAECF0);color:var(--nord10,#1570EF);display:grid;place-items:center;font-weight:700;font-size:.85rem;border:1px solid var(--nord4,#EAECF0)">
                       ${c.name.split(" ").map((n) => n[0]).slice(0, 2).join("")}
                     </div>
                     <div>
-                      <strong style="font-size:.9rem;display:block;line-height:1.2;color:var(--nord0,#2e3440)">${c.name}</strong>
-                      <span class="muted" style="font-size:.72rem;color:var(--nord3,#4c566a)">${c.role}</span>
+                      <strong style="font-size:.9rem;display:block;line-height:1.2;color:var(--nord0,#101828)">${c.name}</strong>
+                      <span class="muted" style="font-size:.72rem;color:var(--nord3,#667085)">${c.role}</span>
                     </div>
                   </div>
                   <nord-badge variant="${c.statusVariant || "neutral"}">${c.status}</nord-badge>
@@ -406,7 +471,7 @@ export default {
                 <!-- Labels Row -->
                 <div style="display:flex;gap:4px;flex-wrap:wrap;margin:8px 0 6px">
                   ${(c.labels || []).map((l) => `
-                    <span class="nr-card-label" data-card-label="${l}" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:.65rem;font-weight:600;background:var(--nord6,#eceff4);color:var(--nord1,#3b4252);border:1px solid var(--nord4,#d8dee9);cursor:pointer" title="Click to filter by ${l}">
+                    <span class="nr-card-label" data-card-label="${l}" style="display:inline-block;padding:2px 7px;border-radius:4px;font-size:.65rem;font-weight:600;background:var(--nord6,#F9FAFB);color:var(--nord1,#344054);border:1px solid var(--nord4,#EAECF0);cursor:pointer" title="Click to filter by ${l}">
                       #${l}
                     </span>
                   `).join("")}
@@ -415,8 +480,8 @@ export default {
                 <!-- LINKED CONTACTS ROW -->
                 <div style="padding:6px 8px;background:rgba(94, 129, 172, 0.05);border-radius:6px;border:1px solid rgba(94, 129, 172, 0.15);margin:6px 0;font-size:.72rem">
                   <div class="row between" style="margin-bottom:4px">
-                    <span style="font-weight:700;color:var(--nord10,#5e81ac)">Linked Care Circle (${linked.length}):</span>
-                    <button type="button" class="nr-start-link-btn" data-link-from="${c.id}" style="border:0;background:transparent;color:var(--nord10,#5e81ac);font-size:.68rem;font-weight:700;cursor:pointer;padding:0">
+                    <span style="font-weight:700;color:var(--nord10,#1570EF)">Linked Care Circle (${linked.length}):</span>
+                    <button type="button" class="nr-start-link-btn" data-link-from="${c.id}" style="border:0;background:transparent;color:var(--nord10,#1570EF);font-size:.68rem;font-weight:700;cursor:pointer;padding:0">
                       + Link Contact
                     </button>
                   </div>
@@ -425,10 +490,10 @@ export default {
                       ? `
                     <div style="display:flex;gap:4px;flex-wrap:wrap">
                       ${linked.map((lc) => `
-                        <span class="nr-jump-linked-contact" data-jump-to="${lc.id}" style="display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:4px;background:#fff;border:1px solid var(--nord4,#d8dee9);cursor:pointer;font-size:.68rem;color:var(--nord0,#2e3440)" title="Jump to ${lc.name}">
-                          <span style="color:var(--nord10,#5e81ac);font-weight:700">${lc.name.split(" ")[0]}</span>
+                        <span class="nr-jump-linked-contact" data-jump-to="${lc.id}" style="display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:4px;background:#fff;border:1px solid var(--nord4,#EAECF0);cursor:pointer;font-size:.68rem;color:var(--nord0,#101828)" title="Jump to ${lc.name}">
+                          <span style="color:var(--nord10,#1570EF);font-weight:700">${lc.name.split(" ")[0]}</span>
                           <span class="muted">(${lc.role.split(" ")[0]})</span>
-                          <span class="nr-unlink-btn" data-unlink-pair="${c.id}:${lc.id}" style="color:var(--nord11,#bf616a);margin-left:3px;font-weight:700" title="Unlink">×</span>
+                          <span class="nr-unlink-btn" data-unlink-pair="${c.id}:${lc.id}" style="color:var(--nord11,#B42318);margin-left:3px;font-weight:700" title="Unlink">×</span>
                         </span>
                       `).join("")}
                     </div>
@@ -437,17 +502,17 @@ export default {
                   }
                 </div>
 
-                <div style="padding:8px;background:var(--nord6,#eceff4);border-radius:6px;font-size:.74rem;line-height:1.45;margin:6px 0;display:flex;flex-direction:column;gap:3px;border:1px solid var(--nord5,#e5e9f0)">
-                  <div><strong style="color:var(--nord1,#3b4252)">ID / NPI:</strong> <span class="tnum" style="font-weight:600">${c.medicaidId}</span></div>
-                  <div><strong style="color:var(--nord1,#3b4252)">Phone:</strong> <span class="tnum">${c.phone}</span></div>
-                  ${c.fax ? `<div><strong style="color:var(--nord1,#3b4252)">eFax:</strong> <span class="tnum">${c.fax}</span></div>` : ""}
-                  <div><strong style="color:var(--nord1,#3b4252)">Email:</strong> <span style="color:var(--nord10,#5e81ac)">${c.email}</span></div>
-                  <div class="muted"><strong style="color:var(--nord1,#3b4252)">Location:</strong> ${c.address}</div>
+                <div style="padding:8px;background:var(--nord6,#F9FAFB);border-radius:6px;font-size:.74rem;line-height:1.45;margin:6px 0;display:flex;flex-direction:column;gap:3px;border:1px solid var(--nord5,#EAECF0)">
+                  <div><strong style="color:var(--nord1,#344054)">ID / NPI:</strong> <span class="tnum" style="font-weight:600">${c.medicaidId}</span></div>
+                  <div><strong style="color:var(--nord1,#344054)">Phone:</strong> <span class="tnum">${c.phone}</span></div>
+                  ${c.fax ? `<div><strong style="color:var(--nord1,#344054)">eFax:</strong> <span class="tnum">${c.fax}</span></div>` : ""}
+                  <div><strong style="color:var(--nord1,#344054)">Email:</strong> <span style="color:var(--nord10,#1570EF)">${c.email}</span></div>
+                  <div class="muted"><strong style="color:var(--nord1,#344054)">Location:</strong> ${c.address}</div>
                 </div>
               </div>
 
               <!-- Action Bar -->
-              <div class="row" style="gap:6px;border-top:1px solid var(--nord4,#e5e9f0);padding-top:8px;margin-top:6px;flex-wrap:wrap">
+              <div class="row" style="gap:6px;border-top:1px solid var(--nord4,#EAECF0);padding-top:8px;margin-top:6px;flex-wrap:wrap">
                 <nord-button size="s" data-action-call="${c.phone}" title="Call ${c.name}">
                   ${icon("phone")}&nbsp;Call
                 </nord-button>
@@ -465,6 +530,11 @@ export default {
                 ${c.category === "Clients" ? `
                   <nord-button size="s" variant="primary" data-action-ehr="${c.id}" title="View Patient Chart">
                     ${icon("vitals")}&nbsp;EHR
+                  </nord-button>
+                ` : ""}
+                ${c._fromApi ? `
+                  <nord-button size="s" variant="plain" data-action-delete-contact="${c.id}" title="Delete Contact from Atlas" style="color:#B42318">
+                    Delete
                   </nord-button>
                 ` : ""}
               </div>
@@ -692,9 +762,47 @@ export default {
         updateOSState((draft) => {
           draft.contactsState = s.contactsState;
         });
+        apiClient.contacts.create({
+          name,
+          category: cat === "Physicians" ? "Physician" : cat === "County & Payers" ? "Payer" : cat === "Caregivers" ? "Caregiver" : "Client",
+          role,
+          organization: mid,
+          phone,
+          fax,
+          email,
+          address: newContact.address,
+          notes: labels.join(", "),
+        }).then((res) => {
+          if (res && res.id) {
+            updateOSState((draft) => {
+              const target = draft.contactsState?.contacts?.find((x) => x.id === newId);
+              if (target) {
+                target.id = res.id;
+                target._fromApi = true;
+              }
+            });
+            _contactsSource = res.source === "mongodb" ? "MongoDB Atlas" : "API";
+            if (container.isConnected) this.render(container, ctx);
+          }
+        }).catch(() => showToast(`Saved ${name} locally (API offline).`, "warning"));
         this.render(container, ctx);
       };
     }
+
+    // Delete Atlas-backed contact
+    container.querySelectorAll("[data-action-delete-contact]").forEach((btn) => {
+      btn.onclick = () => {
+        const cid = btn.getAttribute("data-action-delete-contact");
+        apiClient.contacts.remove(cid).then(() => {
+          updateOSState((draft) => {
+            if (draft.contactsState?.contacts) {
+              draft.contactsState.contacts = draft.contactsState.contacts.filter((x) => x.id !== cid);
+            }
+          });
+          if (container.isConnected) this.render(container, ctx);
+        }).catch(() => showToast("Failed to delete contact.", "error"));
+      };
+    });
 
     // Quick action: Call -> switches to voice module
     container.querySelectorAll("[data-action-call]").forEach((b) => {

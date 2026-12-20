@@ -1,114 +1,121 @@
-/* Custom token layer — Official Nord Clinical Theme.
- * High-contrast, pristine medical console aesthetics:
- * Polar Night (Nord Navy), Snow Storm (Crisp White & Grey), Frost (Clinical Ice Blue), Aurora (Compliance Status) */
+/* CareOS Pristine Clinical Design System Tokens
+ * Aligned with prototypes/DESIGN.md:
+ * Canvas Grey (#F9FAFB), Surface White (#FFFFFF), Light Sidebar (#FCFCFD),
+ * Hairline Borders (#EAECF0 / #D0D5DD), Interactive Medical Blue (#1570EF),
+ * and disciplined semantic clinical status colorways.
+ */
+
 :root {
-  /* Official Nord Palette */
-  --nord0: #2e3440;   /* Polar Night - Dark Navy Base */
-  --nord1: #3b4252;   /* Polar Night - Elevated Navy Surface */
-  --nord2: #434c5e;   /* Polar Night - Active/Hover Navy */
-  --nord3: #4c566a;   /* Polar Night - Slate Muted */
-  
-  --nord4: #d8dee9;   /* Snow Storm - Clinical Light Grey Border */
-  --nord5: #e5e9f0;   /* Snow Storm - Soft Grey Surface */
-  --nord6: #eceff4;   /* Snow Storm - Crisp Snow Background */
-  
-  --nord7: #8fbcbb;   /* Frost - Calming Mint Ice */
-  --nord8: #88c0d0;   /* Frost - Medical Ice Blue */
-  --nord9: #81a1c1;   /* Frost - Arctic Glacier Blue */
-  --nord10: #5e81ac;  /* Frost - Deep Clinical Navy Blue */
-  
-  --nord11: #bf616a;  /* Aurora - Clinical Alert / Error Red */
-  --nord12: #d08770;  /* Aurora - Orange Attention */
-  --nord13: #ebcb8b;  /* Aurora - Amber Warning */
-  --nord14: #a3be8c;  /* Aurora - Compliant Verified Green */
-  --nord15: #b48ead;  /* Aurora - Purple Accent */
+  /* CareOS Pristine Clinical Brand Colors */
+  --brand-primary: #1570EF;
+  --brand-primary-hover: #2E90FA;
+  --brand-primary-pressed: #175CD3;
+  --brand-primary-soft: #EFF8FF;
+  --brand-primary-ring: #D1E9FF;
+  --brand-navy-dark: #194185;
+  --brand-slate-rail: #FCFCFD;
+  --brand-slate-elevated: #F2F4F7;
+  --brand-slate-hover: #F9FAFB;
+  --brand-canvas: #F9FAFB;
+  --brand-surface: #FFFFFF;
+  --brand-border: #EAECF0;
+  --brand-border-subtle: #F2F4F7;
+  --brand-border-strong: #D0D5DD;
 
-  /* Semantic Clinical Mappings */
-  --rachel-ai: var(--nord10);            /* #5e81ac Nord Navy Frost */
-  --rachel-ai-bg: rgba(94, 129, 172, 0.12);
-  --clock-ok: var(--nord14);             /* #a3be8c Nord Green */
-  --clock-warn: var(--nord13);           /* #ebcb8b Nord Amber */
-  --clock-crit: var(--nord11);           /* #bf616a Nord Red */
-  --evv-ok: var(--nord14);
-  --evv-drift: var(--nord11);
+  /* Typography Colors */
+  --text-primary: #101828;
+  --text-secondary: #475467;
+  --text-label: #344054;
+  --text-muted: #667085;
+  --text-subtle: #98A2B3;
+  --text-inverse: #FFFFFF;
 
-  --n-color-accent: var(--nord10);
-  --n-color-text: var(--nord0);
-  --n-color-text-weaker: var(--nord3);
-  --n-color-border: var(--nord4);
-  --n-color-background: var(--nord6);
-  --n-color-surface: #ffffff;
-  --n-color-surface-hover: var(--nord5);
-  --n-color-surface-raised: var(--nord5);
-}
+  /* Semantic Clinical Status Color Tokens */
+  --st-in-progress-bg: #FFFAEB;
+  --st-in-progress-text: #B54708;
+  --st-in-progress-border: #FEDF89;
 
-/* AI / Rachel badge — a violet companion to nord-badge */
-.badge-ai {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  border-radius: var(--n-border-radius, 4px);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--rachel-ai);
-  background: var(--rachel-ai-bg);
-  border: 1px solid color-mix(in srgb, var(--rachel-ai) 45%, transparent);
-  /* Wrap long header pills instead of forcing horizontal overflow; short
-   * identity chips still fit on one line. */
-  white-space: normal;
-  max-width: 100%;
-}
-.badge-ai svg { width: 11px; height: 11px; }
+  --st-in-review-bg: #ECFDF3;
+  --st-in-review-text: #027A48;
+  --st-in-review-border: #A6F4C5;
 
-/* Rachel strip — persistent "what the agent just automated" banner */
-.rachel-strip {
-  display: flex;
-  align-items: center;
-  gap: var(--n-space-m, 12px);
-  padding: var(--n-space-s, 8px) var(--n-space-m, 12px);
-  border: 1px solid color-mix(in srgb, var(--rachel-ai) 30%, transparent);
-  border-left: 3px solid var(--rachel-ai);
-  border-radius: var(--n-border-radius, 4px);
-  background: var(--rachel-ai-bg);
-  color: var(--n-color-text, inherit);
-  font-size: 0.8125rem;
-}
-.rachel-strip .rachel-action { flex: 1; }
-.rachel-strip a { color: var(--rachel-ai); font-weight: 600; text-decoration: none; }
-.rachel-strip a:hover { text-decoration: underline; }
+  --st-completed-bg: #EFF8FF;
+  --st-completed-text: #175CD3;
+  --st-completed-border: #B2DDFF;
 
-/* Compliance clock — color scales with hours left (set via data-state in app.js) */
-.compliance-clock { font-variant-numeric: tabular-nums; font-weight: 600; }
-.compliance-clock[data-state="ok"]   { color: var(--clock-ok); }
-.compliance-clock[data-state="warn"] { color: var(--clock-warn); }
-.compliance-clock[data-state="crit"] { color: var(--clock-crit); }
+  --st-incomplete-bg: #F2F4F7;
+  --st-incomplete-text: #344054;
+  --st-incomplete-border: #EAECF0;
 
-/* EVV GPS proximity pulse */
-.evv-pulse {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-.evv-pulse .dot {
-  width: 10px; height: 10px; border-radius: 9999px;
-  background: var(--evv-ok);
-  box-shadow: 0 0 0 0 color-mix(in srgb, var(--evv-ok) 60%, transparent);
-  animation: evv-ping 1.6s ease-out infinite;
-}
-.evv-pulse[data-state="drift"] .dot { background: var(--evv-drift); }
-.evv-pulse[data-state="drift"] .dot {
-  box-shadow: 0 0 0 0 color-mix(in srgb, var(--evv-drift) 60%, transparent);
-}
-@keyframes evv-ping {
-  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 0%, transparent); }
-  70%  { box-shadow: 0 0 0 8px transparent; }
-  100% { box-shadow: 0 0 0 0 transparent; }
-}
+  --st-locked-bg: #F4F3FF;
+  --st-locked-text: #5925DC;
+  --st-locked-border: #D9D6FE;
 
-/* mono for clinical identifiers / timers */
-.tnum { font-variant-numeric: tabular-nums; }
+  --st-cancelled-bg: #FEF3F2;
+  --st-cancelled-text: #B42318;
+  --st-cancelled-border: #FECDCA;
+
+  /* Backward Compatibility Mappings for Existing Components */
+  --nord0: #1D2939;
+  --nord1: #344054;
+  --nord2: #475467;
+  --nord3: #667085;
+  --nord4: #D0D5DD;
+  --nord5: #EAECF0;
+  --nord6: #F9FAFB;
+  --nord7: #1570EF;
+  --nord8: #2E90FA;
+  --nord9: #175CD3;
+  --nord10: #1570EF;
+  --nord11: #D92D20;
+  --nord12: #F79009;
+  --nord13: #B54708;
+  --nord14: #067647;
+  --nord15: #3E4784;
+
+  --clock-ok: #12B76A;
+  --clock-warn: #F79009;
+  --clock-crit: #F04438;
+
+  --n-color-accent: #1570EF;
+  --n-color-text: #101828;
+  --n-color-text-weaker: #667085;
+  --n-color-border: #EAECF0;
+  --n-color-background: #F9FAFB;
+  --n-color-surface: #FFFFFF;
+  --n-color-surface-hover: #F2F4F7;
+  --n-color-surface-raised: #F9FAFB;
+  --n-border-radius: 8px;
+  --rachel-ai: #1570EF;
+  --rachel-ai-bg: #EFF8FF;
+
+  /* Design System Aliases */
+  --color-primary: #1570EF;
+  --color-primary-container: #175CD3;
+  --color-secondary: #194185;
+  --color-tertiary: #067647;
+  --color-surface: #FFFFFF;
+  --color-surface-slate: #F9FAFB;
+  --color-surface-muted: #F2F4F7;
+  --color-sidebar-navy: #FCFCFD;
+  --color-sidebar-surface: #FFFFFF;
+  --color-border-subtle: #EAECF0;
+  --color-border-strong: #D0D5DD;
+
+  --color-status-success: #12B76A;
+  --color-status-warning: #F79009;
+  --color-status-alert: #F04438;
+  --color-status-info: #1570EF;
+
+  --badge-teal-bg: #ECFDF3;
+  --badge-teal-text: #027A48;
+  --badge-amber-bg: #FFFAEB;
+  --badge-amber-text: #B54708;
+  --badge-red-bg: #FEF3F2;
+  --badge-red-text: #B42318;
+  --badge-blue-bg: #EFF8FF;
+  --badge-blue-text: #175CD3;
+
+  --font-family-headline: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-family-body: 'Inter', system-ui, -apple-system, sans-serif;
+}

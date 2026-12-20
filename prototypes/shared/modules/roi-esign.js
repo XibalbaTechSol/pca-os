@@ -8,7 +8,7 @@ export default {
   shortLabel: "HIPAA ROI · E-Signatures & Vault Filing",
   icon: "signature",
   badge: "Ed25519",
-  category: "Clinical & Care",
+  category: "Forms & Records",
   render(container, ctx) {
     renderAgencyWorkspace(container, this.tabId, ctx);
   },

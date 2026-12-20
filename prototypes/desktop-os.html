@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head>
+<head><link rel="icon" type="image/svg+xml" href="/shared/favicon.svg">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Personal Care Agency OS — Agency Desktop (Port 7001)</title>
@@ -11,67 +11,66 @@
     html, body { height: 100%; margin: 0; }
     .os { display: flex; height: 100vh; overflow: hidden; }
 
-    /* ---- The ONE navigation rail (Nord Navy & Snow White) ---- */
+    /* ---- The ONE navigation rail (CareOS Pristine Clinical Light Sidebar) ---- */
     .rail {
       width: 256px; flex: 0 0 256px; display: flex; flex-direction: column;
-      border-right: 1px solid var(--nord1, #3b4252);
-      background: var(--nord0, #2e3440);
-      color: var(--nord6, #eceff4);
+      border-right: 1px solid #EAECF0;
+      background: #FCFCFD;
+      color: #344054;
       transition: width 0.22s cubic-bezier(0.4, 0, 0.2, 1);
       position: relative;
     }
     .rail .brand {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 14px 16px; border-bottom: 1px solid rgba(216, 222, 233, 0.1);
+      padding: 14px 16px; border-bottom: 1px solid #EAECF0;
     }
     .rail .brand .brand-info {
       display: flex; align-items: center; gap: 10px; min-width: 0;
     }
     .rail .brand .logo {
       width: 34px; height: 34px; flex: 0 0 auto; border-radius: 8px;
-      display: grid; place-items: center; color: #fff;
-      background: linear-gradient(135deg, var(--nord10, #5e81ac), var(--nord8, #88c0d0));
-      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+      display: grid; place-items: center; color: #1570EF;
+      background: #EFF8FF;
+      border: 1px solid #D1E9FF;
     }
-    .rail .brand .logo svg { width: 19px; height: 19px; }
+    .rail .brand .logo svg { width: 18px; height: 18px; }
     .rail-collapse-btn {
-      width: 28px; height: 28px; border-radius: 6px; border: 1px solid rgba(216, 222, 233, 0.15);
-      background: transparent; color: var(--nord4, #d8dee9); display: grid; place-items: center;
+      width: 28px; height: 28px; border-radius: 6px; border: 1px solid #EAECF0;
+      background: #FFFFFF; color: #667085; display: grid; place-items: center;
       cursor: pointer; padding: 0; flex: 0 0 auto;
     }
-    .rail-collapse-btn:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+    .rail-collapse-btn:hover { background: #F2F4F7; color: #101828; }
     .rail-collapse-btn svg { width: 15px; height: 15px; transition: transform 0.2s; }
 
-    /* Scroll region holds the module nav + the collapsible Switch-app section,
-       so the profile dock below is the SOLE pinned bottom anchor. */
+    /* Scroll region holds the module nav + the collapsible Switch-app section */
     .rail-scroll { flex: 1; overflow-y: auto; min-height: 0; }
     .nav { padding: 10px 8px; }
     .nav-cat-group {
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
     .nav-cat-toggle {
       width: 100%; display: flex; align-items: center; justify-content: space-between;
       padding: 6px 8px; margin: 6px 0 2px; border: 0; border-radius: 6px;
-      background: transparent; color: var(--nord9, #81a1c1);
-      font-size: .64rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+      background: transparent; color: #667085;
+      font-size: .66rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em;
       cursor: pointer; text-align: left; transition: background 0.15s, color 0.15s;
     }
     .nav-cat-toggle:hover {
-      background: rgba(255, 255, 255, 0.06); color: var(--nord8, #88c0d0);
+      background: #F9FAFB; color: #1570EF;
     }
     .nav-cat-toggle .cat-title {
       display: flex; align-items: center; gap: 6px; min-width: 0;
     }
     .nav-cat-toggle .cat-badge {
-      font-size: .58rem; padding: 1px 5px; border-radius: 999px;
-      background: rgba(216, 222, 233, 0.12); color: var(--nord4, #d8dee9); font-weight: 600;
+      font-size: .6rem; padding: 1px 6px; border-radius: 999px;
+      background: #F2F4F7; color: #475467; font-weight: 500;
     }
     .nav-cat-toggle .cat-caret {
       width: 13px; height: 13px; transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-      color: var(--nord3, #4c566a); flex-shrink: 0;
+      color: #98A2B3; flex-shrink: 0;
     }
     .nav-cat-toggle:hover .cat-caret {
-      color: var(--nord8, #88c0d0);
+      color: #1570EF;
     }
     .nav-cat-group.collapsed .cat-caret {
       transform: rotate(-90deg);
@@ -83,29 +82,30 @@
       display: flex; flex-direction: column; gap: 2px;
     }
     .nav-lbl {
-      font-size: .64rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
-      color: var(--nord9, #81a1c1); padding: 10px 10px 6px;
+      font-size: .66rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em;
+      color: #667085; padding: 10px 10px 6px;
     }
     .nav button {
       width: 100%; display: flex; align-items: center; gap: 10px;
-      padding: 9px 10px; margin-bottom: 2px; border: 0; border-radius: 7px;
+      padding: 8px 10px; margin-bottom: 2px; border: 0; border-left: 2px solid transparent; border-radius: 6px;
       background: transparent; cursor: pointer; text-align: left;
-      font: inherit; font-size: .82rem; font-weight: 600; line-height: 1.2;
-      color: var(--nord4, #d8dee9);
+      font: inherit; font-size: .82rem; font-weight: 500; line-height: 1.25;
+      color: #344054; transition: all 0.12s ease;
     }
     .nav button .lbl { flex: 1; min-width: 0; }
-    .nav button svg { width: 17px; height: 17px; color: var(--nord9, #81a1c1); flex: 0 0 auto; }
-    .nav button:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
+    .nav button svg { width: 16px; height: 16px; color: #667085; flex: 0 0 auto; }
+    .nav button:hover { background: #F9FAFB; color: #101828; }
+    .nav button:hover svg { color: #344054; }
     .nav button[aria-current="page"] {
-      background: var(--nord1, #3b4252); color: #ffffff;
-      box-shadow: inset 3px 0 0 var(--nord8, #88c0d0);
+      background: #EFF8FF; color: #1570EF; font-weight: 600;
+      border-left-color: #1570EF;
     }
-    .nav button[aria-current="page"] svg { color: var(--nord8, #88c0d0); }
+    .nav button[aria-current="page"] svg { color: #1570EF; }
     .nav .tag {
-      font-size: .6rem; font-weight: 700; padding: 1px 6px; border-radius: 999px;
-      background: var(--nord2, #434c5e); color: var(--nord4, #d8dee9);
+      font-size: .6rem; font-weight: 600; padding: 1px 6px; border-radius: 999px;
+      background: #F2F4F7; color: #475467;
     }
-    .nav button[aria-current="page"] .tag { background: var(--nord10, #5e81ac); color: #fff; }
+    .nav button[aria-current="page"] .tag { background: #D1E9FF; color: #175CD3; }
 
     /* Collapsed rail state: shrinks to icon dock */
     .rail.collapsed {
@@ -123,44 +123,63 @@
       width: 100%; display: flex; flex-direction: column; align-items: center; margin-bottom: 2px;
     }
     .rail.collapsed .nav-cat-toggle {
-      width: 32px; height: 1px; margin: 8px auto 6px; padding: 0; background: rgba(216, 222, 233, 0.15);
+      width: 32px; height: 1px; margin: 8px auto 6px; padding: 0; background: #EAECF0;
       font-size: 0; overflow: hidden; pointer-events: none; border: 0;
     }
     .rail.collapsed .nav-cat-toggle * { display: none; }
     .rail.collapsed .nav-cat-group.collapsed .cat-items {
       display: flex; flex-direction: column; align-items: center;
     }
+    .rail-filter-wrap {
+      padding: 8px 10px 4px;
+      flex: 0 0 auto;
+    }
+    .rail-filter-input {
+      width: 100%;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid #EAECF0;
+      background: #FFFFFF;
+      color: #101828;
+      font-size: 0.74rem;
+      outline: none;
+      box-sizing: border-box;
+    }
+    .rail-filter-input:focus {
+      border-color: #84CAFF;
+      box-shadow: 0 0 0 2px #D1E9FF;
+    }
+    .rail.collapsed .rail-filter-wrap { display: none; }
     .rail.collapsed .nav-lbl {
-      width: 32px; height: 1px; margin: 8px auto; padding: 0; background: rgba(216, 222, 233, 0.15);
+      width: 32px; height: 1px; margin: 8px auto; padding: 0; background: #EAECF0;
       font-size: 0; overflow: hidden;
     }
     .rail.collapsed .nav button {
-      width: 48px; height: 44px; margin: 2px 0; padding: 0;
+      width: 44px; height: 40px; margin: 2px 0; padding: 0; border-left: 0;
       border-radius: 8px; justify-content: center; position: relative;
     }
     .rail.collapsed .nav button:hover {
-      background: rgba(255, 255, 255, 0.12); color: #ffffff;
+      background: #F2F4F7; color: #101828;
     }
     .rail.collapsed .nav button[aria-current="page"] {
-      background: var(--nord1, #3b4252); color: #ffffff;
-      box-shadow: inset 3px 0 0 var(--nord8, #88c0d0);
+      background: #EFF8FF; color: #1570EF;
     }
     .rail.collapsed .nav button .lbl {
       display: none;
     }
     .rail.collapsed .nav button .tag {
-      display: block; position: absolute; top: 6px; right: 8px;
+      display: block; position: absolute; top: 6px; right: 7px;
       width: 7px; height: 7px; padding: 0; border-radius: 50%;
-      font-size: 0; line-height: 0; background: var(--nord8, #88c0d0);
-      box-shadow: 0 0 4px rgba(136, 192, 208, 0.8);
+      font-size: 0; line-height: 0; background: #1570EF;
     }
     .rail.collapsed .nav button svg {
-      width: 20px; height: 20px;
+      width: 19px; height: 19px;
     }
     /* Switch App Dropdown */
     .app-dropdown-dock {
       position: relative;
-      border-top: 1px solid rgba(216, 222, 233, 0.1);
+      border-top: 1px solid #EAECF0;
       padding: 8px 10px;
       flex-shrink: 0;
     }
@@ -172,24 +191,24 @@
       gap: 10px;
       padding: 0 10px;
       border-radius: 8px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(216, 222, 233, 0.12);
-      color: var(--nord4, #d8dee9);
+      background: #FFFFFF;
+      border: 1px solid #EAECF0;
+      color: #344054;
       cursor: pointer;
-      transition: all 0.18s ease;
+      transition: all 0.15s ease;
       text-align: left;
     }
     .app-dropdown-btn:hover {
-      background: rgba(255, 255, 255, 0.1);
-      border-color: var(--nord8, #88c0d0);
-      color: #ffffff;
+      background: #F9FAFB;
+      border-color: #D0D5DD;
+      color: #101828;
     }
     .app-dropdown-icon {
       width: 24px;
       height: 24px;
       border-radius: 6px;
-      background: rgba(136, 192, 208, 0.15);
-      color: var(--nord8, #88c0d0);
+      background: #EFF8FF;
+      color: #1570EF;
       display: grid;
       place-items: center;
       flex-shrink: 0;
@@ -205,19 +224,19 @@
     .app-dropdown-lbl {
       font-size: 0.62rem;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--nord9, #81a1c1);
-      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #667085;
+      font-weight: 600;
     }
     .app-dropdown-val {
       font-size: 0.78rem;
-      color: #ffffff;
+      color: #101828;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .app-dropdown-chevron {
-      color: var(--nord4, #d8dee9);
+      color: #667085;
       display: grid;
       place-items: center;
       transition: transform 0.2s ease;
@@ -233,10 +252,10 @@
       bottom: calc(100% + 6px);
       left: 8px;
       right: 8px;
-      background: var(--nord0, #2e3440);
-      border: 1px solid var(--nord2, #434c5e);
+      background: #FFFFFF;
+      border: 1px solid #EAECF0;
       border-radius: 10px;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 12px 16px -4px rgba(16, 24, 40, 0.08), 0 4px 6px -2px rgba(16, 24, 40, 0.03);
       padding: 6px;
       z-index: 100;
       flex-direction: column;
@@ -251,16 +270,16 @@
       justify-content: space-between;
       padding: 6px 10px;
       font-size: 0.64rem;
-      font-weight: 700;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--nord9, #81a1c1);
-      border-bottom: 1px solid rgba(216, 222, 233, 0.1);
+      letter-spacing: 0.05em;
+      color: #667085;
+      border-bottom: 1px solid #EAECF0;
       margin-bottom: 2px;
     }
     .app-dropdown-badge {
-      background: rgba(136, 192, 208, 0.2);
-      color: var(--nord8, #88c0d0);
+      background: #EFF8FF;
+      color: #175CD3;
       padding: 1px 6px;
       border-radius: 4px;
       font-size: 0.58rem;
@@ -272,31 +291,31 @@
       padding: 7px 9px;
       border-radius: 7px;
       text-decoration: none;
-      color: var(--nord4, #d8dee9);
-      transition: background 0.15s ease, color 0.15s ease;
+      color: #344054;
+      transition: background 0.12s ease, color 0.12s ease;
     }
     .app-dropdown-item:hover {
-      background: var(--nord1, #3b4252);
-      color: #ffffff;
+      background: #F9FAFB;
+      color: #101828;
     }
     .app-dropdown-item.active {
-      background: rgba(136, 192, 208, 0.12);
-      border-left: 3px solid var(--nord8, #88c0d0);
-      color: #ffffff;
+      background: #EFF8FF;
+      border-left: 2px solid #1570EF;
+      color: #1570EF;
     }
     .app-dropdown-item .item-lead {
       width: 22px;
       height: 22px;
       border-radius: 5px;
-      background: rgba(255, 255, 255, 0.06);
+      background: #F2F4F7;
       display: grid;
       place-items: center;
       flex-shrink: 0;
-      color: var(--nord9, #81a1c1);
+      color: #475467;
     }
     .app-dropdown-item.active .item-lead {
-      color: var(--nord8, #88c0d0);
-      background: rgba(136, 192, 208, 0.2);
+      color: #1570EF;
+      background: #D1E9FF;
     }
     .app-dropdown-item .item-lead svg { width: 13px; height: 13px; }
     .app-dropdown-item .item-info {
@@ -318,30 +337,30 @@
     }
     .app-dropdown-item small {
       font-size: 0.65rem;
-      color: var(--nord3, #4c566a);
+      color: #667085;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .app-dropdown-item:hover small {
-      color: var(--nord4, #d8dee9);
+      color: #475467;
     }
     .port-tag {
       font-size: 0.62rem;
-      font-family: 'JetBrains Mono', monospace;
-      color: var(--nord9, #81a1c1);
-      background: rgba(129, 161, 193, 0.15);
-      padding: 1px 4px;
-      border-radius: 3px;
+      font-family: 'IBM Plex Mono', monospace;
+      color: #475467;
+      background: #F2F4F7;
+      padding: 1px 5px;
+      border-radius: 4px;
     }
     .port-tag.active-tag {
-      color: var(--nord14, #a3be8c);
-      background: rgba(163, 190, 140, 0.18);
+      color: #027A48;
+      background: #ECFDF3;
       font-weight: 600;
     }
     .app-dropdown-sep {
       height: 1px;
-      background: rgba(216, 222, 233, 0.1);
+      background: #EAECF0;
       margin: 3px 0;
     }
 
@@ -371,7 +390,7 @@
 
     /* Lower-left User Profile Pill & Flyout Menu */
     .rail-user {
-      border-top: 1px solid rgba(216, 222, 233, 0.12);
+      border-top: 1px solid #EAECF0;
       padding: 10px 8px;
       position: relative;
       flex: 0 0 auto;
@@ -388,12 +407,12 @@
       cursor: pointer;
       text-align: left;
       font: inherit;
-      color: var(--nord4, #d8dee9);
+      color: #344054;
       transition: background 0.15s, color 0.15s;
     }
     .rail-user-btn:hover {
-      background: rgba(255, 255, 255, 0.08);
-      color: #ffffff;
+      background: #F2F4F7;
+      color: #101828;
     }
     .user-avatar-wrap {
       position: relative;
@@ -403,25 +422,23 @@
       width: 34px;
       height: 34px;
       border-radius: 50%;
-      background: linear-gradient(135deg, var(--nord10, #5e81ac), var(--nord8, #88c0d0));
-      color: #ffffff;
-      font-weight: 700;
-      font-size: .82rem;
+      background: #EFF8FF;
+      color: #1570EF;
+      font-weight: 600;
+      font-size: .8rem;
       display: grid;
       place-items: center;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.25);
-      border: 1.5px solid var(--nord1, #3b4252);
+      border: 1px solid #D1E9FF;
     }
     .user-status-dot {
       width: 9px;
       height: 9px;
       border-radius: 50%;
-      background: var(--nord14, #a3be8c);
+      background: #12B76A;
       position: absolute;
       bottom: 0px;
       right: 0px;
-      border: 1.5px solid var(--nord0, #2e3440);
-      box-shadow: 0 0 4px rgba(163, 190, 140, 0.8);
+      border: 1.5px solid #FFFFFF;
     }
     .user-info {
       flex: 1;
@@ -431,23 +448,23 @@
     .user-name {
       display: block;
       font-size: .8rem;
-      font-weight: 700;
-      color: #ffffff;
+      font-weight: 600;
+      color: #101828;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .user-role {
       display: block;
-      font-size: .67rem;
-      color: var(--nord4, #d8dee9);
+      font-size: .68rem;
+      color: #667085;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       margin-top: 2px;
     }
     .user-chevron {
-      color: var(--nord9, #81a1c1);
+      color: #667085;
       flex: 0 0 auto;
       display: grid;
       place-items: center;
@@ -593,28 +610,74 @@
     }
 
     /* ---- Main surface ---- */
-    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; overflow: hidden; background: var(--nord6, #eceff4); }
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; overflow: hidden; background: #F9FAFB; }
 
-    /* The ONE header */
+    /* The ONE header (CareOS Pristine Clinical White Topbar) */
     .desktop-topbar {
-      display: flex; align-items: center; justify-content: space-between; gap: 14px;
-      padding: 12px 20px; background: #ffffff;
-      border-bottom: 1px solid var(--nord4, #d8dee9);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 18px; background: #FFFFFF;
+      border-bottom: 1px solid #EAECF0;
     }
-    .desktop-topbar .ctx { min-width: 0; }
+    .desktop-topbar .ctx { min-width: 0; display: flex; flex-direction: column; }
     .desktop-topbar .ctx h1 {
-      margin: 0; font-size: 1.05rem; line-height: 1.2;
-      display: flex; align-items: center; gap: 8px; color: var(--nord0, #2e3440);
+      margin: 0; font-size: 1.02rem; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      display: flex; align-items: center; gap: 7px; color: #101828; font-weight: 600;
     }
-    .desktop-topbar .ctx h1 svg { width: 18px; height: 18px; color: var(--nord10, #5e81ac); }
-    .desktop-topbar .ctx p { margin: 2px 0 0; font-size: .76rem; color: var(--nord3, #4c566a); }
-    .desktop-topbar .actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+    .desktop-topbar .ctx h1 svg { width: 18px; height: 18px; color: #1570EF; flex-shrink: 0; }
+    .desktop-topbar .ctx p { margin: 2px 0 0; font-size: .72rem; color: #667085; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
+    
+    /* Global Search Input Bar */
+    .global-search-bar {
+      flex: 1 1 160px; min-width: 120px; max-width: 220px; position: relative; display: flex; align-items: center;
+      margin: 0 2px;
+    }
+    .global-search-bar input {
+      width: 100%; height: 34px; padding: 0 32px 0 30px;
+      border-radius: 8px; border: 1px solid #D0D5DD;
+      background: #F9FAFB; color: #101828;
+      font-size: 0.78rem; font-family: inherit;
+      transition: all 0.15s ease;
+    }
+    .global-search-bar input:focus {
+      outline: none; border-color: #84CAFF; background: #FFFFFF;
+      box-shadow: 0 0 0 4px #D1E9FF;
+    }
+    .global-search-bar .search-icon {
+      position: absolute; left: 10px; color: #667085; pointer-events: none;
+      display: grid; place-items: center;
+    }
+    .global-search-bar .search-icon svg { width: 15px; height: 15px; }
+    .global-search-bar .search-kbd {
+      position: absolute; right: 8px; padding: 1px 6px;
+      font-size: 0.65rem; font-family: 'IBM Plex Mono', monospace; font-weight: 500;
+      border-radius: 4px; background: #F2F4F7; color: #475467; border: 1px solid #EAECF0;
+      pointer-events: none;
+    }
+
+    .desktop-topbar .actions { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; }
+    .btn-quick-add {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px;
+      background: #1570EF; color: #FFFFFF; border: none; border-radius: 8px;
+      font-size: 0.8rem; font-weight: 500; cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn-quick-add:hover { background: #2E90FA; }
+    .btn-notif-bell {
+      width: 36px; height: 36px; border-radius: 8px; border: 1px solid #EAECF0;
+      background: #FFFFFF; color: #475467; display: grid; place-items: center;
+      cursor: pointer; position: relative; transition: all 0.15s ease;
+    }
+    .btn-notif-bell:hover { background: #F9FAFB; color: #101828; }
+    .btn-notif-bell .bell-badge {
+      position: absolute; top: 6px; right: 6px; width: 7px; height: 7px;
+      border-radius: 50%; background: #F04438; border: 1.5px solid #fff;
+    }
 
     .stage {
-      flex: 1; overflow-y: auto; padding: 18px 20px 36px;
-      background: var(--nord6, #eceff4);
+      flex: 1; overflow-y: auto; padding: 20px 24px 40px;
+      background: #F9FAFB;
     }
-    .deskwrap { width: 100%; display: flex; flex-direction: column; gap: 14px; }
+    .deskwrap { width: 100%; display: flex; flex-direction: column; gap: 16px; }
 
     @media (max-width: 860px) {
       .rail { position: fixed; z-index: 40; height: 100%; transform: translateX(-100%); transition: transform .2s; box-shadow: 0 0 40px rgba(0,0,0,.2); }
@@ -633,13 +696,16 @@
         <div class="brand-info">
           <span class="logo" id="brandLogo"></span>
           <div class="brand-text">
-            <strong style="font-size:.92rem;display:block;line-height:1.1;color:#fff">Personal Care Agency OS</strong>
-            <small style="font-size:.68rem;color:var(--nord4,#d8dee9)">Agency Desktop · Port 7001</small>
+            <strong style="font-size:.9rem;display:block;line-height:1.15;color:#101828;font-weight:600">Personal Care Agency OS</strong>
+            <small id="brandPortLabel" style="font-size:.68rem;color:#667085">Agency Desktop · Port 7000</small>
           </div>
         </div>
         <button type="button" class="rail-collapse-btn" id="railCollapseBtn" title="Collapse sidebar to icons (Ctrl+B)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
         </button>
+      </div>
+      <div class="rail-filter-wrap">
+        <input type="search" class="rail-filter-input" id="navFilterInput" placeholder="Filter modules..." aria-label="Filter agency modules" autocomplete="off" />
       </div>
       <div class="rail-scroll" id="railScroll">
         <nav class="nav" id="nav" aria-label="Agency operational domains"></nav>
@@ -653,7 +719,7 @@
           </div>
           <div class="app-dropdown-text">
             <span class="app-dropdown-lbl">Switch App</span>
-            <strong class="app-dropdown-val">Agency Desktop (:7001)</strong>
+            <strong class="app-dropdown-val" id="appDropdownActiveLabel">Agency Desktop (:7000)</strong>
           </div>
           <span class="app-dropdown-chevron">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
@@ -674,6 +740,16 @@
                 <span class="port-tag active-tag">:7001 · Active</span>
               </div>
               <small>Clinical EHR, Billing &amp; Alt-EVV Operations</small>
+            </div>
+          </a>
+          <a href="/mobile" class="app-dropdown-item" role="menuitem" target="_blank">
+            <div class="item-lead"><span data-icon="vitals"></span></div>
+            <div class="item-info">
+              <div class="item-title-row">
+                <strong>Unified Mobile Companion</strong>
+                <span class="port-tag" style="background:#EFF8FF;color:#175CD3">All-in-One</span>
+              </div>
+              <small>RN, PCW &amp; Client Field Care Workflows</small>
             </div>
           </a>
           <a href="http://localhost:7002/rn-mobile.html" class="app-dropdown-item" role="menuitem">
@@ -778,7 +854,50 @@
     import { applyTheme } from "./shared/app.js";
     import { getOSState } from "./shared/os-state.js";
     import { openAppSSOModal } from "./shared/navbars.js";
+    import { apiClient, showToast } from "./shared/api-client.js";
     import { AGENCY_MODULES, getModule } from "./shared/modules/index.js";
+
+    const CLIENT_SCOPED_MODULES = new Set(["ehr", "emar", "emar-registry", "crm", "vault", "evv", "nurse-rachel-ai"]);
+    let _liveScopeClients = null;
+    const _defaultScopeOptions = [
+      { value: "ALL", label: "All Clients (Roster)" },
+      { value: "WI_LTC_9901", label: "Eleanor · WI_LTC_9901" },
+      { value: "WI_LTC_9902", label: "Arthur · WI_LTC_9902" },
+      { value: "WI_LTC_9903", label: "Maria · WI_LTC_9903" },
+    ];
+    const CRM_TO_AGENT_LABEL = {
+      "c-ellie": { value: "WI_LTC_9901", short: "Eleanor" },
+      "c-arthur": { value: "WI_LTC_9902", short: "Arthur" },
+      "c-maria": { value: "WI_LTC_9903", short: "Maria" },
+    };
+
+    function populateHeaderClientScope(sel) {
+      if (!sel) return;
+      const current = sessionStorage.getItem("nr_active_client_scope") || "ALL";
+      const opts = _liveScopeClients || _defaultScopeOptions;
+      sel.innerHTML = opts.map((o) => `<option value="${o.value}">${o.label}</option>`).join("");
+      sel.value = opts.some((o) => o.value === current) ? current : "ALL";
+    }
+
+    async function hydrateLiveClientScope() {
+      try {
+        const rows = await apiClient.crm.listClients();
+        if (Array.isArray(rows) && rows.length) {
+          const opts = [{ value: "ALL", label: "All Clients (Roster)" }];
+          rows.forEach((c) => {
+            const mapped = CRM_TO_AGENT_LABEL[c.id];
+            const first = (c.name || c.id).split(" ")[0];
+            if (mapped) {
+              opts.push({ value: mapped.value, label: `${first} · ${mapped.value}` });
+            } else {
+              opts.push({ value: c.id, label: `${first} · ${c.id}` });
+            }
+          });
+          _liveScopeClients = opts;
+          populateHeaderClientScope(document.getElementById("headerClientScope"));
+        }
+      } catch (_) {}
+    }
 
     const appKey = "agency";
     const app = APPS.agency;
@@ -849,19 +968,35 @@
     function renderNav() {
       const nav = el("nav");
       const enabledIds = getEnabledModuleIds();
-      const visibleModules = AGENCY_MODULES.filter((m) => enabledIds.includes(m.id));
+      const filterInput = el("navFilterInput");
+      const query = (filterInput ? filterInput.value : "").trim().toLowerCase();
+      const visibleModules = AGENCY_MODULES.filter((m) => {
+        if (!enabledIds.includes(m.id)) return false;
+        if (!query) return true;
+        return (
+          (m.label || "").toLowerCase().includes(query) ||
+          (m.shortLabel || "").toLowerCase().includes(query) ||
+          (m.id || "").toLowerCase().includes(query) ||
+          (m.category || "").toLowerCase().includes(query)
+        );
+      });
       const collapsedCats = getCollapsedCategories();
 
       // Group modules by category preserving order
       const categories = [];
       const catMap = new Map();
       for (const m of visibleModules) {
-        const cat = m.category || "Clinical & Care";
+        const cat = m.category || "Clinical Care";
         if (!catMap.has(cat)) {
           catMap.set(cat, []);
           categories.push(cat);
         }
         catMap.get(cat).push(m);
+      }
+
+      if (visibleModules.length === 0) {
+        nav.innerHTML = `<div style="padding:14px 10px;font-size:0.74rem;color:#667085;text-align:center">No modules match "${query.replace(/"/g, "&quot;")}"</div>`;
+        return;
       }
 
       let html = "";
@@ -873,7 +1008,7 @@
           collapsedCats.delete(cat);
           saveCollapsedCategories(collapsedCats);
         }
-        const isCollapsed = collapsedCats.has(cat);
+        const isCollapsed = query ? false : collapsedCats.has(cat);
 
         html += `
           <div class="nav-cat-group ${isCollapsed ? 'collapsed' : ''}" data-cat="${cat}">
@@ -953,6 +1088,10 @@
       }
 
       window.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          document.getElementById("nr-bubble-btn")?.click();
+        }
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") {
           e.preventDefault();
           rail.classList.toggle("collapsed");
@@ -968,22 +1107,86 @@
       const state = getOSState();
       const m = activeModule;
       el("header").innerHTML = `
-        <div class="row" style="gap:12px;align-items:center;min-width:0">
+        <div class="row" style="gap:12px;align-items:center;min-width:0;flex:0 0 auto">
           <button class="menu-btn" id="menuBtn" title="Menu">${icon("grid")}</button>
           <div class="ctx">
             <h1>${icon(m.icon)} ${m.label}</h1>
-            <p>${m.shortLabel} · Lakeshore Health Services · WI-PCA-44910</p>
+            <p>${m.shortLabel} · Lakeshore Health · WI-PCA-44910</p>
           </div>
         </div>
-        <div class="actions">
-          <nord-badge variant="success">Hermes-HIPAA · AIS ${state.aisScore.toFixed(2)} (${state.aisZone})</nord-badge>
+
+        <!-- ABA Matrix Centered Global Search Bar -->
+        <div class="global-search-bar">
+          <span class="search-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg></span>
+          <input type="text" id="globalSearchInput" placeholder="Search clients, staff, claims..." aria-label="Global quick search" />
+          <span class="search-kbd">⌘K</span>
+        </div>
+
+        <div class="actions" style="display:flex;align-items:center;gap:6px;flex:0 0 auto">
+          <select id="headerClientScope" aria-label="Active client scope" title="Active Client Scope for Nurse Rachel AI" style="height:32px;padding:0 8px;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;color:#101828;font-size:0.72rem;font-weight:500;cursor:pointer;max-width:168px">
+            <option value="ALL">All Clients (Roster)</option>
+            <option value="WI_LTC_9901">Eleanor · WI_LTC_9901</option>
+            <option value="WI_LTC_9902">Arthur · WI_LTC_9902</option>
+            <option value="WI_LTC_9903">Dorothy · WI_LTC_9903</option>
+          </select>
+          <button type="button" class="btn-quick-add" id="btnHeaderQuickAdd" title="Create new session, client, or caregiver record" style="padding:6px 10px;white-space:nowrap">
+            ${icon("plus")} Add
+          </button>
+          <button type="button" class="btn-notif-bell" id="btnHeaderNotif" title="Notifications &amp; Alerts">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="bell-badge"></span>
+          </button>
+          <button type="button" id="btnHeaderRachel" style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;background:#1570EF;color:#fff;border:none;border-radius:8px;font-size:0.74rem;font-weight:500;cursor:pointer;white-space:nowrap" title="Open Nurse Rachel AI Clinical Workspace (Ctrl+K for quick drawer)">
+            <span>Nurse Rachel</span>
+            <span style="width:6px;height:6px;background:#A6F4C5;border-radius:50%;display:inline-block"></span>
+          </button>
+          <nord-badge variant="${state.aisZone === "RED" ? "danger" : state.aisZone === "YELLOW" ? "warning" : "success"}" style="white-space:nowrap">AIS ${state.aisScore.toFixed(2)}</nord-badge>
           <nord-button id="btnHeaderConfig" variant="plain" size="s" title="Open Settings &amp; Module Preferences">
-            ${icon("settings")}&nbsp;Settings
+            ${icon("settings")}
           </nord-button>
         </div>
       `;
       el("menuBtn").onclick = () => el("os").classList.toggle("nav-open");
       el("btnHeaderConfig").onclick = () => setModule("settings");
+      el("btnHeaderRachel").onclick = () => setModule("nurse-rachel-ai");
+      const scopeSelect = el("headerClientScope");
+      if (scopeSelect) {
+        populateHeaderClientScope(scopeSelect);
+        scopeSelect.onchange = () => {
+          const val = scopeSelect.value || "ALL";
+          sessionStorage.setItem("nr_active_client_scope", val);
+          window.dispatchEvent(new CustomEvent("nr:client-scope-change", { detail: val }));
+        };
+      }
+      el("btnHeaderQuickAdd").onclick = () => {
+        // Switch to calendar-sessions and open modal
+        setModule("calendar-sessions");
+        setTimeout(() => {
+          document.getElementById("btn-new-session")?.click();
+        }, 80);
+      };
+      const searchInput = el("globalSearchInput");
+      if (searchInput) {
+        searchInput.onkeydown = (e) => {
+          if (e.key === "Enter") {
+            const query = searchInput.value.trim().toLowerCase();
+            if (!query) return;
+            // Check matching module
+            const found = AGENCY_MODULES.find(m => m.label.toLowerCase().includes(query) || m.id.includes(query));
+            if (found) {
+              setModule(found.id);
+            } else {
+              // Open Rachel to help find it
+              document.getElementById("nr-bubble-btn")?.click();
+              const inp = document.getElementById("nr-chat-input");
+              if (inp) {
+                inp.value = "Find: " + query;
+                inp.focus();
+              }
+            }
+          }
+        };
+      }
     }
 
     function initAppSwitcherDropdown() {
@@ -1082,13 +1285,11 @@
       if (itemLogout) {
         itemLogout.onclick = () => {
           menu.classList.remove("open");
-          if (confirm("Lock agency console and sign out of session?")) {
-            alert("Session locked. Signed out of Lakeshore Health Agency Desktop.");
-            openAppSSOModal(appKey, () => {
-              initUserProfileAndMenu();
-              render();
-            });
-          }
+          showToast("Session locked. Select an account to continue.", "info");
+          openAppSSOModal(appKey, () => {
+            initUserProfileAndMenu();
+            render();
+          });
         };
       }
     }
@@ -1118,8 +1319,39 @@
     }
 
     el("brandLogo").innerHTML = icon("spark");
+    const activePort = location.port || "7000";
+    const portLabel = el("brandPortLabel");
+    if (portLabel) portLabel.textContent = `Agency Desktop · Port ${activePort}`;
+    const appDropdownLbl = el("appDropdownActiveLabel");
+    if (appDropdownLbl) appDropdownLbl.textContent = `Agency Desktop (:${activePort})`;
+    if (activePort === "7000") {
+      document.querySelectorAll("#appDropdownMenu a.app-dropdown-item").forEach((a) => {
+        const href = a.getAttribute("href") || "";
+        const portTag = a.querySelector(".port-tag");
+        if (href.includes("desktop-os.html")) {
+          a.setAttribute("href", "/agency");
+          if (portTag) portTag.textContent = ":7000 · Active";
+        } else if (href.includes("rn-mobile.html")) a.setAttribute("href", "/rn");
+        else if (href.includes("pcw-mobile.html")) a.setAttribute("href", "/pcw");
+        else if (href.includes("client-mobile.html")) a.setAttribute("href", "/client");
+        else if (href.includes("7000")) a.setAttribute("href", "/");
+      });
+    }
     render();
+    hydrateLiveClientScope();
+    window.addEventListener("nr:client-scope-change", (e) => {
+      const sel = el("headerClientScope");
+      if (sel && sel.value !== e.detail) sel.value = e.detail || "ALL";
+      if (CLIENT_SCOPED_MODULES.has(activeModule.id)) {
+        renderStage();
+      }
+    });
     initUserProfileAndMenu();
+    const navFilterInput = el("navFilterInput");
+    if (navFilterInput) {
+      navFilterInput.addEventListener("input", () => renderNav());
+    }
+
     initRailCollapse();
     initAppSwitcherDropdown();
 

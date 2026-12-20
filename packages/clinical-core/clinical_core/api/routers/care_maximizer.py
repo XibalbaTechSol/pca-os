@@ -1,10 +1,11 @@
 """Care Maximizer / TurboTax-Style Prior Auth Engine Router."""
 
-from typing import Optional
-
-from fastapi import APIRouter, Depends
+import json
+import datetime
+from typing import Any, Dict, List, Optional
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
-from pymongo.database import Database
+import sqlite3
 
 from clinical_core.db.database import get_db
 
@@ -33,8 +34,8 @@ def get_statutory_questions():
                 "options": [
                     {"value": "independent", "label": "Independent or verbal cueing only (Score 1)", "bonus_hours": 0.0},
                     {"value": "1_person", "label": "1-Person gait-belt physical assist + shower bench (Score 2–3)", "bonus_hours": 6.5},
-                    {"value": "2_person_hoyer", "label": "High-Acuity 2-Person / Hoyer Transfer + Fall Precautions (Score 4)", "bonus_hours": 10.5},
-                ],
+                    {"value": "2_person_hoyer", "label": "High-Acuity 2-Person / Hoyer Transfer + Fall Precautions (Score 4)", "bonus_hours": 10.5}
+                ]
             },
             {
                 "id": "q-toileting",
@@ -43,8 +44,8 @@ def get_statutory_questions():
                 "citation": "ForwardHealth PCST F-11133 Section C & DHS 107.112",
                 "options": [
                     {"value": "scheduled", "label": "Scheduled daytime toileting assist only", "bonus_hours": 2.0},
-                    {"value": "unscheduled_sacral", "label": "Unscheduled day + evening continence & barrier cream (Stage 2 Sacrum)", "bonus_hours": 6.0},
-                ],
+                    {"value": "unscheduled_sacral", "label": "Unscheduled day + evening continence & barrier cream (Stage 2 Sacrum)", "bonus_hours": 6.0}
+                ]
             },
             {
                 "id": "q-mots",
@@ -53,8 +54,8 @@ def get_statutory_questions():
                 "citation": "Wis. Admin. Code § DHS 107.112(1)(b)",
                 "options": [
                     {"value": "basic", "label": "Medication reminders & diabetic meal preparation only", "bonus_hours": 2.5},
-                    {"value": "full_bundle", "label": "Full MOT Bundle: Eliquis bleed safety, compression hose, daily BP/Glucose", "bonus_hours": 5.5},
-                ],
+                    {"value": "full_bundle", "label": "Full MOT Bundle: Eliquis bleed safety, compression hose, daily BP/Glucose", "bonus_hours": 5.5}
+                ]
             },
             {
                 "id": "q-f2f-roi",
@@ -63,15 +64,15 @@ def get_statutory_questions():
                 "citation": "42 CFR § 440.70(f) & Wis. Admin. Code § DHS 107.112(2)",
                 "options": [
                     {"value": "pending", "label": "Pending — Auto-generate & eFax 30-Day F2F + ROI link", "bonus_hours": 2.0},
-                    {"value": "verified", "label": "Yes — 30-Day F2F verified & Hospital ROI saved in Client EHR Vault", "bonus_hours": 2.0},
-                ],
-            },
+                    {"value": "verified", "label": "Yes — 30-Day F2F verified & Hospital ROI saved in Client EHR Vault", "bonus_hours": 2.0}
+                ]
+            }
         ]
     }
 
 
 @router.post("/calculate")
-def calculate_care_maximization(payload: CareMaximizerInput, db: Database = Depends(get_db)):
+def calculate_care_maximization(payload: CareMaximizerInput, db: sqlite3.Connection = Depends(get_db)):
     """Compute maximized billable personal care hours under Wisconsin Medicaid regulations."""
     baseline_hours = 16.0
     transfer_hours = 10.5 if payload.transfer_level == "2_person_hoyer" else (6.5 if payload.transfer_level == "1_person" else 0.0)
@@ -80,18 +81,19 @@ def calculate_care_maximization(payload: CareMaximizerInput, db: Database = Depe
     f2f_hours = 2.0
 
     total_calculated_hours = baseline_hours + transfer_hours + toileting_hours + mots_hours + f2f_hours
+    # Personal care cap without special exceptional waiver is typically 40.0 hrs/week
     weekly_hours = min(40.0, total_calculated_hours)
-    weekly_units = int(weekly_hours * 4)
+    weekly_units = int(weekly_hours * 4)  # 15-minute T1019 units (160 units for 40 hours)
 
-    hourly_rate = 23.36
+    hourly_rate = 23.36  # Standard ForwardHealth Title XIX rate ($5.84 / 15-min unit)
     weekly_gross = round(weekly_hours * hourly_rate, 2)
     monthly_gross = round(weekly_gross * 4.333, 2)
     annual_gross = round(weekly_gross * 52, 2)
 
-    client = db["clients"].find_one(
-        {"id": payload.client_id},
-        {"_id": 0, "name": 1, "medicaid_id": 1, "physician": 1},
-    )
+    # Query client for personalized narrative
+    cur = db.cursor()
+    cur.execute("SELECT name, medicaid_id, physician FROM clients WHERE id = ?", (payload.client_id,))
+    client = cur.fetchone()
     client_name = client["name"] if client else "Member"
     physician_name = client["physician"] if client else "Supervising Physician"
 
@@ -128,6 +130,6 @@ def calculate_care_maximization(payload: CareMaximizerInput, db: Database = Depe
             "Wis. Admin. Code § DHS 105.17",
             "Wis. Admin. Code § DHS 107.112",
             "ForwardHealth PCST F-11133",
-            "ACA § 6407 (42 CFR § 440.70(f))",
-        ],
+            "ACA § 6407 (42 CFR § 440.70(f))"
+        ]
     }

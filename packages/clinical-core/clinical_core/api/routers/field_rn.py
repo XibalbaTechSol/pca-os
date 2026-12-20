@@ -1,14 +1,13 @@
 """RN Field Companion Mobile Backend Router."""
 
+import json
 import datetime
-import re
 from typing import Any, Dict, List, Optional
-
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
-from pymongo.database import Database
+from pydantic import BaseModel, Field
+import sqlite3
 
-from clinical_core.db.database import clean_docs, get_db, maybe_parse_json
+from clinical_core.db.database import get_db
 
 router = APIRouter(prefix="/api/field/rn", tags=["RN Field Mobile Companion"])
 
@@ -29,55 +28,51 @@ class RNOfflineSyncPayload(BaseModel):
 
 
 @router.get("/assigned-clients")
-def get_assigned_clients(rn_name: str = "Patricia Nolan, RN", db: Database = Depends(get_db)):
+def get_assigned_clients(rn_name: str = "Patricia Nolan, RN", db: sqlite3.Connection = Depends(get_db)):
     """Retrieve all clients assigned to the supervising RN for 60-day reviews and PCST."""
-    rows = clean_docs(
-        db["clients"].find(
-            {
-                "$or": [
-                    {"assigned_rn": {"$regex": re.escape(rn_name), "$options": "i"}},
-                    {"assigned_rn": {"$regex": "Nolan", "$options": "i"}},
-                ]
-            },
-            {
-                "_id": 0, "id": 1, "name": 1, "dob": 1, "address": 1, "phone": 1,
-                "physician": 1, "assigned_pcw": 1, "f2f_date": 1, "f2f_status": 1,
-                "vitals": 1, "vitals_json": 1, "diagnoses": 1, "diagnoses_json": 1, "notes": 1,
-            },
-        )
-    )
-    for d in rows:
-        d["vitals"] = maybe_parse_json(d.get("vitals", d.get("vitals_json")), {})
-        d["diagnoses"] = maybe_parse_json(d.get("diagnoses", d.get("diagnoses_json")), [])
-        d["days_until_60day_supervisory"] = 18
+    cur = db.cursor()
+    cur.execute("""
+        SELECT id, name, dob, address, phone, physician, assigned_pcw, f2f_date, f2f_status,
+               vitals_json, diagnoses_json, notes
+        FROM clients WHERE assigned_rn LIKE ? OR assigned_rn LIKE '%Nolan%'
+    """, (f"%{rn_name}%",))
+    rows = []
+    for r in cur.fetchall():
+        d = dict(r)
+        d["vitals"] = json.loads(d["vitals_json"]) if d.get("vitals_json") else {}
+        d["diagnoses"] = json.loads(d["diagnoses_json"]) if d.get("diagnoses_json") else []
+        d["days_until_60day_supervisory"] = 18  # Within compliance window
+        rows.append(d)
     return {"total": len(rows), "assigned_clients": rows}
 
 
 @router.post("/supervisory-visit", status_code=201)
-def log_supervisory_visit(payload: SupervisoryVisitPayload, db: Database = Depends(get_db)):
+def log_supervisory_visit(payload: SupervisoryVisitPayload, db: sqlite3.Connection = Depends(get_db)):
     """Log statutory 60-day in-home RN supervisory evaluation under Wis. Admin. Code § DHS 105.17(2)(b)."""
-    client = db["clients"].find_one({"id": payload.client_id}, {"_id": 0, "name": 1})
+    cur = db.cursor()
+    cur.execute("SELECT name FROM clients WHERE id = ?", (payload.client_id,))
+    client = cur.fetchone()
     if not client:
         raise HTTPException(status_code=404, detail="Client not found")
 
     now = datetime.datetime.now(datetime.timezone.utc).isoformat()
     visit_id = f"rn-sup-{datetime.datetime.now().strftime('%M%S%f')[:8]}"
 
-    db["audit_logs"].insert_one({
-        "id": f"log-{visit_id}",
-        "timestamp": now,
-        "actor": payload.rn_name,
-        "action": "RN_SUPERVISORY_VISIT_60DAY",
-        "resource_type": "CLIENT",
-        "resource_id": payload.client_id,
-        "details": {
+    # Record into audit log and communications
+    cur.execute("""
+        INSERT INTO audit_logs (id, timestamp, actor, action, resource_type, resource_id, details_json, ip_address)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    """, (
+        f"log-{visit_id}", now, payload.rn_name, "RN_SUPERVISORY_VISIT_60DAY",
+        "CLIENT", payload.client_id,
+        json.dumps({
             "pcw_observed": payload.pcw_observed,
             "competency_evaluated": payload.pcw_competency_evaluated,
             "care_plan_reviewed": payload.care_plan_reviewed,
-            "notes": payload.clinical_notes,
-        },
-        "ip_address": "127.0.0.1",
-    })
+            "notes": payload.clinical_notes
+        }), "127.0.0.1"
+    ))
+    db.commit()
 
     return {
         "status": "COMPLETED",
@@ -86,16 +81,16 @@ def log_supervisory_visit(payload: SupervisoryVisitPayload, db: Database = Depen
         "supervising_rn": payload.rn_name,
         "statutory_compliance": "Wis. Admin. Code § DHS 105.17(2)(b) VERIFIED",
         "next_supervisory_due": (datetime.date.today() + datetime.timedelta(days=60)).isoformat(),
-        "logged_at": now,
+        "logged_at": now
     }
 
 
 @router.post("/offline-sync")
-def sync_rn_offline_queue(payload: RNOfflineSyncPayload, db: Database = Depends(get_db)):
+def sync_rn_offline_queue(payload: RNOfflineSyncPayload, db: sqlite3.Connection = Depends(get_db)):
     """Synchronize offline assessments captured in rural Wisconsin cellular dead-zones."""
     return {
         "status": "SYNCED",
         "device_id": payload.device_id,
         "records_processed": len(payload.queued_assessments),
-        "synced_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "synced_at": datetime.datetime.now(datetime.timezone.utc).isoformat()
     }

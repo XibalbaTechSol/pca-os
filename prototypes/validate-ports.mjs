@@ -33,7 +33,7 @@ const TESTS = [
     name: "Platform Hub (:7000)",
     assert: (res) => {
       if (res.statusCode !== 200) throw new Error(`Expected 200 OK, got ${res.statusCode}`);
-      if (!res.body.includes("Nurse Rachel")) throw new Error("Missing Hub title");
+      if (!res.body.includes("Nurse Rachel") && !res.body.includes("Personal Care Agency OS")) throw new Error("Missing Hub title");
       if (!res.body.includes("7001") || !res.body.includes("7002") || !res.body.includes("7003") || !res.body.includes("7004")) {
         throw new Error("Hub missing port links to individual applications (7001-7004)");
       }

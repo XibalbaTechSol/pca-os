@@ -12,7 +12,7 @@ export default {
   shortLabel: "Sealed records, SHA-256 & signed PDFs",
   icon: "lock",
   badge: "Sealed",
-  category: "Clinical & Care",
+  category: "Forms & Records",
   render(container, ctx = {}) {
     const s = getOSState();
     const records = s.ehrCrmRecords || {};
@@ -31,14 +31,14 @@ export default {
     container.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:14px;width:100%">
         <!-- Top Status Card -->
-        <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
+        <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0)">
           <div class="row between" style="flex-wrap:wrap;gap:12px">
             <div>
               <span class="badge-ai">${icon("lock")} Cryptographic Document Vault · SHA-256 Sealed Ledger</span>
-              <h2 style="margin:4px 0 2px;font-size:1.25rem;color:var(--nord0,#2e3440)">
+              <h2 style="margin:4px 0 2px;font-size:1.25rem;color:var(--nord0,#101828)">
                 ${rec.name} · Sealed Regulatory &amp; Clinical File Vault
               </h2>
-              <p class="muted" style="margin:0;font-size:.78rem;color:var(--nord3,#4c566a)">
+              <p class="muted" style="margin:0;font-size:.78rem;color:var(--nord3,#667085)">
                 Every received ROI medical record, physician Face-to-Face encounter, CMS-485, and state prior authorization is cryptographically stamped with SHA-256 and anchored to the tamper-evident audit ledger.
               </p>
             </div>
@@ -60,7 +60,7 @@ export default {
               <span style="color:var(--nord14,#4c7a34)">${icon("shield")}</span>
               <div>
                 <strong style="color:var(--nord14,#4c7a34)">Merkle Root Integrity Valid:</strong>
-                <span class="tnum" style="color:var(--nord0,#2e3440)"> Root 0x4f82...91b0 · All ${rec.savedFiles.length} files cryptographically verified with 0 mutations detected</span>
+                <span class="tnum" style="color:var(--nord0,#101828)"> Root 0x4f82...91b0 · All ${rec.savedFiles.length} files cryptographically verified with 0 mutations detected</span>
               </div>
             </div>
             <nord-badge variant="success">100% Tamper Evident</nord-badge>
@@ -68,7 +68,7 @@ export default {
         </nord-card>
 
         <!-- Main Document Table -->
-        <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
+        <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0)">
           <div class="row between" style="margin-bottom:12px">
             <span class="badge-ai">${icon("doc")} Patient Document Inventory (${rec.savedFiles.length} Sealed Records)</span>
             <div class="row" style="gap:6px">
@@ -81,23 +81,23 @@ export default {
           <div style="overflow-x:auto">
             <table style="width:100%;border-collapse:collapse;font-size:.76rem">
               <thead>
-                <tr style="background:var(--nord6,#eceff4);text-align:left;border-bottom:1px solid var(--nord4,#d8dee9)">
-                  <th style="padding:8px 10px;color:var(--nord1,#3b4252)">Document Title &amp; Timestamp</th>
-                  <th style="padding:8px 10px;color:var(--nord1,#3b4252)">Category / Form</th>
-                  <th style="padding:8px 10px;color:var(--nord1,#3b4252)">Attestation Source</th>
-                  <th style="padding:8px 10px;color:var(--nord1,#3b4252)">SHA-256 Fingerprint</th>
-                  <th style="padding:8px 10px;color:var(--nord1,#3b4252)">Status &amp; Actions</th>
+                <tr style="background:var(--nord6,#F9FAFB);text-align:left;border-bottom:1px solid var(--nord4,#EAECF0)">
+                  <th style="padding:8px 10px;color:var(--nord1,#344054)">Document Title &amp; Timestamp</th>
+                  <th style="padding:8px 10px;color:var(--nord1,#344054)">Category / Form</th>
+                  <th style="padding:8px 10px;color:var(--nord1,#344054)">Attestation Source</th>
+                  <th style="padding:8px 10px;color:var(--nord1,#344054)">SHA-256 Fingerprint</th>
+                  <th style="padding:8px 10px;color:var(--nord1,#344054)">Status &amp; Actions</th>
                 </tr>
               </thead>
               <tbody>
                 ${rec.savedFiles.map((f, i) => `
-                  <tr style="border-bottom:1px solid var(--nord5,#e5e9f0);transition:background 0.15s">
+                  <tr style="border-bottom:1px solid var(--nord5,#EAECF0);transition:background 0.15s">
                     <td style="padding:9px 10px">
                       <div class="row" style="gap:8px">
-                        <span style="color:var(--nord10,#5e81ac)">${icon("doc")}</span>
+                        <span style="color:var(--nord10,#1570EF)">${icon("doc")}</span>
                         <div>
-                          <strong style="color:var(--nord0,#2e3440)">${f.name}</strong>
-                          <div class="muted tnum" style="font-size:.69rem;color:var(--nord3,#4c566a)">Sealed: ${f.date} · 248 KB</div>
+                          <strong style="color:var(--nord0,#101828)">${f.name}</strong>
+                          <div class="muted tnum" style="font-size:.69rem;color:var(--nord3,#667085)">Sealed: ${f.date} · 248 KB</div>
                         </div>
                       </div>
                     </td>
@@ -109,7 +109,7 @@ export default {
                       <span class="muted" style="font-size:.68rem">Ed25519 Signed</span>
                     </td>
                     <td style="padding:9px 10px">
-                      <code class="tnum" style="background:var(--nord6,#eceff4);padding:2px 6px;border-radius:4px;font-size:.71rem;color:var(--nord10,#5e81ac);font-weight:600">${f.hash}</code>
+                      <code class="tnum" style="background:var(--nord6,#F9FAFB);padding:2px 6px;border-radius:4px;font-size:.71rem;color:var(--nord10,#1570EF);font-weight:600">${f.hash}</code>
                     </td>
                     <td style="padding:9px 10px">
                       <div class="row" style="gap:6px">

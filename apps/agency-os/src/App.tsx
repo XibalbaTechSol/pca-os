@@ -1,0 +1,671 @@
+import { ThemeProvider } from "@openuidev/react-ui/ThemeProvider";
+import {
+  Activity,
+  BadgeCheck,
+  Bookmark,
+  Building2,
+  Calculator,
+  Calendar,
+  CalendarClock,
+  ClipboardCheck,
+  Code2,
+  DollarSign,
+  ExternalLink,
+  FileSignature,
+  FolderOpen,
+  HeartPulse,
+  LayoutDashboard,
+  Lock,
+  LogOut,
+  Mail,
+  MapPin,
+  Maximize2,
+  MessageSquare,
+  Palette,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Phone,
+  Printer,
+  Receipt,
+  Server,
+  ShieldCheck,
+  Smartphone,
+  Sparkles,
+  Stethoscope,
+  UserRound,
+  Users,
+  Workflow,
+  X,
+} from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import SystemAdminView from "@/components/admin/SystemAdminView";
+import ArtifactsView from "@/components/artifacts/ArtifactsView";
+import SessionAuthModal, { type AuthUser } from "@/components/auth/SessionAuthModal";
+import SignInPage from "@/components/auth/SignInPage";
+import LandingPage from "@/components/landing/LandingPage";
+import NurseCalendarView from "@/components/calendar/NurseCalendarView";
+import CommandStream from "@/components/chat/CommandStream";
+import CareMaximizerView from "@/components/clinical/CareMaximizerView";
+import EmailCenterView from "@/components/communications/EmailCenterView";
+import FaxCenterView from "@/components/communications/FaxCenterView";
+import InterofficeChatView from "@/components/communications/InterofficeChatView";
+import VoipPhoneView from "@/components/communications/VoipPhoneView";
+import ComplianceHubView from "@/components/compliance/ComplianceHubView";
+import ContactsPageView from "@/components/crm/ContactsPageView";
+import NpiRegistryView from "@/components/crm/NpiRegistryView";
+import PcwCrmView from "@/components/crm/PcwCrmView";
+import BirdsEyeDashboard from "@/components/dashboard/BirdsEyeDashboard";
+import ClientEHRView from "@/components/ehr/ClientEHRView";
+import ESignCenterView from "@/components/esign/ESignCenterView";
+import SandataEvvView from "@/components/evv/SandataEvvView";
+import FileBrowserView from "@/components/files/FileBrowserView";
+import FormsModuleView from "@/components/forms/FormsModuleView";
+import ReferralIntakeIAView from "@/components/intake/ReferralIntakeIAView";
+import GenerativeCanvas from "@/components/generative/GenerativeCanvas";
+import GenerativeUIStudioView from "@/components/generative/GenerativeUIStudioView";
+import CortexTelemetryPluginView from "@/components/cortex/CortexTelemetryPluginView";
+import IntegrityPilotView from "@/components/integrity/IntegrityPilotView";
+import OpenUIRenderer from "@/components/openui/OpenUIRenderer";
+import EraIncidentsView from "@/components/operations/EraIncidentsView";
+import SchedulingPayrollView from "@/components/operations/SchedulingPayrollView";
+import PriorAuthCopilot from "@/components/pa/PriorAuthCopilot";
+import OpenUIPlayground from "@/components/playground/OpenUIPlayground";
+import PortalsWorkspaceView from "@/components/portals/PortalsWorkspaceView";
+import GlobalContactAutofillMenu from "@/components/shared/GlobalContactAutofillMenu";
+import AuditWorkspace from "@/components/workspaces/AuditWorkspace";
+import BillingWorkspace from "@/components/workspaces/BillingWorkspace";
+import OpenUIWorkspaceView from "@/components/workspaces/OpenUIWorkspaceView";
+import { pcaOpenUITheme } from "@/config/openui/theme";
+import { installGlobalUiAuditLogger } from "@/lib/auditLogger";
+import type { OpenUIActionHandlers } from "@/lib/openui-actions";
+import { type AgencyTheme, type AgencyView, useAgencyStore } from "@/store/agencyStore";
+
+const NAV_SECTIONS: Array<{
+  heading: string;
+  items: Array<{
+    id: AgencyView;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }>;
+}> = [
+  {
+    heading: "Clinical & Care",
+    items: [
+      { id: "referral-intake", label: "Referrals & Prior Auth", icon: Users },
+      { id: "pa-copilot", label: "AI Prior Auth Copilot", icon: ClipboardCheck },
+      { id: "workflows", label: "Intake, 60-Day & PCST", icon: Workflow },
+      { id: "care-maximizer", label: "Care Maximizer & 271", icon: Calculator },
+      { id: "ehr", label: "Client Roster", icon: HeartPulse },
+      { id: "clinical", label: "Care Plans & e-MAR", icon: Stethoscope },
+      { id: "chat", label: "Nurse Rachel AI", icon: Sparkles },
+      { id: "pcw-crm", label: "PCW Workforce CRM", icon: Users },
+      { id: "contacts", label: "Contacts Directory", icon: Building2 },
+      { id: "npi", label: "NPI Registry", icon: Stethoscope },
+      { id: "calendar", label: "Nurse Visits Calendar", icon: Calendar },
+      { id: "scheduling", label: "Shift Scheduler & Payroll", icon: CalendarClock },
+      { id: "evv", label: "Sandata EVV Console", icon: MapPin },
+      { id: "portals", label: "Client & Field Portals", icon: Smartphone },
+    ],
+  },
+  {
+    heading: "Communications",
+    items: [
+      { id: "email", label: "Agency Email", icon: Mail },
+      { id: "fax", label: "HIPAA Fax Center", icon: Printer },
+      { id: "voip", label: "Agency VoIP Phone", icon: Phone },
+      { id: "interoffice", label: "Interoffice Team Chat", icon: MessageSquare },
+    ],
+  },
+  {
+    heading: "Operations & Compliance",
+    items: [
+      { id: "dashboard", label: "Agency Dashboard", icon: LayoutDashboard },
+      { id: "generative-ui", label: "Generative UI Studio", icon: Sparkles },
+      { id: "integrity-pilot", label: "Integrity Protocol Pilot", icon: ShieldCheck },
+      { id: "cortex-telemetry", label: "Cortex Telemetry", icon: Activity },
+      { id: "billing", label: "837P Billing & Claims", icon: DollarSign },
+      { id: "era-incidents", label: "835 ERA & Incidents", icon: Receipt },
+      { id: "audit", label: "Audit & DQA Compliance", icon: ShieldCheck },
+      { id: "compliance", label: "Exclusions, RN & ROI", icon: BadgeCheck },
+      { id: "forms", label: "ForwardHealth Forms & PA", icon: ClipboardCheck },
+      { id: "esign", label: "e-Signature & PDFs", icon: FileSignature },
+      { id: "files", label: "Client & PCW Files", icon: FolderOpen },
+      { id: "system-admin", label: "System Admin & Logs", icon: Server },
+      { id: "artifacts", label: "Saved Artifacts", icon: Bookmark },
+      { id: "playground", label: "OpenUI Playground", icon: Code2 },
+    ],
+  },
+];
+
+const THEME_CYCLE: AgencyTheme[] = [
+  "clinical-dark",
+  "clinical-light",
+  "clinical-mint",
+  "clinical-warm",
+];
+
+export default function App() {
+  const {
+    theme,
+    setTheme,
+    activeView,
+    setActiveView,
+    sidebarCollapsed,
+    toggleSidebar,
+    backendHealthy,
+    loadDashboard,
+    loadArtifacts,
+    appendComposerText,
+    sendChat,
+    executeAgencyAction,
+    chatPopupOpen,
+    setChatPopupOpen,
+    toggleChatPopup,
+    activePdfDoc,
+    openPdfSigner,
+    toasts,
+    dismissToast,
+  } = useAgencyStore();
+
+  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
+  const [publicScreen, setPublicScreen] = useState<"landing" | "signin" | "signup">(() => {
+    if (typeof window !== "undefined") {
+      const h = window.location.hash || "";
+      if (h.includes("access_token=") || h.includes("id_token=") || h.includes("error=") || h === "#signin") return "signin";
+      if (h === "#signup") return "signup";
+    }
+    return "landing";
+  });
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [sessionLocked, setSessionLocked] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+
+  useEffect(() => {
+    // Check live HttpOnly session cookie or saved Bearer token
+    const checkSession = async () => {
+      const hash = window.location.hash || "";
+      if (hash.includes("access_token=") || hash.includes("id_token=") || hash.includes("error=")) {
+        setPublicScreen("signin");
+        setAuthChecked(true);
+        return;
+      }
+      try {
+        const storedToken = localStorage.getItem("pca_auth_token") || "";
+        const headers: Record<string, string> = {};
+        if (storedToken) headers.Authorization = `Bearer ${storedToken}`;
+        const res = await fetch("/api/auth/me", { credentials: "include", headers });
+        if (res.ok) {
+          const user = await res.json();
+          setAuthUser(user);
+        } else {
+          localStorage.removeItem("pca_auth_token");
+          localStorage.removeItem("pca_auth_user");
+          setAuthUser(null);
+        }
+      } catch {
+        setAuthUser(null);
+      } finally {
+        setAuthChecked(true);
+      }
+    };
+    void checkSession();
+  }, []);
+
+  useEffect(() => {
+    if (!authUser) return;
+    installGlobalUiAuditLogger();
+    void loadDashboard();
+    void loadArtifacts();
+  }, [authUser, loadDashboard, loadArtifacts]);
+
+  const handleSignOut = async () => {
+    try {
+      await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
+    } catch {
+      /* ignore */
+    }
+    localStorage.removeItem("pca_auth_token");
+    localStorage.removeItem("pca_auth_user");
+    setAuthUser(null);
+    setPublicScreen("landing");
+    try {
+      window.history.replaceState(null, "", window.location.pathname);
+    } catch {
+      /* ignore */
+    }
+  };
+
+  const actionHandlers = useMemo<OpenUIActionHandlers>(
+    () => ({
+      appendToInput: (msg) => {
+        appendComposerText(msg);
+        setActiveView("chat");
+      },
+      sendCommand: (msg) => void sendChat(msg),
+      openUrl: (url) => window.open(url, "_blank", "noopener,noreferrer"),
+      navigateView: (view) => setActiveView(view as AgencyView),
+      executeAgencyAction,
+    }),
+    [appendComposerText, setActiveView, sendChat, executeAgencyAction],
+  );
+
+  // Build OpenUI DSL for the global PDF Signature Modal so even modal signing uses OpenUI!
+  const pdfModalDsl = activePdfDoc
+    ? `root = Stack([v], "column", "m")\nv = PdfSignatureViewer(${JSON.stringify(activePdfDoc.id)}, ${JSON.stringify(activePdfDoc.title)}, ${JSON.stringify(activePdfDoc.form_number)}, ${JSON.stringify(activePdfDoc.client_name)}, ${JSON.stringify(activePdfDoc.signer_role)}, ${JSON.stringify(activePdfDoc.pdf_url)}, ${JSON.stringify(activePdfDoc.status)})`
+    : "";
+
+  if (!authChecked) {
+    return (
+      <div className="flex h-screen w-screen items-center justify-center bg-[#06101F] text-[#E6CFA0]">
+        <div className="flex items-center gap-3 text-sm font-medium">
+          <img src="/logo-header-light.png" alt="Heritage Health" className="h-8 w-8 object-contain" />
+          <span>Verifying Heritage Health Services session...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (!authUser) {
+    if (publicScreen === "signin" || publicScreen === "signup") {
+      return (
+        <SignInPage
+          initialMode={publicScreen === "signup" ? "signup" : "login"}
+          onBack={() => {
+            setPublicScreen("landing");
+            try {
+              window.history.replaceState(null, "", window.location.pathname);
+            } catch {
+              /* ignore */
+            }
+          }}
+          onAuthenticated={(user) => {
+            setAuthUser(user);
+            setActiveView("dashboard");
+          }}
+        />
+      );
+    }
+    return (
+      <LandingPage
+        onSignIn={() => {
+          setPublicScreen("signin");
+          try {
+            window.location.hash = "#signin";
+          } catch {
+            /* ignore */
+          }
+        }}
+        onSignUp={() => {
+          setPublicScreen("signup");
+          try {
+            window.location.hash = "#signup";
+          } catch {
+            /* ignore */
+          }
+        }}
+      />
+    );
+  }
+
+  return (
+    <ThemeProvider
+      mode={theme === "clinical-dark" ? "dark" : "light"}
+      darkTheme={pcaOpenUITheme}
+    >
+      <div className="flex h-screen w-screen overflow-hidden bg-[#0b1117] text-slate-100">
+        {/* Clinical Precision Left Rail */}
+        <aside
+          className={`flex shrink-0 flex-col border-r border-[#3e4850] bg-[#191c20] transition-all duration-200 ${
+            sidebarCollapsed ? "w-16" : "w-[248px]"
+          }`}
+        >
+          {/* Brand Header — Clinical Obsidian */}
+          <div className="flex h-14 shrink-0 items-center justify-between border-b border-[#3e4850] px-4">
+            {!sidebarCollapsed && (
+              <div className="flex min-w-0 items-center gap-3 overflow-hidden">
+                <div
+                  aria-label="Personal Care Agency OS geometric square mark"
+                  className="flex h-7 w-7 shrink-0 items-center justify-center border border-[#7bd0ff] bg-[#7bd0ff]/15"
+                >
+                  <div className="h-3 w-3 bg-[#7bd0ff]" />
+                </div>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold tracking-tight text-[#e1e2e8]">
+                    Personal Care Agency OS
+                  </p>
+                  <p className="truncate font-mono text-[10px] tabular-nums text-[#bec8d2]">
+                    WI-PCA-44910 · Clinical Core
+                  </p>
+                </div>
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={toggleSidebar}
+              className="p-1.5 text-[#88929b] transition-colors hover:bg-[#272a2f] hover:text-[#e1e2e8]"
+              title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            >
+              {sidebarCollapsed ? (
+                <PanelLeftOpen className="h-4 w-4" />
+              ) : (
+                <PanelLeftClose className="h-4 w-4" />
+              )}
+            </button>
+          </div>
+
+          {/* Nav Links grouped into Command, Generative Workflows, Dedicated Modules, and OpenUI Studio */}
+          <nav className="flex flex-1 flex-col gap-4 overflow-y-auto py-3">
+            {NAV_SECTIONS.map((section) => (
+              <div key={section.heading}>
+                {!sidebarCollapsed && (
+                  <p className="px-4 pb-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#88929b]">
+                    {section.heading}
+                  </p>
+                )}
+                <div className="flex flex-col">
+                  {section.items.map((item) => {
+                    const Icon = item.icon;
+                    const active = activeView === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setActiveView(item.id)}
+                        title={item.label}
+                        className={`flex w-full items-center gap-2.5 border-l-2 px-4 py-2 text-[13px] transition-colors duration-150 ${
+                          active
+                            ? "border-[#7bd0ff] bg-[#272a2f] font-medium text-[#e1e2e8]"
+                            : "border-transparent text-[#bec8d2] hover:bg-[#272a2f] hover:text-[#e1e2e8]"
+                        }`}
+                      >
+                        <Icon className={`h-4 w-4 shrink-0 ${active ? "text-[#7bd0ff]" : ""}`} />
+                        {!sidebarCollapsed && (
+                          <span className="truncate">{item.label}</span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </nav>
+
+          {/* Bottom Pinned Dock — single nav, matches the Stitch shell */}
+          <div className="shrink-0 border-t border-[#3e4850] bg-[#191c20]">
+            <a
+              href="/"
+              className="flex w-full items-center justify-between border-b border-[#3e4850] px-4 py-2 text-xs text-[#7bd0ff] transition-colors hover:bg-[#272a2f]"
+            >
+              {!sidebarCollapsed && <span className="truncate font-mono">Switch App · Agency Desktop :7001</span>}
+              <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+            </a>
+            <div className="flex items-center gap-2.5 px-4 py-2.5">
+              <UserRound className="h-4 w-4 shrink-0 text-[#4fdbc8]" />
+              {!sidebarCollapsed && (
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5">
+                    <span
+                      className={`h-2 w-2 shrink-0 ${
+                        backendHealthy === true
+                          ? "bg-emerald-400"
+                          : backendHealthy === false
+                            ? "bg-red-400"
+                            : "bg-amber-400"
+                      }`}
+                    />
+                    <span className="truncate text-xs font-medium text-[#e1e2e8]">
+                      {authUser?.name ?? "Patricia Nolan, RN, BSN"} · {authUser?.role ?? "Supervising RN"}
+                    </span>
+                  </div>
+                  <div className="mt-1 flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setAuthModalOpen(true)}
+                      title="Switch Role / Sign In"
+                      className="border border-[#3e4850] px-1.5 py-0.5 font-mono text-[9px] text-[#7bd0ff] hover:bg-[#272a2f]"
+                    >
+                      ROLE
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSessionLocked(true)}
+                      title="Lock HIPAA Session"
+                      className="border border-[#3e4850] p-1 text-amber-400 hover:bg-[#272a2f]"
+                    >
+                      <Lock className="h-3 w-3" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void handleSignOut()}
+                      title="Sign Out"
+                      className="border border-[#3e4850] p-1 text-rose-400 hover:bg-[#272a2f]"
+                    >
+                      <LogOut className="h-3 w-3" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setTheme(THEME_CYCLE[(THEME_CYCLE.indexOf(theme) + 1) % THEME_CYCLE.length])
+                      }
+                      title="Cycle clinical theme"
+                      className="ml-auto border border-[#3e4850] p-1 text-[#88929b] hover:bg-[#272a2f] hover:text-[#e1e2e8]"
+                    >
+                      <Palette className="h-3 w-3" />
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </aside>
+
+        {/* Main Clinical Workspace Area */}
+        <main className="relative flex-1 overflow-y-auto bg-[#0b1117]">
+          {activeView === "dashboard" && (
+            <BirdsEyeDashboard actionHandlers={actionHandlers} />
+          )}
+          {activeView === "generative-ui" && (
+            <GenerativeUIStudioView actionHandlers={actionHandlers} />
+          )}
+          {activeView === "integrity-pilot" && <IntegrityPilotView />}
+          {activeView === "cortex-telemetry" && <CortexTelemetryPluginView />}
+          {activeView === "workflows" && (
+            <div className="mx-auto max-w-[1440px] space-y-4 p-5 lg:p-6">
+              <div>
+                <span className="text-xs font-medium uppercase tracking-wider text-[#00bbff]">
+                  Generative Workflow Studio · GAIA OpenUI
+                </span>
+                <h1 className="mt-1 text-2xl font-bold tracking-tight text-zinc-100">
+                  New Client Intake, 60-Day Recerts, Prior Auth & PCST Workflows
+                </h1>
+                <p className="mt-0.5 text-xs text-zinc-400">
+                  Click any workflow or option below to dynamically generate and step through live OpenUI clinical surfaces.
+                </p>
+              </div>
+              <GenerativeCanvas
+                actionHandlers={actionHandlers}
+                externalTrigger={{ intent: "referrals", seq: 1 }}
+              />
+            </div>
+          )}
+          {activeView === "pa-copilot" && (
+            <PriorAuthCopilot actionHandlers={actionHandlers} />
+          )}
+          {activeView === "referral-intake" && <ReferralIntakeIAView />}
+          {activeView === "chat" && (
+            <CommandStream actionHandlers={actionHandlers} />
+          )}
+          {activeView === "calendar" && <NurseCalendarView />}
+          {activeView === "ehr" && <ClientEHRView />}
+          {activeView === "pcw-crm" && <PcwCrmView />}
+          {activeView === "contacts" && <ContactsPageView />}
+          {activeView === "npi" && <NpiRegistryView />}
+          {activeView === "email" && <EmailCenterView />}
+          {activeView === "fax" && <FaxCenterView />}
+          {activeView === "voip" && <VoipPhoneView />}
+          {activeView === "interoffice" && <InterofficeChatView />}
+          {activeView === "files" && <FileBrowserView />}
+          {activeView === "forms" && <FormsModuleView />}
+          {activeView === "esign" && (
+            <ESignCenterView actionHandlers={actionHandlers} />
+          )}
+          {activeView === "billing" && (
+            <BillingWorkspace actionHandlers={actionHandlers} />
+          )}
+          {activeView === "scheduling" && <SchedulingPayrollView />}
+          {activeView === "era-incidents" && <EraIncidentsView />}
+          {activeView === "care-maximizer" && <CareMaximizerView />}
+          {activeView === "audit" && (
+            <AuditWorkspace actionHandlers={actionHandlers} />
+          )}
+          {activeView === "compliance" && <ComplianceHubView />}
+          {activeView === "evv" && <SandataEvvView />}
+          {activeView === "portals" && <PortalsWorkspaceView />}
+          {activeView === "system-admin" && <SystemAdminView />}
+          {activeView === "clinical" && (
+            <OpenUIWorkspaceView
+              view={activeView}
+              actionHandlers={actionHandlers}
+            />
+          )}
+          {activeView === "artifacts" && (
+            <ArtifactsView actionHandlers={actionHandlers} />
+          )}
+          {activeView === "playground" && (
+            <OpenUIPlayground actionHandlers={actionHandlers} />
+          )}
+        </main>
+
+        {/* Global Interactive PDF e-Signature Modal (Rendered natively via OpenUI!) */}
+        {activePdfDoc && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
+            <div className="relative max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-2xl bg-[#18181b] p-4">
+              <div className="mb-2 flex items-center justify-between">
+                <span className="text-xs font-semibold uppercase tracking-wider text-[#00bbff]">
+                  OpenUI Dynamic PDF e-Signature Surface
+                </span>
+                <button
+                  type="button"
+                  onClick={() => openPdfSigner(null)}
+                  className="rounded-lg bg-zinc-800 p-1.5 text-zinc-400 hover:text-zinc-100"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <OpenUIRenderer
+                code={pdfModalDsl}
+                actionHandlers={actionHandlers}
+                showToolbar={false}
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Global Floating Generative UI Chat Button & Pop-Up Window */}
+        {activeView !== "chat" && (
+          <>
+            {chatPopupOpen && (
+              <div className="fixed bottom-20 right-5 z-40 flex h-[640px] w-[92vw] max-w-[540px] flex-col overflow-hidden rounded-2xl border border-slate-400/20 bg-[#101820] shadow-2xl">
+                <div className="flex items-center justify-between border-b border-slate-400/15 bg-[#15202b] px-4 py-2.5">
+                  <div className="flex items-center gap-2">
+                    <Sparkles className="h-4 w-4 text-[#0ea5e9]" />
+                    <span className="text-xs font-semibold text-slate-100">
+                      Nurse Rachel AI · Live Generative UI
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setChatPopupOpen(false);
+                        setActiveView("chat");
+                      }}
+                      title="Expand to full screen"
+                      className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-slate-100"
+                    >
+                      <Maximize2 className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setChatPopupOpen(false)}
+                      title="Close chat window"
+                      className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-slate-100"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+                <div className="flex-1 overflow-hidden">
+                  <CommandStream actionHandlers={actionHandlers} />
+                </div>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={toggleChatPopup}
+              aria-label="Toggle Generative AI Chat"
+              className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-[#C9A84C] px-4 py-3 text-xs font-bold text-[#06101F] shadow-lg ring-1 ring-[#E6CFA0]/50 transition hover:bg-[#E6CFA0]"
+            >
+              {chatPopupOpen ? (
+                <>
+                  <X className="h-4 w-4" />
+                  Close AI Chat
+                </>
+              ) : (
+                <>
+                  <MessageSquare className="h-4 w-4" />
+                  Nurse Rachel AI
+                </>
+              )}
+            </button>
+          </>
+        )}
+
+        {/* Google-Style Bottom-Center Snackbar Toasts (never intercepts top-right headers or bottom-right AI button) */}
+        {toasts.length > 0 && (
+          <div className="pointer-events-none fixed bottom-5 left-1/2 z-50 flex -translate-x-1/2 flex-col items-center gap-2">
+            {toasts.map((t) => (
+              <div
+                key={t.id}
+                className={`pointer-events-auto flex items-center gap-3 rounded-xl px-4 py-2.5 text-xs font-medium shadow-lg ${
+                  t.tone === "success"
+                    ? "bg-emerald-950/95 text-emerald-300 ring-1 ring-emerald-500/30"
+                    : t.tone === "error"
+                      ? "bg-red-950/95 text-red-300 ring-1 ring-red-500/30"
+                      : "bg-zinc-800 text-zinc-200 ring-1 ring-zinc-700"
+                }`}
+              >
+                <span>{t.text}</span>
+                <button
+                  type="button"
+                  onClick={() => dismissToast(t.id)}
+                  className="opacity-60 hover:opacity-100"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+        <GlobalContactAutofillMenu />
+        <SessionAuthModal
+          open={authModalOpen}
+          locked={sessionLocked}
+          onClose={() => {
+            setAuthModalOpen(false);
+            setSessionLocked(false);
+          }}
+          onAuthenticated={(user) => {
+            setAuthUser(user);
+            setSessionLocked(false);
+          }}
+        />
+      </div>
+    </ThemeProvider>
+  );
+}

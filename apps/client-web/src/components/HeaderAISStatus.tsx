@@ -1,6 +1,7 @@
 import React from 'react';
-import { ShieldCheck, AlertTriangle, ShieldAlert, KeyRound } from 'lucide-react';
+import { ShieldCheck, AlertTriangle, ShieldAlert, KeyRound, Menu, Lock } from 'lucide-react';
 import { ActionSpaceZone } from '../types/clinical';
+import { ClientRecord } from '../data/clients';
 
 interface HeaderAISStatusProps {
   patientToken: string;
@@ -8,6 +9,15 @@ interface HeaderAISStatusProps {
   zone: ActionSpaceZone;
   supervisingRN: string;
   agentDid: string;
+  patientName?: string;
+  sectionLabel?: string;
+  clients?: ClientRecord[];
+  selectedClientId?: string;
+  onSelectClient?: (clientId: string) => void;
+  clientScopeLocked?: boolean;
+  roleLabel?: string;
+  onToggleMobileNav?: () => void;
+  rightAction?: React.ReactNode;
 }
 
 export const HeaderAISStatus: React.FC<HeaderAISStatusProps> = ({
@@ -16,29 +26,38 @@ export const HeaderAISStatus: React.FC<HeaderAISStatusProps> = ({
   zone,
   supervisingRN,
   agentDid,
+  patientName = 'Eleanor M. Jenkins',
+  sectionLabel = 'Shift Workspace',
+  clients,
+  selectedClientId,
+  onSelectClient,
+  clientScopeLocked = false,
+  roleLabel,
+  onToggleMobileNav,
+  rightAction,
 }) => {
   const getBadgeStyle = () => {
     switch (zone) {
       case 'GREEN':
         return {
-          bg: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400',
-          dot: 'bg-emerald-400 shadow-emerald-400/50 shadow-md animate-pulse',
-          icon: <ShieldCheck className="w-5 h-5 text-emerald-400" />,
+          bg: 'bg-[#ECFDF3] border-[#A6F4C5] text-[#027A48]',
+          dot: 'bg-[#12B76A]',
+          icon: <ShieldCheck className="w-4 h-4 text-[#027A48]" />,
           label: 'NOMINAL AUTONOMY',
         };
       case 'YELLOW':
         return {
-          bg: 'bg-amber-500/10 border-amber-500/30 text-amber-400',
-          dot: 'bg-amber-400 shadow-amber-400/50 shadow-md',
-          icon: <AlertTriangle className="w-5 h-5 text-amber-400" />,
-          label: 'SUPERVISED (RN CO-SIGN REQUIRED)',
+          bg: 'bg-[#FFFAEB] border-[#FEDF89] text-[#B54708]',
+          dot: 'bg-[#F79009]',
+          icon: <AlertTriangle className="w-4 h-4 text-[#B54708]" />,
+          label: 'SUPERVISED · RN CO-SIGN',
         };
       case 'RED':
         return {
-          bg: 'bg-rose-500/10 border-rose-500/30 text-rose-400',
-          dot: 'bg-rose-400 shadow-rose-400/50 shadow-md animate-ping',
-          icon: <ShieldAlert className="w-5 h-5 text-rose-400" />,
-          label: 'INTERLOCK TRIPPED (EMERGENCY ONLY)',
+          bg: 'bg-[#FEF3F2] border-[#FECDCA] text-[#B42318]',
+          dot: 'bg-[#F04438]',
+          icon: <ShieldAlert className="w-4 h-4 text-[#B42318]" />,
+          label: 'INTERLOCK TRIPPED',
         };
     }
   };
@@ -46,43 +65,87 @@ export const HeaderAISStatus: React.FC<HeaderAISStatusProps> = ({
   const badge = getBadgeStyle();
 
   return (
-    <header className="w-full bg-slate-900/90 border-b border-slate-800 px-6 py-4 flex flex-col md:flex-row items-center justify-between gap-4 backdrop-blur-md">
-      <div className="flex items-center gap-4">
-        <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center font-bold text-white text-xl shadow-lg shadow-teal-900/30">
-          NR
-        </div>
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold tracking-tight text-white">Nurse Rachel</h1>
-            <span className="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">
-              v1.0-kiosk
+    <header className="sticky top-0 z-30 min-h-16 w-full bg-white border-b border-[#EAECF0] px-4 sm:px-6 py-2 flex items-center justify-between gap-4">
+      <div className="flex items-center gap-3 min-w-0 flex-1">
+        {onToggleMobileNav && (
+          <button
+            type="button"
+            onClick={onToggleMobileNav}
+            aria-label="Open navigation menu"
+            className="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[#EAECF0] bg-white text-[#475467] hover:bg-[#F9FAFB] hover:text-[#101828] transition-colors shrink-0"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+        )}
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2 text-sm min-w-0">
+            <span className="text-[#667085] hidden sm:inline font-medium">{sectionLabel}</span>
+            <span className="text-[#98A2B3] hidden sm:inline">/</span>
+            <h1 className="font-semibold text-[#101828] truncate">{patientName}</h1>
+            <span className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#F2F4F7] border border-[#EAECF0] text-[11px] font-mono text-[#344054] shrink-0">
+              <KeyRound className="w-3 h-3 text-[#667085]" />
+              {patientToken}
             </span>
           </div>
-          <p className="text-xs text-slate-400 flex items-center gap-1.5 mt-0.5 font-mono">
-            <KeyRound className="w-3.5 h-3.5 text-slate-500" />
-            <span className="text-slate-300 font-semibold">{patientToken}</span> · RN: {supervisingRN}
-          </p>
+          <div className="flex flex-wrap items-center gap-2 mt-0.5">
+            {clientScopeLocked ? (
+              <span
+                className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-[#EFF8FF] border border-[#B2DDFF] text-[11px] font-medium text-[#175CD3]"
+                data-testid="client-scope-locked-pill"
+              >
+                <Lock className="w-3 h-3 shrink-0" />
+                <span>
+                  Client Scope: {patientName} · {selectedClientId || patientToken.replace('SUBJECT_', '')}
+                </span>
+              </span>
+            ) : clients && onSelectClient && selectedClientId ? (
+              <label className="inline-flex items-center gap-1.5 text-[11px] text-[#667085]">
+                <span className="font-medium text-[#475467]">Client:</span>
+                <select
+                  aria-label="Active client scope"
+                  value={selectedClientId}
+                  onChange={(e) => onSelectClient(e.target.value)}
+                  className="h-6 rounded-md border border-[#D0D5DD] bg-white px-2 text-[11px] font-medium text-[#101828] focus:border-[#84CAFF] focus:outline-none focus:ring-2 focus:ring-[#D1E9FF]"
+                >
+                  {clients.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name} ({c.id})
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
+            <p className="text-xs text-[#667085] truncate hidden sm:block">
+              Supervising RN: <span className="text-[#344054] font-medium">{supervisingRN}</span>
+              {roleLabel ? <span className="text-[#98A2B3]"> · {roleLabel}</span> : null}
+            </p>
+          </div>
         </div>
       </div>
 
-      <div className="flex items-center gap-4 flex-wrap justify-end">
-        {/* Integrity Protocol Dynamic AIS Badge */}
-        <div className={`flex items-center gap-2.5 px-3.5 py-1.5 rounded-lg border text-sm font-semibold ${badge.bg}`}>
+      <div className="flex items-center gap-2.5 shrink-0">
+        {/* Integrity Protocol Dynamic AIS Status Pill */}
+        <div
+          className={`flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-medium ${badge.bg}`}
+        >
+          <span className={`w-2 h-2 rounded-full shrink-0 ${badge.dot}`} />
           {badge.icon}
-          <div className="flex items-center gap-2">
-            <span className="font-mono tracking-tight font-bold">AIS {aisScore.toFixed(2)}</span>
-            <span className="text-xs uppercase tracking-wider font-semibold opacity-90 hidden sm:inline">
-              · {badge.label}
-            </span>
-          </div>
-          <span className={`w-2.5 h-2.5 rounded-full ${badge.dot}`} />
+          <span className="font-mono font-semibold tabular-nums">AIS {aisScore.toFixed(2)}</span>
+          <span className="hidden sm:inline text-[11px] font-semibold tracking-wide">
+            · {badge.label}
+          </span>
         </div>
 
-        {/* Cryptographic Boundary DID */}
-        <div className="hidden lg:flex items-center gap-1.5 text-xs text-slate-500 font-mono bg-slate-950/60 px-3 py-1.5 rounded border border-slate-800">
-          <span>DID:</span>
-          <span className="text-slate-400 truncate max-w-[130px]">{agentDid}</span>
+        {/* Cryptographic Boundary DID Chip */}
+        <div
+          className="hidden xl:flex items-center gap-1.5 text-[11px] text-[#667085] font-mono bg-[#F2F4F7] px-2.5 py-1.5 rounded-lg border border-[#EAECF0]"
+          title={agentDid}
+        >
+          <span className="font-semibold text-[#475467]">DID</span>
+          <span className="text-[#667085] truncate max-w-[132px]">{agentDid}</span>
         </div>
+
+        {rightAction}
       </div>
     </header>
   );

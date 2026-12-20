@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Rubik:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={"darkMode":"class","theme":{"extend":{"colors":{"tertiary-fixed-dim":"#4edea3","inverse-on-surface":"#eaf1ff","inverse-primary":"#abc7ff","secondary-fixed-dim":"#a9c7ff","on-secondary-container":"#345383","secondary":"#405f90","surface-bright":"#f8f9ff","outline-variant":"#c1c6d7","badge-red-bg":"#FEE2E2","surface-clinical":"#FFFFFF","surface-variant":"#d3e4fe","outline":"#717786","on-secondary":"#ffffff","on-tertiary-fixed-variant":"#005236","on-secondary-fixed-variant":"#274777","secondary-fixed":"#d6e3ff","on-error-container":"#93000a","surface-muted":"#F1F5F9","primary":"#005ab6","status-info":"#0080FF","primary-container":"#0072e4","inverse-surface":"#213145","on-surface":"#0b1c30","on-secondary-fixed":"#001b3d","on-primary-fixed":"#001b3f","surface-container-highest":"#d3e4fe","surface-slate":"#F8FAFC","on-tertiary-container":"#f5fff6","border-subtle":"#E2E8F0","secondary-container":"#a9c7ff","on-background":"#0b1c30","sidebar-navy":"#1E293B","on-surface-variant":"#414754","surface-container-lowest":"#ffffff","primary-fixed-dim":"#abc7ff","on-tertiary-fixed":"#002113","badge-amber-bg":"#FEF3C7","on-primary-fixed-variant":"#00458f","surface-container":"#e5eeff","background":"#f8f9ff","surface-container-low":"#eff4ff","badge-blue-bg":"#E8F2FD","surface-container-high":"#dce9ff","status-alert":"#EF4444","error-container":"#ffdad6","status-success":"#10B981","tertiary-container":"#00855b","surface-dim":"#cbdbf5","status-warning":"#F59E0B","tertiary-fixed":"#6ffbbe","error":"#ba1a1a","surface":"#f8f9ff","surface-tint":"#005cbb","border-strong":"#CBD5E1","sidebar-surface":"#0F172A","badge-teal-bg":"#E6FBF5","on-primary-container":"#fefcff","tertiary":"#006947","primary-fixed":"#d7e3ff","on-primary":"#ffffff","on-tertiary":"#ffffff","on-error":"#ffffff"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-xl":"2rem","space-md":"1rem","space-xs":"0.25rem","space-2xl":"3rem","gutter":"1rem","gutter-md":"1.5rem","margin-lg":"2rem","space-sm":"0.5rem","margin-md":"1.5rem","margin":"1rem","space-lg":"1.5rem"},"fontFamily":{"title-sm":["Inter"],"title-md":["Inter"],"label-md":["Inter"],"headline-lg-mobile":["Rubik"],"headline-lg":["Rubik"],"headline-md":["Rubik"],"metric-display":["Rubik"],"table-data":["Inter"],"headline-xl-mobile":["Rubik"],"metric-display-sm":["Rubik"],"body-lg":["Inter"],"body-md":["Inter"],"label-sm":["Inter"],"headline-xl":["Rubik"]},"fontSize":{"title-sm":["14px",{"lineHeight":"20px","fontWeight":"600"}],"title-md":["16px",{"lineHeight":"24px","fontWeight":"600"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"500"}],"headline-lg-mobile":["20px",{"lineHeight":"28px","fontWeight":"600"}],"headline-lg":["24px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-md":["18px",{"lineHeight":"24px","fontWeight":"500"}],"metric-display":["36px",{"lineHeight":"44px","letterSpacing":"-0.02em","fontWeight":"600"}],"table-data":["13px",{"lineHeight":"18px","fontWeight":"400"}],"headline-xl-mobile":["26px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"600"}],"metric-display-sm":["28px",{"lineHeight":"34px","fontWeight":"600"}],"body-lg":["15px",{"lineHeight":"22px","fontWeight":"400"}],"body-md":["13px",{"lineHeight":"20px","fontWeight":"400"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"600"}],"headline-xl":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"600"}]}}}}</script></head><body class="bg-surface-slate font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-64 bg-sidebar-navy z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.06)]"><div class="flex flex-col flex-1 min-h-0"><div class="p-space-md flex flex-col gap-space-xs bg-sidebar-surface"><div class="flex items-center gap-space-sm"><img alt="Personal Care Agency OS Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBkMNORoXwcF51SJifr6EQWa7kccqTMT5P6qX6FZ-7UdZk--ZRubgDJVtyIX6MX2oSMLlii1f1xhexASvnixxk77ieMGnCTKdutXAISDaHJO6ntV8I9Xhtm1UZ0XUryGMUdhnKFxXZd4O8GalKuKarSjllK0BS8ytXIwFtJq11kxSRzBz40hH0SBcpEZUHJxK8n9boOMYusm8mEDyDFVcm28gu3L2-AqJNcrDF_gw"/><div class="flex flex-col min-w-0"><span class="font-headline-md text-headline-md text-surface tracking-tight truncate">CareOS</span><span class="font-label-sm text-label-sm text-outline-variant uppercase tracking-wider">Agency Edition</span></div></div><div class="mt-space-xs flex items-center justify-between px-space-sm py-1.5 rounded-lg bg-sidebar-navy text-surface-bright cursor-pointer hover:bg-opacity-80 transition-colors"><div class="flex items-center gap-1.5 min-w-0"><span class="material-symbols-outlined text-status-info text-sm flex-shrink-0">corporate_fare</span><span class="font-label-md text-label-md truncate text-surface-bright">Arriaga Care Partners - Miami North</span></div><span class="material-symbols-outlined text-outline-variant text-base flex-shrink-0">unfold_more</span></div></div><nav class="flex-1 overflow-y-auto px-space-sm py-space-md space-y-1" data-active-classes="bg-primary text-on-primary font-semibold shadow-sm"><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-surface hover:text-surface transition-colors" data-path="dashboard" href="#"><div class="flex items-center gap-space-sm min-w-0"><span class="material-symbols-outlined text-lg flex-shrink-0">dashboard</span><span class="font-body-md text-body-md truncate">Dashboard</span></div><span class="px-1.5 py-0.5 rounded-full bg-status-alert text-surface-clinical font-label-sm text-label-sm font-semibold">3 Alerts</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-surface hover:text-surface transition-colors" data-path="shift-dispatch-schedule" href="#"><div class="flex items-center gap-space-sm min-w-0"><span class="material-symbols-outlined text-lg flex-shrink-0">calendar_month</span><span class="font-body-md text-body-md truncate">Shift Dispatch &amp; Schedule</span></div><span class="px-1.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label-sm text-label-sm font-medium">18 Visits</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-surface hover:text-surface transition-colors" data-path="client-dossiers" href="#"><div class="flex items-center gap-space-sm min-w-0"><span class="material-symbols-outlined text-lg flex-shrink-0">groups</span><span class="font-body-md text-body-md truncate">Client Dossiers</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-surface hover:text-surface transition-colors" data-path="caregiver-staff" href="#"><div class="flex items-center gap-space-sm min-w-0"><span class="material-symbols-outlined text-lg flex-shrink-0">badge</span><span class="font-body-md text-body-md truncate">Caregiver &amp; Staff</span></div><span class="px-1.5 py-0.5 rounded-full bg-badge-amber-bg text-on-surface font-label-sm text-label-sm font-semibold">2 Expiring</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-surface hover:text-surface transition-colors" data-path="billing-evv-claims" href="#"><div class="flex items-center gap-space-sm min-w-0"><span class="material-symbols-outlined text-lg flex-shrink-0">receipt_long</span><span class="font-body-md text-body-md truncate">Billing &amp; EVV Claims</span></div><span class="px-1.5 py-0.5 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">$42.8k</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-surface hover:text-surface transition-colors" data-path="prior-authorizations" href="#"><div class="flex items-center gap-space-sm min-w-0"><span class="material-symbols-outlined text-lg flex-shrink-0">assignment_turned_in</span><span class="font-body-md text-body-md truncate">Prior Authorizations</span></div><span class="px-1.5 py-0.5 rounded-full bg-badge-amber-bg text-on-surface font-label-sm text-label-sm font-semibold">4 Renewals</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-surface hover:text-surface transition-colors" data-path="quality-assurance-forms" href="#"><div class="flex items-center gap-space-sm min-w-0"><span class="material-symbols-outlined text-lg flex-shrink-0">verified</span><span class="font-body-md text-body-md truncate">Quality Assurance &amp; Forms</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-surface hover:text-surface transition-colors" data-path="agency-settings" href="#"><div class="flex items-center gap-space-sm min-w-0"><span class="material-symbols-outlined text-lg flex-shrink-0">settings</span><span class="font-body-md text-body-md truncate">Agency Settings</span></div></a></nav></div><div class="p-space-sm bg-sidebar-surface m-space-xs rounded-xl"><div class="flex items-center gap-space-sm"><div class="relative flex-shrink-0"><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-2 ring-border-strong" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAI7752mD9dagj5zGDSy5ET5r-RZoohAolkSO0kvWaOEWy5bvBzhs7ZkqXUGsUBjhOvY7K3BVtDPHZeKXhtretoOKxtRjZeoU_WEi27coqD98Q_6eQHxA9fCkj_uhEsMPpRi0TQFATvKYRY8eeV-uLPZ4JrJ8-s1L9jYhS7antJrKcNnCC39Vjl9LSOIqtkG36LgOJuJJQTaf2yUctblhpg1E4Dj1IRQm0CNI4h2A"/><span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-status-success ring-2 ring-sidebar-surface"></span></div><div class="flex flex-col min-w-0 flex-1"><div class="flex items-center justify-between"><span class="font-title-sm text-title-sm text-surface truncate">Dr. Elena Rostova</span></div><span class="font-label-sm text-label-sm text-outline-variant truncate">Clinical Operations Director</span><div class="mt-1 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-status-success animate-pulse"></span><span class="font-label-sm text-label-sm text-status-success">Online / On Call</span></div></div></div></div></aside><div class="pl-64 flex flex-col min-h-screen"><header class="fixed top-0 left-64 right-0 h-14 bg-surface-clinical/95 backdrop-blur-xl z-40 flex items-center justify-between px-gutter-md shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-space-md flex-1 max-w-xl"><div class="relative w-full flex items-center"><span class="material-symbols-outlined absolute left-3 text-outline text-lg pointer-events-none">search</span><input class="w-full h-9 pl-9 pr-4 rounded-lg bg-surface-muted text-on-surface font-body-md text-body-md placeholder:text-outline focus:outline-none focus:bg-surface-clinical focus:ring-2 focus:ring-primary/25 transition-all" placeholder="Search clients, caregivers, authorizations, or NPI... [Cmd+K]" type="text"/></div></div><div class="flex items-center gap-space-md"><div class="hidden md:flex items-center gap-2 px-space-sm py-1 rounded-full bg-badge-teal-bg text-tertiary"><span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-status-success opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-status-success"></span></span><span class="font-label-sm text-label-sm font-medium">EVV Aggregator: Synced 2m ago</span></div><button class="inline-flex items-center gap-1.5 px-space-md py-1.5 rounded-lg bg-status-info text-on-primary font-title-sm text-title-sm hover:bg-primary transition-colors shadow-sm" type="button"><span class="material-symbols-outlined text-base">add</span><span>New Dispatch</span></button><div class="relative cursor-pointer p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-muted transition-colors"><span class="material-symbols-outlined text-xl">notifications</span><span class="absolute top-1 right-1 w-4 h-4 rounded-full bg-status-alert text-surface-clinical font-label-sm text-label-sm flex items-center justify-center font-bold">5</span></div><div class="h-6 w-px bg-border-subtle"></div><div class="flex items-center gap-space-sm pl-space-xs"><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-1 ring-border-strong" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAI7752mD9dagj5zGDSy5ET5r-RZoohAolkSO0kvWaOEWy5bvBzhs7ZkqXUGsUBjhOvY7K3BVtDPHZeKXhtretoOKxtRjZeoU_WEi27coqD98Q_6eQHxA9fCkj_uhEsMPpRi0TQFATvKYRY8eeV-uLPZ4JrJ8-s1L9jYhS7antJrKcNnCC39Vjl9LSOIqtkG36LgOJuJJQTaf2yUctblhpg1E4Dj1IRQm0CNI4h2A"/></div></div></header><main class="w-full pt-14 px-gutter-md pb-space-2xl bg-surface-slate flex-1"><div class="flex flex-col w-full relative">
+<!-- =========================================================================
+       UNDERLYING WORKSPACE: PRIOR AUTHORIZATION RENEWAL MANAGEMENT
+       (Slightly dimmed & softly blurred to establish authentic modal context)
+       ========================================================================= -->
+<div class="w-full filter blur-[2px] opacity-40 select-none pointer-events-none transition-all duration-300">
+<!-- Top KPI ribbon for Prior Authorizations -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-gutter-md mb-space-lg">
+<div class="bg-surface-clinical rounded-xl p-space-md shadow-sm flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Active Authorizations</span>
+<span class="font-metric-display text-metric-display text-on-surface mt-1">142</span>
+<span class="font-label-md text-label-md text-status-success mt-0.5 flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">trending_up</span> 98.4% Clean Billing
+          </span>
+</div>
+<div class="w-11 h-11 rounded-full bg-badge-teal-bg text-tertiary flex items-center justify-center">
+<span class="material-symbols-outlined text-xl">verified</span>
+</div>
+</div>
+<div class="bg-surface-clinical rounded-xl p-space-md shadow-sm flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-status-warning uppercase tracking-wider font-semibold">Expiring ≤ 14 Days</span>
+<span class="font-metric-display text-metric-display text-on-surface mt-1">7</span>
+<span class="font-label-md text-label-md text-outline mt-0.5">3 Require MD Orders</span>
+</div>
+<div class="w-11 h-11 rounded-full bg-badge-amber-bg text-status-warning flex items-center justify-center">
+<span class="material-symbols-outlined text-xl">timelapse</span>
+</div>
+</div>
+<div class="bg-surface-clinical rounded-xl p-space-md shadow-sm flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-status-alert uppercase tracking-wider font-semibold">Lapse Risk Alerts</span>
+<span class="font-metric-display text-metric-display text-status-alert mt-1">2</span>
+<span class="font-label-md text-label-md text-status-alert mt-0.5">Sunshine Health &amp; Humana</span>
+</div>
+<div class="w-11 h-11 rounded-full bg-badge-red-bg text-status-alert flex items-center justify-center">
+<span class="material-symbols-outlined text-xl">warning</span>
+</div>
+</div>
+<div class="bg-surface-clinical rounded-xl p-space-md shadow-sm flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">EDI 278 In Flight</span>
+<span class="font-metric-display text-metric-display text-on-surface mt-1">11</span>
+<span class="font-label-md text-label-md text-status-info mt-0.5">Avg turnaround 36h</span>
+</div>
+<div class="w-11 h-11 rounded-full bg-badge-blue-bg text-status-info flex items-center justify-center">
+<span class="material-symbols-outlined text-xl">sync</span>
+</div>
+</div>
+</div>
+<!-- Underlying Table Canvas -->
+<div class="bg-surface-clinical rounded-xl shadow-sm p-space-lg">
+<div class="flex items-center justify-between mb-space-md">
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface">Prior Authorization Renewal Pipeline</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">FL AHCA Medicaid LTC 59A-8 &amp; Commercial Managed Care Electronic 278 Transmissions</p>
+</div>
+<button class="bg-status-info text-on-primary px-space-md py-2 rounded-lg font-title-sm text-title-sm shadow-sm" type="button">
+          + Request New Authorization
+        </button>
+</div>
+<div class="h-64 rounded-lg bg-surface-muted"></div>
+</div>
+</div>
+<!-- =========================================================================
+       MODAL BACKDROP OVERLAY
+       ========================================================================= -->
+<div class="fixed inset-0 z-50 bg-sidebar-navy/60 backdrop-blur-md flex items-center justify-center p-gutter md:p-gutter-md overflow-y-auto">
+<!-- MODAL DIALOG CONTAINER -->
+<div class="relative w-full max-w-4xl bg-surface-clinical rounded-xl shadow-2xl flex flex-col my-auto max-h-[942px] overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+<!-- =====================================================================
+           MODAL HEADER & STEPPER
+           ===================================================================== -->
+<div class="p-space-lg bg-surface-slate flex flex-col gap-space-md shadow-sm">
+<!-- Title bar -->
+<div class="flex items-start justify-between gap-space-md">
+<div class="flex items-start gap-space-sm">
+<div class="w-11 h-11 rounded-xl bg-primary text-on-primary flex items-center justify-center flex-shrink-0 shadow-sm mt-0.5">
+<span class="material-symbols-outlined text-2xl">assignment_turned_in</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-sm flex-wrap">
+<h1 class="font-headline-lg text-headline-lg text-on-surface">Request Prior Authorization Renewal / Initial Filing</h1>
+<span class="px-2 py-0.5 rounded-full bg-badge-blue-bg text-status-info font-label-sm text-label-sm font-semibold tracking-wide uppercase">EDI 278 Live</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">
+                FL Medicaid LTC 59A-8 &amp; Commercial Managed Care Electronic 278 EDI Gateway
+              </p>
+</div>
+</div>
+<button class="w-9 h-9 rounded-lg bg-surface-muted hover:bg-outline-variant/30 text-on-surface flex items-center justify-center transition-colors flex-shrink-0" title="Close Dialog" type="button">
+<span class="material-symbols-outlined text-lg">close</span>
+</button>
+</div>
+<!-- Multi-Step Clinical Flow Stepper -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-sm pt-space-xs">
+<!-- Step 1: Complete -->
+<div class="flex items-center gap-space-sm p-space-sm rounded-lg bg-surface-clinical shadow-sm">
+<div class="w-7 h-7 rounded-full bg-badge-teal-bg text-tertiary flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-sm font-bold">check</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm text-tertiary uppercase tracking-wider font-semibold">Step 1 • Verified</span>
+<span class="font-title-sm text-title-sm text-on-surface truncate">Payer &amp; Eligibility</span>
+</div>
+</div>
+<!-- Step 2: Active -->
+<div class="flex items-center gap-space-sm p-space-sm rounded-lg bg-status-info/10 shadow-sm">
+<div class="w-7 h-7 rounded-full bg-status-info text-on-primary flex items-center justify-center flex-shrink-0 font-title-sm text-title-sm">
+              2
+            </div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm text-status-info uppercase tracking-wider font-semibold">Step 2 • In Progress</span>
+<span class="font-title-sm text-title-sm text-on-surface truncate">Clinical Assessment &amp; MD Orders</span>
+</div>
+</div>
+<!-- Step 3: Upcoming -->
+<div class="flex items-center gap-space-sm p-space-sm rounded-lg bg-surface-muted opacity-75">
+<div class="w-7 h-7 rounded-full bg-outline-variant text-on-surface-variant flex items-center justify-center flex-shrink-0 font-title-sm text-title-sm">
+              3
+            </div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider font-medium">Step 3 • Transmit</span>
+<span class="font-title-sm text-title-sm text-on-surface-variant truncate">EDI 278 Packet Assembly</span>
+</div>
+</div>
+</div>
+</div>
+<!-- =====================================================================
+           MODAL SCROLLABLE FORM BODY
+           ===================================================================== -->
+<div class="flex-1 overflow-y-auto p-space-lg space-y-space-lg max-h-[614px] bg-surface-clinical">
+<!-- SECTION 1: TARGET CLIENT & PAYER CONTEXT -->
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-status-info"></span>
+<h3 class="font-title-md text-title-md text-on-surface">1. Target Client &amp; Payer Context</h3>
+</div>
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">AHCA Verification: Active</span>
+</div>
+<!-- Client Card Hero Overview -->
+<div class="bg-surface-slate rounded-xl p-space-md shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-md">
+<img class="w-14 h-14 rounded-full object-cover shadow-sm ring-2 ring-primary/20" data-alt="Portrait photo of Arthur Pendelton, an elderly Caucasian male patient with silver hair, warm and respectful demeanor, clinical profile photo style with gentle lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBZChtW2h_83BwKMGfCaocZ5Lbckz9iKOrhs95uXPgUuGnzrDCHhYR8BrY__tps6k9wgSlPpUwU8yeG3BJ8gCOntS82oRPqnzsYU9evzozTbqBUFLYwyiy98XjKTM8CcKurozhUiGzjvgjudQrpEbn7SRPjq7nH1AkzLoAMloXwXcHWTrJ4ORRZ6SEZtbGyLi9wfieCgzZjrHlucILJlpwEhEXzwPae80mY_Rzrcg"/>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="font-title-md text-title-md text-on-surface font-semibold">Arthur Pendelton</span>
+<span class="px-2 py-0.5 rounded-full bg-badge-amber-bg text-on-surface font-label-sm text-label-sm font-semibold">74yo Male</span>
+</div>
+<div class="flex items-center gap-space-sm text-on-surface-variant font-body-md text-body-md mt-0.5 flex-wrap">
+<span class="font-medium text-on-surface">Medicaid ID:</span> FL-MED-449102
+                  <span class="text-outline">•</span>
+<span class="font-medium text-on-surface">Payer:</span> Sunshine Health LTC (Managed Care)
+                </div>
+</div>
+</div>
+<!-- Active Auth Alert Box -->
+<div class="flex flex-col bg-surface-clinical p-space-sm rounded-lg shadow-sm">
+<div class="flex items-center justify-between gap-space-md">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Current Active Auth</span>
+<span class="px-2 py-0.5 rounded-full bg-badge-red-bg text-status-alert font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-xs">timer</span> Expires in 9 Days
+                </span>
+</div>
+<div class="font-title-sm text-title-sm text-on-surface font-semibold mt-1">#AUTH-2024-9912A</div>
+<span class="font-label-md text-label-md text-outline mt-0.5">Term: May 15, 2024 — Nov 15, 2024</span>
+</div>
+</div>
+<!-- Request Type Selectors -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md mt-space-xs">
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-medium">Recertification Type</label>
+<div class="flex items-center justify-between p-space-sm rounded-lg bg-surface-slate shadow-sm">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-status-info text-lg">autorenew</span>
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-on-surface">6-Month Comprehensive Recertification</span>
+<span class="font-label-sm text-label-sm text-outline">180 Calendar Days Authorization Window</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-medium">Payer Real-Time Auto-Match</span>
+</div>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-medium">Requested Coverage Period</label>
+<div class="grid grid-cols-2 gap-space-xs">
+<div class="flex items-center gap-2 p-2 bg-surface-slate rounded-lg">
+<span class="material-symbols-outlined text-outline text-sm">event</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline">Start Date</span>
+<span class="font-title-sm text-title-sm text-on-surface">Nov 16, 2024</span>
+</div>
+</div>
+<div class="flex items-center gap-2 p-2 bg-surface-slate rounded-lg">
+<span class="material-symbols-outlined text-outline text-sm">event_repeat</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline">End Date</span>
+<span class="font-title-sm text-title-sm text-on-surface">May 15, 2025</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="h-px bg-border-subtle w-full"></div>
+<!-- SECTION 2: AUTHORIZED SERVICE LEVEL & FREQUENCY -->
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-status-info"></span>
+<h3 class="font-title-md text-title-md text-on-surface">2. Authorized Service Level &amp; Requested Frequency</h3>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary bg-badge-teal-bg px-2 py-0.5 rounded-full font-medium">Within Sunshine LTC Max Cap</span>
+</div>
+<!-- Service Code Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<!-- Code 1: T1019 Primary -->
+<div class="p-space-md rounded-xl bg-surface-slate shadow-sm flex flex-col justify-between relative overflow-hidden">
+<div class="absolute top-0 left-0 bottom-0 w-1.5 bg-status-info"></div>
+<div class="flex items-start justify-between">
+<div>
+<div class="flex items-center gap-space-xs">
+<span class="font-headline-md text-headline-md text-on-surface">T1019</span>
+<span class="px-2 py-0.5 rounded-full bg-status-info text-on-primary font-label-sm text-label-sm font-semibold">Primary</span>
+</div>
+<span class="font-body-md text-body-md text-on-surface-variant block mt-0.5">Personal Care Services (per 15 min)</span>
+</div>
+<span class="material-symbols-outlined text-status-info text-xl">health_and_safety</span>
+</div>
+<!-- Frequency & Unit Breakdown Visualizer -->
+<div class="mt-space-md pt-space-sm bg-surface-clinical p-space-sm rounded-lg shadow-sm grid grid-cols-3 gap-space-xs text-center">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline">Weekly Hours</span>
+<span class="font-metric-display-sm text-metric-display-sm text-on-surface">14.0</span>
+<span class="font-label-sm text-label-sm text-outline">hrs / week</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline">Monthly Cap</span>
+<span class="font-metric-display-sm text-metric-display-sm text-on-surface">56</span>
+<span class="font-label-sm text-label-sm text-outline">hrs / mo</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline">EDI 278 Units</span>
+<span class="font-metric-display-sm text-metric-display-sm text-status-info">224</span>
+<span class="font-label-sm text-label-sm text-status-info font-medium">15-min units</span>
+</div>
+</div>
+</div>
+<!-- Code 2: S5125 Secondary / Attendant Care -->
+<div class="p-space-md rounded-xl bg-surface-slate shadow-sm flex flex-col justify-between relative overflow-hidden">
+<div class="flex items-start justify-between">
+<div>
+<div class="flex items-center gap-space-xs">
+<span class="font-headline-md text-headline-md text-on-surface">S5125</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-muted text-on-surface-variant font-label-sm text-label-sm font-medium">Secondary</span>
+</div>
+<span class="font-body-md text-body-md text-on-surface-variant block mt-0.5">Attendant Care Services (per 15 min)</span>
+</div>
+<!-- Interactive Toggle for secondary code -->
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox" value=""/>
+<div class="w-11 h-6 bg-border-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-status-info"></div>
+</label>
+</div>
+<div class="mt-space-md pt-space-sm bg-surface-clinical p-space-sm rounded-lg shadow-sm grid grid-cols-3 gap-space-xs text-center">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline">Weekly Hours</span>
+<span class="font-metric-display-sm text-metric-display-sm text-on-surface">6.0</span>
+<span class="font-label-sm text-label-sm text-outline">hrs / week</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline">Monthly Cap</span>
+<span class="font-metric-display-sm text-metric-display-sm text-on-surface">24</span>
+<span class="font-label-sm text-label-sm text-outline">hrs / mo</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline">EDI 278 Units</span>
+<span class="font-metric-display-sm text-metric-display-sm text-on-surface">96</span>
+<span class="font-label-sm text-label-sm text-outline font-medium">15-min units</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Acuity Assessment Widget -->
+<div class="p-space-sm rounded-lg bg-badge-blue-bg/50 flex items-center justify-between flex-wrap gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-status-info text-xl">vital_signs</span>
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-on-surface">Acuity Rating: Level 2 (Moderate ADL Assistance)</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Validated Katz Index: Bathing, Dressing, Ambulation transfer assistance required</span>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm text-outline uppercase font-semibold">ADL Score:</span>
+<span class="px-2.5 py-1 rounded-md bg-surface-clinical shadow-sm font-title-sm text-title-sm text-on-surface font-bold">24 / 40</span>
+</div>
+</div>
+</div>
+<div class="h-px bg-border-subtle w-full"></div>
+<!-- SECTION 3: PREREQUISITE CLINICAL DOCUMENTATION CHECK -->
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-status-info"></span>
+<h3 class="font-title-md text-title-md text-on-surface">3. Prerequisite Clinical Documentation Check</h3>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary flex items-center gap-1 font-semibold">
+<span class="material-symbols-outlined text-sm">task_alt</span> 3 of 3 Requirements Met
+            </span>
+</div>
+<!-- Checklist Rows -->
+<div class="space-y-space-xs">
+<!-- Item 1: Form 3008 -->
+<div class="flex items-center justify-between p-space-md rounded-xl bg-surface-slate shadow-sm hover:shadow transition-all">
+<div class="flex items-start gap-space-md">
+<div class="w-8 h-8 rounded-full bg-badge-teal-bg text-tertiary flex items-center justify-center flex-shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-base font-bold">check</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-sm">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">AHCA Form 3008 (Physician Certification of Need)</span>
+<span class="px-2 py-0.5 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">Verified e-Sign</span>
+</div>
+<span class="font-body-md text-body-md text-on-surface-variant mt-0.5">
+                    Signed &amp; attestation stamped by <strong class="text-on-surface font-medium">Dr. Marcus Chen, MD</strong> via Doximity Verified Signature (Oct 24, 2024)
+                  </span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm flex-shrink-0">
+<button class="inline-flex items-center gap-1.5 px-space-sm py-1.5 rounded-lg bg-surface-clinical text-on-surface hover:bg-surface-muted font-label-md text-label-md shadow-sm transition-colors" type="button">
+<span class="material-symbols-outlined text-status-info text-base">picture_as_pdf</span>
+<span>View PDF</span>
+</button>
+</div>
+</div>
+<!-- Item 2: Comprehensive RN Re-assessment -->
+<div class="flex items-center justify-between p-space-md rounded-xl bg-surface-slate shadow-sm hover:shadow transition-all">
+<div class="flex items-start gap-space-md">
+<div class="w-8 h-8 rounded-full bg-badge-teal-bg text-tertiary flex items-center justify-center flex-shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-base font-bold">check</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-sm">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">Comprehensive RN ADL Re-assessment (Form LTC-88)</span>
+<span class="px-2 py-0.5 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">Completed</span>
+</div>
+<span class="font-body-md text-body-md text-on-surface-variant mt-0.5">
+                    Field visit conducted by <strong class="text-on-surface font-medium">Miriam Ortiz, RN</strong> • Scored &amp; locked on Oct 28, 2024 (Valid for 180d)
+                  </span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm flex-shrink-0">
+<button class="inline-flex items-center gap-1.5 px-space-sm py-1.5 rounded-lg bg-surface-clinical text-on-surface hover:bg-surface-muted font-label-md text-label-md shadow-sm transition-colors" type="button">
+<span class="material-symbols-outlined text-status-info text-base">clinical_notes</span>
+<span>Clinical Summary</span>
+</button>
+</div>
+</div>
+<!-- Item 3: EVV Adherence Attestation -->
+<div class="flex items-center justify-between p-space-md rounded-xl bg-surface-slate shadow-sm hover:shadow transition-all">
+<div class="flex items-start gap-space-md">
+<div class="w-8 h-8 rounded-full bg-badge-teal-bg text-tertiary flex items-center justify-center flex-shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-base font-bold">check</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-sm">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">FL EVV 21st Century Cures Act Adherence Attestation</span>
+<span class="px-2 py-0.5 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">100% Compliant</span>
+</div>
+<span class="font-body-md text-body-md text-on-surface-variant mt-0.5">
+                    54 consecutive shifts logged with verified GPS Geofence ± 45ft • Zero manual timesheet overrides in prior 60 days
+                  </span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm flex-shrink-0">
+<button class="inline-flex items-center gap-1.5 px-space-sm py-1.5 rounded-lg bg-surface-clinical text-on-surface hover:bg-surface-muted font-label-md text-label-md shadow-sm transition-colors" type="button">
+<span class="material-symbols-outlined text-status-info text-base">pin_drop</span>
+<span>Audit Trail</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<div class="h-px bg-border-subtle w-full"></div>
+<!-- SECTION 4: TRANSMISSION DESTINATION & PHYSICIAN REGISTRY -->
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-status-info"></span>
+<h3 class="font-title-md text-title-md text-on-surface">4. Transmission Destination &amp; Physician Registry</h3>
+</div>
+<span class="font-label-sm text-label-sm text-outline">Clearinghouse Node: #EDI-278-FLAHCA-09</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<!-- Ordering MD Details -->
+<div class="p-space-md rounded-xl bg-surface-slate shadow-sm flex flex-col gap-space-xs">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider font-semibold">Ordering / Certifying Physician</span>
+<div class="flex items-center gap-space-sm mt-1">
+<img class="w-10 h-10 rounded-full object-cover shadow-sm" data-alt="Portrait photo of Dr Marcus Chen MD, an experienced physician in medical scrubs and lab coat with stethoscope, clinical professional lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA7MUMDIDKJTMrL1dmykKr6ZF06N-RAfDsrJFLKFzsKAXIou8Og-b0WgfJdlYaR-so88mdYkzCzclWflUhcK065ct6YG8YqWqkyhHrsoFaVpWkaKytPIrAsfZT2FEwAToCSqSXYzJv54XCy_IT2iGlzbO5zoyMvZ4ApkTQnPuxZADMODYfMSdLHUfW5AmMQ5L_RcL8VLuPK6lCi_oYsmDXLxxo4sbPWRDy7vwUlgw"/>
+<div class="flex flex-col min-w-0">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold truncate">Dr. Marcus Chen, MD</span>
+<span class="font-label-md text-label-md text-outline truncate">Geriatric Internal Medicine • Coral Gables, FL</span>
+</div>
+</div>
+<div class="mt-2 flex items-center justify-between p-2 rounded-lg bg-surface-clinical text-on-surface font-table-data text-table-data">
+<span class="text-outline">Individual NPI:</span>
+<span class="font-medium font-mono">1982847102 (Active Taxonomy)</span>
+</div>
+</div>
+<!-- Clearinghouse Gateway -->
+<div class="p-space-md rounded-xl bg-surface-slate shadow-sm flex flex-col justify-between">
+<div>
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider font-semibold">EDI 278 Clearinghouse Gateway</span>
+<div class="mt-2 flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-status-info/10 text-status-info flex items-center justify-center">
+<span class="material-symbols-outlined text-lg">cloud_sync</span>
+</div>
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-on-surface">Availity / Change Healthcare</span>
+<span class="font-label-sm text-label-sm text-outline">Direct Endpoint: Sunshine Health (Payer ID: 10103)</span>
+</div>
+</div>
+</div>
+<!-- Expedited Review Toggle Warning -->
+<div class="mt-3 p-space-sm rounded-lg bg-badge-amber-bg/50 flex items-start gap-space-xs">
+<input class="mt-0.5 rounded text-status-warning focus:ring-status-warning cursor-pointer" id="expedited" type="checkbox"/>
+<label class="font-label-sm text-label-sm text-on-surface cursor-pointer select-none" for="expedited">
+<strong>AHCA Expedited Review (&lt;72h Turnaround)</strong> — Attest client is at acute risk of immediate service lapse or hospital readmission.
+                </label>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- =====================================================================
+           MODAL FOOTER WITH AUDIT DRAFT & ACTION BAR
+           ===================================================================== -->
+<div class="p-space-md bg-surface-slate flex flex-col sm:flex-row items-center justify-between gap-space-md shadow-md">
+<!-- Draft Auto-save state indicator -->
+<div class="flex items-center gap-2 text-on-surface-variant font-label-md text-label-md">
+<span class="w-2 h-2 rounded-full bg-status-success animate-pulse"></span>
+<span>Draft auto-saved 18s ago by Dr. Elena Rostova</span>
+</div>
+<!-- Action Button Cluster -->
+<div class="flex items-center gap-space-sm w-full sm:w-auto justify-end">
+<button class="px-space-md py-2 rounded-lg bg-surface-clinical hover:bg-surface-muted text-on-surface font-title-sm text-title-sm shadow-sm transition-colors" type="button">
+            Save as Incomplete Draft
+          </button>
+<button class="hidden lg:inline-flex items-center gap-1 px-space-md py-2 rounded-lg bg-surface-clinical hover:bg-surface-muted text-on-surface font-title-sm text-title-sm shadow-sm transition-colors" type="button">
+<span class="material-symbols-outlined text-outline text-base">code</span>
+<span>Preview 278 EDI Schema</span>
+</button>
+<button class="inline-flex items-center gap-2 px-space-lg py-2.5 rounded-lg bg-status-info hover:bg-primary text-on-primary font-title-sm text-title-sm shadow transition-colors" type="button">
+<span>Sign &amp; Submit 278 Renewal Request</span>
+<span class="material-symbols-outlined text-base">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div></main></div></body></html>

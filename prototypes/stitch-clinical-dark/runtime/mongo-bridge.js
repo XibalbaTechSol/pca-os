@@ -19,7 +19,7 @@ const SLUG_TO_SCREEN = {
   "06-ehr": { title: "Clinical EHR Chart", moduleId: "ehr", collection: "clients", endpoint: "/api/ehr/clients", listKey: "clients" },
   "07-crm": { title: "Client CRM & Care Team", moduleId: "crm", collection: "payer_contracts", endpoint: "/api/crm/payer-contracts", listKey: "payer_contracts" },
   "08-vault": { title: "Document Vault", moduleId: "vault", collection: "vault_documents", endpoint: "/api/vault/documents", listKey: "documents" },
-  "09-roi-esign": { title: "ROI & E-Signatures", moduleId: "roi-esign", collection: "roi_esign_requests", endpoint: "/api/roi-esign", listKey: "requests" },
+  "09-roi-esign": { title: "ROI & E-Signatures", moduleId: "roi-esign", collection: "roi_esign_requests", endpoint: "/api/roi-esign/requests", listKey: "requests" },
   "10-contacts": { title: "Contacts Directory", moduleId: "contacts", collection: "contacts", endpoint: "/api/contacts", listKey: "contacts" },
   "11-fax": { title: "SRFax Cloud", moduleId: "fax", collection: "communications", endpoint: "/api/comms/logs?channel=fax", listKey: "communications" },
   "12-email": { title: "HIPAA Email", moduleId: "email", collection: "communications", endpoint: "/api/comms/logs?channel=email", listKey: "communications" },
@@ -32,21 +32,40 @@ const SLUG_TO_SCREEN = {
   "19-background": { title: "Caregiver Background", moduleId: "background", collection: "background_clearances", endpoint: "/api/background/clearances", listKey: "clearances" },
   "20-hr-security": { title: "HR & Credentialing", moduleId: "hr-security", collection: "staff_roster", endpoint: "/api/hr/staff", listKey: "staff" },
   "21-governance": { title: "Governance & DHS RAG", moduleId: "governance", collection: "governance_audits", endpoint: "/api/governance/status", listKey: null },
-  "22-npi-registry": { title: "NPI Registry", moduleId: "npi-registry", collection: "agency_settings", endpoint: "/api/system/settings", listKey: null },
+  "22-npi-registry": { title: "NPI Registry", moduleId: "npi-registry", collection: "agency_settings", endpoint: "/api/agency-settings", listKey: null },
   "23-licensure": { title: "License Verification", moduleId: "licensure", collection: "license_verifications", endpoint: "/api/licensure/", listKey: "verifications" },
   "24-claims-documents": { title: "Claim Forms & XML", moduleId: "claims-documents", collection: "claims", endpoint: "/api/billing/claims", listKey: "claims" },
-  "25-settings": { title: "Settings", moduleId: "settings", collection: "agency_settings", endpoint: "/api/system/settings", listKey: null },
+  "25-settings": { title: "Settings", moduleId: "settings", collection: "agency_settings", endpoint: "/api/agency-settings", listKey: null },
   "wf-01-referral-intake-wizard": { title: "Referral Intake Wizard", moduleId: "referrals", collection: "referrals", endpoint: "/api/referrals", listKey: "referrals" },
   "wf-02-acroform-pdf-studio": { title: "AcroForm PDF Studio", moduleId: "forms-manager", collection: "forms", endpoint: "/api/forms/catalog", listKey: "catalog" },
   "wf-03-ehr-patient-chart": { title: "EHR Patient Chart", moduleId: "ehr", collection: "clients", endpoint: "/api/ehr/c-arthur", listKey: null },
   "wf-04-day61-recoupment-rescue": { title: "Day-61 Recoupment Rescue", moduleId: "billing", collection: "claims", endpoint: "/api/billing/claims", listKey: "claims" },
   "wf-05-evv-geofence-resolver": { title: "EVV Geofence Resolver", moduleId: "evv", collection: "evv_shifts", endpoint: "/api/evv/shifts", listKey: "shifts" },
-  "wf-06-roi-cms485-packet-dispatch": { title: "ROI & CMS-485 Dispatch", moduleId: "roi-esign", collection: "roi_esign_requests", endpoint: "/api/roi-esign", listKey: "requests" },
+  "wf-06-roi-cms485-packet-dispatch": { title: "ROI & CMS-485 Dispatch", moduleId: "roi-esign", collection: "roi_esign_requests", endpoint: "/api/roi-esign/requests", listKey: "requests" },
   "wf-07-telehealth-ambient-scribe": { title: "Telehealth Ambient Scribe", moduleId: "video", collection: "communications", endpoint: "/api/comms/logs", listKey: "communications" },
   "wf-08-caregiver-id-ocr-doj": { title: "Caregiver ID OCR & DOJ", moduleId: "background", collection: "background_clearances", endpoint: "/api/background/clearances", listKey: "clearances" },
   "wf-09-dqa-surveyor-audit-binder": { title: "DQA Audit Binder Export", moduleId: "governance", collection: "governance_audits", endpoint: "/api/governance/status", listKey: null },
   "wf-10-enterprise-sso-persona-gateway": { title: "Enterprise SSO Gateway", moduleId: "auth", collection: "audit_logs", endpoint: "/api/system/audit-logs?limit=25", listKey: "logs" },
+  "26-dashboard": { title: "Agency Operations Dashboard", moduleId: "dashboard", collection: "clients", endpoint: "/api/system/stats", listKey: null },
+  "27-calendar": { title: "Nurse Visits Calendar", moduleId: "calendar", collection: "calendar_sessions", endpoint: "/api/calendar/sessions", listKey: "sessions" },
+  "28-scheduling-payroll": { title: "Scheduling & Payroll Operations", moduleId: "scheduling-payroll", collection: "pcw_shifts_schedule", endpoint: "/api/operations/schedule", listKey: "shifts" },
+  "29-generative-ui-studio": { title: "Generative UI Studio", moduleId: "generative-ui", collection: "openui_artifacts", endpoint: "/api/openui/artifacts", listKey: "artifacts" },
+  "30-integrity-pilot": { title: "Integrity Protocol Pilot Console", moduleId: "integrity", collection: "audit_logs", endpoint: "/api/system/audit-logs?limit=25", listKey: "logs" },
+  "31-signin-sso": { title: "Operator Sign-In & SSO", moduleId: "auth", collection: "agency_users", endpoint: "/api/auth/users", listKey: "users" },
+  "32-landing": { title: "Platform Landing", moduleId: "landing", collection: "agency_settings", endpoint: "/api/agency-settings", listKey: null },
+  "33-cortex-telemetry": { title: "Cortex Telemetry Console", moduleId: "cortex", collection: "audit_logs", endpoint: "/api/system/stats", listKey: null },
+  "34-artifacts": { title: "Artifacts Workspace", moduleId: "artifacts", collection: "openui_artifacts", endpoint: "/api/openui/artifacts", listKey: "artifacts" },
+  "35-openui-playground": { title: "OpenUI Playground", moduleId: "openui", collection: "openui_artifacts", endpoint: "/api/openui/artifacts", listKey: "artifacts" },
+  "36-openui-workspace": { title: "OpenUI Clinical Workspace", moduleId: "openui", collection: "openui_artifacts", endpoint: "/api/openui/artifacts", listKey: "artifacts" },
 };
+
+/** Resolve a screen slug, falling back to its base screen for state variants
+ *  (`01-referrals--empty` -> `01-referrals`). */
+function metaFor(slug) {
+  if (SLUG_TO_SCREEN[slug]) return SLUG_TO_SCREEN[slug];
+  const base = String(slug || "").split("--")[0];
+  return SLUG_TO_SCREEN[base] || null;
+}
 
 const NAV_KEYWORDS = [
   ["referrals", "01-referrals"],
@@ -100,6 +119,21 @@ const NAV_KEYWORDS = [
   ["claim forms", "24-claims-documents"],
   ["xml", "24-claims-documents"],
   ["settings", "25-settings"],
+  ["agency dashboard", "26-dashboard"],
+  ["dashboard", "26-dashboard"],
+  ["calendar", "27-calendar"],
+  ["scheduling", "28-scheduling-payroll"],
+  ["payroll", "28-scheduling-payroll"],
+  ["generative ui", "29-generative-ui-studio"],
+  ["integrity", "30-integrity-pilot"],
+  ["sso", "31-signin-sso"],
+  ["sign-in", "31-signin-sso"],
+  ["sign in", "31-signin-sso"],
+  ["landing", "32-landing"],
+  ["cortex", "33-cortex-telemetry"],
+  ["artifacts", "34-artifacts"],
+  ["openui", "35-openui-playground"],
+  ["playground", "35-openui-playground"],
 ];
 
 function detectSlug() {
@@ -132,7 +166,7 @@ async function apiFetch(url, options = {}) {
 }
 
 function navigateToScreen(slug) {
-  if (!slug || !SLUG_TO_SCREEN[slug]) return;
+  if (!slug || !metaFor(slug)) return;
   if (window.parent && window.parent !== window) {
     window.parent.postMessage({ type: "pca-nav", slug }, "*");
   } else {
@@ -826,7 +860,7 @@ function buildActionMarkup(meta, slug) {
 
 async function init() {
   const slug = detectSlug();
-  const meta = SLUG_TO_SCREEN[slug] || { title: slug, moduleId: "system", collection: "clients", endpoint: "/api/system/stats", listKey: null };
+  const meta = metaFor(slug) || { title: slug, moduleId: "system", collection: "clients", endpoint: "/api/system/stats", listKey: null };
 
   injectStyles();
   wireSidebarNav();

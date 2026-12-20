@@ -10,7 +10,7 @@ export default {
   shortLabel: "Generate & Transfer PCST",
   icon: "route",
   badge: "DHS",
-  category: "Clinical & Care",
+  category: "Forms & Records",
   render(container, ctx) {
     renderAgencyWorkspace(container, this.tabId, ctx);
   },

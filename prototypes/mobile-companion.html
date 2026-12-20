@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>Personal Care Agency OS — Mobile Companion (PCA · RN · Family Portal)</title>
+  <meta name="description" content="Personal Care Agency (PCA) mobile data collection for Medicaid Personal Care, Home Health, and 21st Century Cures Act EVV." />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <script src="shared/nord-boot.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      height: 100%; margin: 0; padding: 0;
+      background: #F2F4F7;
+      color: #101828;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mobile-frame {
+      max-width: 480px; margin: 0 auto; min-height: 100vh;
+      display: flex; flex-direction: column;
+      background: #F9FAFB;
+      border-inline: 1px solid #EAECF0;
+      box-shadow: 0 4px 24px rgba(16, 24, 40, 0.08);
+      position: relative;
+    }
+
+    /* Top Sticky Header (CareOS Pristine Clinical White) */
+    .m-top-bar {
+      position: sticky; top: 0; z-index: 50;
+      background: #FFFFFF; color: #101828;
+      padding: 12px 16px;
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid #EAECF0;
+    }
+    .m-brand { display: flex; align-items: center; gap: 8px; }
+    .m-role-pill {
+      background: #F9FAFB; color: #344054;
+      border: 1px solid #D0D5DD;
+      border-radius: 8px; padding: 5px 10px;
+      font-size: 0.72rem; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 6px;
+      cursor: pointer;
+    }
+    .m-role-pill:hover { background: #F2F4F7; }
+
+    /* Date Bar (ABA Matrix Article 797 Pattern) */
+    .m-date-strip {
+      background: #fff; border-bottom: 1px solid #e2e8f0;
+      padding: 8px 14px; display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.8rem; font-weight: 700; color: #334155;
+    }
+    .m-date-nav-btn {
+      background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px;
+      padding: 3px 10px; cursor: pointer; font-size: 0.8rem; font-weight: 700;
+    }
+
+    /* Offline Ready Bar */
+    .m-offline-banner {
+      background: #f0fdf4; border-bottom: 1px solid #bbf7d0;
+      padding: 6px 14px; font-size: 0.7rem; color: #166534; font-weight: 600;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    /* Main Content Area */
+    .m-content {
+      flex: 1; overflow-y: auto; padding: 14px 14px 80px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+
+    /* Cards */
+    .m-card {
+      background: #fff; border-radius: 12px; border: 1px solid #EAECF0;
+      padding: 14px 16px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+    }
+
+    /* Centralized Duration Timers Bar (ABA Matrix Article 797) */
+    .m-active-timers-bar {
+      background: #FFFAEB; border: 1px solid #FEDF89; border-radius: 8px;
+      padding: 8px 12px; display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.74rem; color: #B54708; font-weight: 600;
+    }
+
+    /* ADL Independence Trials Center View */
+    .m-adl-active-card {
+      background: #fff; border: 1.5px solid #1570EF; border-radius: 12px;
+      padding: 14px; box-shadow: 0 1px 3px rgba(21, 112, 239, 0.08);
+    }
+    .m-trial-btn-group {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px;
+    }
+    .m-trial-btn {
+      padding: 10px 4px; border-radius: 8px; font-size: 0.78rem; font-weight: 600;
+      border: none; cursor: pointer; text-align: center;
+    }
+    .m-btn-pass { background: #067647; color: #fff; }
+    .m-btn-fail { background: #D92D20; color: #fff; }
+    .m-btn-prompt { background: #B54708; color: #fff; }
+
+    /* Risk Variance & Incident Grid (PCA Bx equivalent) */
+    .m-risk-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    }
+    .m-risk-card {
+      background: #fff; border: 1px solid #EAECF0; border-radius: 8px;
+      padding: 10px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .m-risk-btn-inc {
+      width: 100%; height: 38px; background: #1570EF; color: #fff;
+      border: none; border-radius: 8px; font-size: 1.1rem; font-weight: 600;
+      cursor: pointer; margin-top: 6px;
+    }
+
+    /* ADL Task Checklist Item */
+    .m-adl-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 10px; border-radius: 8px; background: #F9FAFB; border: 1px solid #EAECF0;
+      font-size: 0.78rem; font-weight: 500;
+    }
+
+    /* Sticky Bottom Nav Bar */
+    .m-bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 480px; height: 62px;
+      background: #ffffff; border-top: 1px solid #EAECF0;
+      display: flex; justify-content: space-around; align-items: center;
+      z-index: 60;
+    }
+    .m-nav-tab {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: none; border: none; color: #667085; font-size: 0.68rem; font-weight: 500;
+      cursor: pointer; gap: 3px; padding: 6px 12px; border-radius: 8px;
+    }
+    .m-nav-tab.active { color: #1570EF; background: #EFF8FF; font-weight: 600; }
+    .m-nav-tab svg { width: 19px; height: 19px; }
+  </style>
+</head>
+<body>
+  <div class="mobile-frame" id="app">
+    <!-- Top Mobile Header -->
+    <header class="m-top-bar">
+      <div class="m-brand">
+        <span style="width:32px;height:32px;border-radius:8px;background:#EFF8FF;border:1px solid #D1E9FF;color:#1570EF;display:grid;place-items:center;flex-shrink:0">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v8M8 12h8"/></svg>
+        </span>
+        <div>
+          <div style="font-size:0.86rem;font-weight:600;color:#101828;line-height:1.2">Lakeshore PCA Mobile</div>
+          <div style="font-size:0.65rem;color:#667085">Personal Care Agency OS</div>
+        </div>
+      </div>
+
+      <!-- Role Switcher Dropdown (PCW Caregiver · RN Clinical · Client Portal) -->
+      <div style="position:relative">
+        <button class="m-role-pill" id="btn-role-switcher" aria-haspopup="true">
+          <span id="role-pill-label">PCW Caregiver</span>
+          <span style="font-size:0.6rem;color:#667085">▾</span>
+        </button>
+        <div id="role-menu" style="display:none;position:absolute;right:0;top:32px;width:240px;background:#fff;border-radius:10px;box-shadow:0 10px 25px rgba(0,0,0,0.25);border:1px solid #cbd5e1;overflow:hidden;z-index:99999">
+          <button class="role-opt" data-role="pcw" style="width:100%;text-align:left;padding:10px 14px;border:none;background:transparent;border-bottom:1px solid #f1f5f9;font-size:0.8rem;cursor:pointer">
+            <strong>📋 PCW Caregiver (T1019)</strong>
+            <div style="font-size:0.68rem;color:#64748b">EVV Clock, ADL Care, Risk Tally</div>
+          </button>
+          <button class="role-opt" data-role="rn" style="width:100%;text-align:left;padding:10px 14px;border:none;background:transparent;border-bottom:1px solid #f1f5f9;font-size:0.8rem;cursor:pointer">
+            <strong>🩺 Supervising RN (T1001)</strong>
+            <div style="font-size:0.68rem;color:#64748b">60-Day Clock, CMS-485, Wound Staging</div>
+          </button>
+          <button class="role-opt" data-role="client" style="width:100%;text-align:left;padding:10px 14px;border:none;background:transparent;font-size:0.8rem;cursor:pointer">
+            <strong>🏠 Client &amp; Family Care Portal</strong>
+            <div style="font-size:0.68rem;color:#64748b">Care Radar, Visit Signatures, Care Circle</div>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Date Strip (ABA Matrix Article 797 Pattern) -->
+    <div class="m-date-strip">
+      <button class="m-date-nav-btn" id="btn-prev-day">◀</button>
+      <span id="label-active-date">Monday, November 9, 2026</span>
+      <button class="m-date-nav-btn" id="btn-next-day">▶</button>
+    </div>
+
+    <!-- Offline Ready Bar (Article 797 Pattern) -->
+    <div class="m-offline-banner">
+      <span>● Offline Ready (Sandata Alt-EVV v3.4 Cached Local)</span>
+      <span style="font-weight:700;color:#1570EF;cursor:pointer" id="btn-force-sync">Sync Cloud</span>
+    </div>
+
+    <!-- Dynamic Stage Area -->
+    <main class="m-content" id="m-stage"></main>
+
+    <!-- Sticky Bottom Navigation Bar -->
+    <nav class="m-bottom-nav" id="m-bottom-nav"></nav>
+  </div>
+
+  <script type="module">
+    import { icon } from "./shared/icons.js";
+    import { agency, clients, workers, visits, money } from "./shared/fixtures.js";
+    import { getOSState, updateOSState } from "./shared/os-state.js";
+    import { showToast } from "./shared/api-client.js";
+
+    const qs = new URLSearchParams(location.search);
+    let activeRole = qs.get("role") || "pcw"; // 'pcw', 'rn', 'client'
+    let activeTab = "data-collection"; // 'data-collection', 'visits', 'chat', 'profile'
+
+    // Personal Care Agency Mobile Data Collection State (Article 797 Clone)
+    const pcaState = {
+      activeSessionId: "ses-101",
+      client: {
+        id: "c-arthur",
+        name: "Arthur Kowalski",
+        medicaidId: "WI-1049281729",
+        program: "Title XIX PCS (40 hrs/wk)",
+        acuity: "High (Level 3)",
+        address: "1428 N Prospect Ave, Milwaukee",
+        geofenceFt: 64, // Compliant <100ft
+        authBalance: "142 units remaining",
+        diagnoses: ["M19.90 Osteoarthritis", "I10 Hypertension", "E11.9 Type 2 Diabetes"],
+      },
+      worker: {
+        id: "w-dana",
+        name: "Dana Whitfield",
+        role: "Personal Care Worker (PCW)",
+        license: "WI-CNA-9812",
+      },
+      clockedIn: true,
+      clockInTime: "08:30 AM",
+      elapsedMins: 94,
+      billableUnits: 6, // 15-min T1019 units via 8-minute rule
+
+      // Centralized Duration Timers in PCA (Article 797 Pattern)
+      runningTimers: [
+        { id: "timer-turn", name: "Sacral Pressure Relieving / 2h Turning", seconds: 1420, isRunning: true },
+        { id: "timer-ambulation", name: "Physical Therapy Ambulation Duration", seconds: 600, isRunning: false },
+      ],
+
+      // Clinical Risk & Care Variances (PCA Bx equivalent)
+      risks: [
+        { id: "rk-1", name: "Near-Miss / Balance Loss", count: 0, severity: "High Alert", desc: "Monitored with gait belt during transfer" },
+        { id: "rk-2", name: "Dementia Refusal / Agitation", count: 1, severity: "Medium Alert", desc: "Verbal protest during evening hygiene redirection" },
+        { id: "rk-3", name: "Skin Redness / Pressure Check", count: 0, severity: "High Alert", desc: "Sacrum Stage 1 tissue inspection" },
+      ],
+
+      // Activities of Daily Living (ADL) Independence Goals (PCA Rx equivalent)
+      activeAdlIndex: 0,
+      adls: [
+        {
+          id: "adl-1",
+          name: "Bed-to-Chair Transfer Independence",
+          domain: "ADL · Mobility & Transfer",
+          trials: 5,
+          successes: 4,
+          prompts: 1,
+          pct: 80,
+          targetCriterion: "80% standby assist with wheeled walker over 5 visits",
+          status: "Target Met",
+          recentTrials: [
+            { id: 1, type: "pass", label: "Standby (+)" },
+            { id: 2, type: "pass", label: "Standby (+)" },
+            { id: 3, type: "prompt", label: "Verbal Cue (P)" },
+            { id: 4, type: "pass", label: "Standby (+)" },
+            { id: 5, type: "pass", label: "Standby (+)" },
+          ],
+        },
+        {
+          id: "adl-2",
+          name: "Lower Extremity Dressing Independence",
+          domain: "ADL · Dressing & Grooming",
+          trials: 3,
+          successes: 2,
+          prompts: 1,
+          pct: 67,
+          targetCriterion: "90% independent dressing using reacher tool",
+          status: "In Progress",
+          recentTrials: [
+            { id: 1, type: "pass", label: "Independent (+)" },
+            { id: 2, type: "prompt", label: "Physical Assist (P)" },
+            { id: 3, type: "pass", label: "Independent (+)" },
+          ],
+        },
+        {
+          id: "adl-3",
+          name: "Shower Transfer & Safety Grab Bar Adherence",
+          domain: "ADL · Bathing & Personal Hygiene",
+          trials: 4,
+          successes: 3,
+          prompts: 1,
+          pct: 75,
+          targetCriterion: "100% two-point grab bar adherence",
+          status: "In Progress",
+          recentTrials: [
+            { id: 1, type: "pass", label: "Independent (+)" },
+            { id: 2, type: "pass", label: "Independent (+)" },
+            { id: 3, type: "prompt", label: "Cueing (P)" },
+            { id: 4, type: "pass", label: "Independent (+)" },
+          ],
+        },
+      ],
+
+      // Daily ADL Care Checklist
+      checklist: [
+        { id: "chk-1", label: "Morning Oral Care & Hygiene", done: true },
+        { id: "chk-2", label: "Medication Reminders (Insulin verification)", done: true },
+        { id: "chk-3", label: "Fluid Intake (Target: 32 oz with morning meal)", done: true },
+        { id: "chk-4", label: "Passive Range of Motion (PROM) Exercises", done: false },
+      ],
+
+      signatures: {
+        pcwCaptured: true,
+        clientCaptured: false,
+      },
+    };
+
+    const el = (id) => document.getElementById(id);
+
+    function setRole(newRole) {
+      activeRole = newRole;
+      const u = new URL(location);
+      u.searchParams.set("role", newRole);
+      history.replaceState(null, "", u.toString());
+      renderRolePill();
+      renderBottomNav();
+      renderStage();
+    }
+
+    function renderRolePill() {
+      const labels = {
+        pcw: "📋 PCW Caregiver",
+        rn: "🩺 Supervising RN",
+        client: "🏠 Client & Family",
+      };
+      el("role-pill-label").textContent = labels[activeRole] || labels.pcw;
+    }
+
+    function renderBottomNav() {
+      const nav = el("m-bottom-nav");
+      if (activeRole === "pcw") {
+        nav.innerHTML = `
+          <button class="m-nav-tab ${activeTab === 'data-collection' ? 'active' : ''}" data-tab="data-collection">
+            ${icon("vitals")}
+            <span>ADL Care</span>
+          </button>
+          <button class="m-nav-tab ${activeTab === 'visits' ? 'active' : ''}" data-tab="visits">
+            ${icon("clock")}
+            <span>My Shifts</span>
+          </button>
+          <button class="m-nav-tab ${activeTab === 'chat' ? 'active' : ''}" data-tab="chat">
+            ${icon("chat")}
+            <span>Care Circle</span>
+          </button>
+          <button class="m-nav-tab ${activeTab === 'profile' ? 'active' : ''}" data-tab="profile">
+            ${icon("shield")}
+            <span>Alt-EVV</span>
+          </button>
+        `;
+      } else if (activeRole === "rn") {
+        nav.innerHTML = `
+          <button class="m-nav-tab ${activeTab === 'data-collection' ? 'active' : ''}" data-tab="data-collection">
+            ${icon("doc")}
+            <span>60d Orders</span>
+          </button>
+          <button class="m-nav-tab ${activeTab === 'visits' ? 'active' : ''}" data-tab="visits">
+            ${icon("clock")}
+            <span>Caseload</span>
+          </button>
+          <button class="m-nav-tab ${activeTab === 'chat' ? 'active' : ''}" data-tab="chat">
+            ${icon("chat")}
+            <span>Care Circle</span>
+          </button>
+          <button class="m-nav-tab ${activeTab === 'profile' ? 'active' : ''}" data-tab="profile">
+            ${icon("award")}
+            <span>Supervision</span>
+          </button>
+        `;
+      } else {
+        nav.innerHTML = `
+          <button class="m-nav-tab ${activeTab === 'data-collection' ? 'active' : ''}" data-tab="data-collection">
+            ${icon("dashboard")}
+            <span>Care Radar</span>
+          </button>
+          <button class="m-nav-tab ${activeTab === 'visits' ? 'active' : ''}" data-tab="visits">
+            ${icon("clock")}
+            <span>Schedule</span>
+          </button>
+          <button class="m-nav-tab ${activeTab === 'chat' ? 'active' : ''}" data-tab="chat">
+            ${icon("chat")}
+            <span>Message RN</span>
+          </button>
+          <button class="m-nav-tab ${activeTab === 'profile' ? 'active' : ''}" data-tab="profile">
+            ${icon("signature")}
+            <span>E-Sign</span>
+          </button>
+        `;
+      }
+
+      nav.querySelectorAll(".m-nav-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeTab = btn.getAttribute("data-tab");
+          renderBottomNav();
+          renderStage();
+        });
+      });
+    }
+
+    function renderStage() {
+      const stage = el("m-stage");
+
+      if (activeRole === "pcw" && activeTab === "data-collection") {
+        renderPCWDataCollection(stage);
+      } else if (activeRole === "rn") {
+        renderRNStage(stage);
+      } else if (activeRole === "client") {
+        renderClientStage(stage);
+      } else if (activeTab === "chat") {
+        renderCareCircleChat(stage);
+      } else if (activeTab === "visits") {
+        renderVisitsList(stage);
+      } else {
+        renderProfileSync(stage);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Personal Care Agency Mobile Data Collection (Article 797 PCA Engine)
+    // -------------------------------------------------------------------------
+    function renderPCWDataCollection(container) {
+      const currentAdl = pcaState.adls[pcaState.activeAdlIndex] || pcaState.adls[0];
+
+      container.innerHTML = `
+        <!-- Active EVV Shift Card (Sandata Alt-EVV v3.4 Certified) -->
+        <div class="m-card" style="border-left:4px solid #1570EF">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div>
+              <span style="font-size:0.68rem;font-weight:700;color:#1570EF;text-transform:uppercase">Sandata Alt-EVV v3.4 · Active Shift</span>
+              <h2 style="margin:2px 0 0;font-size:1.05rem;font-weight:700;color:#0f172a">${pcaState.client.name}</h2>
+              <div style="font-size:0.75rem;color:#475569;margin-top:2px">
+                ${pcaState.client.program} · Auth: <strong>${pcaState.client.authBalance}</strong>
+              </div>
+            </div>
+            <div style="text-align:right">
+              <span style="font-size:0.68rem;font-weight:700;background:#dcfce7;color:#15803d;padding:2px 8px;border-radius:999px">
+                GPS 64ft Verified
+              </span>
+              <div style="font-size:0.72rem;font-weight:700;color:#1570EF;margin-top:4px">
+                ${pcaState.billableUnits} Units (T1019)
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Centralized Duration Timers (Article 797 Pattern in PCA) -->
+        <div class="m-active-timers-bar">
+          <div>
+            <span style="font-size:0.68rem;text-transform:uppercase;display:block">PCA Protocol Running Timers</span>
+            <span>⏱️ ${pcaState.runningTimers[0].name}: <strong>${Math.round(pcaState.runningTimers[0].seconds / 60)} mins</strong></span>
+          </div>
+          <button id="btn-toggle-timer" style="padding:4px 10px;background:#92400e;color:#fff;border:none;border-radius:6px;font-size:0.72rem;font-weight:700;cursor:pointer">
+            ${pcaState.runningTimers[0].isRunning ? 'Pause' : 'Start'}
+          </button>
+        </div>
+
+        <!-- Center Active ADL Independence Goal (PCA Rx equivalent) -->
+        <div class="m-adl-active-card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <span style="font-size:0.68rem;font-weight:700;color:#1570EF;text-transform:uppercase">Active ADL Goal Trial</span>
+              <h3 style="margin:2px 0 0;font-size:1.02rem;font-weight:700;color:#0f172a">${currentAdl.name}</h3>
+              <div style="font-size:0.72rem;color:#64748b">${currentAdl.domain}</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-size:1.4rem;font-weight:800;color:#16a34a">${currentAdl.pct}%</div>
+              <div style="font-size:0.68rem;color:#64748b">${currentAdl.trials} Trials</div>
+            </div>
+          </div>
+
+          <!-- Quick Recording Buttons: Standby/Independent (+), Full Assist (-), Verbal Prompt (P) -->
+          <div class="m-trial-btn-group">
+            <button class="m-trial-btn m-btn-pass" id="btn-trial-pass">
+              ✓ Standby (+)
+            </button>
+            <button class="m-trial-btn m-btn-fail" id="btn-trial-fail">
+              ✗ Full Assist (-)
+            </button>
+            <button class="m-trial-btn m-btn-prompt" id="btn-trial-prompt">
+              ⚠️ Verbal Cue (P)
+            </button>
+          </div>
+
+          <!-- Recent Trials Strip -->
+          <div style="display:flex;gap:4px;margin-top:10px;overflow-x:auto;padding-bottom:2px">
+            ${currentAdl.recentTrials.map((t) => `
+              <span style="font-size:0.68rem;padding:2px 8px;border-radius:4px;font-weight:700;background:${t.type === 'pass' ? '#dcfce7' : t.type === 'fail' ? '#fee2e2' : '#fef3c7'};color:${t.type === 'pass' ? '#15803d' : t.type === 'fail' ? '#b91c1c' : '#b45309'}">
+                ${t.label}
+              </span>
+            `).join("")}
+          </div>
+
+          <!-- Switch ADL Target Navigator (Article 797 Pattern) -->
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;border-top:1px solid #f1f5f9;padding-top:8px">
+            <span style="font-size:0.74rem;color:#64748b">ADL Goal ${pcaState.activeAdlIndex + 1} of ${pcaState.adls.length}</span>
+            <button id="btn-next-adl" style="padding:4px 10px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:6px;font-size:0.74rem;font-weight:600;cursor:pointer">
+              Next ADL Target ❯
+            </button>
+          </div>
+        </div>
+
+        <!-- Clinical Risk & Fall Variance Monitoring (PCA Bx equivalent) -->
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <span style="font-size:0.75rem;font-weight:700;color:#475569;text-transform:uppercase">Clinical Variance &amp; Fall Risk Tally</span>
+            <span style="font-size:0.7rem;color:#64748b">Tap '+' to log observation</span>
+          </div>
+
+          <div class="m-risk-grid">
+            ${pcaState.risks.map((rk) => `
+              <div class="m-risk-card">
+                <div>
+                  <div style="font-size:0.72rem;font-weight:700;color:#991b1b">${rk.name}</div>
+                  <div style="font-size:1.6rem;font-weight:800;color:#0f172a;margin:4px 0">${rk.count}</div>
+                  <div style="font-size:0.68rem;color:#64748b">${rk.severity}</div>
+                </div>
+                <button class="m-risk-btn-inc" data-id="${rk.id}">+ 1 Tally</button>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+
+        <!-- Mandatory Caregiver ADL Checklist -->
+        <div class="m-card">
+          <div style="font-size:0.78rem;font-weight:700;color:#0f172a;margin-bottom:8px">Mandatory ADL Tasks (CMS-485 Order)</div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            ${pcaState.checklist.map((item) => `
+              <div class="m-adl-item">
+                <span style="${item.done ? 'text-decoration:line-through;color:#64748b' : 'color:#0f172a'}">${item.label}</span>
+                <input type="checkbox" class="chk-adl-task" data-id="${item.id}" ${item.done ? 'checked' : ''} style="width:18px;height:18px;cursor:pointer" />
+              </div>
+            `).join("")}
+          </div>
+        </div>
+
+        <!-- Dual Signature Capture (Wisconsin ForwardHealth EVV Mandate) -->
+        <div class="m-card" style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-size:0.82rem;font-weight:700;color:#0f172a">Dual Signature Sign-Off</div>
+            <div style="font-size:0.72rem;color:#64748b">PCW: Signed · Client/Family: ${pcaState.signatures.clientCaptured ? 'Signed' : 'Pending'}</div>
+          </div>
+          <button id="btn-capture-sig" style="padding:6px 14px;background:${pcaState.signatures.clientCaptured ? '#16a34a' : '#1570EF'};color:#fff;border:none;border-radius:6px;font-size:0.76rem;font-weight:700;cursor:pointer">
+            ${pcaState.signatures.clientCaptured ? '✓ Verified' : 'Capture Sig'}
+          </button>
+        </div>
+      `;
+
+      // Event Listeners
+      container.querySelector("#btn-trial-pass")?.addEventListener("click", () => {
+        currentAdl.trials += 1;
+        currentAdl.successes += 1;
+        currentAdl.pct = Math.round((currentAdl.successes / currentAdl.trials) * 100);
+        currentAdl.recentTrials.push({ id: Date.now(), type: "pass", label: "Standby (+)" });
+        showToast("ADL trial recorded: Standby assist (+) · Progress updated!", "success");
+        renderStage();
+      });
+
+      container.querySelector("#btn-trial-fail")?.addEventListener("click", () => {
+        currentAdl.trials += 1;
+        currentAdl.pct = Math.round((currentAdl.successes / currentAdl.trials) * 100);
+        currentAdl.recentTrials.push({ id: Date.now(), type: "fail", label: "Full Assist (-)" });
+        showToast("ADL trial recorded: Full assist (-)", "info");
+        renderStage();
+      });
+
+      container.querySelector("#btn-trial-prompt")?.addEventListener("click", () => {
+        currentAdl.trials += 1;
+        currentAdl.prompts += 1;
+        currentAdl.recentTrials.push({ id: Date.now(), type: "prompt", label: "Verbal Cue (P)" });
+        showToast("ADL trial recorded: Verbal cueing (P)", "info");
+        renderStage();
+      });
+
+      container.querySelector("#btn-next-adl")?.addEventListener("click", () => {
+        pcaState.activeAdlIndex = (pcaState.activeAdlIndex + 1) % pcaState.adls.length;
+        renderStage();
+      });
+
+      container.querySelectorAll(".m-risk-btn-inc").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          const id = e.currentTarget.getAttribute("data-id");
+          const target = pcaState.risks.find((r) => r.id === id);
+          if (target) {
+            target.count += 1;
+            showToast(`Clinical risk observation recorded for ${target.name}!`, "warning");
+            renderStage();
+          }
+        });
+      });
+
+      container.querySelectorAll(".chk-adl-task").forEach((chk) => {
+        chk.addEventListener("change", (e) => {
+          const id = e.currentTarget.getAttribute("data-id");
+          const target = pcaState.checklist.find((c) => c.id === id);
+          if (target) {
+            target.done = e.currentTarget.checked;
+            renderStage();
+          }
+        });
+      });
+
+      container.querySelector("#btn-toggle-timer")?.addEventListener("click", () => {
+        const t = pcaState.runningTimers[0];
+        t.isRunning = !t.isRunning;
+        showToast(t.isRunning ? "Pressure repositioning timer resumed." : "Pressure repositioning timer paused.", "info");
+        renderStage();
+      });
+
+      container.querySelector("#btn-capture-sig")?.addEventListener("click", () => {
+        pcaState.signatures.clientCaptured = true;
+        showToast("Client touch signature cryptographically captured with DID did:integrity:68fed133...", "success");
+        renderStage();
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // Supervising RN Clinical Companion
+    // -------------------------------------------------------------------------
+    function renderRNStage(container) {
+      container.innerHTML = `
+        <div class="m-card" style="border-left:4px solid #7c3aed">
+          <span style="font-size:0.68rem;font-weight:700;color:#7c3aed;text-transform:uppercase">Supervising RN Clinical Companion</span>
+          <h2 style="margin:2px 0 0;font-size:1.05rem;font-weight:700">Patricia Nolan, RN · Clinical Director</h2>
+          <div style="font-size:0.75rem;color:#64748b;margin-top:2px">Wisconsin DHS 105.17 Supervisor · License RN-449102-WI</div>
+        </div>
+
+        <!-- 60-Day RN Supervisory Visit Clock Sentinel -->
+        <div class="m-card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:0.75rem;font-weight:700;color:#b45309">⚠️ 60-Day RN Clock Sentinel (Day 51)</span>
+            <span style="font-size:0.7rem;padding:2px 8px;border-radius:999px;background:#fef3c7;color:#b45309;font-weight:700">Yellow Zone</span>
+          </div>
+          <p style="margin:6px 0 0;font-size:0.8rem;color:#334155">
+            <strong>Eleanor Jenkins</strong> requires mandatory in-person RN supervisory visit within 9 days to satisfy Wisconsin DHS 105.17(2)(b) and protect against claim clawback.
+          </p>
+          <button id="btn-rn-sign-485" style="width:100%;padding:9px;background:#7c3aed;color:#fff;border:none;border-radius:8px;font-size:0.8rem;font-weight:700;cursor:pointer;margin-top:10px">
+            Sign &amp; Dispatch 60-Day CMS-485 Recertification
+          </button>
+        </div>
+
+        <!-- Bedside Wound Staging & Photo Capture -->
+        <div class="m-card">
+          <h3 style="margin:0 0 6px;font-size:0.92rem;font-weight:700;color:#0f172a">Arthur Kowalski · Bedside Wound Staging</h3>
+          <div style="font-size:0.76rem;color:#475569">Sacral Ulcer: Stage 1 (Resolving) · Area: 1.8 cm² · Epithelial tissue active</div>
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <button id="btn-photo-bedside" style="flex:1;padding:8px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:6px;font-size:0.76rem;cursor:pointer">
+              📷 Bedside Wound Photo
+            </button>
+            <button id="btn-wound-chart" style="flex:1;padding:8px;background:#1570EF;color:#fff;border:none;border-radius:6px;font-size:0.76rem;font-weight:600;cursor:pointer">
+              Update Staging
+            </button>
+          </div>
+        </div>
+
+        <!-- PCW Supervisory 5% Ratio Tracker -->
+        <div class="m-card">
+          <div style="font-size:0.78rem;font-weight:700;color:#0f172a">PCW Supervisory Compliance (5% Rule)</div>
+          <div style="font-size:0.72rem;color:#64748b;margin-top:2px">Dana Whitfield: 6.7% (Cleared) · Leon Portis: 3.4% (Needs 1.9h)</div>
+          <button id="btn-credit-supervision" style="width:100%;padding:8px;background:#16a34a;color:#fff;border:none;border-radius:6px;font-size:0.76rem;font-weight:700;cursor:pointer;margin-top:8px">
+            + Credit 2.0h Supervisory Observation
+          </button>
+        </div>
+      `;
+
+      container.querySelector("#btn-rn-sign-485")?.addEventListener("click", () => {
+        showToast("CMS-485 recertification cryptographically signed by Patricia Nolan, RN!", "success");
+      });
+      container.querySelector("#btn-photo-bedside")?.addEventListener("click", () => {
+        showToast("Bedside wound image encrypted and attached to patient EHR.", "success");
+      });
+      container.querySelector("#btn-wound-chart")?.addEventListener("click", () => {
+        showToast("Wound healing progression updated in clinical ledger.", "success");
+      });
+      container.querySelector("#btn-credit-supervision")?.addEventListener("click", () => {
+        showToast("Supervisory observation credited. Leon Portis ratio restored to 5.1%!", "success");
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // Client & Family Care Portal
+    // -------------------------------------------------------------------------
+    function renderClientStage(container) {
+      container.innerHTML = `
+        <div class="m-card" style="border-left:4px solid #16a34a">
+          <span style="font-size:0.68rem;font-weight:700;color:#16a34a;text-transform:uppercase">Client &amp; Family Care Portal</span>
+          <h2 style="margin:2px 0 0;font-size:1.05rem;font-weight:700">Arthur Kowalski · Care Circle</h2>
+          <div style="font-size:0.75rem;color:#64748b;margin-top:2px">Primary DPOA Guardian: Mary Kowalski</div>
+        </div>
+
+        <!-- Caregiver Arrival Radar -->
+        <div class="m-card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:0.75rem;font-weight:700;color:#1570EF">🚗 Caregiver Arrival Radar</span>
+            <span style="font-size:0.7rem;padding:2px 8px;border-radius:999px;background:#e0f2fe;color:#0369a1;font-weight:700">En Route</span>
+          </div>
+          <div style="font-size:1.1rem;font-weight:800;color:#0f172a;margin-top:6px">Dana Whitfield, PCW</div>
+          <div style="font-size:0.78rem;color:#64748b">1.2 miles away · Estimated arrival in <strong>8 minutes</strong></div>
+        </div>
+
+        <!-- Daily Care Goals Progress -->
+        <div class="m-card">
+          <h3 style="margin:0 0 8px;font-size:0.92rem;font-weight:700">Today's ADL Care Goals</h3>
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:0.78rem">
+            <div style="display:flex;justify-content:space-between"><span>Morning Hygiene &amp; Bathing:</span> <strong style="color:#16a34a">✓ Completed</strong></div>
+            <div style="display:flex;justify-content:space-between"><span>Bed-to-Chair Transfer:</span> <strong style="color:#1570EF">4 of 5 Trials (80%)</strong></div>
+            <div style="display:flex;justify-content:space-between"><span>Sacral Turning Schedule:</span> <strong style="color:#16a34a">✓ 2h Maintained</strong></div>
+          </div>
+        </div>
+
+        <!-- One-Touch Visit Signatures -->
+        <div class="m-card" style="text-align:center">
+          <div style="font-size:0.85rem;font-weight:700;color:#0f172a">Guardian Visit Sign-Off</div>
+          <p style="font-size:0.74rem;color:#64748b;margin:4px 0 10px">Sign with touch to confirm today's care visit was rendered satisfactorily.</p>
+          <button id="btn-family-sign" style="width:100%;padding:10px;background:#16a34a;color:#fff;border:none;border-radius:8px;font-size:0.82rem;font-weight:700;cursor:pointer">
+            ✍️ One-Touch Sign Visit Verification
+          </button>
+        </div>
+      `;
+
+      container.querySelector("#btn-family-sign")?.addEventListener("click", () => {
+        showToast("Guardian Mary Kowalski signed session verification with Ed25519 seal!", "success");
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // Care Circle Chat
+    // -------------------------------------------------------------------------
+    function renderCareCircleChat(container) {
+      container.innerHTML = `
+        <div class="m-card" style="height:calc(100vh - 210px);display:flex;flex-direction:column">
+          <div style="padding-bottom:10px;border-bottom:1px solid #e2e8f0;font-size:0.85rem;font-weight:700">
+            Care Circle Tri-Directional Chat
+            <div style="font-size:0.68rem;color:#64748b;font-weight:400">RN Supervisor · PCW Caregiver · Family Guardian</div>
+          </div>
+
+          <div style="flex:1;overflow-y:auto;padding:10px 0;display:flex;flex-direction:column;gap:8px;font-size:0.8rem">
+            <div style="align-self:flex-start;background:#f1f5f9;padding:8px 12px;border-radius:10px;max-width:85%">
+              <div style="font-size:0.68rem;font-weight:700;color:#7c3aed">Patricia Nolan, RN</div>
+              Arthur's sacral ulcer is showing clean granulation tissue. Please maintain the 2-hour turning schedule today.
+            </div>
+            <div style="align-self:flex-end;background:#1570EF;color:#fff;padding:8px 12px;border-radius:10px;max-width:85%">
+              <div style="font-size:0.68rem;font-weight:700;color:#e0f2fe">Dana Whitfield, PCW</div>
+              Understood! Repositioning timer logged for 20 minutes this morning. Transfer was 80% independent.
+            </div>
+            <div style="align-self:flex-start;background:#dcfce7;padding:8px 12px;border-radius:10px;max-width:85%">
+              <div style="font-size:0.68rem;font-weight:700;color:#15803d">Mary Kowalski (DPOA)</div>
+              Thank you both! Dad seemed in great spirits when I called him earlier.
+            </div>
+          </div>
+
+          <form id="m-chat-form" style="display:flex;gap:6px;border-top:1px solid #e2e8f0;padding-top:10px">
+            <input id="m-chat-input" placeholder="Type message to Care Circle…" style="flex:1;padding:8px 12px;border:1px solid #cbd5e1;border-radius:6px;font-size:0.8rem" />
+            <button type="submit" style="padding:8px 14px;background:#1570EF;color:#fff;border:none;border-radius:6px;font-size:0.8rem;font-weight:700;cursor:pointer">Send</button>
+          </form>
+        </div>
+      `;
+
+      container.querySelector("#m-chat-form")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const input = container.querySelector("#m-chat-input");
+        if (input.value.trim()) {
+          showToast("Message sent to Care Circle encrypted thread!", "success");
+          input.value = "";
+        }
+      });
+    }
+
+    function renderVisitsList(container) {
+      container.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="font-size:0.85rem;font-weight:700;color:#0f172a">Scheduled Personal Care Shifts (Today)</div>
+          ${visits.map((v) => `
+            <div class="m-card" style="display:flex;justify-content:space-between;align-items:center">
+              <div>
+                <div style="font-size:0.88rem;font-weight:700;color:#0f172a">${v.clientId === 'c-arthur' ? 'Arthur Kowalski' : 'Eleanor Jenkins'}</div>
+                <div style="font-size:0.74rem;color:#64748b">${v.start.slice(11,16)} - ${v.end.slice(11,16)} · T1019-U1 (15m units)</div>
+                <div style="font-size:0.7rem;color:#1570EF;margin-top:2px">${v.adls.join(", ") || "Supervisory check"}</div>
+              </div>
+              <span style="font-size:0.72rem;padding:3px 8px;border-radius:999px;font-weight:700;background:${v.status === 'verified' ? '#dcfce7' : v.status === 'in-progress' ? '#fef3c7' : '#e0f2fe'};color:${v.status === 'verified' ? '#15803d' : v.status === 'in-progress' ? '#b45309' : '#0369a1'}">
+                ${v.status}
+              </span>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function renderProfileSync(container) {
+      container.innerHTML = `
+        <div class="m-card">
+          <h3 style="margin:0 0 8px;font-size:0.95rem;font-weight:700">Sandata Alt-EVV v3.4 Ledger &amp; Sync</h3>
+          <p style="font-size:0.78rem;color:#475569">
+            Compliant with 21st Century Cures Act § 12006 and Wisconsin DHS 105.17. All shifts, GPS geofences, and ADL trials are cryptographically signed with DID did:integrity:68fed133...
+          </p>
+          <div style="background:#f8fafc;padding:10px;border-radius:6px;border:1px solid #e2e8f0;font-size:0.74rem;margin:10px 0">
+            <div>GPS Distance: <strong>64 ft (Geofence PASS)</strong></div>
+            <div style="margin-top:2px">Alt-EVV Aggregator: <strong>VERIFIED (Ready for 837P)</strong></div>
+            <div style="margin-top:2px">Deterministic Claim Key: <strong>CLM_WI_20261109_T1019_01</strong></div>
+          </div>
+          <button id="btn-full-sync" style="width:100%;padding:10px;background:#1570EF;color:#fff;border:none;border-radius:8px;font-size:0.82rem;font-weight:700;cursor:pointer">
+            Force Full Cloud Ledger Reconcile
+          </button>
+        </div>
+      `;
+
+      container.querySelector("#btn-full-sync")?.addEventListener("click", () => {
+        showToast("100% reconciled with Desktop OS cloud ledger on port 7001!", "success");
+      });
+    }
+
+    // Role switcher dropdown
+    el("btn-role-switcher").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const menu = el("role-menu");
+      menu.style.display = menu.style.display === "block" ? "none" : "block";
+    });
+
+    document.addEventListener("click", () => {
+      el("role-menu").style.display = "none";
+    });
+
+    document.querySelectorAll(".role-opt").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const r = btn.getAttribute("data-role");
+        setRole(r);
+      });
+    });
+
+    el("btn-force-sync").addEventListener("click", () => {
+      showToast("Synchronized with Desktop OS!", "success");
+    });
+
+    renderRolePill();
+    renderBottomNav();
+    renderStage();
+  </script>
+  <!-- Nurse Rachel AI Sentinel (Same Copilot Harness as Desktop) -->
+  <script type="module" src="shared/nurse-rachel-avatar.js"></script>
+</body>
+</html>

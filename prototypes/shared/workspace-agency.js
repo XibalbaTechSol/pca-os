@@ -181,7 +181,7 @@ export function renderAgencyWorkspace(container, tabId, callbacks = {}) {
               ${KANBAN_STAGES.map((stg, stgIdx) => {
                 const cards = s.intakeKanban.filter((c) => c.stage === stg.id);
                 return `
-                  <div style="background:var(--n-color-background,#f4f5f7);border:1px solid var(--n-color-border,#d5d9de);border-radius:8px;padding:9px;display:flex;flex-direction:column;gap:8px;min-height:320px">
+                  <div style="background:var(--brand-sky-soft,#eaf1fc);border:1px solid var(--n-color-border,#d5d9de);border-radius:var(--radius-card,14px);padding:9px;display:flex;flex-direction:column;gap:8px;min-height:320px">
                     <div style="border-bottom:2px solid var(--rachel-ai);padding-bottom:6px">
                       <div class="row between">
                         <strong style="font-size:.77rem">${stg.title}</strong>
@@ -191,34 +191,44 @@ export function renderAgencyWorkspace(container, tabId, callbacks = {}) {
                     </div>
 
                     ${cards.map((c) => `
-                      <div style="background:var(--n-color-surface,#fff);border:1px solid var(--n-color-border,#d5d9de);border-radius:7px;padding:9px;font-size:.74rem;display:flex;flex-direction:column;gap:5px;box-shadow:0 2px 5px rgba(0,0,0,.04)">
+                      <div style="background:var(--n-color-surface,#fff);border:1px solid var(--n-color-border,#d5d9de);border-radius:calc(var(--radius-card, 14px) - 4px);padding:10px;font-size:.74rem;display:flex;flex-direction:column;gap:6px;box-shadow:0 2px 5px rgba(0,0,0,.04)">
                         <div class="row between">
-                          <strong style="font-size:.82rem">${c.name}</strong>
-                          <span class="muted tnum" style="font-size:.68rem">MID ${c.medicaidId}</span>
+                          <strong style="font-size:.84rem">${c.name}</strong>
+                          <span class="muted tnum" style="font-size:.67rem">MID ${c.medicaidId}</span>
                         </div>
-                        <div class="muted" style="font-size:.7rem"><strong>Referral:</strong> ${c.referralSource}</div>
-                        <div style="font-size:.7rem">
-                          <span style="display:block"><strong>271 Ins:</strong> <span style="color:var(--clock-ok)">${c.insurance271Status}</span></span>
-                          <span style="display:block"><strong>RN PCST:</strong> ${c.initialAssessmentDate}</span>
-                          <span style="display:block"><strong>30d MD F2F:</strong> <span style="color:${c.f2fStatus.includes("URGENT") ? "var(--clock-crit)" : "inherit"}">${c.f2fStatus}</span></span>
-                          <span style="display:block"><strong>ROI / EHR:</strong> ${c.roiStatus}</span>
-                          <span style="display:block"><strong>PA / Units:</strong> <strong class="tnum" style="color:var(--rachel-ai)">${c.paNumber} (${c.weeklyHours} hrs/wk · ${c.weeklyUnits} u)</strong></span>
+                        <div class="muted" style="font-size:.69rem">${c.referralSource}</div>
+
+                        <div class="row" style="gap:5px;flex-wrap:wrap">
+                          <span style="font-size:.65rem;padding:2px 7px;border-radius:999px;background:rgba(163,190,140,.16);color:var(--clock-ok)">${c.insurance271Status.includes("Verified") ? "271 Verified" : "271 Pending"}</span>
+                          ${c.f2fStatus.includes("URGENT") ? `<span style="font-size:.65rem;padding:2px 7px;border-radius:999px;background:rgba(191,97,106,.14);color:var(--clock-crit)">F2F urgent</span>` : ""}
                         </div>
-                        <div style="font-size:.69rem;padding:4px 6px;border-radius:4px;background:var(--rachel-ai-bg);color:var(--rachel-ai)">
+
+                        <div style="font-size:.7rem;padding:5px 7px;border-radius:5px;background:var(--rachel-ai-bg);color:var(--rachel-ai)">
                           <strong>Next:</strong> ${stgIdx < KANBAN_STAGES.length - 1 ? "Advance to " + KANBAN_STAGES[stgIdx + 1].title : "Maintain PA & recertify at Day 60"}
                         </div>
-                        <div class="row" style="flex-wrap:wrap;gap:4px;margin-top:3px">
-                          ${stgIdx < KANBAN_STAGES.length - 1 ? `
-                            <nord-button size="s" variant="primary" data-kanban-advance="${c.id}">
-                              ${stgIdx === KANBAN_STAGES.length - 2 ? "Approve PA + SMS →" : "Advance Stage →"}
-                            </nord-button>
-                          ` : `
-                            <nord-button size="s" data-kanban-notify="${c.id}">${icon("send")}&nbsp;Re-Send Client/PCW SMS</nord-button>
-                          `}
-                          <nord-button size="s" data-kanban-ehr="${c.clientId || "c-arthur"}">EHR/CRM</nord-button>
-                          <nord-button size="s" data-kanban-pdf="${c.clientId || "c-arthur"}">${icon("doc")}&nbsp;Auto-Fill F-11018</nord-button>
-                          ${stgIdx >= 3 ? `<nord-button size="s" variant="highlight" data-kanban-esign="${c.clientId || "c-arthur"}">${icon("signature")}&nbsp;E-Sign</nord-button>` : ""}
-                        </div>
+
+                        <details>
+                          <summary style="cursor:pointer;color:var(--n-color-text-weaker,#4c566a);font-weight:600;font-size:.69rem">Details &amp; actions</summary>
+                          <div style="margin-top:7px;display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:.69rem">
+                            <span><strong>271 Ins:</strong> ${c.insurance271Status}</span>
+                            <span><strong>RN PCST:</strong> ${c.initialAssessmentDate}</span>
+                            <span style="color:${c.f2fStatus.includes("URGENT") ? "var(--clock-crit)" : "inherit"}"><strong>30d MD F2F:</strong> ${c.f2fStatus}</span>
+                            <span><strong>ROI / EHR:</strong> ${c.roiStatus}</span>
+                            <span style="grid-column:1/-1"><strong>PA / Units:</strong> <span class="tnum" style="color:var(--rachel-ai)">${c.paNumber} (${c.weeklyHours} hrs/wk · ${c.weeklyUnits} u)</span></span>
+                          </div>
+                          <div class="row" style="flex-wrap:wrap;gap:4px;margin-top:7px">
+                            <nord-button size="s" data-kanban-ehr="${c.clientId || "c-arthur"}">EHR/CRM</nord-button>
+                            <nord-button size="s" data-kanban-pdf="${c.clientId || "c-arthur"}">${icon("doc")}&nbsp;Auto-Fill F-11018</nord-button>
+                            ${stgIdx >= 3 ? `<nord-button size="s" variant="highlight" data-kanban-esign="${c.clientId || "c-arthur"}">${icon("signature")}&nbsp;E-Sign</nord-button>` : ""}
+                            ${stgIdx === KANBAN_STAGES.length - 1 ? `<nord-button size="s" data-kanban-notify="${c.id}">${icon("send")}&nbsp;Re-Send Client/PCW SMS</nord-button>` : ""}
+                          </div>
+                        </details>
+
+                        ${stgIdx < KANBAN_STAGES.length - 1 ? `
+                          <nord-button size="s" variant="primary" data-kanban-advance="${c.id}">
+                            ${stgIdx === KANBAN_STAGES.length - 2 ? "Approve PA + SMS →" : "Advance Stage →"}
+                          </nord-button>
+                        ` : ""}
                       </div>
                     `).join("")}
                   </div>

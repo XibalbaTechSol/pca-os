@@ -100,7 +100,8 @@ svg.ic { width: 18px; height: 18px; vertical-align: middle; }
  * so dense clinical data never spills its container in any theme or width. */
 .row > *, .grid > * { min-width: 0; }
 body { overflow-wrap: break-word; }
-.tnum, code, td, th, .muted, .badge-ai, h1, h2, h3 { overflow-wrap: anywhere; }
+.tnum, code, .muted, .badge-ai, h1, h2, h3 { overflow-wrap: anywhere; }
+td, th { overflow-wrap: break-word; }
 /* Tables of hashes/filenames: cells wrap instead of widening the table. */
 table { max-width: 100%; }
 img, svg, video, canvas { max-width: 100%; }
@@ -444,12 +445,13 @@ nord-badge, nord-button { max-width: 100%; white-space: normal; word-break: brea
 
 /* ---- Enterprise Clinical Design System Extensions ---- */
 .clinical-patient-banner {
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-  color: #f8fafc;
-  border-radius: 10px;
-  padding: 14px 18px;
-  border: 1px solid #334155;
-  box-shadow: 0 8px 20px -8px rgba(15, 23, 42, 0.35);
+  background: #ffffff;
+  color: #101828;
+  border-radius: 12px;
+  padding: 16px 20px;
+  border: 1px solid #EAECF0;
+  border-left: 3px solid #1570EF;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -462,10 +464,10 @@ nord-badge, nord-button { max-width: 100%; white-space: normal; word-break: brea
   gap: 10px;
 }
 .clinical-patient-banner .cpb-name {
-  font-size: 1.18rem;
-  font-weight: 700;
+  font-size: 1.125rem;
+  font-weight: 600;
   letter-spacing: -0.01em;
-  color: #ffffff;
+  color: #101828;
 }
 .clinical-patient-banner .cpb-meta {
   display: flex;
@@ -473,37 +475,37 @@ nord-badge, nord-button { max-width: 100%; white-space: normal; word-break: brea
   flex-wrap: wrap;
   gap: 14px;
   font-size: 0.76rem;
-  color: #cbd5e1;
-  border-top: 1px solid rgba(148, 163, 184, 0.22);
-  padding-top: 8px;
+  color: #475467;
+  border-top: 1px solid #EAECF0;
+  padding-top: 10px;
 }
 .clinical-patient-banner .cpb-alert-pill {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 3px 9px;
+  padding: 3px 10px;
   border-radius: 999px;
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: 0.68rem;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
-  background: rgba(239, 68, 68, 0.22);
-  color: #fca5a5;
-  border: 1px solid rgba(248, 113, 113, 0.45);
+  letter-spacing: 0.02em;
+  background: #FEF3F2;
+  color: #B42318;
+  border: 1px solid #FECDCA;
 }
 .clinical-patient-banner .cpb-ok-pill {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 3px 9px;
+  padding: 3px 10px;
   border-radius: 999px;
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: 0.68rem;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
-  background: rgba(16, 185, 129, 0.2);
-  color: #6ee7b7;
-  border: 1px solid rgba(52, 211, 153, 0.4);
+  letter-spacing: 0.02em;
+  background: #ECFDF3;
+  color: #027A48;
+  border: 1px solid #A6F4C5;
 }
 
 /* Bedside Telemetry Vital Sign Grid */
@@ -579,16 +581,17 @@ nord-badge, nord-button { max-width: 100%; white-space: normal; word-break: brea
 
 /* Official Clinical AcroForm Document Sheet */
 .clinical-acroform-sheet {
-  border: 2px solid #1e293b;
-  border-radius: 8px;
-  background: var(--n-color-surface, #fff);
+  border: 1px solid #D0D5DD;
+  border-radius: 12px;
+  background: #ffffff;
   overflow: hidden;
-  box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.16);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
 }
 .clinical-acroform-banner {
-  background: #1e293b;
-  color: #f8fafc;
-  padding: 10px 14px;
+  background: #F9FAFB;
+  color: #101828;
+  border-bottom: 1px solid #EAECF0;
+  padding: 12px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -624,24 +627,112 @@ nord-badge, nord-button { max-width: 100%; white-space: normal; word-break: brea
 .clinical-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.76rem;
+  font-size: 0.78rem;
 }
 .clinical-table th {
-  background: var(--n-color-background, #f4f5f7);
-  color: var(--n-color-text-weaker, #475569);
+  background: #F9FAFB;
+  color: #475467;
   font-size: 0.68rem;
-  font-weight: 700;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   text-align: left;
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--n-color-border, #d5d9de);
+  padding: 10px 14px;
+  border-bottom: 1px solid #EAECF0;
 }
 .clinical-table td {
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--n-color-border, #e5e8eb);
+  padding: 11px 14px;
+  color: #101828;
+  border-bottom: 1px solid #EAECF0;
   vertical-align: middle;
 }
 .clinical-table tr:hover td {
-  background: color-mix(in srgb, var(--rachel-ai) 4%, transparent);
+  background: #F9FAFB;
+}
+
+/* ---- CareOS Pristine Clinical Normalization (.deskwrap across all 33 modules) ---- */
+.deskwrap {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  min-width: 0;
+  color: #101828;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.deskwrap nord-card {
+  --n-card-border-radius: 12px;
+  --n-card-border-color: #EAECF0;
+  --n-card-background: #FFFFFF;
+  border-radius: 12px;
+  border-color: #EAECF0;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+}
+.deskwrap h2 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: #101828;
+}
+.deskwrap h3 {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: #101828;
+}
+.deskwrap .muted {
+  color: #475467;
+}
+.deskwrap .nr-input,
+.deskwrap input[type="text"],
+.deskwrap input[type="email"],
+.deskwrap input[type="tel"],
+.deskwrap input[type="password"],
+.deskwrap input[type="number"],
+.deskwrap select {
+  min-height: 36px;
+  border: 1px solid #D0D5DD;
+  border-radius: 8px;
+  padding: 6px 10px;
+  background: #FFFFFF;
+  color: #101828;
+  font-family: inherit;
+}
+.deskwrap .nr-input:focus,
+.deskwrap input:focus,
+.deskwrap select:focus,
+.deskwrap textarea:focus {
+  outline: none;
+  border-color: #1570EF;
+  box-shadow: 0 0 0 3px rgba(21, 112, 239, 0.14);
+}
+.deskwrap .nr-tab-btn.active {
+  background: #1570EF !important;
+  border-color: #1570EF !important;
+  color: #FFFFFF !important;
+}
+.deskwrap table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.deskwrap table th {
+  font-variant-numeric: tabular-nums;
+  background: #F9FAFB;
+  color: #475467;
+  font-weight: 600;
+  border-bottom: 1px solid #EAECF0;
+}
+.deskwrap table td {
+  font-variant-numeric: tabular-nums;
+  border-bottom: 1px solid #EAECF0;
+}
+.deskwrap .badge-ai {
+  background: #EFF8FF;
+  color: #175CD3;
+  border: 1px solid #B2DDFF;
+  font-weight: 600;
+}
+.deskwrap * {
+  max-width: 100%;
+}
+.deskwrap table {
+  max-width: none;
 }
