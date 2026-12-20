@@ -86,7 +86,7 @@ Eliminated duplicate / stacked navigation bars in mobile views and decoupled the
    - Added responsive rules in `shell.css` / `app.html` to automatically hide desktop rails and redundant chrome on mobile viewports (<820px).
 
 2. **Dedicated Applications Running on Independent Ports (`prototypes/serve-apps.mjs`, `validate-ports.mjs`)**:
-   - **Port 7001 — Agency Desktop Cloud OS (`desktop-os.html`)**: Pure desktop operating system for Nurse Case Managers, agency operators, billers, and HR. Full-screen layout with left navigation rail across the 8 core operational domains, persistent Hermes-HIPAA agent strip with simulated BCC receipts (UI-only — the prototype has no backend; see the backend gap matrix), and zero mobile phone emulation.
+   - **Port 7001 — Agency Desktop Cloud OS (`desktop-os.html`)**: Pure desktop operating system for Nurse Case Managers, agency operators, billers, and HR. Full-screen layout with left navigation rail across the 8 core operational domains, persistent Integrity-HIPAA agent strip with simulated BCC receipts (UI-only — the prototype has no backend; see the backend gap matrix), and zero mobile phone emulation.
    - **Port 7002 — RN Field Companion Mobile App (`rn-mobile.html`)**: Single-focus mobile application for Registered Nurses. Single Top App Bar + single Sticky Bottom Navigation Bar across Route & Map, Visits & 60d (PCST F-11133), 4-in-1 Ambient Scribe & Wound CDS, Client Contact & eFax, and SSO/Mocks.
    - **Port 7003 — PCW Field & Job Portal Mobile App (`pcw-mobile.html`)**: Single-focus mobile application for Personal Care Workers. Single Top App Bar with offline SQLite queue indicator + single Sticky Bottom Navigation Bar across EVV & Shift (Sandata GPS/BLE fix, 8-min T1019 rounding), AI ADL Tasks (Rachel-Micro 1.8B natural variance notes), Academy & Quizzes, HR/I-9/W-2 & Pay, and Comms.
    - **Port 7004 — Client & Family Care Portal Mobile App (`client-mobile.html`)**: Single-focus mobile/kiosk application for Clients & Guardians. Single Top App Bar with 1-Tap Emergency / Call Nurse button + single Sticky Bottom Navigation Bar across Care Portal Home, Nurse Rachel Clinical Avatar, Plan & Sign (E-sign PA-RF / CMS-485), Call & Chat, and Updates (Hospital/LTC ADT hold).
@@ -102,16 +102,16 @@ Eliminated duplicate / stacked navigation bars in mobile views and decoupled the
 Expanded the platform from a static iframe viewer into a **Complete Unified Agency Cloud Operating System** (`prototypes/index.html`, `prototypes/app.html`, `prototypes/shared/{manifest,os-state,navbars,os-workspaces,app,shell}.js/css`):
 
 1. **Spec-Defined Navigation Bars Across All 4 Apps & Every Mobile App (`shared/manifest.js`, `shared/navbars.js`)**:
-   - **Agency Desktop Cloud OS (`agency`)**: Spec-defined `TopNavBar` + grouped Left Navigation Rail across 8 core operational domains (`Command Hub & Modular Grid`, `Hermes Agent & DHS RAG`, `LTC ForwardHealth & Claims`, `Sandata EVV Live & Payroll`, `Clinical EHR & e-MAR`, `CRM, Intake & Matcher`, `Authorizations & PDF Studio`, `HR, Credentialing & Security`), organizing all **41 Agency Stitch mocks** plus live interactive OS workspaces.
+   - **Agency Desktop Cloud OS (`agency`)**: Spec-defined `TopNavBar` + grouped Left Navigation Rail across 8 core operational domains (`Command Hub & Modular Grid`, `Nurse Rachel Agent & DHS RAG`, `LTC ForwardHealth & Claims`, `Sandata EVV Live & Payroll`, `Clinical EHR & e-MAR`, `CRM, Intake & Matcher`, `Authorizations & PDF Studio`, `HR, Credentialing & Security`), organizing all **41 Agency Stitch mocks** plus live interactive OS workspaces.
    - **RN Field Companion Mobile App (`rn`)**: Spec-defined Mobile `TopAppBar` + Sticky 5-tab `BottomNavBar` (`Route & Map`, `Visits & 60d`, `AI Scribe 4-in-1`, `Client Contact`, `SSO & Screens`), organizing all **10 RN Stitch mocks** plus digitized assessment/renewal workflows.
    - **PCW Field & Job Portal Mobile App (`pcw`)**: Spec-defined Mobile `TopAppBar` + Sticky 5-tab `BottomNavBar` (`EVV & Shift`, `AI ADL Tasks`, `Academy & Quizzes`, `HR, I-9, W-2 & Pay`, `Comms & SSO`), organizing all **9 PCW Stitch mocks** plus the on-device local agent and HR/training portal.
    - **Client & Family Care Portal App (`client`)**: Spec-defined Mobile/Kiosk `TopAppBar` + Sticky 5-tab `BottomNavBar` (`Care Portal`, `Nurse Rachel Avatar`, `Plan & Sign`, `Call & Chat`, `Updates & SSO`), organizing all **11 Client Stitch mocks** plus the clinical avatar and hospital/LTC reporter.
    - Standalone Nord hero pages (`prototypes/heroes/*.html`) also auto-mount their owning app's Spec-Defined Nav Bar (`mountStandaloneHeroNav()`).
 2. **Per-App SSO, Google OAuth, Sign In & Create Account (`openAppSSOModal` in `shared/navbars.js`)**:
    - Every app contains its own tailored SSO & Onboarding flow supporting **Google OAuth 2.0 PKCE**, Enterprise SAML / Mobile OTP / ForwardHealth 10-digit MID, Email/Password + TOTP MFA sign-in, and **Create Account** with automatic Ed25519 DID keypair provisioning (`did:integrity:...`).
-3. **Configurable & Modular Agency Desktop + Proprietary Hermes-HIPAA Agent Harness + DHS/ForwardHealth RAG (`shared/os-workspaces.js`)**:
+3. **Configurable & Modular Agency Desktop + Proprietary Nurse Rachel Agent Harness + DHS/ForwardHealth RAG (`shared/os-workspaces.js`)**:
    - Nurse Case Managers and office staff can switch role presets and toggle/resize modular desktop pods.
-   - Includes the **Hermes-HIPAA Agent Harness** (`hermes-agent@4.2.0-hipaa-enclave`) with HMAC-SHA256 PHI de-identification, BAA mTLS pinning, closed-loop AIS Governor (`Green/Yellow/Red`), `<1ms` JEV Confinement Gate, Hard OPA Deny rules, and signed BCC receipts.
+   - Includes the **Nurse Rachel Agent Harness** (`nurse-rachel-harness`) with HMAC-SHA256 PHI de-identification, BAA mTLS pinning, closed-loop AIS Governor (`Green/Yellow/Red`), `<1ms` JEV Confinement Gate, Hard OPA Deny rules, and signed BCC receipts.
    - Interactive **Nurse Rachel Regulatory RAG** grounded in Wis. Admin. Code §§ DHS 105.17, DHS 107.112, DHS 103 (MAPP), 21st Century Cures Act § 12006, and ForwardHealth Provider Handbooks.
 4. **Digitized RN Visit Ecosystem**:
    - Handles Initial Bedside Assessments (`WI PCST F-11133`), 60-Day Supervisory Visits (`DHS 105.17`), Yearly Renewals (`F-00366 / PA-RF F-11018`), 4-Forms-in-1 Whisper Ambient Scribe, AI Vision Wound CDS, and all nurse-client contacts.
@@ -356,7 +356,7 @@ implies and classify each **exists / stub / missing** by **reading the function 
 the name (per the "capability claims need payload evidence" standard — a capable-sounding
 stub has misled before). Sources to read:
 `packages/clinical-core/clinical_core/{models,policy_pack,pdf_engine}.py`,
-`.../{ehr,crm,rag,integrations}/…`, `apps/agency/hermes_agency/tools/agency_tools.py`,
+`.../{ehr,crm,rag,integrations}/…`, `apps/agency/nurse_rachel_agency/tools/agency_tools.py`,
 `apps/client/nurse_rachel_client/{agent,executor,vault,governor}.py`, and
 `~/Projects/xibalba-shield/shield/nurse_rachel`.
 
@@ -377,7 +377,7 @@ production-real vs. demo stubs.
   issuance (the pilot's operator bearer tokens are not sufficient for production).
 - **Integration adapters:** Sandata EVV, ForwardHealth 837P/999 + 270/271, eFax, e-sign —
   existing connectors promoted behind the API.
-- **Agent plane:** Nurse Rachel as the Hermes agency agent (`hermes_agency`), bounded by
+- **Agent plane:** Nurse Rachel as the agency agent (`nurse_rachel_agency`), bounded by
   the Shield governor + signed policy pack, emitting Integrity BCC receipts (the Rachel
   strip's "evidence" link).
 - **On-device/offline:** the PCW offline cache + the client kiosk run the local Shield

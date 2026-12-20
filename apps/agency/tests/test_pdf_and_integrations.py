@@ -273,7 +273,7 @@ def test_adt_hospital_admission_sentinel():
 
 def test_webrtc_telehealth_and_encrypted_messaging_lifecycle():
     """Verify WebRTC video call session initiation, DHS 105.17 supervisory credit, and E2EE messaging."""
-    from hermes_agency.tools.agency_tools import AgencyTools
+    from nurse_rachel_agency.tools.agency_tools import AgencyTools
     from clinical_core.models import CallStatus, CallType, TelehealthParticipantRole, MessageChannelType
 
     # 1. Initiate WebRTC Video Telehealth Session between Nurse Case Manager and Client
@@ -316,7 +316,7 @@ def test_webrtc_telehealth_and_encrypted_messaging_lifecycle():
 
 def test_wisconsin_t19_insurance_verification():
     """Verify Title XIX (T19) Standard Medicaid insurance coverage verification."""
-    from hermes_agency.tools.agency_tools import AgencyTools
+    from nurse_rachel_agency.tools.agency_tools import AgencyTools
     from clinical_core.integrations import WisconsinMedicaidProgram
 
     report = AgencyTools.verify_wisconsin_medicaid_insurance({
@@ -337,7 +337,7 @@ def test_wisconsin_t19_insurance_verification():
 
 def test_wisconsin_mapp_medicaid_purchase_plan_verification():
     """Verify MAPP (Medicaid Purchase Plan) insurance verification, monthly premium, and work tracking."""
-    from hermes_agency.tools.agency_tools import AgencyTools
+    from nurse_rachel_agency.tools.agency_tools import AgencyTools
     from clinical_core.integrations import WisconsinMedicaidProgram
 
     # MAPP member test
@@ -366,7 +366,7 @@ def test_wisconsin_mapp_medicaid_purchase_plan_verification():
 
 def test_agency_user_auth_via_auth0():
     """Verify Auth0-brokered identity representation (the only provider)."""
-    from hermes_agency.tools.agency_tools import AgencyTools
+    from nurse_rachel_agency.tools.agency_tools import AgencyTools
     from clinical_core.models import AuthProvider, UserRole
 
     user = AgencyTools.authenticate_agency_user({
@@ -385,7 +385,7 @@ def test_agency_user_auth_via_auth0():
 
 def test_unified_communications_inbox_omnichannel():
     """Verify unified omnichannel agency hub (Email, Phone, Fax, Referral, Renewal)."""
-    from hermes_agency.tools.agency_tools import AgencyTools
+    from nurse_rachel_agency.tools.agency_tools import AgencyTools
     from clinical_core.models import OmnichannelChannelType
 
     # Fetch all items across all channels

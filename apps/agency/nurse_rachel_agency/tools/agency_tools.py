@@ -407,7 +407,7 @@ class AgencyTools:
 
     @staticmethod
     def list_available_presets() -> List[str]:
-        """List operational agency presets available in hermes_agency/profiles/."""
+        """List operational agency presets available in nurse_rachel_agency/profiles/."""
         profiles_dir = Path(__file__).parent.parent / "profiles"
         if not profiles_dir.exists():
             return [p.value for p in AgencyPreset]

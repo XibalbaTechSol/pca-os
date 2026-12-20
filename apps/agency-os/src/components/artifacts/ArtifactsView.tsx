@@ -33,7 +33,7 @@ export default function ArtifactsView({ actionHandlers }: ArtifactsViewProps) {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="border border-[#4fdbc8] px-2.5 py-1 font-mono text-[11px] tabular-nums text-[#4fdbc8] [font-family:var(--font-mono)]">
-            Hermes-HIPAA · AIS 0.98 (GREEN)
+            Nurse Rachel · HIPAA · AIS 0.98 (GREEN)
           </span>
           <span className={`${LABEL} border border-[#3e4850] bg-[#1d2024] px-2.5 py-1 text-[10px] text-[#bec8d2]`}>
             {artifacts.length} SAVED

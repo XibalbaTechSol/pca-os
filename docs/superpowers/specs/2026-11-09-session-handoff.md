@@ -23,7 +23,7 @@ Long session, continued from the external-API-access-matrix research. Started wi
 - **SRFax** (`srfax_client.py`) — real `Queue_Fax`/`Get_FaxStatus` API, built from their actual docs. Replaced `communications.py`'s fax-send, which previously always returned `"DELIVERED"` with a hardcoded page count and silently discarded the file attachment.
 - **Claim.md** (`claim_md_client.py`) — real X12 270/271 eligibility + 837 claims transport, built from their GitHub sample code (their prose docs don't cover the request format). Wired into `referrals.py`'s `verify-271` (previously hardcoded `"VERIFIED · Title XIX Active"` for every referral regardless of input — the highest-stakes fabrication found this session) and into `billing.py`'s new `/claims/{id}/submit`.
 - **Sandata Alt-EVV** (`sandata_client.py`) — real REST client built from the full v2.6 PDF spec (read in-session via the Read tool's page-range support). Wired into `evv.py`'s `sandata-sync`, which previously fabricated `"acknowledged": True` and a fake transaction ID with zero HTTP calls.
-- **Nurse Rachel AI** (`hermes_agent.py`) — a dedicated, forked Hermes profile (`hermes profile create nurse-rachel --no-skills`), not the user's personal agent. Tool access restricted (`-t ""`, confirmed live). **Known gap**: shares the operator's pooled `openai-codex` credential, so it contends for the same rate limit — confirmed live (hit a real 429, currently ~26h from reset). For real hardening, give it its own API key: `hermes -p nurse-rachel setup model`.
+- **Nurse Rachel AI** (`clinical_core/agent/harness.py`) — one agent, Nurse Rachel, on a custom harness composed of Integrity Core, Super-Cortex, and Xibalba Shield. **Known gap at the time**: the earlier external agent runtime shared the operator's pooled provider credential and contended for the same rate limit (a real 429 was hit). The harness now uses the Agent Engine or a dedicated `NURSE_RACHEL_MODEL_*` endpoint.
 
 ## 3. Other real bugs fixed
 
@@ -41,7 +41,7 @@ Long session, continued from the external-API-access-matrix research. Started wi
 
 "Nurse Rachel" → "Personal Care Agency OS" across all user-facing branding (5 HTML shells, API title, dev-server banner). "Nurse Rachel" is preserved everywhere it refers to the AI agent persona specifically (per explicit instruction) — "Nurse Rachel AI", "Clinical Avatar", etc. are untouched.
 
-Project root renamed: `nurse-rachel/` → `personal-care-agency-os/`. Fixed the Hermes profile symlink and three hardcoded absolute paths (`database.py`, `forms.py`, `system.py`) that would have silently broken.
+Project root renamed: `nurse-rachel/` → `personal-care-agency-os/`. Fixed the agent profile symlink and three hardcoded absolute paths (`database.py`, `forms.py`, `system.py`) that would have silently broken.
 
 **Not renamed** (flagged, not done): ~40 `prototypes/mocks/nurse_rachel_*` directories, and the `nurse_rachel_agency`/`nurse_rachel_client` Python package names (renaming those means updating imports, `pyproject.toml`, and reinstalling — real breakage risk, separate decision).
 
@@ -49,7 +49,7 @@ Project root renamed: `nurse-rachel/` → `personal-care-agency-os/`. Fixed the 
 
 - **Sandata pilot agency outreach** — still not sent. This is the longest pole (up to 3 months first-time cert) and can't start until it's sent.
 - **Nurse Rachel AI credential isolation** — give the forked profile its own API key instead of sharing the rate-limited pooled one.
-- **`hermes -p nurse-rachel` "Gateway starting: deadline" error** — surfaced right before the root rename, not diagnosed. Low priority per you, since the shared credential is rate-limited for ~26h anyway.
+- **Agent gateway "Gateway starting: deadline" error** — surfaced right before the root rename, not diagnosed. Low priority per you, since the shared credential is rate-limited for ~26h anyway.
 - **`billing.js` rewrite** — still a disconnected mock ledger UI; `claims-documents.js` covers the "view forms/XML" ask but not the full ledger experience.
 - **Real credentials needed to go live**: SRFax (confirm BAA plan tier), Claim.md (confirm WI ForwardHealth trading-partner approval with their support), Sandata (pilot agency sponsorship), SAM.gov (API key signup).
 - **OIG LEIE sync** — TLS cert-chain issue on oig.hhs.gov in this dev environment; untested whether that's environment-specific or universal.

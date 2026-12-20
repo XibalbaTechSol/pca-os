@@ -25,7 +25,7 @@ This plan merges three major engineering workstreams into a single, cohesive, pr
      - Claim.md real X12 270/271 eligibility & 837P claims transport (`claim_md_client.py`).
      - Sandata Alt-EVV v2.6 REST client (`sandata_client.py`) with Haversine geofence calculations.
      - Wisconsin ForwardHealth PCST (Personal Care Screening Tool) & Prior Auth Studio.
-     - Dedicated Nurse Rachel AI assistant (Hermes runtime with profile isolation).
+     - Dedicated Nurse Rachel AI assistant (custom harness with profile isolation).
    - FastAPI backend (`clinical-core`) with SQLite database (`data/clinical_core.db`).
 
 2. **ABA Matrix 100% Feature Parity Scope:**

@@ -52,7 +52,7 @@ export default function OpenUIWorkspaceView({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="border border-[#4fdbc8] bg-[#4fdbc8]/10 px-2.5 py-1 font-mono text-[11px] tabular-nums text-[#4fdbc8] [font-family:var(--font-mono)]">
-            Hermes-HIPAA · AIS 0.98 (GREEN)
+            Nurse Rachel · HIPAA · AIS 0.98 (GREEN)
           </span>
           <button
             type="button"
@@ -154,7 +154,7 @@ export default function OpenUIWorkspaceView({
             <div className="flex items-center gap-2 border border-[#4fdbc8]/60 bg-[#4fdbc8]/5 px-2.5 py-2">
               <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#4fdbc8]" />
               <span className="font-mono text-[10px] leading-relaxed text-[#4fdbc8] [font-family:var(--font-mono)]">
-                Ed25519 sealed · Hermes-HIPAA audit enforced
+                Ed25519 sealed · Integrity Core audit enforced
               </span>
             </div>
           </div>

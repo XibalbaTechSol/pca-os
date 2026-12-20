@@ -101,7 +101,7 @@ export default function SignInPage({
     {
       title: "HIPAA Audit Logging",
       badge: "ED25519 SEALED",
-      body: "Every authentication event, role switch, and PHI read/write is immutably logged to Hermes-HIPAA with SHA-256 chain integrity.",
+      body: "Every authentication event, role switch, and PHI read/write is immutably logged to Integrity Core with SHA-256 chain integrity.",
     },
   ];
 
@@ -124,7 +124,7 @@ export default function SignInPage({
         </div>
         <div className="flex items-center gap-3">
           <span className="hidden border border-[#4fdbc8]/50 bg-[#4fdbc8]/10 px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-[#4fdbc8] sm:inline">
-            Hermes-HIPAA · AIS 0.98 (GREEN)
+            Nurse Rachel · HIPAA · AIS 0.98 (GREEN)
           </span>
           <button
             type="button"
@@ -264,7 +264,7 @@ export default function SignInPage({
           </div>
           <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-[#3e4850] px-6 py-3 font-mono text-[10px] uppercase tracking-wider text-[#88929b]">
             <span>
-              Hermes audit stream <span className="text-[#4fdbc8]">online · 0.98 AIS</span>
+              Integrity Core audit stream <span className="text-[#4fdbc8]">online · 0.98 AIS</span>
             </span>
             <span>45 CFR § 164.312(b) · compliant</span>
           </div>

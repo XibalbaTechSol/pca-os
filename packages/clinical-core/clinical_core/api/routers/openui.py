@@ -5,7 +5,7 @@ Provides:
 - GET  /api/openui/pa-walkthrough         — Dynamic 7-step AI Prior Authorization walkthrough
 - POST /api/openui/pa-walkthrough/advance — Execute a real Prior Auth step mutation in SQLite
 - GET  /api/openui/workspace/{view}       — Grounded OpenUI Lang program for any workspace
-- POST /api/openui/chat                   — AI-native OpenUI chat (Hermes + live SQLite synthesizer)
+- POST /api/openui/chat                   — AI-native OpenUI chat (Nurse Rachel harness + live SQLite synthesizer)
 - GET/POST/DELETE /api/openui/artifacts   — Persistent OpenUI artifacts (adapted from GAIA)
 - GET  /api/openui/prompt                 — Generated OpenUI prompt metadata
 """
@@ -22,7 +22,8 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from clinical_core.db.database import get_db
-from clinical_core.integrations import hermes_agent, integrity_client
+from clinical_core.agent import harness
+from clinical_core.integrations import integrity_client
 from clinical_core.openui.prompts import OPENUI_COMPONENT_PROMPT, OPENUI_INSTRUCTIONS
 from clinical_core.openui.synthesizer import (
     build_dashboard_snapshot,
@@ -46,7 +47,7 @@ class OpenUIChatRequest(BaseModel):
     message: str = Field(..., min_length=1)
     client_id: Optional[str] = None
     view_context: Optional[str] = None
-    use_hermes: bool = False
+    use_harness: bool = False
 
 
 class PAAdvanceRequest(BaseModel):
@@ -301,7 +302,7 @@ def openui_chat(payload: OpenUIChatRequest, db: sqlite3.Connection = Depends(get
             detail=f"Blocked by Integrity Protocol BCC policy: {bcc.get('reason') or 'UNAUTHORIZED'}",
         )
 
-    if payload.use_hermes:
+    if payload.use_harness:
         snap = build_dashboard_snapshot(db)
         ctx = (
             f"{OPENUI_INSTRUCTIONS}\n\n"
@@ -309,12 +310,17 @@ def openui_chat(payload: OpenUIChatRequest, db: sqlite3.Connection = Depends(get
             f"{json.dumps(snap['kpis'])}\n"
             f"Current view: {payload.view_context or 'dashboard'}"
         )
-        hermes_res = hermes_agent.ask(payload.message, ctx, timeout=35.0)
-        if hermes_res.get("status") == "OK" and hermes_res.get("reply"):
+        harness_res = harness.ask(
+            payload.message,
+            ctx,
+            client_scope=payload.client_id or "ALL",
+            timeout=35.0,
+        )
+        if harness_res.get("status") == "OK" and harness_res.get("reply"):
             return {
                 "status": "OK",
-                "source": "hermes-openui",
-                "reply": hermes_res["reply"],
+                "source": "nurse-rachel-harness",
+                "reply": harness_res["reply"],
                 "integrity": bcc,
             }
 

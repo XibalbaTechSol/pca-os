@@ -225,11 +225,11 @@ Expected: PASS.
 
 **Interfaces:** none produced (terminal doc deliverable).
 
-- [ ] **Step 1: Read function bodies** (not names) in the sources listed in spec §7.1: `clinical-core/{models,policy_pack,pdf_engine}.py`, `.../{ehr,crm,rag,integrations}/*`, `hermes_agency/tools/agency_tools.py`, `apps/client/nurse_rachel_client/{agent,executor,vault,governor}.py`, and `~/Projects/xibalba-shield/shield/nurse_rachel`.
+- [ ] **Step 1: Read function bodies** (not names) in the sources listed in spec §7.1: `clinical-core/{models,policy_pack,pdf_engine}.py`, `.../{ehr,crm,rag,integrations}/*`, `nurse_rachel_agency/tools/agency_tools.py`, `apps/client/nurse_rachel_client/{agent,executor,vault,governor}.py`, and `~/Projects/xibalba-shield/shield/nurse_rachel`.
 
 - [ ] **Step 2: Write the matrix** — one row per flagship screen's implied capabilities, classified **exists / stub / missing** with the file:line evidence that justifies the classification. Downgrade any README "implemented & verified" claim the body doesn't support, and say so.
 
-- [ ] **Step 3: Write the target architecture section** — multi-tenant FastAPI over `clinical-core` models + Postgres; federated identity/session (per Cortex production memory); integration adapters (Sandata, 837P/999, 270/271, eFax, e-sign); agent plane (Hermes Nurse Rachel + Shield governor + signed policy pack + BCC receipts); offline/on-device sync. Add a one-line "wired by" note per flagship screen mapping it to an API surface + adapter.
+- [ ] **Step 3: Write the target architecture section** — multi-tenant FastAPI over `clinical-core` models + Postgres; federated identity/session (per Cortex production memory); integration adapters (Sandata, 837P/999, 270/271, eFax, e-sign); agent plane (Nurse Rachel harness + Shield governor + signed policy pack + BCC receipts); offline/on-device sync. Add a one-line "wired by" note per flagship screen mapping it to an API surface + adapter.
 
 - [ ] **Step 4: Verify evidence** — spot-check 5 "exists" rows by re-opening the cited file:line and confirming the body does what the row claims (per the capability-claims-need-payload-evidence standard).
 

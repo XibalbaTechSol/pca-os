@@ -164,7 +164,7 @@ export default function IntegrityPilotView() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="border border-[#4fdbc8] bg-[#4fdbc8]/10 px-2.5 py-1 font-mono text-[11px] tabular-nums text-[#4fdbc8] [font-family:var(--font-mono)]">
-            Hermes-HIPAA · AIS 0.98 (GREEN)
+            Nurse Rachel · HIPAA · AIS 0.98 (GREEN)
           </span>
           <button
             type="button"

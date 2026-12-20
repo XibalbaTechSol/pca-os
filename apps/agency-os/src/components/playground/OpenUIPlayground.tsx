@@ -61,7 +61,7 @@ export default function OpenUIPlayground({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="border border-[#4fdbc8] bg-[#1d2024] px-2.5 py-1 font-mono text-[11px] tabular-nums text-[#4fdbc8] [font-family:var(--font-mono)]">
-            Hermes-HIPAA · AIS 0.98 (GREEN)
+            Nurse Rachel · HIPAA · AIS 0.98 (GREEN)
           </span>
           <span className={`${LABEL} border border-[#7bd0ff] bg-[#7bd0ff]/10 px-2.5 py-1 text-[10px] text-[#7bd0ff]`}>
             DRAFT-07 VALID

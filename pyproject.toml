@@ -1,7 +1,7 @@
 [project]
 name = "nurse-rachel-workspace"
 version = "0.1.0"
-description = "Nurse Rachel Monorepo: Hardened Hermes Agency Admin (A) + Lightweight On-Device Client Kiosk (B)"
+description = "Nurse Rachel Monorepo: Agency Admin Harness (A) + Lightweight On-Device Client Kiosk (B)"
 readme = "README.md"
 requires-python = ">=3.12"
 

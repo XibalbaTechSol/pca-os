@@ -358,7 +358,7 @@ export default function ClientEHRView() {
         </div>
         <div className="flex items-center gap-2">
           <div className="hidden items-center gap-1.5 border border-[#4fdbc8] bg-[#4fdbc8]/10 px-2.5 py-1 font-mono text-[11px] text-[#4fdbc8] tabular-nums md:flex">
-            Hermes-HIPAA · AIS 0.98 (GREEN)
+            Nurse Rachel · HIPAA · AIS 0.98 (GREEN)
           </div>
           <button
             type="button"

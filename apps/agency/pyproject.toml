@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "nurse-rachel-agency"
 version = "0.1.0"
-description = "Hardened Hermes administrative agent for Personal Care Agency clinical supervisors and RNs (Option A)"
+description = "Nurse Rachel administrative harness for Personal Care Agency clinical supervisors and RNs (Option A)"
 requires-python = ">=3.12"
 dependencies = [
     "clinical-core",

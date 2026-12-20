@@ -75,7 +75,7 @@ interface AgencyState {
   messages: ChatMessage[];
   composerText: string;
   chatBusy: boolean;
-  useHermes: boolean;
+  useHarness: boolean;
   chatPopupOpen: boolean;
   selectedEhrClientId: string | null;
   selectedStaffId: string | null;
@@ -95,7 +95,7 @@ interface AgencyState {
   toggleChatPopup: () => void;
   setComposerText: (text: string) => void;
   appendComposerText: (text: string) => void;
-  setUseHermes: (enabled: boolean) => void;
+  setUseHarness: (enabled: boolean) => void;
   openPdfSigner: (doc: ESignItem | null) => void;
   pushToast: (text: string, tone?: "success" | "info" | "error") => void;
   dismissToast: (id: string) => void;
@@ -139,7 +139,7 @@ export const useAgencyStore = create<AgencyState>((set, get) => ({
   ],
   composerText: "",
   chatBusy: false,
-  useHermes: false,
+  useHarness: false,
   chatPopupOpen: false,
   selectedEhrClientId: null,
   selectedStaffId: null,
@@ -186,7 +186,7 @@ export const useAgencyStore = create<AgencyState>((set, get) => ({
     set((s) => ({
       composerText: s.composerText ? `${s.composerText} ${text}` : text,
     })),
-  setUseHermes: (enabled) => set({ useHermes: enabled }),
+  setUseHarness: (enabled) => set({ useHarness: enabled }),
   openPdfSigner: (doc) => set({ activePdfDoc: doc }),
 
   pushToast: (text, tone = "info") => {
@@ -314,7 +314,7 @@ export const useAgencyStore = create<AgencyState>((set, get) => ({
         message: text,
         client_id: clientId,
         view_context: get().activeView,
-        use_hermes: get().useHermes,
+        use_harness: get().useHarness,
       });
       const assistantMsg: ChatMessage = {
         id: `a-${Date.now()}`,

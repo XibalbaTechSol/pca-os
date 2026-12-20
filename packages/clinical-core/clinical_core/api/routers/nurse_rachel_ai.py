@@ -1,11 +1,9 @@
-"""Nurse Rachel AI -- MongoDB Atlas persistent agent context + live Agent Engine.
+"""Nurse Rachel AI -- MongoDB Atlas persistent context + the Nurse Rachel harness.
 
-Routing priority:
-1. Live Nurse Rachel Agent Engine stack (`AGENT_STACK_URL`, default
-   `http://127.0.0.1:3002`) when reachable, enriched with persistent MongoDB
-   context from `pca_os_clinical.agents`, `agent_memories`, and `agent_messages`.
-2. Dedicated local Hermes profile (`nurse-rachel`, zero tool access) when
-   Agent Engine is unreachable and Hermes CLI is configured.
+The harness (`clinical_core.agent.harness`) composes Shield policy gating,
+Super-Cortex memory, the model backend, and Integrity Core BCC commitments.
+Persistent MongoDB context is loaded here from `pca_os_clinical.agents`,
+`agent_memories`, and `agent_messages` before the turn.
 
 Every chat turn is persisted to MongoDB Atlas (`agent_sessions` + `agent_messages`)
 when reachable (and mirrored to SQLite `nurse_rachel_chat_log`).
@@ -28,7 +26,8 @@ from clinical_core.db.mongodb import (
     serialize_docs,
     utcnow_iso,
 )
-from clinical_core.integrations import agent_engine, hermes_agent, integrity_client
+from clinical_core.agent import harness
+from clinical_core.integrations import integrity_client
 
 router = APIRouter(prefix="/api/nurse-rachel", tags=["Nurse Rachel AI"])
 
@@ -114,17 +113,14 @@ def chat(payload: ChatPayload, db: sqlite3.Connection = Depends(get_db)):
         except Exception:
             pass
 
-    ae_health = agent_engine.check_health()
-    if ae_health.get("online"):
-        result = agent_engine.ask(
-            payload.message,
-            module_context=enriched_context,
-            session_id=session_id,
-            user_id=payload.user_id,
-        )
-    else:
-        result = hermes_agent.ask(payload.message, enriched_context)
-        result.setdefault("backend", "hermes")
+    result = harness.ask(
+        payload.message,
+        module_context=enriched_context,
+        session_id=session_id,
+        user_id=payload.user_id,
+        agent_id=agent_id,
+        client_scope=effective_scope,
+    )
 
     now = utcnow_iso()
     final_session_id = result.get("session_id") or session_id
@@ -207,21 +203,20 @@ def chat(payload: ChatPayload, db: sqlite3.Connection = Depends(get_db)):
 
 @router.get("/status")
 def status():
-    """Live Agent Engine, Hermes fallback, and MongoDB Atlas status."""
-    ae_health = agent_engine.check_health()
-    bin_path = hermes_agent._find_hermes_bin()
+    """Live harness layers (model engine, Super-Cortex, Shield, Integrity) and MongoDB."""
+    harness_status = harness.status()
+    layers = harness_status.get("layers", {})
+    engine_online = bool((layers.get("model_engine") or {}).get("online"))
+    backend = "agent_engine" if engine_online else (
+        "local-model" if layers.get("local_model_configured") else None
+    )
     mh = mongo_health()
-    if ae_health.get("online"):
-        backend = "agent_engine"
-    elif bin_path:
-        backend = "hermes"
-    else:
-        backend = None
     return {
         "status": "CONFIGURED" if backend else "NOT_CONFIGURED",
+        "agent": harness_status.get("agent"),
+        "harness": harness_status.get("harness"),
         "backend": backend,
-        "agent_engine": ae_health,
-        "hermes_bin": bin_path,
+        "layers": layers,
         "mongodb": mh,
         "agents_count": mh.get("agents_count", 0),
     }
