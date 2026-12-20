@@ -470,8 +470,11 @@ def get_connection(db_path: Optional[str] = None) -> sqlite3.Connection:
         parent = Path(target_path).parent
         parent.mkdir(parents=True, exist_ok=True)
     
-    conn = sqlite3.connect(target_path, check_same_thread=False)
+    conn = sqlite3.connect(target_path, check_same_thread=False, timeout=30)
     conn.row_factory = sqlite3.Row
+    # Concurrent UI actions write audit rows in parallel; wait for the writer
+    # instead of raising "database is locked" immediately.
+    conn.execute("PRAGMA busy_timeout = 30000")
     return conn
 
 def init_db(db_path: Optional[str] = None) -> sqlite3.Connection:
