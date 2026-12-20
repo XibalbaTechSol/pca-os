@@ -314,30 +314,26 @@ export default function App() {
       <div className="flex h-screen w-screen overflow-hidden bg-[#0b1117] text-slate-100">
         {/* Clinical Precision Left Rail */}
         <aside
-          className={`flex shrink-0 flex-col border-r border-[#C9A84C]/25 bg-[#0A1F3A] transition-all duration-200 ${
-            sidebarCollapsed ? "w-16" : "w-64"
+          className={`flex shrink-0 flex-col border-r border-[#3e4850] bg-[#191c20] transition-all duration-200 ${
+            sidebarCollapsed ? "w-16" : "w-[248px]"
           }`}
         >
-          {/* Brand Header — Heritage Health Services Navy & Gold */}
-          <div className="flex h-16 items-center justify-between border-b border-[#C9A84C]/20 px-3.5">
+          {/* Brand Header — Clinical Obsidian */}
+          <div className="flex h-14 shrink-0 items-center justify-between border-b border-[#3e4850] px-4">
             {!sidebarCollapsed && (
-              <div className="flex items-center gap-2.5 overflow-hidden">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#06101F] p-1 ring-1 ring-[#C9A84C]/40">
-                  <img
-                    src="/logo-header-light.png"
-                    alt="Heritage Health Services Logo"
-                    className="h-full w-full object-contain"
-                  />
+              <div className="flex min-w-0 items-center gap-3 overflow-hidden">
+                <div
+                  aria-label="Personal Care Agency OS geometric square mark"
+                  className="flex h-7 w-7 shrink-0 items-center justify-center border border-[#7bd0ff] bg-[#7bd0ff]/15"
+                >
+                  <div className="h-3 w-3 bg-[#7bd0ff]" />
                 </div>
                 <div className="min-w-0">
-                  <p
-                    className="truncate text-sm font-bold tracking-tight text-[#FAFAF8]"
-                    style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-                  >
-                    Heritage Health
+                  <p className="truncate text-sm font-semibold tracking-tight text-[#e1e2e8]">
+                    Personal Care Agency OS
                   </p>
-                  <p className="truncate text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#C9A84C]">
-                    Services · wihhs.com
+                  <p className="truncate font-mono text-[10px] tabular-nums text-[#bec8d2]">
+                    WI-PCA-44910 · Clinical Core
                   </p>
                 </div>
               </div>
@@ -345,7 +341,7 @@ export default function App() {
             <button
               type="button"
               onClick={toggleSidebar}
-              className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"
+              className="p-1.5 text-[#88929b] transition-colors hover:bg-[#272a2f] hover:text-[#e1e2e8]"
               title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
             >
               {sidebarCollapsed ? (
@@ -357,36 +353,38 @@ export default function App() {
           </div>
 
           {/* Nav Links grouped into Command, Generative Workflows, Dedicated Modules, and OpenUI Studio */}
-          <nav className="flex-1 space-y-4 overflow-y-auto px-2 py-2">
+          <nav className="flex flex-1 flex-col gap-4 overflow-y-auto py-3">
             {NAV_SECTIONS.map((section) => (
-              <div key={section.heading} className="space-y-1">
+              <div key={section.heading}>
                 {!sidebarCollapsed && (
-                  <p className="px-2.5 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+                  <p className="px-4 pb-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#88929b]">
                     {section.heading}
                   </p>
                 )}
-                {section.items.map((item) => {
-                  const Icon = item.icon;
-                  const active = activeView === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setActiveView(item.id)}
-                      title={item.label}
-                      className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-medium transition ${
-                        active
-                          ? "bg-[#132D50] !text-[#E6CFA0] ring-1 ring-[#C9A84C]/40"
-                          : "!text-slate-200 hover:bg-[#132D50]/70 hover:!text-[#FAFAF8]"
-                      }`}
-                    >
-                      <Icon className="h-4 w-4 shrink-0" />
-                      {!sidebarCollapsed && (
-                        <span className="truncate">{item.label}</span>
-                      )}
-                    </button>
-                  );
-                })}
+                <div className="flex flex-col">
+                  {section.items.map((item) => {
+                    const Icon = item.icon;
+                    const active = activeView === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setActiveView(item.id)}
+                        title={item.label}
+                        className={`flex w-full items-center gap-2.5 border-l-2 px-4 py-2 text-[13px] transition-colors duration-150 ${
+                          active
+                            ? "border-[#7bd0ff] bg-[#272a2f] font-medium text-[#e1e2e8]"
+                            : "border-transparent text-[#bec8d2] hover:bg-[#272a2f] hover:text-[#e1e2e8]"
+                        }`}
+                      >
+                        <Icon className={`h-4 w-4 shrink-0 ${active ? "text-[#7bd0ff]" : ""}`} />
+                        {!sidebarCollapsed && (
+                          <span className="truncate">{item.label}</span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             ))}
           </nav>
