@@ -14,17 +14,6 @@ from clinical_core.db.database import get_db
 router = APIRouter(prefix="/api/ehr", tags=["EHR & Clinical Charting"])
 
 
-class ClinicalNoteCreatePayload(BaseModel):
-    note_type: str = "SOAP"
-    author_name: str
-    author_role: Optional[str] = None
-    subjective: str = ""
-    objective: str = ""
-    assessment: str = ""
-    plan: str = ""
-    visit_date: Optional[str] = None
-
-
 class VitalsLogPayload(BaseModel):
     systolic_bp: Optional[int] = Field(None, ge=40, le=260)
     diastolic_bp: Optional[int] = Field(None, ge=20, le=160)
@@ -321,38 +310,6 @@ def similarity_report(threshold: float = 0.82, db: sqlite3.Connection = Depends(
         "total_notes_scanned": len(rows),
         "flagged_pairs": flagged,
     }
-
-
-@router.get("/{client_id}/notes")
-def list_clinical_notes(client_id: str, db: sqlite3.Connection = Depends(get_db)):
-    """List persisted clinical (SOAP) notes for a client, most recent first."""
-    cur = db.cursor()
-    cur.execute("SELECT * FROM clinical_notes WHERE client_id = ? ORDER BY visit_date DESC", (client_id,))
-    return {"notes": [dict(r) for r in cur.fetchall()]}
-
-
-@router.post("/{client_id}/notes")
-def create_clinical_note(client_id: str, payload: ClinicalNoteCreatePayload, db: sqlite3.Connection = Depends(get_db)):
-    """Persist a new clinical (SOAP) note -- real storage, not UI-only state."""
-    cur = db.cursor()
-    cur.execute("SELECT name FROM clients WHERE id = ?", (client_id,))
-    row = cur.fetchone()
-    if not row:
-        raise HTTPException(status_code=404, detail="Client not found")
-
-    now = datetime.datetime.now(datetime.timezone.utc).isoformat()
-    note_id = f"note-{datetime.datetime.now().strftime('%Y%m%d%H%M%S%f')}"
-    cur.execute("""
-        INSERT INTO clinical_notes
-        (id, client_id, client_name, note_type, author_name, author_role, subjective, objective, assessment, plan, visit_date, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    """, (
-        note_id, client_id, row["name"], payload.note_type, payload.author_name, payload.author_role,
-        payload.subjective, payload.objective, payload.assessment, payload.plan,
-        payload.visit_date or now, now,
-    ))
-    db.commit()
-    return {"status": "SUCCESS", "note_id": note_id, "client_id": client_id, "created_at": now}
 
 
 @router.get("/{client_id}")

@@ -355,16 +355,20 @@ CREATE TABLE IF NOT EXISTS exclusion_screens (
 
 CREATE TABLE IF NOT EXISTS clinical_notes (
     id TEXT PRIMARY KEY,
-    client_id TEXT NOT NULL REFERENCES clients(id),
-    client_name TEXT NOT NULL,
-    note_type TEXT NOT NULL DEFAULT 'SOAP',
-    author_name TEXT NOT NULL,
+    client_id TEXT NOT NULL,
+    client_name TEXT NOT NULL DEFAULT '',
+    note_type TEXT NOT NULL DEFAULT 'Progress Note',
+    author TEXT NOT NULL DEFAULT 'Rachel Vance, RN',
+    author_name TEXT NOT NULL DEFAULT '',
     author_role TEXT,
+    title TEXT DEFAULT '',
+    body TEXT NOT NULL DEFAULT '',
     subjective TEXT DEFAULT '',
     objective TEXT DEFAULT '',
     assessment TEXT DEFAULT '',
     plan TEXT DEFAULT '',
     visit_date TEXT,
+    pinned INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_clinical_notes_client ON clinical_notes (client_id);
@@ -437,17 +441,6 @@ CREATE TABLE IF NOT EXISTS reminder_settings (
     updated_at TEXT NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS clinical_notes (
-    id TEXT PRIMARY KEY,
-    client_id TEXT NOT NULL,
-    note_type TEXT NOT NULL DEFAULT 'Progress Note',
-    author TEXT NOT NULL DEFAULT 'Rachel Vance, RN',
-    title TEXT,
-    body TEXT NOT NULL,
-    created_at TEXT NOT NULL
-);
-CREATE INDEX IF NOT EXISTS idx_clinical_notes_client ON clinical_notes (client_id);
-
 CREATE TABLE IF NOT EXISTS contact_labels (
     id TEXT PRIMARY KEY,
     contact_id TEXT NOT NULL,
@@ -511,6 +504,36 @@ def init_db(db_path: Optional[str] = None) -> sqlite3.Connection:
             conn.commit()
         except sqlite3.OperationalError:
             pass  # column already exists
+
+    # Idempotent migration for existing clinical_notes tables created under
+    # either the older SOAP schema or the newer progress-note schema.
+    existing_note_cols = {r[1] for r in conn.execute("PRAGMA table_info(clinical_notes)").fetchall()}
+    for col_name, col_def in [
+        ("client_name", "TEXT NOT NULL DEFAULT ''"),
+        ("author", "TEXT NOT NULL DEFAULT 'Rachel Vance, RN'"),
+        ("author_name", "TEXT NOT NULL DEFAULT ''"),
+        ("author_role", "TEXT"),
+        ("title", "TEXT DEFAULT ''"),
+        ("body", "TEXT NOT NULL DEFAULT ''"),
+        ("subjective", "TEXT DEFAULT ''"),
+        ("objective", "TEXT DEFAULT ''"),
+        ("assessment", "TEXT DEFAULT ''"),
+        ("plan", "TEXT DEFAULT ''"),
+        ("visit_date", "TEXT"),
+        ("pinned", "INTEGER NOT NULL DEFAULT 0"),
+    ]:
+        if col_name not in existing_note_cols:
+            conn.execute(f"ALTER TABLE clinical_notes ADD COLUMN {col_name} {col_def}")
+
+    existing_staff_cols = {r[1] for r in conn.execute("PRAGMA table_info(staff_roster)").fetchall()}
+    for col_name, col_def in [
+        ("address", "TEXT"),
+        ("emergency_contact", "TEXT"),
+        ("employee_number", "TEXT"),
+    ]:
+        if col_name not in existing_staff_cols:
+            conn.execute(f"ALTER TABLE staff_roster ADD COLUMN {col_name} {col_def}")
+    conn.commit()
 
     # Check if clients table is empty, if so, seed
     cur = conn.cursor()
