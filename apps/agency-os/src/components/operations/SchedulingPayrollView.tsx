@@ -154,7 +154,7 @@ export default function SchedulingPayrollView() {
             ${(payroll?.total_gross_payout ?? 0).toFixed(2)}
           </div>
           <div className="mt-1 font-mono text-[11px] tabular-nums text-[#88929b]">
-            {payroll?.pay_period ?? "Current period"} · {payroll?.employees.length ?? 0} PCWs
+            {payroll?.pay_period ?? "Current period"} · {payroll?.employees?.length ?? 0} PCWs
           </div>
         </div>
       </section>
@@ -188,6 +188,8 @@ export default function SchedulingPayrollView() {
                 <button
                   type="button"
                   onClick={() => void loadAll()}
+                  aria-label="Refresh shifts"
+                  title="Refresh shifts"
                   className="border border-[#3e4850] bg-[#272a2f] p-1.5 text-[#bec8d2] hover:border-[#88929b] hover:text-[#e1e2e8]"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
@@ -208,6 +210,13 @@ export default function SchedulingPayrollView() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#3e4850] text-[12px]">
+                  {boardCaregivers.length === 0 && (
+                    <tr>
+                      <td colSpan={boardDates.length + 2} className="px-3 py-10 text-center text-[#88929b]">
+                        No shifts scheduled this week. Use “Schedule New PCW Shift” to add one.
+                      </td>
+                    </tr>
+                  )}
                   {boardCaregivers.map((cg) => {
                     const rowShifts = shifts.filter((sh) => (sh.staff_name || "UNASSIGNED") === cg);
                     return (

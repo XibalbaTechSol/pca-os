@@ -614,6 +614,15 @@ export default function FormsModuleView() {
             <div className="rounded-none bg-[#272a2f] p-8 text-center text-xs text-[#bec8d2]">
               Loading ForwardHealth AcroForm catalog...
             </div>
+          ) : filteredCatalog.length === 0 ? (
+            <div className="flex flex-col items-center justify-center gap-1.5 border border-dashed border-[#3e4850] px-4 py-10 text-center">
+              <p className="text-xs text-[#bec8d2]">No forms match this filter</p>
+              <p className="text-[11px] text-[#88929b]">
+                {catalog.length === 0
+                  ? "The ForwardHealth form catalog has not been synced yet."
+                  : "Try a different category or clear the search."}
+              </p>
+            </div>
           ) : (
             <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
               {filteredCatalog.map((form) => (

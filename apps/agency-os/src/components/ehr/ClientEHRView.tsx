@@ -381,7 +381,7 @@ export default function ClientEHRView() {
 
       {/* KPI strip */}
       <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="flex items-start justify-between border border-[#3e4850] bg-[#1d2024] p-3.5">
+        <div className="flex items-start justify-between border border-[#3e4850] border-l-2 border-l-[#7bd0ff] bg-[#1d2024] p-3.5">
           <div>
             <div className="font-mono text-[10px] uppercase tracking-wider text-[#88929b]">Client Charts</div>
             <div className="mt-1.5 font-mono text-2xl font-semibold text-[#e1e2e8] tabular-nums">{clients.length}</div>
@@ -389,7 +389,7 @@ export default function ClientEHRView() {
           </div>
           <User className="h-5 w-5 text-[#7bd0ff]" />
         </div>
-        <div className="flex items-start justify-between border border-[#3e4850] bg-[#1d2024] p-3.5">
+        <div className="flex items-start justify-between border border-[#3e4850] border-l-2 border-l-[#7bd0ff] bg-[#1d2024] p-3.5">
           <div>
             <div className="font-mono text-[10px] uppercase tracking-wider text-[#88929b]">Selected Chart</div>
             <div className="mt-1.5 truncate font-mono text-sm font-semibold text-[#7bd0ff] tabular-nums">{client?.mrn ?? "MRN Pending"}</div>
@@ -464,6 +464,13 @@ export default function ClientEHRView() {
             </span>
           </div>
           <div className="max-h-[640px] divide-y divide-[#3e4850] overflow-y-auto">
+            {clients.length === 0 && (
+              <div className="flex flex-col items-center gap-1.5 px-4 py-10 text-center">
+                <User className="h-5 w-5 text-[#88929b]" />
+                <p className="text-xs text-[#bec8d2]">No client charts yet</p>
+                <p className="text-[11px] text-[#88929b]">Use “Add New Client” above to create the first chart.</p>
+              </div>
+            )}
             {clients.map((c) => (
               <button
                 key={c.id}
@@ -491,6 +498,13 @@ export default function ClientEHRView() {
 
         {/* Client Chart Workspace */}
         <div className="space-y-4 lg:col-span-3">
+          {!client && (
+            <div className="flex h-64 flex-col items-center justify-center gap-1.5 border border-dashed border-[#3e4850] text-center">
+              <Stethoscope className="h-5 w-5 text-[#88929b]" />
+              <p className="text-xs text-[#bec8d2]">No client selected</p>
+              <p className="text-[11px] text-[#88929b]">Select a chart from the roster or add a new client.</p>
+            </div>
+          )}
           {client && (
             <>
               {/* Header + Editable Contact Info & Care Team */}

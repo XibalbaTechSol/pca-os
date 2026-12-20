@@ -320,7 +320,7 @@ export default function App() {
         {/* Clinical Precision Left Rail */}
         <aside
           className={`flex shrink-0 flex-col border-r border-[#3e4850] bg-[#191c20] transition-all duration-200 ${
-            sidebarCollapsed ? "w-16" : "w-[248px]"
+            sidebarCollapsed ? "w-16" : "w-[264px]"
           }`}
         >
           {/* Brand Header — Clinical Obsidian */}
@@ -334,10 +334,10 @@ export default function App() {
                   <div className="h-3 w-3 bg-[#7bd0ff]" />
                 </div>
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold tracking-tight text-[#e1e2e8]">
+                  <p className="truncate text-[13px] font-semibold tracking-tight text-[#e1e2e8]">
                     Personal Care Agency OS
                   </p>
-                  <p className="truncate font-mono text-[10px] tabular-nums text-[#bec8d2]">
+                  <p className="truncate font-mono text-[9px] tabular-nums text-[#bec8d2]">
                     WI-PCA-44910 · Clinical Core
                   </p>
                 </div>
@@ -400,7 +400,7 @@ export default function App() {
               href="/"
               className="flex w-full items-center justify-between border-b border-[#3e4850] px-4 py-2 text-xs text-[#7bd0ff] transition-colors hover:bg-[#272a2f]"
             >
-              {!sidebarCollapsed && <span className="truncate font-mono">Switch App · Agency Desktop :7001</span>}
+              {!sidebarCollapsed && <span className="truncate font-mono">Switch App · Agency Desktop</span>}
               <ExternalLink className="h-3.5 w-3.5 shrink-0" />
             </a>
             <div className="flex items-center gap-2.5 px-4 py-2.5">
@@ -418,9 +418,12 @@ export default function App() {
                       }`}
                     />
                     <span className="truncate text-xs font-medium text-[#e1e2e8]">
-                      {authUser?.name ?? "Patricia Nolan, RN, BSN"} · {authUser?.role ?? "Supervising RN"}
+                      {authUser?.name ?? "Patricia Nolan, RN, BSN"}
                     </span>
                   </div>
+                  <span className="mt-0.5 block truncate font-mono text-[10px] text-[#88929b]">
+                    {authUser?.role ?? "Supervising RN"}
+                  </span>
                   <div className="mt-1 flex items-center gap-1">
                     <button
                       type="button"
@@ -464,7 +467,7 @@ export default function App() {
         </aside>
 
         {/* Main Clinical Workspace Area */}
-        <main className="relative flex-1 overflow-y-auto bg-[#0b1117]">
+        <main className="relative flex-1 overflow-y-auto bg-[#0b1117] pb-24">
           {activeView === "dashboard" && (
             <BirdsEyeDashboard actionHandlers={actionHandlers} />
           )}
@@ -644,6 +647,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => dismissToast(t.id)}
+                  aria-label="Dismiss notification"
                   className="opacity-60 hover:opacity-100"
                 >
                   <X className="h-3.5 w-3.5" />

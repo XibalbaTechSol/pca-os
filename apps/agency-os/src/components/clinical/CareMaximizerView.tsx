@@ -146,7 +146,7 @@ export default function CareMaximizerView() {
                 >
                   {(dashboard?.new_clients ?? []).map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.name} ({c.medicaid_id})
+                      {c.name}{c.medicaid_id ? ` (${c.medicaid_id})` : ""}
                     </option>
                   ))}
                 </select>

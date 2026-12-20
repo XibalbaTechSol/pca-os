@@ -76,7 +76,7 @@ export default function BillingWorkspace({
               ${(kpis?.claims_total_billed ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
             <span className="font-mono text-[11px] tabular-nums text-[#88929b]">
-              {claims.length} claims
+              {totalCount} claims
             </span>
           </div>
         </div>
@@ -201,6 +201,13 @@ export default function BillingWorkspace({
             </tr>
           </thead>
           <tbody className="divide-y divide-[#3e4850] text-[13px]">
+            {claims.length === 0 && (
+              <tr>
+                <td colSpan={7} className="px-3.5 py-10 text-center text-[#88929b]">
+                  No claims in the ledger for this period.
+                </td>
+              </tr>
+            )}
             {claims.map((c) => (
               <tr
                 key={c.id}

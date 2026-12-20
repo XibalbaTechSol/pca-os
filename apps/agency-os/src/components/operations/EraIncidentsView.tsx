@@ -136,10 +136,10 @@ export default function EraIncidentsView() {
             </div>
             {(
               [
-                ["0–30 Days A/R", eraData?.ar_aging["0_30"] ?? 0, "text-[#7bd0ff]"],
-                ["31–60 Days A/R", eraData?.ar_aging["31_60"] ?? 0, "text-[#e0b252]"],
-                ["61–90 Days A/R", eraData?.ar_aging["61_90"] ?? 0, "text-[#e0b252]"],
-                ["90+ Days A/R", eraData?.ar_aging["90_plus"] ?? 0, "text-[#ffb4ab]"],
+                ["0–30 Days A/R", eraData?.ar_aging?.["0_30"] ?? 0, "text-[#7bd0ff]"],
+                ["31–60 Days A/R", eraData?.ar_aging?.["31_60"] ?? 0, "text-[#e0b252]"],
+                ["61–90 Days A/R", eraData?.ar_aging?.["61_90"] ?? 0, "text-[#e0b252]"],
+                ["90+ Days A/R", eraData?.ar_aging?.["90_plus"] ?? 0, "text-[#ffb4ab]"],
               ] as const
             ).map(([label, val, cls]) => (
               <div key={label} className="border border-[#3e4850] bg-[#1d2024] p-3.5">
@@ -154,7 +154,7 @@ export default function EraIncidentsView() {
               <div className="flex items-center gap-2">
                 <Receipt className="h-4 w-4 text-[#4fdbc8]" />
                 <h2 className="text-sm font-semibold tracking-tight text-[#e1e2e8]">
-                  Posted 835 Remittance Advice ({eraData?.remittances.length ?? 0})
+                  Posted 835 Remittance Advice ({eraData?.remittances?.length ?? 0})
                 </h2>
               </div>
               {(eraData?.remittances ?? []).length === 0 ? (

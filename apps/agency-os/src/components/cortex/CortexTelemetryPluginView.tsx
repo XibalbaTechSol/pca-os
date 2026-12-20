@@ -81,7 +81,7 @@ export default function CortexTelemetryPluginView() {
       if (res.ok) {
         const d: CortexTelemetryData = await res.json();
         setData(d);
-        if (!selectedNode && d.graph.nodes.length > 0) {
+        if (!selectedNode && (d.graph?.nodes?.length ?? 0) > 0) {
           setSelectedNode(d.graph.nodes[0]);
         }
       }
@@ -121,7 +121,7 @@ export default function CortexTelemetryPluginView() {
     }
   };
 
-  const nodes = data?.graph.nodes ?? [];
+  const nodes = data?.graph?.nodes ?? [];
   const hub = nodes[0] ?? null;
   const satellites = nodes.slice(1);
   const cx = 310;
@@ -243,6 +243,16 @@ export default function CortexTelemetryPluginView() {
           </div>
           <div className="p-3">
             <svg viewBox="0 0 620 380" className="h-[360px] w-full border border-[#3e4850] bg-[#0b0e12]">
+              {nodes.length === 0 && (
+                <>
+                  <text x="310" y="182" textAnchor="middle" fill="#bec8d2" fontSize="13">
+                    No provenance nodes yet
+                  </text>
+                  <text x="310" y="202" textAnchor="middle" fill="#88929b" fontSize="11">
+                    Signed BCC commitments will appear here.
+                  </text>
+                </>
+              )}
               {/* Radial edges */}
               {satellites.map((n, idx) => {
                 const angle = (idx / Math.max(satellites.length, 1)) * Math.PI * 2 - Math.PI / 2;

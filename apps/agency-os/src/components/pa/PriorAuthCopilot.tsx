@@ -52,7 +52,7 @@ export default function PriorAuthCopilot({
             Prior Authorization (PA) Copilot
           </h1>
           <p className="mt-0.5 text-xs text-[#bec8d2]">
-            Dynamically walks your agency through all 7 Wisconsin Medicaid / DHS 107.112 steps from 271 eligibility to ForwardHealth PA submission.
+            Dynamically walks your agency through every Wisconsin Medicaid / DHS 107.112 step from 271 eligibility to ForwardHealth PA submission.
           </p>
         </div>
 
@@ -83,7 +83,7 @@ export default function PriorAuthCopilot({
           {/* KPI strip */}
           <section aria-label="Prior authorization indicators" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {[
-              { label: "Steps Complete", value: `${wt.steps.filter((s) => s.done).length}/${wt.steps_total}`, hint: "DHS 107.112", tone: "text-[#e1e2e8]" },
+              { label: "Steps Complete", value: `${(wt.steps ?? []).filter((s) => s.done).length}/${wt.steps_total ?? (wt.steps ?? []).length}`, hint: "DHS 107.112", tone: "text-[#e1e2e8]" },
               { label: "Progress", value: `${wt.progress_pct}%`, hint: "PA WORKFLOW", tone: "text-[#7bd0ff]" },
               { label: "PA Number", value: wt.pa_number, hint: "FORWARDHEALTH", tone: "text-[#e1e2e8]" },
               { label: "Medicaid MID", value: wt.medicaid_id, hint: wt.client_name, tone: "text-[#4fdbc8]" },

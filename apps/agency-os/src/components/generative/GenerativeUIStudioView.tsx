@@ -342,7 +342,7 @@ export default function GenerativeUIStudioView({
             </div>
             <div className="flex items-center gap-2 font-mono text-[10px] text-[#88929b] [font-family:var(--font-mono)]">
               <span>
-                {surface?.tables_queried.length ?? 0} tables ·{" "}
+                {surface?.tables_queried?.length ?? 0} tables ·{" "}
                 {surface?.total_records_analyzed ?? 0} records
               </span>
               <span

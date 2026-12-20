@@ -495,6 +495,8 @@ export default function ContactsPageView() {
                       void loadContacts();
                     }}
                     className="rounded-none bg-[#0b0e12] p-1.5 text-[#88929b] hover:text-[#ffb4ab]"
+                    aria-label={`Delete contact ${selected.name}`}
+                    title={`Delete contact ${selected.name}`}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -569,7 +571,7 @@ export default function ContactsPageView() {
                       >
                         <span className="uppercase text-[#88929b]">{lk.target_type}:</span> <strong>{lk.target_name}</strong> ({lk.relationship})
                       </button>
-                      <button type="button" onClick={async () => { await api.removeContactLink(selected.id, lk.id); void loadContacts(); }} className="text-[#88929b] hover:text-[#ffb4ab]">
+                      <button type="button" onClick={async () => { await api.removeContactLink(selected.id, lk.id); void loadContacts(); }} className="text-[#88929b] hover:text-[#ffb4ab]" aria-label={`Remove link ${lk.target_name ?? lk.id}`} title={`Remove link ${lk.target_name ?? lk.id}`}>
                         <X className="h-3 w-3" />
                       </button>
                     </span>
