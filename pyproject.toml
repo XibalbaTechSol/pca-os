@@ -26,6 +26,10 @@ members = [
     "apps/client",
     "apps/agency",
 ]
+# The Agent Engine workspace has its own Python requirement and SDK
+# dependencies, and runs in its own container, so uv must not treat it as
+# part of this workspace.
+exclude = ["apps/nurse-rachel-agent"]
 
 [tool.uv.sources]
 clinical-core = { workspace = true }
