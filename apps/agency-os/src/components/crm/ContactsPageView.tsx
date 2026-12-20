@@ -25,10 +25,10 @@ import { useAgencyStore } from "@/store/agencyStore";
 
 const CATEGORIES = ["All", "Physician", "Payer", "Hospital", "Regulatory", "Caregiver"];
 const LABEL_COLORS: Record<string, string> = {
-  cyan: "bg-[#0ea5e9]/15 text-[#38bdf8]",
-  emerald: "bg-emerald-400/15 text-emerald-400",
-  amber: "bg-amber-400/15 text-amber-400",
-  rose: "bg-rose-400/15 text-rose-400",
+  cyan: "bg-[#7bd0ff]/10 text-[#7bd0ff]",
+  emerald: "bg-[#4fdbc8]/10 text-[#4fdbc8]",
+  amber: "bg-[#d9b877]/10 text-[#d9b877]",
+  rose: "bg-[#ffb4ab]/10 text-[#ffb4ab]",
   violet: "bg-violet-400/15 text-violet-400",
 };
 const RELATIONSHIPS = [
@@ -198,20 +198,30 @@ export default function ContactsPageView() {
   return (
     <div className="mx-auto max-w-[1440px] space-y-4 p-5 lg:p-6">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#3e4850] pb-4">
         <div>
-          <span className="text-xs font-medium uppercase tracking-wider text-[#0ea5e9]">
-            Insightly-Style Relationship Directory
-          </span>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-100">
-            Contacts Directory & 360° Relationship View
+          <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.08em] text-[#88929b]">
+            <Building2 className="h-3.5 w-3.5 text-[#7bd0ff]" />
+            Contact Management · Lakeshore Health Services · WI-PCA-44910
+          </div>
+          <h1 className="mt-1 font-serif text-lg font-semibold tracking-tight text-[#e1e2e8]">
+            Contacts Directory
           </h1>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#88929b]" />
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search name, organization, phone..."
+              className="w-64 rounded-none border border-[#3e4850] bg-[#0b0e12] py-1.5 pl-8 pr-2.5 text-xs text-[#e1e2e8] outline-none placeholder:text-[#88929b] focus:border-[#7bd0ff]"
+            />
+          </div>
           <button
             type="button"
             onClick={() => setShowNewModal(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0ea5e9] px-3.5 py-2 text-xs font-semibold text-[#04131c] hover:bg-[#38bdf8]"
+            className="inline-flex items-center gap-1.5 rounded-none border border-[#7bd0ff] bg-[#7bd0ff] px-3 py-1.5 text-xs font-semibold text-[#00354a] hover:bg-[#a7e0ff]"
           >
             <UserPlus className="h-3.5 w-3.5" />
             New Contact
@@ -219,9 +229,9 @@ export default function ContactsPageView() {
           <button
             type="button"
             onClick={() => void loadContacts()}
-            className="rounded-xl bg-zinc-800 p-2 text-zinc-400 hover:text-zinc-100"
+            className="rounded-none border border-[#3e4850] bg-[#272a2f] p-1.5 text-[#bec8d2] hover:border-[#7bd0ff] hover:text-[#e1e2e8]"
           >
-            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin text-[#0ea5e9]" : ""}`} />
+            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin text-[#7bd0ff]" : ""}`} />
           </button>
         </div>
       </div>
@@ -229,19 +239,14 @@ export default function ContactsPageView() {
       {/* 3-Pane Insightly Contacts Workspace */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Left Filter Rail */}
-        <aside className="space-y-4 rounded-2xl bg-zinc-800 p-3.5 text-xs lg:col-span-2">
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search contacts..."
-              className="w-full rounded-xl bg-zinc-900 py-1.5 pl-8 pr-2.5 text-zinc-100 outline-none focus:ring-1 focus:ring-[#0ea5e9]"
-            />
+        <aside className="space-y-4 rounded-none border border-[#3e4850] bg-[#1d2024] p-3.5 text-xs lg:col-span-2">
+          <div className="flex items-center justify-between border-b border-[#3e4850] pb-2 font-mono text-[10px] uppercase tracking-[0.08em] text-[#88929b]">
+            <span>Filters</span>
+            <span className="tabular-nums">{visible.length}</span>
           </div>
 
           <div>
-            <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+            <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#88929b]">
               Categories
             </p>
             <div className="space-y-1">
@@ -253,10 +258,10 @@ export default function ContactsPageView() {
                     setCategoryFilter(cat);
                     void loadContacts(cat, labelFilter);
                   }}
-                  className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 font-medium ${
+                  className={`flex w-full items-center justify-between rounded-none px-2.5 py-1.5 font-medium ${
                     categoryFilter === cat
-                      ? "bg-[#00364b] text-[#38bdf8]"
-                      : "text-zinc-300 hover:bg-zinc-900"
+                      ? "border border-[#7bd0ff]/40 bg-[#272a2f] text-[#7bd0ff]"
+                      : "border border-transparent text-[#bec8d2] hover:bg-[#0b0e12] hover:text-[#e1e2e8]"
                   }`}
                 >
                   <span>{cat}</span>
@@ -267,7 +272,7 @@ export default function ContactsPageView() {
 
           {allLabels.length > 0 && (
             <div>
-              <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+              <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#88929b]">
                 Labels
               </p>
               <div className="flex flex-wrap gap-1">
@@ -278,7 +283,7 @@ export default function ContactsPageView() {
                     void loadContacts(categoryFilter, "");
                   }}
                   className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ${
-                    !labelFilter ? "bg-[#0ea5e9] text-black" : "bg-zinc-900 text-zinc-400"
+                    !labelFilter ? "border border-[#7bd0ff] bg-[#7bd0ff] text-[#00354a]" : "border border-[#3e4850] bg-[#191c20] text-[#88929b] hover:border-[#7bd0ff]"
                   }`}
                 >
                   All
@@ -292,7 +297,7 @@ export default function ContactsPageView() {
                       void loadContacts(categoryFilter, lbl);
                     }}
                     className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ${
-                      labelFilter === lbl ? "bg-[#0ea5e9] text-black" : "bg-zinc-900 text-zinc-300"
+                      labelFilter === lbl ? "border border-[#7bd0ff] bg-[#7bd0ff] text-[#00354a]" : "border border-[#3e4850] bg-[#191c20] text-[#bec8d2] hover:border-[#7bd0ff]"
                     }`}
                   >
                     #{lbl}
@@ -304,13 +309,16 @@ export default function ContactsPageView() {
         </aside>
 
         {/* Center Contacts List */}
-        <section className="rounded-2xl bg-zinc-800 p-3 lg:col-span-4">
-          <div className="mb-2 flex items-center justify-between px-1">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-              Contacts ({visible.length})
+        <section className="rounded-none border border-[#3e4850] bg-[#1d2024] lg:col-span-4">
+          <div className="flex items-center justify-between border-b border-[#3e4850] bg-[#191c20] px-4 py-2.5">
+            <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#88929b]">
+              Contacts
+            </span>
+            <span className="border border-[#3e4850] bg-[#272a2f] px-1.5 py-0.5 font-mono text-[10px] text-[#bec8d2] tabular-nums">
+              {visible.length}
             </span>
           </div>
-          <div className="max-h-[620px] space-y-1.5 overflow-y-auto pr-1">
+          <div className="max-h-[620px] divide-y divide-[#3e4850] overflow-y-auto">
             {visible.map((c) => {
               const isSel = selected?.id === c.id;
               return (
@@ -318,26 +326,26 @@ export default function ContactsPageView() {
                   key={c.id}
                   type="button"
                   onClick={() => setSelectedId(c.id)}
-                  className={`w-full rounded-xl p-3 text-left text-xs transition ${
+                  className={`w-full border-l-2 px-3.5 py-2.5 text-left text-xs transition-colors ${
                     isSel
-                      ? "bg-[#00364b] text-slate-100 ring-1 ring-[#0ea5e9]"
-                      : "bg-zinc-900 text-zinc-200 hover:bg-zinc-700/60"
+                      ? "border-l-[#7bd0ff] bg-[#272a2f] text-[#e1e2e8]"
+                      : "border-l-transparent text-[#bec8d2] hover:bg-[#272a2f]/60"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="truncate font-semibold">{c.name}</span>
-                    <span className="shrink-0 rounded bg-zinc-800 px-1.5 py-0.5 text-[10px] text-zinc-400">
+                    <span className="truncate font-medium">{c.name}</span>
+                    <span className="shrink-0 border border-[#3e4850] bg-[#272a2f] px-1.5 py-0.5 font-mono text-[10px] text-[#88929b]">
                       {c.category}
                     </span>
                   </div>
-                  <p className="mt-0.5 truncate text-[11px] text-zinc-400">
+                  <p className="mt-0.5 truncate text-[11px] text-[#88929b]">
                     {c.organization ?? "Independent"} {c.role ? `· ${c.role}` : ""}
                   </p>
                   <div className="mt-1.5 flex flex-wrap gap-1">
                     {(c.labels ?? []).slice(0, 3).map((l: any) => (
                       <span
                         key={l.label}
-                        className={`rounded px-1.5 py-0.5 text-[9px] font-semibold ${
+                        className={`rounded-none px-1.5 py-0.5 font-mono text-[9px] font-semibold ${
                           LABEL_COLORS[l.color] ?? LABEL_COLORS.cyan
                         }`}
                       >
@@ -345,7 +353,7 @@ export default function ContactsPageView() {
                       </span>
                     ))}
                     {(c.links ?? []).length > 0 && (
-                      <span className="rounded bg-emerald-400/12 px-1.5 py-0.5 text-[9px] font-semibold text-emerald-400">
+                      <span className="border border-[#4fdbc8]/40 bg-[#4fdbc8]/10 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-[#4fdbc8]">
                         {c.links.length} link(s)
                       </span>
                     )}
@@ -357,20 +365,20 @@ export default function ContactsPageView() {
         </section>
 
         {/* Right 360° Contact Detail View */}
-        <section className="space-y-4 rounded-2xl bg-zinc-800 p-5 text-xs lg:col-span-6">
+        <section className="space-y-4 rounded-none border border-[#3e4850] bg-[#1d2024] p-5 text-xs lg:col-span-6">
           {selected ? (
             <>
               {/* Contact Header + Direct Call / Email / Fax */}
-              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-400/15 pb-4">
+              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#3e4850] pb-4">
                 <div>
-                  <div className="flex items-center gap-2">
-                    <Building2 className="h-4 w-4 text-[#0ea5e9]" />
-                    <h2 className="text-lg font-bold text-slate-100">{selected.name}</h2>
-                    <span className="rounded-md bg-[#0ea5e9]/15 px-2 py-0.5 text-[10px] font-semibold text-[#38bdf8]">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Building2 className="h-4 w-4 text-[#7bd0ff]" />
+                    <h2 className="font-serif text-lg font-semibold tracking-tight text-[#e1e2e8]">{selected.name}</h2>
+                    <span className="border border-[#7bd0ff]/50 bg-[#7bd0ff]/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#7bd0ff]">
                       {selected.category}
                     </span>
                   </div>
-                  <p className="mt-0.5 text-zinc-400">
+                  <p className="mt-0.5 text-[#88929b]">
                     {selected.organization ?? "Independent"} {selected.role ? `· ${selected.role}` : ""}
                   </p>
                 </div>
@@ -385,7 +393,7 @@ export default function ContactsPageView() {
                       });
                       pushToast(`VoIP call logged with ${selected.name} (${res.call_id})`, "success");
                     }}
-                    className="inline-flex items-center gap-1 rounded-xl bg-zinc-900 px-2.5 py-1.5 font-medium text-emerald-400 hover:bg-zinc-700"
+                    className="inline-flex items-center gap-1 rounded-none border border-[#3e4850] bg-[#272a2f] px-2.5 py-1.5 font-medium text-[#4fdbc8] hover:border-[#7bd0ff] hover:bg-[#3e4850]"
                   >
                     <PhoneCall className="h-3.5 w-3.5" />
                     Call
@@ -401,7 +409,7 @@ export default function ContactsPageView() {
                       });
                       pushToast(`HIPAA email sent to ${selected.name}`, "success");
                     }}
-                    className="inline-flex items-center gap-1 rounded-xl bg-zinc-900 px-2.5 py-1.5 font-medium text-[#38bdf8] hover:bg-zinc-700"
+                    className="inline-flex items-center gap-1 rounded-none border border-[#3e4850] bg-[#272a2f] px-2.5 py-1.5 font-medium text-[#7bd0ff] hover:border-[#7bd0ff] hover:bg-[#3e4850]"
                   >
                     <Mail className="h-3.5 w-3.5" />
                     Email
@@ -417,7 +425,7 @@ export default function ContactsPageView() {
                       });
                       pushToast(`SRFax HIPAA fax (${res.status}) queued`, "success");
                     }}
-                    className="inline-flex items-center gap-1 rounded-xl bg-zinc-900 px-2.5 py-1.5 font-medium text-amber-400 hover:bg-zinc-700"
+                    className="inline-flex items-center gap-1 rounded-none border border-[#3e4850] bg-[#272a2f] px-2.5 py-1.5 font-medium text-[#d9b877] hover:border-[#7bd0ff] hover:bg-[#3e4850]"
                   >
                     <Printer className="h-3.5 w-3.5" />
                     Fax
@@ -430,7 +438,7 @@ export default function ContactsPageView() {
                       pushToast(`Deleted ${selected.name}`, "info");
                       void loadContacts();
                     }}
-                    className="rounded-xl bg-zinc-900 p-1.5 text-zinc-500 hover:text-rose-400"
+                    className="rounded-none bg-[#0b0e12] p-1.5 text-[#88929b] hover:text-[#ffb4ab]"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -438,17 +446,17 @@ export default function ContactsPageView() {
               </div>
 
               {/* Contact Details Grid */}
-              <div className="grid grid-cols-1 gap-2 rounded-xl bg-zinc-900 p-3 sm:grid-cols-2">
-                <div><span className="text-zinc-500">Phone:</span> <span className="font-mono text-zinc-200">{selected.phone ?? "—"}</span></div>
-                <div><span className="text-zinc-500">HIPAA Fax:</span> <span className="font-mono text-zinc-200">{selected.fax ?? "—"}</span></div>
-                <div><span className="text-zinc-500">Email:</span> <span className="text-zinc-200">{selected.email ?? "—"}</span></div>
-                <div className="flex items-center gap-1"><MapPin className="h-3 w-3 text-zinc-500" /> <span className="text-zinc-200">{selected.address ?? "—"}</span></div>
+              <div className="space-y-2 border-y border-[#3e4850] py-3">
+                <div className="flex justify-between gap-4"><span className="text-[#88929b]">Direct Phone</span> <span className="font-mono text-[#e1e2e8] tabular-nums">{selected.phone ?? "—"}</span></div>
+                <div className="flex justify-between gap-4"><span className="text-[#88929b]">HIPAA Fax</span> <span className="font-mono text-[#e1e2e8] tabular-nums">{selected.fax ?? "—"}</span></div>
+                <div className="flex justify-between gap-4"><span className="text-[#88929b]">Email</span> <span className="truncate text-[#e1e2e8]">{selected.email ?? "—"}</span></div>
+                <div className="flex justify-between gap-4"><span className="text-[#88929b]">Practice Address</span> <span className="flex items-center gap-1 text-right text-[#e1e2e8]"><MapPin className="h-3 w-3 shrink-0 text-[#88929b]" />{selected.address ?? "—"}</span></div>
               </div>
 
               {/* Labels Section */}
               <div className="space-y-2">
-                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                  <Tag className="h-3.5 w-3.5 text-[#0ea5e9]" />
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#88929b]">
+                  <Tag className="h-3.5 w-3.5 text-[#7bd0ff]" />
                   Labels
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -462,8 +470,8 @@ export default function ContactsPageView() {
                   ))}
                 </div>
                 <div className="flex gap-2">
-                  <input value={labelInput} onChange={(e) => setLabelInput(e.target.value)} placeholder="Add label (e.g. Fast F2F Fax)..." className="flex-1 rounded-lg bg-zinc-900 px-2.5 py-1.5 text-zinc-100 outline-none focus:ring-1 focus:ring-[#0ea5e9]" />
-                  <select value={labelColor} onChange={(e) => setLabelColor(e.target.value)} className="rounded-lg bg-zinc-900 px-2 py-1.5 text-zinc-200">
+                  <input value={labelInput} onChange={(e) => setLabelInput(e.target.value)} placeholder="Add label (e.g. Fast F2F Fax)..." className="flex-1 rounded-none border border-[#3e4850] bg-[#0b0e12] px-2.5 py-1.5 text-xs text-[#e1e2e8] outline-none placeholder:text-[#88929b] focus:border-[#7bd0ff]" />
+                  <select value={labelColor} onChange={(e) => setLabelColor(e.target.value)} className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-2 py-1.5 text-xs text-[#e1e2e8] outline-none focus:border-[#7bd0ff]">
                     <option value="cyan">Cyan</option>
                     <option value="emerald">Emerald</option>
                     <option value="amber">Amber</option>
@@ -478,7 +486,7 @@ export default function ContactsPageView() {
                       setLabelInput("");
                       void loadContacts();
                     }}
-                    className="rounded-lg bg-[#0ea5e9] px-3 py-1.5 font-semibold text-black"
+                    className="rounded-none border border-[#7bd0ff] bg-[#7bd0ff] px-3 py-1.5 font-semibold text-[#00354a]"
                   >
                     Add
                   </button>
@@ -487,13 +495,13 @@ export default function ContactsPageView() {
 
               {/* Linked Records Section */}
               <div className="space-y-2">
-                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                  <Link2 className="h-3.5 w-3.5 text-emerald-400" />
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#88929b]">
+                  <Link2 className="h-3.5 w-3.5 text-[#4fdbc8]" />
                   Linked Clients, PCWs & Contacts
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {(selected.links ?? []).map((lk: any) => (
-                    <span key={lk.id} className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-2.5 py-1 text-[11px] text-zinc-200">
+                    <span key={lk.id} className="inline-flex items-center gap-1.5 rounded-none bg-[#0b0e12] px-2.5 py-1 text-[11px] text-[#e1e2e8]">
                       <button
                         type="button"
                         onClick={() => {
@@ -501,55 +509,55 @@ export default function ContactsPageView() {
                           else if (lk.target_type === "staff") openStaffCrm(lk.target_id);
                           else if (lk.target_type === "contact") setSelectedId(lk.target_id);
                         }}
-                        className="hover:text-[#38bdf8]"
+                        className="hover:text-[#7bd0ff]"
                       >
-                        <span className="uppercase text-zinc-500">{lk.target_type}:</span> <strong>{lk.target_name}</strong> ({lk.relationship})
+                        <span className="uppercase text-[#88929b]">{lk.target_type}:</span> <strong>{lk.target_name}</strong> ({lk.relationship})
                       </button>
-                      <button type="button" onClick={async () => { await api.removeContactLink(selected.id, lk.id); void loadContacts(); }} className="text-zinc-500 hover:text-rose-400">
+                      <button type="button" onClick={async () => { await api.removeContactLink(selected.id, lk.id); void loadContacts(); }} className="text-[#88929b] hover:text-[#ffb4ab]">
                         <X className="h-3 w-3" />
                       </button>
                     </span>
                   ))}
                 </div>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-4">
-                  <select value={linkType} onChange={(e) => { setLinkType(e.target.value as any); setLinkTargetId(""); }} className="rounded-lg bg-zinc-900 px-2 py-1.5 text-zinc-200">
+                  <select value={linkType} onChange={(e) => { setLinkType(e.target.value as any); setLinkTargetId(""); }} className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-2 py-1.5 text-xs text-[#e1e2e8] outline-none focus:border-[#7bd0ff]">
                     <option value="client">Client</option>
                     <option value="staff">PCW / Staff</option>
                     <option value="contact">Contact</option>
                   </select>
-                  <select value={linkTargetId} onChange={(e) => setLinkTargetId(e.target.value)} className="rounded-lg bg-zinc-900 px-2 py-1.5 text-zinc-200">
+                  <select value={linkTargetId} onChange={(e) => setLinkTargetId(e.target.value)} className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-2 py-1.5 text-xs text-[#e1e2e8] outline-none focus:border-[#7bd0ff]">
                     {linkType === "client" && (dashboard?.new_clients ?? []).map((cl) => <option key={cl.id} value={cl.id}>{cl.name}</option>)}
                     {linkType === "staff" && staff.map((st) => <option key={st.id} value={st.id}>{st.name}</option>)}
                     {linkType === "contact" && contacts.filter((ct) => ct.id !== selected.id).map((ct) => <option key={ct.id} value={ct.id}>{ct.name}</option>)}
                   </select>
-                  <select value={linkRel} onChange={(e) => setLinkRel(e.target.value)} className="rounded-lg bg-zinc-900 px-2 py-1.5 text-zinc-200">
+                  <select value={linkRel} onChange={(e) => setLinkRel(e.target.value)} className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-2 py-1.5 text-xs text-[#e1e2e8] outline-none focus:border-[#7bd0ff]">
                     {RELATIONSHIPS.map((r) => <option key={r} value={r}>{r}</option>)}
                   </select>
-                  <button type="button" onClick={() => void handleAddLink()} className="rounded-lg bg-emerald-400 px-3 py-1.5 font-semibold text-black">
+                  <button type="button" onClick={() => void handleAddLink()} className="rounded-none border border-[#4fdbc8] bg-[#4fdbc8] px-3 py-1.5 font-semibold text-[#00201c]">
                     Link
                   </button>
                 </div>
               </div>
 
               {/* Insightly Notes Section with Voice-to-Text */}
-              <div className="space-y-2 border-t border-slate-400/15 pt-3">
-                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                  <FileText className="h-3.5 w-3.5 text-[#0ea5e9]" />
+              <div className="space-y-2 border-t border-[#3e4850] pt-3">
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#88929b]">
+                  <FileText className="h-3.5 w-3.5 text-[#7bd0ff]" />
                   Notes ({(selected.crm_notes ?? []).length})
                 </div>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  <input value={noteTitle} onChange={(e) => setNoteTitle(e.target.value)} placeholder="Note Title" className="rounded-lg bg-zinc-900 px-2.5 py-1.5 text-zinc-100 outline-none focus:ring-1 focus:ring-[#0ea5e9]" />
-                  <select value={noteCat} onChange={(e) => setNoteCat(e.target.value)} className="rounded-lg bg-zinc-900 px-2.5 py-1.5 text-zinc-200">
+                  <input value={noteTitle} onChange={(e) => setNoteTitle(e.target.value)} placeholder="Note Title" className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-2.5 py-1.5 text-xs text-[#e1e2e8] outline-none placeholder:text-[#88929b] focus:border-[#7bd0ff]" />
+                  <select value={noteCat} onChange={(e) => setNoteCat(e.target.value)} className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-2.5 py-1.5 text-xs text-[#e1e2e8] outline-none focus:border-[#7bd0ff]">
                     <option value="Call Summary">Call Summary</option>
                     <option value="Referral Note">Referral Note</option>
                     <option value="Physician Coordination">Physician Coordination</option>
                     <option value="MCO / Payer Update">MCO / Payer Update</option>
                   </select>
                 </div>
-                <textarea rows={2} value={noteBody} onChange={(e) => setNoteBody(e.target.value)} placeholder="Write or dictate Insightly-style note..." className="w-full rounded-lg bg-zinc-900 p-2 text-zinc-100 outline-none focus:ring-1 focus:ring-[#0ea5e9]" />
+                <textarea rows={2} value={noteBody} onChange={(e) => setNoteBody(e.target.value)} placeholder="Write or dictate Insightly-style note..." className="w-full rounded-none bg-[#0b0e12] p-2 text-[#e1e2e8] outline-none focus:border-[#7bd0ff]" />
                 <div className="flex items-center justify-between">
-                  <button type="button" onClick={dictation.toggle} className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-medium ${dictation.listening ? "bg-rose-500/20 text-rose-400" : "bg-zinc-900 text-zinc-300"}`}>
-                    {dictation.listening ? <MicOff className="h-3 w-3 animate-pulse" /> : <Mic className="h-3 w-3 text-[#0ea5e9]" />}
+                  <button type="button" onClick={dictation.toggle} className={`inline-flex items-center gap-1 rounded-none px-2.5 py-1 text-[11px] font-medium ${dictation.listening ? "bg-rose-500/20 text-[#ffb4ab]" : "border border-[#3e4850] bg-[#191c20] text-[#bec8d2] hover:border-[#7bd0ff]"}`}>
+                    {dictation.listening ? <MicOff className="h-3 w-3 animate-pulse" /> : <Mic className="h-3 w-3 text-[#7bd0ff]" />}
                     {dictation.listening ? "Stop Dictation" : "Voice-to-Text"}
                   </button>
                   <button
@@ -565,7 +573,7 @@ export default function ContactsPageView() {
                       setNoteBody("");
                       void loadContacts();
                     }}
-                    className="inline-flex items-center gap-1 rounded-lg bg-[#0ea5e9] px-3 py-1.5 font-semibold text-black"
+                    className="inline-flex items-center gap-1 rounded-none border border-[#7bd0ff] bg-[#7bd0ff] px-3 py-1.5 font-semibold text-[#00354a]"
                   >
                     <Plus className="h-3 w-3" />
                     Add Note
@@ -573,45 +581,45 @@ export default function ContactsPageView() {
                 </div>
                 <div className="max-h-40 space-y-1.5 overflow-y-auto">
                   {(selected.crm_notes ?? []).map((n: any) => (
-                    <div key={n.id} className={`rounded-lg bg-zinc-900 p-2.5 ${n.pinned ? "ring-1 ring-[#0ea5e9]/40" : ""}`}>
+                    <div key={n.id} className={`rounded-none bg-[#0b0e12] p-2.5 ${n.pinned ? "border border-[#7bd0ff]/40" : ""}`}>
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-1.5">
-                          {Boolean(n.pinned) && <Pin className="h-3 w-3 text-[#0ea5e9]" />}
-                          <span className="font-semibold text-zinc-100">{n.title}</span>
-                          <span className="rounded bg-[#0ea5e9]/15 px-1.5 py-0.5 text-[9px] text-[#38bdf8]">{n.category}</span>
+                          {Boolean(n.pinned) && <Pin className="h-3 w-3 text-[#7bd0ff]" />}
+                          <span className="font-semibold text-[#e1e2e8]">{n.title}</span>
+                          <span className="rounded bg-[#7bd0ff]/10 px-1.5 py-0.5 text-[9px] text-[#7bd0ff]">{n.category}</span>
                         </div>
                         <div className="flex items-center gap-1">
-                          <button type="button" onClick={async () => { await api.toggleContactNotePin(selected.id, n.id); void loadContacts(); }} className="text-zinc-500 hover:text-[#0ea5e9]"><Pin className="h-3 w-3" /></button>
-                          <button type="button" onClick={async () => { await api.deleteContactNote(selected.id, n.id); void loadContacts(); }} className="text-zinc-500 hover:text-rose-400"><Trash2 className="h-3 w-3" /></button>
+                          <button type="button" onClick={async () => { await api.toggleContactNotePin(selected.id, n.id); void loadContacts(); }} className="text-[#88929b] hover:text-[#7bd0ff]"><Pin className="h-3 w-3" /></button>
+                          <button type="button" onClick={async () => { await api.deleteContactNote(selected.id, n.id); void loadContacts(); }} className="text-[#88929b] hover:text-[#ffb4ab]"><Trash2 className="h-3 w-3" /></button>
                         </div>
                       </div>
-                      <p className="mt-1 text-zinc-300">{n.body}</p>
+                      <p className="mt-1 text-[#bec8d2]">{n.body}</p>
                     </div>
                   ))}
                 </div>
               </div>
             </>
           ) : (
-            <p className="py-12 text-center text-zinc-500">Select a contact to view its 360° profile.</p>
+            <p className="py-12 text-center text-[#88929b]">Select a contact to view its 360° profile.</p>
           )}
         </section>
       </div>
 
       {/* New Contact Modal */}
       {showNewModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-zinc-900 p-5 ring-1 ring-slate-400/20">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0b0e12]/80 p-4">
+          <div className="w-full max-w-lg rounded-none border border-[#3e4850] bg-[#1d2024] p-5">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-slate-100">Add New Directory Contact (or Doctor by NPI)</h2>
-              <button type="button" onClick={() => setShowNewModal(false)} className="text-zinc-400 hover:text-zinc-100"><X className="h-4 w-4" /></button>
+              <h2 className="text-sm font-semibold text-[#e1e2e8]">Add New Directory Contact (or Doctor by NPI)</h2>
+              <button type="button" onClick={() => setShowNewModal(false)} className="text-[#88929b] hover:text-[#e1e2e8]"><X className="h-4 w-4" /></button>
             </div>
             {/* Auto-Fill Doctor by 10-Digit NPI */}
-            <div className="mb-3 flex gap-2 rounded-xl bg-zinc-800/80 p-2.5 text-xs">
+            <div className="mb-3 flex gap-2 rounded-none border border-[#3e4850] bg-[#191c20] p-2.5 text-xs">
               <input
                 value={modalNpi}
                 onChange={(e) => setModalNpi(e.target.value)}
                 placeholder="Auto-fill doctor by 10-digit NPI..."
-                className="flex-1 rounded-lg bg-zinc-900 px-2.5 py-1.5 font-mono text-zinc-100 outline-none focus:ring-1 focus:ring-[#0ea5e9]"
+                className="flex-1 rounded-none bg-[#0b0e12] px-2.5 py-1.5 font-mono text-[#e1e2e8] outline-none focus:border-[#7bd0ff]"
               />
               <button
                 type="button"
@@ -647,31 +655,31 @@ export default function ContactsPageView() {
                     setNpiLoading(false);
                   }
                 }}
-                className="rounded-lg bg-[#0ea5e9] px-3 py-1.5 font-semibold text-black hover:bg-[#38bdf8] disabled:opacity-50"
+                className="rounded-none border border-[#7bd0ff] bg-[#7bd0ff] px-3 py-1.5 font-semibold text-[#00354a] hover:bg-[#38bdf8] disabled:opacity-50"
               >
                 {npiLoading ? "Looking up..." : "Auto-Fill NPI"}
               </button>
             </div>
             <form onSubmit={handleCreateContact} className="grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-2">
-              <input required value={newForm.name} onChange={(e) => setNewForm((s) => ({ ...s, name: e.target.value }))} placeholder="Contact Name *" className="rounded-xl bg-zinc-800 px-3 py-2 text-zinc-100 outline-none focus:ring-1 focus:ring-[#0ea5e9]" />
-              <select value={newForm.category} onChange={(e) => setNewForm((s) => ({ ...s, category: e.target.value }))} className="rounded-xl bg-zinc-800 px-3 py-2 text-zinc-100">
+              <input required value={newForm.name} onChange={(e) => setNewForm((s) => ({ ...s, name: e.target.value }))} placeholder="Contact Name *" className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-xs text-[#e1e2e8] outline-none focus:border-[#7bd0ff] outline-none focus:border-[#7bd0ff]" />
+              <select value={newForm.category} onChange={(e) => setNewForm((s) => ({ ...s, category: e.target.value }))} className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-xs text-[#e1e2e8] outline-none focus:border-[#7bd0ff]">
                 {CATEGORIES.filter((c) => c !== "All").map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
-              <input value={newForm.organization} onChange={(e) => setNewForm((s) => ({ ...s, organization: e.target.value }))} placeholder="Organization / Clinic" className="rounded-xl bg-zinc-800 px-3 py-2 text-zinc-100" />
-              <input value={newForm.role} onChange={(e) => setNewForm((s) => ({ ...s, role: e.target.value }))} placeholder="Role / Specialty" className="rounded-xl bg-zinc-800 px-3 py-2 text-zinc-100" />
-              <input value={newForm.phone} onChange={(e) => setNewForm((s) => ({ ...s, phone: e.target.value }))} placeholder="Phone" className="rounded-xl bg-zinc-800 px-3 py-2 text-zinc-100" />
-              <input value={newForm.fax} onChange={(e) => setNewForm((s) => ({ ...s, fax: e.target.value }))} placeholder="HIPAA Fax" className="rounded-xl bg-zinc-800 px-3 py-2 text-zinc-100" />
-              <input value={newForm.email} onChange={(e) => setNewForm((s) => ({ ...s, email: e.target.value }))} placeholder="Email" className="rounded-xl bg-zinc-800 px-3 py-2 text-zinc-100" />
+              <input value={newForm.organization} onChange={(e) => setNewForm((s) => ({ ...s, organization: e.target.value }))} placeholder="Organization / Clinic" className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-xs text-[#e1e2e8] outline-none focus:border-[#7bd0ff]" />
+              <input value={newForm.role} onChange={(e) => setNewForm((s) => ({ ...s, role: e.target.value }))} placeholder="Role / Specialty" className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-xs text-[#e1e2e8] outline-none focus:border-[#7bd0ff]" />
+              <input value={newForm.phone} onChange={(e) => setNewForm((s) => ({ ...s, phone: e.target.value }))} placeholder="Phone" className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-xs text-[#e1e2e8] outline-none focus:border-[#7bd0ff]" />
+              <input value={newForm.fax} onChange={(e) => setNewForm((s) => ({ ...s, fax: e.target.value }))} placeholder="HIPAA Fax" className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-xs text-[#e1e2e8] outline-none focus:border-[#7bd0ff]" />
+              <input value={newForm.email} onChange={(e) => setNewForm((s) => ({ ...s, email: e.target.value }))} placeholder="Email" className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-xs text-[#e1e2e8] outline-none focus:border-[#7bd0ff]" />
               <AddressAutocompleteInput
                 value={newForm.address}
                 onChange={(val) => setNewForm((s) => ({ ...s, address: val }))}
                 placeholder="Full Street Address (Auto-fill)"
-                className="w-full rounded-xl bg-zinc-800 px-3 py-2 text-zinc-100 outline-none focus:ring-1 focus:ring-[#0ea5e9]"
+                className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-xs text-[#e1e2e8] outline-none focus:border-[#7bd0ff] outline-none focus:border-[#7bd0ff]"
               />
-              <input value={newForm.labelsText} onChange={(e) => setNewForm((s) => ({ ...s, labelsText: e.target.value }))} placeholder="Labels (comma-separated, e.g. Fast F2F, VIP)" className="rounded-xl bg-zinc-800 px-3 py-2 text-zinc-100 sm:col-span-2" />
+              <input value={newForm.labelsText} onChange={(e) => setNewForm((s) => ({ ...s, labelsText: e.target.value }))} placeholder="Labels (comma-separated, e.g. Fast F2F, VIP)" className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-xs text-[#e1e2e8] sm:col-span-2" />
               <div className="flex justify-end gap-2 sm:col-span-2">
-                <button type="button" onClick={() => setShowNewModal(false)} className="rounded-xl bg-zinc-800 px-3.5 py-2 text-zinc-300">Cancel</button>
-                <button type="submit" className="rounded-xl bg-[#0ea5e9] px-4 py-2 font-semibold text-black">Create Contact</button>
+                <button type="button" onClick={() => setShowNewModal(false)} className="rounded-none border border-[#3e4850] bg-[#191c20] px-3.5 py-2 text-[#bec8d2]">Cancel</button>
+                <button type="submit" className="rounded-none border border-[#7bd0ff] bg-[#7bd0ff] px-4 py-2 font-semibold text-[#00354a]">Create Contact</button>
               </div>
             </form>
           </div>

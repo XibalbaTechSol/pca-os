@@ -29,33 +29,42 @@ const CALENDARS = [
   {
     key: "RN Supervisory (50/60-Day)",
     label: "RN Supervisory (50/60d)",
-    dot: "bg-[#00bbff]",
-    pill: "bg-[#00bbff]/15 text-[#00bbff]",
+    dot: "bg-[#7bd0ff]",
+    pill: "bg-[#7bd0ff]/10 text-[#7bd0ff]",
   },
   {
     key: "60-Day Recertification (CMS-485)",
     label: "60-Day Recerts (CMS-485)",
-    dot: "bg-amber-400",
-    pill: "bg-amber-400/15 text-amber-400",
+    dot: "bg-[#e0b252]",
+    pill: "bg-[#e0b252]/10 text-[#e0b252]",
   },
   {
     key: "Initial RN Assessment & PCST",
     label: "Initial Assessment & PCST",
-    dot: "bg-emerald-400",
-    pill: "bg-emerald-400/15 text-emerald-400",
+    dot: "bg-[#4fdbc8]",
+    pill: "bg-[#4fdbc8]/10 text-[#4fdbc8]",
   },
   {
     key: "Change of Condition Evaluation",
     label: "Change of Condition",
-    dot: "bg-rose-400",
-    pill: "bg-rose-400/15 text-rose-400",
+    dot: "bg-[#ffb4ab]",
+    pill: "bg-[#ffb4ab]/10 text-[#ffb4ab]",
   },
 ];
 
 function calendarStyleFor(visitType: string, status: string) {
-  if (status === "COMPLETED") return "bg-emerald-400/15 text-emerald-400 line-through opacity-80";
+  if (status === "COMPLETED") return "bg-[#4fdbc8]/10 text-[#4fdbc8] line-through opacity-80";
   const match = CALENDARS.find((c) => c.key === visitType);
-  return match?.pill ?? "bg-[#00bbff]/15 text-[#00bbff]";
+  return match?.pill ?? "bg-[#7bd0ff]/10 text-[#7bd0ff]";
+}
+
+function initialsFor(name: string) {
+  return name
+    .split(" ")
+    .map((w) => w[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
 }
 
 export default function NurseCalendarView() {
@@ -196,11 +205,17 @@ export default function NurseCalendarView() {
   const todayIso = new Date().toISOString().slice(0, 10);
   const firstDow = new Date(year, month, 1).getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const monthCells: Array<{ day: number | null; iso: string }> = [];
-  for (let i = 0; i < firstDow; i++) monthCells.push({ day: null, iso: `pad-${i}` });
+  const monthCells: Array<{ day: number | null; iso: string; outside?: boolean }> = [];
+  const prevMonthDays = new Date(year, month, 0).getDate();
+  for (let i = firstDow - 1; i >= 0; i--) {
+    monthCells.push({ day: prevMonthDays - i, iso: `pad-prev-${i}`, outside: true });
+  }
   for (let d = 1; d <= daysInMonth; d++) {
     const iso = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
     monthCells.push({ day: d, iso });
+  }
+  for (let d = 1; monthCells.length % 7 !== 0; d++) {
+    monthCells.push({ day: d, iso: `pad-next-${d}`, outside: true });
   }
 
   // Week math (Sun-Sat containing cursorDate)
@@ -230,54 +245,49 @@ export default function NurseCalendarView() {
     year: "numeric",
   });
 
-  return (
-    <div className="mx-auto max-w-[1440px] space-y-4 p-5 lg:p-6">
-      {/* Google Calendar Top Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-zinc-800 px-4 py-3">
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2">
-            <CalendarIcon className="h-5 w-5 text-[#00bbff]" />
-            <h1 className="text-base font-bold text-zinc-100">
-              Agency Clinical Calendar
-            </h1>
-          </div>
-          <button
-            type="button"
-            onClick={() => setCursorDate(new Date())}
-            className="rounded-xl bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-700"
-          >
-            Today
-          </button>
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => stepCalendar(-1)}
-              className="rounded-lg bg-zinc-900 p-1.5 text-zinc-400 hover:text-zinc-100"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => stepCalendar(1)}
-              className="rounded-lg bg-zinc-900 p-1.5 text-zinc-400 hover:text-zinc-100"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
-          <span className="text-sm font-semibold text-zinc-100">{headerTitle}</span>
-        </div>
+  const nurses = Array.from(new Set(visits.map((v) => v.rn_name))).map((name) => ({
+    name,
+    count: visits.filter((v) => v.rn_name === name).length,
+  }));
+  const completedCount = visits.filter((v) => v.status === "COMPLETED").length;
+  const pendingCount = visits.filter((v) => v.status === "SCHEDULED" || v.status === "REMINDER_SENT").length;
+  const overdueCount = visits.filter((v) => v.status === "OVERDUE").length;
 
+  const focusVisit =
+    filteredVisits.find((v) => v.scheduled_date === todayIso && v.status !== "COMPLETED") ??
+    filteredVisits.find((v) => v.status !== "COMPLETED") ??
+    filteredVisits[0];
+  const focusClockPct =
+    focusVisit?.status === "COMPLETED" || focusVisit?.status === "OVERDUE"
+      ? 100
+      : focusVisit?.reminder_sent_at
+        ? 75
+        : 50;
+
+  return (
+    <div className="mx-auto flex min-h-[calc(100vh-7rem)] max-w-[1680px] flex-col p-4 lg:p-5">
+      {/* Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border border-[#3e4850] bg-[#191c20] px-4 py-2.5">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex rounded-xl bg-zinc-900 p-0.5 text-xs">
+          <CalendarIcon className="h-4 w-4 text-[#7bd0ff]" />
+          <h1 className="text-sm font-semibold tracking-tight text-[#e1e2e8]">
+            Agency Clinical Calendar
+          </h1>
+          <span className="border border-[#3e4850] bg-[#272a2f] px-2 py-0.5 font-mono text-[11px] tabular-nums text-[#bec8d2]">
+            {filteredVisits.length} visits · DHS 105.17
+          </span>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex border border-[#3e4850] bg-[#0b0e12] p-0.5 font-mono text-[11px] uppercase tracking-wide">
             {(["month", "week", "agenda"] as const).map((mode) => (
               <button
                 key={mode}
                 type="button"
                 onClick={() => setViewMode(mode)}
-                className={`rounded-lg px-3 py-1.5 font-medium capitalize transition ${
+                className={`px-3 py-1.5 font-medium capitalize transition ${
                   viewMode === mode
-                    ? "bg-[#00bbff] text-black"
-                    : "text-zinc-400 hover:text-zinc-100"
+                    ? "bg-[#272a2f] text-[#7bd0ff]"
+                    : "text-[#bec8d2] hover:text-[#e1e2e8]"
                 }`}
               >
                 {mode}
@@ -288,90 +298,81 @@ export default function NurseCalendarView() {
             type="button"
             disabled={saving}
             onClick={() => void handleDispatchReminders()}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-3 py-1.5 text-xs font-medium text-[#00bbff] hover:bg-zinc-700"
+            className="inline-flex items-center gap-1.5 border border-[#3e4850] bg-[#0b0e12] px-3 py-1.5 text-xs font-medium text-[#7bd0ff] hover:border-[#7bd0ff]/60"
           >
             <Send className="h-3.5 w-3.5" />
-            Run Automated Reminder Sweep Now
+            Run Reminder Sweep
+          </button>
+          <button
+            type="button"
+            onClick={() => setCreateOpen(true)}
+            className="inline-flex items-center gap-1.5 bg-[#7bd0ff] px-3.5 py-1.5 text-xs font-semibold text-[#00354a] transition hover:bg-[#a7e0ff]"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            Create Visit
           </button>
         </div>
       </div>
 
-      {/* Google Calendar 2-Column Layout: Left Sidebar (Create + My Calendars + Reminders) + Main Grid */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <aside className="space-y-4 lg:col-span-3">
-          <button
-            type="button"
-            onClick={() => setCreateOpen(true)}
-            className="inline-flex items-center gap-2.5 rounded-2xl bg-[#c2e7ff] px-5 py-3 text-xs font-semibold text-[#001d35] shadow-md transition hover:bg-[#d3eeff]"
-          >
-            <Plus className="h-4 w-4" />
-            Create
-          </button>
+      <div className="flex flex-1 overflow-hidden border-x border-b border-[#3e4850]">
+        {/* Left Filter Rail */}
+        <aside className="hidden w-56 shrink-0 flex-col overflow-y-auto border-r border-[#3e4850] bg-[#191c20] lg:flex">
+          <div className="border-b border-[#3e4850] p-4">
+            <div className="mb-2.5 flex items-center justify-between">
+              <button
+                type="button"
+                aria-label="Previous Month"
+                onClick={() => stepCalendar(-1)}
+                className="border border-[#3e4850] bg-[#1d2024] p-1 text-[#bec8d2] hover:bg-[#272a2f] hover:text-[#e1e2e8]"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+              </button>
+              <span className="text-sm font-semibold tracking-tight text-[#e1e2e8]">{headerTitle}</span>
+              <button
+                type="button"
+                aria-label="Next Month"
+                onClick={() => stepCalendar(1)}
+                className="border border-[#3e4850] bg-[#1d2024] p-1 text-[#bec8d2] hover:bg-[#272a2f] hover:text-[#e1e2e8]"
+              >
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={() => setCursorDate(new Date())}
+              className="w-full border border-[#3e4850] bg-[#1d2024] py-1.5 font-mono text-xs text-[#e1e2e8] transition-colors hover:bg-[#272a2f]"
+            >
+              Today ({new Date().getDate()})
+            </button>
+          </div>
 
-          {/* Google Calendar Interactive Mini Month Picker */}
-          <section className="rounded-2xl border border-slate-400/15 bg-[#101820] p-3.5 text-xs">
-            <div className="mb-2 flex items-center justify-between">
-              <span className="font-semibold text-slate-200">{headerTitle}</span>
-              <div className="flex items-center gap-0.5">
-                <button
-                  type="button"
-                  onClick={() => stepCalendar(-1)}
-                  className="rounded-full p-1 text-slate-400 hover:bg-slate-800 hover:text-slate-100"
-                >
-                  <ChevronLeft className="h-3.5 w-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => stepCalendar(1)}
-                  className="rounded-full p-1 text-slate-400 hover:bg-slate-800 hover:text-slate-100"
-                >
-                  <ChevronRight className="h-3.5 w-3.5" />
-                </button>
+          <div className="border-b border-[#3e4850] p-4">
+            <div className="mb-2.5 font-mono text-[10px] tracking-widest text-[#88929b]">NURSE / CLINICIAN</div>
+            <div className="flex flex-col gap-2 text-xs">
+              <div className="flex items-center justify-between text-[#e1e2e8]">
+                <span className="flex items-center gap-2">
+                  <span className="inline-block h-2 w-2 bg-[#7bd0ff]" />
+                  All Nurses
+                </span>
+                <span className="font-mono tabular-nums text-[#bec8d2]">{visits.length}</span>
               </div>
-            </div>
-            <div className="grid grid-cols-7 gap-0.5 text-center text-[10px] font-medium text-slate-500">
-              {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => (
-                <div key={i} className="py-0.5">{d}</div>
+              {nurses.map((n) => (
+                <div key={n.name} className="flex items-center justify-between text-[#bec8d2]">
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span className="inline-block h-2 w-2 shrink-0 border border-[#3e4850]" />
+                    <span className="truncate">{n.name}</span>
+                  </span>
+                  <span className="font-mono tabular-nums">{n.count}</span>
+                </div>
               ))}
-              {monthCells.map((cell) => {
-                if (!cell.day) return <div key={cell.iso} />;
-                const isToday = cell.iso === todayIso;
-                const hasVisit = filteredVisits.some((v) => v.scheduled_date === cell.iso);
-                return (
-                  <button
-                    key={cell.iso}
-                    type="button"
-                    onClick={() => {
-                      setVisitDate(cell.iso);
-                      setCreateOpen(true);
-                    }}
-                    className={`relative mx-auto flex h-6 w-6 items-center justify-center rounded-full text-[11px] transition ${
-                      isToday
-                        ? "bg-[#1a73e8] font-bold text-white"
-                        : "text-slate-300 hover:bg-slate-800"
-                    }`}
-                  >
-                    {cell.day}
-                    {hasVisit && !isToday && (
-                      <span className="absolute bottom-0.5 h-1 w-1 rounded-full bg-sky-400" />
-                    )}
-                  </button>
-                );
-              })}
             </div>
-          </section>
+          </div>
 
-          {/* My Calendars Color Filter */}
-          <section className="rounded-2xl bg-zinc-800 p-4 text-xs">
-            <h2 className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-              My Clinical Calendars
-            </h2>
-            <div className="space-y-2">
+          <div className="border-b border-[#3e4850] p-4">
+            <div className="mb-2.5 font-mono text-[10px] tracking-widest text-[#88929b]">VISIT TYPE</div>
+            <div className="flex flex-col gap-2 text-xs">
               {CALENDARS.map((cal) => (
-                <label
-                  key={cal.key}
-                  className="flex cursor-pointer items-center gap-2.5 text-zinc-200"
-                >
+                <label key={cal.key} className="flex cursor-pointer items-center gap-2 text-[#bec8d2] hover:text-[#e1e2e8]">
                   <input
                     type="checkbox"
                     checked={visibleCalendars[cal.key] !== false}
@@ -381,45 +382,59 @@ export default function NurseCalendarView() {
                         [cal.key]: e.target.checked,
                       }))
                     }
-                    className="accent-[#00bbff]"
+                    className="h-3.5 w-3.5 border-[#3e4850] bg-[#1d2024] accent-[#7bd0ff]"
                   />
-                  <span className={`h-2.5 w-2.5 rounded-full ${cal.dot}`} />
+                  <span className={`inline-block h-2 w-2 ${cal.dot}`} />
                   <span className="truncate">{cal.label}</span>
                 </label>
               ))}
             </div>
-          </section>
+          </div>
 
-          {/* Automated Reminder Rules */}
-          <section className="rounded-2xl bg-zinc-800 p-4 text-xs">
+          <div className="border-b border-[#3e4850] p-4">
+            <div className="mb-2.5 font-mono text-[10px] tracking-widest text-[#88929b]">STATUS</div>
+            <div className="flex flex-col gap-2 font-mono text-[11px] tabular-nums">
+              <div className="flex items-center justify-between text-[#bec8d2]">
+                <span className="flex items-center gap-2"><span className="h-2 w-2 bg-[#4fdbc8]" />Completed</span>
+                <span className="text-[#4fdbc8]">{completedCount}</span>
+              </div>
+              <div className="flex items-center justify-between text-[#bec8d2]">
+                <span className="flex items-center gap-2"><span className="h-2 w-2 bg-[#7bd0ff]" />Pending</span>
+                <span className="text-[#7bd0ff]">{pendingCount}</span>
+              </div>
+              <div className="flex items-center justify-between text-[#bec8d2]">
+                <span className="flex items-center gap-2"><span className="h-2 w-2 bg-[#ffb4ab]" />Late</span>
+                <span className="text-[#ffb4ab]">{overdueCount}</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="p-4">
             <div className="mb-3 flex items-center justify-between">
               <div className="flex items-center gap-1.5">
-                <Bell className="h-4 w-4 text-amber-400" />
-                <h2 className="font-semibold text-zinc-100">Automated Reminders</h2>
+                <Bell className="h-4 w-4 text-[#e0b252]" />
+                <h2 className="text-xs font-semibold text-[#e1e2e8]">Automated Reminders</h2>
               </div>
               <input
                 type="checkbox"
                 checked={settings.enabled}
-                onChange={(e) =>
-                  setSettings((s) => ({ ...s, enabled: e.target.checked }))
-                }
-                className="accent-[#00bbff]"
+                onChange={(e) => setSettings((s) => ({ ...s, enabled: e.target.checked }))}
+                className="h-3.5 w-3.5 accent-[#7bd0ff]"
               />
             </div>
-
-            <div className="space-y-3">
+            <div className="space-y-3 text-[11px]">
               <div>
-                <p className="mb-1.5 text-[11px] text-zinc-400">Lead days before due</p>
+                <p className="mb-1.5 text-[#88929b]">Lead days before due</p>
                 <div className="flex flex-wrap gap-1">
                   {LEAD_DAY_OPTIONS.map((d) => (
                     <button
                       key={d}
                       type="button"
                       onClick={() => toggleLeadDay(d)}
-                      className={`rounded-lg px-2 py-1 text-[11px] font-medium ${
+                      className={`px-2 py-1 font-mono text-[11px] font-medium ${
                         settings.lead_days.includes(d)
-                          ? "bg-[#00bbff] text-black"
-                          : "bg-zinc-900 text-zinc-400"
+                          ? "bg-[#7bd0ff] text-[#00354a]"
+                          : "border border-[#3e4850] bg-[#0b0e12] text-[#bec8d2]"
                       }`}
                     >
                       {d === 0 ? "Day of" : `${d}d`}
@@ -427,19 +442,18 @@ export default function NurseCalendarView() {
                   ))}
                 </div>
               </div>
-
               <div>
-                <p className="mb-1.5 text-[11px] text-zinc-400">Channels</p>
+                <p className="mb-1.5 text-[#88929b]">Channels</p>
                 <div className="flex flex-wrap gap-1">
                   {CHANNEL_OPTIONS.map((ch) => (
                     <button
                       key={ch.id}
                       type="button"
                       onClick={() => toggleChannel(ch.id)}
-                      className={`rounded-lg px-2 py-1 text-[11px] font-medium ${
+                      className={`px-2 py-1 font-mono text-[11px] font-medium ${
                         settings.channels.includes(ch.id)
-                          ? "bg-emerald-400/20 text-emerald-300"
-                          : "bg-zinc-900 text-zinc-400"
+                          ? "border border-[#4fdbc8]/50 bg-[#4fdbc8]/10 text-[#4fdbc8]"
+                          : "border border-[#3e4850] bg-[#0b0e12] text-[#bec8d2]"
                       }`}
                     >
                       {ch.label}
@@ -447,65 +461,71 @@ export default function NurseCalendarView() {
                   ))}
                 </div>
               </div>
-
               <button
                 type="button"
                 disabled={saving}
                 onClick={() => void handleSaveSettings()}
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-zinc-900 py-2 font-semibold text-[#00bbff] hover:bg-zinc-700"
+                className="inline-flex w-full items-center justify-center gap-1.5 border border-[#3e4850] bg-[#0b0e12] py-2 font-semibold text-[#7bd0ff] hover:border-[#7bd0ff]/60"
               >
                 <Save className="h-3.5 w-3.5" />
                 Save Reminder Configuration
               </button>
             </div>
-          </section>
+          </div>
         </aside>
 
-        {/* Main Google Calendar Canvas */}
-        <section className="rounded-2xl bg-zinc-800 p-4 lg:col-span-9">
+        {/* Center Calendar Canvas */}
+        <section className="flex min-w-0 flex-1 flex-col overflow-hidden bg-[#0b0e12]">
           {viewMode === "month" && (
             <>
-              <div className="grid grid-cols-7 gap-1.5 pb-2 text-center text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
-                {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
-                  <div key={d}>{d}</div>
+              <div className="grid shrink-0 grid-cols-7 border-b border-[#3e4850] bg-[#191c20]">
+                {["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"].map((d) => (
+                  <div key={d} className="border-r border-[#3e4850] px-2.5 py-2 font-mono text-[11px] text-[#88929b] last:border-r-0">
+                    {d}
+                  </div>
                 ))}
               </div>
-              <div className="grid grid-cols-7 gap-1.5">
-                {monthCells.map((cell) => {
-                  const dayVisits = cell.day
-                    ? filteredVisits.filter((v) => v.scheduled_date === cell.iso)
-                    : [];
-                  const isToday = cell.iso === todayIso;
-                  return (
-                    <div
-                      key={cell.iso}
-                      onClick={() => {
-                        if (!cell.day) return;
-                        setVisitDate(cell.iso);
-                        setCreateOpen(true);
-                      }}
-                      title={cell.day ? `Click to schedule a nurse visit or task on ${cell.iso}` : undefined}
-                      className={`min-h-[96px] rounded-xl p-1.5 transition ${
-                        cell.day
-                          ? "cursor-pointer bg-zinc-900 hover:ring-1 hover:ring-[#0ea5e9]/50"
-                          : "bg-transparent"
-                      }`}
-                    >
-                      {cell.day && (
-                        <>
-                          <div className="flex items-center justify-between">
-                            <span
-                              className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-semibold ${
-                                isToday
-                                  ? "bg-[#00bbff] text-black"
-                                  : "text-zinc-400"
-                              }`}
-                            >
-                              {cell.day}
-                            </span>
-                            <span className="text-[9px] text-zinc-600">+</span>
-                          </div>
-                          <div className="mt-1 space-y-1">
+              <div className="flex-1 overflow-y-auto">
+                <div className="grid grid-cols-7 border-l border-[#3e4850]">
+                  {monthCells.map((cell) => {
+                    const dayVisits = cell.day && !cell.outside
+                      ? filteredVisits.filter((v) => v.scheduled_date === cell.iso)
+                      : [];
+                    const isToday = cell.iso === todayIso;
+                    return (
+                      <div
+                        key={cell.iso}
+                        onClick={() => {
+                          if (!cell.day || cell.outside) return;
+                          setVisitDate(cell.iso);
+                          setCreateOpen(true);
+                        }}
+                        className={`min-h-[104px] border-b border-r border-[#3e4850] p-1.5 ${
+                          cell.outside
+                            ? "bg-[#0b0e12]/60"
+                            : "cursor-pointer bg-[#0b0e12] hover:bg-[#191c20]"
+                        }`}
+                      >
+                        {cell.day && (
+                          <>
+                            <div className="mb-1 flex items-center justify-between">
+                              <span
+                                className={`font-mono text-[11px] tabular-nums ${
+                                  cell.outside
+                                    ? "text-[#88929b]/50"
+                                    : isToday
+                                      ? "font-semibold text-[#7bd0ff]"
+                                      : "text-[#bec8d2]"
+                                }`}
+                              >
+                                {String(cell.day).padStart(2, "0")}
+                              </span>
+                              {isToday && !cell.outside && (
+                                <span className="border border-[#7bd0ff]/50 px-1 font-mono text-[9px] text-[#7bd0ff]">
+                                  TODAY
+                                </span>
+                              )}
+                            </div>
                             {dayVisits.map((v) => (
                               <button
                                 key={v.id}
@@ -518,23 +538,47 @@ export default function NurseCalendarView() {
                                   void loadCalendar();
                                 }}
                                 title={`${v.visit_type} · ${v.rn_name} (${v.scheduled_time})`}
-                                className={`block w-full truncate rounded-md px-1.5 py-0.5 text-left text-[10px] font-medium ${calendarStyleFor(v.visit_type, v.status)}`}
+                                className={`mb-1 block w-full border-l-2 bg-[#1d2024] p-1.5 text-left transition-colors hover:bg-[#272a2f] ${
+                                  v.status === "COMPLETED"
+                                    ? "border-l-[#4fdbc8]"
+                                    : v.status === "OVERDUE"
+                                      ? "border-l-[#ffb4ab]"
+                                      : "border-l-[#7bd0ff]"
+                                }`}
                               >
-                                {v.scheduled_time} {v.client_name.split(" ")[0]}
+                                <div className="flex items-center justify-between font-mono text-[10px] tabular-nums">
+                                  <span className="text-[#e1e2e8]">
+                                    {v.scheduled_time} · {initialsFor(v.client_name)}
+                                  </span>
+                                  <span
+                                    className={
+                                      v.status === "COMPLETED"
+                                        ? "text-[#4fdbc8]"
+                                        : v.status === "OVERDUE"
+                                          ? "text-[#ffb4ab]"
+                                          : "text-[#7bd0ff]"
+                                    }
+                                  >
+                                    {v.status === "REMINDER_SENT" ? "REMINDED" : v.status}
+                                  </span>
+                                </div>
+                                <div className="truncate font-mono text-[10px] text-[#88929b]">
+                                  {v.visit_type}
+                                </div>
                               </button>
                             ))}
-                          </div>
-                        </>
-                      )}
-                    </div>
-                  );
-                })}
+                          </>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             </>
           )}
 
           {viewMode === "week" && (
-            <div className="grid grid-cols-7 gap-2">
+            <div className="grid flex-1 grid-cols-7 overflow-y-auto">
               {weekDays.map((wd) => {
                 const dayVisits = filteredVisits.filter((v) => v.scheduled_date === wd.iso);
                 return (
@@ -544,12 +588,11 @@ export default function NurseCalendarView() {
                       setVisitDate(wd.iso);
                       setCreateOpen(true);
                     }}
-                    title={`Click to schedule on ${wd.iso}`}
-                    className="min-h-[420px] cursor-pointer rounded-xl bg-zinc-900 p-2 transition hover:ring-1 hover:ring-[#0ea5e9]/50"
+                    className="min-h-[420px] cursor-pointer border-r border-[#3e4850] bg-[#0b0e12] p-2 transition-colors last:border-r-0 hover:bg-[#191c20]"
                   >
                     <p
-                      className={`mb-2 text-center text-xs font-semibold ${
-                        wd.iso === todayIso ? "text-[#00bbff]" : "text-zinc-300"
+                      className={`mb-2 border-b border-[#3e4850] pb-1.5 text-center font-mono text-[11px] font-semibold tabular-nums ${
+                        wd.iso === todayIso ? "text-[#7bd0ff]" : "text-[#bec8d2]"
                       }`}
                     >
                       {wd.label}
@@ -558,10 +601,10 @@ export default function NurseCalendarView() {
                       {dayVisits.map((v) => (
                         <div
                           key={v.id}
-                          className={`rounded-lg p-2 text-[11px] ${calendarStyleFor(v.visit_type, v.status)}`}
+                          className={`border-l-2 bg-[#1d2024] p-2 text-[11px] ${calendarStyleFor(v.visit_type, v.status)}`}
                         >
-                          <p className="font-mono font-semibold">{v.scheduled_time}</p>
-                          <p className="font-semibold">{v.client_name}</p>
+                          <p className="font-mono font-semibold tabular-nums">{v.scheduled_time}</p>
+                          <p className="font-semibold text-[#e1e2e8]">{v.client_name}</p>
                           <p className="text-[10px] opacity-80">{v.visit_type}</p>
                         </div>
                       ))}
@@ -573,30 +616,28 @@ export default function NurseCalendarView() {
           )}
 
           {viewMode === "agenda" && (
-            <div className="space-y-2">
+            <div className="flex-1 space-y-2 overflow-y-auto p-3">
               {filteredVisits.map((v) => (
                 <div
                   key={v.id}
-                  className="flex items-center justify-between gap-3 rounded-xl bg-zinc-900 px-4 py-3 text-xs"
+                  className="flex items-center justify-between gap-3 border border-[#3e4850] bg-[#1d2024] px-4 py-3 text-xs"
                 >
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-[#00bbff]">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono tabular-nums text-[#7bd0ff]">
                         {v.scheduled_date} {v.scheduled_time}
                       </span>
-                      <span className="font-semibold text-zinc-100">
-                        {v.client_name}
-                      </span>
-                      <span className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ${calendarStyleFor(v.visit_type, v.status)}`}>
+                      <span className="font-semibold text-[#e1e2e8]">{v.client_name}</span>
+                      <span className={`border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase ${calendarStyleFor(v.visit_type, v.status)}`}>
                         {v.visit_type}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-[11px] text-zinc-400">
+                    <p className="mt-0.5 font-mono text-[11px] tabular-nums text-[#88929b]">
                       RN: {v.rn_name} · Status: {v.status}
                     </p>
                   </div>
                   {v.status === "COMPLETED" ? (
-                    <span className="inline-flex items-center gap-1 rounded-md bg-emerald-400/12 px-2 py-1 text-[11px] font-semibold text-emerald-400">
+                    <span className="inline-flex shrink-0 items-center gap-1 border border-[#4fdbc8]/40 bg-[#4fdbc8]/10 px-2 py-1 font-mono text-[11px] font-semibold text-[#4fdbc8]">
                       <CheckCircle2 className="h-3.5 w-3.5" />
                       Completed
                     </span>
@@ -608,7 +649,7 @@ export default function NurseCalendarView() {
                         pushToast(`Completed RN visit for ${v.client_name}`, "success");
                         void loadCalendar();
                       }}
-                      className="rounded-lg bg-zinc-800 px-3 py-1.5 font-medium text-zinc-200 hover:bg-zinc-700"
+                      className="shrink-0 border border-[#3e4850] bg-[#272a2f] px-3 py-1.5 font-medium text-[#e1e2e8] hover:border-[#7bd0ff]/60 hover:text-[#7bd0ff]"
                     >
                       Mark Complete
                     </button>
@@ -618,20 +659,145 @@ export default function NurseCalendarView() {
             </div>
           )}
         </section>
+
+        {/* Right Detail Panel */}
+        <aside className="hidden w-80 shrink-0 flex-col justify-between overflow-y-auto border-l border-[#3e4850] bg-[#191c20] xl:flex">
+          <div>
+            <div className="border-b border-[#3e4850] p-4">
+              {focusVisit ? (
+                <>
+                  <div className="mb-2 flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <h2 className="truncate text-base font-semibold tracking-tight text-[#e1e2e8]">
+                          {focusVisit.client_name}
+                        </h2>
+                        <span className="border border-[#3e4850] bg-[#272a2f] px-1.5 py-0.5 font-mono text-[10px] text-[#bec8d2]">
+                          {initialsFor(focusVisit.client_name)}
+                        </span>
+                      </div>
+                      <div className="mt-0.5 font-mono text-xs tabular-nums text-[#bec8d2]">
+                        {focusVisit.scheduled_date} · {focusVisit.scheduled_time}
+                      </div>
+                    </div>
+                    <span
+                      className={`shrink-0 border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase ${
+                        focusVisit.status === "COMPLETED"
+                          ? "border-[#4fdbc8] bg-[#4fdbc8]/10 text-[#4fdbc8]"
+                          : focusVisit.status === "OVERDUE"
+                            ? "border-[#ffb4ab] bg-[#93000a]/30 text-[#ffb4ab]"
+                            : "border-[#7bd0ff] bg-[#7bd0ff]/10 text-[#7bd0ff]"
+                      }`}
+                    >
+                      {focusVisit.status}
+                    </span>
+                  </div>
+                  <div className="mt-3 flex flex-col gap-1 border-t border-[#3e4850] pt-3 text-xs">
+                    <div className="flex justify-between gap-2">
+                      <span className="text-[#bec8d2]">Visit Type</span>
+                      <span className="truncate text-right font-medium text-[#e1e2e8]">{focusVisit.visit_type}</span>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <span className="text-[#bec8d2]">Assigned</span>
+                      <span className="truncate text-right font-medium text-[#7bd0ff]">{focusVisit.rn_name}</span>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <p className="font-mono text-[11px] text-[#88929b]">No visits in the current filter.</p>
+              )}
+            </div>
+
+            {focusVisit && (
+              <div className="border-b border-[#3e4850] p-4">
+                <div className="border border-[#3e4850] bg-[#1d2024] p-3">
+                  <div className="mb-2 flex items-center justify-between">
+                    <span className="font-mono text-[10px] tracking-widest text-[#88929b]">
+                      SUPERVISORY VISIT CLOCK
+                    </span>
+                    <span className="font-mono text-[11px] font-semibold tabular-nums text-[#7bd0ff]">
+                      Cadence {settings.default_cadence_days}d
+                    </span>
+                  </div>
+                  <div className="mb-3 h-1.5 w-full border border-[#3e4850] bg-[#0b0e12]">
+                    <div
+                      className={`h-full ${focusVisit.status === "OVERDUE" ? "bg-[#ffb4ab]" : focusVisit.status === "COMPLETED" ? "bg-[#4fdbc8]" : "bg-[#7bd0ff]"}`}
+                      style={{ width: `${focusClockPct}%` }}
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 font-mono text-[11px] tabular-nums">
+                    <div>
+                      <div className="text-[10px] text-[#88929b]">Scheduled</div>
+                      <div className="text-[#e1e2e8]">{focusVisit.scheduled_date}</div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] text-[#88929b]">Status</div>
+                      <div className="font-semibold text-[#e1e2e8]">{focusVisit.status}</div>
+                    </div>
+                  </div>
+                  <div className="mt-2.5 flex items-start gap-2 border-t border-[#3e4850] pt-2 text-[11px] text-[#bec8d2]">
+                    <span className="mt-0.5 inline-block h-1.5 w-1.5 shrink-0 bg-[#7bd0ff]" />
+                    <span>DHS 105.17(2)(b): supervisory RN visit required every 60 days.</span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div className="border-b border-[#3e4850] p-4">
+              <div className="mb-2 font-mono text-[10px] tracking-widest text-[#88929b]">
+                DHS 105.17 SUPERVISORY NOTES
+              </div>
+              <div className="min-h-[72px] border border-[#3e4850] bg-[#1d2024] p-2.5 text-xs leading-relaxed text-[#bec8d2]">
+                {focusVisit?.notes || "No supervisory notes recorded for this visit."}
+              </div>
+              <div className="mt-2 flex items-center justify-between border border-[#3e4850] bg-[#1d2024] p-2.5 text-xs">
+                <div>
+                  <div className="font-mono text-[10px] text-[#88929b]">REMINDER CHANNELS</div>
+                  <div className="mt-0.5 font-medium text-[#e1e2e8]">
+                    {settings.channels.join(" · ") || "Disabled"}
+                  </div>
+                </div>
+                <span className="border border-[#4fdbc8] bg-[#4fdbc8]/10 px-2 py-0.5 font-mono text-[10px] text-[#4fdbc8]">
+                  {settings.enabled ? "ENABLED" : "OFF"}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-2 border-t border-[#3e4850] bg-[#191c20] p-4">
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => void handleDispatchReminders()}
+              className="flex w-full items-center justify-center gap-2 bg-[#7bd0ff] py-2 text-xs font-semibold tracking-tight text-[#00354a] transition-colors hover:bg-[#a7e0ff] disabled:opacity-50"
+            >
+              <Send className="h-4 w-4" />
+              Dispatch Reminder Sweep
+            </button>
+            <button
+              type="button"
+              onClick={() => setCreateOpen(true)}
+              className="flex w-full items-center justify-center gap-2 border border-[#3e4850] bg-[#1d2024] py-2 text-xs font-medium tracking-tight text-[#e1e2e8] transition-colors hover:bg-[#272a2f]"
+            >
+              <Plus className="h-4 w-4 text-[#4fdbc8]" />
+              Schedule Another Visit
+            </button>
+          </div>
+        </aside>
       </div>
 
-      {/* Create Event Modal (Google Calendar style) */}
+      {/* Create Event Modal */}
       {createOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-          <div className="w-full max-w-md rounded-2xl bg-zinc-900 p-5 ring-1 ring-zinc-700">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-zinc-100">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0b0e12]/80 p-4">
+          <div className="w-full max-w-md border border-[#3e4850] bg-[#1d2024] p-5">
+            <div className="mb-3 flex items-center justify-between border-b border-[#3e4850] pb-3">
+              <h2 className="text-sm font-semibold tracking-tight text-[#e1e2e8]">
                 Schedule Clinical Nurse Visit
               </h2>
               <button
                 type="button"
                 onClick={() => setCreateOpen(false)}
-                className="text-zinc-400 hover:text-zinc-100"
+                className="border border-[#3e4850] bg-[#272a2f] p-1 text-[#bec8d2] hover:text-[#e1e2e8]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -640,7 +806,7 @@ export default function NurseCalendarView() {
               <select
                 value={clientId || (dashboard?.new_clients[0]?.id ?? "")}
                 onChange={(e) => setClientId(e.target.value)}
-                className="w-full rounded-xl bg-zinc-800 px-3 py-2 text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]"
+                className="w-full border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-[#e1e2e8] outline-none focus:border-[#7bd0ff]"
               >
                 {(dashboard?.new_clients ?? []).map((c) => (
                   <option key={c.id} value={c.id}>{c.name}</option>
@@ -649,7 +815,7 @@ export default function NurseCalendarView() {
               <select
                 value={visitType}
                 onChange={(e) => setVisitType(e.target.value)}
-                className="w-full rounded-xl bg-zinc-800 px-3 py-2 text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]"
+                className="w-full border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-[#e1e2e8] outline-none focus:border-[#7bd0ff]"
               >
                 {CALENDARS.map((c) => (
                   <option key={c.key} value={c.key}>{c.key}</option>
@@ -660,34 +826,34 @@ export default function NurseCalendarView() {
                 value={rnName}
                 onChange={(e) => setRnName(e.target.value)}
                 placeholder="Supervising RN"
-                className="w-full rounded-xl bg-zinc-800 px-3 py-2 text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]"
+                className="w-full border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-[#e1e2e8] outline-none focus:border-[#7bd0ff]"
               />
               <div className="grid grid-cols-2 gap-2">
                 <input
                   type="date"
                   value={visitDate}
                   onChange={(e) => setVisitDate(e.target.value)}
-                  className="rounded-xl bg-zinc-800 px-3 py-2 text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]"
+                  className="border border-[#3e4850] bg-[#0b0e12] px-3 py-2 font-mono tabular-nums text-[#e1e2e8] outline-none focus:border-[#7bd0ff]"
                 />
                 <input
                   type="time"
                   value={visitTime}
                   onChange={(e) => setVisitTime(e.target.value)}
-                  className="rounded-xl bg-zinc-800 px-3 py-2 text-zinc-100 outline-none focus:ring-1 focus:ring-[#00bbff]"
+                  className="border border-[#3e4850] bg-[#0b0e12] px-3 py-2 font-mono tabular-nums text-[#e1e2e8] outline-none focus:border-[#7bd0ff]"
                 />
               </div>
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setCreateOpen(false)}
-                  className="rounded-xl bg-zinc-800 px-3.5 py-2 text-zinc-300"
+                  className="border border-[#3e4850] bg-[#272a2f] px-3.5 py-2 text-[#bec8d2] hover:text-[#e1e2e8]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-xl bg-[#00bbff] px-4 py-2 font-semibold text-black hover:bg-[#33c9ff]"
+                  className="bg-[#7bd0ff] px-4 py-2 font-semibold text-[#00354a] hover:bg-[#a7e0ff]"
                 >
                   Save Event
                 </button>

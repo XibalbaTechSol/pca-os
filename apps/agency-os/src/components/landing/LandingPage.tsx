@@ -89,7 +89,7 @@ const PILLARS = [
     tag: "GOVERNED AI & PROVENANCE",
     title: "Nurse Rachel AI, Generative UI Studio & Integrity Protocol",
     description:
-      "Query across all 37 agency SQLite tables and 126 forms using the dedicated Generative UI Studio. Every Nurse Rachel AI action operates under an isolated Ed25519 DID, signing RFC 8785 BCC commitments inspected live in the simplified 2D Super-Cortex Provenance Telemetry view.",
+      "Query across all 37 agency data tables and 126 forms using the dedicated Generative UI Studio. Every Nurse Rachel AI action operates under an isolated Ed25519 DID, signing RFC 8785 BCC commitments inspected live in the simplified 2D Super-Cortex Provenance Telemetry view.",
     bullets: [
       "All-data Generative UI Studio with live interactive tables & KPIs",
       "Cryptographic Integrity Protocol guardrails (allow/deny policy packs)",
@@ -147,7 +147,7 @@ const MODULE_GROUPS = [
 
 export default function LandingPage({ onSignIn, onSignUp }: LandingPageProps) {
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-[#FAFAF8] text-[#0A1F3A]">
+    <div className="min-h-screen w-full overflow-x-hidden bg-[#0b0e12] text-[#e1e2e8]">
       {/* Top Navigation */}
       <header className="sticky top-0 z-40 border-b border-[#C9A84C]/25 bg-[#06101F]/95 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -162,7 +162,7 @@ export default function LandingPage({ onSignIn, onSignUp }: LandingPageProps) {
             <div>
               <p
                 className="text-base font-bold tracking-tight text-[#FAFAF8]"
-                style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                style={{ fontFamily: "'IBM Plex Sans', 'Inter', sans-serif" }}
               >
                 Heritage Health Services
               </p>
@@ -195,7 +195,7 @@ export default function LandingPage({ onSignIn, onSignUp }: LandingPageProps) {
             <button
               type="button"
               onClick={onSignUp}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#C9A84C] px-4 py-2 text-xs font-bold text-[#06101F] transition hover:bg-[#E6CFA0]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#C9A84C] px-4 py-2 text-xs font-bold text-[#06101F] transition hover:bg-[#a7e0ff]"
             >
               Create account
               <ArrowRight className="h-3.5 w-3.5" />
@@ -215,7 +215,7 @@ export default function LandingPage({ onSignIn, onSignUp }: LandingPageProps) {
               </div>
               <h1
                 className="mt-5 text-4xl font-bold leading-tight tracking-tight text-[#FAFAF8] sm:text-5xl lg:text-[3.25rem]"
-                style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                style={{ fontFamily: "'IBM Plex Sans', 'Inter', sans-serif" }}
               >
                 One Compliant Operating System for Your Personal Care Agency.
               </h1>
@@ -230,7 +230,7 @@ export default function LandingPage({ onSignIn, onSignUp }: LandingPageProps) {
                 <button
                   type="button"
                   onClick={onSignIn}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#C9A84C] px-6 py-3.5 text-sm font-bold text-[#06101F] transition hover:bg-[#E6CFA0]"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#C9A84C] px-6 py-3.5 text-sm font-bold text-[#06101F] transition hover:bg-[#a7e0ff]"
                 >
                   Sign In to Agency OS
                   <ArrowRight className="h-4 w-4" />
@@ -262,7 +262,7 @@ export default function LandingPage({ onSignIn, onSignUp }: LandingPageProps) {
 
             {/* Right Architectural Summary Card */}
             <div className="lg:col-span-5">
-              <div className="rounded-2xl border border-[#C9A84C]/35 bg-[#0A1F3A] p-6 shadow-2xl">
+              <div className="rounded-2xl border border-[#C9A84C]/35 bg-[#0A1F3A] p-6 ">
                 <div className="flex items-center justify-between border-b border-[#C9A84C]/20 pb-4">
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#C9A84C]">
@@ -270,7 +270,7 @@ export default function LandingPage({ onSignIn, onSignUp }: LandingPageProps) {
                     </p>
                     <h2
                       className="mt-1 text-lg font-bold text-[#FAFAF8]"
-                      style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                      style={{ fontFamily: "'IBM Plex Sans', 'Inter', sans-serif" }}
                     >
                       End-to-End Agency Lifecycle
                     </h2>
@@ -334,7 +334,7 @@ export default function LandingPage({ onSignIn, onSignUp }: LandingPageProps) {
               <div key={s.label} className="rounded-xl border border-white/10 bg-[#0A1F3A]/60 p-4">
                 <p
                   className="text-2xl font-bold text-[#E6CFA0] sm:text-3xl"
-                  style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                  style={{ fontFamily: "'IBM Plex Sans', 'Inter', sans-serif" }}
                 >
                   {s.value}
                 </p>
@@ -352,8 +352,8 @@ export default function LandingPage({ onSignIn, onSignUp }: LandingPageProps) {
             WHAT PERSONAL CARE AGENCY OS OFFERS
           </p>
           <h2
-            className="mt-2 text-3xl font-bold tracking-tight text-[#0A1F3A] sm:text-4xl"
-            style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+            className="mt-2 text-3xl font-bold tracking-tight text-[#e1e2e8] sm:text-4xl"
+            style={{ fontFamily: "'IBM Plex Sans', 'Inter', sans-serif" }}
           >
             Built specifically for Wisconsin Medicaid Personal Care operations.
           </h2>
@@ -370,7 +370,7 @@ export default function LandingPage({ onSignIn, onSignUp }: LandingPageProps) {
             return (
               <article
                 key={pillar.title}
-                className="flex flex-col rounded-2xl border border-[#0A1F3A]/12 bg-white p-6 shadow-sm transition hover:border-[#C9A84C]/70"
+                className="flex flex-col rounded-2xl border border-[#3e4850] bg-[#1d2024] p-6  transition hover:border-[#C9A84C]/70"
               >
                 <div className="flex items-center justify-between">
                   <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0A1F3A] text-[#E6CFA0]">
@@ -381,8 +381,8 @@ export default function LandingPage({ onSignIn, onSignUp }: LandingPageProps) {
                   </span>
                 </div>
                 <h3
-                  className="mt-4 text-lg font-bold text-[#0A1F3A]"
-                  style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                  className="mt-4 text-lg font-bold text-[#e1e2e8]"
+                  style={{ fontFamily: "'IBM Plex Sans', 'Inter', sans-serif" }}
                 >
                   {pillar.title}
                 </h3>
@@ -402,7 +402,7 @@ export default function LandingPage({ onSignIn, onSignUp }: LandingPageProps) {
       </section>
 
       {/* Complete 32-Module Architecture */}
-      <section id="modules" className="border-y border-[#0A1F3A]/10 bg-[#F3EFE6]/70 py-20">
+      <section id="modules" className="border-y border-[#3e4850] bg-[#111418] py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-2xl">
@@ -410,8 +410,8 @@ export default function LandingPage({ onSignIn, onSignUp }: LandingPageProps) {
                 COMPLETE SYSTEM INVENTORY
               </p>
               <h2
-                className="mt-2 text-3xl font-bold text-[#0A1F3A]"
-                style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                className="mt-2 text-3xl font-bold text-[#e1e2e8]"
+                style={{ fontFamily: "'IBM Plex Sans', 'Inter', sans-serif" }}
               >
                 Every workspace your agency needs—under one login.
               </h2>
@@ -430,9 +430,9 @@ export default function LandingPage({ onSignIn, onSignUp }: LandingPageProps) {
             {MODULE_GROUPS.map((group) => (
               <div
                 key={group.title}
-                className="rounded-2xl border border-[#0A1F3A]/12 bg-white p-5"
+                className="rounded-2xl border border-[#3e4850] bg-[#1d2024] p-5"
               >
-                <h3 className="border-b border-slate-100 pb-3 text-sm font-bold text-[#0A1F3A]">
+                <h3 className="border-b border-slate-100 pb-3 text-sm font-bold text-[#e1e2e8]">
                   {group.title}
                 </h3>
                 <ul className="mt-3.5 space-y-2.5 text-xs text-slate-700">
@@ -460,13 +460,13 @@ export default function LandingPage({ onSignIn, onSignUp }: LandingPageProps) {
               </div>
               <h2
                 className="mt-4 text-3xl font-bold text-[#FAFAF8]"
-                style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                style={{ fontFamily: "'IBM Plex Sans', 'Inter', sans-serif" }}
               >
                 Built for HIPAA audits, DQA surveys, and verifiable AI safety.
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-[#CBD5E1]">
                 Sign in with Google, GitHub, or agency email credentials backed by signed{" "}
-                <code className="rounded bg-white/10 px-1.5 py-0.5 text-xs text-[#E6CFA0]">
+                <code className="rounded bg-[#1d2024]/10 px-1.5 py-0.5 text-xs text-[#E6CFA0]">
                   HttpOnly
                 </code>{" "}
                 session cookies and role-based permissions. Every AI clinical query, CMS-485
@@ -497,7 +497,7 @@ export default function LandingPage({ onSignIn, onSignUp }: LandingPageProps) {
               </p>
               <h3
                 className="text-2xl font-bold text-[#FAFAF8]"
-                style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                style={{ fontFamily: "'IBM Plex Sans', 'Inter', sans-serif" }}
               >
                 Access Heritage Health Services OS
               </h3>
@@ -509,7 +509,7 @@ export default function LandingPage({ onSignIn, onSignUp }: LandingPageProps) {
                 <button
                   type="button"
                   onClick={onSignIn}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#C9A84C] px-5 py-3 text-sm font-bold text-[#06101F] transition hover:bg-[#E6CFA0]"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#C9A84C] px-5 py-3 text-sm font-bold text-[#06101F] transition hover:bg-[#a7e0ff]"
                 >
                   Sign In to Workspace
                   <ArrowRight className="h-4 w-4" />
@@ -528,11 +528,11 @@ export default function LandingPage({ onSignIn, onSignUp }: LandingPageProps) {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-[#0A1F3A]/10 bg-white py-8">
+      <footer className="border-t border-[#3e4850] bg-[#1d2024] py-8">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 text-xs text-slate-500 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2.5">
             <img src="/logo-header-dark.png" alt="Heritage Health" className="h-6 w-6 object-contain" />
-            <span className="font-semibold text-[#0A1F3A]">
+            <span className="font-semibold text-[#e1e2e8]">
               Heritage Health Services LLC · Personal Care Agency OS
             </span>
           </div>

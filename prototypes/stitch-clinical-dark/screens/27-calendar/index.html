@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Nurse Visits Calendar — Personal Care Agency OS</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary-fixed": "#00201c",
+            "on-tertiary": "#233143",
+            "surface-container-low": "#191c20",
+            "background": "#111418",
+            "surface-container-highest": "#32353a",
+            "on-tertiary-fixed-variant": "#39485a",
+            "surface-dim": "#111418",
+            "surface-container-lowest": "#0b0e12",
+            "tertiary-container": "#8e9db2",
+            "outline": "#88929b",
+            "on-secondary-fixed-variant": "#005048",
+            "primary-fixed-dim": "#7bd0ff",
+            "tertiary": "#b9c8de",
+            "surface-container": "#1d2024",
+            "on-surface": "#e1e2e8",
+            "inverse-surface": "#e1e2e8",
+            "on-error-container": "#ffdad6",
+            "on-tertiary-container": "#263446",
+            "surface-bright": "#36393e",
+            "secondary-fixed-dim": "#4fdbc8",
+            "secondary-fixed": "#71f8e4",
+            "inverse-on-surface": "#2e3135",
+            "inverse-primary": "#00668a",
+            "on-error": "#690005",
+            "error-container": "#93000a",
+            "on-tertiary-fixed": "#0d1c2d",
+            "primary-fixed": "#c4e7ff",
+            "surface-container-high": "#272a2f",
+            "on-secondary-container": "#003f38",
+            "on-surface-variant": "#bec8d2",
+            "surface-tint": "#7bd0ff",
+            "error": "#ffb4ab",
+            "outline-variant": "#3e4850",
+            "secondary": "#4fdbc8",
+            "on-primary-container": "#00374d",
+            "on-primary-fixed-variant": "#004c69",
+            "surface-variant": "#32353a",
+            "on-secondary": "#003731",
+            "surface": "#111418",
+            "secondary-container": "#04b4a2",
+            "primary-container": "#00a7e0",
+            "on-primary-fixed": "#001e2c",
+            "on-background": "#e1e2e8",
+            "tertiary-fixed": "#d4e4fa",
+            "on-primary": "#00354a",
+            "tertiary-fixed-dim": "#b9c8de",
+            "primary": "#7bd0ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "IBM Plex Sans"
+            ],
+            "display": [
+              "IBM Plex Sans"
+            ],
+            "body": [
+              "Inter"
+            ],
+            "label": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+      font-size: 18px;
+      line-height: 1;
+      vertical-align: middle;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0e12;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3e4850;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #88929b;
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary overflow-hidden">
+<!-- Left Navigation Rail (Fixed 256px / w-64) -->
+<aside class="fixed top-0 left-0 h-screen w-64 bg-surface-container-low border-r border-outline-variant flex flex-col justify-between z-40 rounded-none shadow-none">
+<div class="flex flex-col overflow-y-auto">
+<!-- Brand Header -->
+<div class="h-14 px-4 border-b border-outline-variant flex items-center gap-3 shrink-0">
+<div class="w-7 h-7 bg-primary/10 border border-primary flex items-center justify-center shrink-0 rounded-none">
+<div class="w-2.5 h-2.5 bg-primary rounded-none"></div>
+</div>
+<div class="min-w-0">
+<div class="font-headline font-semibold text-sm text-on-surface tracking-tight truncate">Personal Care Agency OS</div>
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums truncate">WI-PCA-44910 · Port 7001</div>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav class="py-3 flex flex-col gap-0.5">
+<div class="px-4 pt-1 pb-1.5 font-label text-[10px] tracking-widest text-outline">CLINICAL &amp; CARE</div>
+<a class="flex items-center gap-3 px-4 py-2 text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="assignment_ind">assignment_ind</span>
+<span class="truncate">Referrals &amp; Prior Auth</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-2 text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="groups">groups</span>
+<span class="truncate">Client Roster</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-2 text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="medical_services">medical_services</span>
+<span class="truncate">Care Plans &amp; e-MAR</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-2 text-sm border-l-2 border-primary bg-surface-container-high text-on-surface font-medium transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-primary" data-icon="schedule">schedule</span>
+<span class="truncate">EVV &amp; Scheduling</span>
+</a>
+<div class="px-4 pt-4 pb-1.5 font-label text-[10px] tracking-widest text-outline">COMMUNICATIONS</div>
+<a class="flex items-center gap-3 px-4 py-2 text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="chat">chat</span>
+<span class="truncate">Secure Messaging</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-2 text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="fax">fax</span>
+<span class="truncate">Fax &amp; Documents</span>
+</a>
+<div class="px-4 pt-4 pb-1.5 font-label text-[10px] tracking-widest text-outline">OPERATIONS &amp; COMPLIANCE</div>
+<a class="flex items-center gap-3 px-4 py-2 text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="verified_user">verified_user</span>
+<span class="truncate">Compliance &amp; DHS 105.17</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-2 text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="receipt_long">receipt_long</span>
+<span class="truncate">Billing &amp; X12 EDI</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-2 text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="security">security</span>
+<span class="truncate">Audit &amp; Hermes Log</span>
+</a>
+</nav>
+</div>
+<!-- Bottom Pinned Dock -->
+<div class="border-t border-outline-variant bg-surface-container-low shrink-0">
+<div class="px-4 py-2.5 border-b border-outline-variant flex items-center justify-between hover:bg-surface-container-high cursor-pointer transition-colors duration-150">
+<span class="font-label text-[11px] text-primary">Switch App · Agency Desktop :7001</span>
+<span class="material-symbols-outlined text-primary text-sm" data-icon="swap_horiz">swap_horiz</span>
+</div>
+<div class="px-4 py-3 flex items-center gap-2.5">
+<span class="material-symbols-outlined text-secondary" data-icon="account_circle">account_circle</span>
+<div class="min-w-0">
+<div class="text-xs font-medium text-on-surface truncate">Patricia Nolan, RN, BSN · Supervising RN</div>
+</div>
+</div>
+</div>
+</aside>
+<!-- Top Clinical Header Bar -->
+<header class="fixed top-0 left-64 right-0 h-14 bg-surface-container-low border-b border-outline-variant flex items-center justify-between px-5 z-30 rounded-none shadow-none">
+<div class="flex items-center gap-3 min-w-0">
+<span class="material-symbols-outlined text-primary" data-icon="calendar_month">calendar_month</span>
+<h1 class="font-headline font-semibold text-base text-on-surface tracking-tight truncate">
+        EVV &amp; Scheduling <span class="text-outline mx-1">/</span> Nurse Visits Calendar
+      </h1>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<div class="px-2.5 py-1 border border-secondary bg-secondary/10 text-secondary font-label text-xs tabular-nums rounded-none flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 bg-secondary inline-block"></span>
+        Hermes-HIPAA · AIS 0.98 (GREEN)
+      </div>
+<button class="p-1.5 border border-outline-variant bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150 rounded-none" title="Settings" type="button">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+<button class="px-3 py-1.5 bg-primary text-on-primary font-headline font-semibold text-xs tracking-tight hover:bg-primary-fixed transition-colors duration-150 rounded-none flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-sm" data-icon="add">add</span>
+<span>+ Schedule Visit</span>
+</button>
+</div>
+</header>
+<!-- Main Three-Column Workspace -->
+<main class="fixed top-14 left-64 right-0 bottom-0 flex bg-surface-container-lowest overflow-hidden">
+<!-- 1. Left Filter Rail (~224px) -->
+<section class="w-56 shrink-0 border-r border-outline-variant bg-surface-container-low flex flex-col overflow-y-auto">
+<!-- Month Selector -->
+<div class="p-4 border-b border-outline-variant">
+<div class="flex items-center justify-between mb-2.5">
+<button aria-label="Previous Month" class="p-1 border border-outline-variant bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface rounded-none" type="button">
+<span class="material-symbols-outlined text-sm" data-icon="chevron_left">chevron_left</span>
+</button>
+<span class="font-headline font-semibold text-sm text-on-surface tracking-tight">December 2026</span>
+<button aria-label="Next Month" class="p-1 border border-outline-variant bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface rounded-none" type="button">
+<span class="material-symbols-outlined text-sm" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+<button class="w-full py-1.5 border border-outline-variant bg-surface-container hover:bg-surface-container-high text-xs font-label text-on-surface transition-colors duration-150 rounded-none" type="button">
+          Today (Dec 20)
+        </button>
+</div>
+<!-- Nurse Filter -->
+<div class="p-4 border-b border-outline-variant">
+<div class="font-label text-[10px] tracking-widest text-outline mb-2.5">NURSE / CLINICIAN</div>
+<div class="flex flex-col gap-2 text-xs">
+<label class="flex items-center justify-between cursor-pointer text-on-surface">
+<span class="flex items-center gap-2">
+<input checked="" class="w-3.5 h-3.5 rounded-none border-outline-variant bg-surface-container text-primary focus:ring-0 focus:ring-offset-0" type="checkbox"/>
+<span>All Nurses</span>
+</span>
+<span class="font-label text-on-surface-variant tabular-nums">18</span>
+</label>
+<label class="flex items-center justify-between cursor-pointer text-on-surface-variant hover:text-on-surface">
+<span class="flex items-center gap-2">
+<input checked="" class="w-3.5 h-3.5 rounded-none border-outline-variant bg-surface-container text-primary focus:ring-0 focus:ring-offset-0" type="checkbox"/>
+<span>Patricia Nolan, RN</span>
+</span>
+<span class="font-label tabular-nums">8</span>
+</label>
+<label class="flex items-center justify-between cursor-pointer text-on-surface-variant hover:text-on-surface">
+<span class="flex items-center gap-2">
+<input checked="" class="w-3.5 h-3.5 rounded-none border-outline-variant bg-surface-container text-primary focus:ring-0 focus:ring-offset-0" type="checkbox"/>
+<span>Marcus Vance, RN</span>
+</span>
+<span class="font-label tabular-nums">6</span>
+</label>
+<label class="flex items-center justify-between cursor-pointer text-on-surface-variant hover:text-on-surface">
+<span class="flex items-center gap-2">
+<input checked="" class="w-3.5 h-3.5 rounded-none border-outline-variant bg-surface-container text-primary focus:ring-0 focus:ring-offset-0" type="checkbox"/>
+<span>Elena Rostova, LPN</span>
+</span>
+<span class="font-label tabular-nums">4</span>
+</label>
+</div>
+</div>
+<!-- Visit Type Filter -->
+<div class="p-4 border-b border-outline-variant">
+<div class="font-label text-[10px] tracking-widest text-outline mb-2.5">VISIT TYPE</div>
+<div class="flex flex-col gap-2 text-xs">
+<label class="flex items-center gap-2 cursor-pointer text-on-surface">
+<input checked="" class="w-3.5 h-3.5 rounded-none border-outline-variant bg-surface-container text-primary focus:ring-0 focus:ring-offset-0" type="checkbox"/>
+<span>60-Day RN Supervisory</span>
+</label>
+<label class="flex items-center gap-2 cursor-pointer text-on-surface-variant hover:text-on-surface">
+<input checked="" class="w-3.5 h-3.5 rounded-none border-outline-variant bg-surface-container text-primary focus:ring-0 focus:ring-offset-0" type="checkbox"/>
+<span>Initial RN Assessment</span>
+</label>
+<label class="flex items-center gap-2 cursor-pointer text-on-surface-variant hover:text-on-surface">
+<input checked="" class="w-3.5 h-3.5 rounded-none border-outline-variant bg-surface-container text-primary focus:ring-0 focus:ring-offset-0" type="checkbox"/>
+<span>PCW Shift (T1019)</span>
+</label>
+<label class="flex items-center gap-2 cursor-pointer text-on-surface-variant hover:text-on-surface">
+<input checked="" class="w-3.5 h-3.5 rounded-none border-outline-variant bg-surface-container text-primary focus:ring-0 focus:ring-offset-0" type="checkbox"/>
+<span>Telehealth Co-Visit</span>
+</label>
+</div>
+</div>
+<!-- Status Filter -->
+<div class="p-4">
+<div class="font-label text-[10px] tracking-widest text-outline mb-2.5">STATUS</div>
+<div class="flex flex-col gap-2 text-xs">
+<label class="flex items-center justify-between cursor-pointer text-on-surface-variant hover:text-on-surface">
+<span class="flex items-center gap-2">
+<input checked="" class="status-filter w-3.5 h-3.5 rounded-none border-outline-variant bg-surface-container text-secondary focus:ring-0 focus:ring-offset-0" data-status="COMPLETED" type="checkbox"/>
+<span class="w-2 h-2 bg-secondary inline-block"></span>
+<span>Completed</span>
+</span>
+<span class="font-label text-secondary tabular-nums">9</span>
+</label>
+<label class="flex items-center justify-between cursor-pointer text-on-surface-variant hover:text-on-surface">
+<span class="flex items-center gap-2">
+<input checked="" class="status-filter w-3.5 h-3.5 rounded-none border-outline-variant bg-surface-container text-primary focus:ring-0 focus:ring-offset-0" data-status="PENDING" type="checkbox"/>
+<span class="w-2 h-2 bg-primary inline-block"></span>
+<span>Pending</span>
+</span>
+<span class="font-label text-primary tabular-nums">6</span>
+</label>
+<label class="flex items-center justify-between cursor-pointer text-on-surface-variant hover:text-on-surface">
+<span class="flex items-center gap-2">
+<input checked="" class="status-filter w-3.5 h-3.5 rounded-none border-outline-variant bg-surface-container text-error focus:ring-0 focus:ring-offset-0" data-status="LATE" type="checkbox"/>
+<span class="w-2 h-2 bg-error inline-block"></span>
+<span>Late</span>
+</span>
+<span class="font-label text-error tabular-nums">3</span>
+</label>
+</div>
+</div>
+</section>
+<!-- 2. Center Month Grid Calendar -->
+<section class="flex-1 flex flex-col min-w-0 bg-surface-container-lowest overflow-hidden">
+<!-- Day of Week Header -->
+<div class="grid grid-cols-7 border-b border-outline-variant bg-surface-container-low shrink-0">
+<div class="px-2.5 py-2 font-label text-[11px] text-outline border-r border-outline-variant">SUN</div>
+<div class="px-2.5 py-2 font-label text-[11px] text-outline border-r border-outline-variant">MON</div>
+<div class="px-2.5 py-2 font-label text-[11px] text-outline border-r border-outline-variant">TUE</div>
+<div class="px-2.5 py-2 font-label text-[11px] text-outline border-r border-outline-variant">WED</div>
+<div class="px-2.5 py-2 font-label text-[11px] text-outline border-r border-outline-variant">THU</div>
+<div class="px-2.5 py-2 font-label text-[11px] text-outline border-r border-outline-variant">FRI</div>
+<div class="px-2.5 py-2 font-label text-[11px] text-outline">SAT</div>
+</div>
+<!-- 5-Row Month Grid (Dec 2026) -->
+<div class="flex-1 grid grid-cols-7 grid-rows-5 overflow-y-auto">
+<!-- Row 1: Nov 29 - Dec 5 -->
+<div class="border-r border-b border-outline-variant p-1.5 bg-surface-container-lowest/60">
+<div class="font-label text-[11px] text-outline/50 tabular-nums mb-1">29</div>
+</div>
+<div class="border-r border-b border-outline-variant p-1.5 bg-surface-container-lowest/60">
+<div class="font-label text-[11px] text-outline/50 tabular-nums mb-1">30</div>
+</div>
+<div class="border-r border-b border-outline-variant p-1.5 bg-surface-container-lowest">
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums mb-1">01</div>
+<div class="visit-card cursor-pointer p-1.5 mb-1 border border-outline-variant bg-surface-container hover:bg-surface-container-high rounded-none" data-client="Evelyn Jenkins" data-clock="Day 14 / 60 · COMPLIANT" data-deadline="2027-01-30" data-initials="EJ" data-last="2026-12-01" data-mid="4490881203" data-nurse="Patricia Nolan, RN, BSN" data-payer="MyChoice" data-status="COMPLETED" data-type="60-Day RN Supervisory Visit">
+<div class="flex items-center justify-between font-label text-[10px] tabular-nums">
+<span class="text-on-surface">08:30 · EJ</span>
+<span class="text-secondary">COMPLETED</span>
+</div>
+<div class="font-label text-[10px] text-on-surface-variant truncate">MyChoice</div>
+</div>
+</div>
+<div class="border-r border-b border-outline-variant p-1.5 bg-surface-container-lowest">
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums mb-1">02</div>
+</div>
+<div class="border-r border-b border-outline-variant p-1.5 bg-surface-container-lowest">
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums mb-1">03</div>
+<div class="visit-card cursor-pointer p-1.5 mb-1 border border-outline-variant bg-surface-container hover:bg-surface-container-high rounded-none" data-client="Marcus Delgado" data-clock="Day 08 / 60 · COMPLIANT" data-deadline="2027-02-01" data-initials="MD" data-last="2026-12-03" data-mid="4490553190" data-nurse="Marcus Vance, RN" data-payer="Inclusa" data-status="COMPLETED" data-type="Initial RN Assessment">
+<div class="flex items-center justify-between font-label text-[10px] tabular-nums">
+<span class="text-on-surface">10:00 · MD</span>
+<span class="text-secondary">COMPLETED</span>
+</div>
+<div class="font-label text-[10px] text-on-surface-variant truncate">Inclusa</div>
+</div>
+</div>
+<div class="border-r border-b border-outline-variant p-1.5 bg-surface-container-lowest">
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums mb-1">04</div>
+</div>
+<div class="border-b border-outline-variant p-1.5 bg-surface-container-lowest">
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums mb-1">05</div>
+</div>
+<!-- Row 2: Dec 6 - Dec 12 -->
+<div class="border-r border-b border-outline-variant p-1.5 bg-surface-container-lowest">
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums mb-1">06</div>
+</div>
+<div class="border-r border-b border-outline-variant p-1.5 bg-surface-container-lowest">
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums mb-1">07</div>
+<div class="visit-card cursor-pointer p-1.5 mb-1 border border-outline-variant bg-surface-container hover:bg-surface-container-high rounded-none" data-client="Eleanor Vance" data-clock="Day 22 / 60 · COMPLIANT" data-deadline="2027-02-05" data-initials="EB" data-last="2026-12-07" data-mid="4490334102" data-nurse="Patricia Nolan, RN, BSN" data-payer="FH FFS" data-status="COMPLETED" data-type="60-Day RN Supervisory Visit">
+<div class="flex items-center justify-between font-label text-[10px] tabular-nums">
+<span class="text-on-surface">09:00 · EB</span>
+<span class="text-secondary">COMPLETED</span>
+</div>
+<div class="font-label text-[10px] text-on-surface-variant truncate">FH FFS</div>
+</div>
+</div>
+<div class="border-r border-b border-outline-variant p-1.5 bg-surface-container-lowest">
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums mb-1">08</div>
+</div>
+<div class="border-r border-b border-outline-variant p-1.5 bg-surface-container-lowest">
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums mb-1">09</div>
+<div class="visit-card cursor-pointer p-1.5 mb-1 border border-outline-variant bg-surface-container hover:bg-surface-container-high rounded-none" data-client="Walter Novak" data-clock="Day 31 / 60 · COMPLIANT" data-deadline="2027-02-07" data-initials="WN" data-last="2026-12-09" data-mid="4490772811" data-nurse="Elena Rostova, LPN" data-payer="Lakeland" data-status="COMPLETED" data-type="Telehealth Co-Visit">
+<div class="flex items-center justify-between font-label text-[10px] tabular-nums">
+<span class="text-on-surface">13:30 · WN</span>
+<span class="text-secondary">COMPLETED</span>
+</div>
+<div class="font-label text-[10px] text-on-surface-variant truncate">Lakeland</div>
+</div>
+</div>
+<div class="border-r border-b border-outline-variant p-1.5 bg-surface-container-lowest">
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums mb-1">10</div>
+</div>
+<div class="border-r border-b border-outline-variant p-1.5 bg-surface-container-lowest">
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums mb-1">11</div>
+<div class="visit-card cursor-pointer p-1.5 mb-1 border border-outline-variant bg-surface-container hover:bg-surface-container-high rounded-none" data-client="Gloria Sanchez" data-clock="Day 19 / 60 · COMPLIANT" data-deadline="2027-02-09" data-initials="GS" data-last="2026-12-11" data-mid="4490619044" data-nurse="Marcus Vance, RN" data-payer="MyChoice" data-status="COMPLETED" data-type="PCW Shift (T1019)">
+<div class="flex items-center justify-between font-label text-[10px] tabular-nums">
+<span class="text-on-surface">11:00 · GS</span>
+<span class="text-secondary">COMPLETED</span>
+</div>
+<div class="font-label text-[10px] text-on-surface-variant truncate">MyChoice</div>
+</div>
+</div>
+<div class="border-b border-outline-variant p-1.5 bg-surface-container-lowest">
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums mb-1">12</div>
+</div>
+<!-- Row 3: Dec 13 - Dec 19 -->
+<div class="border-r border-b border-outline-variant p-1.5 bg-surface-container-lowest">
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums mb-1">13</div>
+</div>
+<div class="border-r border-b border-outline-variant p-1.5 bg-surface-container-lowest">
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums mb-1">14</div>
+<div class="visit-card cursor-pointer p-1.5 mb-1 border border-outline-variant bg-surface-container hover:bg-surface-container-high rounded-none" data-client="Evelyn Jenkins" data-clock="Day 27 / 60 · COMPLIANT" data-deadline="2027-02-12" data-initials="EJ" data-last="2026-12-14" data-mid="4490881203" data-nurse="Patricia Nolan, RN, BSN" data-payer="MyChoice" data-status="COMPLETED" data-type="60-Day RN Supervisory Visit">
+<div class="flex items-center justify-between font-label text-[10px] tabular-nums">
+<span class="text-on-surface">08:30 · EJ</span>
+<span class="text-secondary">COMPLETED</span>
+</div>
+<div class="font-label text-[10px] text-on-surface-variant truncate">MyChoice</div>
+</div>
+</div>
+<div class="border-r border-b border-outline-variant p-1.5 bg-surface-container-lowest">
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums mb-1">15</div>
+</div>
+<div class="border-r border-b border-outline-variant p-1.5 bg-surface-container-lowest">
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums mb-1">16</div>
+<div class="visit-card cursor-pointer p-1.5 mb-1 border border-outline-variant bg-surface-container hover:bg-surface-container-high rounded-none" data-client="Marcus Delgado" data-clock="Day 58 / 60 · T-48H" data-deadline="2026-12-18" data-initials="MD" data-last="2026-10-19" data-mid="4490553190" data-nurse="Marcus Vance, RN" data-payer="Inclusa" data-status="LATE" data-type="60-Day RN Supervisory Visit">
+<div class="flex items-center justify-between font-label text-[10px] tabular-nums">
+<span class="text-on-surface">14:00 · MD</span>
+<span class="text-error">LATE</span>
+</div>
+<div class="font-label text-[10px] text-on-surface-variant truncate">Inclusa</div>
+</div>
+</div>
+<div class="border-r border-b border-outline-variant p-1.5 bg-surface-container-lowest">
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums mb-1">17</div>
+</div>
+<div class="border-r border-b border-outline-variant p-1.5 bg-surface-container-lowest">
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums mb-1">18</div>
+<div class="visit-card cursor-pointer p-1.5 mb-1 border border-outline-variant bg-surface-container hover:bg-surface-container-high rounded-none" data-client="Gloria Sanchez" data-clock="Day 41 / 60 · COMPLIANT" data-deadline="2027-02-16" data-initials="GS" data-last="2026-12-18" data-mid="4490619044" data-nurse="Elena Rostova, LPN" data-payer="Lakeland" data-status="COMPLETED" data-type="Telehealth Co-Visit">
+<div class="flex items-center justify-between font-label text-[10px] tabular-nums">
+<span class="text-on-surface">09:30 · GS</span>
+<span class="text-secondary">COMPLETED</span>
+</div>
+<div class="font-label text-[10px] text-on-surface-variant truncate">Lakeland</div>
+</div>
+</div>
+<div class="border-b border-outline-variant p-1.5 bg-surface-container-lowest">
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums mb-1">19</div>
+</div>
+<!-- Row 4: Dec 20 (TODAY) - Dec 26 -->
+<div class="border-r border-b border-outline-variant p-1.5 bg-surface-container-low/50">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label text-[11px] text-primary font-semibold tabular-nums">20</span>
+<span class="font-label text-[9px] text-primary px-1 border border-primary/50">TODAY</span>
+</div>
+<!-- Selected Visit Card -->
+<div class="visit-card selected-visit cursor-pointer p-1.5 mb-1 border border-primary bg-surface-container-high rounded-none" data-client="Arthur Kowalski" data-clock="Day 59 / 60 · T-24H LOCKOUT" data-deadline="2026-12-21" data-initials="AK" data-last="2026-10-22" data-mid="4490112940" data-nurse="Patricia Nolan, RN, BSN" data-payer="ForwardHealth FFS" data-status="LATE" data-type="60-Day RN Supervisory Visit">
+<div class="flex items-center justify-between font-label text-[10px] tabular-nums">
+<span class="text-on-surface font-semibold">10:00 · AK</span>
+<span class="text-error font-semibold">LATE</span>
+</div>
+<div class="font-label text-[10px] text-on-surface-variant truncate">FH FFS</div>
+</div>
+<div class="visit-card cursor-pointer p-1.5 mb-1 border border-outline-variant bg-surface-container hover:bg-surface-container-high rounded-none" data-client="Walter Novak" data-clock="Day 42 / 60 · ON TRACK" data-deadline="2027-01-07" data-initials="WN" data-last="2026-11-08" data-mid="4490772811" data-nurse="Patricia Nolan, RN, BSN" data-payer="Lakeland" data-status="PENDING" data-type="Telehealth Co-Visit">
+<div class="flex items-center justify-between font-label text-[10px] tabular-nums">
+<span class="text-on-surface">13:30 · WN</span>
+<span class="text-primary">PENDING</span>
+</div>
+<div class="font-label text-[10px] text-on-surface-variant truncate">Lakeland</div>
+</div>
+</div>
+<div class="border-r border-b border-outline-variant p-1.5 bg-surface-container-lowest">
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums mb-1">21</div>
+<div class="visit-card cursor-pointer p-1.5 mb-1 border border-outline-variant bg-surface-container hover:bg-surface-container-high rounded-none" data-client="Eleanor Vance" data-clock="Day 48 / 60 · ON TRACK" data-deadline="2027-01-02" data-initials="EB" data-last="2026-11-03" data-mid="4490334102" data-nurse="Marcus Vance, RN" data-payer="FH FFS" data-status="PENDING" data-type="60-Day RN Supervisory Visit">
+<div class="flex items-center justify-between font-label text-[10px] tabular-nums">
+<span class="text-on-surface">09:00 · EB</span>
+<span class="text-primary">PENDING</span>
+</div>
+<div class="font-label text-[10px] text-on-surface-variant truncate">FH FFS</div>
+</div>
+</div>
+<div class="border-r border-b border-outline-variant p-1.5 bg-surface-container-lowest">
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums mb-1">22</div>
+</div>
+<div class="border-r border-b border-outline-variant p-1.5 bg-surface-container-lowest">
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums mb-1">23</div>
+<div class="visit-card cursor-pointer p-1.5 mb-1 border border-outline-variant bg-surface-container hover:bg-surface-container-high rounded-none" data-client="Evelyn Jenkins" data-clock="Day 35 / 60 · ON TRACK" data-deadline="2027-01-17" data-initials="EJ" data-last="2026-11-18" data-mid="4490881203" data-nurse="Elena Rostova, LPN" data-payer="MyChoice" data-status="PENDING" data-type="Initial RN Assessment">
+<div class="flex items-center justify-between font-label text-[10px] tabular-nums">
+<span class="text-on-surface">11:30 · EJ</span>
+<span class="text-primary">PENDING</span>
+</div>
+<div class="font-label text-[10px] text-on-surface-variant truncate">MyChoice</div>
+</div>
+</div>
+<div class="border-r border-b border-outline-variant p-1.5 bg-surface-container-lowest">
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums mb-1">24</div>
+</div>
+<div class="border-r border-b border-outline-variant p-1.5 bg-surface-container-lowest">
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums mb-1">25</div>
+</div>
+<div class="border-b border-outline-variant p-1.5 bg-surface-container-lowest">
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums mb-1">26</div>
+</div>
+<!-- Row 5: Dec 27 - Jan 2 -->
+<div class="border-r border-outline-variant p-1.5 bg-surface-container-lowest">
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums mb-1">27</div>
+</div>
+<div class="border-r border-outline-variant p-1.5 bg-surface-container-lowest">
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums mb-1">28</div>
+<div class="visit-card cursor-pointer p-1.5 mb-1 border border-outline-variant bg-surface-container hover:bg-surface-container-high rounded-none" data-client="Gloria Sanchez" data-clock="Day 51 / 60 · ON TRACK" data-deadline="2027-01-06" data-initials="GS" data-last="2026-11-07" data-mid="4490619044" data-nurse="Patricia Nolan, RN, BSN" data-payer="Inclusa" data-status="PENDING" data-type="60-Day RN Supervisory Visit">
+<div class="flex items-center justify-between font-label text-[10px] tabular-nums">
+<span class="text-on-surface">10:30 · GS</span>
+<span class="text-primary">PENDING</span>
+</div>
+<div class="font-label text-[10px] text-on-surface-variant truncate">Inclusa</div>
+</div>
+</div>
+<div class="border-r border-outline-variant p-1.5 bg-surface-container-lowest">
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums mb-1">29</div>
+</div>
+<div class="border-r border-outline-variant p-1.5 bg-surface-container-lowest">
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums mb-1">30</div>
+<div class="visit-card cursor-pointer p-1.5 mb-1 border border-outline-variant bg-surface-container hover:bg-surface-container-high rounded-none" data-client="Marcus Delgado" data-clock="Day 44 / 60 · ON TRACK" data-deadline="2027-01-15" data-initials="MD" data-last="2026-11-16" data-mid="4490553190" data-nurse="Marcus Vance, RN" data-payer="FH FFS" data-status="PENDING" data-type="PCW Shift (T1019)">
+<div class="flex items-center justify-between font-label text-[10px] tabular-nums">
+<span class="text-on-surface">15:00 · MD</span>
+<span class="text-primary">PENDING</span>
+</div>
+<div class="font-label text-[10px] text-on-surface-variant truncate">FH FFS</div>
+</div>
+</div>
+<div class="border-r border-outline-variant p-1.5 bg-surface-container-lowest">
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums mb-1">31</div>
+</div>
+<div class="border-r border-outline-variant p-1.5 bg-surface-container-lowest/60">
+<div class="font-label text-[11px] text-outline/50 tabular-nums mb-1">01</div>
+</div>
+<div class="p-1.5 bg-surface-container-lowest/60">
+<div class="font-label text-[11px] text-outline/50 tabular-nums mb-1">02</div>
+</div>
+</div>
+</section>
+<!-- 3. Right Detail Panel (~340px / w-84 -> w-96) -->
+<aside class="w-96 shrink-0 border-l border-outline-variant bg-surface-container-low flex flex-col justify-between overflow-y-auto">
+<div>
+<!-- Client & Visit Header -->
+<div class="p-4 border-b border-outline-variant">
+<div class="flex items-start justify-between gap-2 mb-2">
+<div>
+<div class="flex items-center gap-2">
+<h2 class="font-headline font-semibold text-base text-on-surface tracking-tight" id="detail-client">Arthur Kowalski</h2>
+<span class="px-1.5 py-0.5 bg-surface-container-high border border-outline-variant font-label text-[10px] text-on-surface-variant" id="detail-initials">AK</span>
+</div>
+<div class="font-label text-xs text-on-surface-variant tabular-nums mt-0.5" id="detail-mid">MID 4490112940 · ForwardHealth FFS</div>
+</div>
+<span class="px-2 py-0.5 border border-error bg-error-container/30 text-error font-label text-[10px] font-semibold" id="detail-status">LATE</span>
+</div>
+<div class="mt-3 pt-3 border-t border-outline-variant flex flex-col gap-1 text-xs">
+<div class="flex justify-between">
+<span class="text-on-surface-variant">Visit Type</span>
+<span class="text-on-surface font-medium" id="detail-type">60-Day RN Supervisory Visit</span>
+</div>
+<div class="flex justify-between">
+<span class="text-on-surface-variant">Assigned</span>
+<span class="text-primary font-medium" id="detail-nurse">Patricia Nolan, RN, BSN</span>
+</div>
+</div>
+</div>
+<!-- 60-Day Clock Card -->
+<div class="p-4 border-b border-outline-variant">
+<div class="p-3 bg-surface-container border border-error/60 rounded-none">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label text-[10px] tracking-widest text-outline">60-DAY SUPERVISORY CLOCK</span>
+<span class="font-label text-[11px] font-semibold text-error tabular-nums" id="detail-clock">Day 59 / 60 · T-24H LOCKOUT</span>
+</div>
+<!-- Sharp Progress Bar -->
+<div class="w-full h-1.5 bg-surface-container-lowest border border-outline-variant mb-3 rounded-none">
+<div class="h-full bg-error" style="width: 98%;"></div>
+</div>
+<div class="grid grid-cols-2 gap-2 font-label text-[11px] tabular-nums mb-2.5">
+<div>
+<div class="text-outline text-[10px]">Last RN Visit</div>
+<div class="text-on-surface" id="detail-last">2026-10-22</div>
+</div>
+<div>
+<div class="text-outline text-[10px]">Hard Deadline</div>
+<div class="text-error font-semibold" id="detail-deadline">2026-12-21</div>
+</div>
+</div>
+<div class="flex items-start gap-2 pt-2 border-t border-outline-variant text-[11px] text-on-error-container">
+<span class="material-symbols-outlined text-error text-sm shrink-0 mt-0.5" data-icon="warning">warning</span>
+<span>DHS 105.17(2)(b): Supervisory RN visit required every 60 days. Day-61 lockout suspends T1019 billing.</span>
+</div>
+</div>
+</div>
+<!-- DHS 105.17 Notes Section -->
+<div class="p-4">
+<div class="font-label text-[10px] tracking-widest text-outline mb-2">DHS 105.17 SUPERVISORY NOTES</div>
+<textarea class="w-full bg-surface-container border border-outline-variant p-2.5 text-xs text-on-surface placeholder-outline focus:border-primary focus:ring-0 rounded-none mb-3" placeholder="Enter supervising RN clinical observations..." rows="4">Client stable. Reviewed medication adherence and skin integrity. PCW delegation tasks verified on-site.</textarea>
+<div class="p-2.5 bg-surface-container border border-outline-variant rounded-none flex items-center justify-between text-xs">
+<div>
+<div class="font-label text-[10px] text-outline">PCW DELEGATION VERIFICATION</div>
+<div class="text-on-surface font-medium mt-0.5">Leon Portis, PCW</div>
+</div>
+<span class="px-2 py-0.5 border border-secondary bg-secondary/10 text-secondary font-label text-[10px]">VERIFIED</span>
+</div>
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="p-4 border-t border-outline-variant bg-surface-container-low flex flex-col gap-2 shrink-0">
+<button class="w-full py-2 bg-primary text-on-primary font-headline font-semibold text-xs tracking-tight hover:bg-primary-fixed transition-colors duration-150 rounded-none flex items-center justify-center gap-2" type="button">
+<span class="material-symbols-outlined text-sm" data-icon="videocam">videocam</span>
+<span>Launch Telehealth Co-Visit</span>
+</button>
+<button class="w-full py-2 border border-outline-variant bg-surface-container text-on-surface hover:bg-surface-container-high font-headline font-medium text-xs tracking-tight transition-colors duration-150 rounded-none flex items-center justify-center gap-2" type="button">
+<span class="material-symbols-outlined text-sm text-secondary" data-icon="verified">verified</span>
+<span>Sign &amp; Seal Note (Ed25519)</span>
+</button>
+</div>
+</aside>
+</main>
+<script>
+    // Interactive visit card selection
+    const visitCards = document.querySelectorAll('.visit-card');
+    visitCards.forEach(card => {
+      card.addEventListener('click', () => {
+        visitCards.forEach(c => {
+          c.classList.remove('border-primary', 'bg-surface-container-high', 'selected-visit');
+          c.classList.add('border-outline-variant', 'bg-surface-container');
+        });
+        card.classList.remove('border-outline-variant', 'bg-surface-container');
+        card.classList.add('border-primary', 'bg-surface-container-high', 'selected-visit');
+
+        document.getElementById('detail-client').textContent = card.dataset.client;
+        document.getElementById('detail-initials').textContent = card.dataset.initials;
+        document.getElementById('detail-mid').textContent = `MID ${card.dataset.mid} · ${card.dataset.payer}`;
+        document.getElementById('detail-type').textContent = card.dataset.type;
+        document.getElementById('detail-nurse').textContent = card.dataset.nurse;
+        document.getElementById('detail-clock').textContent = card.dataset.clock;
+        document.getElementById('detail-last').textContent = card.dataset.last;
+        document.getElementById('detail-deadline').textContent = card.dataset.deadline;
+
+        const statusEl = document.getElementById('detail-status');
+        statusEl.textContent = card.dataset.status;
+        statusEl.className = 'px-2 py-0.5 border font-label text-[10px] font-semibold ';
+        if (card.dataset.status === 'LATE') {
+          statusEl.className += 'border-error bg-error-container/30 text-error';
+        } else if (card.dataset.status === 'COMPLETED') {
+          statusEl.className += 'border-secondary bg-secondary/10 text-secondary';
+        } else {
+          statusEl.className += 'border-primary bg-primary/10 text-primary';
+        }
+      });
+    });
+
+    // Status filter checkboxes
+    const statusFilters = document.querySelectorAll('.status-filter');
+    statusFilters.forEach(cb => {
+      cb.addEventListener('change', () => {
+        const activeStatuses = Array.from(statusFilters)
+          .filter(c => c.checked)
+          .map(c => c.dataset.status);
+        visitCards.forEach(card => {
+          card.style.display = activeStatuses.includes(card.dataset.status) ? 'block' : 'none';
+        });
+      });
+    });
+  </script>
+  <script type="module" src="../../runtime/mongo-bridge.js"></script>
+</body></html>

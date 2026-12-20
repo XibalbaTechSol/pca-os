@@ -56,11 +56,13 @@ interface CortexTelemetryData {
 }
 
 const NODE_COLORS: Record<string, string> = {
-  agent_hub: "#C9A84C",
-  bcc_intent: "#E6CFA0",
-  document_seal: "#34D399",
-  clinical_ia: "#38BDF8",
+  agent_hub: "#7bd0ff",
+  bcc_intent: "#4fdbc8",
+  document_seal: "#e1e2e8",
+  clinical_ia: "#88929b",
 };
+
+const LABEL = "font-mono [font-family:var(--font-mono)] uppercase tracking-[0.08em]";
 
 export default function CortexTelemetryPluginView() {
   const { pushToast } = useAgencyStore();
@@ -132,240 +134,256 @@ export default function CortexTelemetryPluginView() {
   );
 
   return (
-    <div className="mx-auto max-w-[1480px] space-y-5 p-5 lg:p-6">
+    <div className="flex min-h-full flex-col gap-3 bg-[#0b0e12] p-4 text-[#e1e2e8]">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#C9A84C]">
-            Simplified Super-Cortex Plugin · Heritage Health Services LLC
-          </span>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-zinc-100">
-            Cortex Telemetry — Nurse Rachel Provenance
-          </h1>
-          <p className="mt-0.5 text-xs text-zinc-400">
-            Lightweight 2D provenance view of Nurse Rachel&apos;s Ed25519 DID, signed BCC intent edges, sealed CMS-485/PA forms, and local Super-Cortex Merkle state.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => void loadTelemetry()}
-          disabled={loading}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-800 px-3.5 py-2 text-xs font-medium text-zinc-200 hover:bg-zinc-700"
-        >
-          <RefreshCw className="h-3.5 w-3.5" />
-          Refresh Telemetry
-        </button>
-      </div>
-
-      {/* KPI Strip */}
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
-        <div className="rounded-2xl border border-[#C9A84C]/25 bg-zinc-900 p-4">
-          <div className="flex items-center justify-between text-xs text-zinc-400">
-            <span>Super-Cortex Provenance DB</span>
-            <Database className="h-4 w-4 text-emerald-400" />
+      <header className="flex flex-wrap items-center justify-between gap-3 border border-[#3e4850] bg-[#191c20] px-4 py-2.5">
+        <div className="flex min-w-0 items-center gap-3">
+          <Brain className="h-4 w-4 shrink-0 text-[#7bd0ff]" />
+          <div className="flex min-w-0 items-center gap-2">
+            <span className={`${LABEL} hidden text-[10px] text-[#88929b] sm:inline`}>
+              Cortex
+            </span>
+            <span className="hidden text-[#3e4850] sm:inline">/</span>
+            <h1 className="truncate text-base font-semibold tracking-tight text-[#e1e2e8]">
+              Cortex Telemetry · Nurse Rachel Provenance
+            </h1>
           </div>
-          <div className="mt-2 text-lg font-bold text-emerald-300">
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="border border-[#4fdbc8] px-2.5 py-1 font-mono text-[11px] tabular-nums text-[#4fdbc8] [font-family:var(--font-mono)]">
+            {(data?.agent_did ?? "did:integrity").slice(0, 26)}…
+          </span>
+          <button
+            type="button"
+            onClick={() => void loadTelemetry()}
+            disabled={loading}
+            className="inline-flex items-center gap-1.5 border border-[#3e4850] bg-[#1d2024] px-3 py-1.5 text-xs font-medium text-[#e1e2e8] transition-colors hover:bg-[#272a2f] disabled:opacity-50"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+            Refresh
+          </button>
+        </div>
+      </header>
+
+      {/* KPI strip */}
+      <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="flex flex-col justify-between gap-2 border border-[#3e4850] bg-[#1d2024] p-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className={`${LABEL} text-[10px] text-[#88929b]`}>Super-Cortex DB</span>
+            <Database className="h-4 w-4 text-[#4fdbc8]" />
+          </div>
+          <div className="font-mono text-xl font-semibold tabular-nums text-[#4fdbc8] [font-family:var(--font-mono)]">
             {data?.cortex.connected ? `${data.cortex.facts_count.toLocaleString()} Facts` : "Local Mode"}
           </div>
-          <div className="mt-1 font-mono text-[11px] text-zinc-400">
+          <div className="font-mono text-[11px] tabular-nums text-[#bec8d2] [font-family:var(--font-mono)]">
             {data?.cortex.agents_count ?? 0} agents · {(data?.cortex.smt_nodes_count ?? 0).toLocaleString()} SMT nodes
           </div>
         </div>
-
-        <div className="rounded-2xl border border-[#C9A84C]/25 bg-zinc-900 p-4">
-          <div className="flex items-center justify-between text-xs text-zinc-400">
-            <span>Nurse Rachel BCC Intents</span>
-            <ShieldCheck className="h-4 w-4 text-[#C9A84C]" />
+        <div className="flex flex-col justify-between gap-2 border border-[#3e4850] bg-[#1d2024] p-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className={`${LABEL} text-[10px] text-[#88929b]`}>BCC Intents</span>
+            <ShieldCheck className="h-4 w-4 text-[#7bd0ff]" />
           </div>
-          <div className="mt-2 text-lg font-bold text-[#E6CFA0]">
+          <div className="font-mono text-xl font-semibold tabular-nums text-[#7bd0ff] [font-family:var(--font-mono)]">
             {data?.counts.bcc_commitments ?? 0} Signed
           </div>
-          <div className="mt-1 font-mono text-[11px] text-zinc-400">
-            Ed25519 RFC 8785 Commitments
+          <div className="font-mono text-[11px] text-[#bec8d2] [font-family:var(--font-mono)]">
+            Ed25519 · RFC 8785 Commitments
           </div>
         </div>
-
-        <div className="rounded-2xl border border-[#C9A84C]/25 bg-zinc-900 p-4">
-          <div className="flex items-center justify-between text-xs text-zinc-400">
-            <span>Sealed Forms &amp; PCST IAs</span>
-            <FileCheck2 className="h-4 w-4 text-emerald-400" />
+        <div className="flex flex-col justify-between gap-2 border border-[#3e4850] bg-[#1d2024] p-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className={`${LABEL} text-[10px] text-[#88929b]`}>Sealed Forms &amp; PCST</span>
+            <FileCheck2 className="h-4 w-4 text-[#4fdbc8]" />
           </div>
-          <div className="mt-2 text-lg font-bold text-zinc-100">
-            {data?.counts.sealed_forms ?? 0} Forms · {data?.counts.pcst_assessments ?? 0} IAs
+          <div className="font-mono text-xl font-semibold tabular-nums text-[#e1e2e8] [font-family:var(--font-mono)]">
+            {data?.counts.sealed_forms ?? 0} · {data?.counts.pcst_assessments ?? 0}
           </div>
-          <div className="mt-1 font-mono text-[11px] text-zinc-400">
-            SHA-256 Tamper-Evident Vault
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-[#C9A84C]/25 bg-zinc-900 p-4">
-          <div className="flex items-center justify-between text-xs text-zinc-400">
-            <span>Provenance Graph</span>
-            <GitBranch className="h-4 w-4 text-[#C9A84C]" />
-          </div>
-          <div className="mt-2 text-lg font-bold text-zinc-100">
-            {data?.counts.graph_nodes ?? 0} Nodes · {data?.counts.graph_edges ?? 0} Edges
-          </div>
-          <div className="mt-1 truncate font-mono text-[10px] text-emerald-300">
-            {data?.agent_did?.slice(0, 26) ?? "did:integrity:..."}…
+          <div className="font-mono text-[11px] text-[#bec8d2] [font-family:var(--font-mono)]">
+            Forms · IAs · SHA-256 Vault
           </div>
         </div>
-      </div>
+        <div className="flex flex-col justify-between gap-2 border border-[#3e4850] bg-[#1d2024] p-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className={`${LABEL} text-[10px] text-[#88929b]`}>Provenance Graph</span>
+            <GitBranch className="h-4 w-4 text-[#7bd0ff]" />
+          </div>
+          <div className="font-mono text-xl font-semibold tabular-nums text-[#e1e2e8] [font-family:var(--font-mono)]">
+            {data?.counts.graph_nodes ?? 0} / {data?.counts.graph_edges ?? 0}
+          </div>
+          <div className="font-mono text-[11px] text-[#bec8d2] [font-family:var(--font-mono)]">
+            Nodes / Edges · 2D Simplified
+          </div>
+        </div>
+      </section>
 
-      {/* Main Split: Simplified 2D SVG Graph + Inspector / Note Recorder */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Interactive 2D SVG Provenance Graph */}
-        <div className="rounded-2xl border border-[#C9A84C]/25 bg-[#06101F] p-4 lg:col-span-7">
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div className="flex items-center gap-2 font-semibold text-[#E6CFA0]">
-              <Brain className="h-4 w-4 text-[#C9A84C]" />
-              <span>Nurse Rachel Live Provenance Graph (2D Simplified)</span>
+      {/* Main split: graph + inspector */}
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
+        {/* Graph */}
+        <section className="flex flex-col border border-[#3e4850] bg-[#1d2024] lg:col-span-7">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#3e4850] px-4 py-2.5">
+            <div className="flex items-center gap-2">
+              <Brain className="h-3.5 w-3.5 text-[#7bd0ff]" />
+              <h2 className="text-sm font-semibold tracking-tight text-[#e1e2e8]">
+                Nurse Rachel Provenance Graph
+              </h2>
+              <span className={`${LABEL} text-[10px] text-[#88929b]`}>2D</span>
             </div>
-            <div className="flex items-center gap-3 text-[10px] text-zinc-400">
+            <div className="flex items-center gap-3 font-mono text-[10px] text-[#bec8d2] [font-family:var(--font-mono)]">
               <span className="inline-flex items-center gap-1">
-                <span className="h-2 w-2 rounded-full bg-[#E6CFA0]" /> BCC Intent
+                <span className="h-2 w-2 bg-[#4fdbc8]" /> BCC Intent
               </span>
               <span className="inline-flex items-center gap-1">
-                <span className="h-2 w-2 rounded-full bg-[#34D399]" /> Document Seal
+                <span className="h-2 w-2 bg-[#e1e2e8]" /> Document Seal
               </span>
               <span className="inline-flex items-center gap-1">
-                <span className="h-2 w-2 rounded-full bg-[#38BDF8]" /> Clinical IA
+                <span className="h-2 w-2 bg-[#88929b]" /> Clinical IA
               </span>
             </div>
           </div>
+          <div className="p-3">
+            <svg viewBox="0 0 620 380" className="h-[360px] w-full border border-[#3e4850] bg-[#0b0e12]">
+              {/* Radial edges */}
+              {satellites.map((n, idx) => {
+                const angle = (idx / Math.max(satellites.length, 1)) * Math.PI * 2 - Math.PI / 2;
+                const x = cx + Math.cos(angle) * rx;
+                const y = cy + Math.sin(angle) * ry;
+                const active = selectedNode?.id === n.id;
+                return (
+                  <line
+                    key={`edge-${n.id}`}
+                    x1={cx}
+                    y1={cy}
+                    x2={x}
+                    y2={y}
+                    stroke={active ? "#7bd0ff" : "rgba(123,208,255,0.22)"}
+                    strokeWidth={active ? 2 : 1}
+                  />
+                );
+              })}
 
-          <svg viewBox="0 0 620 380" className="h-[360px] w-full rounded-xl bg-[#08172C]">
-            {/* Radial Edges */}
-            {satellites.map((n, idx) => {
-              const angle = (idx / Math.max(satellites.length, 1)) * Math.PI * 2 - Math.PI / 2;
-              const x = cx + Math.cos(angle) * rx;
-              const y = cy + Math.sin(angle) * ry;
-              const active = selectedNode?.id === n.id;
-              return (
-                <line
-                  key={`edge-${n.id}`}
-                  x1={cx}
-                  y1={cy}
-                  x2={x}
-                  y2={y}
-                  stroke={active ? "#C9A84C" : "rgba(201,168,76,0.28)"}
-                  strokeWidth={active ? 2 : 1}
-                />
-              );
-            })}
+              {/* Satellite nodes */}
+              {satellites.map((n, idx) => {
+                const angle = (idx / Math.max(satellites.length, 1)) * Math.PI * 2 - Math.PI / 2;
+                const x = cx + Math.cos(angle) * rx;
+                const y = cy + Math.sin(angle) * ry;
+                const color = NODE_COLORS[n.kind] ?? "#bec8d2";
+                const active = selectedNode?.id === n.id;
+                return (
+                  <g
+                    key={n.id}
+                    onClick={() => setSelectedNode(n)}
+                    style={{ cursor: "pointer" }}
+                  >
+                    <circle
+                      cx={x}
+                      cy={y}
+                      r={active ? 11 : 8}
+                      fill={color}
+                      stroke={active ? "#e1e2e8" : "#0b0e12"}
+                      strokeWidth={2}
+                    />
+                    <text
+                      x={x}
+                      y={y + 20}
+                      textAnchor="middle"
+                      fill="#bec8d2"
+                      fontSize="9"
+                      fontFamily="JetBrains Mono, monospace"
+                    >
+                      {n.label.slice(0, 18)}
+                    </text>
+                  </g>
+                );
+              })}
 
-            {/* Satellite Nodes */}
-            {satellites.map((n, idx) => {
-              const angle = (idx / Math.max(satellites.length, 1)) * Math.PI * 2 - Math.PI / 2;
-              const x = cx + Math.cos(angle) * rx;
-              const y = cy + Math.sin(angle) * ry;
-              const color = NODE_COLORS[n.kind] ?? "#E6CFA0";
-              const active = selectedNode?.id === n.id;
-              return (
-                <g
-                  key={n.id}
-                  onClick={() => setSelectedNode(n)}
-                  style={{ cursor: "pointer" }}
-                >
+              {/* Center agent hub */}
+              {hub && (
+                <g onClick={() => setSelectedNode(hub)} style={{ cursor: "pointer" }}>
                   <circle
-                    cx={x}
-                    cy={y}
-                    r={active ? 11 : 8}
-                    fill={color}
-                    stroke={active ? "#FFFFFF" : "#06101F"}
+                    cx={cx}
+                    cy={cy}
+                    r={26}
+                    fill="#191c20"
+                    stroke="#7bd0ff"
                     strokeWidth={2}
                   />
                   <text
-                    x={x}
-                    y={y + 20}
+                    x={cx}
+                    y={cy - 2}
                     textAnchor="middle"
-                    fill="#E2E8F0"
-                    fontSize="9"
-                    fontFamily="Inter, sans-serif"
+                    fill="#e1e2e8"
+                    fontSize="10"
+                    fontWeight="700"
+                    fontFamily="IBM Plex Sans, sans-serif"
                   >
-                    {n.label.slice(0, 18)}
+                    Nurse
+                  </text>
+                  <text
+                    x={cx}
+                    y={cy + 10}
+                    textAnchor="middle"
+                    fill="#7bd0ff"
+                    fontSize="9"
+                    fontWeight="700"
+                    fontFamily="JetBrains Mono, monospace"
+                  >
+                    Rachel
                   </text>
                 </g>
-              );
-            })}
+              )}
+            </svg>
+          </div>
+        </section>
 
-            {/* Center Agent Hub */}
-            {hub && (
-              <g onClick={() => setSelectedNode(hub)} style={{ cursor: "pointer" }}>
-                <circle
-                  cx={cx}
-                  cy={cy}
-                  r={26}
-                  fill="#0A1F3A"
-                  stroke="#C9A84C"
-                  strokeWidth={3}
-                />
-                <text
-                  x={cx}
-                  y={cy - 2}
-                  textAnchor="middle"
-                  fill="#E6CFA0"
-                  fontSize="10"
-                  fontWeight="700"
-                >
-                  Nurse
-                </text>
-                <text
-                  x={cx}
-                  y={cy + 10}
-                  textAnchor="middle"
-                  fill="#C9A84C"
-                  fontSize="9"
-                  fontWeight="700"
-                >
-                  Rachel
-                </text>
-              </g>
-            )}
-          </svg>
-        </div>
-
-        {/* Right Panel: Selected Node Inspector + Record Thought */}
-        <div className="space-y-4 lg:col-span-5">
-          <div className="rounded-2xl border border-[#C9A84C]/25 bg-zinc-900 p-4 text-xs">
-            <div className="flex items-center justify-between">
-              <span className="font-bold uppercase tracking-wider text-[#C9A84C]">
-                Selected Node Inspector
-              </span>
+        {/* Inspector + note recorder */}
+        <div className="space-y-3 lg:col-span-5">
+          <section className="border border-[#3e4850] bg-[#1d2024]">
+            <div className="flex items-center justify-between border-b border-[#3e4850] px-4 py-2.5">
+              <div className="flex items-center gap-2">
+                <Activity className="h-3.5 w-3.5 text-[#7bd0ff]" />
+                <h2 className="text-sm font-semibold tracking-tight text-[#e1e2e8]">
+                  Selected Node Inspector
+                </h2>
+              </div>
               {selectedNode && (
-                <span className="rounded bg-[#132D50] px-2 py-0.5 font-mono text-[10px] text-[#E6CFA0]">
+                <span className="border border-[#3e4850] bg-[#0b0e12] px-1.5 py-0.5 font-mono text-[10px] text-[#7bd0ff] [font-family:var(--font-mono)]">
                   {selectedNode.kind}
                 </span>
               )}
             </div>
-            {selectedNode ? (
-              <div className="mt-3 space-y-2">
-                <div className="text-sm font-bold text-zinc-100">{selectedNode.label}</div>
-                <p className="text-zinc-300">{selectedNode.summary}</p>
-                <div className="rounded-lg bg-zinc-950 p-2 font-mono text-[11px] text-emerald-300 break-all">
-                  Hash / ID: {selectedNode.hash}
+            <div className="p-4 text-xs">
+              {selectedNode ? (
+                <div className="space-y-2">
+                  <div className="text-sm font-semibold text-[#e1e2e8]">{selectedNode.label}</div>
+                  <p className="text-[#bec8d2]">{selectedNode.summary}</p>
+                  <div className="break-all border border-[#3e4850] bg-[#0b0e12] p-2 font-mono text-[11px] text-[#4fdbc8] [font-family:var(--font-mono)]">
+                    Hash / ID: {selectedNode.hash}
+                  </div>
+                  <div className="font-mono text-[10px] tabular-nums text-[#88929b] [font-family:var(--font-mono)]">
+                    Timestamp: {selectedNode.timestamp}
+                  </div>
                 </div>
-                <div className="font-mono text-[10px] text-zinc-400">
-                  Timestamp: {selectedNode.timestamp}
-                </div>
-              </div>
-            ) : (
-              <p className="mt-3 text-zinc-400">Click any node in the graph to inspect its cryptographic provenance.</p>
-            )}
-          </div>
+              ) : (
+                <p className="text-[#88929b]">
+                  Click any node in the graph to inspect its cryptographic provenance.
+                </p>
+              )}
+            </div>
+          </section>
 
           <form
             onSubmit={(e) => void handleRecordNote(e)}
-            className="space-y-2.5 rounded-2xl border border-zinc-800 bg-zinc-900 p-4 text-xs"
+            className="space-y-2.5 border border-[#3e4850] bg-[#1d2024] p-4 text-xs"
           >
-            <div className="flex items-center gap-2 font-semibold text-zinc-100">
-              <Activity className="h-4 w-4 text-[#C9A84C]" />
-              <span>Record Signed Clinical Telemetry Note</span>
+            <div className="flex items-center gap-2 border-b border-[#3e4850] pb-2 text-sm font-semibold text-[#e1e2e8]">
+              <Activity className="h-4 w-4 text-[#7bd0ff]" />
+              <span>Record Signed Telemetry Note</span>
             </div>
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-zinc-100"
+              className="w-full border border-[#3e4850] bg-[#0b0e12] px-2.5 py-1.5 text-xs text-[#e1e2e8] outline-none focus:border-[#7bd0ff]"
             >
               <option value="clinical_observation">Clinical Observation</option>
               <option value="compliance">DHS 105.17 Compliance Check</option>
@@ -377,25 +395,28 @@ export default function CortexTelemetryPluginView() {
               value={thought}
               onChange={(e) => setThought(e.target.value)}
               placeholder="Log a Nurse Rachel telemetry observation (signed with Ed25519 DID -> BCC)..."
-              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-zinc-100 outline-none focus:border-[#C9A84C]"
+              className="w-full resize-none border border-[#3e4850] bg-[#0b0e12] px-2.5 py-1.5 text-xs text-[#e1e2e8] outline-none placeholder:text-[#88929b] focus:border-[#7bd0ff]"
             />
             <button
               type="submit"
               disabled={submitting || !thought.trim()}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#C9A84C] px-3.5 py-2 font-bold text-[#06101F] hover:bg-[#E6CFA0] disabled:opacity-40"
+              className="inline-flex w-full items-center justify-center gap-1.5 bg-[#7bd0ff] px-3.5 py-2 text-xs font-semibold text-[#00354a] transition-colors hover:bg-[#a7e0ff] disabled:opacity-40"
             >
               <Send className="h-3.5 w-3.5" />
-              {submitting ? "Signing & Committing..." : "Sign & Record to Cortex Telemetry"}
+              {submitting ? "Signing & Committing…" : "Sign & Record to Cortex"}
             </button>
           </form>
         </div>
       </div>
 
-      {/* Unified Telemetry Timeline */}
-      <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-5 text-xs">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-bold text-zinc-100">
-            Nurse Rachel Telemetry Stream ({filteredTimeline.length})
+      {/* Unified timeline */}
+      <section className="border border-[#3e4850] bg-[#1d2024]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#3e4850] px-4 py-2.5">
+          <h2 className="text-sm font-semibold tracking-tight text-[#e1e2e8]">
+            Nurse Rachel Telemetry Stream
+            <span className="ml-2 font-mono text-[10px] tabular-nums text-[#88929b] [font-family:var(--font-mono)]">
+              {filteredTimeline.length}
+            </span>
           </h2>
           <div className="flex flex-wrap gap-1.5">
             {[
@@ -409,10 +430,10 @@ export default function CortexTelemetryPluginView() {
                 key={f.id}
                 type="button"
                 onClick={() => setFilterKind(f.id)}
-                className={`rounded-lg px-2.5 py-1 text-[11px] font-medium ${
+                className={`border px-2 py-0.5 font-mono text-[10px] transition-colors [font-family:var(--font-mono)] ${
                   filterKind === f.id
-                    ? "bg-[#C9A84C] font-bold text-[#06101F]"
-                    : "bg-zinc-950 text-zinc-300 hover:bg-zinc-800"
+                    ? "border-[#7bd0ff] bg-[#7bd0ff]/10 text-[#7bd0ff]"
+                    : "border-[#3e4850] bg-[#0b0e12] text-[#bec8d2] hover:bg-[#272a2f]"
                 }`}
               >
                 {f.label}
@@ -421,30 +442,35 @@ export default function CortexTelemetryPluginView() {
           </div>
         </div>
 
-        <div className="max-h-[300px] space-y-2 overflow-y-auto pr-1">
+        <div className="max-h-[300px] divide-y divide-[#3e4850]/60 overflow-y-auto">
           {filteredTimeline.map((item) => (
             <div
               key={item.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5"
+              className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 transition-colors hover:bg-[#272a2f]"
             >
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
-                  <span className="font-semibold text-zinc-100">{item.title}</span>
-                  <span className="rounded bg-[#132D50] px-1.5 py-0.5 font-mono text-[10px] text-[#E6CFA0]">
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#4fdbc8]" />
+                  <span className="text-xs font-medium text-[#e1e2e8]">{item.title}</span>
+                  <span className="border border-[#3e4850] bg-[#0b0e12] px-1.5 py-0.5 font-mono text-[10px] text-[#7bd0ff] [font-family:var(--font-mono)]">
                     {item.kind}
                   </span>
                 </div>
-                <div className="mt-0.5 text-[11px] text-zinc-400">{item.detail}</div>
+                <div className="mt-0.5 text-[11px] text-[#bec8d2]">{item.detail}</div>
               </div>
-              <div className="text-right font-mono text-[10px] text-zinc-400">
-                <div className="text-emerald-300">{item.hash.slice(0, 18)}…</div>
+              <div className="text-right font-mono text-[10px] tabular-nums text-[#88929b] [font-family:var(--font-mono)]">
+                <div className="text-[#4fdbc8]">{item.hash.slice(0, 18)}…</div>
                 <div>{item.timestamp.slice(0, 19).replace("T", " ")} UTC</div>
               </div>
             </div>
           ))}
+          {filteredTimeline.length === 0 && (
+            <div className="px-4 py-8 text-center text-xs text-[#88929b]">
+              No telemetry events for this filter.
+            </div>
+          )}
         </div>
-      </div>
+      </section>
     </div>
   );
 }

@@ -46,7 +46,26 @@ const SLUG_TO_SCREEN = {
   "wf-08-caregiver-id-ocr-doj": { title: "Caregiver ID OCR & DOJ", moduleId: "background", collection: "background_clearances", endpoint: "/api/background/clearances", listKey: "clearances" },
   "wf-09-dqa-surveyor-audit-binder": { title: "DQA Audit Binder Export", moduleId: "governance", collection: "governance_audits", endpoint: "/api/governance/status", listKey: null },
   "wf-10-enterprise-sso-persona-gateway": { title: "Enterprise SSO Gateway", moduleId: "auth", collection: "audit_logs", endpoint: "/api/system/audit-logs?limit=25", listKey: "logs" },
+  "26-dashboard": { title: "Agency Operations Dashboard", moduleId: "dashboard", collection: "clients", endpoint: "/api/system/stats", listKey: null },
+  "27-calendar": { title: "Nurse Visits Calendar", moduleId: "calendar", collection: "calendar_sessions", endpoint: "/api/calendar/sessions", listKey: "sessions" },
+  "28-scheduling-payroll": { title: "Scheduling & Payroll Operations", moduleId: "scheduling-payroll", collection: "pcw_shifts_schedule", endpoint: "/api/operations/schedule", listKey: "shifts" },
+  "29-generative-ui-studio": { title: "Generative UI Studio", moduleId: "generative-ui", collection: "openui_artifacts", endpoint: "/api/openui/artifacts", listKey: "artifacts" },
+  "30-integrity-pilot": { title: "Integrity Protocol Pilot Console", moduleId: "integrity", collection: "audit_logs", endpoint: "/api/system/audit-logs?limit=25", listKey: "logs" },
+  "31-signin-sso": { title: "Operator Sign-In & SSO", moduleId: "auth", collection: "agency_users", endpoint: "/api/auth/users", listKey: "users" },
+  "32-landing": { title: "Platform Landing", moduleId: "landing", collection: "agency_settings", endpoint: "/api/system/settings", listKey: null },
+  "33-cortex-telemetry": { title: "Cortex Telemetry Console", moduleId: "cortex", collection: "audit_logs", endpoint: "/api/system/stats", listKey: null },
+  "34-artifacts": { title: "Artifacts Workspace", moduleId: "artifacts", collection: "openui_artifacts", endpoint: "/api/openui/artifacts", listKey: "artifacts" },
+  "35-openui-playground": { title: "OpenUI Playground", moduleId: "openui", collection: "openui_artifacts", endpoint: "/api/openui/artifacts", listKey: "artifacts" },
+  "36-openui-workspace": { title: "OpenUI Clinical Workspace", moduleId: "openui", collection: "openui_artifacts", endpoint: "/api/openui/artifacts", listKey: "artifacts" },
 };
+
+/** Resolve a screen slug, falling back to its base screen for state variants
+ *  (`01-referrals--empty` -> `01-referrals`). */
+function metaFor(slug) {
+  if (SLUG_TO_SCREEN[slug]) return SLUG_TO_SCREEN[slug];
+  const base = String(slug || "").split("--")[0];
+  return SLUG_TO_SCREEN[base] || null;
+}
 
 const NAV_KEYWORDS = [
   ["referrals", "01-referrals"],
@@ -100,6 +119,21 @@ const NAV_KEYWORDS = [
   ["claim forms", "24-claims-documents"],
   ["xml", "24-claims-documents"],
   ["settings", "25-settings"],
+  ["agency dashboard", "26-dashboard"],
+  ["dashboard", "26-dashboard"],
+  ["calendar", "27-calendar"],
+  ["scheduling", "28-scheduling-payroll"],
+  ["payroll", "28-scheduling-payroll"],
+  ["generative ui", "29-generative-ui-studio"],
+  ["integrity", "30-integrity-pilot"],
+  ["sso", "31-signin-sso"],
+  ["sign-in", "31-signin-sso"],
+  ["sign in", "31-signin-sso"],
+  ["landing", "32-landing"],
+  ["cortex", "33-cortex-telemetry"],
+  ["artifacts", "34-artifacts"],
+  ["openui", "35-openui-playground"],
+  ["playground", "35-openui-playground"],
 ];
 
 function detectSlug() {
@@ -132,7 +166,7 @@ async function apiFetch(url, options = {}) {
 }
 
 function navigateToScreen(slug) {
-  if (!slug || !SLUG_TO_SCREEN[slug]) return;
+  if (!slug || !metaFor(slug)) return;
   if (window.parent && window.parent !== window) {
     window.parent.postMessage({ type: "pca-nav", slug }, "*");
   } else {
@@ -826,7 +860,7 @@ function buildActionMarkup(meta, slug) {
 
 async function init() {
   const slug = detectSlug();
-  const meta = SLUG_TO_SCREEN[slug] || { title: slug, moduleId: "system", collection: "clients", endpoint: "/api/system/stats", listKey: null };
+  const meta = metaFor(slug) || { title: slug, moduleId: "system", collection: "clients", endpoint: "/api/system/stats", listKey: null };
 
   injectStyles();
   wireSidebarNav();

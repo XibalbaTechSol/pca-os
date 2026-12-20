@@ -280,17 +280,29 @@ export default function ReferralIntakeIAView() {
   };
 
   return (
-    <div className="mx-auto max-w-[1480px] space-y-5 p-5 lg:p-6">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <span className="text-xs font-medium uppercase tracking-wider text-[#00bbff]">
+    <div className="mx-auto max-w-[1480px] space-y-4 p-5 lg:p-6">
+      {/* Sub-header strip */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#3e4850] pb-3">
+        <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.06em] text-[#7bd0ff]">
+          <ClipboardCheck className="h-3.5 w-3.5" />
+          <span>Referral · Intake · Initial Assessment</span>
+          <span className="text-[#3e4850]">|</span>
+          <span className="normal-case tracking-normal text-[#bec8d2]">
             Heritage Health Services LLC · Wis. Admin. Code § DHS 105.17 &amp; § DHS 107.112
           </span>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-zinc-100">
+        </div>
+        <div className="font-mono text-[11px] tabular-nums text-[#88929b]">
+          NODE: WI-PCA-44910 · SYNC: LIVE
+        </div>
+      </div>
+
+      {/* Header */}
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="font-headline text-lg font-semibold tracking-tight text-[#e1e2e8]">
             Client Referral, Intake &amp; Initial Assessment (IA) Workflow
           </h1>
-          <p className="mt-0.5 text-xs text-zinc-400">
+          <p className="mt-0.5 max-w-3xl text-xs text-[#bec8d2]">
             Enter referral data to auto-create &amp; link Directory Contacts (Client, Physician, Hospital Referrer, DPOA-HC), clear Intake &amp; 270/271, and complete the RN Initial Assessment.
           </p>
         </div>
@@ -298,47 +310,98 @@ export default function ReferralIntakeIAView() {
           <button
             type="button"
             onClick={() => setActiveView("contacts")}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-800 px-3.5 py-2 text-xs font-medium text-zinc-200 hover:bg-zinc-700"
+            className="inline-flex items-center gap-1.5 rounded-none border border-[#3e4850] bg-[#1d2024] px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-[#bec8d2] transition-colors hover:bg-[#272a2f] hover:text-[#e1e2e8]"
           >
-            <Users className="h-3.5 w-3.5 text-[#00bbff]" />
-            Open Contacts Directory
+            <Users className="h-3.5 w-3.5 text-[#7bd0ff]" />
+            Contacts Directory
           </button>
           <button
             type="button"
             onClick={() => void fetchReferrals()}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-800 px-3.5 py-2 text-xs font-medium text-zinc-200 hover:bg-zinc-700"
+            className="inline-flex items-center gap-1.5 rounded-none border border-[#3e4850] bg-[#1d2024] px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-[#bec8d2] transition-colors hover:bg-[#272a2f] hover:text-[#e1e2e8]"
           >
             <RefreshCw className="h-3.5 w-3.5" />
-            Refresh Pipeline
+            Refresh
           </button>
         </div>
       </div>
 
-      {/* 3-Stage Stepper Tabs */}
-      <div className="grid grid-cols-1 gap-2.5 md:grid-cols-3">
+      {/* KPI strip */}
+      <section aria-label="Referral workflow indicators" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {[
+          { label: "Pipeline", value: String(referrals.length), hint: "ACTIVE REFERRALS", tone: "text-[#e1e2e8]" },
+          {
+            label: "Selected MID",
+            value: activeReferral?.medicaid_id ?? "—",
+            hint: activeReferral?.name ?? "NO SELECTION",
+            tone: "text-[#7bd0ff]",
+          },
+          {
+            label: "Weekly T1019",
+            value: `${activeReferral?.weekly_hours ?? 0} hrs`,
+            hint: activeReferral?.assigned_rn ?? "UNASSIGNED",
+            tone: "text-[#e1e2e8]",
+          },
+          {
+            label: "271 Eligibility",
+            value: (activeReferral?.insurance_271_status ?? "PENDING").split(":")[0].trim(),
+            hint: "FORWARDHEALTH EDI",
+            tone: "text-[#4fdbc8]",
+          },
+        ].map((kpi) => (
+          <div
+            key={kpi.label}
+            className="flex flex-col justify-between border border-[#3e4850] bg-[#1d2024] p-3.5"
+          >
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-[#bec8d2]">
+                {kpi.label}
+              </span>
+              <span className="h-1.5 w-1.5 bg-[#7bd0ff]" />
+            </div>
+            <div className="mt-2 flex items-baseline justify-between gap-2">
+              <span
+                title={kpi.value}
+                className={`truncate font-mono text-lg font-semibold tabular-nums ${kpi.tone}`}
+              >
+                {kpi.value}
+              </span>
+              <span className="truncate font-mono text-[10px] uppercase text-[#88929b]">
+                {kpi.hint}
+              </span>
+            </div>
+          </div>
+        ))}
+      </section>
+
+      {/* 3-Stage Stepper */}
+      <section
+        aria-label="Referral intake progress"
+        className="grid grid-cols-1 border border-[#3e4850] bg-[#191c20] md:grid-cols-3"
+      >
         {[
           {
             id: "referral" as WorkflowStage,
-            step: "Step 1",
+            step: "Step 01",
             title: "Client Referral & Auto-Contacts",
             desc: "Log referral → auto-creates Client, PCP, Referrer & DPOA contacts",
             icon: UserPlus,
           },
           {
             id: "intake" as WorkflowStage,
-            step: "Step 2",
+            step: "Step 02",
             title: "Intake Clearance & SE WI ROI",
             desc: "Verify ForwardHealth 270/271, F2F window, F-82009 & F-11049",
             icon: ShieldCheck,
           },
           {
             id: "ia" as WorkflowStage,
-            step: "Step 3",
+            step: "Step 03",
             title: "RN Initial Assessment (IA) & PCST",
             desc: "ADL scoring → T1019 hours/units → auto-fill CMS-485, PCST & PA/RF",
             icon: Stethoscope,
           },
-        ].map((s) => {
+        ].map((s, idx) => {
           const Icon = s.icon;
           const active = stageTab === s.id;
           return (
@@ -346,35 +409,45 @@ export default function ReferralIntakeIAView() {
               key={s.id}
               type="button"
               onClick={() => setStageTab(s.id)}
-              className={`flex items-start gap-3 rounded-2xl border p-4 text-left transition ${
+              className={`flex items-center gap-3 border-[#3e4850] p-3.5 text-left transition-colors ${
+                idx < 2 ? "border-b md:border-b-0 md:border-r" : ""
+              } ${
                 active
-                  ? "border-[#00bbff] bg-[#00364b]/50 text-zinc-100"
-                  : "border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-700"
+                  ? "border-b-2 border-b-[#7bd0ff] bg-[#1d2024]"
+                  : "bg-[#191c20] opacity-70 hover:opacity-100 hover:bg-[#1d2024]"
               }`}
             >
               <div
-                className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
-                  active ? "bg-[#00bbff] text-black" : "bg-zinc-800 text-[#00bbff]"
+                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-none border font-mono text-xs tabular-nums ${
+                  active
+                    ? "border-[#7bd0ff] bg-[#7bd0ff]/15 text-[#7bd0ff]"
+                    : "border-[#3e4850] text-[#88929b]"
                 }`}
               >
-                <Icon className="h-4 w-4" />
+                <Icon className="h-3.5 w-3.5" />
               </div>
-              <div>
-                <div className="text-[10px] font-bold uppercase tracking-wider text-[#00bbff]">
-                  {s.step}
+              <div className="min-w-0">
+                <div
+                  className={`font-mono text-[10px] uppercase tracking-wider ${
+                    active ? "text-[#7bd0ff]" : "text-[#88929b]"
+                  }`}
+                >
+                  {s.step} · {active ? "Active" : "Pending"}
                 </div>
-                <div className="text-sm font-semibold text-zinc-100">{s.title}</div>
-                <div className="mt-0.5 text-[11px] text-zinc-400">{s.desc}</div>
+                <div className="truncate font-headline text-xs font-semibold text-[#e1e2e8]">
+                  {s.title}
+                </div>
+                <div className="mt-0.5 truncate text-[11px] text-[#bec8d2]">{s.desc}</div>
               </div>
             </button>
           );
         })}
-      </div>
+      </section>
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Left Pipeline Queue */}
-        <aside className="space-y-2.5 rounded-2xl border border-zinc-800 bg-zinc-900 p-4">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-400">
+        <aside className="space-y-2.5 rounded-none border border-[#3e4850] bg-[#1d2024] p-4 lg:col-span-4">
+          <h2 className="font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-[#88929b]">
             Active Referral Pipeline ({referrals.length})
           </h2>
           <div className="max-h-[620px] space-y-2 overflow-y-auto pr-1">
@@ -383,22 +456,22 @@ export default function ReferralIntakeIAView() {
                 key={r.id}
                 type="button"
                 onClick={() => setSelectedRefId(r.id)}
-                className={`w-full rounded-xl p-3 text-left text-xs transition ${
+                className={`w-full rounded-none p-3 text-left text-xs transition ${
                   activeReferral?.id === r.id
-                    ? "bg-[#00364b] text-zinc-100 ring-1 ring-[#00bbff]"
-                    : "bg-zinc-950 text-zinc-300 hover:bg-zinc-800"
+                    ? "bg-[#272a2f] text-[#e1e2e8] ring-1 ring-[#7bd0ff]"
+                    : "border border-[#3e4850] bg-[#1d2024] text-[#bec8d2] hover:bg-[#272a2f]"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-zinc-100">{r.name}</span>
-                  <span className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-[10px] text-[#00bbff]">
+                  <span className="font-semibold text-[#e1e2e8]">{r.name}</span>
+                  <span className="rounded-none bg-[#272a2f] px-1.5 py-0.5 font-mono text-[10px] text-[#7bd0ff]">
                     {r.stage}
                   </span>
                 </div>
-                <div className="mt-1 font-mono text-[11px] text-zinc-400">
+                <div className="mt-1 font-mono text-[11px] text-[#bec8d2]">
                   MID: {r.medicaid_id}
                 </div>
-                <div className="mt-0.5 truncate text-[11px] text-zinc-500">
+                <div className="mt-0.5 truncate text-[11px] text-[#88929b]">
                   {r.referral_source}
                 </div>
               </button>
@@ -407,20 +480,20 @@ export default function ReferralIntakeIAView() {
         </aside>
 
         {/* Main Active Stage Surface */}
-        <div className="lg:col-span-3">
+        <div className="lg:col-span-8">
           {/* STAGE 1: NEW REFERRAL + AUTO CONTACT CREATION */}
           {stageTab === "referral" && (
             <div className="space-y-4">
               <form
                 onSubmit={(e) => void handleCreateReferral(e)}
-                className="space-y-4 rounded-2xl border border-zinc-800 bg-zinc-900 p-5 text-xs"
+                className="space-y-4 rounded-none border border-[#3e4850] bg-[#191c20] p-5 text-xs"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#3e4850] pb-3">
                   <div>
-                    <h2 className="text-base font-bold text-zinc-100">
+                    <h2 className="font-headline text-sm font-semibold tracking-tight text-[#e1e2e8]">
                       New Client Referral Intake Form
                     </h2>
-                    <p className="text-[11px] text-zinc-400">
+                    <p className="text-[11px] text-[#bec8d2]">
                       Submitting automatically initializes the Client EHR chart and creates linked Contacts in the Directory.
                     </p>
                   </div>
@@ -451,7 +524,7 @@ export default function ReferralIntakeIAView() {
                         emergency_contact_email: "dkowalczyk@example.com",
                       }))
                     }
-                    className="inline-flex items-center gap-1 rounded-lg bg-zinc-800 px-3 py-1.5 text-[11px] font-medium text-[#00bbff] hover:bg-zinc-700"
+                    className="inline-flex items-center gap-1 rounded-none bg-[#272a2f] px-3 py-1.5 text-[11px] font-medium text-[#7bd0ff] hover:bg-[#32353a]"
                   >
                     <Sparkles className="h-3.5 w-3.5" />
                     Load Sample Referral
@@ -460,166 +533,166 @@ export default function ReferralIntakeIAView() {
 
                 {/* Section A: Client Demographics */}
                 <div className="space-y-2">
-                  <h3 className="font-semibold text-[#00bbff]">1. Referred Client (Auto-creates Client EHR + Client Contact)</h3>
+                  <h3 className="font-mono text-[11px] uppercase tracking-wider text-[#7bd0ff]">1. Referred Client (Auto-creates Client EHR + Client Contact)</h3>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                     <div>
-                      <label className="mb-1 block text-zinc-400">Client Full Legal Name *</label>
+                      <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#88929b]">Client Full Legal Name *</label>
                       <input
                         required
                         value={refForm.name}
                         onChange={(e) => setRefForm({ ...refForm, name: e.target.value })}
                         placeholder="e.g. Margaret Kowalczyk"
-                        className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-zinc-100"
+                        className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-1.5 text-[#e1e2e8]"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-zinc-400">ForwardHealth Medicaid ID (10-digit)</label>
+                      <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#88929b]">ForwardHealth Medicaid ID (10-digit)</label>
                       <input
                         value={refForm.medicaid_id}
                         onChange={(e) => setRefForm({ ...refForm, medicaid_id: e.target.value })}
                         placeholder="4490772814"
-                        className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 font-mono text-zinc-100"
+                        className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-1.5 font-mono text-[#e1e2e8]"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-zinc-400">Date of Birth</label>
+                      <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#88929b]">Date of Birth</label>
                       <input
                         type="date"
                         value={refForm.dob}
                         onChange={(e) => setRefForm({ ...refForm, dob: e.target.value })}
-                        className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-zinc-100"
+                        className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-1.5 text-[#e1e2e8]"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-zinc-400">Client Phone</label>
+                      <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#88929b]">Client Phone</label>
                       <input
                         value={refForm.phone}
                         onChange={(e) => setRefForm({ ...refForm, phone: e.target.value })}
-                        className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-zinc-100"
+                        className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-1.5 text-[#e1e2e8]"
                       />
                     </div>
                     <div className="sm:col-span-2">
-                      <label className="mb-1 block text-zinc-400">Home Address</label>
+                      <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#88929b]">Home Address</label>
                       <input
                         value={refForm.address}
                         onChange={(e) => setRefForm({ ...refForm, address: e.target.value })}
-                        className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-zinc-100"
+                        className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-1.5 text-[#e1e2e8]"
                       />
                     </div>
                   </div>
                 </div>
 
                 {/* Section B: Referral Source Contact */}
-                <div className="space-y-2 border-t border-zinc-800 pt-3">
-                  <h3 className="font-semibold text-[#00bbff]">2. Referral Source / Discharge Planner (Auto-creates Hospital Contact)</h3>
+                <div className="space-y-2 border-t border-[#3e4850] pt-3">
+                  <h3 className="font-mono text-[11px] uppercase tracking-wider text-[#7bd0ff]">2. Referral Source / Discharge Planner (Auto-creates Hospital Contact)</h3>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                     <div>
-                      <label className="mb-1 block text-zinc-400">Hospital / Organization</label>
+                      <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#88929b]">Hospital / Organization</label>
                       <input
                         value={refForm.referral_source}
                         onChange={(e) => setRefForm({ ...refForm, referral_source: e.target.value })}
-                        className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-zinc-100"
+                        className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-1.5 text-[#e1e2e8]"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-zinc-400">Referrer / Planner Name</label>
+                      <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#88929b]">Referrer / Planner Name</label>
                       <input
                         value={refForm.referrer_name}
                         onChange={(e) => setRefForm({ ...refForm, referrer_name: e.target.value })}
                         placeholder="e.g. Amanda Brooks, MSW"
-                        className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-zinc-100"
+                        className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-1.5 text-[#e1e2e8]"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-zinc-400">Referrer Phone / Fax</label>
+                      <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#88929b]">Referrer Phone / Fax</label>
                       <input
                         value={refForm.referrer_fax}
                         onChange={(e) => setRefForm({ ...refForm, referrer_fax: e.target.value })}
                         placeholder="Fax (414) 805-2960"
-                        className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-zinc-100"
+                        className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-1.5 text-[#e1e2e8]"
                       />
                     </div>
                   </div>
                 </div>
 
                 {/* Section C: Attending Physician Contact */}
-                <div className="space-y-2 border-t border-zinc-800 pt-3">
-                  <h3 className="font-semibold text-[#00bbff]">3. Attending Physician / PCP (Auto-creates Physician Contact)</h3>
+                <div className="space-y-2 border-t border-[#3e4850] pt-3">
+                  <h3 className="font-mono text-[11px] uppercase tracking-wider text-[#7bd0ff]">3. Attending Physician / PCP (Auto-creates Physician Contact)</h3>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
                     <div>
-                      <label className="mb-1 block text-zinc-400">Physician Name</label>
+                      <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#88929b]">Physician Name</label>
                       <input
                         value={refForm.physician_name}
                         onChange={(e) => setRefForm({ ...refForm, physician_name: e.target.value })}
                         placeholder="e.g. Dr. Elena Vance, MD"
-                        className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-zinc-100"
+                        className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-1.5 text-[#e1e2e8]"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-zinc-400">10-Digit NPI</label>
+                      <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#88929b]">10-Digit NPI</label>
                       <input
                         value={refForm.physician_npi}
                         onChange={(e) => setRefForm({ ...refForm, physician_npi: e.target.value })}
                         placeholder="1528394012"
-                        className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 font-mono text-zinc-100"
+                        className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-1.5 font-mono text-[#e1e2e8]"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-zinc-400">Clinic / Group</label>
+                      <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#88929b]">Clinic / Group</label>
                       <input
                         value={refForm.physician_clinic}
                         onChange={(e) => setRefForm({ ...refForm, physician_clinic: e.target.value })}
-                        className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-zinc-100"
+                        className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-1.5 text-[#e1e2e8]"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-zinc-400">Physician Fax</label>
+                      <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#88929b]">Physician Fax</label>
                       <input
                         value={refForm.physician_fax}
                         onChange={(e) => setRefForm({ ...refForm, physician_fax: e.target.value })}
-                        className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-zinc-100"
+                        className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-1.5 text-[#e1e2e8]"
                       />
                     </div>
                   </div>
                 </div>
 
                 {/* Section D: Emergency Contact / DPOA-HC */}
-                <div className="space-y-2 border-t border-zinc-800 pt-3">
-                  <h3 className="font-semibold text-[#00bbff]">4. Emergency Contact / DPOA-HC (Auto-creates Family/DPOA Contact)</h3>
+                <div className="space-y-2 border-t border-[#3e4850] pt-3">
+                  <h3 className="font-mono text-[11px] uppercase tracking-wider text-[#7bd0ff]">4. Emergency Contact / DPOA-HC (Auto-creates Family/DPOA Contact)</h3>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                     <div>
-                      <label className="mb-1 block text-zinc-400">Contact Full Name</label>
+                      <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#88929b]">Contact Full Name</label>
                       <input
                         value={refForm.emergency_contact_name}
                         onChange={(e) => setRefForm({ ...refForm, emergency_contact_name: e.target.value })}
                         placeholder="e.g. David Kowalczyk"
-                        className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-zinc-100"
+                        className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-1.5 text-[#e1e2e8]"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-zinc-400">Relationship</label>
+                      <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#88929b]">Relationship</label>
                       <input
                         value={refForm.emergency_contact_relationship}
                         onChange={(e) => setRefForm({ ...refForm, emergency_contact_relationship: e.target.value })}
-                        className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-zinc-100"
+                        className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-1.5 text-[#e1e2e8]"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-zinc-400">Phone</label>
+                      <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#88929b]">Phone</label>
                       <input
                         value={refForm.emergency_contact_phone}
                         onChange={(e) => setRefForm({ ...refForm, emergency_contact_phone: e.target.value })}
-                        className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-zinc-100"
+                        className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-1.5 text-[#e1e2e8]"
                       />
                     </div>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-end gap-2 border-t border-zinc-800 pt-3">
+                <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[#3e4850] pt-3">
                   <button
                     type="submit"
                     disabled={submittingRef}
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#00bbff] px-5 py-2.5 text-xs font-bold text-black hover:bg-[#33c9ff] disabled:opacity-50"
+                    className="inline-flex items-center gap-2 rounded-none bg-[#7bd0ff] px-5 py-2.5 text-xs font-bold text-[#00354a] hover:bg-[#a7e0ff] disabled:opacity-50"
                   >
                     <UserPlus className="h-4 w-4" />
                     {submittingRef ? "Creating Referral & Contacts..." : "Submit Referral & Auto-Create Contacts"}
@@ -629,9 +702,9 @@ export default function ReferralIntakeIAView() {
 
               {/* Auto-Created Contacts Confirmation Card */}
               {autoContacts.length > 0 && (
-                <div className="rounded-2xl border border-emerald-500/40 bg-emerald-950/20 p-4 text-xs">
+                <div className="rounded-none border border-[#4fdbc8]/40 bg-[#4fdbc8]/10 p-4 text-xs">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 font-bold text-emerald-300">
+                    <div className="flex items-center gap-2 font-bold text-[#4fdbc8]">
                       <UserCheck className="h-4 w-4" />
                       <span>
                         Auto-Created &amp; Linked {autoContacts.length} Directory Contacts
@@ -640,7 +713,7 @@ export default function ReferralIntakeIAView() {
                     <button
                       type="button"
                       onClick={() => setStageTab("intake")}
-                      className="inline-flex items-center gap-1 rounded-lg bg-emerald-500 px-3 py-1.5 font-semibold text-black hover:bg-emerald-400"
+                      className="inline-flex items-center gap-1 rounded-none bg-[#4fdbc8] px-3 py-1.5 font-semibold text-[#00354a] hover:bg-[#8be9dc]"
                     >
                       Proceed to Step 2: Intake Clearance
                       <ArrowRight className="h-3.5 w-3.5" />
@@ -650,18 +723,18 @@ export default function ReferralIntakeIAView() {
                     {autoContacts.map((c) => (
                       <div
                         key={c.id}
-                        className="rounded-xl border border-emerald-500/20 bg-zinc-900/90 p-2.5"
+                        className="rounded-none border border-[#4fdbc8]/40 bg-[#191c20] p-2.5"
                       >
                         <div className="flex items-center justify-between">
-                          <span className="font-semibold text-zinc-100">{c.name}</span>
-                          <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">
+                          <span className="font-semibold text-[#e1e2e8]">{c.name}</span>
+                          <span className="rounded-none bg-[#4fdbc8]/10 px-1.5 py-0.5 text-[10px] font-semibold text-[#4fdbc8]">
                             {c.category}
                           </span>
                         </div>
-                        <div className="mt-0.5 text-[11px] text-zinc-400">
+                        <div className="mt-0.5 text-[11px] text-[#bec8d2]">
                           {c.role} · {c.organization}
                         </div>
-                        <div className="mt-0.5 font-mono text-[10px] text-zinc-500">
+                        <div className="mt-0.5 font-mono text-[10px] text-[#88929b]">
                           ID: {c.id} · Linked as: {c.relationship}
                         </div>
                       </div>
@@ -674,13 +747,13 @@ export default function ReferralIntakeIAView() {
 
           {/* STAGE 2: INTAKE CLEARANCE & SE WI ROI */}
           {stageTab === "intake" && activeReferral && (
-            <div className="space-y-4 rounded-2xl border border-zinc-800 bg-zinc-900 p-5 text-xs">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3">
+            <div className="space-y-4 rounded-none border border-[#3e4850] bg-[#191c20] p-5 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#3e4850] pb-3">
                 <div>
-                  <h2 className="text-base font-bold text-zinc-100">
+                  <h2 className="font-headline text-sm font-semibold tracking-tight text-[#e1e2e8]">
                     Intake Clearance: {activeReferral.name}
                   </h2>
-                  <p className="font-mono text-[11px] text-zinc-400">
+                  <p className="font-mono text-[11px] text-[#bec8d2]">
                     Referral {activeReferral.id} · MID {activeReferral.medicaid_id} · Stage: {activeReferral.stage}
                   </p>
                 </div>
@@ -688,25 +761,25 @@ export default function ReferralIntakeIAView() {
                   type="button"
                   disabled={verifying271}
                   onClick={() => void handleVerify271()}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#00bbff] px-4 py-2 font-semibold text-black hover:bg-[#33c9ff] disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-none bg-[#7bd0ff] px-4 py-2 font-semibold text-[#00354a] hover:bg-[#a7e0ff] disabled:opacity-50"
                 >
                   <ShieldCheck className="h-4 w-4" />
                   {verifying271 ? "Running 270/271..." : "Run ForwardHealth 270/271 Eligibility"}
                 </button>
               </div>
 
-              <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3">
-                <span className="text-zinc-400">271 Eligibility Status: </span>
-                <strong className="text-emerald-300">{activeReferral.insurance_271_status}</strong>
+              <div className="rounded-none border border-[#3e4850] bg-[#0b0e12] p-3">
+                <span className="text-[#bec8d2]">271 Eligibility Status: </span>
+                <strong className="text-[#4fdbc8]">{activeReferral.insurance_271_status}</strong>
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div>
-                  <label className="mb-1 block text-zinc-400">SE WI Hospital for HIPAA ROI (F-82009)</label>
+                  <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#88929b]">SE WI Hospital for HIPAA ROI (F-82009)</label>
                   <select
                     value={intakeHospitalId}
                     onChange={(e) => setIntakeHospitalId(e.target.value)}
-                    className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-zinc-100"
+                    className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-[#e1e2e8]"
                   >
                     {hospitals.map((h) => (
                       <option key={h.id} value={h.id}>
@@ -716,20 +789,20 @@ export default function ReferralIntakeIAView() {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-zinc-400">ACA § 6407 Face-to-Face (F2F) Date</label>
+                  <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#88929b]">ACA § 6407 Face-to-Face (F2F) Date</label>
                   <input
                     type="date"
                     value={intakeF2fDate}
                     onChange={(e) => setIntakeF2fDate(e.target.value)}
-                    className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-zinc-100"
+                    className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-[#e1e2e8]"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-zinc-400">F2F Verification Status</label>
+                  <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#88929b]">F2F Verification Status</label>
                   <input
                     value={intakeF2fStatus}
                     onChange={(e) => setIntakeF2fStatus(e.target.value)}
-                    className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-zinc-100"
+                    className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-[#e1e2e8]"
                   />
                 </div>
               </div>
@@ -739,7 +812,7 @@ export default function ReferralIntakeIAView() {
                   type="button"
                   disabled={intakeLoading}
                   onClick={() => void handleCompleteIntake()}
-                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-2.5 font-bold text-black hover:bg-emerald-400 disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-none bg-[#4fdbc8] px-5 py-2.5 font-bold text-[#00354a] hover:bg-[#8be9dc] disabled:opacity-50"
                 >
                   <Building2 className="h-4 w-4" />
                   {intakeLoading
@@ -749,8 +822,8 @@ export default function ReferralIntakeIAView() {
               </div>
 
               {intakeForms.length > 0 && (
-                <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-3">
-                  <div className="font-semibold text-emerald-300">Auto-Filled Intake Forms:</div>
+                <div className="rounded-none border border-[#4fdbc8]/40 bg-[#4fdbc8]/10 p-3">
+                  <div className="font-semibold text-[#4fdbc8]">Auto-Filled Intake Forms:</div>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {intakeForms.map((f) => (
                       <a
@@ -758,9 +831,9 @@ export default function ReferralIntakeIAView() {
                         href={f.pdf_url || `/api/forms/${f.form_id}/pdf`}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 rounded-lg bg-zinc-800 px-3 py-1.5 text-zinc-100 hover:bg-zinc-700"
+                        className="inline-flex items-center gap-1 rounded-none bg-[#272a2f] px-3 py-1.5 text-[#e1e2e8] hover:bg-[#32353a]"
                       >
-                        <FileText className="h-3.5 w-3.5 text-[#00bbff]" />
+                        <FileText className="h-3.5 w-3.5 text-[#7bd0ff]" />
                         {f.form_number} — {f.title}
                       </a>
                     ))}
@@ -772,19 +845,19 @@ export default function ReferralIntakeIAView() {
 
           {/* STAGE 3: RN INITIAL ASSESSMENT (IA) & PCST SCORING */}
           {stageTab === "ia" && activeReferral && (
-            <div className="space-y-4 rounded-2xl border border-zinc-800 bg-zinc-900 p-5 text-xs">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3">
+            <div className="space-y-4 rounded-none border border-[#3e4850] bg-[#191c20] p-5 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#3e4850] pb-3">
                 <div>
-                  <h2 className="text-base font-bold text-zinc-100">
+                  <h2 className="font-headline text-sm font-semibold tracking-tight text-[#e1e2e8]">
                     RN Initial Assessment (IA) &amp; PCST Allocation: {activeReferral.name}
                   </h2>
-                  <p className="text-[11px] text-zinc-400">
+                  <p className="text-[11px] text-[#bec8d2]">
                     Scores ADLs (0–4), records baseline vitals, activates the Care Plan, and auto-fills CMS-485, PCST (F-11133) &amp; PA/RF (F-11018).
                   </p>
                 </div>
-                <div className="rounded-xl bg-[#00364b] px-4 py-2 text-right">
-                  <div className="text-[10px] uppercase text-[#00bbff]">Computed DHS 107.112 T1019</div>
-                  <div className="text-sm font-bold text-zinc-100">
+                <div className="rounded-none bg-[#272a2f] px-4 py-2 text-right">
+                  <div className="text-[10px] uppercase text-[#7bd0ff]">Computed DHS 107.112 T1019</div>
+                  <div className="text-sm font-bold text-[#e1e2e8]">
                     {calcWeeklyHours.toFixed(1)} hrs/wk ({calcWeeklyUnits} units)
                   </div>
                 </div>
@@ -800,10 +873,10 @@ export default function ReferralIntakeIAView() {
                   { key: "mobility_score", label: "Mobility / Ambulation (0–4)" },
                   { key: "eating_score", label: "Eating (0–4)" },
                 ].map((adl) => (
-                  <div key={adl.key} className="rounded-xl border border-zinc-800 bg-zinc-950 p-3">
+                  <div key={adl.key} className="rounded-none border border-[#3e4850] bg-[#0b0e12] p-3">
                     <div className="flex items-center justify-between">
-                      <span className="font-medium text-zinc-300">{adl.label}</span>
-                      <span className="font-mono font-bold text-[#00bbff]">
+                      <span className="font-medium text-[#bec8d2]">{adl.label}</span>
+                      <span className="font-mono font-bold text-[#7bd0ff]">
                         {(iaForm as any)[adl.key]}
                       </span>
                     </div>
@@ -815,7 +888,7 @@ export default function ReferralIntakeIAView() {
                       onChange={(e) =>
                         setIaForm({ ...iaForm, [adl.key]: Number(e.target.value) })
                       }
-                      className="mt-2 w-full accent-[#00bbff]"
+                      className="mt-2 w-full accent-[#7bd0ff]"
                     />
                   </div>
                 ))}
@@ -824,66 +897,66 @@ export default function ReferralIntakeIAView() {
               {/* Vitals & Clinical Findings */}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
                 <div>
-                  <label className="mb-1 block text-zinc-400">Assessor RN</label>
+                  <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#88929b]">Assessor RN</label>
                   <input
                     value={iaForm.assessor_rn}
                     onChange={(e) => setIaForm({ ...iaForm, assessor_rn: e.target.value })}
-                    className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-zinc-100"
+                    className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-1.5 text-[#e1e2e8]"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-zinc-400">MOT Hours / Week</label>
+                  <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#88929b]">MOT Hours / Week</label>
                   <input
                     type="number"
                     step="0.5"
                     value={iaForm.mots_hours}
                     onChange={(e) => setIaForm({ ...iaForm, mots_hours: Number(e.target.value) })}
-                    className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 font-mono text-zinc-100"
+                    className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-1.5 font-mono text-[#e1e2e8]"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-zinc-400">Baseline BP / HR</label>
+                  <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#88929b]">Baseline BP / HR</label>
                   <input
                     value={iaForm.bp}
                     onChange={(e) => setIaForm({ ...iaForm, bp: e.target.value })}
-                    className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-zinc-100"
+                    className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-1.5 text-[#e1e2e8]"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-zinc-400">SpO2 / Weight</label>
+                  <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#88929b]">SpO2 / Weight</label>
                   <input
                     value={`${iaForm.spo2} · ${iaForm.weight}`}
                     onChange={(e) => setIaForm({ ...iaForm, spo2: e.target.value })}
-                    className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-zinc-100"
+                    className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-1.5 text-[#e1e2e8]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-zinc-400">Primary ICD-10-CM Diagnosis</label>
+                  <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#88929b]">Primary ICD-10-CM Diagnosis</label>
                   <input
                     value={iaForm.primary_icd10}
                     onChange={(e) => setIaForm({ ...iaForm, primary_icd10: e.target.value })}
-                    className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-zinc-100"
+                    className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-1.5 text-[#e1e2e8]"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-zinc-400">Active Medications (semicolon-separated)</label>
+                  <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#88929b]">Active Medications (semicolon-separated)</label>
                   <input
                     value={iaForm.medications_summary}
                     onChange={(e) => setIaForm({ ...iaForm, medications_summary: e.target.value })}
-                    className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-zinc-100"
+                    className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-1.5 text-[#e1e2e8]"
                   />
                 </div>
               </div>
 
-              <div className="flex flex-wrap justify-end gap-2 border-t border-zinc-800 pt-3">
+              <div className="flex flex-wrap justify-end gap-2 border-t border-[#3e4850] pt-3">
                 <button
                   type="button"
                   disabled={submittingIa}
                   onClick={() => void handleCompleteIA()}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#00bbff] px-5 py-2.5 font-bold text-black hover:bg-[#33c9ff] disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-none bg-[#7bd0ff] px-5 py-2.5 font-bold text-[#00354a] hover:bg-[#a7e0ff] disabled:opacity-50"
                 >
                   <HeartPulse className="h-4 w-4" />
                   {submittingIa
@@ -893,8 +966,8 @@ export default function ReferralIntakeIAView() {
               </div>
 
               {iaResult && (
-                <div className="rounded-xl border border-emerald-500/40 bg-emerald-950/20 p-4">
-                  <div className="flex items-center gap-2 font-bold text-emerald-300">
+                <div className="rounded-none border border-[#4fdbc8]/40 bg-[#4fdbc8]/10 p-4">
+                  <div className="flex items-center gap-2 font-bold text-[#4fdbc8]">
                     <CheckCircle2 className="h-4 w-4" />
                     <span>
                       Initial Assessment Complete — Care Plan Active ({iaResult.weekly_hours} hrs/wk · {iaResult.weekly_units} T1019 units)
@@ -907,9 +980,9 @@ export default function ReferralIntakeIAView() {
                         href={f.pdf_url || `/api/forms/${f.form_id}/pdf`}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-800 px-3 py-1.5 font-semibold text-zinc-100 hover:bg-zinc-700"
+                        className="inline-flex items-center gap-1.5 rounded-none bg-[#272a2f] px-3 py-1.5 font-semibold text-[#e1e2e8] hover:bg-[#32353a]"
                       >
-                        <ClipboardCheck className="h-3.5 w-3.5 text-[#00bbff]" />
+                        <ClipboardCheck className="h-3.5 w-3.5 text-[#7bd0ff]" />
                         Open Filled {f.form_number} PDF
                       </a>
                     ))}

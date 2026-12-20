@@ -81,6 +81,8 @@ const BLUEPRINTS = [
   },
 ];
 
+const LABEL = "font-mono [font-family:var(--font-mono)] uppercase tracking-[0.08em]";
+
 export default function GenerativeUIStudioView({
   actionHandlers,
 }: GenerativeUIStudioViewProps) {
@@ -155,32 +157,35 @@ export default function GenerativeUIStudioView({
   );
 
   return (
-    <div className="mx-auto max-w-[1520px] space-y-5 p-5 lg:p-6">
+    <div className="flex min-h-full flex-col gap-3 bg-[#0b0e12] p-4 text-[#e1e2e8]">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#C9A84C]">
-            Heritage Health Services LLC · Full-Data Omni-Canvas
+      <header className="flex flex-wrap items-center justify-between gap-3 border border-[#3e4850] bg-[#191c20] px-4 py-2.5">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center border border-[#7bd0ff] bg-[#272a2f]">
+            <Layers className="h-3.5 w-3.5 text-[#7bd0ff]" />
           </span>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-zinc-100">
-            Generative UI Studio (All-Data Access)
-          </h1>
-          <p className="mt-0.5 text-xs text-zinc-400">
-            Connected live to{" "}
-            <strong className="text-[#E6CFA0]">{fabric?.total_tables ?? 37} SQLite tables</strong> (
-            {(fabric?.total_rows ?? 0).toLocaleString()} live rows),{" "}
-            <strong className="text-[#E6CFA0]">{fabric?.forwardhealth_forms_count ?? 124} ForwardHealth PDFs</strong>, and{" "}
-            <strong className="text-[#E6CFA0]">{fabric?.se_wi_hospitals_count ?? 12} SE WI Hospitals</strong>.
-          </p>
+          <div className="flex min-w-0 items-center gap-2">
+            <span className={`${LABEL} text-[10px] text-[#88929b]`}>Studio</span>
+            <span className="text-[#3e4850]">/</span>
+            <h1 className="truncate text-base font-semibold tracking-tight text-[#e1e2e8]">
+              Generative UI Studio
+            </h1>
+            <span className={`${LABEL} hidden text-[10px] text-[#88929b] sm:inline`}>
+              All-Data Omni-Canvas
+            </span>
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <span className="border border-[#4fdbc8] px-2.5 py-1 font-mono text-[10px] tabular-nums text-[#4fdbc8] [font-family:var(--font-mono)]">
+            {fabric?.total_tables ?? 37} TABLES · {(fabric?.total_rows ?? 0).toLocaleString()} ROWS
+          </span>
           <button
             type="button"
             onClick={() => void loadFabric()}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-800 px-3 py-2 text-xs font-medium text-zinc-200 hover:bg-zinc-700"
+            className="inline-flex items-center gap-1.5 border border-[#3e4850] bg-[#1d2024] px-3 py-1.5 text-xs font-medium text-[#e1e2e8] transition-colors hover:bg-[#272a2f]"
           >
             <RefreshCw className="h-3.5 w-3.5" />
-            Refresh Data Fabric
+            Refresh Fabric
           </button>
           {surface && (
             <button
@@ -193,58 +198,106 @@ export default function GenerativeUIStudioView({
                 );
                 pushToast(`Saved "${surface.title}" to Artifacts`, "success");
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#C9A84C] px-3.5 py-2 text-xs font-bold text-[#06101F] hover:bg-[#E6CFA0]"
+              className="inline-flex items-center gap-1.5 bg-[#7bd0ff] px-3.5 py-1.5 text-xs font-semibold text-[#00354a] transition-colors hover:bg-[#a7e0ff]"
             >
               <BookmarkPlus className="h-3.5 w-3.5" />
-              Save UI Artifact
+              Save Artifact
             </button>
           )}
         </div>
-      </div>
+      </header>
 
-      {/* Main Split Workspace */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Left Sidebar: Live All-Data Fabric (All 37 Tables) */}
-        <aside className="space-y-3 rounded-2xl border border-[#C9A84C]/20 bg-zinc-900 p-4 lg:col-span-3">
-          <div className="flex items-center justify-between">
+      {/* Three-pane workspace */}
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 xl:grid-cols-12">
+        {/* Left pane: prompt + data fabric palette */}
+        <aside className="flex min-h-0 flex-col border border-[#3e4850] bg-[#191c20] xl:col-span-4 2xl:col-span-3">
+          <div className="space-y-3 border-b border-[#3e4850] p-3.5">
+            <div className="flex items-center justify-between">
+              <span className={`${LABEL} text-[10px] text-[#bec8d2]`}>Surface Prompt</span>
+              <span className={`${LABEL} text-[10px] text-[#4fdbc8]`}>OMNI · ALL DATA</span>
+            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void runGenerate(prompt);
+              }}
+              className="space-y-2"
+            >
+              <textarea
+                value={prompt}
+                onChange={(e) => setPrompt(e.target.value)}
+                rows={3}
+                placeholder="Describe a clinical UI surface across the data fabric..."
+                className="w-full resize-none border border-[#3e4850] bg-[#0b0e12] p-2.5 text-xs text-[#e1e2e8] outline-none placeholder:text-[#88929b] focus:border-[#7bd0ff]"
+              />
+              <button
+                type="submit"
+                disabled={generating}
+                className="flex w-full items-center justify-center gap-2 bg-[#7bd0ff] py-2 text-xs font-semibold text-[#00354a] transition-colors hover:bg-[#a7e0ff] disabled:opacity-50"
+              >
+                <Send className="h-3.5 w-3.5" />
+                {generating ? "Synthesizing…" : "Generate Surface"}
+              </button>
+            </form>
+            <div className="flex flex-wrap gap-1.5 pt-0.5">
+              {BLUEPRINTS.map((bp) => (
+                <button
+                  key={bp.label}
+                  type="button"
+                  onClick={() => {
+                    setPrompt(bp.prompt);
+                    setSelectedTables([]);
+                    void runGenerate(bp.prompt, []);
+                  }}
+                  className="border border-[#3e4850] bg-[#1d2024] px-2 py-1 text-[11px] text-[#bec8d2] transition-colors hover:border-[#7bd0ff] hover:text-[#e1e2e8]"
+                >
+                  {bp.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between border-b border-[#3e4850] px-3.5 py-2">
             <div className="flex items-center gap-2">
-              <Database className="h-4 w-4 text-[#C9A84C]" />
-              <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-200">
-                Live Data Fabric ({fabric?.total_tables ?? 0})
-              </h2>
+              <Database className="h-3.5 w-3.5 text-[#7bd0ff]" />
+              <span className={`${LABEL} text-[10px] text-[#bec8d2]`}>
+                Data Fabric ({fabric?.total_tables ?? 0})
+              </span>
             </div>
             {selectedTables.length > 0 && (
               <button
                 type="button"
                 onClick={() => setSelectedTables([])}
-                className="text-[11px] font-medium text-[#E6CFA0] hover:underline"
+                className="font-mono text-[10px] text-[#7bd0ff] hover:underline [font-family:var(--font-mono)]"
               >
                 Clear ({selectedTables.length})
               </button>
             )}
           </div>
 
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-zinc-500" />
-            <input
-              type="text"
-              value={tableSearch}
-              onChange={(e) => setTableSearch(e.target.value)}
-              placeholder="Filter 37 tables..."
-              className="w-full rounded-lg border border-zinc-700 bg-zinc-950 py-1.5 pl-8 pr-2.5 text-xs text-zinc-100 outline-none focus:border-[#C9A84C]"
-            />
+          <div className="border-b border-[#3e4850] p-3">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-[#88929b]" />
+              <input
+                type="text"
+                value={tableSearch}
+                onChange={(e) => setTableSearch(e.target.value)}
+                placeholder="Filter 37 tables..."
+                className="w-full border border-[#3e4850] bg-[#0b0e12] py-1.5 pl-8 pr-2.5 text-xs text-[#e1e2e8] outline-none placeholder:text-[#88929b] focus:border-[#7bd0ff]"
+              />
+            </div>
           </div>
 
-          <div className="max-h-[600px] space-y-1.5 overflow-y-auto pr-1 text-xs">
+          <div className="min-h-0 flex-1 space-y-1 overflow-y-auto p-2">
             {filteredTables.map((t) => {
               const checked = selectedTables.includes(t.name);
               return (
                 <div
                   key={t.name}
-                  className={`flex items-center justify-between gap-2 rounded-xl border px-2.5 py-2 transition ${
+                  className={`flex items-center justify-between gap-2 border px-2.5 py-1.5 transition-colors ${
                     checked
-                      ? "border-[#C9A84C] bg-[#132D50] text-[#E6CFA0]"
-                      : "border-zinc-800 bg-zinc-950 text-zinc-300 hover:border-zinc-700"
+                      ? "border-[#7bd0ff] bg-[#272a2f] text-[#7bd0ff]"
+                      : "border-[#3e4850] bg-[#0b0e12] text-[#bec8d2] hover:border-[#88929b]"
                   }`}
                 >
                   <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2">
@@ -252,19 +305,21 @@ export default function GenerativeUIStudioView({
                       type="checkbox"
                       checked={checked}
                       onChange={() => toggleTable(t.name)}
-                      className="accent-[#C9A84C]"
+                      className="accent-[#7bd0ff]"
                     />
-                    <span className="truncate font-mono text-[11px]">{t.name}</span>
+                    <span className="truncate font-mono text-[11px] [font-family:var(--font-mono)]">
+                      {t.name}
+                    </span>
                   </label>
                   <div className="flex items-center gap-1.5">
-                    <span className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-[10px] text-zinc-300">
+                    <span className="border border-[#3e4850] bg-[#1d2024] px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-[#bec8d2] [font-family:var(--font-mono)]">
                       {t.row_count}
                     </span>
                     <button
                       type="button"
                       title={`Visualize ${t.name}`}
                       onClick={() => inspectSingleTable(t.name)}
-                      className="rounded p-1 text-zinc-400 hover:bg-zinc-800 hover:text-[#E6CFA0]"
+                      className="p-1 text-[#88929b] transition-colors hover:bg-[#272a2f] hover:text-[#7bd0ff]"
                     >
                       <Eye className="h-3.5 w-3.5" />
                     </button>
@@ -275,139 +330,204 @@ export default function GenerativeUIStudioView({
           </div>
         </aside>
 
-        {/* Right Omni-Canvas */}
-        <div className="space-y-4 lg:col-span-9">
-          {/* Prompt Bar + Blueprints */}
-          <div className="space-y-3 rounded-2xl border border-[#C9A84C]/25 bg-zinc-900 p-4">
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                void runGenerate(prompt);
-              }}
-              className="flex flex-wrap gap-2"
-            >
-              <div className="relative min-w-[260px] flex-1">
-                <Sparkles className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#C9A84C]" />
-                <input
-                  type="text"
-                  value={prompt}
-                  onChange={(e) => setPrompt(e.target.value)}
-                  placeholder="Ask to generate any live UI across all 37 tables (e.g. 'Show clients, auto-created contacts, and open prior auths')..."
-                  className="w-full rounded-xl border border-zinc-700 bg-zinc-950 py-2 pl-9 pr-3 text-xs text-zinc-100 outline-none focus:border-[#C9A84C]"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={generating}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#C9A84C] px-4 py-2 text-xs font-bold text-[#06101F] hover:bg-[#E6CFA0] disabled:opacity-50"
+        {/* Center pane: live canvas */}
+        <section className="flex min-h-0 flex-col border border-[#3e4850] bg-[#0b0e12] xl:col-span-8 2xl:col-span-6">
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#3e4850] bg-[#191c20] px-4 py-2">
+            <div className="flex min-w-0 items-center gap-2 font-mono text-[11px] [font-family:var(--font-mono)]">
+              <Sparkles className="h-3.5 w-3.5 text-[#7bd0ff]" />
+              <span className="text-[#88929b]">Canvas:</span>
+              <span className="truncate text-[#7bd0ff]">
+                {surface?.title ?? "live_omni_surface"}
+              </span>
+            </div>
+            <div className="flex items-center gap-2 font-mono text-[10px] text-[#88929b] [font-family:var(--font-mono)]">
+              <span>
+                {surface?.tables_queried.length ?? 0} tables ·{" "}
+                {surface?.total_records_analyzed ?? 0} records
+              </span>
+              <span
+                className={`border px-1.5 py-0.5 ${
+                  generating
+                    ? "border-[#7bd0ff] text-[#7bd0ff]"
+                    : "border-[#4fdbc8] text-[#4fdbc8]"
+                }`}
               >
-                <Send className="h-3.5 w-3.5" />
-                {generating ? "Synthesizing..." : "Generate Live UI"}
-              </button>
-            </form>
-
-            <div className="flex flex-wrap gap-1.5">
-              {BLUEPRINTS.map((bp) => (
-                <button
-                  key={bp.label}
-                  type="button"
-                  onClick={() => {
-                    setPrompt(bp.prompt);
-                    setSelectedTables([]);
-                    void runGenerate(bp.prompt, []);
-                  }}
-                  className="rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1 text-[11px] font-medium text-zinc-200 hover:border-[#C9A84C] hover:text-[#E6CFA0]"
-                >
-                  {bp.label}
-                </button>
-              ))}
+                {generating ? "SYNTHESIZING" : "READY"}
+              </span>
             </div>
           </div>
 
-          {/* Live Integrity Protocol BCC Attestation Banner */}
-          {surface?.integrity && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-500/30 bg-emerald-950/20 px-4 py-2 text-[11px]">
-              <div className="flex flex-wrap items-center gap-2 text-emerald-300">
-                <ShieldCheck className="h-4 w-4 text-emerald-400" />
-                <span className="font-semibold">Integrity Protocol BCC:</span>
-                <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 font-mono font-bold text-emerald-200">
-                  {surface.integrity.status} ({surface.integrity.authorized ? "AUTHORIZED" : "DENIED"})
-                </span>
-                <span className="font-mono text-zinc-400">
-                  DID: {surface.integrity.agent_did.slice(0, 26)}…
+          <div className="min-h-0 flex-1 overflow-y-auto p-4">
+            <div className="mx-auto w-full max-w-3xl border border-[#3e4850] bg-[#1d2024] p-4">
+              <div className="mb-3 flex items-start justify-between gap-3 border-b border-[#3e4850] pb-3">
+                <div className="min-w-0">
+                  <div className={`${LABEL} text-[10px] text-[#7bd0ff]`}>
+                    Active Surface Preview
+                  </div>
+                  <h2 className="mt-0.5 truncate text-sm font-semibold tracking-tight text-[#e1e2e8]">
+                    {surface?.title ?? "Generating live OpenUI surface…"}
+                  </h2>
+                  {surface?.summary && (
+                    <p className="mt-1 text-xs text-[#bec8d2]">{surface.summary}</p>
+                  )}
+                </div>
+                <span className="shrink-0 border border-[#4fdbc8] bg-[#0b0e12] px-2 py-1 font-mono text-[10px] tabular-nums text-[#4fdbc8] [font-family:var(--font-mono)]">
+                  {surface?.integrity?.authorized ? "BCC AUTHORIZED" : "OPENUI"}
                 </span>
               </div>
-              <div className="font-mono text-zinc-300">
-                {surface.integrity.verification_token
-                  ? `Token: ${surface.integrity.verification_token.slice(0, 14)}… · Batch #${surface.integrity.batch_index ?? 0}`
-                  : `Nonce #${surface.integrity.nonce ?? 0}`}
-              </div>
-            </div>
-          )}
 
-          {/* Grounded Context Strip */}
-          {surface && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#C9A84C]/20 bg-zinc-900 px-4 py-2 text-xs">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <Layers className="h-3.5 w-3.5 text-[#C9A84C]" />
-                <span className="text-zinc-400">Live Tables Queried:</span>
-                {surface.tables_queried.map((t) => (
-                  <span
-                    key={t}
-                    className="rounded bg-[#132D50] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#E6CFA0]"
-                  >
-                    {t} ({surface.record_counts[t] ?? 0})
+              {surface?.dsl ? (
+                <OpenUIRenderer
+                  code={surface.dsl}
+                  actionHandlers={actionHandlers}
+                  showToolbar={false}
+                />
+              ) : (
+                <div className="py-16 text-center text-xs text-[#88929b]">
+                  Synthesizing live OpenUI surface from agency data fabric…
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* Right pane: inspector */}
+        <aside className="flex min-h-0 flex-col border border-[#3e4850] bg-[#191c20] xl:col-span-12 2xl:col-span-3">
+          <div className="flex shrink-0 border-b border-[#3e4850]">
+            <span className="flex-1 border-b-2 border-[#7bd0ff] bg-[#272a2f] px-3 py-2 font-mono text-[11px] text-[#7bd0ff] [font-family:var(--font-mono)]">
+              Inspector
+            </span>
+            <span className="flex-1 px-3 py-2 font-mono text-[11px] text-[#88929b] [font-family:var(--font-mono)]">
+              Fabric
+            </span>
+          </div>
+
+          <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3.5">
+            {/* Integrity attestation */}
+            {surface?.integrity && (
+              <div className="border border-[#3e4850] bg-[#1d2024] p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <ShieldCheck className="h-3.5 w-3.5 text-[#4fdbc8]" />
+                    <span className={`${LABEL} text-[10px] text-[#bec8d2]`}>
+                      Integrity BCC
+                    </span>
+                  </div>
+                  <span className="border border-[#4fdbc8] px-1.5 py-0.5 font-mono text-[10px] text-[#4fdbc8] [font-family:var(--font-mono)]">
+                    {surface.integrity.status} ·{" "}
+                    {surface.integrity.authorized ? "AUTHORIZED" : "DENIED"}
                   </span>
-                ))}
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowDsl((v) => !v)}
-                  className="inline-flex items-center gap-1 rounded-lg bg-zinc-800 px-2.5 py-1 text-[11px] text-zinc-300 hover:text-[#E6CFA0]"
-                >
-                  <Code2 className="h-3 w-3" />
-                  {showDsl ? "Hide DSL" : "Inspect DSL"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowJson((v) => !v)}
-                  className="inline-flex items-center gap-1 rounded-lg bg-zinc-800 px-2.5 py-1 text-[11px] text-zinc-300 hover:text-[#E6CFA0]"
-                >
-                  <Table2 className="h-3 w-3" />
-                  {showJson ? "Hide JSON" : "Raw Data JSON"}
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Optional DSL / Raw JSON Inspectors */}
-          {showDsl && surface && (
-            <pre className="max-h-56 overflow-auto rounded-xl border border-zinc-800 bg-zinc-950 p-3 font-mono text-[11px] text-[#E6CFA0]">
-              {surface.dsl}
-            </pre>
-          )}
-          {showJson && surface && (
-            <pre className="max-h-64 overflow-auto rounded-xl border border-zinc-800 bg-zinc-950 p-3 font-mono text-[11px] text-emerald-300">
-              {JSON.stringify(surface.data_preview, null, 2)}
-            </pre>
-          )}
-
-          {/* Live OpenUI Rendered Surface */}
-          <div className="rounded-2xl border border-[#C9A84C]/20 bg-zinc-900/60 p-4">
-            {surface?.dsl ? (
-              <OpenUIRenderer
-                code={surface.dsl}
-                actionHandlers={actionHandlers}
-                showToolbar={false}
-              />
-            ) : (
-              <div className="py-12 text-center text-xs text-zinc-400">
-                Synthesizing live OpenUI surface from agency data fabric...
+                </div>
+                <div className="mt-2 space-y-1 font-mono text-[10px] text-[#88929b] [font-family:var(--font-mono)]">
+                  <div className="truncate">
+                    DID: {surface.integrity.agent_did.slice(0, 30)}…
+                  </div>
+                  <div className="truncate text-[#bec8d2]">
+                    {surface.integrity.verification_token
+                      ? `Token: ${surface.integrity.verification_token.slice(0, 14)}… · Batch #${surface.integrity.batch_index ?? 0}`
+                      : `Nonce #${surface.integrity.nonce ?? 0}`}
+                  </div>
+                </div>
               </div>
             )}
+
+            {/* Grounded context */}
+            {surface && (
+              <div className="border border-[#3e4850] bg-[#1d2024] p-3">
+                <div className="mb-2 flex items-center gap-1.5">
+                  <Layers className="h-3.5 w-3.5 text-[#7bd0ff]" />
+                  <span className={`${LABEL} text-[10px] text-[#bec8d2]`}>
+                    Live Tables Queried
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {surface.tables_queried.map((t) => (
+                    <span
+                      key={t}
+                      className="border border-[#3e4850] bg-[#0b0e12] px-1.5 py-0.5 font-mono text-[10px] text-[#7bd0ff] [font-family:var(--font-mono)]"
+                    >
+                      {t} ({surface.record_counts[t] ?? 0})
+                    </span>
+                  ))}
+                </div>
+                <div className="mt-3 grid grid-cols-2 gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setShowDsl((v) => !v)}
+                    className={`inline-flex items-center justify-center gap-1 border px-2 py-1 text-[10px] transition-colors ${
+                      showDsl
+                        ? "border-[#7bd0ff] bg-[#272a2f] text-[#7bd0ff]"
+                        : "border-[#3e4850] bg-[#0b0e12] text-[#bec8d2] hover:text-[#e1e2e8]"
+                    }`}
+                  >
+                    <Code2 className="h-3 w-3" />
+                    {showDsl ? "Hide DSL" : "Inspect DSL"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowJson((v) => !v)}
+                    className={`inline-flex items-center justify-center gap-1 border px-2 py-1 text-[10px] transition-colors ${
+                      showJson
+                        ? "border-[#7bd0ff] bg-[#272a2f] text-[#7bd0ff]"
+                        : "border-[#3e4850] bg-[#0b0e12] text-[#bec8d2] hover:text-[#e1e2e8]"
+                    }`}
+                  >
+                    <Table2 className="h-3 w-3" />
+                    {showJson ? "Hide JSON" : "Raw JSON"}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* DSL / JSON inspectors */}
+            {showDsl && surface && (
+              <div>
+                <div className={`${LABEL} mb-1.5 text-[10px] text-[#88929b]`}>
+                  Surface DSL
+                </div>
+                <pre className="max-h-56 overflow-auto border border-[#3e4850] bg-[#0b0e12] p-3 font-mono text-[11px] leading-relaxed text-[#7bd0ff] [font-family:var(--font-mono)]">
+                  {surface.dsl}
+                </pre>
+              </div>
+            )}
+            {showJson && surface && (
+              <div>
+                <div className={`${LABEL} mb-1.5 text-[10px] text-[#88929b]`}>
+                  Data Preview
+                </div>
+                <pre className="max-h-64 overflow-auto border border-[#3e4850] bg-[#0b0e12] p-3 font-mono text-[11px] leading-relaxed text-[#4fdbc8] [font-family:var(--font-mono)]">
+                  {JSON.stringify(surface.data_preview, null, 2)}
+                </pre>
+              </div>
+            )}
+
+            <div className="border border-[#3e4850] bg-[#1d2024] p-3">
+              <div className={`${LABEL} text-[10px] text-[#88929b]`}>
+                Fabric Coverage
+              </div>
+              <dl className="mt-2 space-y-1.5 font-mono text-[11px] [font-family:var(--font-mono)]">
+                <div className="flex items-center justify-between">
+                  <dt className="text-[#88929b]">ForwardHealth PDFs</dt>
+                  <dd className="tabular-nums text-[#e1e2e8]">
+                    {fabric?.forwardhealth_forms_count ?? 124}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between">
+                  <dt className="text-[#88929b]">SE WI Hospitals</dt>
+                  <dd className="tabular-nums text-[#e1e2e8]">
+                    {fabric?.se_wi_hospitals_count ?? 12}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between">
+                  <dt className="text-[#88929b]">Selected Tables</dt>
+                  <dd className="tabular-nums text-[#7bd0ff]">
+                    {selectedTables.length}
+                  </dd>
+                </div>
+              </dl>
+            </div>
           </div>
-        </div>
+        </aside>
       </div>
     </div>
   );

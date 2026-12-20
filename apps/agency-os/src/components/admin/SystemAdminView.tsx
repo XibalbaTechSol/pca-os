@@ -17,6 +17,9 @@ import AddressAutocompleteInput from "@/components/shared/AddressAutocompleteInp
 import { api } from "@/lib/api";
 import { useAgencyStore } from "@/store/agencyStore";
 
+const INPUT_CLS =
+  "w-full border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-[13px] text-[#e1e2e8] placeholder-[#88929b] focus:border-[#7bd0ff] focus:outline-none";
+
 export default function SystemAdminView() {
   const { pushToast } = useAgencyStore();
   const [tab, setTab] = useState<"settings" | "integrations" | "users" | "audit">("integrations");
@@ -113,415 +116,480 @@ export default function SystemAdminView() {
     await loadAll();
   }
 
+  const SUBNAV = [
+    { id: "integrations", label: "SRFax, Email, VoIP & ForwardHealth" },
+    { id: "settings", label: "Agency Profile & NPI" },
+    { id: "users", label: `RBAC Users (${users.length})` },
+    { id: "audit", label: `HIPAA Audit (${auditLogs.length})` },
+  ] as const;
+
   return (
     <div className="mx-auto max-w-[1440px] space-y-5 p-5 lg:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#3e4850] pb-3">
         <div>
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-sky-400">
-            System Administration · Integrations, ForwardHealth Billing & HIPAA Audit
-          </span>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-100">
-            Agency Settings, Comms Config, RBAC & Audit Logs
+          <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#7bd0ff]">
+            System Administration · Integrations, ForwardHealth Billing &amp; HIPAA Audit
+          </div>
+          <h1 className="mt-0.5 text-lg font-semibold tracking-tight text-[#e1e2e8]">
+            Agency Settings, Comms Config, RBAC &amp; Audit Logs
           </h1>
         </div>
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <div className="flex items-center gap-1 rounded-xl bg-[#101820] p-1 ring-1 ring-slate-400/15">
-            {(
-              [
-                { id: "integrations", label: "SRFax, Email, VoIP & ForwardHealth" },
-                { id: "settings", label: "Agency Profile" },
-                { id: "users", label: `RBAC Users (${users.length})` },
-                { id: "audit", label: `HIPAA Audit (${auditLogs.length})` },
-              ] as const
-            ).map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setTab(t.id)}
-                className={`rounded-lg px-3 py-1.5 font-medium transition ${
-                  tab === t.id ? "bg-sky-500 text-slate-950" : "text-slate-400 hover:text-slate-100"
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
+        <div className="flex items-center gap-2">
+          <span className="flex items-center gap-1.5 border border-[#4fdbc8]/70 bg-[#1d2024] px-2.5 py-1 font-mono text-xs tabular-nums text-[#4fdbc8]">
+            <span className="inline-block h-1.5 w-1.5 bg-[#4fdbc8]" />
+            Hermes-HIPAA · AIS 0.98 (GREEN)
+          </span>
           <button
             type="button"
             onClick={() => void loadAll()}
-            className="rounded-xl bg-slate-800 p-2 text-slate-300 hover:bg-slate-700"
+            className="border border-[#3e4850] bg-[#1d2024] p-1.5 text-[#bec8d2] transition-colors hover:bg-[#272a2f] hover:text-[#e1e2e8]"
+            title="Refresh settings"
           >
-            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin text-sky-400" : ""}`} />
+            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin text-[#7bd0ff]" : ""}`} />
           </button>
         </div>
       </div>
 
-      {/* TAB 1: SRFax, Email SMTP, VoIP SIP, Sandata EVV & ForwardHealth Billing Settings */}
-      {tab === "integrations" && (
-        <form onSubmit={handleSaveIntegrations} className="space-y-4 text-xs">
-          {/* Vendor Readiness Bar */}
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
-            {readiness.map((v) => (
-              <div key={v.vendor} className="rounded-xl border border-slate-400/15 bg-[#101820] p-3">
-                <div className="truncate font-semibold text-slate-200">{v.category}</div>
-                <span
-                  className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                    v.configured
-                      ? "bg-emerald-500/15 text-emerald-300"
-                      : "bg-amber-500/15 text-amber-300"
-                  }`}
-                >
-                  {v.status}
-                </span>
-              </div>
-            ))}
+      <div className="flex flex-col gap-5 lg:flex-row">
+        {/* Left Vertical Settings Sub-Nav */}
+        <aside className="shrink-0 space-y-0.5 border border-[#3e4850] bg-[#191c20] p-3 lg:w-[240px]">
+          <div className="px-2.5 pb-2 font-mono text-[10px] uppercase tracking-[0.08em] text-[#88929b]">
+            Configuration
           </div>
-
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            {/* SRFax HIPAA eFax Config */}
-            <section className="space-y-2.5 rounded-2xl border border-slate-400/15 bg-[#101820] p-4">
-              <div className="flex items-center gap-2 font-bold text-slate-100">
-                <Printer className="h-4 w-4 text-emerald-400" />
-                SRFax HIPAA eFax Configuration
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <input
-                  value={cfg.srfax_access_id || ""}
-                  onChange={(e) => setCfg((c) => ({ ...c, srfax_access_id: e.target.value }))}
-                  placeholder="SRFax Access ID"
-                  className="rounded-xl border border-slate-400/20 bg-[#0b1117] px-3 py-2 text-slate-100"
-                />
-                <input
-                  type="password"
-                  value={cfg.srfax_access_pwd || ""}
-                  onChange={(e) => setCfg((c) => ({ ...c, srfax_access_pwd: e.target.value }))}
-                  placeholder="SRFax Access Password"
-                  className="rounded-xl border border-slate-400/20 bg-[#0b1117] px-3 py-2 text-slate-100"
-                />
-                <input
-                  value={cfg.srfax_caller_id || ""}
-                  onChange={(e) => setCfg((c) => ({ ...c, srfax_caller_id: e.target.value }))}
-                  placeholder="Outbound Fax Caller ID"
-                  className="rounded-xl border border-slate-400/20 bg-[#0b1117] px-3 py-2 text-slate-100"
-                />
-                <input
-                  value={cfg.srfax_sender_email || ""}
-                  onChange={(e) => setCfg((c) => ({ ...c, srfax_sender_email: e.target.value }))}
-                  placeholder="SRFax Authorized Sender Email"
-                  className="rounded-xl border border-slate-400/20 bg-[#0b1117] px-3 py-2 text-slate-100"
-                />
-              </div>
-            </section>
-
-            {/* HIPAA SMTP Email Config */}
-            <section className="space-y-2.5 rounded-2xl border border-slate-400/15 bg-[#101820] p-4">
-              <div className="flex items-center justify-between">
-                <span className="flex items-center gap-2 font-bold text-slate-100">
-                  <Mail className="h-4 w-4 text-sky-400" />
-                  HIPAA Email (SMTP / TLS 1.3) Configuration
-                </span>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    const res = await api.testSmtpGateway({
-                      host: cfg.smtp_host || "smtp.office365.com",
-                      port: Number(cfg.smtp_port) || 587,
-                    });
-                    setSmtpResult(res);
-                    pushToast(`SMTP check: ${res.status}`, "success");
-                  }}
-                  className="rounded-lg bg-slate-800 px-2.5 py-1 text-[11px] text-sky-300 hover:bg-slate-700"
-                >
-                  Test SMTP
-                </button>
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <input
-                  value={cfg.smtp_host || ""}
-                  onChange={(e) => setCfg((c) => ({ ...c, smtp_host: e.target.value }))}
-                  placeholder="SMTP Host (e.g. smtp.office365.com)"
-                  className="rounded-xl border border-slate-400/20 bg-[#0b1117] px-3 py-2 text-slate-100"
-                />
-                <input
-                  type="number"
-                  value={cfg.smtp_port || 587}
-                  onChange={(e) => setCfg((c) => ({ ...c, smtp_port: Number(e.target.value) }))}
-                  placeholder="Port (587)"
-                  className="rounded-xl border border-slate-400/20 bg-[#0b1117] px-3 py-2 text-slate-100"
-                />
-                <input
-                  value={cfg.smtp_user || ""}
-                  onChange={(e) => setCfg((c) => ({ ...c, smtp_user: e.target.value }))}
-                  placeholder="SMTP Username"
-                  className="rounded-xl border border-slate-400/20 bg-[#0b1117] px-3 py-2 text-slate-100"
-                />
-                <input
-                  type="password"
-                  value={cfg.smtp_pass || ""}
-                  onChange={(e) => setCfg((c) => ({ ...c, smtp_pass: e.target.value }))}
-                  placeholder="SMTP App Password"
-                  className="rounded-xl border border-slate-400/20 bg-[#0b1117] px-3 py-2 text-slate-100"
-                />
-              </div>
-              {smtpResult && (
-                <p className="font-mono text-[10px] text-emerald-300">
-                  {smtpResult.status} · {smtpResult.cipher} · {smtpResult.latency_ms}ms
-                </p>
-              )}
-            </section>
-
-            {/* VoIP / SIP Trunk Config */}
-            <section className="space-y-2.5 rounded-2xl border border-slate-400/15 bg-[#101820] p-4">
-              <div className="flex items-center justify-between">
-                <span className="flex items-center gap-2 font-bold text-slate-100">
-                  <PhoneCall className="h-4 w-4 text-emerald-400" />
-                  Agency VoIP / SIP Trunk & SMS (Twilio)
-                </span>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    const res = await api.testVoipGateway({
-                      sip_domain: cfg.voip_sip_domain || "lakeshorecare.pstn.twilio.com",
-                    });
-                    setVoipResult(res);
-                    pushToast(`SIP Trunk check: ${res.status}`, "success");
-                  }}
-                  className="rounded-lg bg-slate-800 px-2.5 py-1 text-[11px] text-emerald-300 hover:bg-slate-700"
-                >
-                  Test SIP Trunk
-                </button>
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <input
-                  value={cfg.voip_sip_domain || ""}
-                  onChange={(e) => setCfg((c) => ({ ...c, voip_sip_domain: e.target.value }))}
-                  placeholder="SIP Domain"
-                  className="rounded-xl border border-slate-400/20 bg-[#0b1117] px-3 py-2 text-slate-100"
-                />
-                <input
-                  value={cfg.voip_caller_id || ""}
-                  onChange={(e) => setCfg((c) => ({ ...c, voip_caller_id: e.target.value }))}
-                  placeholder="Agency Caller ID (+1414...)"
-                  className="rounded-xl border border-slate-400/20 bg-[#0b1117] px-3 py-2 text-slate-100"
-                />
-                <input
-                  value={cfg.voip_account_sid || ""}
-                  onChange={(e) => setCfg((c) => ({ ...c, voip_account_sid: e.target.value }))}
-                  placeholder="Twilio Account SID"
-                  className="rounded-xl border border-slate-400/20 bg-[#0b1117] px-3 py-2 text-slate-100"
-                />
-                <input
-                  type="password"
-                  value={cfg.voip_auth_token || ""}
-                  onChange={(e) => setCfg((c) => ({ ...c, voip_auth_token: e.target.value }))}
-                  placeholder="Twilio Auth Token"
-                  className="rounded-xl border border-slate-400/20 bg-[#0b1117] px-3 py-2 text-slate-100"
-                />
-              </div>
-              {voipResult && (
-                <p className="font-mono text-[10px] text-emerald-300">
-                  {voipResult.status} · RTT {voipResult.rtt_ms}ms · Loss {voipResult.packet_loss_pct}%
-                </p>
-              )}
-            </section>
-
-            {/* Wisconsin ForwardHealth 837P/835 & Sandata EVV Config */}
-            <section className="space-y-2.5 rounded-2xl border border-sky-500/25 bg-[#101820] p-4">
-              <div className="flex items-center gap-2 font-bold text-sky-300">
-                <Settings className="h-4 w-4" />
-                Wisconsin ForwardHealth Billing (837P / 835 / 270-271) & Sandata EVV
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <input
-                  value={cfg.forwardhealth_trading_partner_id || ""}
-                  onChange={(e) => setCfg((c) => ({ ...c, forwardhealth_trading_partner_id: e.target.value }))}
-                  placeholder="ForwardHealth Trading Partner ID"
-                  className="rounded-xl border border-slate-400/20 bg-[#0b1117] px-3 py-2 text-slate-100"
-                />
-                <input
-                  value={cfg.forwardhealth_submitter_id || ""}
-                  onChange={(e) => setCfg((c) => ({ ...c, forwardhealth_submitter_id: e.target.value }))}
-                  placeholder="837P Submitter ID (ISA06)"
-                  className="rounded-xl border border-slate-400/20 bg-[#0b1117] px-3 py-2 text-slate-100"
-                />
-                <input
-                  value={cfg.forwardhealth_billing_npi || ""}
-                  onChange={(e) => setCfg((c) => ({ ...c, forwardhealth_billing_npi: e.target.value }))}
-                  placeholder="Billing Provider NPI"
-                  className="rounded-xl border border-slate-400/20 bg-[#0b1117] px-3 py-2 font-mono text-slate-100"
-                />
-                <select
-                  value={cfg.forwardhealth_mode || "TEST"}
-                  onChange={(e) => setCfg((c) => ({ ...c, forwardhealth_mode: e.target.value }))}
-                  className="rounded-xl border border-slate-400/20 bg-[#0b1117] px-3 py-2 text-slate-100"
-                >
-                  <option value="TEST">ForwardHealth ISA15: TEST (T)</option>
-                  <option value="PRODUCTION">ForwardHealth ISA15: PRODUCTION (P)</option>
-                </select>
-                <input
-                  value={cfg.sandata_account || ""}
-                  onChange={(e) => setCfg((c) => ({ ...c, sandata_account: e.target.value }))}
-                  placeholder="Sandata Alt-EVV Account ID"
-                  className="rounded-xl border border-slate-400/20 bg-[#0b1117] px-3 py-2 text-slate-100"
-                />
-                <input
-                  value={cfg.sandata_username || ""}
-                  onChange={(e) => setCfg((c) => ({ ...c, sandata_username: e.target.value }))}
-                  placeholder="Sandata API Username"
-                  className="rounded-xl border border-slate-400/20 bg-[#0b1117] px-3 py-2 text-slate-100"
-                />
-              </div>
-            </section>
-          </div>
-
-          <div className="flex justify-end">
+          {SUBNAV.map((item) => (
             <button
-              type="submit"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-5 py-2.5 font-semibold text-slate-950 hover:bg-sky-400"
-            >
-              <Save className="h-4 w-4" />
-              Save All Integration & ForwardHealth Settings
-            </button>
-          </div>
-        </form>
-      )}
-
-      {/* TAB 2: Agency Profile & Branches */}
-      {tab === "settings" && (
-        <form
-          onSubmit={handleSaveProfile}
-          className="grid grid-cols-1 gap-4 rounded-2xl border border-slate-400/15 bg-[#101820] p-5 text-xs sm:grid-cols-2"
-        >
-          <div className="sm:col-span-2 flex items-center gap-2 text-sm font-bold text-slate-100">
-            <Building2 className="h-4 w-4 text-sky-400" />
-            Agency Legal Profile & HIPAA Session Controls
-          </div>
-          <input value={profile.legal_name || ""} onChange={(e) => setProfile((p) => ({ ...p, legal_name: e.target.value }))} placeholder="Legal Name" className="rounded-xl border border-slate-400/20 bg-[#0b1117] px-3 py-2 text-slate-100" />
-          <input value={profile.dba_name || ""} onChange={(e) => setProfile((p) => ({ ...p, dba_name: e.target.value }))} placeholder="DBA Name" className="rounded-xl border border-slate-400/20 bg-[#0b1117] px-3 py-2 text-slate-100" />
-          <input value={profile.npi || ""} onChange={(e) => setProfile((p) => ({ ...p, npi: e.target.value }))} placeholder="Agency NPI (10-digit)" className="rounded-xl border border-slate-400/20 bg-[#0b1117] px-3 py-2 font-mono text-slate-100" />
-          <input value={profile.ein_tax_id || ""} onChange={(e) => setProfile((p) => ({ ...p, ein_tax_id: e.target.value }))} placeholder="Federal EIN / Tax ID" className="rounded-xl border border-slate-400/20 bg-[#0b1117] px-3 py-2 font-mono text-slate-100" />
-          <input value={profile.medicaid_provider_id || ""} onChange={(e) => setProfile((p) => ({ ...p, medicaid_provider_id: e.target.value }))} placeholder="WI Medicaid Provider ID" className="rounded-xl border border-slate-400/20 bg-[#0b1117] px-3 py-2 font-mono text-slate-100" />
-          <input value={profile.taxonomy_code || ""} onChange={(e) => setProfile((p) => ({ ...p, taxonomy_code: e.target.value }))} placeholder="Taxonomy Code (253Z00000X)" className="rounded-xl border border-slate-400/20 bg-[#0b1117] px-3 py-2 font-mono text-slate-100" />
-          <div className="sm:col-span-2">
-            <AddressAutocompleteInput
-              value={profile.address || ""}
-              onChange={(val) => setProfile((p) => ({ ...p, address: val }))}
-              placeholder="Primary Office Address (Auto-fill)"
-            />
-          </div>
-          <div className="sm:col-span-2 flex justify-end">
-            <button type="submit" className="inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-5 py-2 font-semibold text-slate-950">
-              <Save className="h-3.5 w-3.5" />
-              Save Agency Profile
-            </button>
-          </div>
-        </form>
-      )}
-
-      {/* TAB 3: RBAC Users & Roles */}
-      {tab === "users" && (
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3 text-xs">
-          <section className="space-y-2 rounded-2xl border border-slate-400/15 bg-[#101820] p-5 lg:col-span-2">
-            <div className="flex items-center gap-2 text-sm font-bold text-slate-100">
-              <Users className="h-4 w-4 text-sky-400" />
-              Agency Users & Role-Based Access Control (RBAC)
-            </div>
-            {users.map((u) => (
-              <div key={u.id} className="flex items-center justify-between rounded-xl bg-[#0b1117] p-3">
-                <div>
-                  <p className="font-semibold text-slate-100">{u.name}</p>
-                  <p className="text-[11px] text-slate-400">{u.email}</p>
-                </div>
-                <span className="rounded-full bg-sky-500/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-sky-300">
-                  {u.role}
-                </span>
-              </div>
-            ))}
-          </section>
-
-          <section className="rounded-2xl border border-slate-400/15 bg-[#101820] p-5">
-            <p className="text-xs leading-relaxed text-slate-300">
-              Agency users are provisioned by Auth0 on first sign-in (Google, GitHub, or
-              email) with the role requested at sign-in; they appear in the roster above
-              once they have signed in.
-            </p>
-          </section>
-        </div>
-      )}
-
-      {/* TAB 4: HIPAA Audit Logs & Backups */}
-      {tab === "audit" && (
-        <div className="space-y-4 text-xs">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-400/15 bg-[#101820] p-4">
-            <div className="flex items-center gap-3">
-              <Database className="h-4 w-4 text-sky-400" />
-              <span className="text-slate-200">
-                Clients: <strong>{stats?.active_clients ?? 0}</strong> · EVV Shifts: <strong>{stats?.total_evv_shifts ?? 0}</strong> · Vault Docs: <strong>{stats?.vault_documents_sealed ?? 0}</strong>
-              </span>
-            </div>
-            <button
+              key={item.id}
               type="button"
-              onClick={async () => {
-                const res = await api.triggerSystemBackup();
-                pushToast(`SQLite backup saved: ${res.backup_path || "OK"}`, "success");
-              }}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-3.5 py-2 font-semibold text-slate-950"
+              onClick={() => setTab(item.id)}
+              className={`w-full px-2.5 py-2 text-left text-[13px] transition-colors duration-150 ${
+                tab === item.id
+                  ? "border-l-2 border-[#7bd0ff] bg-[#272a2f] font-medium text-[#e1e2e8]"
+                  : "text-[#bec8d2] hover:bg-[#272a2f] hover:text-[#e1e2e8]"
+              }`}
             >
-              <DownloadCloud className="h-3.5 w-3.5" />
-              Trigger SQLite Backup
+              {item.label}
             </button>
+          ))}
+          <div className="mt-3 border-t border-[#3e4850] px-2.5 pt-3 font-mono text-[10px] leading-relaxed text-[#88929b]">
+            WI-PCA-44910
+            <br />
+            mTLS 1.3 · Ed25519 Session Seal
           </div>
+        </aside>
 
-          <section className="rounded-2xl border border-slate-400/15 bg-[#101820] p-5">
-            <div className="mb-3 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <ScrollText className="h-4 w-4 text-sky-400" />
-                <h2 className="text-sm font-bold text-slate-100">
-                  Immutable HIPAA User-Action & API Audit Ledger ({auditLogs.length})
-                </h2>
+        {/* Right Main Settings Pane */}
+        <div className="min-w-0 flex-1 space-y-4">
+          {/* TAB 1: SRFax, Email SMTP, VoIP SIP, Sandata EVV & ForwardHealth Billing Settings */}
+          {tab === "integrations" && (
+            <form onSubmit={handleSaveIntegrations} className="space-y-4 text-xs">
+              {/* Vendor Readiness Bar */}
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+                {readiness.map((v) => (
+                  <div key={v.vendor} className="border border-[#3e4850] bg-[#1d2024] p-3">
+                    <div className="truncate font-semibold text-[#e1e2e8]">{v.category}</div>
+                    <span
+                      className={`mt-1 inline-block border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase ${
+                        v.configured
+                          ? "border-[#4fdbc8]/50 bg-[#4fdbc8]/10 text-[#4fdbc8]"
+                          : "border-[#e0b252]/50 bg-[#e0b252]/10 text-[#e0b252]"
+                      }`}
+                    >
+                      {v.status}
+                    </span>
+                  </div>
+                ))}
               </div>
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-300">
-                <ShieldCheck className="h-3 w-3" />
-                45 CFR § 164.312(b)
-              </span>
-            </div>
-            <div className="max-h-96 overflow-auto rounded-xl border border-slate-400/10 bg-[#0b1117]">
-              <table className="w-full border-collapse text-left text-[11px]">
-                <thead>
-                  <tr className="border-b border-slate-400/15 bg-[#15202b] text-[10px] uppercase text-slate-400">
-                    <th className="px-3 py-2">Timestamp</th>
-                    <th className="px-3 py-2">Actor</th>
-                    <th className="px-3 py-2">Action</th>
-                    <th className="px-3 py-2">Resource</th>
-                    <th className="px-3 py-2">Details</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-400/10">
-                  {auditLogs.map((log, idx) => (
-                    <tr key={log.id || idx} className="hover:bg-slate-800/40">
-                      <td className="px-3 py-2 font-mono text-[10px] text-slate-400">
-                        {String(log.timestamp || "").slice(0, 19)}
-                      </td>
-                      <td className="px-3 py-2 font-medium text-slate-200">{log.actor}</td>
-                      <td className="px-3 py-2">
-                        <span className="rounded bg-sky-500/15 px-1.5 py-0.5 font-mono text-[10px] text-sky-300">
-                          {log.action}
-                        </span>
-                      </td>
-                      <td className="px-3 py-2 font-mono text-[10px] text-slate-300">
-                        {log.resource_type}: {log.resource_id}
-                      </td>
-                      <td className="max-w-xs truncate px-3 py-2 font-mono text-[10px] text-slate-400">
-                        {log.details_json}
-                      </td>
-                    </tr>
+
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                {/* SRFax HIPAA eFax Config */}
+                <section className="border border-[#3e4850] bg-[#1d2024]">
+                  <div className="flex items-center justify-between border-b border-[#3e4850] bg-[#191c20] px-4 py-3">
+                    <div className="flex items-center gap-2 font-semibold text-[#e1e2e8]">
+                      <Printer className="h-4 w-4 text-[#4fdbc8]" />
+                      SRFax HIPAA eFax Configuration
+                    </div>
+                    <span className="border border-[#4fdbc8]/50 bg-[#4fdbc8]/10 px-1.5 py-0.5 font-mono text-[10px] uppercase text-[#4fdbc8]">
+                      eFax
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 p-4">
+                    <input
+                      value={cfg.srfax_access_id || ""}
+                      onChange={(e) => setCfg((c) => ({ ...c, srfax_access_id: e.target.value }))}
+                      placeholder="SRFax Access ID"
+                      className={INPUT_CLS}
+                    />
+                    <input
+                      type="password"
+                      value={cfg.srfax_access_pwd || ""}
+                      onChange={(e) => setCfg((c) => ({ ...c, srfax_access_pwd: e.target.value }))}
+                      placeholder="SRFax Access Password"
+                      className={INPUT_CLS}
+                    />
+                    <input
+                      value={cfg.srfax_caller_id || ""}
+                      onChange={(e) => setCfg((c) => ({ ...c, srfax_caller_id: e.target.value }))}
+                      placeholder="Outbound Fax Caller ID"
+                      className={INPUT_CLS}
+                    />
+                    <input
+                      value={cfg.srfax_sender_email || ""}
+                      onChange={(e) => setCfg((c) => ({ ...c, srfax_sender_email: e.target.value }))}
+                      placeholder="SRFax Authorized Sender Email"
+                      className={INPUT_CLS}
+                    />
+                  </div>
+                </section>
+
+                {/* HIPAA SMTP Email Config */}
+                <section className="border border-[#3e4850] bg-[#1d2024]">
+                  <div className="flex items-center justify-between border-b border-[#3e4850] bg-[#191c20] px-4 py-3">
+                    <span className="flex items-center gap-2 font-semibold text-[#e1e2e8]">
+                      <Mail className="h-4 w-4 text-[#7bd0ff]" />
+                      HIPAA Email (SMTP / TLS 1.3) Configuration
+                    </span>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const res = await api.testSmtpGateway({
+                          host: cfg.smtp_host || "smtp.office365.com",
+                          port: Number(cfg.smtp_port) || 587,
+                        });
+                        setSmtpResult(res);
+                        pushToast(`SMTP check: ${res.status}`, "success");
+                      }}
+                      className="border border-[#3e4850] bg-[#272a2f] px-2.5 py-1 font-mono text-[11px] text-[#7bd0ff] hover:border-[#7bd0ff]/60"
+                    >
+                      Test SMTP
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 p-4">
+                    <input
+                      value={cfg.smtp_host || ""}
+                      onChange={(e) => setCfg((c) => ({ ...c, smtp_host: e.target.value }))}
+                      placeholder="SMTP Host (e.g. smtp.office365.com)"
+                      className={INPUT_CLS}
+                    />
+                    <input
+                      type="number"
+                      value={cfg.smtp_port || 587}
+                      onChange={(e) => setCfg((c) => ({ ...c, smtp_port: Number(e.target.value) }))}
+                      placeholder="Port (587)"
+                      className={INPUT_CLS}
+                    />
+                    <input
+                      value={cfg.smtp_user || ""}
+                      onChange={(e) => setCfg((c) => ({ ...c, smtp_user: e.target.value }))}
+                      placeholder="SMTP Username"
+                      className={INPUT_CLS}
+                    />
+                    <input
+                      type="password"
+                      value={cfg.smtp_pass || ""}
+                      onChange={(e) => setCfg((c) => ({ ...c, smtp_pass: e.target.value }))}
+                      placeholder="SMTP App Password"
+                      className={INPUT_CLS}
+                    />
+                  </div>
+                  {smtpResult && (
+                    <p className="border-t border-[#3e4850] px-4 py-2 font-mono text-[10px] text-[#4fdbc8]">
+                      {smtpResult.status} · {smtpResult.cipher} · {smtpResult.latency_ms}ms
+                    </p>
+                  )}
+                </section>
+
+                {/* VoIP / SIP Trunk Config */}
+                <section className="border border-[#3e4850] bg-[#1d2024]">
+                  <div className="flex items-center justify-between border-b border-[#3e4850] bg-[#191c20] px-4 py-3">
+                    <span className="flex items-center gap-2 font-semibold text-[#e1e2e8]">
+                      <PhoneCall className="h-4 w-4 text-[#4fdbc8]" />
+                      Agency VoIP / SIP Trunk &amp; SMS (Twilio)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const res = await api.testVoipGateway({
+                          sip_domain: cfg.voip_sip_domain || "lakeshorecare.pstn.twilio.com",
+                        });
+                        setVoipResult(res);
+                        pushToast(`SIP Trunk check: ${res.status}`, "success");
+                      }}
+                      className="border border-[#3e4850] bg-[#272a2f] px-2.5 py-1 font-mono text-[11px] text-[#4fdbc8] hover:border-[#4fdbc8]/60"
+                    >
+                      Test SIP Trunk
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 p-4">
+                    <input
+                      value={cfg.voip_sip_domain || ""}
+                      onChange={(e) => setCfg((c) => ({ ...c, voip_sip_domain: e.target.value }))}
+                      placeholder="SIP Domain"
+                      className={INPUT_CLS}
+                    />
+                    <input
+                      value={cfg.voip_caller_id || ""}
+                      onChange={(e) => setCfg((c) => ({ ...c, voip_caller_id: e.target.value }))}
+                      placeholder="Agency Caller ID (+1414...)"
+                      className={INPUT_CLS}
+                    />
+                    <input
+                      value={cfg.voip_account_sid || ""}
+                      onChange={(e) => setCfg((c) => ({ ...c, voip_account_sid: e.target.value }))}
+                      placeholder="Twilio Account SID"
+                      className={INPUT_CLS}
+                    />
+                    <input
+                      type="password"
+                      value={cfg.voip_auth_token || ""}
+                      onChange={(e) => setCfg((c) => ({ ...c, voip_auth_token: e.target.value }))}
+                      placeholder="Twilio Auth Token"
+                      className={INPUT_CLS}
+                    />
+                  </div>
+                  {voipResult && (
+                    <p className="border-t border-[#3e4850] px-4 py-2 font-mono text-[10px] text-[#4fdbc8]">
+                      {voipResult.status} · RTT {voipResult.rtt_ms}ms · Loss {voipResult.packet_loss_pct}%
+                    </p>
+                  )}
+                </section>
+
+                {/* Wisconsin ForwardHealth 837P/835 & Sandata EVV Config */}
+                <section className="border border-[#3e4850] bg-[#1d2024]">
+                  <div className="flex items-center justify-between border-b border-[#3e4850] bg-[#191c20] px-4 py-3">
+                    <span className="flex items-center gap-2 font-semibold text-[#e1e2e8]">
+                      <Settings className="h-4 w-4 text-[#7bd0ff]" />
+                      Wisconsin ForwardHealth Billing (837P / 835 / 270-271) &amp; Sandata EVV
+                    </span>
+                    <span className="border border-[#7bd0ff]/40 bg-[#7bd0ff]/10 px-1.5 py-0.5 font-mono text-[10px] uppercase text-[#7bd0ff]">
+                      {cfg.forwardhealth_mode || "TEST"}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 p-4">
+                    <input
+                      value={cfg.forwardhealth_trading_partner_id || ""}
+                      onChange={(e) => setCfg((c) => ({ ...c, forwardhealth_trading_partner_id: e.target.value }))}
+                      placeholder="ForwardHealth Trading Partner ID"
+                      className={INPUT_CLS}
+                    />
+                    <input
+                      value={cfg.forwardhealth_submitter_id || ""}
+                      onChange={(e) => setCfg((c) => ({ ...c, forwardhealth_submitter_id: e.target.value }))}
+                      placeholder="837P Submitter ID (ISA06)"
+                      className={INPUT_CLS}
+                    />
+                    <input
+                      value={cfg.forwardhealth_billing_npi || ""}
+                      onChange={(e) => setCfg((c) => ({ ...c, forwardhealth_billing_npi: e.target.value }))}
+                      placeholder="Billing Provider NPI"
+                      className={`${INPUT_CLS} font-mono`}
+                    />
+                    <select
+                      value={cfg.forwardhealth_mode || "TEST"}
+                      onChange={(e) => setCfg((c) => ({ ...c, forwardhealth_mode: e.target.value }))}
+                      className={INPUT_CLS}
+                    >
+                      <option value="TEST">ForwardHealth ISA15: TEST (T)</option>
+                      <option value="PRODUCTION">ForwardHealth ISA15: PRODUCTION (P)</option>
+                    </select>
+                    <input
+                      value={cfg.sandata_account || ""}
+                      onChange={(e) => setCfg((c) => ({ ...c, sandata_account: e.target.value }))}
+                      placeholder="Sandata Alt-EVV Account ID"
+                      className={INPUT_CLS}
+                    />
+                    <input
+                      value={cfg.sandata_username || ""}
+                      onChange={(e) => setCfg((c) => ({ ...c, sandata_username: e.target.value }))}
+                      placeholder="Sandata API Username"
+                      className={INPUT_CLS}
+                    />
+                  </div>
+                </section>
+              </div>
+
+              <div className="flex justify-end">
+                <button
+                  type="submit"
+                  className="inline-flex items-center gap-1.5 bg-[#7bd0ff] px-5 py-2.5 font-semibold text-[#00354a] transition-colors hover:bg-[#a7e0ff]"
+                >
+                  <Save className="h-4 w-4" />
+                  Save All Integration &amp; ForwardHealth Settings
+                </button>
+              </div>
+            </form>
+          )}
+
+          {/* TAB 2: Agency Profile & Branches */}
+          {tab === "settings" && (
+            <form onSubmit={handleSaveProfile} className="border border-[#3e4850] bg-[#1d2024] text-xs">
+              <div className="flex items-center justify-between border-b border-[#3e4850] bg-[#191c20] px-5 py-3.5">
+                <div>
+                  <h2 className="flex items-center gap-2 text-sm font-semibold tracking-tight text-[#e1e2e8]">
+                    <Building2 className="h-4 w-4 text-[#7bd0ff]" />
+                    Agency Legal Profile &amp; HIPAA Session Controls
+                  </h2>
+                  <p className="mt-0.5 text-[11px] text-[#bec8d2]">
+                    Primary Wisconsin DHS 105.17 entity registration and Medicaid billing credentials.
+                  </p>
+                </div>
+                <span className="border border-[#4fdbc8] px-2 py-0.5 font-mono text-[11px] tabular-nums text-[#4fdbc8]">
+                  VERIFIED ENTITY
+                </span>
+              </div>
+              <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2">
+                <label className="space-y-1.5">
+                  <span className="block font-mono text-[10px] uppercase tracking-[0.08em] text-[#88929b]">Legal Name</span>
+                  <input value={profile.legal_name || ""} onChange={(e) => setProfile((p) => ({ ...p, legal_name: e.target.value }))} placeholder="Legal Name" className={INPUT_CLS} />
+                </label>
+                <label className="space-y-1.5">
+                  <span className="block font-mono text-[10px] uppercase tracking-[0.08em] text-[#88929b]">DBA Name</span>
+                  <input value={profile.dba_name || ""} onChange={(e) => setProfile((p) => ({ ...p, dba_name: e.target.value }))} placeholder="DBA Name" className={INPUT_CLS} />
+                </label>
+                <label className="space-y-1.5">
+                  <span className="block font-mono text-[10px] uppercase tracking-[0.08em] text-[#88929b]">Type 2 Org NPI</span>
+                  <input value={profile.npi || ""} onChange={(e) => setProfile((p) => ({ ...p, npi: e.target.value }))} placeholder="Agency NPI (10-digit)" className={`${INPUT_CLS} font-mono tabular-nums`} />
+                </label>
+                <label className="space-y-1.5">
+                  <span className="block font-mono text-[10px] uppercase tracking-[0.08em] text-[#88929b]">Federal EIN / Tax ID</span>
+                  <input value={profile.ein_tax_id || ""} onChange={(e) => setProfile((p) => ({ ...p, ein_tax_id: e.target.value }))} placeholder="Federal EIN / Tax ID" className={`${INPUT_CLS} font-mono tabular-nums`} />
+                </label>
+                <label className="space-y-1.5">
+                  <span className="block font-mono text-[10px] uppercase tracking-[0.08em] text-[#88929b]">WI Medicaid Provider #</span>
+                  <input value={profile.medicaid_provider_id || ""} onChange={(e) => setProfile((p) => ({ ...p, medicaid_provider_id: e.target.value }))} placeholder="WI Medicaid Provider ID" className={`${INPUT_CLS} font-mono tabular-nums`} />
+                </label>
+                <label className="space-y-1.5">
+                  <span className="block font-mono text-[10px] uppercase tracking-[0.08em] text-[#88929b]">Taxonomy Code</span>
+                  <input value={profile.taxonomy_code || ""} onChange={(e) => setProfile((p) => ({ ...p, taxonomy_code: e.target.value }))} placeholder="Taxonomy Code (253Z00000X)" className={`${INPUT_CLS} font-mono`} />
+                </label>
+                <div className="space-y-1.5 sm:col-span-2">
+                  <span className="block font-mono text-[10px] uppercase tracking-[0.08em] text-[#88929b]">Agency Address</span>
+                  <AddressAutocompleteInput
+                    value={profile.address || ""}
+                    onChange={(val) => setProfile((p) => ({ ...p, address: val }))}
+                    placeholder="Primary Office Address (Auto-fill)"
+                  />
+                </div>
+              </div>
+              <div className="flex items-center justify-between border-t border-[#3e4850] bg-[#191c20] px-5 py-3">
+                <span className="font-mono text-[10px] text-[#88929b]">
+                  Idle timeout: {profile.idle_timeout_minutes ?? 15}m · Ed25519 session seal
+                </span>
+                <button type="submit" className="inline-flex items-center gap-1.5 bg-[#7bd0ff] px-5 py-2 font-semibold text-[#00354a] hover:bg-[#a7e0ff]">
+                  <Save className="h-3.5 w-3.5" />
+                  Save Agency Profile
+                </button>
+              </div>
+            </form>
+          )}
+
+          {/* TAB 3: RBAC Users & Roles */}
+          {tab === "users" && (
+            <div className="grid grid-cols-1 gap-5 text-xs lg:grid-cols-3">
+              <section className="border border-[#3e4850] bg-[#1d2024] lg:col-span-2">
+                <div className="flex items-center gap-2 border-b border-[#3e4850] bg-[#191c20] px-4 py-3 text-sm font-semibold text-[#e1e2e8]">
+                  <Users className="h-4 w-4 text-[#7bd0ff]" />
+                  Agency Users &amp; Role-Based Access Control (RBAC)
+                </div>
+                <div className="divide-y divide-[#3e4850]">
+                  {users.map((u) => (
+                    <div key={u.id} className="flex items-center justify-between p-3">
+                      <div>
+                        <p className="font-semibold text-[#e1e2e8]">{u.name}</p>
+                        <p className="text-[11px] text-[#88929b]">{u.email}</p>
+                      </div>
+                      <span className="border border-[#7bd0ff]/40 bg-[#7bd0ff]/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-[#7bd0ff]">
+                        {u.role}
+                      </span>
+                    </div>
                   ))}
-                </tbody>
-              </table>
+                </div>
+              </section>
+
+              <section className="border border-[#3e4850] bg-[#1d2024] p-5">
+                <p className="text-xs leading-relaxed text-[#bec8d2]">
+                  Agency users are provisioned by Auth0 on first sign-in (Google, GitHub, or
+                  email) with the role requested at sign-in; they appear in the roster above
+                  once they have signed in.
+                </p>
+              </section>
             </div>
-          </section>
+          )}
+
+          {/* TAB 4: HIPAA Audit Logs & Backups */}
+          {tab === "audit" && (
+            <div className="space-y-4 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-3 border border-[#3e4850] bg-[#1d2024] p-4">
+                <div className="flex items-center gap-3">
+                  <Database className="h-4 w-4 text-[#7bd0ff]" />
+                  <span className="text-[#e1e2e8]">
+                    Clients: <strong className="font-mono tabular-nums">{stats?.active_clients ?? 0}</strong> · EVV Shifts: <strong className="font-mono tabular-nums">{stats?.total_evv_shifts ?? 0}</strong> · Vault Docs: <strong className="font-mono tabular-nums">{stats?.vault_documents_sealed ?? 0}</strong>
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const res = await api.triggerSystemBackup();
+                    pushToast(`SQLite backup saved: ${res.backup_path || "OK"}`, "success");
+                  }}
+                  className="inline-flex items-center gap-1.5 border border-[#4fdbc8] bg-[#4fdbc8]/10 px-3.5 py-2 font-semibold text-[#4fdbc8] hover:bg-[#4fdbc8]/20"
+                >
+                  <DownloadCloud className="h-3.5 w-3.5" />
+                  Trigger SQLite Backup
+                </button>
+              </div>
+
+              <section className="border border-[#3e4850] bg-[#1d2024]">
+                <div className="flex items-center justify-between border-b border-[#3e4850] bg-[#191c20] px-4 py-3">
+                  <div className="flex items-center gap-2">
+                    <ScrollText className="h-4 w-4 text-[#7bd0ff]" />
+                    <h2 className="text-sm font-semibold tracking-tight text-[#e1e2e8]">
+                      Immutable HIPAA User-Action &amp; API Audit Ledger ({auditLogs.length})
+                    </h2>
+                  </div>
+                  <span className="inline-flex items-center gap-1 border border-[#4fdbc8]/50 bg-[#4fdbc8]/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#4fdbc8]">
+                    <ShieldCheck className="h-3 w-3" />
+                    45 CFR § 164.312(b)
+                  </span>
+                </div>
+                <div className="max-h-96 overflow-auto">
+                  <table className="w-full border-collapse text-left text-[11px]">
+                    <thead>
+                      <tr className="border-b border-[#3e4850] bg-[#191c20] font-mono text-[10px] uppercase tracking-wider text-[#88929b]">
+                        <th className="px-3 py-2 font-medium">Timestamp</th>
+                        <th className="px-3 py-2 font-medium">Actor</th>
+                        <th className="px-3 py-2 font-medium">Action</th>
+                        <th className="px-3 py-2 font-medium">Resource</th>
+                        <th className="px-3 py-2 font-medium">Details</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#3e4850]">
+                      {auditLogs.map((log, idx) => (
+                        <tr key={log.id || idx} className="transition-colors hover:bg-[#272a2f]">
+                          <td className="px-3 py-2 font-mono text-[10px] tabular-nums text-[#88929b]">
+                            {String(log.timestamp || "").slice(0, 19)}
+                          </td>
+                          <td className="px-3 py-2 font-medium text-[#e1e2e8]">{log.actor}</td>
+                          <td className="px-3 py-2">
+                            <span className="border border-[#7bd0ff]/40 bg-[#7bd0ff]/10 px-1.5 py-0.5 font-mono text-[10px] text-[#7bd0ff]">
+                              {log.action}
+                            </span>
+                          </td>
+                          <td className="px-3 py-2 font-mono text-[10px] text-[#bec8d2]">
+                            {log.resource_type}: {log.resource_id}
+                          </td>
+                          <td className="max-w-xs truncate px-3 py-2 font-mono text-[10px] text-[#88929b]">
+                            {log.details_json}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
+          )}
         </div>
-      )}
+      </div>
     </div>
   );
 }

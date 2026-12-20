@@ -3,22 +3,30 @@
 
 :root {
   --font-inter: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-serif: "Playfair Display", Georgia, serif;
+  --font-serif: "IBM Plex Sans", "Inter", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Heritage Health Services — Navy & Gold Design Tokens */
-  --heritage-navy: #0a1f3a;
-  --heritage-navy-deep: #06101f;
-  --heritage-navy-light: #132d50;
-  --heritage-gold: #c9a84c;
-  --heritage-gold-light: #e6cfa0;
+  /* Clinical Obsidian — Sharp Surgical Dark (Stitch design system) */
+  --obsidian-canvas: #0b0e12;
+  --obsidian-shell: #191c20;
+  --obsidian-surface: #1d2024;
+  --obsidian-elevated: #272a2f;
+  --obsidian-hairline: #3e4850;
+  --obsidian-ink: #e1e2e8;
+  --obsidian-muted: #bec8d2;
+  --obsidian-outline: #88929b;
+  --obsidian-primary: #7bd0ff;
+  --obsidian-teal: #4fdbc8;
+  --obsidian-error: #ffb4ab;
 
-  --clinical-canvas: #06101f;
-  --clinical-rail: #0a1f3a;
-  --clinical-surface: #0e2442;
-  --clinical-inset: #08172c;
-  --clinical-border: rgba(201, 168, 76, 0.22);
-  --clinical-accent: #c9a84c;
+  --clinical-canvas: var(--obsidian-canvas);
+  --clinical-rail: var(--obsidian-shell);
+  --clinical-surface: var(--obsidian-surface);
+  --clinical-inset: var(--obsidian-canvas);
+  --clinical-border: var(--obsidian-hairline);
+  --clinical-accent: var(--obsidian-primary);
+  --clinical-ink: var(--obsidian-ink);
+  --clinical-muted: var(--obsidian-muted);
 }
 
 html,
@@ -27,19 +35,26 @@ body,
   height: 100%;
   margin: 0;
   background-color: var(--clinical-canvas);
-  color: #fafaf8;
+  color: var(--clinical-ink);
   font-family: var(--font-inter);
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
-h1 {
+h1,
+h2,
+h3 {
   font-family: var(--font-serif);
   letter-spacing: -0.01em;
 }
 
-/* Heritage Navy & Gold utility overrides for unified white-label across all modules */
+::selection {
+  background-color: var(--obsidian-primary);
+  color: #00354a;
+}
+
+/* Clinical Obsidian utility overrides for unified white-label across all modules */
 .bg-zinc-950 {
-  background-color: #050d1a !important;
+  background-color: var(--obsidian-canvas) !important;
 }
 
 .bg-zinc-900,
@@ -47,45 +62,153 @@ h1 {
 .bg-zinc-900\/80,
 .bg-zinc-900\/70,
 .bg-zinc-900\/60 {
-  background-color: var(--clinical-inset) !important;
-  border: 1px solid rgba(201, 168, 76, 0.14);
+  background-color: var(--obsidian-canvas) !important;
+  border: 1px solid var(--obsidian-hairline);
 }
 
 .bg-zinc-800,
 .bg-zinc-800\/90,
 .bg-zinc-800\/80,
 .bg-zinc-800\/70 {
-  background-color: var(--clinical-surface) !important;
-  border: 1px solid var(--clinical-border);
+  background-color: var(--obsidian-surface) !important;
+  border: 1px solid var(--obsidian-hairline);
 }
 
-/* Re-theme legacy cyan accents to Heritage Gold & Navy */
+/* Legacy Heritage navy & gold hex utilities → Clinical Obsidian */
+.bg-\[\#0A1F3A\],
+.bg-\[\#0a1f3a\] {
+  background-color: var(--obsidian-shell) !important;
+}
+
+.bg-\[\#06101F\],
+.bg-\[\#06101f\] {
+  background-color: var(--obsidian-canvas) !important;
+}
+
+.bg-\[\#132D50\],
+.bg-\[\#132d50\],
+.bg-\[\#132D50\]\/70 {
+  background-color: var(--obsidian-elevated) !important;
+}
+
+.bg-\[\#0b1117\] {
+  background-color: var(--obsidian-canvas) !important;
+}
+
+.bg-\[\#101820\] {
+  background-color: var(--obsidian-canvas) !important;
+}
+
+.bg-\[\#15202b\] {
+  background-color: var(--obsidian-surface) !important;
+}
+
+.bg-\[\#18181b\] {
+  background-color: var(--obsidian-surface) !important;
+}
+
+.bg-\[\#C9A84C\],
+.bg-\[\#c9a84c\] {
+  background-color: var(--obsidian-primary) !important;
+  color: #00354a !important;
+}
+
+.text-\[\#C9A84C\],
+.text-\[\#c9a84c\] {
+  color: var(--obsidian-primary) !important;
+}
+
+.text-\[\#E6CFA0\],
+.text-\[\#e6cfa0\],
+.text-\[\#FAFAF8\],
+.text-\[\#fafaf8\] {
+  color: var(--obsidian-ink) !important;
+}
+
+.border-\[\#C9A84C\]\/25,
+.border-\[\#C9A84C\]\/20,
+.border-\[\#C9A84C\]\/40,
+.border-\[\#c9a84c\] {
+  border-color: var(--obsidian-hairline) !important;
+}
+
+.ring-\[\#C9A84C\]\/40,
+.ring-\[\#C9A84C\]\/50 {
+  --tw-ring-color: var(--obsidian-hairline) !important;
+}
+
+/* Re-theme legacy cyan accents to Clinical Obsidian ice-cyan */
 .text-\[\#00bbff\] {
-  color: #e6cfa0 !important;
+  color: var(--obsidian-primary) !important;
 }
 
 .bg-\[\#00bbff\] {
-  background-color: #c9a84c !important;
-  color: #06101f !important;
+  background-color: var(--obsidian-primary) !important;
+  color: #00354a !important;
 }
 
 .hover\:bg-\[\#33c9ff\]:hover {
-  background-color: #e6cfa0 !important;
+  background-color: #a7e0ff !important;
 }
 
 .bg-\[\#00364b\],
 .bg-\[\#00364b\]\/50 {
-  background-color: #132d50 !important;
+  background-color: var(--obsidian-elevated) !important;
 }
 
 .border-\[\#00bbff\],
 .ring-\[\#00bbff\] {
-  border-color: #c9a84c !important;
-  --tw-ring-color: #c9a84c !important;
+  border-color: var(--obsidian-primary) !important;
+  --tw-ring-color: var(--obsidian-primary) !important;
 }
 
 .bg-\[\#00bbff\]\/15 {
-  background-color: rgba(201, 168, 76, 0.16) !important;
+  background-color: rgba(123, 208, 255, 0.14) !important;
+}
+
+/* Sharp surgical geometry: 0–2px corners everywhere except pills/dots/avatars */
+.rounded,
+.rounded-sm,
+.rounded-md,
+.rounded-lg,
+.rounded-xl,
+.rounded-2xl,
+.rounded-3xl {
+  border-radius: 2px !important;
+}
+
+/* Hairline clinical scrollbars */
+::-webkit-scrollbar-track {
+  background: var(--obsidian-canvas);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--obsidian-elevated);
+  border-radius: 0;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--obsidian-hairline);
+}
+
+/* Additional legacy slate/navy utilities seen across auth and landing surfaces */
+.bg-\[\#0A1F3A\]\/65,
+.bg-\[\#0A1F3A\]\/80 {
+  background-color: var(--obsidian-shell) !important;
+}
+
+.hover\:bg-\[\#0D2545\]:hover {
+  background-color: var(--obsidian-elevated) !important;
+}
+
+.text-\[\#CBD5E1\],
+.text-\[\#94A3B8\] {
+  color: var(--obsidian-muted) !important;
+}
+
+.border-white\/10,
+.border-white\/15 {
+  border-color: var(--obsidian-hairline) !important;
 }
 
 /* Clinical tabular precision for vitals, units, currency, and MRNs */

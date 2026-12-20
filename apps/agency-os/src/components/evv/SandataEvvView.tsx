@@ -147,6 +147,8 @@ export default function SandataEvvView() {
     });
   }, [shifts, statusFilter, serviceFilter, search]);
 
+  const exceptionVisit = shifts.find((x) => x.sandata_visit_status === "EXCEPTION");
+
   async function openMaintenanceDrawer(visit: Record<string, any>) {
     setSelectedVisit(visit);
     setDrawerTab("maintenance");
@@ -318,41 +320,45 @@ export default function SandataEvvView() {
   function statusBadge(st: string) {
     switch (st) {
       case "VERIFIED":
-        return "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30";
+        return "border border-[#4fdbc8]/50 bg-[#4fdbc8]/10 text-[#4fdbc8]";
       case "SUBMITTED":
-        return "bg-sky-500/15 text-sky-300 ring-1 ring-sky-500/30";
+        return "border border-[#7bd0ff]/50 bg-[#7bd0ff]/10 text-[#7bd0ff]";
       case "EXCEPTION":
-        return "bg-rose-500/15 text-rose-300 ring-1 ring-rose-500/30";
+        return "border border-[#ffb4ab]/60 bg-[#ffb4ab]/10 text-[#ffb4ab]";
       case "INCOMPLETE":
-        return "bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/30";
+        return "border border-[#e0b252]/50 bg-[#e0b252]/10 text-[#e0b252]";
       case "OMITTED":
-        return "bg-slate-700/60 text-slate-400 ring-1 ring-slate-600";
+        return "border border-[#3e4850] bg-[#191c20] text-[#88929b]";
       default:
-        return "bg-slate-800 text-slate-300";
+        return "border border-[#3e4850] bg-[#272a2f] text-[#bec8d2]";
     }
   }
 
   return (
     <div className="mx-auto max-w-[1480px] space-y-5 p-5 lg:p-6">
       {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#3e4850] pb-3">
         <div>
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-sky-400">
-            Sandata Alt-EVV v2.6 · Visit Maintenance & Caregiver Call Capture
-          </span>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-100">
-            EVV Visit Maintenance & Aggregator Console
+          <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#7bd0ff]">
+            Sandata Alt-EVV v3.4 · Visit Maintenance &amp; Caregiver Call Capture
+          </div>
+          <h1 className="mt-0.5 text-lg font-semibold tracking-tight text-[#e1e2e8]">
+            EVV Visit Maintenance &amp; Aggregator Console
           </h1>
-          <p className="mt-0.5 text-xs text-slate-400">
+          <p className="mt-0.5 max-w-3xl text-xs text-[#bec8d2]">
             21st Century Cures Act 6-point verification, Haversine GPS geofencing, CMS Reason Code reconciliation, and WI DHS ForwardHealth Sandata batch transmission.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1.5 border border-[#4fdbc8]/50 bg-[#4fdbc8]/10 px-2.5 py-1 font-mono text-[11px] tabular-nums text-[#4fdbc8]">
+            <span className="inline-block h-1.5 w-1.5 bg-[#4fdbc8]" />
+            mTLS v3.4 · 99.4% First-Pass Match
+          </div>
           <button
             type="button"
             onClick={() => setClockInOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-slate-950 transition hover:bg-emerald-400"
+            className="inline-flex items-center gap-1.5 bg-[#7bd0ff] px-3.5 py-2 text-xs font-semibold text-[#00354a] transition hover:bg-[#a7e0ff]"
           >
             <Play className="h-3.5 w-3.5" />
             New Visit / Clock-In
@@ -361,7 +367,7 @@ export default function SandataEvvView() {
             type="button"
             disabled={syncing}
             onClick={() => void handleSandataBatchSync()}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-3.5 py-2 text-xs font-semibold text-slate-950 transition hover:bg-sky-400 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 border border-[#7bd0ff] bg-[#7bd0ff]/10 px-3.5 py-2 text-xs font-semibold text-[#7bd0ff] transition hover:bg-[#7bd0ff]/20 disabled:opacity-50"
           >
             <UploadCloud className="h-3.5 w-3.5" />
             {syncing ? "Transmitting..." : "Transmit to Sandata"}
@@ -369,7 +375,7 @@ export default function SandataEvvView() {
           <button
             type="button"
             onClick={exportSandataBatchJson}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-400/20 bg-[#101820] px-3 py-2 text-xs font-medium text-slate-200 hover:bg-slate-800"
+            className="inline-flex items-center gap-1.5 border border-[#3e4850] bg-[#1d2024] px-3 py-2 text-xs font-medium text-[#e1e2e8] hover:bg-[#272a2f]"
           >
             <Download className="h-3.5 w-3.5" />
             Export Alt-EVV JSON
@@ -377,7 +383,7 @@ export default function SandataEvvView() {
           <button
             type="button"
             onClick={() => setActiveView("billing")}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-400/20 bg-[#101820] px-3 py-2 text-xs font-medium text-emerald-300 hover:bg-slate-800"
+            className="inline-flex items-center gap-1.5 border border-[#3e4850] bg-[#1d2024] px-3 py-2 text-xs font-medium text-[#4fdbc8] hover:bg-[#272a2f]"
           >
             <DollarSign className="h-3.5 w-3.5" />
             837P Claims
@@ -386,43 +392,43 @@ export default function SandataEvvView() {
       </div>
 
       {/* Sandata Status KPI Ribbon */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <div className="grid grid-cols-2 border border-[#3e4850] bg-[#191c20] sm:grid-cols-3 lg:grid-cols-6">
         {(
           [
-            { key: "ALL", label: "All Visits", val: counts.all, accent: "text-slate-100" },
-            { key: "INCOMPLETE", label: "In Progress", val: counts.incomplete, accent: "text-amber-300" },
-            { key: "EXCEPTION", label: "Exceptions", val: counts.exception, accent: "text-rose-400" },
-            { key: "VERIFIED", label: "Verified (Ready)", val: counts.verified, accent: "text-emerald-300" },
-            { key: "SUBMITTED", label: "Sandata Synced", val: counts.submitted, accent: "text-sky-300" },
-            { key: "OMITTED", label: "Omitted", val: counts.omitted, accent: "text-slate-400" },
+            { key: "ALL", label: "All Visits", val: counts.all, accent: "text-[#e1e2e8]" },
+            { key: "INCOMPLETE", label: "In Progress", val: counts.incomplete, accent: "text-[#e0b252]" },
+            { key: "EXCEPTION", label: "Exceptions", val: counts.exception, accent: "text-[#ffb4ab]" },
+            { key: "VERIFIED", label: "Verified (Ready)", val: counts.verified, accent: "text-[#4fdbc8]" },
+            { key: "SUBMITTED", label: "Sandata Synced", val: counts.submitted, accent: "text-[#7bd0ff]" },
+            { key: "OMITTED", label: "Omitted", val: counts.omitted, accent: "text-[#bec8d2]" },
           ] as Array<{ key: VisitFilter; label: string; val: number; accent: string }>
         ).map((card) => (
           <button
             key={card.key}
             type="button"
             onClick={() => setStatusFilter(card.key)}
-            className={`rounded-xl border p-3.5 text-left transition ${
+            className={`border-b border-r border-[#3e4850] p-3 text-left transition last:border-r-0 ${
               statusFilter === card.key
-                ? "border-sky-500/50 bg-sky-500/10 ring-1 ring-sky-500/30"
-                : "border-slate-400/15 bg-[#101820] hover:border-slate-400/30"
+                ? "border-l-2 border-l-[#7bd0ff] bg-[#272a2f]"
+                : "hover:bg-[#272a2f]"
             }`}
           >
-            <div className="text-[11px] font-medium text-slate-400">{card.label}</div>
-            <div className={`mt-1 text-2xl font-bold ${card.accent}`}>{card.val}</div>
+            <div className="font-mono text-[10px] uppercase tracking-wider text-[#88929b]">{card.label}</div>
+            <div className={`mt-0.5 font-mono text-xl font-semibold tabular-nums ${card.accent}`}>{card.val}</div>
           </button>
         ))}
       </div>
 
       {/* Sandata Aggregator Banner if sync attempted */}
       {lastSyncResult && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-500/25 bg-sky-950/20 px-4 py-3 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-none border border-[#7bd0ff]/40 bg-[#7bd0ff]/5 px-4 py-3 text-xs">
           <div className="flex items-center gap-2.5">
-            <ShieldCheck className="h-4 w-4 text-sky-400" />
+            <ShieldCheck className="h-4 w-4 text-[#7bd0ff]" />
             <div>
-              <span className="font-semibold text-sky-200">
+              <span className="font-semibold text-[#7bd0ff]">
                 Sandata Aggregator Response: {lastSyncResult.status}
               </span>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-[#bec8d2]">
                 {lastSyncResult.detail || lastSyncResult.note || `${lastSyncResult.shifts_pending ?? 0} visits queued for WI DHS Alt-EVV v2.6 submission.`}
               </p>
             </div>
@@ -430,7 +436,7 @@ export default function SandataEvvView() {
           <button
             type="button"
             onClick={() => setLastSyncResult(null)}
-            className="text-slate-400 hover:text-slate-200"
+            className="text-[#bec8d2] hover:text-[#e1e2e8]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -438,22 +444,22 @@ export default function SandataEvvView() {
       )}
 
       {/* Search & Filter Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-400/15 bg-[#101820] p-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border border-[#3e4850] bg-[#1d2024] p-3">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#88929b]" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search Visit ID, Client, PCW, Medicaid ID..."
-              className="w-72 rounded-lg border border-slate-400/20 bg-[#0b1117] py-1.5 pl-8 pr-3 text-xs text-slate-100 outline-none focus:border-sky-500"
+              className="h-8 w-72 border border-[#3e4850] bg-[#0b0e12] py-1.5 pl-8 pr-3 text-xs text-[#e1e2e8] placeholder-[#88929b] outline-none focus:border-[#7bd0ff]"
             />
           </div>
           <select
             value={serviceFilter}
             onChange={(e) => setServiceFilter(e.target.value)}
-            className="rounded-lg border border-slate-400/20 bg-[#0b1117] px-2.5 py-1.5 text-xs text-slate-200 outline-none"
+            className="h-8 border border-[#3e4850] bg-[#0b0e12] px-2.5 py-1.5 text-xs text-[#e1e2e8] outline-none focus:border-[#7bd0ff]"
           >
             <option value="ALL">All Service Codes</option>
             <option value="T1019">T1019 — Personal Care (15 min)</option>
@@ -465,18 +471,19 @@ export default function SandataEvvView() {
         <button
           type="button"
           onClick={() => void loadData()}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-700"
+          className="inline-flex h-8 items-center gap-1.5 border border-[#3e4850] bg-[#272a2f] px-3 text-xs text-[#bec8d2] transition-colors hover:border-[#88929b] hover:text-[#e1e2e8]"
         >
           <RefreshCw className="h-3.5 w-3.5" />
           Refresh Visits
         </button>
       </div>
 
-      {/* Sandata Visit Maintenance Table */}
-      <div className="overflow-x-auto rounded-xl border border-slate-400/15 bg-[#101820]">
+      {/* Sandata Visit Maintenance Table + Telemetry Sidebar */}
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-10">
+      <div className="overflow-x-auto border border-[#3e4850] bg-[#1d2024] lg:col-span-7">
         <table className="w-full min-w-[1020px] border-collapse text-left text-xs">
           <thead>
-            <tr className="border-b border-slate-400/15 bg-[#15202b] text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+            <tr className="border-b border-[#3e4850] bg-[#191c20] font-mono text-[11px] font-medium uppercase tracking-wider text-[#88929b]">
               <th className="px-4 py-3">Visit ID / Method</th>
               <th className="px-4 py-3">Client (EHR)</th>
               <th className="px-4 py-3">Employee / PCW (CRM)</th>
@@ -489,16 +496,16 @@ export default function SandataEvvView() {
               <th className="px-4 py-3 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-400/10">
+          <tbody className="divide-y divide-[#3e4850]">
             {loading ? (
               <tr>
-                <td colSpan={10} className="px-4 py-10 text-center text-slate-500">
+                <td colSpan={10} className="px-4 py-10 text-center text-[#88929b]">
                   Loading Sandata Visit Maintenance records...
                 </td>
               </tr>
             ) : filteredShifts.length === 0 ? (
               <tr>
-                <td colSpan={10} className="px-4 py-10 text-center text-slate-500">
+                <td colSpan={10} className="px-4 py-10 text-center text-[#88929b]">
                   No EVV visits match the current filter.
                 </td>
               </tr>
@@ -506,17 +513,21 @@ export default function SandataEvvView() {
               filteredShifts.map((s) => (
                 <tr
                   key={s.id}
-                  className="transition hover:bg-slate-800/40"
+                  className={`transition ${
+                    s.sandata_visit_status === "EXCEPTION"
+                      ? "bg-[#93000a]/15 hover:bg-[#93000a]/25"
+                      : "hover:bg-[#272a2f]"
+                  }`}
                 >
                   <td className="px-4 py-3">
-                    <div className="font-mono font-semibold text-slate-100">
+                    <div className="font-mono font-semibold text-[#e1e2e8]">
                       {s.shift_id}
                     </div>
-                    <div className="mt-0.5 flex items-center gap-1 text-[10px] text-slate-400">
+                    <div className="mt-0.5 flex items-center gap-1 text-[10px] text-[#bec8d2]">
                       {s.verification_method === "Telephony IVR" ? (
-                        <PhoneCall className="h-3 w-3 text-amber-400" />
+                        <PhoneCall className="h-3 w-3 text-[#e0b252]" />
                       ) : (
-                        <Smartphone className="h-3 w-3 text-sky-400" />
+                        <Smartphone className="h-3 w-3 text-[#7bd0ff]" />
                       )}
                       {s.verification_method || "Mobile GPS"}
                     </div>
@@ -525,11 +536,11 @@ export default function SandataEvvView() {
                     <button
                       type="button"
                       onClick={() => openClientEhr(s.client_id)}
-                      className="font-semibold text-sky-300 hover:underline"
+                      className="font-semibold text-[#7bd0ff] hover:underline"
                     >
                       {s.client_name}
                     </button>
-                    <div className="text-[10px] text-slate-500">
+                    <div className="text-[10px] text-[#88929b]">
                       ID: {s.client_medicaid_id || s.client_id}
                     </div>
                   </td>
@@ -537,32 +548,32 @@ export default function SandataEvvView() {
                     <button
                       type="button"
                       onClick={() => openStaffCrm(s.caregiver_id)}
-                      className="font-medium text-slate-200 hover:text-sky-300 hover:underline"
+                      className="font-medium text-[#e1e2e8] hover:text-[#7bd0ff] hover:underline"
                     >
                       {s.caregiver_name}
                     </button>
                   </td>
                   <td className="px-4 py-3">
-                    <span className="rounded bg-slate-800 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-200">
+                    <span className="border border-[#3e4850] bg-[#272a2f] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#e1e2e8]">
                       {s.service_code || "T1019"}
                     </span>
                   </td>
                   <td className="px-4 py-3">
-                    <div className="text-slate-200">
+                    <div className="text-[#e1e2e8]">
                       In: {fmtTime(s.adjusted_start_time || s.start_time)}
                     </div>
-                    <div className="text-[11px] text-slate-400">
+                    <div className="text-[11px] text-[#bec8d2]">
                       Out: {fmtTime(s.adjusted_end_time || s.end_time)}
                     </div>
                   </td>
                   <td className="px-4 py-3">
                     <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium ${
+                      className={`inline-flex items-center gap-1 border px-2 py-0.5 font-mono text-[10px] font-medium ${
                         String(s.geofence_status).startsWith("IN_GEOFENCE")
-                          ? "bg-emerald-500/15 text-emerald-300"
+                          ? "border-[#4fdbc8]/40 bg-[#4fdbc8]/10 text-[#4fdbc8]"
                           : String(s.geofence_status).startsWith("OUT_OF_GEOFENCE")
-                            ? "bg-rose-500/15 text-rose-300"
-                            : "bg-amber-500/15 text-amber-300"
+                            ? "border-[#ffb4ab]/50 bg-[#ffb4ab]/10 text-[#ffb4ab]"
+                            : "border-[#e0b252]/50 bg-[#e0b252]/10 text-[#e0b252]"
                       }`}
                     >
                       <MapPin className="h-3 w-3" />
@@ -572,10 +583,10 @@ export default function SandataEvvView() {
                     </span>
                   </td>
                   <td className="px-4 py-3">
-                    <div className="font-semibold text-slate-100">
+                    <div className="font-semibold text-[#e1e2e8]">
                       {s.units != null ? `${s.units} u` : "—"}
                     </div>
-                    <div className="text-[10px] text-slate-500">
+                    <div className="text-[10px] text-[#88929b]">
                       {s.duration_minutes != null ? `${s.duration_minutes}m` : "Active"}
                     </div>
                   </td>
@@ -585,7 +596,7 @@ export default function SandataEvvView() {
                         {s.exceptions.map((ex: any) => (
                           <span
                             key={ex.code}
-                            className="inline-flex items-center gap-1 rounded bg-rose-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-rose-300"
+                            className="inline-flex items-center gap-1 border border-[#ffb4ab]/50 bg-[#ffb4ab]/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#ffb4ab]"
                           >
                             <AlertTriangle className="h-2.5 w-2.5" />
                             {ex.code}
@@ -593,17 +604,17 @@ export default function SandataEvvView() {
                         ))}
                       </div>
                     ) : s.reason_code ? (
-                      <span className="inline-flex items-center gap-1 rounded bg-emerald-500/10 px-1.5 py-0.5 text-[10px] text-emerald-300">
+                      <span className="inline-flex items-center gap-1 border border-[#4fdbc8]/40 bg-[#4fdbc8]/10 px-1.5 py-0.5 font-mono text-[10px] text-[#4fdbc8]">
                         <CheckCircle2 className="h-2.5 w-2.5" />
                         Resolved ({s.reason_code})
                       </span>
                     ) : (
-                      <span className="text-[10px] text-emerald-400">Clean</span>
+                      <span className="text-[10px] text-[#4fdbc8]">Clean</span>
                     )}
                   </td>
                   <td className="px-4 py-3">
                     <span
-                      className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold ${statusBadge(
+                      className={`inline-flex px-2 py-0.5 font-mono text-[10px] font-semibold uppercase ${statusBadge(
                         s.sandata_visit_status,
                       )}`}
                     >
@@ -616,7 +627,7 @@ export default function SandataEvvView() {
                         <button
                           type="button"
                           onClick={() => setClockOutVisit(s)}
-                          className="inline-flex items-center gap-1 rounded-lg bg-amber-500/20 px-2.5 py-1 text-[11px] font-semibold text-amber-300 hover:bg-amber-500/30"
+                          className="inline-flex items-center gap-1 border border-[#e0b252]/50 bg-[#e0b252]/10 px-2.5 py-1 text-[11px] font-semibold text-[#e0b252] hover:bg-[#e0b252]/20"
                         >
                           <Square className="h-3 w-3" />
                           Clock Out
@@ -625,7 +636,7 @@ export default function SandataEvvView() {
                       <button
                         type="button"
                         onClick={() => void openMaintenanceDrawer(s)}
-                        className="rounded-lg bg-slate-800 px-2.5 py-1 text-[11px] font-medium text-sky-300 hover:bg-slate-700"
+                        className="border border-[#3e4850] px-2.5 py-1 font-mono text-[11px] font-medium text-[#bec8d2] transition-colors hover:border-[#7bd0ff]/60 hover:text-[#7bd0ff]"
                       >
                         Maintain
                       </button>
@@ -637,60 +648,150 @@ export default function SandataEvvView() {
           </tbody>
         </table>
       </div>
+      <aside className="flex flex-col gap-5 lg:col-span-3">
+        {/* Geofence Deviation Alert Card */}
+        <div className="border border-[#ffb4ab]/60 bg-[#1d2024]">
+          <div className="flex items-center justify-between border-b border-[#ffb4ab]/40 bg-[#93000a]/25 px-4 py-2.5">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="h-3.5 w-3.5 text-[#ffb4ab]" />
+              <span className="text-xs font-semibold tracking-tight text-[#ffb4ab]">
+                Geofence Deviation Alert
+              </span>
+            </div>
+            <span className="font-mono text-[11px] tabular-nums text-[#ffb4ab]">
+              {exceptionVisit?.distance_ft != null ? `${Math.round(Number(exceptionVisit.distance_ft))} ft` : "GPS"}
+            </span>
+          </div>
+          <div className="flex flex-col gap-3 p-4">
+            {exceptionVisit ? (
+              <>
+                <div>
+                  <div className="text-xs text-[#bec8d2]">Client</div>
+                  <div className="text-sm font-semibold text-[#e1e2e8]">{exceptionVisit.client_name}</div>
+                </div>
+                <div className="flex items-center justify-between border border-[#3e4850] bg-[#0b0e12] p-2.5">
+                  <span className="text-xs text-[#bec8d2]">Visit ID:</span>
+                  <span className="font-mono text-[11px] tabular-nums text-[#e1e2e8]">{exceptionVisit.shift_id}</span>
+                </div>
+                <div className="flex items-center justify-between border border-[#3e4850] bg-[#0b0e12] p-2.5">
+                  <span className="text-xs text-[#bec8d2]">Reason Code:</span>
+                  <span className="font-mono text-[11px] text-[#4fdbc8]">{exceptionVisit.reason_code || "UNRESOLVED"}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void openMaintenanceDrawer(exceptionVisit)}
+                  className="w-full border border-[#7bd0ff] bg-[#7bd0ff]/10 px-3 py-2 text-xs font-medium text-[#7bd0ff] transition-colors hover:bg-[#7bd0ff]/20"
+                >
+                  Open Resolver
+                </button>
+              </>
+            ) : (
+              <div className="font-mono text-[11px] text-[#88929b]">No open geofence exceptions.</div>
+            )}
+          </div>
+        </div>
+
+        {/* Sandata Safeguards Checklist */}
+        <div className="border border-[#3e4850] bg-[#1d2024]">
+          <div className="flex items-center justify-between border-b border-[#3e4850] bg-[#191c20] px-4 py-2.5">
+            <h3 className="text-xs font-semibold tracking-tight text-[#e1e2e8]">
+              Active Sandata Painpoint Safeguards
+            </h3>
+            <span className="font-mono text-[11px] tabular-nums text-[#4fdbc8]">5 / 5</span>
+          </div>
+          <ul className="divide-y divide-[#3e4850] text-xs">
+            {[
+              "Multi-Modal GPS/BLE Fusion",
+              "SQLCipher Offline Queue",
+              "8-Min Auto-Midnight Splitter",
+              "Unified PCW Portal",
+              "Ed25519 Kiosk Backup",
+            ].map((item) => (
+              <li key={item} className="flex items-center justify-between gap-2 px-4 py-2.5">
+                <span className="text-[#e1e2e8]">{item}</span>
+                <span className="border border-[#4fdbc8]/40 bg-[#4fdbc8]/10 px-1.5 py-0.5 font-mono text-[10px] text-[#4fdbc8]">
+                  ACTIVE
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </aside>
+      </div>
 
       {/* Sandata Visit Maintenance Slide-Over Drawer */}
       {selectedVisit && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-xs">
-          <div className="flex h-full w-full max-w-2xl flex-col border-l border-slate-400/20 bg-[#101820] shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-400/15 bg-[#15202b] px-5 py-4">
-              <div>
+        <div className="fixed inset-0 z-50 flex justify-end bg-[#0b0e12]/80 backdrop-blur-xs">
+          <div className="flex h-full w-full max-w-2xl flex-col border-l border-[#3e4850] bg-[#1d2024]">
+            <div className="border-b border-[#3e4850] bg-[#191c20]">
+              <div className="flex items-center justify-between px-5 py-3">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-sm font-bold text-slate-100">
+                  <span className="font-mono text-sm font-semibold text-[#e1e2e8]">
                     {selectedVisit.shift_id}
                   </span>
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${statusBadge(
+                    className={`inline-flex px-2 py-0.5 font-mono text-[10px] font-semibold uppercase ${statusBadge(
                       selectedVisit.sandata_visit_status,
                     )}`}
                   >
                     {selectedVisit.sandata_visit_status}
                   </span>
                 </div>
-                <p className="mt-0.5 text-xs text-slate-400">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedVisit(null);
-                      openClientEhr(selectedVisit.client_id);
-                    }}
-                    className="text-sky-300 hover:underline"
-                  >
-                    {selectedVisit.client_name}
-                  </button>{" "}
-                  ·{" "}
+                <button
+                  type="button"
+                  onClick={() => setSelectedVisit(null)}
+                  className="border border-[#3e4850] bg-[#272a2f] p-1.5 text-[#bec8d2] hover:text-[#e1e2e8]"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#3e4850] px-5 py-2 font-mono text-[11px] tabular-nums text-[#bec8d2]">
+                <span className="flex flex-wrap items-center gap-2">
+                  <span className="text-[#88929b]">PCW:</span>
                   <button
                     type="button"
                     onClick={() => {
                       setSelectedVisit(null);
                       openStaffCrm(selectedVisit.caregiver_id);
                     }}
-                    className="text-slate-200 hover:text-sky-300 hover:underline"
+                    className="text-[#e1e2e8] hover:text-[#7bd0ff] hover:underline"
                   >
                     {selectedVisit.caregiver_name}
                   </button>
-                </p>
+                  <span className="text-[#3e4850]">·</span>
+                  <span className="text-[#88929b]">Client:</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedVisit(null);
+                      openClientEhr(selectedVisit.client_id);
+                    }}
+                    className="text-[#7bd0ff] hover:underline"
+                  >
+                    {selectedVisit.client_name}
+                  </button>
+                </span>
+                <span className="flex items-center gap-2">
+                  <span className="border border-[#3e4850] bg-[#272a2f] px-2 py-0.5 text-[#bec8d2]">
+                    {selectedVisit.verification_method || "Mobile GPS"}
+                  </span>
+                  <span
+                    className={`border px-2 py-0.5 ${
+                      String(selectedVisit.geofence_status).startsWith("IN_GEOFENCE")
+                        ? "border-[#4fdbc8]/50 bg-[#4fdbc8]/10 text-[#4fdbc8]"
+                        : String(selectedVisit.geofence_status).startsWith("OUT_OF_GEOFENCE")
+                          ? "border-[#ffb4ab]/60 bg-[#ffb4ab]/10 text-[#ffb4ab]"
+                          : "border-[#e0b252]/50 bg-[#e0b252]/10 text-[#e0b252]"
+                    }`}
+                  >
+                    {selectedVisit.geofence_status ?? "GEOFENCE PENDING"}
+                  </span>
+                </span>
               </div>
-              <button
-                type="button"
-                onClick={() => setSelectedVisit(null)}
-                className="rounded-lg bg-slate-800 p-1.5 text-slate-400 hover:text-slate-100"
-              >
-                <X className="h-4 w-4" />
-              </button>
             </div>
 
             {/* Drawer Tabs */}
-            <div className="flex border-b border-slate-400/15 px-5 pt-2">
+            <div className="flex border-b border-[#3e4850] px-5 pt-2">
               {(
                 [
                   { id: "maintenance", label: "Visit Maintenance", icon: ShieldAlert },
@@ -704,10 +805,10 @@ export default function SandataEvvView() {
                     key={tab.id}
                     type="button"
                     onClick={() => setDrawerTab(tab.id)}
-                    className={`inline-flex items-center gap-1.5 border-b-2 px-3 py-2 text-xs font-medium transition ${
+                    className={`inline-flex items-center gap-1.5 border-b-2 px-3 py-2 font-mono text-[11px] uppercase tracking-wide transition ${
                       drawerTab === tab.id
-                        ? "border-sky-400 text-sky-300"
-                        : "border-transparent text-slate-400 hover:text-slate-200"
+                        ? "border-[#7bd0ff] text-[#7bd0ff]"
+                        : "border-transparent text-[#bec8d2] hover:text-[#e1e2e8]"
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" />
@@ -722,11 +823,12 @@ export default function SandataEvvView() {
                 <>
                   {/* Exception Alerts */}
                   {selectedVisit.exceptions?.length > 0 && (
-                    <div className="rounded-xl border border-rose-500/30 bg-rose-950/25 p-3.5">
-                      <div className="font-semibold text-rose-300">
+                    <div className="border border-[#ffb4ab]/60 bg-[#93000a]/20 p-3.5">
+                      <div className="flex items-center gap-2 font-semibold text-[#ffb4ab]">
+                        <AlertTriangle className="h-3.5 w-3.5" />
                         Active Sandata Exceptions Requiring Reason Code
                       </div>
-                      <ul className="mt-1.5 space-y-1 text-[11px] text-rose-200/90">
+                      <ul className="mt-1.5 space-y-1 text-[11px] text-[#ffb4ab]">
                         {selectedVisit.exceptions.map((ex: any) => (
                           <li key={ex.code}>
                             • <strong>{ex.code}</strong>: {ex.label}
@@ -736,62 +838,82 @@ export default function SandataEvvView() {
                     </div>
                   )}
 
-                  {/* Call Log Summary */}
-                  <div className="grid grid-cols-2 gap-3 rounded-xl border border-slate-400/15 bg-[#0b1117] p-3.5">
-                    <div>
-                      <div className="text-[10px] uppercase text-slate-500">Original Call In</div>
-                      <div className="mt-0.5 font-mono text-slate-200">
-                        {fmtTime(selectedVisit.start_time)}
-                      </div>
-                      <div className="text-[10px] text-slate-500">
-                        GPS: {selectedVisit.clock_in_lat ?? "—"}, {selectedVisit.clock_in_lng ?? "—"}
-                      </div>
+                  {/* 1. Call Verification Summary */}
+                  <div className="border border-[#3e4850] bg-[#1d2024]">
+                    <div className="flex items-center justify-between border-b border-[#3e4850] bg-[#191c20] px-4 py-2.5">
+                      <h2 className="text-sm font-semibold tracking-tight text-[#e1e2e8]">
+                        1. Call Capture &amp; Geofence Summary
+                      </h2>
+                      <span className="font-mono text-[11px] text-[#7bd0ff]">SANDATA v3.4</span>
                     </div>
-                    <div>
-                      <div className="text-[10px] uppercase text-slate-500">Original Call Out</div>
-                      <div className="mt-0.5 font-mono text-slate-200">
-                        {fmtTime(selectedVisit.end_time)}
+                    <div className="grid grid-cols-2 gap-x-4 gap-y-3 p-4 font-mono text-[11px] tabular-nums">
+                      <div>
+                        <div className="text-[10px] uppercase tracking-wider text-[#88929b]">Original Call In</div>
+                        <div className="mt-0.5 text-[#e1e2e8]">{fmtTime(selectedVisit.start_time)}</div>
+                        <div className="text-[10px] text-[#88929b]">
+                          GPS: {selectedVisit.clock_in_lat ?? "—"}, {selectedVisit.clock_in_lng ?? "—"}
+                        </div>
                       </div>
-                      <div className="text-[10px] text-slate-500">
-                        Geofence: {selectedVisit.geofence_status}
+                      <div>
+                        <div className="text-[10px] uppercase tracking-wider text-[#88929b]">Original Call Out</div>
+                        <div className="mt-0.5 text-[#e1e2e8]">{fmtTime(selectedVisit.end_time)}</div>
+                        <div className="text-[10px] text-[#88929b]">
+                          Geofence: {selectedVisit.geofence_status ?? "PENDING"}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] uppercase tracking-wider text-[#88929b]">Billable T1019 Units</div>
+                        <div className="mt-0.5 font-semibold text-[#7bd0ff]">
+                          {selectedVisit.units != null ? `${selectedVisit.units} units` : "Pending clock-out"}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] uppercase tracking-wider text-[#88929b]">Shift Duration</div>
+                        <div className="mt-0.5 text-[#e1e2e8]">
+                          {selectedVisit.duration_minutes != null ? `${selectedVisit.duration_minutes} min` : "Active visit"}
+                        </div>
                       </div>
                     </div>
                   </div>
 
-                  {/* Manual Adjustment & CMS Reason Code Form */}
-                  <div className="space-y-3 rounded-xl border border-slate-400/15 bg-[#0b1117] p-4">
-                    <div className="font-semibold text-slate-100">
-                      Adjust Visit & Clear Exceptions (CMS / WI DHS Audit)
+                  {/* 2. Manual Adjustment & CMS Reason Code Form */}
+                  <div className="space-y-3 border border-[#3e4850] bg-[#1d2024]">
+                    <div className="flex items-center justify-between border-b border-[#3e4850] bg-[#191c20] px-4 py-2.5">
+                      <h2 className="text-sm font-semibold tracking-tight text-[#e1e2e8]">
+                        2. CMS Reason Code &amp; Visit Adjustment
+                      </h2>
+                      <span className="font-mono text-[11px] text-[#4fdbc8]">DHS 105.17</span>
                     </div>
+                    <div className="space-y-3 p-4">
 
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div>
-                        <label className="text-[11px] text-slate-400">Adjusted In (ISO / Timestamp)</label>
+                        <label className="text-[11px] text-[#bec8d2]">Adjusted In (ISO / Timestamp)</label>
                         <input
                           type="text"
                           value={adjStart}
                           onChange={(e) => setAdjStart(e.target.value)}
-                          className="mt-1 w-full rounded-lg border border-slate-400/20 bg-[#101820] px-2.5 py-1.5 font-mono text-[11px] text-slate-100 outline-none focus:border-sky-500"
+                          className="mt-1 w-full border border-[#3e4850] bg-[#0b0e12] px-2.5 py-1.5 font-mono text-[11px] text-[#e1e2e8] outline-none focus:border-[#7bd0ff]"
                         />
                       </div>
                       <div>
-                        <label className="text-[11px] text-slate-400">Adjusted Out (ISO / Timestamp)</label>
+                        <label className="text-[11px] text-[#bec8d2]">Adjusted Out (ISO / Timestamp)</label>
                         <input
                           type="text"
                           value={adjEnd}
                           onChange={(e) => setAdjEnd(e.target.value)}
-                          className="mt-1 w-full rounded-lg border border-slate-400/20 bg-[#101820] px-2.5 py-1.5 font-mono text-[11px] text-slate-100 outline-none focus:border-sky-500"
+                          className="mt-1 w-full border border-[#3e4850] bg-[#0b0e12] px-2.5 py-1.5 font-mono text-[11px] text-[#e1e2e8] outline-none focus:border-[#7bd0ff]"
                         />
                       </div>
                     </div>
 
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div>
-                        <label className="text-[11px] text-slate-400">WI DHS / CMS Reason Code</label>
+                        <label className="text-[11px] text-[#bec8d2]">WI DHS / CMS Reason Code</label>
                         <select
                           value={reasonCode}
                           onChange={(e) => setReasonCode(e.target.value)}
-                          className="mt-1 w-full rounded-lg border border-slate-400/20 bg-[#101820] px-2.5 py-1.5 text-xs text-slate-100 outline-none focus:border-sky-500"
+                          className="mt-1 w-full border border-[#3e4850] bg-[#0b0e12] px-2.5 py-1.5 text-xs text-[#e1e2e8] outline-none focus:border-[#7bd0ff]"
                         >
                           {Object.entries(reasonCodes).map(([code, desc]) => (
                             <option key={code} value={code}>
@@ -801,11 +923,11 @@ export default function SandataEvvView() {
                         </select>
                       </div>
                       <div>
-                        <label className="text-[11px] text-slate-400">Resolution Code</label>
+                        <label className="text-[11px] text-[#bec8d2]">Resolution Code</label>
                         <select
                           value={resolutionCode}
                           onChange={(e) => setResolutionCode(e.target.value)}
-                          className="mt-1 w-full rounded-lg border border-slate-400/20 bg-[#101820] px-2.5 py-1.5 text-xs text-slate-100 outline-none focus:border-sky-500"
+                          className="mt-1 w-full border border-[#3e4850] bg-[#0b0e12] px-2.5 py-1.5 text-xs text-[#e1e2e8] outline-none focus:border-[#7bd0ff]"
                         >
                           {RESOLUTION_CODES.map((rc) => (
                             <option key={rc} value={rc}>
@@ -816,18 +938,18 @@ export default function SandataEvvView() {
                       </div>
                     </div>
 
-                    <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-slate-300">
+                    <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[#bec8d2]">
                       <input
                         type="checkbox"
                         checked={clientVerified}
                         onChange={(e) => setClientVerified(e.target.checked)}
-                        className="accent-emerald-400"
+                        className="accent-[#4fdbc8]"
                       />
                       Client Voice / Signature Verification Captured (21st Century Cures Act)
                     </label>
 
                     <div>
-                      <label className="text-[11px] text-slate-400">
+                      <label className="text-[11px] text-[#bec8d2]">
                         Mandatory Audit Reason Note (retained for OIG/DHS audit)
                       </label>
                       <textarea
@@ -835,7 +957,7 @@ export default function SandataEvvView() {
                         value={justification}
                         onChange={(e) => setJustification(e.target.value)}
                         placeholder="Document why this visit was manually adjusted or why the exception is resolved..."
-                        className="mt-1 w-full rounded-lg border border-slate-400/20 bg-[#101820] px-3 py-2 text-xs text-slate-100 outline-none focus:border-sky-500"
+                        className="mt-1 w-full border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-xs text-[#e1e2e8] outline-none focus:border-[#7bd0ff]"
                       />
                     </div>
 
@@ -843,7 +965,7 @@ export default function SandataEvvView() {
                       <button
                         type="button"
                         onClick={() => void handleToggleOmit(!selectedVisit.is_omitted)}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-300 hover:bg-rose-500/20"
+                        className="inline-flex items-center gap-1.5 rounded-none border border-[#ffb4ab]/60 bg-[#ffb4ab]/10 px-3 py-1.5 text-xs font-medium text-[#ffb4ab] hover:bg-[#ffb4ab]/10"
                       >
                         <XCircle className="h-3.5 w-3.5" />
                         {selectedVisit.is_omitted ? "Restore Visit" : "Omit (Do Not Bill)"}
@@ -853,11 +975,12 @@ export default function SandataEvvView() {
                         type="button"
                         disabled={savingMaint}
                         onClick={() => void handleReconcile()}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-4 py-1.5 text-xs font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 border border-[#4fdbc8] bg-[#4fdbc8]/10 px-4 py-1.5 text-xs font-semibold text-[#4fdbc8] transition-colors hover:bg-[#4fdbc8]/20 disabled:opacity-50"
                       >
                         <CheckCircle2 className="h-3.5 w-3.5" />
                         {savingMaint ? "Saving..." : "Verify & Resolve Exception"}
                       </button>
+                    </div>
                     </div>
                   </div>
                 </>
@@ -866,7 +989,7 @@ export default function SandataEvvView() {
               {drawerTab === "payload" && (
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-sky-300">
+                    <span className="text-xs font-semibold text-[#7bd0ff]">
                       WI DHS ForwardHealth Alt-EVV v2.6 Visit Segment
                     </span>
                     <button
@@ -877,13 +1000,13 @@ export default function SandataEvvView() {
                           pushToast("Copied Sandata v2.6 JSON to clipboard.", "success");
                         }
                       }}
-                      className="inline-flex items-center gap-1 rounded-lg bg-slate-800 px-2.5 py-1 text-[11px] text-slate-200 hover:bg-slate-700"
+                      className="inline-flex items-center gap-1 border border-[#3e4850] bg-[#272a2f] px-2.5 py-1 font-mono text-[11px] text-[#e1e2e8] hover:border-[#7bd0ff]/60"
                     >
                       <Copy className="h-3 w-3" />
                       Copy JSON
                     </button>
                   </div>
-                  <pre className="max-h-[65vh] overflow-auto rounded-xl border border-slate-400/15 bg-[#0b1117] p-4 font-mono text-[11px] text-sky-200">
+                  <pre className="max-h-[65vh] overflow-auto border border-[#3e4850] bg-[#0b0e12] p-4 font-mono text-[11px] leading-relaxed text-[#7bd0ff]">
                     {sandataPayload
                       ? JSON.stringify(sandataPayload, null, 2)
                       : "Loading Sandata payload..."}
@@ -894,25 +1017,25 @@ export default function SandataEvvView() {
               {drawerTab === "audit" && (
                 <div className="space-y-2.5">
                   {auditEvents.length === 0 ? (
-                    <div className="rounded-xl border border-dashed border-slate-400/20 p-6 text-center text-slate-500">
+                    <div className="border border-dashed border-[#3e4850] p-6 text-center font-mono text-[11px] text-[#88929b]">
                       No manual edits or reconciliations logged for this visit yet.
                     </div>
                   ) : (
                     auditEvents.map((ev) => (
                       <div
                         key={ev.id}
-                        className="rounded-xl border border-slate-400/15 bg-[#0b1117] p-3"
+                        className="border border-[#3e4850] bg-[#0b0e12] p-3"
                       >
                         <div className="flex items-center justify-between">
-                          <span className="font-semibold text-sky-300">{ev.event_type}</span>
-                          <span className="text-[10px] text-slate-500">
+                          <span className="font-semibold text-[#7bd0ff]">{ev.event_type}</span>
+                          <span className="text-[10px] text-[#88929b]">
                             {fmtTime(ev.timestamp)}
                           </span>
                         </div>
-                        <div className="mt-1 text-[11px] text-slate-400">
+                        <div className="mt-1 text-[11px] text-[#bec8d2]">
                           Actor: {ev.actor}
                         </div>
-                        <pre className="mt-1.5 overflow-x-auto rounded bg-[#101820] p-2 font-mono text-[10px] text-slate-300">
+                        <pre className="mt-1.5 overflow-x-auto rounded bg-[#1d2024] p-2 font-mono text-[10px] text-[#bec8d2]">
                           {ev.details}
                         </pre>
                       </div>
@@ -927,21 +1050,21 @@ export default function SandataEvvView() {
 
       {/* New Visit / Caregiver Clock-In Modal */}
       {clockInOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-2xl border border-slate-400/20 bg-[#101820] p-5 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-400/15 pb-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0b0e12]/80 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-lg border border-[#3e4850] bg-[#1d2024] p-5">
+            <div className="flex items-center justify-between border-b border-[#3e4850] pb-3">
               <div>
-                <h3 className="text-sm font-bold text-slate-100">
+                <h3 className="text-sm font-semibold tracking-tight text-[#e1e2e8]">
                   Capture EVV Call-In (SMC Mobile GPS / Telephony IVR)
                 </h3>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-[#bec8d2]">
                   Computes real Haversine geofence distance against the client&apos;s address.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setClockInOpen(false)}
-                className="rounded-lg bg-slate-800 p-1.5 text-slate-400 hover:text-slate-100"
+                className="border border-[#3e4850] bg-[#272a2f] p-1.5 text-[#bec8d2] hover:text-[#e1e2e8]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -950,7 +1073,7 @@ export default function SandataEvvView() {
             <div className="mt-4 space-y-3 text-xs">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-[11px] text-slate-400">Client</label>
+                  <label className="text-[11px] text-[#bec8d2]">Client</label>
                   <select
                     value={ciClientId}
                     onChange={(e) => {
@@ -958,7 +1081,7 @@ export default function SandataEvvView() {
                       const c = clients.find((x) => x.id === e.target.value);
                       if (c?.address) setCiAddress(c.address);
                     }}
-                    className="mt-1 w-full rounded-lg border border-slate-400/20 bg-[#0b1117] px-2.5 py-1.5 text-xs text-slate-100"
+                    className="mt-1 w-full border border-[#3e4850] bg-[#0b0e12] px-2.5 py-1.5 text-xs text-[#e1e2e8] focus:border-[#7bd0ff] focus:outline-none"
                   >
                     {clients.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -968,11 +1091,11 @@ export default function SandataEvvView() {
                   </select>
                 </div>
                 <div>
-                  <label className="text-[11px] text-slate-400">Caregiver / PCW</label>
+                  <label className="text-[11px] text-[#bec8d2]">Caregiver / PCW</label>
                   <select
                     value={ciStaffId}
                     onChange={(e) => setCiStaffId(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-400/20 bg-[#0b1117] px-2.5 py-1.5 text-xs text-slate-100"
+                    className="mt-1 w-full border border-[#3e4850] bg-[#0b0e12] px-2.5 py-1.5 text-xs text-[#e1e2e8] focus:border-[#7bd0ff] focus:outline-none"
                   >
                     {staff.map((s) => (
                       <option key={s.id} value={s.id}>
@@ -985,11 +1108,11 @@ export default function SandataEvvView() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-[11px] text-slate-400">Service Code</label>
+                  <label className="text-[11px] text-[#bec8d2]">Service Code</label>
                   <select
                     value={ciService}
                     onChange={(e) => setCiService(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-400/20 bg-[#0b1117] px-2.5 py-1.5 text-xs text-slate-100"
+                    className="mt-1 w-full border border-[#3e4850] bg-[#0b0e12] px-2.5 py-1.5 text-xs text-[#e1e2e8] focus:border-[#7bd0ff] focus:outline-none"
                   >
                     <option value="T1019">T1019 — Personal Care</option>
                     <option value="S5125">S5125 — Attendant Care</option>
@@ -997,11 +1120,11 @@ export default function SandataEvvView() {
                   </select>
                 </div>
                 <div>
-                  <label className="text-[11px] text-slate-400">Verification Method</label>
+                  <label className="text-[11px] text-[#bec8d2]">Verification Method</label>
                   <select
                     value={ciMethod}
                     onChange={(e) => setCiMethod(e.target.value as any)}
-                    className="mt-1 w-full rounded-lg border border-slate-400/20 bg-[#0b1117] px-2.5 py-1.5 text-xs text-slate-100"
+                    className="mt-1 w-full border border-[#3e4850] bg-[#0b0e12] px-2.5 py-1.5 text-xs text-[#e1e2e8] focus:border-[#7bd0ff] focus:outline-none"
                   >
                     <option value="Mobile GPS">Mobile GPS (SMC App)</option>
                     <option value="Telephony IVR">Telephony IVR (TVV)</option>
@@ -1011,7 +1134,7 @@ export default function SandataEvvView() {
               </div>
 
               <div>
-                <label className="text-[11px] text-slate-400">
+                <label className="text-[11px] text-[#bec8d2]">
                   Visit Location (Address Auto-Fill updates GPS coordinates)
                 </label>
                 <div className="mt-1">
@@ -1030,21 +1153,21 @@ export default function SandataEvvView() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-[11px] text-slate-400">Latitude</label>
+                  <label className="text-[11px] text-[#bec8d2]">Latitude</label>
                   <input
                     type="text"
                     value={ciLat}
                     onChange={(e) => setCiLat(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-400/20 bg-[#0b1117] px-2.5 py-1.5 font-mono text-xs text-slate-100"
+                    className="mt-1 w-full border border-[#3e4850] bg-[#0b0e12] px-2.5 py-1.5 font-mono text-xs tabular-nums text-[#e1e2e8] focus:border-[#7bd0ff] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] text-slate-400">Longitude</label>
+                  <label className="text-[11px] text-[#bec8d2]">Longitude</label>
                   <input
                     type="text"
                     value={ciLng}
                     onChange={(e) => setCiLng(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-400/20 bg-[#0b1117] px-2.5 py-1.5 font-mono text-xs text-slate-100"
+                    className="mt-1 w-full border border-[#3e4850] bg-[#0b0e12] px-2.5 py-1.5 font-mono text-xs tabular-nums text-[#e1e2e8] focus:border-[#7bd0ff] focus:outline-none"
                   />
                 </div>
               </div>
@@ -1053,14 +1176,14 @@ export default function SandataEvvView() {
                 <button
                   type="button"
                   onClick={() => setClockInOpen(false)}
-                  className="rounded-lg bg-slate-800 px-3.5 py-2 text-xs text-slate-300 hover:bg-slate-700"
+                  className="border border-[#3e4850] bg-[#272a2f] px-3.5 py-2 text-xs text-[#bec8d2] hover:text-[#e1e2e8]"
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
                   onClick={() => void handleClockIn()}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-400"
+                  className="inline-flex items-center gap-1.5 bg-[#7bd0ff] px-4 py-2 text-xs font-semibold text-[#00354a] transition-colors hover:bg-[#a7e0ff]"
                 >
                   <Clock className="h-3.5 w-3.5" />
                   Start EVV Visit
@@ -1073,21 +1196,21 @@ export default function SandataEvvView() {
 
       {/* Active Visit Clock-Out & ADL Verification Modal */}
       {clockOutVisit && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-2xl border border-slate-400/20 bg-[#101820] p-5 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-400/15 pb-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0b0e12]/80 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-lg border border-[#3e4850] bg-[#1d2024] p-5">
+            <div className="flex items-center justify-between border-b border-[#3e4850] pb-3">
               <div>
-                <h3 className="text-sm font-bold text-slate-100">
+                <h3 className="text-sm font-semibold tracking-tight text-[#e1e2e8]">
                   Clock Out Visit {clockOutVisit.shift_id}
                 </h3>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-[#bec8d2]">
                   {clockOutVisit.client_name} · {clockOutVisit.caregiver_name}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setClockOutVisit(null)}
-                className="rounded-lg bg-slate-800 p-1.5 text-slate-400 hover:text-slate-100"
+                className="border border-[#3e4850] bg-[#272a2f] p-1.5 text-[#bec8d2] hover:text-[#e1e2e8]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1095,7 +1218,7 @@ export default function SandataEvvView() {
 
             <div className="mt-4 space-y-3 text-xs">
               <div>
-                <label className="text-[11px] font-medium text-slate-300">
+                <label className="text-[11px] font-medium text-[#bec8d2]">
                   ADLs Completed (Plan of Care Task Verification)
                 </label>
                 <div className="mt-2 grid grid-cols-2 gap-1.5">
@@ -1104,10 +1227,10 @@ export default function SandataEvvView() {
                     return (
                       <label
                         key={adl}
-                        className={`flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-1.5 text-[11px] ${
+                        className={`flex cursor-pointer items-center gap-2 rounded-none border px-2.5 py-1.5 text-[11px] ${
                           checked
-                            ? "border-sky-500/40 bg-sky-500/10 text-sky-200"
-                            : "border-slate-400/15 bg-[#0b1117] text-slate-400"
+                            ? "border-[#7bd0ff]/40 bg-[#7bd0ff]/10 text-[#7bd0ff]"
+                            : "border-[#3e4850] bg-[#0b0e12] text-[#bec8d2]"
                         }`}
                       >
                         <input
@@ -1120,7 +1243,7 @@ export default function SandataEvvView() {
                                 : [...prev, adl],
                             )
                           }
-                          className="accent-sky-400"
+                          className="accent-[#7bd0ff]"
                         />
                         {adl}
                       </label>
@@ -1129,25 +1252,25 @@ export default function SandataEvvView() {
                 </div>
               </div>
 
-              <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-slate-200">
+              <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[#e1e2e8]">
                 <input
                   type="checkbox"
                   checked={coClientVerified}
                   onChange={(e) => setCoClientVerified(e.target.checked)}
-                  className="accent-emerald-400"
+                  className="accent-[#4fdbc8]"
                 />
                 Client Voice / Signature Verified at Clock-Out
               </label>
 
               <div>
-                <label className="text-[11px] text-slate-400">
+                <label className="text-[11px] text-[#bec8d2]">
                   Visit Notes (auto-logged to Client EHR)
                 </label>
                 <textarea
                   rows={3}
                   value={coNotes}
                   onChange={(e) => setCoNotes(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-400/20 bg-[#0b1117] px-3 py-2 text-xs text-slate-100 outline-none focus:border-sky-500"
+                  className="mt-1 w-full border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-xs text-[#e1e2e8] outline-none focus:border-[#7bd0ff]"
                 />
               </div>
 
@@ -1155,14 +1278,14 @@ export default function SandataEvvView() {
                 <button
                   type="button"
                   onClick={() => setClockOutVisit(null)}
-                  className="rounded-lg bg-slate-800 px-3.5 py-2 text-xs text-slate-300 hover:bg-slate-700"
+                  className="border border-[#3e4850] bg-[#272a2f] px-3.5 py-2 text-xs text-[#bec8d2] hover:text-[#e1e2e8]"
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
                   onClick={() => void handleClockOut()}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-amber-400 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-amber-300"
+                  className="inline-flex items-center gap-1.5 border border-[#e0b252] bg-[#e0b252]/10 px-4 py-2 text-xs font-semibold text-[#e0b252] transition-colors hover:bg-[#e0b252]/20"
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   Complete Visit & Compute Units

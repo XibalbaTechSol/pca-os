@@ -38,6 +38,18 @@ interface EmployeeRoom {
   last_activity?: string | null;
 }
 
+function formatMessageTime(value: unknown): string {
+  if (!value) return "";
+  const parsed = new Date(String(value));
+  if (Number.isNaN(parsed.getTime())) return String(value);
+  return parsed.toLocaleString([], {
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 export default function InterofficeChatView() {
   const {
     pushToast,
@@ -191,30 +203,42 @@ export default function InterofficeChatView() {
       .toUpperCase();
   }
 
+  const roomTitle = activeChannel
+    ? `# ${activeChannel.name}`
+    : activeEmployee
+      ? activeEmployee.name
+      : activeRoomId;
+
+  const roomDescription = activeChannel
+    ? activeChannel.description
+    : activeEmployee
+      ? `Direct HIPAA internal thread · ${activeEmployee.role}`
+      : "Internal agency thread";
+
+  const urgentCount = messages.filter((m) => Boolean(m.is_urgent)).length;
+
   return (
-    <div className="flex h-full min-h-[calc(100vh-1rem)] bg-[#0b1117] text-slate-100">
-      {/* Left Rail: Agency Channels & Staff DMs */}
-      <aside className="flex w-72 shrink-0 flex-col border-r border-slate-400/15 bg-[#101820]">
-        <div className="border-b border-slate-400/15 px-4 py-3.5">
+    <div className="flex h-full min-h-0 flex-col overflow-hidden bg-[#0b0e12] text-[#e1e2e8] lg:flex-row">
+      {/* Left: thread sidebar */}
+      <aside className="flex w-full shrink-0 flex-col border-b border-[#3e4850] bg-[#191c20] lg:h-full lg:w-[310px] lg:border-b-0 lg:border-r">
+        <div className="border-b border-[#3e4850] p-3">
           <div className="flex items-center gap-2">
-            <MessageSquare className="h-4 w-4 text-sky-400" />
-            <h1 className="text-sm font-bold text-slate-100">
+            <MessageSquare className="h-4 w-4 text-[#7bd0ff]" />
+            <h1 className="[font-family:var(--font-serif)] text-sm font-semibold text-[#e1e2e8]">
               Agency Interoffice
             </h1>
           </div>
-          <p className="mt-0.5 text-[11px] text-slate-400">
-            HIPAA internal channels & staff DMs
+          <p className="mt-0.5 text-[11px] text-[#88929b]">
+            HIPAA internal channels &amp; staff DMs
           </p>
-
-          {/* Posting As Switcher */}
-          <div className="mt-3">
-            <label className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-              Active Employee Identity
+          <div className="mt-2.5">
+            <label className="font-mono text-[10px] uppercase tracking-wider text-[#88929b]">
+              Posting as
             </label>
             <select
               value={senderId}
               onChange={(e) => setSenderId(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-400/20 bg-[#0b1117] px-2.5 py-1.5 text-xs text-slate-200 outline-none focus:border-sky-500"
+              className="mt-1 w-full border border-[#3e4850] bg-[#0b0e12] px-2.5 py-1.5 text-xs text-[#e1e2e8] outline-none transition-colors focus:border-[#7bd0ff]"
             >
               {employees.map((emp) => (
                 <option key={emp.id} value={emp.id}>
@@ -225,10 +249,22 @@ export default function InterofficeChatView() {
           </div>
         </div>
 
-        <div className="flex-1 space-y-5 overflow-y-auto px-3 py-3">
-          {/* Channels */}
+        <div className="border-b border-[#3e4850] p-3">
+          <div className="relative flex items-center">
+            <Search className="pointer-events-none absolute left-2.5 h-4 w-4 text-[#88929b]" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search thread messages..."
+              className="w-full border border-[#3e4850] bg-[#0b0e12] py-2 pl-8 pr-3 text-xs text-[#e1e2e8] placeholder:text-[#88929b] outline-none transition-colors focus:border-[#7bd0ff]"
+            />
+          </div>
+        </div>
+
+        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto py-3">
           <div>
-            <div className="mb-1.5 px-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+            <div className="mb-1.5 px-3 font-mono text-[10px] uppercase tracking-wider text-[#88929b]">
               Agency Channels
             </div>
             <div className="space-y-0.5">
@@ -239,24 +275,24 @@ export default function InterofficeChatView() {
                     key={ch.id}
                     type="button"
                     onClick={() => setActiveRoomId(ch.id)}
-                    className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs transition ${
+                    className={`flex w-full items-center justify-between border-l-2 px-3 py-2 text-left text-xs transition-colors ${
                       active
-                        ? "bg-sky-500/15 font-semibold text-sky-300 ring-1 ring-sky-500/30"
-                        : "text-slate-300 hover:bg-slate-800/70"
+                        ? "border-[#7bd0ff] bg-[#1d2024] font-semibold text-[#e1e2e8]"
+                        : "border-transparent text-[#bec8d2] hover:bg-[#272a2f] hover:text-[#e1e2e8]"
                     }`}
                   >
-                    <span className="flex items-center gap-1.5 truncate">
-                      <Hash className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+                    <span className="flex min-w-0 items-center gap-1.5">
+                      <Hash className={`h-3.5 w-3.5 shrink-0 ${active ? "text-[#7bd0ff]" : "text-[#88929b]"}`} />
                       <span className="truncate">{ch.name}</span>
                     </span>
-                    <span className="flex items-center gap-1">
+                    <span className="flex shrink-0 items-center gap-1">
                       {ch.urgent_count > 0 && (
-                        <span className="rounded-full bg-rose-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-rose-300">
+                        <span className="border border-[#ffb4ab]/40 bg-[#ffb4ab]/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#ffb4ab]">
                           {ch.urgent_count}
                         </span>
                       )}
                       {ch.message_count > 0 && (
-                        <span className="text-[10px] text-slate-500">
+                        <span className="font-mono text-[10px] text-[#88929b] tabular-nums">
                           {ch.message_count}
                         </span>
                       )}
@@ -267,9 +303,8 @@ export default function InterofficeChatView() {
             </div>
           </div>
 
-          {/* Direct Messages */}
           <div>
-            <div className="mb-1.5 flex items-center justify-between px-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+            <div className="mb-1.5 flex items-center justify-between px-3 font-mono text-[10px] uppercase tracking-wider text-[#88929b]">
               <span>Direct Messages (Staff)</span>
               <Users className="h-3 w-3" />
             </div>
@@ -281,26 +316,26 @@ export default function InterofficeChatView() {
                     key={emp.room_id}
                     type="button"
                     onClick={() => setActiveRoomId(emp.room_id)}
-                    className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs transition ${
+                    className={`flex w-full items-center justify-between border-l-2 px-3 py-2 text-left text-xs transition-colors ${
                       active
-                        ? "bg-sky-500/15 font-semibold text-sky-300 ring-1 ring-sky-500/30"
-                        : "text-slate-300 hover:bg-slate-800/70"
+                        ? "border-[#7bd0ff] bg-[#1d2024] font-semibold text-[#e1e2e8]"
+                        : "border-transparent text-[#bec8d2] hover:bg-[#272a2f] hover:text-[#e1e2e8]"
                     }`}
                   >
                     <div className="flex min-w-0 items-center gap-2">
-                      <span className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-800 text-[10px] font-bold text-sky-300">
+                      <span className="relative flex h-6 w-6 shrink-0 items-center justify-center border border-[#3e4850] bg-[#272a2f] font-mono text-[10px] font-bold text-[#7bd0ff]">
                         {initials(emp.name)}
-                        <span className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full bg-emerald-400 ring-2 ring-[#101820]" />
+                        <span className="absolute -bottom-0.5 -right-0.5 h-2 w-2 bg-[#4fdbc8]" />
                       </span>
                       <div className="min-w-0">
                         <div className="truncate font-medium">{emp.name}</div>
-                        <div className="truncate text-[10px] text-slate-500">
+                        <div className="truncate font-mono text-[10px] text-[#88929b]">
                           {emp.role}
                         </div>
                       </div>
                     </div>
                     {emp.message_count > 0 && (
-                      <span className="rounded-full bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-400">
+                      <span className="shrink-0 border border-[#3e4850] bg-[#0b0e12] px-1.5 py-0.5 font-mono text-[10px] text-[#bec8d2] tabular-nums">
                         {emp.message_count}
                       </span>
                     )}
@@ -312,181 +347,186 @@ export default function InterofficeChatView() {
         </div>
       </aside>
 
-      {/* Main Message Thread */}
-      <section className="flex flex-1 flex-col overflow-hidden">
-        {/* Room Header */}
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-400/15 bg-[#101820]/90 px-5 py-3">
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-sm font-bold text-slate-100">
-                {activeChannel
-                  ? `# ${activeChannel.name}`
-                  : activeEmployee
-                    ? activeEmployee.name
-                    : activeRoomId}
+      {/* Right: conversation pane */}
+      <section className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#3e4850] bg-[#191c20] px-4 py-3 lg:px-6">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h2 className="truncate [font-family:var(--font-serif)] text-sm font-semibold tracking-tight text-[#e1e2e8]">
+                {roomTitle}
               </h2>
-              {activeEmployee && (
-                <button
-                  type="button"
-                  onClick={() => openStaffCrm(activeEmployee.id)}
-                  className="inline-flex items-center gap-1 rounded-md bg-slate-800 px-2 py-0.5 text-[10px] font-medium text-sky-300 hover:bg-slate-700"
-                >
-                  <UserCheck className="h-3 w-3" />
-                  Open in PCW CRM
-                </button>
-              )}
+              <span className="border border-[#4fdbc8] bg-[#4fdbc8]/10 px-2 py-0.5 font-mono text-[10px] font-medium tracking-wide text-[#4fdbc8]">
+                ENCRYPTED INTEROFFICE
+              </span>
             </div>
-            <p className="text-[11px] text-slate-400">
-              {activeChannel
-                ? activeChannel.description
-                : activeEmployee
-                  ? `Direct HIPAA internal thread · ${activeEmployee.role}`
-                  : "Internal agency thread"}
-            </p>
+            <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-[#bec8d2]">
+              <span>{roomDescription}</span>
+              <span className="text-[#88929b]">·</span>
+              <span className="font-mono text-[#e1e2e8] tabular-nums">{activeRoomId}</span>
+            </div>
           </div>
-
-          <div className="flex items-center gap-2">
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search thread..."
-                className="w-44 rounded-lg border border-slate-400/20 bg-[#0b1117] py-1.5 pl-8 pr-2.5 text-xs text-slate-200 outline-none focus:border-sky-500"
-              />
-            </div>
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={() => setPinnedOnly((p) => !p)}
-              className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
+              className={`inline-flex items-center gap-1 border px-2.5 py-1.5 text-xs font-medium transition-colors ${
                 pinnedOnly
-                  ? "bg-amber-500/20 text-amber-300 ring-1 ring-amber-500/40"
-                  : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                  ? "border-[#7bd0ff]/50 bg-[#7bd0ff]/10 text-[#7bd0ff]"
+                  : "border-[#3e4850] bg-[#1d2024] text-[#bec8d2] hover:border-[#7bd0ff] hover:text-[#e1e2e8]"
               }`}
             >
               <Pin className="h-3.5 w-3.5" />
               Pinned
             </button>
+            {activeEmployee && (
+              <button
+                type="button"
+                onClick={() => openStaffCrm(activeEmployee.id)}
+                className="inline-flex items-center gap-1.5 border border-[#3e4850] bg-[#1d2024] px-3 py-1.5 text-xs font-medium text-[#e1e2e8] transition-colors hover:border-[#7bd0ff] hover:text-[#7bd0ff]"
+              >
+                <UserCheck className="h-3.5 w-3.5 text-[#7bd0ff]" />
+                Open in PCW CRM
+              </button>
+            )}
           </div>
-        </header>
+        </div>
 
-        {/* Messages Feed */}
-        <div className="flex-1 space-y-3 overflow-y-auto px-5 py-4">
+        {/* Shift/room context banner */}
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#3e4850] bg-[#1d2024] px-4 py-2 lg:px-6">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="h-2 w-2 shrink-0 bg-[#4fdbc8]" />
+            <span className="truncate font-mono text-[11px] text-[#e1e2e8] tabular-nums">
+              ROOM {activeRoomId.toUpperCase()} · {messages.length} MESSAGES · {urgentCount} URGENT
+            </span>
+          </div>
+          <span className="hidden shrink-0 font-mono text-[10px] text-[#4fdbc8] md:inline">
+            HIPAA INTERNAL ROUTE
+          </span>
+        </div>
+
+        {/* Message stream */}
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-5 lg:px-6">
           {loading ? (
-            <div className="py-12 text-center text-xs text-slate-500">
+            <div className="py-12 text-center font-mono text-xs text-[#88929b]">
               Loading interoffice messages...
             </div>
           ) : messages.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-400/20 bg-[#101820]/50 p-8 text-center">
-              <MessageSquare className="mx-auto h-7 w-7 text-slate-600" />
-              <p className="mt-2 text-xs font-medium text-slate-300">
+            <div className="border border-dashed border-[#3e4850] bg-[#191c20]/50 p-8 text-center">
+              <MessageSquare className="mx-auto h-7 w-7 text-[#88929b]" />
+              <p className="mt-2 text-xs font-medium text-[#bec8d2]">
                 No messages in this room yet
               </p>
-              <p className="mt-1 text-[11px] text-slate-500">
+              <p className="mt-1 text-[11px] text-[#88929b]">
                 Start a secure agency conversation or tag a client chart below.
               </p>
             </div>
           ) : (
-            messages.map((m) => (
-              <div
-                key={m.id}
-                className={`group rounded-xl border p-3.5 transition ${
-                  m.is_urgent
-                    ? "border-rose-500/35 bg-rose-950/20"
-                    : m.is_pinned
-                      ? "border-amber-500/30 bg-amber-950/15"
-                      : "border-slate-400/15 bg-[#101820]"
-                }`}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-2.5">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-500/15 text-xs font-bold text-sky-300 ring-1 ring-sky-500/25">
-                      {initials(m.sender_name || "ST")}
-                    </span>
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => openStaffCrm(m.sender_id)}
-                          className="text-xs font-semibold text-slate-100 hover:text-sky-300 hover:underline"
-                        >
-                          {m.sender_name}
-                        </button>
-                        <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-400">
-                          {m.sender_role}
-                        </span>
-                        {Boolean(m.is_urgent) && (
-                          <span className="inline-flex items-center gap-1 rounded bg-rose-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-rose-300">
-                            <AlertTriangle className="h-3 w-3" />
-                            URGENT HANDOFF
-                          </span>
-                        )}
-                        {Boolean(m.is_pinned) && (
-                          <span className="inline-flex items-center gap-1 rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300">
-                            <Pin className="h-2.5 w-2.5" />
-                            Pinned
-                          </span>
-                        )}
-                      </div>
-                      <span className="text-[10px] text-slate-500">
-                        {m.created_at
-                          ? new Date(m.created_at).toLocaleString()
-                          : ""}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-1 opacity-70 transition group-hover:opacity-100">
+            messages.map((m) => {
+              const outbound = m.sender_id === currentSender.id;
+              return (
+                <div
+                  key={m.id}
+                  className={`group flex max-w-2xl flex-col ${
+                    outbound ? "ml-auto items-end" : "items-start"
+                  }`}
+                >
+                  <div
+                    className={`mb-1 flex flex-wrap items-center gap-2 ${
+                      outbound ? "justify-end" : ""
+                    }`}
+                  >
                     <button
                       type="button"
-                      onClick={() => handleTogglePin(m.id)}
+                      onClick={() => openStaffCrm(m.sender_id)}
+                      className={`text-xs font-medium hover:underline ${
+                        outbound ? "text-[#7bd0ff]" : "text-[#e1e2e8]"
+                      }`}
+                    >
+                      {m.sender_name}
+                    </button>
+                    <span className="border border-[#3e4850] px-1 py-0.5 font-mono text-[10px] text-[#88929b]">
+                      {m.sender_role}
+                    </span>
+                    <span className="font-mono text-[11px] text-[#88929b] tabular-nums">
+                      {formatMessageTime(m.created_at)}
+                    </span>
+                    {Boolean(m.is_urgent) && (
+                      <span className="inline-flex items-center gap-1 border border-[#ffb4ab]/40 bg-[#ffb4ab]/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#ffb4ab]">
+                        <AlertTriangle className="h-3 w-3" />
+                        URGENT HANDOFF
+                      </span>
+                    )}
+                    {Boolean(m.is_pinned) && (
+                      <span className="inline-flex items-center gap-1 border border-[#7bd0ff]/40 bg-[#7bd0ff]/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#7bd0ff]">
+                        <Pin className="h-2.5 w-2.5" />
+                        Pinned
+                      </span>
+                    )}
+                  </div>
+
+                  <div
+                    className={`border px-4 py-2.5 text-[13px] leading-relaxed text-[#e1e2e8] ${
+                      m.is_urgent
+                        ? "border-[#ffb4ab]/35 bg-[#93000a]/20"
+                        : m.is_pinned
+                          ? "border-[#7bd0ff]/30 bg-[#7bd0ff]/8"
+                          : outbound
+                            ? "border-[#7bd0ff]/40 bg-[#272a2f]"
+                            : "border-[#3e4850] bg-[#1d2024]"
+                    }`}
+                  >
+                    <p className="whitespace-pre-wrap">{m.body}</p>
+                    {m.client_id && (
+                      <div className="mt-2 border-t border-[#3e4850] pt-2">
+                        <button
+                          type="button"
+                          onClick={() => openClientEhr(m.client_id)}
+                          className="inline-flex items-center gap-1.5 border border-[#7bd0ff]/30 bg-[#7bd0ff]/10 px-2.5 py-1 font-mono text-[11px] font-medium text-[#7bd0ff] transition-colors hover:bg-[#7bd0ff]/20"
+                        >
+                          <HeartPulse className="h-3.5 w-3.5" />
+                          Client Chart: {m.client_name || m.client_id}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  <div
+                    className={`mt-1 flex items-center gap-0.5 opacity-60 transition-opacity group-hover:opacity-100 ${
+                      outbound ? "justify-end" : ""
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => void handleTogglePin(m.id)}
                       title="Pin message"
-                      className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-amber-300"
+                      className="p-1 text-[#88929b] transition-colors hover:bg-[#272a2f] hover:text-[#7bd0ff]"
                     >
                       <Pin className="h-3.5 w-3.5" />
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleDelete(m.id)}
+                      onClick={() => void handleDelete(m.id)}
                       title="Delete message"
-                      className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-rose-400"
+                      className="p-1 text-[#88929b] transition-colors hover:bg-[#272a2f] hover:text-[#ffb4ab]"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 </div>
-
-                <p className="mt-2 whitespace-pre-wrap pl-10 text-xs leading-relaxed text-slate-200">
-                  {m.body}
-                </p>
-
-                {m.client_id && (
-                  <div className="mt-2.5 pl-10">
-                    <button
-                      type="button"
-                      onClick={() => openClientEhr(m.client_id)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/30 bg-sky-500/10 px-2.5 py-1 text-[11px] font-medium text-sky-300 transition hover:bg-sky-500/20"
-                    >
-                      <HeartPulse className="h-3.5 w-3.5" />
-                      Client Chart: {m.client_name || m.client_id}
-                    </button>
-                  </div>
-                )}
-              </div>
-            ))
+              );
+            })
           )}
           <div ref={feedEndRef} />
         </div>
 
-        {/* Composer (right-padded so bottom-right floating AI / OpenUI pills never intercept Send) */}
-        <footer className="border-t border-slate-400/15 bg-[#101820] p-4 pr-52">
-          <div className="mb-2.5 flex flex-wrap items-center gap-2.5 text-xs">
+        {/* Composer */}
+        <footer className="shrink-0 border-t border-[#3e4850] bg-[#191c20]">
+          <div className="flex flex-wrap items-center gap-2 border-b border-[#3e4850] px-4 py-2">
             <select
               value={attachedClientId}
               onChange={(e) => setAttachedClientId(e.target.value)}
               aria-label="Attach Client Chart"
-              className="rounded-lg border border-slate-400/20 bg-[#0b1117] px-2.5 py-1.5 text-xs text-slate-200 outline-none focus:border-sky-500"
+              className="border border-[#3e4850] bg-[#0b0e12] px-2.5 py-1.5 text-xs text-[#e1e2e8] outline-none transition-colors focus:border-[#7bd0ff]"
             >
               <option value="">Attach Client Chart (Optional)...</option>
               {clients.map((c) => (
@@ -497,12 +537,12 @@ export default function InterofficeChatView() {
             </select>
 
             {attachedClientId && (
-              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-slate-800/80 px-2.5 py-1.5 text-[11px] text-sky-300">
+              <label className="inline-flex cursor-pointer items-center gap-1.5 border border-[#3e4850] bg-[#1d2024] px-2.5 py-1.5 text-[11px] text-[#7bd0ff]">
                 <input
                   type="checkbox"
                   checked={syncToEhr}
                   onChange={(e) => setSyncToEhr(e.target.checked)}
-                  className="accent-sky-400"
+                  className="accent-[#7bd0ff]"
                 />
                 Also log to Client EHR Notes
               </label>
@@ -511,10 +551,10 @@ export default function InterofficeChatView() {
             <button
               type="button"
               onClick={() => setIsUrgent((u) => !u)}
-              className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-medium transition ${
+              className={`inline-flex items-center gap-1 border px-2.5 py-1.5 text-[11px] font-medium transition-colors ${
                 isUrgent
-                  ? "bg-rose-500/20 text-rose-300 ring-1 ring-rose-500/40"
-                  : "bg-slate-800 text-slate-400 hover:text-slate-200"
+                  ? "border-[#ffb4ab]/50 bg-[#ffb4ab]/15 text-[#ffb4ab]"
+                  : "border-[#3e4850] bg-[#1d2024] text-[#bec8d2] hover:text-[#e1e2e8]"
               }`}
             >
               <AlertTriangle className="h-3.5 w-3.5" />
@@ -525,10 +565,10 @@ export default function InterofficeChatView() {
               <button
                 type="button"
                 onClick={voice.toggle}
-                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-medium transition ${
+                className={`inline-flex items-center gap-1 border px-2.5 py-1.5 text-[11px] font-medium transition-colors ${
                   voice.listening
-                    ? "bg-rose-500/20 text-rose-300 ring-1 ring-rose-500/40"
-                    : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                    ? "border-[#ffb4ab]/50 bg-[#ffb4ab]/15 text-[#ffb4ab]"
+                    : "border-[#3e4850] bg-[#1d2024] text-[#bec8d2] hover:text-[#e1e2e8]"
                 }`}
               >
                 {voice.listening ? (
@@ -546,7 +586,7 @@ export default function InterofficeChatView() {
             )}
           </div>
 
-          <div className="flex items-end gap-2">
+          <div className="flex items-end gap-2 p-4 pr-4 lg:pr-52">
             <textarea
               rows={2}
               value={body}
@@ -558,13 +598,13 @@ export default function InterofficeChatView() {
                 }
               }}
               placeholder={`Message ${activeChannel ? `#${activeChannel.name}` : activeEmployee?.name || activeRoomId} as ${currentSender.name}... (Enter to send)`}
-              className="flex-1 resize-none rounded-xl border border-slate-400/20 bg-[#0b1117] px-3.5 py-2.5 text-xs text-slate-100 outline-none focus:border-sky-500"
+              className="flex-1 resize-none border border-[#3e4850] bg-[#0b0e12] px-3.5 py-2.5 text-xs text-[#e1e2e8] placeholder:text-[#88929b] outline-none transition-colors focus:border-[#7bd0ff]"
             />
             <button
               type="button"
               disabled={sending || !body.trim()}
               onClick={() => void handleSend()}
-              className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-sky-500 px-4 text-xs font-semibold text-slate-950 transition hover:bg-sky-400 disabled:opacity-40"
+              className="inline-flex h-10 shrink-0 items-center gap-1.5 bg-[#7bd0ff] px-4 text-xs font-semibold text-[#00354a] transition-colors hover:bg-[#a7e0ff] disabled:opacity-40"
             >
               <Send className="h-3.5 w-3.5" />
               Send

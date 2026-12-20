@@ -183,23 +183,23 @@ export default function NpiRegistryView() {
   };
 
   const renderProviderCard = (p: Record<string, any>) => (
-    <div key={p.npi} className="rounded-2xl bg-zinc-900 p-4 text-xs">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
+    <div key={p.npi} className="rounded-none border border-[#3e4850] bg-[#0b0e12] text-xs">
+      <div className="flex flex-wrap items-start justify-between gap-3 p-3">
+        <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <Stethoscope className="h-4 w-4 text-[#0ea5e9]" />
-            <h3 className="text-sm font-bold text-slate-100">{p.provider_name}</h3>
-            <span className="rounded-md bg-[#0ea5e9]/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#38bdf8]">
+            <Stethoscope className="h-4 w-4 text-[#7bd0ff]" />
+            <h3 className="font-serif text-sm font-semibold text-[#e1e2e8]">{p.provider_name}</h3>
+            <span className="border border-[#7bd0ff]/50 bg-[#7bd0ff]/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#7bd0ff] tabular-nums">
               NPI {p.npi}
             </span>
             {p.luhn_valid && (
-              <span className="inline-flex items-center gap-1 rounded-md bg-emerald-400/12 px-2 py-0.5 text-[10px] font-semibold text-emerald-400">
+              <span className="inline-flex items-center gap-1 border border-[#4fdbc8]/50 bg-[#4fdbc8]/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#4fdbc8]">
                 <BadgeCheck className="h-3 w-3" />
                 CMS Verified
               </span>
             )}
           </div>
-          <p className="mt-1 text-zinc-400">
+          <p className="mt-1 text-[#88929b]">
             <Building2 className="mr-1 inline h-3 w-3" />
             {p.organization_name} · {p.taxonomy_desc} ({p.taxonomy_code})
           </p>
@@ -209,7 +209,7 @@ export default function NpiRegistryView() {
           <button
             type="button"
             onClick={() => void addDoctorToCrm(p, false)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0ea5e9] px-3 py-1.5 font-semibold text-[#04131c] hover:bg-[#38bdf8]"
+            className="inline-flex items-center gap-1.5 rounded-none border border-[#7bd0ff] bg-[#7bd0ff] px-3 py-1.5 font-semibold text-[#00354a] hover:bg-[#a7e0ff]"
           >
             <UserPlus className="h-3.5 w-3.5" />
             Add Doctor to CRM
@@ -217,24 +217,24 @@ export default function NpiRegistryView() {
           <button
             type="button"
             onClick={() => void addDoctorToCrm(p, true)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-800 px-3 py-1.5 font-medium text-emerald-400 hover:bg-zinc-700"
+            className="inline-flex items-center gap-1.5 rounded-none border border-[#3e4850] bg-[#272a2f] px-3 py-1.5 font-medium text-[#4fdbc8] hover:border-[#4fdbc8]"
           >
             Assign to Client EHR
           </button>
         </div>
       </div>
 
-      <div className="mt-3 grid grid-cols-1 gap-2 border-t border-slate-400/10 pt-3 text-[11px] text-zinc-300 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-2 border-t border-[#3e4850] px-3 py-2.5 font-mono text-[11px] text-[#bec8d2] sm:grid-cols-3">
         <div className="flex items-center gap-1.5">
-          <MapPin className="h-3.5 w-3.5 shrink-0 text-zinc-500" />
+          <MapPin className="h-3.5 w-3.5 shrink-0 text-[#88929b]" />
           <span className="truncate">{formatAddress(p)}</span>
         </div>
         <div className="flex items-center gap-1.5 font-mono">
-          <Phone className="h-3.5 w-3.5 shrink-0 text-zinc-500" />
+          <Phone className="h-3.5 w-3.5 shrink-0 text-[#88929b]" />
           <span>{p.phone ?? "—"}</span>
         </div>
         <div className="flex items-center gap-1.5 font-mono">
-          <Printer className="h-3.5 w-3.5 shrink-0 text-zinc-500" />
+          <Printer className="h-3.5 w-3.5 shrink-0 text-[#88929b]" />
           <span>Fax: {p.fax ?? "—"}</span>
         </div>
       </div>
@@ -242,29 +242,30 @@ export default function NpiRegistryView() {
   );
 
   return (
-    <div className="mx-auto max-w-[1360px] space-y-5 p-5 lg:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="mx-auto max-w-[1440px] space-y-4 p-5">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#3e4850] pb-4">
         <div>
-          <span className="text-xs font-medium uppercase tracking-wider text-[#0ea5e9]">
-            Live CMS NPPES v2.1 & Wisconsin Provider Directory
-          </span>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-100">
-            NPI Registry & Physician Import
+          <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.08em] text-[#88929b]">
+            <Search className="h-3.5 w-3.5 text-[#7bd0ff]" />
+            CMS NPPES v2.1 · Wisconsin Provider Directory · WI-PCA-44910
+          </div>
+          <h1 className="mt-1 font-serif text-lg font-semibold tracking-tight text-[#e1e2e8]">
+            NPI Registry &amp; Physician Import
           </h1>
-          <p className="mt-0.5 text-xs text-zinc-400">
+          <p className="mt-0.5 max-w-3xl text-xs text-[#bec8d2]">
             Look up any doctor by 10-digit NPI to auto-populate verified credentials, practice address, phone, and HIPAA fax into Contacts CRM or Client EHR.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-400/12 px-3 py-2 font-medium text-emerald-400">
+          <span className="inline-flex items-center gap-1.5 rounded-none border border-[#4fdbc8] bg-[#4fdbc8]/10 px-2.5 py-1.5 font-mono text-[11px] text-[#4fdbc8] tabular-nums">
             <Database className="h-3.5 w-3.5" />
-            Local SQLite Copy: {totalLocal} Providers
+            Local NPI Copy: {totalLocal}
           </span>
           <button
             type="button"
             onClick={() => setShowAddLocal((v) => !v)}
-            className="inline-flex items-center gap-1 rounded-xl bg-[#0ea5e9] px-3 py-2 font-semibold text-black hover:bg-[#38bdf8]"
+            className="inline-flex items-center gap-1 rounded-none border border-[#7bd0ff] bg-[#7bd0ff] px-3 py-1.5 text-xs font-semibold text-[#00354a] hover:bg-[#a7e0ff]"
           >
             <Plus className="h-3.5 w-3.5" />
             Add to Local NPI
@@ -272,7 +273,7 @@ export default function NpiRegistryView() {
           <select
             value={selectedClientId || (dashboard?.new_clients[0]?.id ?? "")}
             onChange={(e) => setSelectedClientId(e.target.value)}
-            className="rounded-xl bg-zinc-800 px-3 py-2 text-zinc-100 outline-none focus:ring-1 focus:ring-[#0ea5e9]"
+            className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-1.5 text-xs text-[#e1e2e8] outline-none focus:border-[#7bd0ff]"
           >
             {(dashboard?.new_clients ?? []).map((c) => (
               <option key={c.id} value={c.id}>{c.name}</option>
@@ -281,98 +282,142 @@ export default function NpiRegistryView() {
         </div>
       </div>
 
+      {/* Verified summary strip */}
+      <section className="flex flex-wrap items-center justify-between gap-4 border border-[#3e4850] bg-[#1d2024] px-4 py-2.5">
+        <div className="flex flex-wrap items-center gap-5">
+          <div className="flex items-center gap-2">
+            <span className="inline-block h-2 w-2 bg-[#4fdbc8]" />
+            <span className="font-mono text-xs text-[#4fdbc8] tabular-nums">NPPES v2.1 API: CONNECTED</span>
+          </div>
+          <div className="h-3.5 w-px bg-[#3e4850]" />
+          <div className="font-mono text-xs text-[#e1e2e8] tabular-nums">
+            Cached Wisconsin Providers: <span className="font-medium text-[#7bd0ff]">{totalLocal}</span>
+          </div>
+          <div className="h-3.5 w-px bg-[#3e4850]" />
+          <div className="font-mono text-xs text-[#bec8d2] tabular-nums">
+            Luhn checksum validation · Auto-fill target: Agency Profile / EHR / CMS-1500
+          </div>
+        </div>
+        <div className="font-mono text-[11px] text-[#88929b] tabular-nums">
+          {searchResults.length} record{searchResults.length === 1 ? "" : "s"} loaded
+        </div>
+      </section>
+
       {showAddLocal && (
-        <section className="rounded-2xl bg-zinc-800 p-4 ring-1 ring-[#0ea5e9]/40">
-          <h2 className="mb-3 text-sm font-semibold text-slate-100">
-            Add Doctor / Provider to Local SQLite NPI Registry
+        <section className="rounded-none border border-[#7bd0ff]/40 bg-[#1d2024] p-4">
+          <h2 className="mb-3 font-serif text-xs font-semibold uppercase tracking-tight text-[#e1e2e8]">
+            Add Doctor / Provider to Local NPI Registry
           </h2>
           <form onSubmit={handleAddLocalProvider} className="grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-3">
-            <input required value={newProv.npi} onChange={(e) => setNewProv((p) => ({ ...p, npi: e.target.value }))} placeholder="10-Digit NPI *" className="rounded-xl bg-zinc-900 px-3 py-2 font-mono text-zinc-100" />
-            <input required value={newProv.provider_name} onChange={(e) => setNewProv((p) => ({ ...p, provider_name: e.target.value }))} placeholder="Doctor Name (e.g. Dr. Patel, MD) *" className="rounded-xl bg-zinc-900 px-3 py-2 text-zinc-100" />
-            <input value={newProv.organization_name} onChange={(e) => setNewProv((p) => ({ ...p, organization_name: e.target.value }))} placeholder="Clinic / Hospital" className="rounded-xl bg-zinc-900 px-3 py-2 text-zinc-100" />
-            <input value={newProv.taxonomy_desc} onChange={(e) => setNewProv((p) => ({ ...p, taxonomy_desc: e.target.value }))} placeholder="Specialty" className="rounded-xl bg-zinc-900 px-3 py-2 text-zinc-100" />
-            <input value={newProv.address_line1} onChange={(e) => setNewProv((p) => ({ ...p, address_line1: e.target.value }))} placeholder="Street Address" className="rounded-xl bg-zinc-900 px-3 py-2 text-zinc-100" />
-            <input value={newProv.city} onChange={(e) => setNewProv((p) => ({ ...p, city: e.target.value }))} placeholder="City" className="rounded-xl bg-zinc-900 px-3 py-2 text-zinc-100" />
-            <input value={newProv.phone} onChange={(e) => setNewProv((p) => ({ ...p, phone: e.target.value }))} placeholder="Phone" className="rounded-xl bg-zinc-900 px-3 py-2 text-zinc-100" />
-            <input value={newProv.fax} onChange={(e) => setNewProv((p) => ({ ...p, fax: e.target.value }))} placeholder="HIPAA Fax" className="rounded-xl bg-zinc-900 px-3 py-2 text-zinc-100" />
-            <button type="submit" className="rounded-xl bg-[#0ea5e9] py-2 font-semibold text-black hover:bg-[#38bdf8]">
+            <input required value={newProv.npi} onChange={(e) => setNewProv((p) => ({ ...p, npi: e.target.value }))} placeholder="10-Digit NPI *" className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 font-mono text-xs text-[#e1e2e8] outline-none placeholder:text-[#88929b] focus:border-[#7bd0ff]" />
+            <input required value={newProv.provider_name} onChange={(e) => setNewProv((p) => ({ ...p, provider_name: e.target.value }))} placeholder="Doctor Name (e.g. Dr. Patel, MD) *" className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-xs text-[#e1e2e8] outline-none placeholder:text-[#88929b] focus:border-[#7bd0ff]" />
+            <input value={newProv.organization_name} onChange={(e) => setNewProv((p) => ({ ...p, organization_name: e.target.value }))} placeholder="Clinic / Hospital" className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-xs text-[#e1e2e8] outline-none placeholder:text-[#88929b] focus:border-[#7bd0ff]" />
+            <input value={newProv.taxonomy_desc} onChange={(e) => setNewProv((p) => ({ ...p, taxonomy_desc: e.target.value }))} placeholder="Specialty" className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-xs text-[#e1e2e8] outline-none placeholder:text-[#88929b] focus:border-[#7bd0ff]" />
+            <input value={newProv.address_line1} onChange={(e) => setNewProv((p) => ({ ...p, address_line1: e.target.value }))} placeholder="Street Address" className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-xs text-[#e1e2e8] outline-none placeholder:text-[#88929b] focus:border-[#7bd0ff]" />
+            <input value={newProv.city} onChange={(e) => setNewProv((p) => ({ ...p, city: e.target.value }))} placeholder="City" className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-xs text-[#e1e2e8] outline-none placeholder:text-[#88929b] focus:border-[#7bd0ff]" />
+            <input value={newProv.phone} onChange={(e) => setNewProv((p) => ({ ...p, phone: e.target.value }))} placeholder="Phone" className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-xs text-[#e1e2e8] outline-none placeholder:text-[#88929b] focus:border-[#7bd0ff]" />
+            <input value={newProv.fax} onChange={(e) => setNewProv((p) => ({ ...p, fax: e.target.value }))} placeholder="HIPAA Fax" className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-xs text-[#e1e2e8] outline-none placeholder:text-[#88929b] focus:border-[#7bd0ff]" />
+            <button type="submit" className="rounded-none border border-[#7bd0ff] bg-[#7bd0ff] py-2 font-semibold text-[#00354a] hover:bg-[#a7e0ff]">
               Save to Local NPI Registry
             </button>
           </form>
         </section>
       )}
 
-      {/* Dual Lookup Cards: Exact 10-Digit NPI + Name/Specialty Search */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <section className="rounded-2xl bg-zinc-800 p-4">
-          <h2 className="mb-2 text-sm font-semibold text-slate-100">
-            Exact 10-Digit NPI Lookup (Live CMS NPPES)
-          </h2>
-          <form onSubmit={handleLookupNpi} className="flex gap-2">
-            <input
-              type="text"
-              value={npiInput}
-              onChange={(e) => setNpiInput(e.target.value)}
-              placeholder="Enter 10-digit NPI (e.g. 1245319599)"
-              className="flex-1 rounded-xl bg-zinc-900 px-3.5 py-2 font-mono text-xs text-zinc-100 outline-none focus:ring-1 focus:ring-[#0ea5e9]"
-            />
-            <button
-              type="submit"
-              disabled={busy}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0ea5e9] px-4 py-2 text-xs font-semibold text-[#04131c] hover:bg-[#38bdf8] disabled:opacity-50"
-            >
-              <Search className="h-3.5 w-3.5" />
-              Verify NPI
-            </button>
-          </form>
-        </section>
+      {/* CMS NPPES Live Lookup Console */}
+      <section className="rounded-none border border-[#3e4850] bg-[#1d2024]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#3e4850] bg-[#191c20] px-4 py-2.5">
+          <div className="flex items-center gap-2">
+            <Search className="h-4 w-4 text-[#7bd0ff]" />
+            <h2 className="font-serif text-xs font-semibold uppercase tracking-tight text-[#e1e2e8]">
+              CMS NPPES Registry Live Lookup
+            </h2>
+          </div>
+          <span className="font-mono text-[10px] text-[#88929b] tabular-nums">
+            ENDPOINT: npiregistry.cms.hhs.gov/api/?version=2.1
+          </span>
+        </div>
+        <div className="grid grid-cols-1 gap-4 p-4 lg:grid-cols-2">
+          <div>
+            <label className="mb-1.5 block font-mono text-[11px] text-[#bec8d2]">
+              Exact 10-Digit NPI
+            </label>
+            <form onSubmit={handleLookupNpi} className="flex gap-2">
+              <input
+                type="text"
+                value={npiInput}
+                onChange={(e) => setNpiInput(e.target.value)}
+                placeholder="Enter 10-digit NPI (e.g. 1245319599)"
+                className="min-w-0 flex-1 rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-1.5 font-mono text-xs text-[#e1e2e8] outline-none placeholder:text-[#88929b] focus:border-[#7bd0ff]"
+              />
+              <button
+                type="submit"
+                disabled={busy}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-none border border-[#7bd0ff] bg-[#7bd0ff] px-3 py-1.5 text-xs font-semibold text-[#00354a] hover:bg-[#a7e0ff] disabled:opacity-50"
+              >
+                <Search className="h-3.5 w-3.5" />
+                Verify NPI
+              </button>
+            </form>
+          </div>
 
-        <section className="rounded-2xl bg-zinc-800 p-4">
-          <h2 className="mb-2 text-sm font-semibold text-slate-100">
-            Search Wisconsin Provider Cache
-          </h2>
-          <form onSubmit={handleSearch} className="flex gap-2">
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Doctor name, clinic, city, or specialty..."
-              className="flex-1 rounded-xl bg-zinc-900 px-3.5 py-2 text-xs text-zinc-100 outline-none focus:ring-1 focus:ring-[#0ea5e9]"
-            />
-            <input
-              type="text"
-              value={searchState}
-              onChange={(e) => setSearchState(e.target.value.toUpperCase().slice(0, 2))}
-              className="w-14 rounded-xl bg-zinc-900 px-2.5 py-2 text-center font-mono text-xs text-zinc-100"
-            />
-            <button
-              type="submit"
-              disabled={busy}
-              className="rounded-xl bg-zinc-900 px-4 py-2 text-xs font-semibold text-[#38bdf8] hover:bg-zinc-700"
-            >
-              Search
-            </button>
-          </form>
-        </section>
-      </div>
+          <div>
+            <label className="mb-1.5 block font-mono text-[11px] text-[#bec8d2]">
+              Provider Name / Clinic / Specialty
+            </label>
+            <form onSubmit={handleSearch} className="flex gap-2">
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Doctor name, clinic, city, or specialty..."
+                className="min-w-0 flex-1 rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-1.5 text-xs text-[#e1e2e8] outline-none placeholder:text-[#88929b] focus:border-[#7bd0ff]"
+              />
+              <input
+                type="text"
+                value={searchState}
+                onChange={(e) => setSearchState(e.target.value.toUpperCase().slice(0, 2))}
+                className="w-12 rounded-none border border-[#3e4850] bg-[#0b0e12] px-2 py-1.5 text-center font-mono text-xs text-[#e1e2e8] outline-none focus:border-[#7bd0ff]"
+              />
+              <button
+                type="submit"
+                disabled={busy}
+                className="shrink-0 rounded-none border border-[#3e4850] bg-[#272a2f] px-3 py-1.5 text-xs font-semibold text-[#7bd0ff] hover:border-[#7bd0ff] disabled:opacity-50"
+              >
+                Search
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
 
       {/* Exact Lookup Result */}
       {lookupResult && (
-        <section className="space-y-2 rounded-2xl bg-zinc-800 p-4">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
-            Verified NPPES Provider Match
-          </p>
-          {renderProviderCard(lookupResult)}
+        <section className="rounded-none border border-[#3e4850] bg-[#1d2024]">
+          <div className="flex items-center justify-between border-b border-[#3e4850] bg-[#191c20] px-4 py-2.5">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#4fdbc8]">
+              Verified NPPES Provider Match
+            </p>
+            <span className="font-mono text-[10px] text-[#88929b] tabular-nums">LUHN VALID</span>
+          </div>
+          <div className="p-3">
+            {renderProviderCard(lookupResult)}
+          </div>
         </section>
       )}
 
       {/* Search Results */}
       {searchResults.length > 0 && (
-        <section className="space-y-2.5 rounded-2xl bg-zinc-800 p-4">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-            Matching Providers ({searchResults.length})
-          </p>
-          <div className="space-y-2.5">
+        <section className="rounded-none border border-[#3e4850] bg-[#1d2024]">
+          <div className="flex items-center justify-between border-b border-[#3e4850] bg-[#191c20] px-4 py-2.5">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#88929b]">
+              Matching Providers
+            </p>
+            <span className="border border-[#3e4850] bg-[#272a2f] px-1.5 py-0.5 font-mono text-[10px] text-[#bec8d2] tabular-nums">
+              {searchResults.length}
+            </span>
+          </div>
+          <div className="divide-y divide-[#3e4850]">
             {searchResults.map((rec) => renderProviderCard(rec))}
           </div>
         </section>

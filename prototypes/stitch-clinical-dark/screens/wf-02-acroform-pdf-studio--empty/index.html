@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Interactive AcroForm PDF Studio — PA/RF F-11018 | Personal Care Agency OS</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container": "#1d2024",
+            "on-secondary": "#003731",
+            "surface-container-highest": "#32353a",
+            "on-surface-variant": "#bec8d2",
+            "secondary-container": "#04b4a2",
+            "on-primary-fixed": "#001e2c",
+            "on-tertiary-container": "#263446",
+            "surface-variant": "#32353a",
+            "surface-container-low": "#191c20",
+            "error": "#ffb4ab",
+            "primary-fixed-dim": "#7bd0ff",
+            "tertiary-fixed-dim": "#b9c8de",
+            "primary-fixed": "#c4e7ff",
+            "primary-container": "#00a7e0",
+            "surface-bright": "#36393e",
+            "outline": "#88929b",
+            "on-tertiary-fixed": "#0d1c2d",
+            "on-secondary-container": "#003f38",
+            "inverse-on-surface": "#2e3135",
+            "tertiary-container": "#8e9db2",
+            "outline-variant": "#3e4850",
+            "tertiary": "#b9c8de",
+            "secondary": "#4fdbc8",
+            "on-surface": "#e1e2e8",
+            "inverse-primary": "#00668a",
+            "secondary-fixed-dim": "#4fdbc8",
+            "on-background": "#e1e2e8",
+            "surface-tint": "#7bd0ff",
+            "surface-container-lowest": "#0b0e12",
+            "on-error-container": "#ffdad6",
+            "background": "#111418",
+            "on-primary-fixed-variant": "#004c69",
+            "on-tertiary-fixed-variant": "#39485a",
+            "secondary-fixed": "#71f8e4",
+            "error-container": "#93000a",
+            "tertiary-fixed": "#d4e4fa",
+            "on-tertiary": "#233143",
+            "surface-dim": "#111418",
+            "inverse-surface": "#e1e2e8",
+            "on-error": "#690005",
+            "surface": "#111418",
+            "on-secondary-fixed": "#00201c",
+            "on-primary-container": "#00374d",
+            "surface-container-high": "#272a2f",
+            "on-secondary-fixed-variant": "#005048",
+            "on-primary": "#00354a",
+            "primary": "#7bd0ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "IBM Plex Sans"
+            ],
+            "display": [
+              "IBM Plex Sans"
+            ],
+            "body": [
+              "Inter"
+            ],
+            "label": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b0e12; }
+    ::-webkit-scrollbar-thumb { background: #3e4850; }
+    ::-webkit-scrollbar-thumb:hover { background: #88929b; }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body antialiased overflow-hidden select-none">
+<!-- Fixed 64px Icon-Only Left Navigation Rail -->
+<aside class="fixed top-0 left-0 h-screen w-16 bg-surface-container-low border-r border-outline-variant flex flex-col justify-between z-40 rounded-none shadow-none">
+<div>
+<!-- Brand Mark -->
+<div class="h-14 flex items-center justify-center border-b border-outline-variant">
+<div class="w-8 h-8 bg-surface-container-high border border-outline-variant flex items-center justify-center rounded-none" title="Personal Care Agency OS · WI-PCA-44910">
+<div class="w-3.5 h-3.5 border-2 border-primary"></div>
+</div>
+</div>
+<!-- Navigation Icons -->
+<nav class="flex flex-col py-2">
+<a class="h-11 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#" title="Referrals &amp; Prior Auth">
+<span class="material-symbols-outlined text-[20px]">assignment_ind</span>
+</a>
+<a class="h-11 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#" title="Client Roster">
+<span class="material-symbols-outlined text-[20px]">groups</span>
+</a>
+<a class="h-11 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#" title="Care Plans &amp; e-MAR">
+<span class="material-symbols-outlined text-[20px]">medical_services</span>
+</a>
+<a class="h-11 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#" title="EVV &amp; Scheduling">
+<span class="material-symbols-outlined text-[20px]">schedule</span>
+</a>
+<a class="h-11 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#" title="Secure Messaging">
+<span class="material-symbols-outlined text-[20px]">chat</span>
+</a>
+<a class="h-11 flex items-center justify-center bg-surface-container-high border-l-2 border-primary text-primary transition-colors duration-150" href="#" title="Official State Forms Repository (Active)">
+<span class="material-symbols-outlined text-[20px]">fax</span>
+</a>
+<a class="h-11 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#" title="Compliance &amp; DHS 105.17">
+<span class="material-symbols-outlined text-[20px]">verified_user</span>
+</a>
+<a class="h-11 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#" title="Billing &amp; X12 EDI">
+<span class="material-symbols-outlined text-[20px]">receipt_long</span>
+</a>
+<a class="h-11 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#" title="Audit &amp; Hermes Log">
+<span class="material-symbols-outlined text-[20px]">security</span>
+</a>
+</nav>
+</div>
+<!-- Bottom Pinned Clinician Profile -->
+<div class="border-t border-outline-variant py-2 flex flex-col items-center gap-2">
+<button class="w-10 h-9 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" title="Switch App · Agency Desktop :7001">
+<span class="material-symbols-outlined text-[18px]">apps</span>
+</button>
+<button class="w-10 h-10 flex items-center justify-center text-secondary hover:bg-surface-container-high transition-colors duration-150" title="Patricia Nolan, RN, BSN · Supervising RN">
+<span class="material-symbols-outlined text-[22px]">account_circle</span>
+</button>
+</div>
+</aside>
+<!-- Fixed 56px Clinical Top Header Bar -->
+<header class="fixed top-0 left-16 right-0 h-14 bg-surface-container-low border-b border-outline-variant flex items-center justify-between px-5 z-30 rounded-none shadow-none">
+<div class="flex items-center gap-3 min-w-0">
+<span class="material-symbols-outlined text-primary text-[20px]">description</span>
+<h1 class="font-headline font-semibold text-base text-on-surface tracking-tight truncate">
+        Interactive AcroForm PDF Studio — PA/RF F-11018
+      </h1>
+<span class="hidden sm:inline-flex items-center px-2 py-0.5 bg-surface-container-high border border-outline-variant text-xs font-label tabular-nums text-on-surface rounded-none">
+        Arthur Kowalski · MID 4490112940
+      </span>
+<span class="hidden md:inline-flex items-center gap-1.5 px-2 py-0.5 bg-surface-container border border-outline-variant text-xs font-label tabular-nums text-secondary rounded-none"><span class="material-symbols-outlined text-[14px]">radio_button_unchecked</span> 0 Mapped Fields</span>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<div class="hidden xl:flex items-center gap-1.5 px-2.5 py-1 border border-secondary text-secondary text-xs font-label tabular-nums rounded-none">
+        Hermes-HIPAA · AIS 0.98 (GREEN)
+      </div>
+<button class="px-3.5 py-1.5 bg-primary text-on-primary font-headline font-semibold text-xs tracking-tight hover:bg-primary-fixed transition-colors duration-150 flex items-center gap-1.5 rounded-none" disabled="true" id="seal-btn" onclick="applyEd25519Seal()" style="opacity: 0.45; cursor: not-allowed;">
+<span class="material-symbols-outlined text-[16px]">verified</span>
+<span id="seal-btn-text">Apply RN Ed25519 Seal</span>
+</button>
+<button class="w-8 h-8 flex items-center justify-center border border-outline-variant text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150 rounded-none" title="Studio Settings">
+<span class="material-symbols-outlined text-[18px]">settings</span>
+</button>
+</div>
+</header>
+<!-- Full-Bleed Split-Screen Studio -->
+<main class="ml-16 mt-14 h-[calc(100vh-3.5rem)] flex overflow-hidden">
+<!-- Left Inspector (40%) -->
+<section class="w-[40%] h-full bg-surface-container-low border-r border-outline-variant flex flex-col">
+<!-- Inspector Top Control Bar -->
+<div class="p-3 border-b border-outline-variant bg-surface-container flex flex-col gap-2.5 shrink-0">
+<div class="flex items-center justify-between gap-2">
+<div class="flex items-center gap-2">
+<span class="text-[11px] font-label uppercase tracking-wider text-on-surface-variant">Form</span>
+<select class="bg-surface-container-lowest border border-outline-variant text-on-surface text-xs font-label px-2.5 py-1 rounded-none focus:border-primary focus:ring-0">
+<option>F-11018 PA/RF</option>
+<option>F-11018A Personal Care Addendum</option>
+<option>F-01151 Physician Order</option>
+</select>
+</div>
+<span class="px-2 py-0.5 bg-surface-container-lowest border border-secondary text-secondary text-[11px] font-label tabular-nums font-medium rounded-none">0 / 88 READY</span>
+</div>
+<button class="w-full py-1.5 px-3 bg-surface-container-high border border-primary text-primary hover:bg-primary hover:text-on-primary font-headline font-medium text-xs transition-colors duration-150 flex items-center justify-center gap-2 rounded-none" onclick="autofillEHR()">
+<span class="material-symbols-outlined text-[16px]">sync</span>
+          Autofill from Arthur Kowalski EHR
+        </button>
+</div>
+<!-- Dense Scrollable AcroForm Field Dictionary -->
+<div class="flex-1 overflow-y-auto divide-y divide-outline-variant">
+<!-- Field Row 1 -->
+<div class="p-2.5 hover:bg-surface-container-high transition-colors duration-100 flex flex-col gap-1" data-field="ProcessType">
+<div class="flex items-center justify-between">
+<span class="text-xs font-medium text-on-surface">Box 1 · Process Type</span>
+<span class="text-[11px] font-label text-primary">ProcessType</span>
+</div>
+<input class="w-full bg-surface-container-lowest border border-outline-variant text-on-surface text-xs font-label px-2 py-1 rounded-none focus:border-primary focus:ring-0" oninput="syncField('ProcessType', this.value)" placeholder="e.g. 121 — Personal Care" type="text" value=""/>
+</div>
+<!-- Field Row 2 -->
+<div class="p-2.5 hover:bg-surface-container-high transition-colors duration-100 flex flex-col gap-1" data-field="BillingProviderName">
+<div class="flex items-center justify-between">
+<span class="text-xs font-medium text-on-surface">Box 4 · Billing Provider</span>
+<span class="text-[11px] font-label text-primary">BillingProviderName</span>
+</div>
+<input class="w-full bg-surface-container-lowest border border-outline-variant text-on-surface text-xs font-label px-2 py-1 rounded-none focus:border-primary focus:ring-0" oninput="syncField('BillingProviderName', this.value)" placeholder="e.g. Heritage Health Services LLC" type="text" value=""/>
+</div>
+<!-- Field Row 3 -->
+<div class="p-2.5 hover:bg-surface-container-high transition-colors duration-100 flex flex-col gap-1" data-field="BillingProviderNPI">
+<div class="flex items-center justify-between">
+<span class="text-xs font-medium text-on-surface">Box 5a · Billing NPI</span>
+<span class="text-[11px] font-label text-primary">BillingProviderNPI</span>
+</div>
+<input class="w-full bg-surface-container-lowest border border-outline-variant text-on-surface text-xs font-label tabular-nums px-2 py-1 rounded-none focus:border-primary focus:ring-0" oninput="syncField('BillingProviderNPI', this.value)" placeholder="10-digit Billing NPI" type="text" value=""/>
+</div>
+<!-- Field Row 4 -->
+<div class="p-2.5 hover:bg-surface-container-high transition-colors duration-100 flex flex-col gap-1" data-field="MemberID">
+<div class="flex items-center justify-between">
+<span class="text-xs font-medium text-on-surface">Box 9 · Member ID</span>
+<span class="text-[11px] font-label text-primary">MemberID</span>
+</div>
+<input class="w-full bg-surface-container-lowest border border-outline-variant text-on-surface text-xs font-label tabular-nums px-2 py-1 rounded-none focus:border-primary focus:ring-0" oninput="syncField('MemberID', this.value)" placeholder="10-digit Member ID" type="text" value=""/>
+</div>
+<!-- Field Row 5 -->
+<div class="p-2.5 hover:bg-surface-container-high transition-colors duration-100 flex flex-col gap-1" data-field="MemberName">
+<div class="flex items-center justify-between">
+<span class="text-xs font-medium text-on-surface">Box 12 · Member Name</span>
+<span class="text-[11px] font-label text-primary">MemberName</span>
+</div>
+<input class="w-full bg-surface-container-lowest border border-outline-variant text-on-surface text-xs font-label px-2 py-1 rounded-none focus:border-primary focus:ring-0" oninput="syncField('MemberName', this.value)" placeholder="Last, First" type="text" value=""/>
+</div>
+<!-- Field Row 6 -->
+<div class="p-2.5 hover:bg-surface-container-high transition-colors duration-100 flex flex-col gap-1" data-field="MemberDOB">
+<div class="flex items-center justify-between">
+<span class="text-xs font-medium text-on-surface">Box 13 · DOB</span>
+<span class="text-[11px] font-label text-primary">MemberDOB</span>
+</div>
+<input class="w-full bg-surface-container-lowest border border-outline-variant text-on-surface text-xs font-label tabular-nums px-2 py-1 rounded-none focus:border-primary focus:ring-0" oninput="syncField('MemberDOB', this.value)" placeholder="YYYY-MM-DD" type="text" value=""/>
+</div>
+<!-- Field Row 7 -->
+<div class="p-2.5 hover:bg-surface-container-high transition-colors duration-100 flex flex-col gap-1" data-field="PrimaryDiagnosis">
+<div class="flex items-center justify-between">
+<span class="text-xs font-medium text-on-surface">Box 16 · Primary ICD-10</span>
+<span class="text-[11px] font-label text-primary">PrimaryDiagnosis</span>
+</div>
+<input class="w-full bg-surface-container-lowest border border-outline-variant text-on-surface text-xs font-label px-2 py-1 rounded-none focus:border-primary focus:ring-0" oninput="syncField('PrimaryDiagnosis', this.value)" placeholder="ICD-10-CM Code &amp; Description" type="text" value=""/>
+</div>
+<!-- Field Row 8 -->
+<div class="p-2.5 hover:bg-surface-container-high transition-colors duration-100 flex flex-col gap-1" data-field="HCPCS_Code_1">
+<div class="flex items-center justify-between">
+<span class="text-xs font-medium text-on-surface">Box 19 · HCPCS</span>
+<span class="text-[11px] font-label text-primary">HCPCS_Code_1</span>
+</div>
+<input class="w-full bg-surface-container-lowest border border-outline-variant text-on-surface text-xs font-label tabular-nums px-2 py-1 rounded-none focus:border-primary focus:ring-0" oninput="syncField('HCPCS_Code_1', this.value)" placeholder="e.g. T1019 · Mod U1" type="text" value=""/>
+</div>
+<!-- Field Row 9 -->
+<div class="p-2.5 hover:bg-surface-container-high transition-colors duration-100 flex flex-col gap-1" data-field="Units_Requested_1">
+<div class="flex items-center justify-between">
+<span class="text-xs font-medium text-on-surface">Box 22 · Requested Units</span>
+<span class="text-[11px] font-label text-primary">Units_Requested_1</span>
+</div>
+<input class="w-full bg-surface-container-lowest border border-outline-variant text-on-surface text-xs font-label tabular-nums px-2 py-1 rounded-none focus:border-primary focus:ring-0" oninput="syncField('Units_Requested_1', this.value)" placeholder="e.g. 110 Units (27.5 hrs/wk)" type="text" value=""/>
+</div>
+<!-- Field Row 10 -->
+<div class="p-2.5 hover:bg-surface-container-high transition-colors duration-100 flex flex-col gap-1" data-field="RN_Signature">
+<div class="flex items-center justify-between">
+<span class="text-xs font-medium text-on-surface">Box 26 · RN Signature</span>
+<span class="text-[11px] font-label text-secondary">Ed25519_RN_Seal</span>
+</div>
+<input class="w-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant text-xs font-label px-2 py-1 rounded-none focus:ring-0" placeholder="Pending RN Ed25519 Seal" readonly="" type="text" value=""/>
+</div>
+</div>
+</section>
+<!-- Right PDF Preview Viewport (60%) -->
+<section class="w-[60%] h-full bg-surface-container-lowest flex flex-col">
+<!-- Compact Sharp Toolbar -->
+<div class="h-10 px-4 bg-surface-container-low border-b border-outline-variant flex items-center justify-between shrink-0">
+<div class="flex items-center gap-4 text-xs font-label tabular-nums text-on-surface-variant">
+<span>Page 1 of 2</span>
+<span class="text-outline-variant">|</span>
+<button class="hover:text-on-surface transition-colors" id="zoom-btn" onclick="toggleZoom()">Zoom 100%</button>
+<span class="text-outline-variant">|</span>
+<button class="text-primary hover:text-primary-fixed transition-colors" id="highlight-btn" onclick="toggleHighlight()">Highlight Mapped Fields: ON</button>
+</div>
+<button class="px-2.5 py-1 bg-surface-container-high border border-outline-variant text-on-surface hover:border-primary hover:text-primary text-xs font-headline font-medium flex items-center gap-1.5 transition-colors rounded-none" disabled="true" style="opacity: 0.45; cursor: not-allowed;">
+<span class="material-symbols-outlined text-[15px]">download</span>
+          Download Filled PDF
+        </button>
+</div>
+<!-- Document Viewport Mat -->
+<div class="flex-1 overflow-y-auto p-6 flex justify-center items-start">
+<!-- Official Wisconsin ForwardHealth PA/RF Form F-11018 Mockup -->
+<div class="w-full max-w-[460px] bg-surface-container border border-outline-variant p-8 text-center flex flex-col items-center gap-4 rounded-none" id="pdf-sheet" style="margin-top: auto; margin-bottom: auto;"><div class="w-10 h-10 bg-surface-container-high border border-outline-variant flex items-center justify-center text-on-surface-variant rounded-none"><span class="material-symbols-outlined text-[20px]">description</span></div><div class="flex flex-col gap-1.5"><h2 class="font-headline font-semibold text-base text-on-surface tracking-tight">No AcroForm Fields Populated</h2><p class="text-xs text-on-surface-variant leading-relaxed">Select a client or click Autofill from EHR to map 88 statutory fields into Form F-11018.</p></div><button class="px-4 py-2 bg-primary text-on-primary font-headline font-semibold text-xs tracking-tight hover:bg-primary-fixed transition-colors duration-150 flex items-center gap-2 rounded-none" onclick="autofillEHR()"><span class="material-symbols-outlined text-[16px]">sync</span>Autofill from Arthur Kowalski EHR</button></div>
+</div>
+</section>
+</main>
+<script>
+    let highlightOn = true;
+    let zoomed = false;
+
+    function applyHighlightState() {
+      document.querySelectorAll('.pdf-field-box').forEach(box => {
+        if (highlightOn) {
+          box.classList.add('ring-1', 'ring-inset', 'ring-primary');
+        } else {
+          box.classList.remove('ring-1', 'ring-inset', 'ring-primary');
+        }
+      });
+    }
+
+    applyHighlightState();
+
+    function syncField(fieldId, value) {
+      const target = document.getElementById('pdf-' + fieldId);
+      if (target) target.textContent = value;
+    }
+
+    function toggleHighlight() {
+      highlightOn = !highlightOn;
+      document.getElementById('highlight-btn').textContent = 'Highlight Mapped Fields: ' + (highlightOn ? 'ON' : 'OFF');
+      applyHighlightState();
+    }
+
+    function toggleZoom() {
+      zoomed = !zoomed;
+      const sheet = document.getElementById('pdf-sheet');
+      sheet.style.transform = zoomed ? 'scale(1.12)' : 'scale(1)';
+      document.getElementById('zoom-btn').textContent = zoomed ? 'Zoom 112%' : 'Zoom 100%';
+    }
+
+    function applyEd25519Seal() {
+      const badge = document.getElementById('seal-badge');
+      const btnText = document.getElementById('seal-btn-text');
+      badge.textContent = 'Ed25519 Verified · 0x9F4A...81C2';
+      badge.classList.remove('border-outline-variant', 'text-on-surface-variant');
+      badge.classList.add('border-secondary', 'text-secondary');
+      btnText.textContent = 'RN Ed25519 Seal Applied';
+    }
+
+    function autofillEHR() {
+      const btn = event.currentTarget;
+      btn.textContent = 'EHR Sync Complete · 88/88 Fields Verified';
+      setTimeout(() => {
+        btn.innerHTML = '<span class="material-symbols-outlined text-[16px]">sync</span> Autofill from Arthur Kowalski EHR';
+      }, 1800);
+    }
+  </script>
+  <script type="module" src="../../runtime/mongo-bridge.js"></script>
+</body></html>
