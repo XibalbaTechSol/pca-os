@@ -53,6 +53,8 @@ const ROUTE_MAP = {
   "/app": "mobile-companion.html",
   "/companion": "mobile-companion.html",
   "/hub": "index.html",
+  "/dark": "stitch-clinical-dark/index.html",
+  "/clinical-dark": "stitch-clinical-dark/index.html",
 };
 
 /** Proxy /api/* requests to FastAPI modular backend daemon (Port 7005) */

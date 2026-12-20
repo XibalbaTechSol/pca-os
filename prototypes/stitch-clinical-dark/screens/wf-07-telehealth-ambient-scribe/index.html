@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Live RN Supervisory Telehealth &amp; 4-in-1 Ambient Scribe — Personal Care Agency OS</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-error": "#690005",
+            "on-tertiary": "#233143",
+            "surface-bright": "#36393e",
+            "inverse-on-surface": "#2e3135",
+            "background": "#111418",
+            "on-secondary-fixed-variant": "#005048",
+            "surface-dim": "#111418",
+            "surface-container-high": "#272a2f",
+            "surface-container-highest": "#32353a",
+            "primary-container": "#00a7e0",
+            "tertiary-fixed": "#d4e4fa",
+            "outline": "#88929b",
+            "on-primary-fixed-variant": "#004c69",
+            "error-container": "#93000a",
+            "surface-container-low": "#191c20",
+            "surface-container": "#1d2024",
+            "secondary": "#4fdbc8",
+            "outline-variant": "#3e4850",
+            "surface-variant": "#32353a",
+            "on-surface-variant": "#bec8d2",
+            "on-tertiary-fixed": "#0d1c2d",
+            "tertiary": "#b9c8de",
+            "error": "#ffb4ab",
+            "secondary-container": "#04b4a2",
+            "on-primary-container": "#00374d",
+            "surface-tint": "#7bd0ff",
+            "on-error-container": "#ffdad6",
+            "on-secondary": "#003731",
+            "on-surface": "#e1e2e8",
+            "on-tertiary-container": "#263446",
+            "primary-fixed-dim": "#7bd0ff",
+            "primary": "#7bd0ff",
+            "primary-fixed": "#c4e7ff",
+            "inverse-primary": "#00668a",
+            "on-secondary-fixed": "#00201c",
+            "on-secondary-container": "#003f38",
+            "surface-container-lowest": "#0b0e12",
+            "secondary-fixed": "#71f8e4",
+            "inverse-surface": "#e1e2e8",
+            "on-primary-fixed": "#001e2c",
+            "on-tertiary-fixed-variant": "#39485a",
+            "tertiary-container": "#8e9db2",
+            "secondary-fixed-dim": "#4fdbc8",
+            "surface": "#111418",
+            "tertiary-fixed-dim": "#b9c8de",
+            "on-primary": "#00354a",
+            "on-background": "#e1e2e8"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "IBM Plex Sans"
+            ],
+            "display": [
+              "IBM Plex Sans"
+            ],
+            "body": [
+              "Inter"
+            ],
+            "label": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {}
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    @keyframes wavePulse {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    .wave-bar {
+      animation: wavePulse 1.1s ease-in-out infinite;
+      transform-origin: center;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.45s; }
+    .wave-bar:nth-child(5) { animation-delay: 0.2s; }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary overflow-hidden">
+<aside class="fixed top-0 left-0 h-screen w-16 bg-surface-container-low border-r border-outline-variant flex flex-col justify-between z-40 rounded-none">
+<div class="flex flex-col items-center">
+<div class="h-14 w-full border-b border-outline-variant flex items-center justify-center">
+<div class="w-8 h-8 bg-surface-container-high border border-primary flex items-center justify-center rounded-none" title="Personal Care Agency OS · WI-PCA-44910">
+<span class="font-label text-xs font-semibold text-primary">PC</span>
+</div>
+</div>
+<nav class="w-full py-2 flex flex-col items-center gap-1">
+<a class="w-full h-11 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#" title="Referrals &amp; Prior Auth">
+<span class="material-symbols-outlined text-[20px]">assignment_ind</span>
+</a>
+<a class="w-full h-11 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#" title="Client Roster">
+<span class="material-symbols-outlined text-[20px]">groups</span>
+</a>
+<a class="w-full h-11 flex items-center justify-center border-l-2 border-primary bg-surface-container-high text-primary transition-colors duration-150" href="#" title="Care Plans &amp; e-MAR">
+<span class="material-symbols-outlined text-[20px]">medical_services</span>
+</a>
+<a class="w-full h-11 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#" title="EVV &amp; Scheduling">
+<span class="material-symbols-outlined text-[20px]">schedule</span>
+</a>
+<a class="w-full h-11 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#" title="Secure Messaging">
+<span class="material-symbols-outlined text-[20px]">chat</span>
+</a>
+<a class="w-full h-11 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#" title="Fax &amp; Documents">
+<span class="material-symbols-outlined text-[20px]">fax</span>
+</a>
+<a class="w-full h-11 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#" title="Compliance &amp; DHS 105.17">
+<span class="material-symbols-outlined text-[20px]">verified_user</span>
+</a>
+<a class="w-full h-11 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#" title="Billing &amp; X12 EDI">
+<span class="material-symbols-outlined text-[20px]">receipt_long</span>
+</a>
+<a class="w-full h-11 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#" title="Audit &amp; Hermes Log">
+<span class="material-symbols-outlined text-[20px]">security</span>
+</a>
+</nav>
+</div>
+<div class="w-full border-t border-outline-variant py-3 flex flex-col items-center gap-2">
+<button class="w-9 h-9 bg-surface-container-high border border-outline-variant flex items-center justify-center text-on-surface hover:border-primary transition-colors duration-150 rounded-none" title="Patricia Nolan, RN, BSN · Supervising RN" type="button">
+<span class="material-symbols-outlined text-[20px]">account_circle</span>
+</button>
+</div>
+</aside>
+<header class="fixed top-0 left-16 right-0 h-14 bg-surface-container-low border-b border-outline-variant flex items-center justify-between px-5 z-30 rounded-none">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-[20px]">video_camera_front</span>
+<div class="flex items-baseline gap-3">
+<h1 class="font-headline font-semibold text-base text-on-surface tracking-tight">Live RN Supervisory Telehealth &amp; 4-in-1 Ambient Scribe</h1>
+<span class="font-label text-[11px] text-outline tabular-nums hidden xl:inline">Lakeshore Health Services · WI-PCA-44910</span>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<div class="flex items-center gap-2 px-2.5 py-1 bg-surface-container border border-outline-variant rounded-none">
+<span class="w-2 h-2 bg-error inline-block"></span>
+<span class="font-label text-xs font-medium text-on-surface tabular-nums">08:42</span>
+</div>
+<div class="px-2.5 py-1 bg-surface-container border border-secondary text-secondary font-label text-[11px] font-medium tracking-tight rounded-none">
+        DTLS-SRTP E2EE ACTIVE
+      </div>
+<button class="px-3 py-1.5 bg-error-container border border-error text-on-error-container font-headline text-xs font-semibold hover:opacity-90 transition-opacity duration-150 flex items-center gap-1.5 rounded-none" type="button">
+<span class="material-symbols-outlined text-[16px]">call_end</span>
+<span>End Call</span>
+</button>
+</div>
+</header>
+<main class="ml-16 mt-14 h-[calc(100vh-3.5rem)] flex bg-surface-container-lowest">
+<section class="w-[65%] h-full flex flex-col border-r border-outline-variant bg-surface-container-lowest">
+<div class="relative flex-1 m-3 border border-outline-variant bg-surface-container-lowest overflow-hidden rounded-none">
+<img class="w-full h-full object-cover" data-alt="A clinical telehealth video feed of Eleanor Jenkins, an elderly woman in her late seventies wearing a comfortable knit cardigan, seated in a well-lit home living room speaking clearly toward a tablet camera. The lighting is natural and balanced, with subtle dark obsidian clinical monitor framing around the viewport, sharp architectural lines, and a calm, authoritative medical-instrument aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDRriw_4KqiHhtuyxUDZU-Xc8d7hnWK0Z1Z61mu2egDzZk9J0Yk5aZmFLDWj6EbXNagjtDAamOtATCLlCDXHNR0cC_DqDPdGeHD8n7cJSwYMfvJhg62js3c5QCU_RnialcrPfi1hng84mBZYQ5YUrcqJ3O9eivBrJn16--gvg_fGgF86L6WL1zCBdkpVD-2Nwn4VnAYsZcEEWtaGdF0KcWpUFPsRmnfxkuxFlozExdoDJzj6hZe-nlrPBoI8-5E"/>
+<div class="absolute top-3 left-3 bg-surface-container-low/95 border border-outline-variant px-3 py-1.5 flex items-center gap-3 rounded-none">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 bg-secondary inline-block"></span>
+<span class="font-label text-[11px] text-secondary font-medium uppercase tracking-wider">LIVE VITALS</span>
+</div>
+<span class="font-label text-xs text-on-surface tabular-nums">BP 124/76 · HR 68 · SpO2 98%</span>
+</div>
+<div class="absolute top-3 right-3 bg-surface-container-low/95 border border-outline-variant px-3 py-1.5 rounded-none">
+<span class="font-label text-xs text-on-surface tabular-nums">Eleanor Jenkins · MID 4490182731 · 60-Day DHS 105.17 Supervisory Exam</span>
+</div>
+<div class="absolute bottom-3 right-3 w-56 h-36 bg-surface-container border border-outline-variant overflow-hidden rounded-none">
+<img class="w-full h-full object-cover" data-alt="A sharp rectangular picture-in-picture clinical video feed of Patricia Nolan, RN, BSN, a composed supervising registered nurse in her forties wearing dark navy clinical scrubs and a lanyard in a quiet, modern medical office. Crisp studio lighting, deep obsidian background accents, high-contrast medical-instrument console aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAoGT-4AJX52mziZo2IBPtdKqsdGs3hzUrGrlhK_TJlrjLTJeqJyThgbL_v6awevC_Rx5G33yx8NbsIPsB7zcPf_17IEzEMCm-FdFJxnKvs_tPoqIJ5kkp3cLVYLFZ2CAds1YrY1cYCHB1T2fZR2cIPNbyZphmRd5LA_qNpd61YtAZrth6ZMRCIKXMDEZCnhiTo3QcE-RJ7KgTAycOwHdV35ZsD5cNcAgEkS3H2hWqDUUAQoP2JJfYgkQLIzr2o"/>
+<div class="absolute bottom-0 left-0 right-0 bg-surface-container-low/95 border-t border-outline-variant px-2 py-1">
+<p class="font-label text-[10px] text-on-surface truncate">Patricia Nolan, RN, BSN (Supervising RN)</p>
+</div>
+</div>
+</div>
+<div class="h-14 border-t border-outline-variant bg-surface-container-low px-4 flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<button class="px-2.5 py-1.5 bg-surface-container border border-outline-variant text-on-surface hover:bg-surface-container-high hover:border-primary transition-colors duration-150 flex items-center gap-1.5 text-xs font-medium rounded-none" type="button">
+<span class="material-symbols-outlined text-[16px]">mic</span>
+<span>Mute Mic</span>
+</button>
+<button class="px-2.5 py-1.5 bg-surface-container border border-outline-variant text-on-surface hover:bg-surface-container-high hover:border-primary transition-colors duration-150 flex items-center gap-1.5 text-xs font-medium rounded-none" type="button">
+<span class="material-symbols-outlined text-[16px]">videocam</span>
+<span>Stop Video</span>
+</button>
+<button class="px-2.5 py-1.5 bg-surface-container border border-outline-variant text-on-surface hover:bg-surface-container-high hover:border-primary transition-colors duration-150 flex items-center gap-1.5 text-xs font-medium rounded-none" type="button">
+<span class="material-symbols-outlined text-[16px]">present_to_all</span>
+<span>Share Form</span>
+</button>
+<button class="px-2.5 py-1.5 bg-surface-container border border-outline-variant text-on-surface hover:bg-surface-container-high hover:border-primary transition-colors duration-150 flex items-center gap-1.5 text-xs font-medium rounded-none" type="button">
+<span class="material-symbols-outlined text-[16px]">closed_caption</span>
+<span>Toggle Captions</span>
+</button>
+<button class="px-2.5 py-1.5 bg-surface-container border border-secondary text-secondary hover:bg-surface-container-high transition-colors duration-150 flex items-center gap-1.5 text-xs font-medium rounded-none" type="button">
+<span class="material-symbols-outlined text-[16px]">fiber_manual_record</span>
+<span>Record to BAA Vault</span>
+</button>
+<button class="px-2.5 py-1.5 bg-surface-container border border-outline-variant text-primary hover:bg-surface-container-high hover:border-primary transition-colors duration-150 flex items-center gap-1.5 text-xs font-medium rounded-none" type="button">
+<span class="material-symbols-outlined text-[16px]">clinical_notes</span>
+<span>Flag Wound CDS</span>
+</button>
+</div>
+<button class="px-3 py-1.5 bg-error-container border border-error text-on-error-container hover:opacity-90 transition-opacity duration-150 flex items-center gap-1.5 text-xs font-semibold rounded-none" type="button">
+<span class="material-symbols-outlined text-[16px]">call_end</span>
+<span>End Visit</span>
+</button>
+</div>
+</section>
+<aside class="w-[35%] h-full bg-surface-container-low flex flex-col justify-between">
+<div class="h-12 border-b border-outline-variant px-4 flex items-center justify-between shrink-0">
+<div class="flex items-center gap-2.5">
+<span class="font-headline text-sm font-semibold text-on-surface tracking-tight">Whisper Ambient STT — LIVE</span>
+</div>
+<div aria-hidden="true" class="flex items-center gap-0.5 h-4">
+<span class="w-0.5 h-full bg-secondary wave-bar"></span>
+<span class="w-0.5 h-full bg-secondary wave-bar"></span>
+<span class="w-0.5 h-full bg-secondary wave-bar"></span>
+<span class="w-0.5 h-full bg-secondary wave-bar"></span>
+<span class="w-0.5 h-full bg-secondary wave-bar"></span>
+</div>
+</div>
+<div class="border-b border-outline-variant bg-surface-container px-4 py-2.5 space-y-1.5 shrink-0">
+<div class="text-xs leading-relaxed">
+<span class="font-label text-[11px] text-primary tabular-nums">[08:31]</span>
+<span class="font-semibold text-on-surface"> RN Nolan:</span>
+<span class="text-on-surface-variant"> Eleanor, any dizziness with morning transfers or changes in lower extremity edema?</span>
+</div>
+<div class="text-xs leading-relaxed">
+<span class="font-label text-[11px] text-secondary tabular-nums">[08:36]</span>
+<span class="font-semibold text-on-surface"> Eleanor:</span>
+<span class="text-on-surface-variant"> No dizziness today. Leon helps me with compression stockings before breakfast.</span>
+</div>
+<div class="text-xs leading-relaxed">
+<span class="font-label text-[11px] text-tertiary tabular-nums">[08:39]</span>
+<span class="font-semibold text-on-surface"> PCW Leon:</span>
+<span class="text-on-surface-variant"> Skin intact on bilateral heels, vitals logged at 08:15 AM, 124/76.</span>
+</div>
+</div>
+<div class="border-b border-outline-variant bg-surface-container-low grid grid-cols-4 shrink-0" role="tablist">
+<button class="scribe-tab py-2.5 px-2 text-[11px] font-headline font-semibold border-b-2 border-primary text-primary bg-surface-container-high text-center rounded-none" data-tab="soap" type="button">
+          SOAP Note
+        </button>
+<button class="scribe-tab py-2.5 px-2 text-[11px] font-headline font-medium border-b-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-container text-center rounded-none" data-tab="pcst" type="button">
+          PCST F-11133
+        </button>
+<button class="scribe-tab py-2.5 px-2 text-[11px] font-headline font-medium border-b-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-container text-center rounded-none" data-tab="parf" type="button">
+          PA/RF F-11018
+        </button>
+<button class="scribe-tab py-2.5 px-2 text-[11px] font-headline font-medium border-b-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-container text-center rounded-none" data-tab="cosign" type="button">
+          PCW Co-Sign
+        </button>
+</div>
+<div class="flex-1 overflow-y-auto p-4 space-y-3 bg-surface-container-low">
+<div class="flex items-center justify-between px-3 py-2 bg-surface-container border border-secondary rounded-none">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[16px]">verified</span>
+<span class="font-label text-[11px] text-secondary font-medium">DHS 105.17(2)(b) 60-Day Supervisory Criteria Met</span>
+</div>
+<span class="font-label text-[10px] text-on-surface-variant tabular-nums">SYNC LIVE</span>
+</div>
+<div class="tab-panel space-y-3" id="tab-soap">
+<div class="bg-surface-container border border-outline-variant p-3 rounded-none">
+<h3 class="font-label text-[10px] uppercase tracking-wider text-primary mb-1.5">Objective</h3>
+<p class="text-xs text-on-surface leading-relaxed">
+              Alert &amp; oriented x4 via synchronous video. Vitals stable: <span class="font-label tabular-nums">BP 124/76, HR 68, SpO2 98%</span>. Bilateral lower extremities without acute erythema or open lesions; compression stockings applied by PCW.
+            </p>
+</div>
+<div class="bg-surface-container border border-outline-variant p-3 rounded-none">
+<h3 class="font-label text-[10px] uppercase tracking-wider text-primary mb-1.5">Assessment</h3>
+<p class="text-xs text-on-surface leading-relaxed">
+              Client stable on current <span class="font-label tabular-nums">T1019</span> personal care plan. Zero adverse events or fall incidents since prior 60-day supervisory review. PCW Leon demonstrates compliant transfer &amp; skin-check technique.
+            </p>
+</div>
+<div class="bg-surface-container border border-outline-variant p-3 rounded-none">
+<h3 class="font-label text-[10px] uppercase tracking-wider text-primary mb-1.5">Plan</h3>
+<p class="text-xs text-on-surface leading-relaxed">
+              Continue <span class="font-label tabular-nums">14.0 hrs/wk</span> personal care services. Auto-populate PCST F-11133 &amp; PA/RF F-11018. Next DHS 105.17 RN supervisory visit scheduled in 60 days.
+            </p>
+</div>
+</div>
+<div class="tab-panel hidden space-y-3" id="tab-pcst">
+<div class="bg-surface-container border border-outline-variant p-3 rounded-none">
+<h3 class="font-label text-[10px] uppercase tracking-wider text-secondary mb-1.5">PCST F-11133 · ADL Allocation</h3>
+<p class="text-xs text-on-surface leading-relaxed font-label tabular-nums">
+              Bathing: 3.5 hrs/wk · Dressing: 2.5 hrs/wk · Mobility/Transfers: 4.0 hrs/wk · Toileting: 4.0 hrs/wk. Total: 14.0 hrs/wk.
+            </p>
+</div>
+</div>
+<div class="tab-panel hidden space-y-3" id="tab-parf">
+<div class="bg-surface-container border border-outline-variant p-3 rounded-none">
+<h3 class="font-label text-[10px] uppercase tracking-wider text-secondary mb-1.5">PA/RF F-11018 · Prior Auth</h3>
+<p class="text-xs text-on-surface leading-relaxed font-label tabular-nums">
+              HCPCS: T1019 · Units: 56/wk · ICD-10: I10, M62.81 · MID: 4490182731 · Status: Ready for RN Signature.
+            </p>
+</div>
+</div>
+<div class="tab-panel hidden space-y-3" id="tab-cosign">
+<div class="bg-surface-container border border-outline-variant p-3 rounded-none">
+<h3 class="font-label text-[10px] uppercase tracking-wider text-secondary mb-1.5">PCW Co-Sign Attestation</h3>
+<p class="text-xs text-on-surface leading-relaxed">
+              PCW Leon Vance present on video call. Care plan updates &amp; skin integrity protocol reviewed and acknowledged.
+            </p>
+</div>
+</div>
+</div>
+<div class="border-t border-outline-variant bg-surface-container-low p-3 flex items-center justify-between gap-2 shrink-0">
+<button class="px-3 py-2 bg-surface-container border border-outline-variant text-on-surface hover:bg-surface-container-high hover:border-primary transition-colors duration-150 text-xs font-headline font-medium rounded-none" type="button">
+          Review All 4 Drafts
+        </button>
+<button class="flex-1 px-3 py-2 bg-secondary-container border border-secondary text-on-secondary-container hover:opacity-90 transition-opacity duration-150 text-xs font-headline font-semibold flex items-center justify-center gap-1.5 rounded-none" type="button">
+<span class="material-symbols-outlined text-[16px]">verified_user</span>
+<span>Seal 4-in-1 with Ed25519</span>
+</button>
+</div>
+</aside>
+</main>
+<script>
+    const tabs = document.querySelectorAll('.scribe-tab');
+    const panels = document.querySelectorAll('.tab-panel');
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const target = tab.getAttribute('data-tab');
+        tabs.forEach((t) => {
+          t.classList.remove('border-primary', 'text-primary', 'bg-surface-container-high', 'font-semibold');
+          t.classList.add('border-transparent', 'text-on-surface-variant', 'font-medium');
+        });
+        tab.classList.add('border-primary', 'text-primary', 'bg-surface-container-high', 'font-semibold');
+        tab.classList.remove('border-transparent', 'text-on-surface-variant', 'font-medium');
+        panels.forEach((p) => {
+          p.classList.toggle('hidden', p.id !== `tab-${target}`);
+        });
+      });
+    });
+  </script>
+  <script type="module" src="../../runtime/mongo-bridge.js"></script>
+</body></html>
