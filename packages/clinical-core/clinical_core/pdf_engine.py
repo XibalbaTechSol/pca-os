@@ -25,7 +25,6 @@ from reportlab.platypus import (
     Spacer,
     Table,
     TableStyle,
-    KeepTogether,
     PageBreak,
     Image as RLImage,
 )
@@ -363,10 +362,13 @@ class PDFFormBuilder:
     @classmethod
     def get_official_template_path(cls, form_type: FillablePDFFormType) -> Optional[Path]:
         """Resolve path to downloaded official State of Wisconsin / ForwardHealth fillable PDF."""
-        base_dirs = [
-            Path(__file__).parent / "templates" / "forms",
-            Path(__file__).resolve().parents[3] / "prototypes" / "forms",
-        ]
+        templates_dir = Path(__file__).parent / "templates" / "forms"
+        docs_dir = Path(__file__).resolve().parents[3] / "docs" / "forwardhealth-forms"
+        docs_aliases = {
+            "f11018_pa_rf.pdf": "f-11018.pdf",
+            "f11042_pc_agency_request.pdf": "f-11042.pdf",
+            "pfms_iris_phw_packet.pdf": "PFMS-IRIS-Participant-Hired-Worker-Packet-11.26-1.pdf",
+        }
         filename_map = {
             FillablePDFFormType.WI_PARF_F11018: "f11018_pa_rf.pdf",
             FillablePDFFormType.WI_PCST_F11133: "f11133_pcst.pdf",
@@ -386,10 +388,12 @@ class PDFFormBuilder:
         if not filename:
             return None
 
-        for b in base_dirs:
-            cand = b / filename
-            if cand.exists():
-                return cand
+        cand = templates_dir / filename
+        if cand.exists():
+            return cand
+        docs_cand = docs_dir / docs_aliases.get(filename, filename)
+        if docs_cand.exists():
+            return docs_cand
         return None
 
     @staticmethod

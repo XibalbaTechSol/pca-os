@@ -220,14 +220,4 @@ def list_ui_screens(kind: Optional[str] = None, group: Optional[str] = None):
         except Exception:
             pass
 
-    manifest_path = Path(__file__).resolve().parents[5] / "prototypes" / "stitch-clinical-dark" / "manifest.json"
-    if manifest_path.is_file():
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        screens = manifest.get("screens", []) if isinstance(manifest, dict) else manifest
-        if kind:
-            screens = [s for s in screens if s.get("kind") == kind]
-        if group:
-            screens = [s for s in screens if s.get("group") == group]
-        return {"total": len(screens), "source": "manifest", "screens": screens}
-
     return {"total": 0, "source": "none", "screens": []}

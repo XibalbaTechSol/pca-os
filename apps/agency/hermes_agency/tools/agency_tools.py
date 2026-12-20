@@ -9,7 +9,6 @@ from pydantic import BaseModel, Field
 from clinical_core.models import (
     ADLCategory,
     AssistanceLevel,
-    TriageUrgency,
     EVVVisitRecord,
     SupervisoryVisitRecord,
     AgencyConfig,
@@ -80,11 +79,6 @@ from clinical_core.integrations import (
 )
 
 
-class RosterFilter(BaseModel):
-    assigned_rn_id: Optional[str] = None
-    urgency_filter: Optional[TriageUrgency] = None
-
-
 class CoSignRequest(BaseModel):
     escalation_id: str
     supervising_rn_did: str
@@ -96,7 +90,7 @@ class AgencyTools:
     """Connection to agency EHR, EVV aggregators, and client kiosks."""
 
     @staticmethod
-    def list_patient_roster(filter_params: Optional[RosterFilter] = None) -> List[Dict[str, Any]]:
+    def list_patient_roster() -> List[Dict[str, Any]]:
         """List active Medicaid LTC patients under agency supervision."""
         return [
             {

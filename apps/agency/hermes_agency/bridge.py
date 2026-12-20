@@ -1,7 +1,7 @@
 """Agency coordinator bridge linking Hermes administrative profile with client fleet."""
 
 from typing import Any, Dict, List, Optional
-from hermes_agency.tools.agency_tools import AgencyTools, CoSignRequest, RosterFilter
+from hermes_agency.tools.agency_tools import AgencyTools, CoSignRequest
 
 
 class AgencyCoordinator:

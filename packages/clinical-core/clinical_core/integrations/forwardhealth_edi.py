@@ -163,13 +163,13 @@ class WisconsinForwardHealthConnector:
             program = WisconsinMedicaidProgram.MAPP
             mapp_info = MAPPVerificationDetails(
                 is_mapp_enrolled=True,
-                monthly_premium_amount=25.0,
-                premium_paid_through_date="2026-11-30",
+                monthly_premium_amount=25.0 if check_mapp_premium else 0.0,
+                premium_paid_through_date="2026-11-30" if check_mapp_premium else "NOT_CHECKED",
                 premium_past_due=False,
                 past_due_amount=0.0,
                 work_requirement_attestation_verified=True,
                 grace_period_active=False,
-                warning_flag=None,
+                warning_flag=None if check_mapp_premium else "MAPP premium status not checked",
             )
             mco = "Care Wisconsin / My Choice Wisconsin (MAPP Waiver)"
             status = "ACTIVE_ELIGIBLE"

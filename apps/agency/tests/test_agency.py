@@ -2,7 +2,7 @@
 
 import pytest
 from hermes_agency.bridge import AgencyCoordinator
-from hermes_agency.tools.agency_tools import AgencyTools, CoSignRequest, RosterFilter
+from hermes_agency.tools.agency_tools import AgencyTools, CoSignRequest
 
 
 def test_agency_overview():

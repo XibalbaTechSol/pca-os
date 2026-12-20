@@ -20,7 +20,12 @@ from clinical_core.pdf_engine import PDFFormBuilder
 REPO_ROOT = Path(__file__).resolve().parents[5]
 FORWARDHEALTH_DOCS_DIR = REPO_ROOT / "docs" / "forwardhealth-forms"
 TEMPLATES_FORMS_DIR = Path(__file__).resolve().parents[2] / "templates" / "forms"
-PROTOTYPES_FORMS_DIR = REPO_ROOT / "prototypes" / "forms"
+
+# Official originals that live only in docs/forwardhealth-forms/ under their
+# published filenames rather than under a template name.
+FORWARDHEALTH_FILE_ALIASES = {
+    "PFMS-IRIS-PHW": "PFMS-IRIS-Participant-Hired-Worker-Packet-11.26-1.pdf",
+}
 
 FORM_FILE_MAP = {
     "F-11018": "f11018_pa_rf.pdf",
@@ -324,13 +329,15 @@ def get_full_forms_catalog() -> List[Dict[str, Any]]:
 def _resolve_pdf_path(form_number: str) -> Optional[Path]:
     """Resolve the on-disk PDF template for any core or ForwardHealth portal form."""
     norm = form_number.strip().upper()
-    # 1. Core template map (templates/forms or prototypes/forms)
+    # 1. Core template map (templates/forms)
     if norm in FORM_FILE_MAP:
         fname = FORM_FILE_MAP[norm]
-        for base in (TEMPLATES_FORMS_DIR, PROTOTYPES_FORMS_DIR):
-            cand = base / fname
-            if cand.exists():
-                return cand
+        cand = TEMPLATES_FORMS_DIR / fname
+        if cand.exists():
+            return cand
+        alias = FORWARDHEALTH_FILE_ALIASES.get(norm)
+        if alias and (FORWARDHEALTH_DOCS_DIR / alias).exists():
+            return FORWARDHEALTH_DOCS_DIR / alias
     # 2. Downloaded ForwardHealth portal forms in docs/forwardhealth-forms/
     slug = "".join(ch if ch.isalnum() or ch in ("_", "-") else "_" for ch in norm.lower()).strip("_")
     cand_fh = FORWARDHEALTH_DOCS_DIR / f"{slug}.pdf"
