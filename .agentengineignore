@@ -1,0 +1,45 @@
+# .agentengineignore — files left out of the source archive uploaded by 'agentengine build'.
+# Read from the archive root, which for this monorepo is the repository root.
+# Standard .gitignore syntax. Keep the archive under the 64 MiB build limit while
+# keeping every workspace and shared package buildable.
+#
+# .env / .env.* files, *.pem / *.key secrets, .git, and .pnpm-store are always
+# excluded and cannot be re-included.
+
+# Version control
+.git
+
+# Reference material and design prototypes are not needed to build agents.
+docs/
+prototypes/
+
+# Python
+.venv*
+__pycache__
+.pytest_cache
+.mypy_cache
+.ruff_cache
+*.pyc
+
+# Node
+node_modules
+.pnpm-store
+
+# Build output
+dist
+build
+
+# Local env files
+.env
+.env.*
+
+# Agent Engine local state
+.agentengine
+.agentic
+
+# OS junk
+.DS_Store
+
+# Keys & certificates (also always excluded)
+*.pem
+*.key
