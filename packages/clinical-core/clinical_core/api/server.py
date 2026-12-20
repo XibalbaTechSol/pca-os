@@ -13,7 +13,7 @@ import uuid
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 import uvicorn
 
@@ -293,6 +293,40 @@ if _CLINICAL_DARK_DIR.is_dir():
         StaticFiles(directory=str(_CLINICAL_DARK_DIR), html=True),
         name="stitch-clinical-dark",
     )
+
+_FAVICON_SVG = (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">'
+    '<rect width="32" height="32" fill="#080B0F" stroke="#38BDF8" stroke-width="2"/>'
+    '<text x="16" y="21" font-family="monospace" font-size="14" font-weight="700" '
+    'fill="#38BDF8" text-anchor="middle">RX</text></svg>'
+)
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    return Response(
+        content=_FAVICON_SVG,
+        media_type="image/svg+xml",
+        headers={"Cache-Control": "public, max-age=86400"},
+    )
+
+
+for _route, _filename in (
+    ("/hub", "index.html"),
+    ("/agency", "desktop-os.html"),
+    ("/rn", "rn-mobile.html"),
+    ("/pcw", "pcw-mobile.html"),
+    ("/client", "client-mobile.html"),
+):
+    def _make_prototype_handler(fp: pathlib.Path):
+        def _handler():
+            if not fp.exists():
+                return Response(status_code=404, content=f"Not found: {fp.name}")
+            return FileResponse(fp)
+
+        return _handler
+
+    app.get(_route, include_in_schema=False)(_make_prototype_handler(_PROTOTYPES_DIR / _filename))
 
 
 # Serve compiled Vite SPA when PCA_SERVE_SPA=true (production single-container mode)
