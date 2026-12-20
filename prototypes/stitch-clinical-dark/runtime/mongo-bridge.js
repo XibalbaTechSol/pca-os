@@ -25,7 +25,7 @@ const SLUG_TO_SCREEN = {
   "12-email": { title: "HIPAA Email", moduleId: "email", collection: "communications", endpoint: "/api/comms/logs?channel=email", listKey: "communications" },
   "13-voice": { title: "Voice & Voicemail", moduleId: "voice", collection: "communications", endpoint: "/api/comms/logs?channel=voice", listKey: "communications" },
   "14-video": { title: "Video Calls", moduleId: "video", collection: "communications", endpoint: "/api/comms/logs?channel=video", listKey: "communications" },
-  "15-messaging": { title: "Messaging & SMS", moduleId: "messaging", collection: "communications", endpoint: "/api/comms/logs?channel=sms", listKey: "communications" },
+  "15-messaging": { title: "Messaging & SMS", moduleId: "messaging", collection: "communications", endpoint: "/api/comms/logs", listKey: "communications", filterFn: (r) => ["sms", "messaging", "internal"].includes((r.channel || "").toLowerCase()) },
   "16-billing": { title: "Billing & Claims", moduleId: "billing", collection: "claims", endpoint: "/api/billing/claims", listKey: "claims" },
   "17-eligibility": { title: "Eligibility (270/271)", moduleId: "eligibility", collection: "referrals", endpoint: "/api/referrals", listKey: "referrals" },
   "18-evv": { title: "Sandata EVV & GPS", moduleId: "evv", collection: "evv_shifts", endpoint: "/api/evv/shifts", listKey: "shifts" },
@@ -51,11 +51,17 @@ const SLUG_TO_SCREEN = {
 const NAV_KEYWORDS = [
   ["referrals", "01-referrals"],
   ["prior auth", "01-referrals"],
+  ["assignment_ind", "01-referrals"],
   ["care maximizer", "02-care-maximizer"],
   ["pcst", "03-pcst-gateway"],
   ["forms", "04-forms-manager"],
   ["nurse rachel", "05-nurse-rachel-ai"],
+  ["client roster", "06-ehr"],
+  ["groups", "06-ehr"],
   ["ehr", "06-ehr"],
+  ["care plans", "wf-03-ehr-patient-chart"],
+  ["e-mar", "wf-03-ehr-patient-chart"],
+  ["medical_services", "wf-03-ehr-patient-chart"],
   ["crm", "07-crm"],
   ["vault", "08-vault"],
   ["roi", "09-roi-esign"],
@@ -68,14 +74,26 @@ const NAV_KEYWORDS = [
   ["video", "14-video"],
   ["telehealth", "14-video"],
   ["messaging", "15-messaging"],
+  ["secure messaging", "15-messaging"],
   ["sms", "15-messaging"],
+  ["chat", "15-messaging"],
   ["billing", "16-billing"],
+  ["receipt_long", "16-billing"],
   ["eligibility", "17-eligibility"],
   ["evv", "18-evv"],
+  ["schedule", "18-evv"],
+  ["caregiver background", "19-background"],
   ["background", "19-background"],
+  ["badge", "19-background"],
   ["hr &", "20-hr-security"],
   ["credential", "20-hr-security"],
+  ["compliance", "21-governance"],
+  ["dhs 105.17", "21-governance"],
+  ["verified_user", "21-governance"],
   ["governance", "21-governance"],
+  ["audit", "wf-09-dqa-surveyor-audit-binder"],
+  ["hermes", "wf-09-dqa-surveyor-audit-binder"],
+  ["security", "wf-09-dqa-surveyor-audit-binder"],
   ["npi", "22-npi-registry"],
   ["licensure", "23-licensure"],
   ["license", "23-licensure"],
@@ -123,13 +141,19 @@ function navigateToScreen(slug) {
 }
 
 function wireSidebarNav() {
-  const candidates = document.querySelectorAll("aside a, nav a, aside button, nav button");
+  const candidates = document.querySelectorAll("aside a, nav a, aside button, nav button, header button");
   candidates.forEach((el) => {
     if (el.dataset.pcaWired) return;
-    const text = (el.textContent || "").trim().toLowerCase();
-    if (!text || text.length > 48) return;
+    if (el.closest("#pca-mongo-drawer, #pca-mongo-dock, #pca-app-switcher")) return;
+    const rawText = (el.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
+    const aria = (el.getAttribute("aria-label") || el.getAttribute("title") || "").trim().toLowerCase();
+    const text = rawText || aria;
+    if (!text || text.length > 56) return;
+    if (text.includes("switch app")) return;
     for (const [kw, targetSlug] of NAV_KEYWORDS) {
-      if (text.includes(kw)) {
+      if (text === kw || text.includes(kw)) {
+        // Skip header buttons unless they are clearly icon/nav buttons like settings
+        if (el.tagName === "BUTTON" && el.closest("header") && kw !== "settings") continue;
         el.dataset.pcaWired = "1";
         el.addEventListener("click", (e) => {
           const href = el.getAttribute("href");
@@ -140,6 +164,189 @@ function wireSidebarNav() {
         });
         break;
       }
+    }
+  });
+}
+
+let floatingToastTimer = null;
+function showFloatingToast(msg, isErr = false, link = null) {
+  let el = document.getElementById("pca-floating-toast");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "pca-floating-toast";
+    document.body.appendChild(el);
+  }
+  el.className = isErr ? "err show" : "show";
+  el.innerHTML = `<span>${escapeHtml(msg)}</span>${link ? ` <a href="${escapeHtml(link.href)}" target="_blank" rel="noopener">${escapeHtml(link.label)} ↗</a>` : ""}`;
+  clearTimeout(floatingToastTimer);
+  floatingToastTimer = setTimeout(() => el.classList.remove("show"), 4500);
+}
+
+function toggleAppSwitcher(anchorEl) {
+  let pop = document.getElementById("pca-app-switcher");
+  if (pop) {
+    pop.remove();
+    return;
+  }
+  const rect = anchorEl.getBoundingClientRect();
+  pop = document.createElement("div");
+  pop.id = "pca-app-switcher";
+  const apps = [
+    { label: "Clinical Obsidian Dark Gallery (35)", url: "/stitch-clinical-dark/", tag: "DARK" },
+    { label: "Agency Desktop Cloud OS", url: "/agency", tag: "7001" },
+    { label: "RN Field Companion Mobile", url: "/rn", tag: "7002" },
+    { label: "PCW Field & Job Portal", url: "/pcw", tag: "7003" },
+    { label: "Client & Family Care Portal", url: "/client", tag: "7004" },
+    { label: "Platform Hub & Router", url: "/hub", tag: "HUB" },
+  ];
+  pop.innerHTML = `
+    <div class="pca-sw-h"><span>SWITCH APPLICATION</span><button type="button" id="pca-sw-close">✕</button></div>
+    ${apps.map((a) => `<a class="pca-sw-item" href="${a.url}" data-app-url="${a.url}"><span>${escapeHtml(a.label)}</span><span class="pca-badge">${escapeHtml(a.tag)}</span></a>`).join("")}
+  `;
+  pop.style.top = `${Math.min(window.innerHeight - 280, rect.bottom + 6)}px`;
+  pop.style.left = `${Math.max(12, Math.min(window.innerWidth - 312, rect.left))}px`;
+  document.body.appendChild(pop);
+  pop.querySelector("#pca-sw-close").onclick = () => pop.remove();
+  pop.querySelectorAll(".pca-sw-item").forEach((link) => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      const url = link.dataset.appUrl;
+      pop.remove();
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: "pca-open-app", url }, "*");
+      } else {
+        window.location.href = url;
+      }
+    });
+  });
+  setTimeout(() => {
+    const onOutside = (ev) => {
+      if (!pop.contains(ev.target) && ev.target !== anchorEl) {
+        pop.remove();
+        document.removeEventListener("click", onOutside);
+      }
+    };
+    document.addEventListener("click", onOutside);
+  }, 10);
+}
+
+function wirePageActions(drawer, meta, refreshAll, showToast) {
+  document.addEventListener("click", async (e) => {
+    const el = e.target.closest("a, button");
+    if (!el) return;
+    if (el.closest("#pca-mongo-drawer, #pca-mongo-dock, #pca-app-switcher, #pca-floating-toast")) return;
+    if (el.dataset.pcaWired) return;
+
+    const href = el.getAttribute("href");
+    const isDeadHref = el.tagName === "A" && (!href || href === "#" || href.startsWith("javascript"));
+    const label = (el.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
+
+    if (isDeadHref) {
+      e.preventDefault();
+    }
+
+    // Switch App popover
+    if (label.includes("switch app")) {
+      e.preventDefault();
+      toggleAppSwitcher(el);
+      return;
+    }
+
+    // Cross-screen navigation CTAs
+    if (label.includes("open chart")) {
+      e.preventDefault();
+      navigateToScreen("wf-03-ehr-patient-chart");
+      return;
+    }
+    if (label.includes("open studio")) {
+      e.preventDefault();
+      navigateToScreen("wf-02-acroform-pdf-studio");
+      return;
+    }
+    if (label.includes("schedule rn")) {
+      e.preventDefault();
+      navigateToScreen("03-pcst-gateway");
+      return;
+    }
+    if (label.includes("open evv")) {
+      e.preventDefault();
+      navigateToScreen("18-evv");
+      return;
+    }
+
+    // Live MongoDB-backed quick CTAs
+    if (label.includes("autofill pdf") || label.includes("autofill forms") || label.includes("fill form pdf")) {
+      e.preventDefault();
+      try {
+        const res = await apiFetch("/api/forms/autofill", {
+          method: "POST",
+          body: JSON.stringify({ form_id: "F-11018", client_id: "c-arthur" }),
+        });
+        showFloatingToast(`Autofilled ${res.form_id} · ${res.sha256_seal}`, false, {
+          href: "/api/forms/render-live?form_id=F-11018&client_id=c-arthur",
+          label: "Open PDF",
+        });
+      } catch (err) {
+        showFloatingToast(`Autofill failed: ${err.message}`, true);
+      }
+      return;
+    }
+    if (label.includes("download pdf")) {
+      e.preventDefault();
+      window.open("/api/forms/render-live?form_id=F-11018&client_id=c-arthur", "_blank", "noopener");
+      showFloatingToast("Opened live sealed F-11018 PDF");
+      return;
+    }
+    if (label.includes("run 270/271") || label.includes("verify mid") || label.includes("inspect raw 271")) {
+      e.preventDefault();
+      try {
+        const list = await apiFetch("/api/referrals");
+        if (list.referrals?.length) {
+          const r = await apiFetch(`/api/referrals/${list.referrals[0].id}/verify-271`, { method: "POST" });
+          showFloatingToast(`270/271 (${list.referrals[0].name}): ${r.status}`);
+          showToast(`270/271 Check (${list.referrals[0].name}): ${r.status}`);
+        }
+      } catch (err) {
+        showFloatingToast(`271 check failed: ${err.message}`, true);
+      }
+      drawer.classList.add("open");
+      refreshAll();
+      return;
+    }
+    if (label.includes("launch room")) {
+      e.preventDefault();
+      try {
+        const r = await apiFetch("/api/comms/video/room", {
+          method: "POST",
+          body: JSON.stringify({ client_id: "c-arthur", provider_name: "Patricia Nolan, RN" }),
+        });
+        showFloatingToast(`Telehealth room ready: ${r.room_id}`);
+        showToast(`WebRTC room saved: ${r.room_id}`);
+      } catch (err) {
+        showFloatingToast(`Room launch failed: ${err.message}`, true);
+      }
+      return;
+    }
+    if (label.includes("populate agency profile")) {
+      e.preventDefault();
+      try {
+        await apiFetch("/api/system/settings", {
+          method: "PUT",
+          body: JSON.stringify({ legal_name: "Lakeshore Health Services LLC", npi: "1942008811", phone: "(414) 555-0140" }),
+        });
+        showFloatingToast("Agency profile synced to MongoDB");
+      } catch (err) {
+        showFloatingToast(`Profile sync failed: ${err.message}`, true);
+      }
+      return;
+    }
+
+    // Fallback for dead href="#" or unhandled operational action labels so nothing fails silently
+    const fallbackActions = ["re-verify", "audit credentials", "view certificate", "resend", "link to ehr", "assign pcw", "call", "inspect"];
+    if (isDeadHref || fallbackActions.some((k) => label === k || label.startsWith(k + " "))) {
+      drawer.classList.add("open");
+      await refreshAll();
+      showFloatingToast(`Loaded live ${meta.collection} data for "${(el.textContent || "").trim().slice(0, 28)}"`);
     }
   });
 }
@@ -352,6 +559,64 @@ function injectStyles() {
       color: #94A3B8;
       white-space: pre-wrap;
     }
+    #pca-floating-toast {
+      position: fixed;
+      left: 16px;
+      bottom: 16px;
+      z-index: 10000;
+      max-width: 440px;
+      padding: 8px 12px;
+      background: #0D1117;
+      border: 1px solid #14B8A6;
+      color: #71F8E4;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.7);
+      display: none;
+      align-items: center;
+      gap: 8px;
+      border-radius: 0px !important;
+    }
+    #pca-floating-toast.show { display: flex; }
+    #pca-floating-toast.err { border-color: #EF4444; color: #FFB4AB; background: #2D0D0D; }
+    #pca-floating-toast a { color: #38BDF8; text-decoration: underline; white-space: nowrap; }
+    #pca-app-switcher {
+      position: fixed;
+      z-index: 10001;
+      width: 300px;
+      background: #0D1117;
+      border: 1px solid #1E293B;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.8);
+      font-family: 'Inter', sans-serif;
+      border-radius: 0px !important;
+    }
+    #pca-app-switcher * { border-radius: 0px !important; box-sizing: border-box; }
+    .pca-sw-h {
+      padding: 8px 10px;
+      background: #121821;
+      border-bottom: 1px solid #1E293B;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      color: #38BDF8;
+    }
+    .pca-sw-h button { background: transparent; border: 0; color: #94A3B8; cursor: pointer; font-size: 12px; }
+    .pca-sw-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-bottom: 1px solid #1E293B;
+      color: #F1F5F9;
+      text-decoration: none;
+      font-size: 11.5px;
+    }
+    .pca-sw-item:last-child { border-bottom: 0; }
+    .pca-sw-item:hover { background: #161E29; color: #38BDF8; }
   `;
   document.head.appendChild(style);
 }
@@ -637,9 +902,12 @@ async function init() {
       host.innerHTML = `<pre class="pca-pre">${escapeHtml(JSON.stringify(lastPayload, null, 2))}</pre>`;
       return;
     }
-    const items = meta.listKey && Array.isArray(lastPayload[meta.listKey])
+    let items = meta.listKey && Array.isArray(lastPayload[meta.listKey])
       ? lastPayload[meta.listKey]
       : (Array.isArray(lastPayload) ? lastPayload : [lastPayload]);
+    if (typeof meta.filterFn === "function") {
+      items = items.filter(meta.filterFn);
+    }
 
     if (!items.length) {
       host.innerHTML = `<div class="pca-mono">0 documents in this view.</div>`;
@@ -827,7 +1095,9 @@ async function init() {
           showToast(`Nurse Rachel AI status: ${res.status}`);
         } else if (meta.moduleId === "npi-registry") {
           const q = body.query.trim();
-          const url = /^\d{10}$/.test(q) ? `/api/npi/${q}` : `/api/npi/search?organization_name=${encodeURIComponent(q)}`;
+          const url = /^\d{10}$/.test(q)
+            ? `/api/npi/lookup?npi=${encodeURIComponent(q)}`
+            : `/api/npi/search?query=${encodeURIComponent(q)}`;
           res = await apiFetch(url);
           lastPayload = res;
           showJson = true;
@@ -925,6 +1195,8 @@ async function init() {
       showToast(`Active persona switched to ${btn.dataset.persona}`);
     };
   });
+
+  wirePageActions(drawer, meta, refreshAll, showToast);
 
   // Initial silent ping so bottom-right dock badge shows live MongoDB status immediately
   refreshAll();

@@ -175,12 +175,18 @@ def init_db(db_name: Optional[str] = None) -> Database:
     db = get_database(db_name=db_name)
     ensure_indexes(db)
 
-    from clinical_core.db.seed_data import seed_agency_settings, seed_default_data, seed_ui_screens
+    from clinical_core.db.seed_data import seed_agency_settings, seed_default_data, seed_forms_and_licensure, seed_ui_screens
 
     if db["clients"].count_documents({}) == 0:
         seed_default_data(db)
+    seed_forms_and_licensure(db)
     if db["agency_settings"].count_documents({}) == 0:
         seed_agency_settings(db)
+    else:
+        db["agency_settings"].update_one(
+            {"id": "default", "phone": {"$exists": False}},
+            {"$set": {"phone": "(414) 555-0140", "fax": "(414) 555-0180"}},
+        )
     if db["ui_screens"].count_documents({}) == 0:
         seed_ui_screens(db)
 

@@ -174,14 +174,33 @@ def initiate_call(payload: InitiateCallPayload, db: Database = Depends(get_db)):
 
 @router.post("/video/room", status_code=201)
 def create_video_room(payload: VideoRoomCreatePayload, db: Database = Depends(get_db)):
-    """Provision a HIPAA-compliant WebRTC telehealth examination room."""
+    """Provision and persist a HIPAA-compliant WebRTC telehealth examination room."""
     now = datetime.datetime.now(datetime.timezone.utc).isoformat()
-    room_id = f"telehealth-{payload.client_id}-{datetime.datetime.now().strftime('%H%M%S')}"
+    room_id = f"telehealth-{payload.client_id}-{datetime.datetime.now().strftime('%H%M%S%f')[:10]}"
+    session_url = f"https://telehealth.nurserachel.com/room/{room_id}"
+
+    client = db["clients"].find_one({"id": payload.client_id}, {"_id": 0, "name": 1})
+    client_name = client["name"] if client else payload.client_id
+
+    db["communications"].insert_one({
+        "id": f"vid-{datetime.datetime.now().strftime('%M%S%f')[:8]}",
+        "channel": "video",
+        "direction": "OUTBOUND",
+        "client_id": payload.client_id,
+        "client_name": client_name,
+        "sender": payload.provider_name,
+        "recipient": client_name,
+        "subject": payload.session_type,
+        "body": f"Provisioned HIPAA WebRTC telehealth room {room_id}.",
+        "metadata": {"room_id": room_id, "session_url": session_url},
+        "status": "READY",
+        "created_at": now,
+    })
 
     return {
         "status": "READY",
         "room_id": room_id,
-        "session_url": f"https://telehealth.nurserachel.com/room/{room_id}",
+        "session_url": session_url,
         "session_type": payload.session_type,
         "host_provider": payload.provider_name,
         "created_at": now,

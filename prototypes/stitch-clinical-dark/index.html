@@ -4,6 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Personal Care Agency OS — Clinical Obsidian UI Gallery (Stitch)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23080B0F' stroke='%2338BDF8' stroke-width='2'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='14' font-weight='700' fill='%2338BDF8' text-anchor='middle'%3ERX%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -648,7 +649,7 @@
           <button class="btn" id="btnPrev" title="Previous (ArrowUp)">Prev</button>
           <button class="btn" id="btnNext" title="Next (ArrowDown)">Next</button>
           <a class="btn" id="btnOpenRaw" href="#" target="_blank" rel="noopener">Open Fullscreen ↗</a>
-          <span class="btn btn-status" id="mongoBadge">MONGODB · CONNECTING</span>
+          <button type="button" class="btn btn-status" id="mongoBadge" title="Click to refresh MongoDB connection telemetry" style="cursor:pointer">MONGODB · CONNECTING</button>
         </div>
       </header>
 
@@ -673,6 +674,7 @@
   </div>
 
   <script>
+    const BASE = location.pathname.includes("/stitch-clinical-dark") ? "." : "/stitch-clinical-dark";
     let manifest = null;
     let mongoStatus = null;
     let currentIndex = 0;
@@ -713,7 +715,7 @@
     function updateStatusBar() {
       const s = manifest?.screens?.[currentIndex];
       if (!s) return;
-      const col = s.collection || s.mongo_collection || "";
+      const col = s.primaryCollection || s.collection || s.mongo_collection || "";
       const colCount = (mongoStatus?.counts && col) ? mongoStatus.counts[col] : null;
       const countText = colCount != null ? ` · ${col}: ${colCount} docs` : (col ? ` · ${col}` : "");
       document.getElementById("statusLeft").textContent =
@@ -732,13 +734,14 @@
             ...s,
             moduleId: s.moduleId || s.module_id,
             screenId: s.screenId || s.screen_id,
-            collection: s.collection || s.mongo_collection,
+            primaryCollection: s.primaryCollection || s.collection || s.mongo_collection,
+            collection: s.primaryCollection || s.collection || s.mongo_collection,
             width: s.width || 2560,
             height: s.height || 2048,
           })),
         };
       } catch {
-        const res = await fetch("./manifest.json");
+        const res = await fetch(`${BASE}/manifest.json`);
         manifest = await res.json();
       }
       document.getElementById("stitchLink").href = manifest.projectUrl;
@@ -824,7 +827,7 @@
           ${list.map(s => {
             const globalIdx = manifest.screens.indexOf(s);
             return `<div class="screen-card" data-idx="${globalIdx}">
-              <img src="./screens/${s.slug}/screenshot.png" alt="${s.title}" loading="lazy" />
+              <img src="${BASE}/screens/${s.slug}/screenshot.png" alt="${s.title}" loading="lazy" />
               <div class="card-meta">
                 <div class="card-meta-top">
                   <span class="card-title">${s.title}</span>
@@ -856,8 +859,8 @@
       document.getElementById("topSub").textContent = `${s.category} · ${s.slug} · ${s.subtitle}`;
       updateStatusBar();
 
-      const htmlPath = `./screens/${s.slug}/index.html`;
-      const pngPath = `./screens/${s.slug}/screenshot.png`;
+      const htmlPath = `${BASE}/screens/${s.slug}/index.html`;
+      const pngPath = `${BASE}/screens/${s.slug}/screenshot.png`;
       document.getElementById("previewFrame").src = htmlPath;
       document.getElementById("previewImg").src = pngPath;
       document.getElementById("btnOpenRaw").href = viewMode === "png" ? pngPath : htmlPath;
@@ -891,7 +894,7 @@
       const s = manifest?.screens[currentIndex];
       if (s) {
         document.getElementById("btnOpenRaw").href =
-          viewMode === "png" ? `./screens/${s.slug}/screenshot.png` : `./screens/${s.slug}/index.html`;
+          viewMode === "png" ? `${BASE}/screens/${s.slug}/screenshot.png` : `${BASE}/screens/${s.slug}/index.html`;
       }
     }
 
@@ -929,6 +932,8 @@
       }
     });
 
+    document.getElementById("mongoBadge").addEventListener("click", () => refreshMongoStatus());
+
     window.addEventListener("message", e => {
       if (e.data?.type === "pca-nav" && e.data.slug && manifest?.screens) {
         const idx = manifest.screens.findIndex(s => s.slug === e.data.slug);
@@ -936,6 +941,8 @@
           viewMode = "html";
           showScreen(idx, true);
         }
+      } else if (e.data?.type === "pca-open-app" && e.data.url) {
+        window.location.href = e.data.url;
       }
     });
 

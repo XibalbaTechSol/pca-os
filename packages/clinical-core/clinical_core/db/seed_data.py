@@ -45,9 +45,9 @@ SCREEN_BINDINGS: Dict[str, Dict[str, Any]] = {
     "17-eligibility": {"primaryCollection": "referrals", "apiEndpoints": ["/api/referrals", "/api/referrals/{id}/verify-271"]},
     "18-evv": {"primaryCollection": "evv_shifts", "apiEndpoints": ["/api/evv/shifts", "/api/evv/clock-in", "/api/evv/sandata-sync"]},
     "19-background": {"primaryCollection": "background_clearances", "apiEndpoints": ["/api/background/clearances", "/api/background/order-bid", "/api/background/sweep-oig-sam"]},
-    "20-hr-security": {"primaryCollection": "staff_roster", "apiEndpoints": ["/api/hr/staff", "/api/hr/compliance-summary", "/api/hr/onboard"]},
-    "21-governance": {"primaryCollection": "governance_audits", "apiEndpoints": ["/api/governance/audits", "/api/governance/deficiency-sweep", "/api/system/audit-logs"]},
-    "22-npi-registry": {"primaryCollection": "contacts", "apiEndpoints": ["/api/npi/lookup", "/api/contacts"]},
+    "20-hr-security": {"primaryCollection": "staff_roster", "apiEndpoints": ["/api/hr/staff", "/api/hr/compliance-summary"]},
+    "21-governance": {"primaryCollection": "governance_audits", "apiEndpoints": ["/api/governance/status", "/api/governance/deficiency-sweep", "/api/system/audit-logs"]},
+    "22-npi-registry": {"primaryCollection": "contacts", "apiEndpoints": ["/api/npi/lookup", "/api/npi/search", "/api/contacts"]},
     "23-licensure": {"primaryCollection": "license_verifications", "apiEndpoints": ["/api/licensure", "/api/licensure/verify"]},
     "24-claims-documents": {"primaryCollection": "claims", "apiEndpoints": ["/api/billing/claims", "/api/referrals"]},
     "25-settings": {"primaryCollection": "agency_settings", "apiEndpoints": ["/api/system/settings", "/api/system/mongo-status"]},
@@ -57,9 +57,9 @@ SCREEN_BINDINGS: Dict[str, Dict[str, Any]] = {
     "wf-04-day61-recoupment-rescue": {"primaryCollection": "claims", "apiEndpoints": ["/api/billing/claims", "/api/billing/kpis"]},
     "wf-05-evv-geofence-resolver": {"primaryCollection": "evv_shifts", "apiEndpoints": ["/api/evv/shifts", "/api/evv/reconcile", "/api/evv/sandata-sync"]},
     "wf-06-roi-cms485-packet-dispatch": {"primaryCollection": "roi_esign_requests", "apiEndpoints": ["/api/roi-esign", "/api/roi-esign/create", "/api/comms/fax/send"]},
-    "wf-07-telehealth-ambient-scribe": {"primaryCollection": "communications", "apiEndpoints": ["/api/comms/video/room", "/api/field/rn/log-visit"]},
+    "wf-07-telehealth-ambient-scribe": {"primaryCollection": "communications", "apiEndpoints": ["/api/comms/video/room", "/api/field/rn/supervisory-visit"]},
     "wf-08-caregiver-id-ocr-doj": {"primaryCollection": "background_clearances", "apiEndpoints": ["/api/background/clearances", "/api/background/order-bid"]},
-    "wf-09-dqa-surveyor-audit-binder": {"primaryCollection": "governance_audits", "apiEndpoints": ["/api/governance/audits", "/api/governance/generate-dqa-binder"]},
+    "wf-09-dqa-surveyor-audit-binder": {"primaryCollection": "governance_audits", "apiEndpoints": ["/api/governance/status", "/api/governance/generate-dqa-binder"]},
     "wf-10-enterprise-sso-persona-gateway": {"primaryCollection": "agency_settings", "apiEndpoints": ["/api/system/settings"]},
 }
 
@@ -448,7 +448,12 @@ def seed_default_data(db: Database) -> None:
         {"id": "comm-001", "channel": "fax", "direction": "OUTBOUND", "client_id": "c-arthur", "client_name": "Arthur Kowalski", "sender": "Nurse Rachel Medical Records", "recipient": "Dr. Robert Chen, MD (414-555-7021)", "subject": "CMS-485 Plan of Care Signature Request", "body": "Please review and sign enclosed CMS-485 certification for Arthur Kowalski.", "metadata": {"pages": 2, "transmission": "SUCCESS"}, "status": "DELIVERED", "created_at": now},
         {"id": "comm-002", "channel": "sms", "direction": "OUTBOUND", "client_id": "c-arthur", "client_name": "Arthur Kowalski", "sender": "Nurse Rachel Care Team", "recipient": "(414) 555-0184", "subject": "Visit Reminder", "body": "Good morning Arthur! Your PCW Dana Whitfield is scheduled to arrive at 8:00 AM.", "metadata": {"sid": "SM88410291"}, "status": "DELIVERED", "created_at": now},
         {"id": "comm-003", "channel": "messaging", "direction": "INTERNAL", "client_id": "c-arthur", "client_name": "Arthur Kowalski", "sender": "Patricia Nolan, RN", "recipient": "Dana Whitfield, PCW", "subject": "Arthur Eliquis Protocol Confirmation", "body": "Hi Dana, please ensure you check Arthur's morning vitals and report any bruising.", "metadata": {"thread": "th-arthur-care"}, "status": "DELIVERED", "created_at": now},
+        {"id": "comm-004", "channel": "email", "direction": "OUTBOUND", "client_id": "c-arthur", "client_name": "Arthur Kowalski", "sender": "Lakeshore Health Portal <care@lakeshorehealth.org>", "recipient": "Dr. Robert Chen, MD <dr.chen@aurora.org>", "subject": "30-Day F2F Follow-Up Packet", "body": "Attached is the verified F-11018 and CMS-485 certification packet for Arthur Kowalski.", "metadata": {"tls_encrypted": True}, "status": "DELIVERED", "created_at": now},
+        {"id": "comm-005", "channel": "voice", "direction": "OUTBOUND", "client_id": "c-ellie", "client_name": "Eleanor Jenkins", "sender": "Lakeshore Automated Voice Dispatch", "recipient": "Sarah Jenkins ((414) 555-0119)", "subject": "60-Day RN Supervisory Visit Confirmation", "body": "VoIP call completed with Sarah Jenkins confirming Friday 10:00 AM RN visit. Duration: 2 min 44 sec.", "metadata": {"duration_seconds": 164, "codec": "Opus", "quality": "HD"}, "status": "COMPLETED", "created_at": now},
+        {"id": "comm-006", "channel": "video", "direction": "OUTBOUND", "client_id": "c-arthur", "client_name": "Arthur Kowalski", "sender": "Patricia Nolan, RN, BSN", "recipient": "Arthur Kowalski (Caregiver Present)", "subject": "60-Day RN Supervisory Telehealth Exam (DHS 105.17)", "body": "HIPAA WebRTC room provisioned for supervisory review & ambient scribe capture.", "metadata": {"room_id": "telehealth-c-arthur-0900", "session_url": "https://telehealth.nurserachel.com/room/telehealth-c-arthur-0900"}, "status": "READY", "created_at": now},
     ])
+
+    seed_forms_and_licensure(db, now)
 
     _upsert_many(db, "governance_audits", [
         {
@@ -473,6 +478,54 @@ def seed_default_data(db: Database) -> None:
     ])
 
 
+def seed_forms_and_licensure(db: Database, now: str | None = None) -> None:
+    """Idempotently seed baseline sealed forms and RN licensure verification records."""
+    ts = now or _now()
+    if db["forms"].count_documents({}) == 0:
+        _upsert_many(db, "forms", [
+            {
+                "id": "form-f11018-arthur", "form_number": "F-11018",
+                "title": "Prior Authorization Request Form (PA/RF)",
+                "authority": "Wisconsin DHS / ForwardHealth", "category": "Prior Authorization",
+                "client_id": "c-arthur", "client_name": "Arthur Kowalski",
+                "status": "Sealed", "file_path": "/api/forms/render-live?form_id=F-11018&client_id=c-arthur",
+                "data": {"member_name": "Arthur Kowalski", "medicaid_id": "4490112940", "authorized_units": 160, "weekly_hours": 40.0},
+                "sha256_seal": "0x11018b8f74a12ec801ab", "signed_by": "Patricia Nolan, RN, BSN",
+                "signed_at": ts, "created_at": ts,
+            },
+            {
+                "id": "form-cms485-arthur", "form_number": "CMS-485",
+                "title": "Home Health Certification and Plan of Care",
+                "authority": "Centers for Medicare & Medicaid Services (CMS)", "category": "Federal CMS",
+                "client_id": "c-arthur", "client_name": "Arthur Kowalski",
+                "status": "Sealed", "file_path": "/api/forms/render-live?form_id=CMS-485&client_id=c-arthur",
+                "data": {"member_name": "Arthur Kowalski", "medicaid_id": "4490112940", "physician": "Dr. Robert Chen, MD"},
+                "sha256_seal": "0x485f81e01a08332a09cd", "signed_by": "Dr. Robert Chen, MD",
+                "signed_at": ts, "created_at": ts,
+            },
+        ])
+    if db["license_verifications"].count_documents({}) == 0:
+        _upsert_many(db, "license_verifications", [
+            {
+                "id": "lic-patricia-wi-rn", "staff_id": "staff-patricia",
+                "staff_name": "Patricia Nolan, RN, BSN", "license_type": "RN",
+                "license_number": "94812-30", "license_state": "WI",
+                "verification_source": "MANUAL_QUICKCONFIRM_OR_STATE_BOARD",
+                "verified_by": "Marcus Vance (QA Officer)", "status": "ACTIVE",
+                "expiration_date": "2028-02-28", "source_url": "https://www.nursys.com/",
+                "notes": "Verified active Wisconsin RN license with zero discipline flags.",
+                "verified_at": ts, "created_at": ts,
+            },
+        ])
+    for comm in [
+        {"id": "comm-004", "channel": "email", "direction": "OUTBOUND", "client_id": "c-arthur", "client_name": "Arthur Kowalski", "sender": "Lakeshore Health Portal <care@lakeshorehealth.org>", "recipient": "Dr. Robert Chen, MD <dr.chen@aurora.org>", "subject": "30-Day F2F Follow-Up Packet", "body": "Attached is the verified F-11018 and CMS-485 certification packet for Arthur Kowalski.", "metadata": {"tls_encrypted": True}, "status": "DELIVERED", "created_at": ts},
+        {"id": "comm-005", "channel": "voice", "direction": "OUTBOUND", "client_id": "c-ellie", "client_name": "Eleanor Jenkins", "sender": "Lakeshore Automated Voice Dispatch", "recipient": "Sarah Jenkins ((414) 555-0119)", "subject": "60-Day RN Supervisory Visit Confirmation", "body": "VoIP call completed with Sarah Jenkins confirming Friday 10:00 AM RN visit. Duration: 2 min 44 sec.", "metadata": {"duration_seconds": 164, "codec": "Opus", "quality": "HD"}, "status": "COMPLETED", "created_at": ts},
+        {"id": "comm-006", "channel": "video", "direction": "OUTBOUND", "client_id": "c-arthur", "client_name": "Arthur Kowalski", "sender": "Patricia Nolan, RN, BSN", "recipient": "Arthur Kowalski (Caregiver Present)", "subject": "60-Day RN Supervisory Telehealth Exam (DHS 105.17)", "body": "HIPAA WebRTC room provisioned for supervisory review & ambient scribe capture.", "metadata": {"room_id": "telehealth-c-arthur-0900", "session_url": "https://telehealth.nurserachel.com/room/telehealth-c-arthur-0900"}, "status": "READY", "created_at": ts},
+    ]:
+        if db["communications"].count_documents({"channel": comm["channel"]}) == 0:
+            db["communications"].replace_one({"id": comm["id"]}, comm, upsert=True)
+
+
 def seed_agency_settings(db: Database) -> None:
     """Seed the default Lakeshore Health Services configuration document."""
     doc = {
@@ -481,6 +534,8 @@ def seed_agency_settings(db: Database) -> None:
         "agency_code": "WI-PCA-44910",
         "medicaid_provider_no": "1000849100",
         "npi": "1942008811",
+        "phone": "(414) 555-0140",
+        "fax": "(414) 555-0180",
         "supervising_rn": "Patricia Nolan, RN, BSN · #94812-30",
         "address": "789 N Water St, Suite 400, Milwaukee, WI 53202",
         "sandata_endpoint": "https://api.sandata.com/interfaces/intake/visits/rest/api/v1.1",

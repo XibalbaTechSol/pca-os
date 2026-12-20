@@ -35,28 +35,35 @@ const MIME_TYPES = {
   ".ttf": "font/ttf",
 };
 
+const WEB_PORT = Number(process.env.PCA_WEB_PORT || 7000);
+const API_PORT = Number(process.env.NURSE_RACHEL_API_PORT || 7005);
+
 const APPS_CONFIG = [
-  { port: 7000, defaultFile: "index.html", title: "Personal Care Agency OS Platform Hub & Unified Router" },
+  { port: WEB_PORT, defaultFile: "index.html", title: "Personal Care Agency OS Platform Hub & Unified Router" },
   { port: 7001, defaultFile: "desktop-os.html", title: "Agency Desktop Cloud OS" },
   { port: 7002, defaultFile: "rn-mobile.html", title: "RN Field Companion Mobile App" },
   { port: 7003, defaultFile: "pcw-mobile.html", title: "PCW Field & Job Portal Mobile App" },
   { port: 7004, defaultFile: "client-mobile.html", title: "Client & Family Care Portal Mobile App" },
 ];
 
-/** Clean path routes supported on unified port (:7000) or any application port */
+/** Clean path routes supported on unified port or any application port */
 const ROUTE_MAP = {
   "/agency": "desktop-os.html",
   "/rn": "rn-mobile.html",
   "/pcw": "pcw-mobile.html",
   "/client": "client-mobile.html",
   "/hub": "index.html",
-  "/dark": "stitch-clinical-dark/index.html",
-  "/clinical-dark": "stitch-clinical-dark/index.html",
 };
 
-/** Proxy /api/* requests to FastAPI modular backend daemon (Port 7005) */
+/** Routes that redirect (preserving query string) so relative asset paths resolve cleanly */
+const REDIRECT_MAP = {
+  "/dark": "/stitch-clinical-dark/",
+  "/clinical-dark": "/stitch-clinical-dark/",
+};
+
+/** Proxy /api/* requests to FastAPI modular backend daemon (configurable via NURSE_RACHEL_API_PORT) */
 function proxyToBackend(req, res) {
-  const backendPort = process.env.NURSE_RACHEL_API_PORT || 7005;
+  const backendPort = API_PORT;
   const options = {
     hostname: "127.0.0.1",
     port: backendPort,
@@ -103,14 +110,27 @@ function createServerForApp({ port, defaultFile, title }) {
       const parsedUrl = new URL(req.url, `http://localhost:${port}`);
       let reqPath = decodeURIComponent(parsedUrl.pathname);
 
+      // Serve sharp obsidian favicon inline so browser never logs /favicon.ico 404
+      if (reqPath === "/favicon.ico") {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" fill="#080B0F" stroke="#38BDF8" stroke-width="2"/><text x="16" y="21" font-family="monospace" font-size="14" font-weight="700" fill="#38BDF8" text-anchor="middle">RX</text></svg>`;
+        res.writeHead(200, { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=86400" });
+        res.end(svg);
+        return;
+      }
+
       // Proxy API requests directly to modular FastAPI backend daemon
       if (reqPath.startsWith("/api/")) {
         proxyToBackend(req, res);
         return;
       }
 
-      // Check clean unified routes first (e.g. /agency -> desktop-os.html)
+      // Check clean unified routes & redirects first
       const cleanPath = reqPath.replace(/\/+$/, "");
+      if (REDIRECT_MAP[cleanPath]) {
+        res.writeHead(302, { Location: `${REDIRECT_MAP[cleanPath]}${parsedUrl.search || ""}` });
+        res.end();
+        return;
+      }
       if (ROUTE_MAP[cleanPath]) {
         reqPath = `/${ROUTE_MAP[cleanPath]}`;
       } else if (reqPath === "/" || reqPath === "") {
@@ -183,8 +203,8 @@ export async function startAllServers() {
     servers.push(s);
   }
 
-  // Check and spawn FastAPI backend daemon on Port 7005 if needed
-  const backendPort = 7005;
+  // Check and spawn FastAPI backend daemon on configured API_PORT if needed
+  const backendPort = API_PORT;
   try {
     const isUp = await new Promise((res) => {
       const ping = http.get(`http://127.0.0.1:${backendPort}/api/health`, () => res(true));
@@ -208,11 +228,11 @@ export async function startAllServers() {
 
   console.log("---------------------------------------------------------------");
   if (isSinglePort) {
-    console.log("Unified Personal Care Agency OS Server ready on http://127.0.0.1:7000/ !");
+    console.log(`Unified Personal Care Agency OS Server ready on http://127.0.0.1:${WEB_PORT}/ !`);
     console.log("Routes: /hub, /agency, /dark, /clinical-dark, /rn, /pcw, /client");
   } else {
     console.log("All 5 Personal Care Agency OS application servers are active and ready!");
-    console.log("Unified routes also available on http://127.0.0.1:7000/: /hub, /agency, /dark, /clinical-dark, /rn, /pcw, /client");
+    console.log(`Unified routes also available on http://127.0.0.1:${WEB_PORT}/: /hub, /agency, /dark, /clinical-dark, /rn, /pcw, /client`);
   }
   return servers;
 }
