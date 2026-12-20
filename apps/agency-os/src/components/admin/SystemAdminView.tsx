@@ -137,7 +137,7 @@ export default function SystemAdminView() {
         <div className="flex items-center gap-2">
           <span className="flex items-center gap-1.5 border border-[#4fdbc8]/70 bg-[#1d2024] px-2.5 py-1 font-mono text-xs tabular-nums text-[#4fdbc8]">
             <span className="inline-block h-1.5 w-1.5 bg-[#4fdbc8]" />
-            Hermes-HIPAA · AIS 0.98 (GREEN)
+            Nurse Rachel · HIPAA · AIS 0.98 (GREEN)
           </span>
           <button
             type="button"

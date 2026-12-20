@@ -3,7 +3,7 @@
 import pytest
 from datetime import datetime, timezone
 
-from hermes_agency.tools.agency_tools import AgencyTools
+from nurse_rachel_agency.tools.agency_tools import AgencyTools
 from clinical_core.ehr import (
     AdvanceDirectiveType,
     AllergyRecord,

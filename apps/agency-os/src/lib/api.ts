@@ -266,7 +266,7 @@ export const api = {
     message: string;
     client_id?: string;
     view_context?: string;
-    use_hermes?: boolean;
+    use_harness?: boolean;
   }) =>
     request<{
       status: string;

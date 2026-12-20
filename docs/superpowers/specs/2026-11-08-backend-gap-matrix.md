@@ -29,7 +29,7 @@ but the external effect is simulated in-process (no live network/persistence).
 | CRM + caregiver matcher | **EXISTS (logic)** | `clinical_core/crm/{crm_service.py:205, models.py:126}` | Proximity/match logic; not multi-tenant-bound. |
 | Regulatory **RAG** copilot | **EXISTS** | `clinical_core/rag/regulatory_rag.py:188` | Retrieval over WI reg corpus. |
 | Ambient scribe / wound OCR | **SIM** | `models.py:734` ("Simulate or execute… OCR"); `agency_tools.py:602` `IMAGE_DATA_BASE64_SIMULATED` | Pipeline shape present; vision/transcription not executed. |
-| Hermes **Nurse Rachel** agent (agency) | **EXISTS (orchestration)** | `apps/agency/hermes_agency/{bridge.py:37, tools/agency_tools.py:907 LOC}` | Tool orchestration over the above modules. |
+| **Nurse Rachel** harness (agency) | **EXISTS (orchestration)** | `apps/agency/nurse_rachel_agency/{bridge.py:37, tools/agency_tools.py:907 LOC}` | Tool orchestration over the above modules. |
 | **Multi-tenant HTTP API** serving the 4 apps | **MISSING** | — | No FastAPI/service layer exposing the object graph to clients. |
 | **Identity / auth / session** | **MISSING** | — | No federated identity, tenant membership, scoped sessions, rotation/revocation. The per-app sign-in screens (Google Workspace / Okta-SAML / ForwardHealth / passkey SSO in each app's `ssoSpec`) are UI-only mocks — no OAuth/OIDC flow, no token exchange. |
 | **Persistence** (Postgres) beyond the on-device vault | **MISSING** | — | Services operate on in-memory models; no shared DB. |
@@ -58,7 +58,7 @@ flagged **SIM** above.
  │  AuthN/Z: federated identity, tenant-bound membership, short-lived scoped sessions,     │
  │           rotation + revocation, audited issuance        [MISSING — build]              │
  │  Domain services over clinical-core models  [EXISTS: EHR/CRM/RAG/PDF/policy — promote]  │
- │  Agent plane: Hermes "Nurse Rachel" + Shield governor + signed policy pack              │
+ │  Agent plane: Nurse Rachel harness + Shield governor + signed policy pack              │
  │               → Integrity BCC receipts (the "View evidence" link)   [EXISTS — bind]     │
  └───────┬───────────────┬───────────────┬───────────────┬───────────────┬────────────────┘
          │ Postgres       │ Sandata EVV   │ ForwardHealth │ eFax vendor   │ Vision/ASR
@@ -76,7 +76,7 @@ flagged **SIM** above.
    operator bearer tokens.
 4. **Promote integration adapters SIM→real**: Sandata Alt-EVV, ForwardHealth 270/271 +
    837P/999, eFax — swap the simulated bodies for live clients behind the same schemas.
-5. **Agent plane binding**: run Nurse Rachel (Hermes) through the Shield governor + signed
+5. **Agent plane binding**: run Nurse Rachel through the Shield governor + signed
    policy pack, emitting Integrity BCC receipts that back every "Rachel did X" strip.
 6. **Vision/ASR**: wire real ambient scribe (Whisper) + wound OCR behind the existing pipeline shape.
 7. **Offline/edge sync** for the PCW cache and client kiosk against the API.

@@ -185,8 +185,8 @@ export default function CommandStream({ actionHandlers }: CommandStreamProps) {
     setComposerText,
     chatBusy,
     sendChat,
-    useHermes,
-    setUseHermes,
+    useHarness,
+    setUseHarness,
     saveArtifact,
   } = useAgencyStore();
   const bottomRef = useRef<HTMLDivElement | null>(null);
@@ -365,13 +365,13 @@ export default function CommandStream({ actionHandlers }: CommandStreamProps) {
           <label className="flex cursor-pointer items-center gap-2 text-[#88929b]">
             <input
               type="checkbox"
-              checked={useHermes}
-              onChange={(e) => setUseHermes(e.target.checked)}
+              checked={useHarness}
+              onChange={(e) => setUseHarness(e.target.checked)}
               className="accent-[#7bd0ff]"
             />
-            <span>Route via Hermes LLM (fallback: Live OpenUI)</span>
+            <span>Route via Nurse Rachel harness (fallback: Live OpenUI)</span>
           </label>
-          <span className="text-[#88929b]">Zero external egress · Local Hermes-HIPAA inference</span>
+          <span className="text-[#88929b]">Zero external egress · Local Nurse Rachel harness inference</span>
         </div>
       </form>
     </div>

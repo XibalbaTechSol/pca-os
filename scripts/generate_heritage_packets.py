@@ -359,14 +359,8 @@ def build_pcw_onboarding_packet(dest: Path) -> None:
 
 
 def main() -> None:
-    targets = [
-        Path("/mnt/storage/xibalba/Projects/worktrees/personal-care-agency-os/openui-gaia/packages/clinical-core/clinical_core/templates/forms"),
-        Path("/mnt/storage/xibalba/Projects/worktrees/personal-care-agency-os/openui-gaia/prototypes/forms"),
-        Path("/mnt/storage/xibalba/Projects/worktrees/personal-care-agency-os/openui-gaia/docs"),
-        Path("/home/xibalba/Projects/personal-care-agency-os/packages/clinical-core/clinical_core/templates/forms"),
-        Path("/home/xibalba/Projects/personal-care-agency-os/docs"),
-    ]
-    primary = targets[0]
+    repo_root = Path(__file__).resolve().parents[1]
+    primary = repo_root / "packages" / "clinical-core" / "clinical_core" / "templates" / "forms"
     primary.mkdir(parents=True, exist_ok=True)
     client_pdf = primary / "heritage_client_intake_packet.pdf"
     pcw_pdf = primary / "heritage_pcw_onboarding_packet.pdf"

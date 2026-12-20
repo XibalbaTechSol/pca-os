@@ -1,6 +1,6 @@
 # Nurse Rachel Agency Command (Option A)
 
-**Hardened Hermes Administrative Assistant for Personal Care Agency Clinical Staff**
+**Nurse Rachel Administrative Harness for Personal Care Agency Clinical Staff**
 
 ---
 
@@ -8,7 +8,7 @@
 
 While `apps/client` runs on patient kiosks/tablets in the home, `apps/agency` is the agency back-office assistant running on agency infrastructure.
 
-It utilizes a hardened, profile-constrained **Hermes Agent** instance that clinical supervisors and Registered Nurses (RNs) can talk to via:
+It runs the **Nurse Rachel** agent on a custom harness (Integrity Core, Super-Cortex, and Xibalba Shield) that clinical supervisors and Registered Nurses (RNs) can talk to via:
 - Agency Slack channels
 - Secure administrative web portals
 - WhatsApp/SMS clinical alert threads

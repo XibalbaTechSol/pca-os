@@ -39,16 +39,15 @@ htmlcov/
 .env
 .DS_Store
 
-# Raw Stitch mock exports (large binaries; extracted HTML lives in prototypes/mocks/)
-stitch_nurse_rachel_personal_care_agency_platform*.zip
+# TypeScript incremental build state
+*.tsbuildinfo
 # Superpowers SDD workspace (git-ignored scratch)
 .superpowers/
 
-# Nurse Rachel AI's dedicated, hardened Hermes profile (relocated from
-# ~/.hermes/profiles/nurse-rachel into the project root). Contains live
-# credentials, session state, and conversation history (.env, state.db,
-# auth.lock, cron/, sessions/, memories/) -- never commit this directory.
-.hermes-nurse-rachel/
+# Nurse Rachel's dedicated local runtime profile. Contains live credentials,
+# session state, and conversation history (.env, state.db, auth.lock, cron/,
+# sessions/, memories/) -- never commit this directory.
+.*-nurse-rachel/
 
 # Frontend dependencies & env secrets
 node_modules/
