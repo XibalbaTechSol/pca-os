@@ -22,6 +22,7 @@ import {
   VisualPerceptionSnapshot,
   InteractiveDOMNode,
 } from '../services/uiPerceptionEngine';
+import { sendToNurseRachel } from '../services/nurseRachelAgent';
 
 type CopilotViewTab = 'chat' | 'perception_dual';
 
@@ -668,15 +669,43 @@ export const NurseRachelCopilot: React.FC = () => {
     }
 
     // 10. General Conversational / Contextual Assistant Response
+    // Free-form questions go to the live Nurse Rachel agent. Only non-PHI UI
+    // context is attached; clinical records stay behind the agent's tools.
+    const pendingId = `agent_${Date.now()}`;
     setChatMessages((prev) => [
       ...prev,
       {
-        id: `agent_${Date.now()}`,
+        id: pendingId,
         sender: 'agent',
-        text: `I have analyzed your request ("${text}") within the active context of ${context.viewTitle}. You can tap any of the suggested action pills above or ask me specifically to auto-fill form fields, navigate views, or inspect the interface through dual-modality vision & machine telemetry.`,
+        text: 'Nurse Rachel is reviewing your request…',
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       },
     ]);
+
+    let reply: string;
+    try {
+      reply = await sendToNurseRachel(text, {
+        context: { view: context.viewTitle, tab: context.activeTab ?? '' },
+      });
+    } catch (error) {
+      reply = `I could not reach the Nurse Rachel agent: ${
+        error instanceof Error ? error.message : 'unknown error'
+      }`;
+    }
+    setChatMessages((prev) =>
+      prev.map((msg) =>
+        msg.id === pendingId
+          ? {
+              ...msg,
+              text: reply,
+              timestamp: new Date().toLocaleTimeString([], {
+                hour: '2-digit',
+                minute: '2-digit',
+              }),
+            }
+          : msg,
+      ),
+    );
   };
 
   const handleActionClick = (action: SuggestedCopilotAction) => {

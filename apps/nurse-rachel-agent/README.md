@@ -44,6 +44,23 @@ Before you start the app, edit `.env` and:
 Once the local stack is running:
 
 - Open the Playground UI at `http://localhost:3000` to chat with the agent
+  (the port is remapped if 3000 is already taken - check `agentengine dev status`)
+
+### Chatting from the PCA-OS web app
+
+`apps/client-web`'s Nurse Rachel copilot (the chat panel) sends free-form
+questions to this agent's invoke API. Start this stack, then the web app:
+
+```bash
+cd apps/client-web && npm run dev
+```
+
+The Vite dev server proxies `/agent-api/*` to the local stack
+(`AGENT_STACK_URL`, default `http://127.0.0.1:3002` - set it to the actual
+playground port). To talk to a deployed agent instead, set
+`VITE_AGENT_INVOKE_URL` to its invoke endpoint. Each browser tab is one agent
+session and the user id is stable per browser, so opening a new tab tests
+long-term memory recall.
 - The playground port is configured in `dev.yaml` under `services.playground.port`
 
 Stop the local stack with:
