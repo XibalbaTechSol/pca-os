@@ -10,6 +10,7 @@ import {
   ClipboardCheck,
   Code2,
   DollarSign,
+  ExternalLink,
   FileSignature,
   FolderOpen,
   HeartPulse,
@@ -20,6 +21,7 @@ import {
   MapPin,
   Maximize2,
   MessageSquare,
+  Palette,
   PanelLeftClose,
   PanelLeftOpen,
   Phone,
@@ -30,6 +32,7 @@ import {
   Smartphone,
   Sparkles,
   Stethoscope,
+  UserRound,
   Users,
   Workflow,
   X,
@@ -86,57 +89,59 @@ const NAV_SECTIONS: Array<{
   }>;
 }> = [
   {
-    heading: "Command",
+    heading: "Clinical & Care",
+    items: [
+      { id: "referral-intake", label: "Referrals & Prior Auth", icon: Users },
+      { id: "pa-copilot", label: "AI Prior Auth Copilot", icon: ClipboardCheck },
+      { id: "workflows", label: "Intake, 60-Day & PCST", icon: Workflow },
+      { id: "care-maximizer", label: "Care Maximizer & 271", icon: Calculator },
+      { id: "ehr", label: "Client Roster", icon: HeartPulse },
+      { id: "clinical", label: "Care Plans & e-MAR", icon: Stethoscope },
+      { id: "chat", label: "Nurse Rachel AI", icon: Sparkles },
+      { id: "pcw-crm", label: "PCW Workforce CRM", icon: Users },
+      { id: "contacts", label: "Contacts Directory", icon: Building2 },
+      { id: "npi", label: "NPI Registry", icon: Stethoscope },
+      { id: "calendar", label: "Nurse Visits Calendar", icon: Calendar },
+      { id: "scheduling", label: "Shift Scheduler & Payroll", icon: CalendarClock },
+      { id: "evv", label: "Sandata EVV Console", icon: MapPin },
+      { id: "portals", label: "Client & Field Portals", icon: Smartphone },
+    ],
+  },
+  {
+    heading: "Communications",
+    items: [
+      { id: "email", label: "Agency Email", icon: Mail },
+      { id: "fax", label: "HIPAA Fax Center", icon: Printer },
+      { id: "voip", label: "Agency VoIP Phone", icon: Phone },
+      { id: "interoffice", label: "Interoffice Team Chat", icon: MessageSquare },
+    ],
+  },
+  {
+    heading: "Operations & Compliance",
     items: [
       { id: "dashboard", label: "Agency Dashboard", icon: LayoutDashboard },
       { id: "generative-ui", label: "Generative UI Studio", icon: Sparkles },
       { id: "integrity-pilot", label: "Integrity Protocol Pilot", icon: ShieldCheck },
       { id: "cortex-telemetry", label: "Cortex Telemetry", icon: Activity },
-    ],
-  },
-  {
-    heading: "Generative Workflows",
-    items: [
-      { id: "workflows", label: "Intake, 60-Day & PCST", icon: Workflow },
-      { id: "referral-intake", label: "Referral, Intake & IA", icon: Users },
-      { id: "pa-copilot", label: "AI Prior Auth Copilot", icon: ClipboardCheck },
-      { id: "chat", label: "Nurse Rachel AI", icon: Sparkles },
-    ],
-  },
-  {
-    heading: "Dedicated Modules",
-    items: [
-      { id: "ehr", label: "Client EHR", icon: HeartPulse },
-      { id: "pcw-crm", label: "PCW Workforce CRM", icon: Users },
-      { id: "contacts", label: "Contacts Directory", icon: Building2 },
-      { id: "npi", label: "NPI Registry", icon: Stethoscope },
-      { id: "email", label: "Agency Email", icon: Mail },
-      { id: "fax", label: "HIPAA Fax Center", icon: Printer },
-      { id: "voip", label: "Agency VoIP Phone", icon: Phone },
-      { id: "interoffice", label: "Interoffice Team Chat", icon: MessageSquare },
-      { id: "files", label: "Client & PCW Files", icon: FolderOpen },
-      { id: "forms", label: "ForwardHealth Forms & PA", icon: ClipboardCheck },
-      { id: "esign", label: "e-Signature & PDFs", icon: FileSignature },
-      { id: "calendar", label: "Nurse Visits Calendar", icon: Calendar },
-      { id: "scheduling", label: "Shift Scheduler & Payroll", icon: CalendarClock },
       { id: "billing", label: "837P Billing & Claims", icon: DollarSign },
       { id: "era-incidents", label: "835 ERA & Incidents", icon: Receipt },
-      { id: "care-maximizer", label: "Care Maximizer & 271", icon: Calculator },
       { id: "audit", label: "Audit & DQA Compliance", icon: ShieldCheck },
       { id: "compliance", label: "Exclusions, RN & ROI", icon: BadgeCheck },
-      { id: "evv", label: "Sandata EVV Console", icon: MapPin },
-      { id: "portals", label: "Client & Field Portals", icon: Smartphone },
-      { id: "clinical", label: "Care Plans Matrix", icon: Stethoscope },
+      { id: "forms", label: "ForwardHealth Forms & PA", icon: ClipboardCheck },
+      { id: "esign", label: "e-Signature & PDFs", icon: FileSignature },
+      { id: "files", label: "Client & PCW Files", icon: FolderOpen },
       { id: "system-admin", label: "System Admin & Logs", icon: Server },
-    ],
-  },
-  {
-    heading: "OpenUI Studio",
-    items: [
       { id: "artifacts", label: "Saved Artifacts", icon: Bookmark },
       { id: "playground", label: "OpenUI Playground", icon: Code2 },
     ],
   },
+];
+
+const THEME_CYCLE: AgencyTheme[] = [
+  "clinical-dark",
+  "clinical-light",
+  "clinical-mint",
+  "clinical-warm",
 ];
 
 export default function App() {
@@ -389,68 +394,47 @@ export default function App() {
             ))}
           </nav>
 
-          {/* Theme Switcher & Session Footer */}
-          <div className="space-y-2 p-3">
-            {!sidebarCollapsed && (
-              <div className="grid grid-cols-4 gap-1">
-                {(
-                  [
-                    { id: "clinical-dark", label: "Dark", dot: "bg-[#0b1117] ring-1 ring-sky-400" },
-                    { id: "clinical-light", label: "Light", dot: "bg-[#f4f7fb] ring-1 ring-sky-600" },
-                    { id: "clinical-mint", label: "Mint", dot: "bg-[#e6f1ed] ring-1 ring-teal-600" },
-                    { id: "clinical-warm", label: "Warm", dot: "bg-[#f7f4ef] ring-1 ring-amber-600" },
-                  ] as Array<{ id: AgencyTheme; label: string; dot: string }>
-                ).map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => setTheme(t.id)}
-                    title={`Switch to ${t.label} clinical theme`}
-                    className={`inline-flex items-center justify-center gap-1 rounded-lg px-1 py-1 text-[10px] font-medium transition ${
-                      theme === t.id
-                        ? "bg-sky-500/20 text-sky-300 ring-1 ring-sky-500/40"
-                        : "bg-zinc-900 text-zinc-400 hover:text-zinc-200"
-                    }`}
-                  >
-                    <span className={`h-2 w-2 shrink-0 rounded-full ${t.dot}`} />
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-            )}
-            <div className="flex items-center gap-2 rounded-xl bg-zinc-900 px-2.5 py-2">
-              <span
-                className={`h-2 w-2 shrink-0 rounded-full ${
-                  backendHealthy === true
-                    ? "bg-emerald-400"
-                    : backendHealthy === false
-                      ? "bg-red-400"
-                      : "bg-amber-400"
-                }`}
-              />
+          {/* Bottom Pinned Dock — single nav, matches the Stitch shell */}
+          <div className="shrink-0 border-t border-[#3e4850] bg-[#191c20]">
+            <a
+              href="/"
+              className="flex w-full items-center justify-between border-b border-[#3e4850] px-4 py-2 text-xs text-[#7bd0ff] transition-colors hover:bg-[#272a2f]"
+            >
+              {!sidebarCollapsed && <span className="truncate font-mono">Switch App · Agency Desktop :7001</span>}
+              <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+            </a>
+            <div className="flex items-center gap-2.5 px-4 py-2.5">
+              <UserRound className="h-4 w-4 shrink-0 text-[#4fdbc8]" />
               {!sidebarCollapsed && (
-                <div className="flex min-w-0 flex-1 items-center justify-between gap-1">
-                  <span className="truncate text-[11px] text-zinc-400">
-                    {backendHealthy === true
-                      ? `${authUser.name.split(",")[0]} (${authUser.role})`
-                      : backendHealthy === false
-                        ? "Backend Offline"
-                        : "Connecting..."}
-                  </span>
-                  <div className="flex items-center gap-1">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5">
+                    <span
+                      className={`h-2 w-2 shrink-0 ${
+                        backendHealthy === true
+                          ? "bg-emerald-400"
+                          : backendHealthy === false
+                            ? "bg-red-400"
+                            : "bg-amber-400"
+                      }`}
+                    />
+                    <span className="truncate text-xs font-medium text-[#e1e2e8]">
+                      {authUser?.name ?? "Patricia Nolan, RN, BSN"} · {authUser?.role ?? "Supervising RN"}
+                    </span>
+                  </div>
+                  <div className="mt-1 flex items-center gap-1">
                     <button
                       type="button"
                       onClick={() => setAuthModalOpen(true)}
                       title="Switch Role / Sign In"
-                      className="rounded bg-zinc-800 px-1.5 py-0.5 text-[9px] text-sky-300 hover:bg-zinc-700"
+                      className="border border-[#3e4850] px-1.5 py-0.5 font-mono text-[9px] text-[#7bd0ff] hover:bg-[#272a2f]"
                     >
-                      Role
+                      ROLE
                     </button>
                     <button
                       type="button"
                       onClick={() => setSessionLocked(true)}
                       title="Lock HIPAA Session"
-                      className="rounded bg-zinc-800 p-1 text-amber-400 hover:bg-zinc-700"
+                      className="border border-[#3e4850] p-1 text-amber-400 hover:bg-[#272a2f]"
                     >
                       <Lock className="h-3 w-3" />
                     </button>
@@ -458,9 +442,19 @@ export default function App() {
                       type="button"
                       onClick={() => void handleSignOut()}
                       title="Sign Out"
-                      className="rounded bg-zinc-800 p-1 text-rose-400 hover:bg-zinc-700"
+                      className="border border-[#3e4850] p-1 text-rose-400 hover:bg-[#272a2f]"
                     >
                       <LogOut className="h-3 w-3" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setTheme(THEME_CYCLE[(THEME_CYCLE.indexOf(theme) + 1) % THEME_CYCLE.length])
+                      }
+                      title="Cycle clinical theme"
+                      className="ml-auto border border-[#3e4850] p-1 text-[#88929b] hover:bg-[#272a2f] hover:text-[#e1e2e8]"
+                    >
+                      <Palette className="h-3 w-3" />
                     </button>
                   </div>
                 </div>
