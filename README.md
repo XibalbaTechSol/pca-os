@@ -321,6 +321,15 @@ apps/client/tests/test_nurse_rachel.py ...................               [100%]
 ============================== 57 passed in 0.97s ==============================
 ```
 
+### Nurse Rachel Agent (Atlas Agent Engine)
+`apps/nurse-rachel-agent` is the single conversational Nurse Rachel agent: agency administration, the operating RN, and caregiver/client flows in one LangGraph agent on the Atlas Agent Engine. It reuses `clinical-core` for clinical models and exposes the agency tools alongside care-plan authorization and Medicaid claim records in MongoDB, all gated by the signed `nurse-rachel-wi-medicaid` Shield pack.
+
+```bash
+cd apps/nurse-rachel-agent
+agentengine dev up          # local stack (playground at http://localhost:3000)
+```
+Deployment: `agentengine build && agentengine deploy` for the Agent Engine console, or the Render blueprint in `apps/nurse-rachel-agent/render.yaml`.
+
 ### Building the Web Client Application
 ```bash
 cd apps/client-web
