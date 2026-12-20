@@ -6,6 +6,10 @@
 services:
   playground:
     port: 3000
+  # Use the MongoDB deployment from MONGODB_URI (Atlas) instead of a local
+  # atlas-local container, so memory and app data live in Atlas.
+  mongodb:
+    local: false
   # oe:
   #   port: 8000  # Orchestration Engine HTTP API.
   # aer:

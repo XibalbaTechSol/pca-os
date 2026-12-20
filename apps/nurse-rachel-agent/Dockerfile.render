@@ -31,9 +31,10 @@ COPY apps/nurse-rachel-agent ./apps/nurse-rachel-agent
 
 WORKDIR /app/apps/nurse-rachel-agent
 
-# Install exactly the locked environment. uv.lock is committed for this
-# deployment image (the template ignores it for local dev).
-RUN uv sync --frozen --no-dev
+# Install the agent environment. No lockfile is committed (the template
+# gitignores uv.lock and the platform resolves its own pinned versions), so
+# this resolves at image build time.
+RUN uv sync --no-dev
 
 # RUNNER_MODE (aer|tool) selects which runtime role this container serves.
 ENV RUNNER_MODE=aer
