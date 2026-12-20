@@ -5,35 +5,49 @@ import { getOSState, updateOSState, DEFAULT_AGENCY_PROFILE, DEFAULT_MODULE_CONFI
 import { showToast } from "../api-client.js";
 
 export const ALL_OPERATIONAL_MODULES = [
-  // Clinical & Care
-  { id: "referrals", label: "Referrals & Intake", category: "Clinical & Care", icon: "doc", description: "Referral intake pipeline, physician F2F tracking, and ForwardHealth prior authorization." },
-  { id: "care-maximizer", label: "Care Maximizer", category: "Clinical & Care", icon: "spark", description: "AI-driven care authorization, schedule optimization, and § DHS 107.112 plan compliance." },
-  { id: "pcst-gateway", label: "PCST Gateway", category: "Clinical & Care", icon: "route", description: "Wisconsin Personal Care Screening Tool (F-11133) and inter-agency transfers under § DHS 105.17." },
-  { id: "forms-manager", label: "State Forms Repository", category: "Clinical & Care", icon: "doc", description: "Fillable AcroForm Studio (10 State/CMS forms) with /NeedAppearances and cryptographic sealing." },
-  { id: "ehr", label: "Clinical EHR Chart", category: "Clinical & Care", icon: "vitals", description: "Longitudinal patient chart, ICD-10 diagnoses, e-MAR medications with high-risk alerts." },
-  { id: "crm", label: "Client CRM", category: "Clinical & Care", icon: "user", description: "Wisconsin Medicaid Title XIX client directory, real-time X12 271 eligibility, and care teams." },
-  { id: "vault", label: "Document Vault", category: "Clinical & Care", icon: "lock", description: "SHA-256 Merkle root sealed clinical files, signed PDFs, and tamper-evident audit ledger." },
-  { id: "roi-esign", label: "ROI & E-Sign", category: "Clinical & Care", icon: "signature", description: "ForwardHealth F-11018/F-11133 prior authorization e-signatures and SMS client dispatches." },
-  { id: "contacts", label: "Contacts Directory", category: "Clinical & Care", icon: "users", description: "Clinical rolodex, multi-disciplinary care circles, contact linking, and custom labels." },
-  { id: "nurse-rachel-ai", label: "Nurse Rachel AI", category: "Clinical & Care", icon: "spark", description: "Chat with Nurse Rachel, the AI clinical assistant, backed by the local Hermes agent (no tool access)." },
+  // Clinical Care
+  { id: "nurse-rachel-ai", label: "Nurse Rachel AI", category: "Clinical Care", icon: "spark", description: "Persistent MongoDB-backed Nurse Rachel agents across clinical, compliance, and client portal scopes." },
+  { id: "ehr", label: "Clinical EHR Chart", category: "Clinical Care", icon: "vitals", description: "Longitudinal patient chart, ICD-10 diagnoses, e-MAR medications with high-risk alerts." },
+  { id: "emar", label: "e-MAR Registry", category: "Clinical Care", icon: "pill", description: "Electronic medication administration records, PRN outcomes, and anticoagulant alerts." },
+  { id: "assessments", label: "Assessments & Protocols", category: "Clinical Care", icon: "clipboard", description: "Clinical evaluations, care plans, and nursing protocol workflows." },
+  { id: "data-collection", label: "Data Collection", category: "Clinical Care", icon: "check", description: "Structured ADL task collection and daily clinical observations." },
+  { id: "graphs", label: "Clinical Graphs", category: "Clinical Care", icon: "chart", description: "Longitudinal clinical metrics, outcomes, and trend visualizations." },
 
-  // Communications Suite
+  // Scheduling & Intake
+  { id: "calendar", label: "Calendar & Sessions", category: "Scheduling & Intake", icon: "calendar", description: "Shift scheduling, RN visit calendars, and caregiver assignments." },
+  { id: "referrals", label: "Referrals & Intake", category: "Scheduling & Intake", icon: "doc", description: "Referral intake pipeline, physician F2F tracking, and ForwardHealth prior authorization." },
+  { id: "crm", label: "Client CRM", category: "Scheduling & Intake", icon: "user", description: "Wisconsin Medicaid Title XIX client directory, real-time X12 271 eligibility, and care teams." },
+  { id: "contacts", label: "Contacts Directory", category: "Scheduling & Intake", icon: "users", description: "Clinical rolodex, multi-disciplinary care circles, contact linking, and MongoDB Atlas sync." },
+  { id: "care-maximizer", label: "Care Maximizer", category: "Scheduling & Intake", icon: "spark", description: "AI-driven care authorization, schedule optimization, and § DHS 107.112 plan compliance." },
+
+  // Forms & Records
+  { id: "pcst-gateway", label: "PCST Gateway", category: "Forms & Records", icon: "route", description: "Wisconsin Personal Care Screening Tool (F-11133) and inter-agency transfers under § DHS 105.17." },
+  { id: "forms-manager", label: "State Forms Repository", category: "Forms & Records", icon: "doc", description: "Fillable AcroForm Studio (10 State/CMS forms) with /NeedAppearances and cryptographic sealing." },
+  { id: "roi-esign", label: "ROI & E-Sign", category: "Forms & Records", icon: "signature", description: "ForwardHealth F-11018/F-11133 prior authorization e-signatures and SMS client dispatches." },
+  { id: "vault", label: "Document Vault", category: "Forms & Records", icon: "lock", description: "SHA-256 Merkle root sealed clinical files, signed PDFs, and tamper-evident audit ledger." },
+
+  // Communications
+  { id: "video", label: "Video Telehealth", category: "Communications", icon: "video", description: "Supervisory RN consults, remote wound assessments, and multi-party family conferences." },
+  { id: "messaging", label: "Field Messaging", category: "Communications", icon: "chat", description: "2-way SMS dispatch with PCW field staff, care circle updates, and MongoDB Atlas persistence." },
   { id: "fax", label: "SRFax Cloud Center", category: "Communications", icon: "printer", description: "T.38 HIPAA cloud faxing, physician order signatures, ADRC packets, and automated OCR." },
   { id: "email", label: "HIPAA Encrypted Email", category: "Communications", icon: "mail", description: "Direct secure messaging with ADRC case managers, payers, and physician clinics." },
   { id: "voice", label: "Voice & Voicemail", category: "Communications", icon: "phone", description: "WebRTC clinical dialer, automated voicemail transcription, and configurable SIP trunking." },
-  { id: "video", label: "Video Telehealth", category: "Communications", icon: "video", description: "Supervisory RN consults, remote wound assessments, and multi-party family conferences." },
-  { id: "messaging", label: "Field Messaging", category: "Communications", icon: "chat", description: "2-way SMS dispatch with PCW field staff, care circle updates, and client arrival alerts." },
 
-  // Operations & Compliance
-  { id: "billing", label: "Billing & Claims", category: "Operations & Compliance", icon: "dollar", description: "Real X12 837P claims built from completed EVV visits, scrubbing, and Claim.MD submission." },
-  { id: "eligibility", label: "Eligibility", category: "Operations & Compliance", icon: "shield", description: "Real-time X12 270/271 Medicaid eligibility verification via Claim.MD." },
-  { id: "evv", label: "Sandata Alt-EVV", category: "Operations & Compliance", icon: "clock", description: "Real-time Sandata Alt-EVV v3.4 mTLS sync, 64-ft geofencing audits, and ADL variance checks." },
-  { id: "npi-registry", label: "NPI Registry", category: "Operations & Compliance", icon: "users", description: "CMS NPPES National Provider Directory, Luhn verification, and 1-click provider auto-fill." },
-  { id: "licensure", label: "License Verification", category: "Operations & Compliance", icon: "shield", description: "Embedded Wisconsin DSPS license lookup (license.wi.gov) plus a manual RN/LPN verification log." },
-  { id: "claims-documents", label: "Claim Forms & XML", category: "Operations & Compliance", icon: "doc", description: "Real X12 837P claims, X12 270/271 eligibility exchanges, and Claim.MD raw XML acknowledgments." },
-  { id: "background", label: "Caregiver Background", category: "Operations & Compliance", icon: "shield", description: "Wis. Stat. § 50.065 & DHS 12 background checks, BID Form F-82064, and DOJ/FBI clearances." },
-  { id: "hr-security", label: "HR & Credentialing", category: "Operations & Compliance", icon: "award", description: "I-9/W-2 verifications, annual TB screenings, CPR tracking, and Ed25519 device identities." },
-  { id: "governance", label: "Statutory RAG", category: "Operations & Compliance", icon: "book", description: "Hermes-HIPAA governance harness, Wisconsin Administrative Code RAG, and audit defense." },
+  // Billing & EVV
+  { id: "evv", label: "Sandata Alt-EVV", category: "Billing & EVV", icon: "clock", description: "Real-time Sandata Alt-EVV v3.4 sync, geofencing audits, and ADL variance checks." },
+  { id: "billing", label: "Billing & Claims", category: "Billing & EVV", icon: "dollar", description: "Real X12 837P claims built from completed EVV visits, scrubbing, and Claim.MD submission." },
+  { id: "eligibility", label: "Eligibility", category: "Billing & EVV", icon: "shield", description: "Real-time X12 270/271 Medicaid eligibility verification via Claim.MD." },
+  { id: "claims-documents", label: "Claim Forms & XML", category: "Billing & EVV", icon: "doc", description: "Real X12 837P claims, X12 270/271 eligibility exchanges, and Claim.MD raw XML acknowledgments." },
+  { id: "payroll", label: "Payroll & Timesheets", category: "Billing & EVV", icon: "dollar", description: "Caregiver timekeeping, overtime thresholds, and payroll exports." },
+
+  // Quality & Compliance
+  { id: "supervision-qa", label: "Supervision & QA", category: "Quality & Compliance", icon: "shield", description: "60-day RN supervisory visits, QA reviews, and care plan checks." },
+  { id: "incident-reporting", label: "Incident Reporting", category: "Quality & Compliance", icon: "alert", description: "Clinical variance escalation, falls, and regulatory incident logs." },
+  { id: "governance", label: "Statutory RAG", category: "Quality & Compliance", icon: "book", description: "Hermes-HIPAA governance harness, Wisconsin Administrative Code RAG, and audit defense." },
+  { id: "background", label: "Caregiver Background", category: "Quality & Compliance", icon: "shield", description: "Wis. Stat. § 50.065 & DHS 12 background checks, BID Form F-82064, and DOJ/FBI clearances." },
+  { id: "hr-security", label: "HR & Credentialing", category: "Quality & Compliance", icon: "award", description: "I-9/W-2 verifications, annual TB screenings, CPR tracking, and Ed25519 device identities." },
+  { id: "licensure", label: "License Verification", category: "Quality & Compliance", icon: "shield", description: "Embedded Wisconsin DSPS license lookup (license.wi.gov) plus a manual RN/LPN verification log." },
+  { id: "npi-registry", label: "NPI Registry", category: "Quality & Compliance", icon: "users", description: "CMS NPPES National Provider Directory, Luhn verification, and 1-click provider auto-fill." },
 ];
 
 function getStoredModuleIds() {
@@ -54,7 +68,7 @@ export default {
   shortLabel: "Module config, agency credentials & preferences",
   icon: "settings",
   badge: "System",
-  category: "Operations & Compliance",
+  category: "System",
 
   render(container, ctx = {}) {
     const self = this;
@@ -101,14 +115,14 @@ export default {
     container.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:16px;width:100%;max-width:1440px;margin:0 auto">
         <!-- HEADER BANNER -->
-        <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9);border-top:4px solid #5e81ac">
+        <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0);border-top:4px solid #1570EF">
           <div class="row between" style="flex-wrap:wrap;gap:12px;align-items:center">
             <div>
               <span class="badge-ai">${icon("settings")} Agency OS Configuration · Central Integration Suite</span>
-              <h2 style="margin:4px 0 2px;font-size:1.3rem;color:var(--nord0,#2e3440)">
+              <h2 style="margin:4px 0 2px;font-size:1.3rem;color:var(--nord0,#101828)">
                 Agency System Preferences &amp; Integration Settings
               </h2>
-              <p class="muted" style="margin:0;font-size:.8rem;color:var(--nord3,#4c566a);max-width:920px">
+              <p class="muted" style="margin:0;font-size:.8rem;color:var(--nord3,#667085);max-width:920px">
                 Configure <strong>Agency Profile</strong> (auto-populates all 10 State/CMS forms), <strong>Wisconsin PCST Gateway</strong>, <strong>Forms Manager</strong>, <strong>Care Maximizer</strong>, <strong>Billing EDI 837P</strong>, <strong>Sandata EVV</strong>, <strong>SRFax Cloud</strong>, <strong>HIPAA SMTP</strong>, and <strong>WebRTC VoIP</strong>.
               </p>
             </div>
@@ -215,11 +229,30 @@ export default {
           </div>
         </nord-card>
 
+        <!-- LIVE PRODUCTION BACKEND: MONGODB ATLAS & AGENT ENGINE -->
+        <nord-card padding="m" id="settings-prod-health-card" style="background:#FFFFFF;border:1px solid #EAECF0">
+          <div class="row between" style="flex-wrap:wrap;gap:10px;align-items:center">
+            <div>
+              <div class="row" style="gap:8px;align-items:center">
+                <strong style="font-size:0.95rem;color:#101828">Production Backend · MongoDB Atlas &amp; Nurse Rachel Agents</strong>
+                <nord-badge variant="neutral" id="prod-health-badge">Checking...</nord-badge>
+              </div>
+              <p class="muted" id="prod-health-detail" style="margin:4px 0 0;font-size:0.76rem;color:#475467">
+                Querying <code>/api/system/health</code>, <code>/api/system/stats</code>, and <code>/api/agents</code>...
+              </p>
+            </div>
+            <button type="button" id="btn-refresh-prod-health" style="padding:6px 12px;border-radius:8px;border:1px solid #D0D5DD;background:#FFFFFF;color:#344054;font-size:0.74rem;font-weight:600;cursor:pointer">
+              ${icon("refresh")}&nbsp;Refresh Health
+            </button>
+          </div>
+          <div id="prod-health-metrics" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;margin-top:12px"></div>
+        </nord-card>
+
         <!-- =================================================================== -->
         <!-- SUB-TAB 1: AGENCY PROFILE & PROVIDER IDENTIFIERS (AUTOPOLATE FORMS) -->
         <!-- =================================================================== -->
         ${activeSubTab === "agency" ? `
-          <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
+          <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0)">
             <div class="row between" style="border-bottom:1px solid #e2e8f0;padding-bottom:12px;margin-bottom:14px">
               <div>
                 <h3 style="margin:0 0 4px;font-size:1.1rem;color:#0f172a;display:flex;align-items:center;gap:8px">
@@ -330,7 +363,7 @@ export default {
         <!-- SUB-TAB 2: WISCONSIN PCST GATEWAY CONFIGURATION                     -->
         <!-- =================================================================== -->
         ${activeSubTab === "pcst" ? `
-          <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
+          <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0)">
             <div class="row between" style="border-bottom:1px solid #e2e8f0;padding-bottom:12px;margin-bottom:14px">
               <div>
                 <h3 style="margin:0 0 4px;font-size:1.1rem;color:#0f172a;display:flex;align-items:center;gap:8px">
@@ -405,7 +438,7 @@ export default {
         <!-- SUB-TAB 3: STATE FORMS REPOSITORY & ACROFORM STUDIO                -->
         <!-- =================================================================== -->
         ${activeSubTab === "forms-manager" ? `
-          <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
+          <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0)">
             <div class="row between" style="border-bottom:1px solid #e2e8f0;padding-bottom:12px;margin-bottom:14px">
               <div>
                 <h3 style="margin:0 0 4px;font-size:1.1rem;color:#0f172a;display:flex;align-items:center;gap:8px">
@@ -462,7 +495,7 @@ export default {
         <!-- SUB-TAB 4: CARE MAXIMIZER AI SETTINGS                               -->
         <!-- =================================================================== -->
         ${activeSubTab === "care-maximizer" ? `
-          <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
+          <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0)">
             <div class="row between" style="border-bottom:1px solid #e2e8f0;padding-bottom:12px;margin-bottom:14px">
               <div>
                 <h3 style="margin:0 0 4px;font-size:1.1rem;color:#0f172a;display:flex;align-items:center;gap:8px">
@@ -511,7 +544,7 @@ export default {
         <!-- SUB-TAB 5: FORWARDHEALTH CLAIMS & BILLING EDI                       -->
         <!-- =================================================================== -->
         ${activeSubTab === "billing" ? `
-          <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
+          <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0)">
             <div class="row between" style="border-bottom:1px solid #e2e8f0;padding-bottom:12px;margin-bottom:14px">
               <div>
                 <h3 style="margin:0 0 4px;font-size:1.1rem;color:#0f172a;display:flex;align-items:center;gap:8px">
@@ -575,7 +608,7 @@ export default {
         <!-- SUB-TAB 6: SANDATA ALT-EVV & GPS CONFIGURATION                     -->
         <!-- =================================================================== -->
         ${activeSubTab === "evv" ? `
-          <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
+          <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0)">
             <div class="row between" style="border-bottom:1px solid #e2e8f0;padding-bottom:12px;margin-bottom:14px">
               <div>
                 <h3 style="margin:0 0 4px;font-size:1.1rem;color:#0f172a;display:flex;align-items:center;gap:8px">
@@ -630,7 +663,7 @@ export default {
         <!-- SUB-TAB 7: SRFAX HEALTHCARE CLOUD GATEWAY                           -->
         <!-- =================================================================== -->
         ${activeSubTab === "srfax" ? `
-          <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
+          <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0)">
             <div class="row between" style="border-bottom:1px solid #e2e8f0;padding-bottom:12px;margin-bottom:14px">
               <div>
                 <h3 style="margin:0 0 4px;font-size:1.1rem;color:#0f172a;display:flex;align-items:center;gap:8px">
@@ -697,7 +730,7 @@ export default {
         <!-- SUB-TAB 8: HIPAA OUTBOUND SMTP RELAY                                -->
         <!-- =================================================================== -->
         ${activeSubTab === "smtp" ? `
-          <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
+          <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0)">
             <div class="row between" style="border-bottom:1px solid #e2e8f0;padding-bottom:12px;margin-bottom:14px">
               <div>
                 <h3 style="margin:0 0 4px;font-size:1.1rem;color:#0f172a;display:flex;align-items:center;gap:8px">
@@ -776,7 +809,7 @@ export default {
         <!-- SUB-TAB 9: WEBRTC VOIP & SIP TRUNKING                              -->
         <!-- =================================================================== -->
         ${activeSubTab === "voip" ? `
-          <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
+          <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0)">
             <div class="row between" style="border-bottom:1px solid #e2e8f0;padding-bottom:12px;margin-bottom:14px">
               <div>
                 <h3 style="margin:0 0 4px;font-size:1.1rem;color:#0f172a;display:flex;align-items:center;gap:8px">
@@ -846,7 +879,7 @@ export default {
         <!-- SUB-TAB 10: NPI REGISTRY GATEWAY                                    -->
         <!-- =================================================================== -->
         ${activeSubTab === "npi" ? `
-          <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
+          <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0)">
             <div class="row between" style="border-bottom:1px solid #e2e8f0;padding-bottom:12px;margin-bottom:14px">
               <div>
                 <h3 style="margin:0 0 4px;font-size:1.1rem;color:#0f172a;display:flex;align-items:center;gap:8px">
@@ -890,7 +923,7 @@ export default {
         <!-- SUB-TAB 11: NAVIGATION RAIL MODULES VISIBILITY                     -->
         <!-- =================================================================== -->
         ${activeSubTab === "modules" ? `
-          <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
+          <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0)">
             <div class="row between" style="border-bottom:1px solid #e2e8f0;padding-bottom:12px;margin-bottom:14px">
               <div>
                 <h3 style="margin:0 0 4px;font-size:1.1rem;color:#0f172a;display:flex;align-items:center;gap:8px">
@@ -1204,7 +1237,7 @@ export default {
           selected.push(cb.value);
         });
         if (selected.length === 0) {
-          alert("At least one module must remain enabled.");
+          showToast("At least one module must remain enabled.", "warning");
           return;
         }
         localStorage.setItem("nr_enabled_modules", JSON.stringify(selected));
@@ -1214,5 +1247,48 @@ export default {
         }
       };
     }
+
+    // Live Production MongoDB Atlas & Agent Engine health loader
+    async function loadProdHealth() {
+      const badge = container.querySelector("#prod-health-badge");
+      const detail = container.querySelector("#prod-health-detail");
+      const metrics = container.querySelector("#prod-health-metrics");
+      if (!badge || !detail || !metrics) return;
+      try {
+        const [healthRes, statsRes, agentsRes] = await Promise.all([
+          fetch("/api/system/health").then((r) => r.ok ? r.json() : null).catch(() => null),
+          fetch("/api/system/stats").then((r) => r.ok ? r.json() : null).catch(() => null),
+          fetch("/api/agents").then((r) => r.ok ? r.json() : null).catch(() => null),
+        ]);
+        const mongo = healthRes?.mongodb || agentsRes?.mongodb || null;
+        const connected = Boolean(mongo?.connected);
+        badge.setAttribute("variant", connected ? "success" : "warning");
+        badge.textContent = connected ? `Atlas Connected · ${mongo.database || "pca_os_clinical"}` : "API Offline / Fallback";
+        detail.textContent = connected
+          ? `Cluster ${mongo.cluster || "ShieldCloudCluster0"} (MongoDB ${mongo.server_version || "live"}) · Engine memory DB: ${mongo.agent_engine_memory_db || "mdb_memory_nurse_rachel"} · Store DB: ${mongo.agent_engine_store_db || "mdb_store_agent_nurse_rachel_local"}`
+          : "FastAPI backend on :7005 or MongoDB Atlas not reachable — UI running in safe fallback mode.";
+        const kpis = [
+          { k: "Active MongoDB Agents", v: agentsRes?.total ?? mongo?.agents_count ?? "—" },
+          { k: "Persistent Memories", v: mongo?.agent_memories_count ?? "—" },
+          { k: "Atlas Sessions", v: mongo?.agent_sessions_count ?? "—" },
+          { k: "Engine Memory Docs", v: mongo?.agent_engine_memory_docs ?? "—" },
+          { k: "Engine Sessions", v: mongo?.agent_engine_sessions ?? "—" },
+          { k: "Active Clients", v: statsRes?.active_clients ?? "—" },
+        ];
+        metrics.innerHTML = kpis.map((item) => `
+          <div style="border:1px solid #EAECF0;border-radius:10px;padding:10px 12px;background:#F9FAFB">
+            <div style="font-size:0.68rem;font-weight:600;color:#667085;text-transform:uppercase;letter-spacing:0.03em">${item.k}</div>
+            <div style="font-size:1.15rem;font-weight:600;color:#101828;margin-top:2px;font-variant-numeric:tabular-nums">${item.v}</div>
+          </div>
+        `).join("");
+      } catch (err) {
+        badge.setAttribute("variant", "danger");
+        badge.textContent = "Health Check Failed";
+        detail.textContent = err.message || "Unable to fetch backend telemetry.";
+      }
+    }
+    loadProdHealth();
+    const refreshHealthBtn = container.querySelector("#btn-refresh-prod-health");
+    if (refreshHealthBtn) refreshHealthBtn.onclick = () => loadProdHealth();
   },
 };

@@ -433,4 +433,56 @@ def seed_default_data(conn: sqlite3.Connection):
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     """, logs)
 
+    seed_clinical_notes(conn, commit=False)
+
+    conn.commit()
+
+
+def seed_clinical_notes(conn: sqlite3.Connection, commit: bool = True):
+    """Seed clinical_notes independently of seed_default_data, so an
+    already-populated database (clients table non-empty) can still pick up
+    this table the first time it's introduced -- idempotent top-up, not a
+    full reseed. Includes a genuine near-duplicate pair (same PCW, two
+    different clients, three days apart) so the Similarity Report module has
+    a real finding to surface, not a fabricated one."""
+    cur = conn.cursor()
+    notes = [
+        ("note-001", "c-arthur", "Arthur Kowalski", "SOAP", "Dana Whitfield, PCW", "pcw",
+         "Client reports mild stiffness in both knees this morning, no acute pain. Denies dizziness or chest discomfort.",
+         "Ambulated 40 feet with rolling walker, steady gait. BP 132/78 mmHg, HR 74 bpm. Sacral Stage 2 dressing clean, dry, intact.",
+         "Client remains medically stable on current 40 hr/wk personal care plan. Osteoarthritis symptoms consistent with baseline.",
+         "Continue current ADL assistance and wound care protocol. Reassess at next 60-day RN supervisory visit.",
+         "2026-10-28", NOW),
+        ("note-002", "c-ellie", "Eleanor Jenkins", "SOAP", "Dana Whitfield, PCW", "pcw",
+         "Client reports mild stiffness in both knees this morning, no acute pain. Denies dizziness or chest discomfort.",
+         "Ambulated 40 feet with rolling walker, steady gait. BP 132/78 mmHg, HR 74 bpm. Sacral Stage 2 dressing clean, dry, intact.",
+         "Client remains medically stable on current personal care plan. Osteoarthritis symptoms consistent with baseline.",
+         "Continue current ADL assistance and wound care protocol. Reassess at next 60-day RN supervisory visit.",
+         "2026-10-31", NOW),
+        ("note-003", "c-robert", "Robert Thorne", "SOAP", "Patricia Nolan, RN, BSN", "rn",
+         "Client reports improved appetite this week and better sleep since medication adjustment. No new complaints.",
+         "Alert and oriented x4. Lung sounds clear bilaterally. No peripheral edema noted. Gait steady with cane.",
+         "Stable chronic disease management; no acute findings during this 60-day supervisory visit.",
+         "Continue current plan of care. Next supervisory visit due within 60 days per DHS 105.17(2)(b).",
+         "2026-11-02", NOW),
+        ("note-004", "c-maria", "Maria Delgado", "SOAP", "Dana Whitfield, PCW", "pcw",
+         "Client was alert and conversational, expressed excitement about an upcoming family visit this weekend.",
+         "Assisted with shower and dressing, required standby support for balance only. Breakfast fully consumed.",
+         "No clinical concerns identified during this visit; client engagement and mood notably positive.",
+         "Continue routine ADL support. No changes to care plan indicated at this time.",
+         "2026-11-05", NOW),
+        ("note-005", "c-sam", "Samuel Boateng", "SOAP", "Patricia Nolan, RN, BSN", "rn",
+         "Client reports intermittent chest tightness after physical therapy sessions, denies radiation to arm or jaw.",
+         "BP 148/92 mmHg (elevated from baseline), HR 88 bpm. Cardiology follow-up records received and reviewed.",
+         "Possible exertional symptom; blood pressure above target range warrants physician notification.",
+         "Notified Dr. Patel's office; awaiting guidance. Will recheck vitals at next visit and escalate if unresolved.",
+         "2026-11-06", NOW),
+    ]
+    cur.executemany("""
+        INSERT OR REPLACE INTO clinical_notes
+        (id, client_id, client_name, note_type, author_name, author_role,
+         subjective, objective, assessment, plan, visit_date, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    """, notes)
+
     conn.commit()

@@ -21,7 +21,7 @@ export const PCA_DEMO_PERSONAS = [
     credential: "WI RN #94812 · NPI 1841290441",
     did: "did:integrity:68fed1331613937555a59398223e8e87520a87dd",
     initials: "PN",
-    bg: "#5e81ac",
+    bg: "#1570EF",
     badgeText: "Clinical Lead"
   },
   {
@@ -34,7 +34,7 @@ export const PCA_DEMO_PERSONAS = [
     credential: "WI PCW #5502 · Background Checked",
     did: "did:integrity:pcw-leon-portis-771",
     initials: "LP",
-    bg: "#a3be8c",
+    bg: "#027A48",
     badgeText: "8-Min EVV"
   },
   {
@@ -47,7 +47,7 @@ export const PCA_DEMO_PERSONAS = [
     credential: "MID #4490112940 · CMS-485 Signer",
     did: "did:integrity:client-arthur-kowalski-940",
     initials: "AK",
-    bg: "#ebcb8b",
+    bg: "#B54708",
     badgeText: "Client Rep"
   },
   {
@@ -60,7 +60,7 @@ export const PCA_DEMO_PERSONAS = [
     credential: "837P / 999 MMIS Clearinghouse Lead",
     did: "did:integrity:billing-admin-44910",
     initials: "RA",
-    bg: "#4c566a",
+    bg: "#344054",
     badgeText: "EDI Biller"
   }
 ];
@@ -86,12 +86,12 @@ export function openAppSSOModal(appKey, onSignedIn) {
       cardEl.innerHTML = `
         <div class="nr-sheet-handle"></div>
         <div style="padding:32px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px">
-          <div style="width:40px;height:40px;border-radius:50%;border:3px solid var(--nord4,#d8dee9);border-top-color:var(--nord10,#5e81ac);animation:nrSpin 0.7s linear infinite"></div>
+          <div style="width:40px;height:40px;border-radius:50%;border:3px solid #EAECF0;border-top-color:#1570EF;animation:nrSpin 0.7s linear infinite"></div>
           <div>
-            <div style="font-weight:600;font-size:.95rem;color:var(--nord0,#2e3440)">Signing in with accounts.google.com...</div>
-            <div style="font-size:.76rem;color:var(--nord3,#4c566a);margin-top:4px">Authorizing Title XIX BAA Session for <strong>${persona.name}</strong></div>
+            <div style="font-weight:600;font-size:.95rem;color:#101828">Signing in with accounts.google.com...</div>
+            <div style="font-size:.76rem;color:#475467;margin-top:4px">Authorizing Title XIX BAA Session for <strong>${persona.name}</strong></div>
           </div>
-          <span style="font-size:.7rem;padding:3px 8px;border-radius:99px;background:rgba(163,190,140,0.2);color:#3b6928;font-weight:600">✓ HIPAA 45 CFR §164.312(d)</span>
+          <span style="font-size:.7rem;padding:3px 8px;border-radius:99px;background:#ECFDF3;border:1px solid #A6F4C5;color:#027A48;font-weight:600">✓ HIPAA 45 CFR §164.312(d)</span>
         </div>
       `;
     }
@@ -132,12 +132,12 @@ export function openAppSSOModal(appKey, onSignedIn) {
 
         <div class="nr-modal-head">
           <div style="display:flex;align-items:center;gap:10px">
-            <div style="width:34px;height:34px;border-radius:8px;background:#f8fafd;border:1px solid #e5e9f0;display:grid;place-items:center;flex-shrink:0">
+            <div style="width:34px;height:34px;border-radius:8px;background:#F9FAFB;border:1px solid #EAECF0;display:grid;place-items:center;flex-shrink:0">
               ${GOOGLE_G_SVG}
             </div>
             <div>
-              <h2 style="margin:0;font-size:1.05rem;font-weight:600;letter-spacing:-0.01em;color:var(--nord0,#2e3440)">Sign in with Google</h2>
-              <p style="margin:2px 0 0;font-size:.74rem;color:var(--nord3,#4c566a)">Continue to <strong>Nurse Rachel PCA</strong></p>
+              <h2 style="margin:0;font-size:1.05rem;font-weight:600;letter-spacing:-0.01em;color:#101828">Sign in with Google</h2>
+              <p style="margin:2px 0 0;font-size:.74rem;color:#667085">Continue to <strong>Nurse Rachel PCA</strong></p>
             </div>
           </div>
           <nord-button variant="plain" size="s" id="nr-sso-close" title="Close" style="cursor:pointer">✕</nord-button>
@@ -145,12 +145,12 @@ export function openAppSSOModal(appKey, onSignedIn) {
 
         <div class="nr-modal-body">
           <!-- Context Pill -->
-          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:8px;background:rgba(94,129,172,0.08);border:1px solid rgba(94,129,172,0.2);font-size:.72rem">
-            <div style="display:flex;align-items:center;gap:6px;color:var(--nord10,#5e81ac);font-weight:600">
-              <span style="width:7px;height:7px;border-radius:50%;background:var(--nord14,#a3be8c)"></span>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:8px;background:#EFF8FF;border:1px solid #B2DDFF;font-size:.72rem">
+            <div style="display:flex;align-items:center;gap:6px;color:#175CD3;font-weight:600">
+              <span style="width:7px;height:7px;border-radius:50%;background:#12B76A"></span>
               Wisconsin Title XIX &amp; Alt-EVV Portal
             </div>
-            <span class="tnum" style="color:var(--nord3,#4c566a);font-size:.68rem">WI-PCA-44910</span>
+            <span class="tnum" style="color:#475467;font-size:.68rem">WI-PCA-44910</span>
           </div>
 
           <!-- Primary 1-Tap Google Button -->
@@ -175,10 +175,10 @@ export function openAppSSOModal(appKey, onSignedIn) {
                     <div class="nr-persona-role">${p.role}</div>
                   </div>
                   <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px">
-                    <span style="font-size:.65rem;padding:2px 7px;border-radius:99px;background:${isActive ? 'var(--nord8,#88c0d0)' : 'rgba(76,86,106,0.15)'};color:${isActive ? '#ffffff' : 'var(--nord0,#2e3440)'};font-weight:600">
+                    <span style="font-size:.65rem;padding:2px 7px;border-radius:99px;background:${isActive ? '#1570EF' : '#F2F4F7'};color:${isActive ? '#ffffff' : '#344054'};font-weight:600">
                       ${isActive ? 'Active' : p.badgeText}
                     </span>
-                    <span style="font-size:.62rem;color:var(--nord3,#4c566a)">1-Tap Sign In</span>
+                    <span style="font-size:.62rem;color:#667085">1-Tap Sign In</span>
                   </div>
                 </button>
               `;
@@ -186,19 +186,19 @@ export function openAppSSOModal(appKey, onSignedIn) {
           </div>
 
           <!-- Custom Email Input Accordion -->
-          <details style="border-top:1px solid var(--nord5,#e5e9f0);padding-top:10px;margin-top:2px">
-            <summary style="font-size:.74rem;color:var(--nord10,#5e81ac);font-weight:600;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between">
+          <details style="border-top:1px solid #EAECF0;padding-top:10px;margin-top:2px">
+            <summary style="font-size:.74rem;color:#1570EF;font-weight:600;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between">
               <span>Use another Google account</span>
               <span style="font-size:.7rem">▾</span>
             </summary>
             <form id="nr-custom-google-form" style="display:flex;gap:6px;margin-top:8px">
-              <input type="email" id="nr-custom-email" placeholder="name@agencydomain.org" required style="flex:1;padding:8px 10px;border-radius:8px;border:1px solid var(--nord4,#d8dee9);font-size:.78rem;outline:none" />
-              <button type="submit" style="padding:8px 12px;border-radius:8px;border:0;background:var(--nord10,#5e81ac);color:#ffffff;font-size:.76rem;font-weight:600;cursor:pointer">Sign In</button>
+              <input type="email" id="nr-custom-email" placeholder="name@agencydomain.org" required style="flex:1;padding:8px 10px;border-radius:8px;border:1px solid #D0D5DD;font-size:.78rem;outline:none" />
+              <button type="submit" style="padding:8px 12px;border-radius:8px;border:0;background:#1570EF;color:#ffffff;font-size:.76rem;font-weight:600;cursor:pointer">Sign In</button>
             </form>
           </details>
 
           <!-- Security Footnote -->
-          <div style="margin-top:4px;font-size:.68rem;color:var(--nord3,#4c566a);line-height:1.35;text-align:center">
+          <div style="margin-top:4px;font-size:.68rem;color:#667085;line-height:1.35;text-align:center">
             Protected by Ed25519 Keystore &amp; HIPAA 45 CFR §164.312(d). Google will securely share your email and verified identity with Nurse Rachel.
           </div>
         </div>

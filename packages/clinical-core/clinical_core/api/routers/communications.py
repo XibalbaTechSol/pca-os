@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 import sqlite3
 
 from clinical_core.db.database import get_db
+from clinical_core.db.mongodb import get_mongo_db, is_mongo_available, serialize_docs, utcnow_iso
 from clinical_core.integrations import srfax_client
 
 router = APIRouter(prefix="/api/comms", tags=["Communications (Fax, Email, Voice, Video, SMS)"])
@@ -156,6 +157,17 @@ class SendMessagePayload(BaseModel):
 @router.get("/logs")
 def get_comms_logs(channel: Optional[str] = None, client_id: Optional[str] = None, db: sqlite3.Connection = Depends(get_db)):
     """Retrieve full omnichannel communication log."""
+    if is_mongo_available():
+        mdb = get_mongo_db()
+        if mdb is not None:
+            q: Dict[str, Any] = {}
+            if channel:
+                q["channel"] = channel
+            if client_id:
+                q["client_id"] = client_id
+            rows = serialize_docs(list(mdb["communications"].find(q).sort("created_at", -1)))
+            return {"source": "mongodb", "total": len(rows), "communications": rows}
+
     cur = db.cursor()
     _ensure_comms_tables(cur)
     query = "SELECT * FROM communications WHERE 1=1"
@@ -169,7 +181,7 @@ def get_comms_logs(channel: Optional[str] = None, client_id: Optional[str] = Non
     query += " ORDER BY created_at DESC"
     cur.execute(query, tuple(params))
     rows = [dict(r) for r in cur.fetchall()]
-    return {"total": len(rows), "communications": rows}
+    return {"source": "sqlite", "total": len(rows), "communications": rows}
 
 
 @router.post("/fax/send", status_code=201)
@@ -433,6 +445,25 @@ def send_message(payload: SendMessagePayload, db: sqlite3.Connection = Depends(g
     now = datetime.datetime.now(datetime.timezone.utc).isoformat()
     comm_id = f"msg-{datetime.datetime.now().strftime('%M%S%f')[:8]}"
 
+    comm_doc = {
+        "id": comm_id,
+        "channel": payload.channel,
+        "direction": "OUTBOUND",
+        "client_id": payload.client_id,
+        "client_name": None,
+        "sender": "Nurse Rachel Care Platform",
+        "recipient": payload.recipient_name,
+        "subject": "Patient Care Coordination",
+        "body": payload.message_text,
+        "metadata_json": json.dumps({"channel": payload.channel, "phone": payload.recipient_phone}),
+        "status": "DELIVERED",
+        "created_at": now,
+    }
+    if is_mongo_available():
+        mdb = get_mongo_db()
+        if mdb is not None:
+            mdb["communications"].insert_one(dict(comm_doc))
+
     cur = db.cursor()
     cur.execute("""
         INSERT INTO communications
@@ -449,7 +480,7 @@ def send_message(payload: SendMessagePayload, db: sqlite3.Connection = Depends(g
     ))
     db.commit()
 
-    return {"status": "DELIVERED", "id": comm_id, "channel": payload.channel, "sent_at": now}
+    return {"status": "DELIVERED", "id": comm_id, "channel": payload.channel, "sent_at": now, "source": "mongodb" if is_mongo_available() else "sqlite"}
 
 
 class TestSmtpPayload(BaseModel):

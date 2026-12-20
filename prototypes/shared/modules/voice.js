@@ -126,17 +126,17 @@ export default {
     container.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:14px;width:100%">
         <!-- Top Status Card with VoIP SIP Status -->
-        <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9);border-top:4px solid #5e81ac">
+        <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0);border-top:4px solid #1570EF">
           <div class="row between" style="flex-wrap:wrap;gap:10px;align-items:center">
             <div>
               <div class="row" style="gap:8px;align-items:center">
                 <span class="badge-ai">${icon("phone")} HIPAA Cloud Telephony &amp; Clinical Voicemail</span>
                 <span class="chip success" style="font-size:.68rem">SIPS / TLS 1.3 Encrypted</span>
               </div>
-              <h2 style="margin:4px 0 2px;font-size:1.2rem;color:var(--nord0,#2e3440)">
+              <h2 style="margin:4px 0 2px;font-size:1.2rem;color:var(--nord0,#101828)">
                 Agency Line: ${voip.callerId} · ${voip.provider} (${voip.sipDomain}:${voip.sipPort})
               </h2>
-              <p class="muted" style="margin:0;font-size:.76rem;color:var(--nord3,#4c566a)">
+              <p class="muted" style="margin:0;font-size:.76rem;color:var(--nord3,#667085)">
                 High-definition WebRTC voice dialer with automated real-time speech-to-text transcription, clinical voicemail inbox, and configurable SIP Trunking.
               </p>
             </div>
@@ -154,17 +154,17 @@ export default {
           </div>
 
           <!-- Tab Bar: Dialer vs Voicemail Inbox vs Call History vs VoIP Settings -->
-          <div class="row" style="gap:8px;margin-top:14px;border-top:1px solid var(--nord4,#e5e9f0);padding-top:12px;flex-wrap:wrap">
-            <button type="button" class="nr-voice-tab" data-voice-tab="dialer" style="padding:6px 14px;border-radius:6px;font-size:.75rem;font-weight:600;border:1px solid ${activeTab === "dialer" ? "var(--nord10,#5e81ac)" : "var(--nord4,#d8dee9)"};background:${activeTab === "dialer" ? "var(--nord10,#5e81ac)" : "#ffffff"};color:${activeTab === "dialer" ? "#ffffff" : "var(--nord0,#2e3440)"};cursor:pointer">
+          <div class="row" style="gap:8px;margin-top:14px;border-top:1px solid var(--nord4,#EAECF0);padding-top:12px;flex-wrap:wrap">
+            <button type="button" class="nr-voice-tab" data-voice-tab="dialer" style="padding:6px 14px;border-radius:6px;font-size:.75rem;font-weight:600;border:1px solid ${activeTab === "dialer" ? "var(--nord10,#1570EF)" : "var(--nord4,#EAECF0)"};background:${activeTab === "dialer" ? "var(--nord10,#1570EF)" : "#ffffff"};color:${activeTab === "dialer" ? "#ffffff" : "var(--nord0,#101828)"};cursor:pointer">
               ${icon("phone")}&nbsp;WebRTC Dialer &amp; Active Calls
             </button>
-            <button type="button" class="nr-voice-tab" data-voice-tab="voicemail" style="padding:6px 14px;border-radius:6px;font-size:.75rem;font-weight:600;border:1px solid ${activeTab === "voicemail" ? "var(--nord10,#5e81ac)" : "var(--nord4,#d8dee9)"};background:${activeTab === "voicemail" ? "var(--nord10,#5e81ac)" : "#ffffff"};color:${activeTab === "voicemail" ? "#ffffff" : "var(--nord0,#2e3440)"};cursor:pointer">
+            <button type="button" class="nr-voice-tab" data-voice-tab="voicemail" style="padding:6px 14px;border-radius:6px;font-size:.75rem;font-weight:600;border:1px solid ${activeTab === "voicemail" ? "var(--nord10,#1570EF)" : "var(--nord4,#EAECF0)"};background:${activeTab === "voicemail" ? "var(--nord10,#1570EF)" : "#ffffff"};color:${activeTab === "voicemail" ? "#ffffff" : "var(--nord0,#101828)"};cursor:pointer">
               ${icon("mic")}&nbsp;Voicemail Inbox ${unreadVmCount > 0 ? `(${unreadVmCount})` : ""}
             </button>
-            <button type="button" class="nr-voice-tab" data-voice-tab="history" style="padding:6px 14px;border-radius:6px;font-size:.75rem;font-weight:600;border:1px solid ${activeTab === "history" ? "var(--nord10,#5e81ac)" : "var(--nord4,#d8dee9)"};background:${activeTab === "history" ? "var(--nord10,#5e81ac)" : "#ffffff"};color:${activeTab === "history" ? "#ffffff" : "var(--nord0,#2e3440)"};cursor:pointer">
+            <button type="button" class="nr-voice-tab" data-voice-tab="history" style="padding:6px 14px;border-radius:6px;font-size:.75rem;font-weight:600;border:1px solid ${activeTab === "history" ? "var(--nord10,#1570EF)" : "var(--nord4,#EAECF0)"};background:${activeTab === "history" ? "var(--nord10,#1570EF)" : "#ffffff"};color:${activeTab === "history" ? "#ffffff" : "var(--nord0,#101828)"};cursor:pointer">
               ${icon("clock")}&nbsp;Call History &amp; Transcripts (${callLogs.length})
             </button>
-            <button type="button" class="nr-voice-tab" data-voice-tab="settings" style="padding:6px 14px;border-radius:6px;font-size:.75rem;font-weight:600;border:1px solid ${activeTab === "settings" ? "var(--nord10,#5e81ac)" : "var(--nord4,#d8dee9)"};background:${activeTab === "settings" ? "var(--nord10,#5e81ac)" : "#ffffff"};color:${activeTab === "settings" ? "#ffffff" : "var(--nord0,#2e3440)"};cursor:pointer">
+            <button type="button" class="nr-voice-tab" data-voice-tab="settings" style="padding:6px 14px;border-radius:6px;font-size:.75rem;font-weight:600;border:1px solid ${activeTab === "settings" ? "var(--nord10,#1570EF)" : "var(--nord4,#EAECF0)"};background:${activeTab === "settings" ? "var(--nord10,#1570EF)" : "#ffffff"};color:${activeTab === "settings" ? "#ffffff" : "var(--nord0,#101828)"};cursor:pointer">
               ${icon("settings")}&nbsp;VoIP &amp; SIP Trunk Settings
             </button>
           </div>
@@ -172,7 +172,7 @@ export default {
 
         <!-- TAB: VOIP & SIP TRUNK SETTINGS -->
         ${activeTab === "settings" ? `
-          <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
+          <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0)">
             <div class="row between" style="margin-bottom:14px;border-bottom:1px solid #e2e8f0;padding-bottom:12px">
               <div>
                 <h3 style="margin:0;font-size:1.05rem;color:#0f172a">HIPAA Compliant VoIP &amp; SIP Trunk Configuration</h3>
@@ -281,7 +281,7 @@ export default {
           </nord-card>
         ` : activeTab === "voicemail" ? `
           <!-- VOICEMAIL INBOX TAB -->
-          <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
+          <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0)">
             <div class="row between" style="margin-bottom:12px">
               <span class="badge-ai">${icon("mic")} Clinical Voicemail Inbox (${voicemails.length} Recordings)</span>
               <div class="row" style="gap:6px">
@@ -293,15 +293,15 @@ export default {
 
             <div style="display:flex;flex-direction:column;gap:12px">
               ${voicemails.map((vm) => `
-                <div style="padding:14px;border:1px solid ${vm.unread ? "var(--nord10,#5e81ac)" : "var(--nord4,#d8dee9)"};border-radius:8px;background:${vm.unread ? "rgba(94, 129, 172, 0.04)" : "var(--nord6,#eceff4)"};display:flex;flex-direction:column;gap:8px">
+                <div style="padding:14px;border:1px solid ${vm.unread ? "var(--nord10,#1570EF)" : "var(--nord4,#EAECF0)"};border-radius:8px;background:${vm.unread ? "rgba(94, 129, 172, 0.04)" : "var(--nord6,#F9FAFB)"};display:flex;flex-direction:column;gap:8px">
                   <div class="row between" style="flex-wrap:wrap;gap:8px">
                     <div class="row" style="gap:8px;align-items:center">
-                      <div style="width:34px;height:34px;border-radius:50%;background:${vm.unread ? "var(--nord10,#5e81ac)" : "var(--nord4,#d8dee9)"};color:#fff;display:grid;place-items:center;font-size:.85rem;font-weight:700">
+                      <div style="width:34px;height:34px;border-radius:50%;background:${vm.unread ? "var(--nord10,#1570EF)" : "var(--nord4,#EAECF0)"};color:#fff;display:grid;place-items:center;font-size:.85rem;font-weight:700">
                         ${icon("mic")}
                       </div>
                       <div>
                         <div class="row" style="gap:6px;align-items:center">
-                          <strong style="color:var(--nord0,#2e3440);font-size:.9rem">${vm.caller}</strong>
+                          <strong style="color:var(--nord0,#101828);font-size:.9rem">${vm.caller}</strong>
                           <span class="tnum muted" style="font-size:.74rem">${vm.phone}</span>
                           ${vm.unread ? `<nord-badge variant="highlight">NEW</nord-badge>` : ""}
                         </div>
@@ -312,26 +312,26 @@ export default {
                   </div>
 
                   <!-- Audio Waveform Simulation Bar -->
-                  <div style="padding:8px 12px;background:#ffffff;border-radius:6px;border:1px solid var(--nord4,#d8dee9);display:flex;align-items:center;gap:12px">
-                    <button type="button" class="nr-vm-play-btn" data-play-vm="${vm.id}" style="width:32px;height:32px;border-radius:50%;background:var(--nord10,#5e81ac);color:#fff;border:0;display:grid;place-items:center;cursor:pointer">
+                  <div style="padding:8px 12px;background:#ffffff;border-radius:6px;border:1px solid var(--nord4,#EAECF0);display:flex;align-items:center;gap:12px">
+                    <button type="button" class="nr-vm-play-btn" data-play-vm="${vm.id}" style="width:32px;height:32px;border-radius:50%;background:var(--nord10,#1570EF);color:#fff;border:0;display:grid;place-items:center;cursor:pointer">
                       ${vm.audioPlaying ? icon("square") : icon("play")}
                     </button>
                     <div style="flex:1;display:flex;align-items:center;gap:3px;height:24px">
                       ${[8, 14, 22, 16, 28, 12, 18, 24, 30, 20, 10, 15, 25, 18, 12, 22, 26, 14, 19, 23, 11, 16, 20, 14, 8].map((h) => `
-                        <span style="flex:1;height:${h}px;background:${vm.audioPlaying ? "var(--nord10,#5e81ac)" : "var(--nord4,#d8dee9)"};border-radius:2px;display:inline-block"></span>
+                        <span style="flex:1;height:${h}px;background:${vm.audioPlaying ? "var(--nord10,#1570EF)" : "var(--nord4,#EAECF0)"};border-radius:2px;display:inline-block"></span>
                       `).join("")}
                     </div>
-                    <span class="tnum" style="font-size:.74rem;font-weight:600;color:var(--nord3,#4c566a)">${vm.duration}</span>
+                    <span class="tnum" style="font-size:.74rem;font-weight:600;color:var(--nord3,#667085)">${vm.duration}</span>
                   </div>
 
                   <!-- AI Speech-to-Text Clinical Transcription -->
-                  <div style="padding:10px;background:#ffffff;border-radius:6px;border:1px solid var(--nord5,#e5e9f0);font-size:.76rem;line-height:1.45;color:var(--nord0,#2e3440)">
-                    <strong style="color:var(--nord10,#5e81ac);display:block;margin-bottom:2px">AI Clinical Transcript:</strong>
+                  <div style="padding:10px;background:#ffffff;border-radius:6px;border:1px solid var(--nord5,#EAECF0);font-size:.76rem;line-height:1.45;color:var(--nord0,#101828)">
+                    <strong style="color:var(--nord10,#1570EF);display:block;margin-bottom:2px">AI Clinical Transcript:</strong>
                     ${vm.transcript}
                   </div>
 
                   <!-- Actions Bar -->
-                  <div class="row" style="gap:6px;justify-content:flex-end;border-top:1px solid var(--nord5,#e5e9f0);padding-top:8px">
+                  <div class="row" style="gap:6px;justify-content:flex-end;border-top:1px solid var(--nord5,#EAECF0);padding-top:8px">
                     <nord-button size="s" variant="primary" data-vm-callback="${vm.phone}" title="Call Back">
                       ${icon("phone")}&nbsp;Call Back
                     </nord-button>
@@ -348,14 +348,14 @@ export default {
           </nord-card>
         ` : activeTab === "history" ? `
           <!-- CALL HISTORY TAB -->
-          <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
+          <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0)">
             <div class="row between" style="margin-bottom:12px">
               <span class="badge-ai">${icon("clock")} Inbound &amp; Outbound Call Logs</span>
               <nord-badge variant="success">${callLogs.length} Archived Recordings</nord-badge>
             </div>
             <div style="display:flex;flex-direction:column;gap:10px">
               ${callLogs.map((c) => `
-                <div style="padding:12px;border:1px solid var(--nord4,#d8dee9);border-radius:6px;background:var(--nord6,#eceff4);font-size:.76rem">
+                <div style="padding:12px;border:1px solid var(--nord4,#EAECF0);border-radius:6px;background:var(--nord6,#F9FAFB);font-size:.76rem">
                   <div class="row between" style="margin-bottom:4px">
                     <strong>${c.direction}: ${c.caller}</strong>
                     <span class="tnum muted">${c.time} · ${c.duration}</span>
@@ -373,7 +373,7 @@ export default {
           <!-- DIALER & ACTIVE CALLS TAB -->
           <div style="display:grid;grid-template-columns:360px minmax(0,1fr);gap:14px">
             <!-- Left: Clinical Dialpad -->
-            <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
+            <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0)">
               <div class="row between" style="margin-bottom:12px">
                 <span class="badge-ai">${icon("phone")} Clinical Dialpad</span>
                 <span class="chip success" style="font-size:.65rem">${voip.audioCodec}</span>
@@ -381,13 +381,13 @@ export default {
 
               <!-- Dial Display -->
               <div style="margin-bottom:12px">
-                <input id="dial-display" class="nr-input tnum" value="${dialNumber}" placeholder="Enter phone number..." style="font-size:1.2rem;text-align:center;letter-spacing:1px;font-weight:700;width:100%;padding:8px;border-radius:6px;border:1px solid var(--nord4,#d8dee9);background:#fff" />
+                <input id="dial-display" class="nr-input tnum" value="${dialNumber}" placeholder="Enter phone number..." style="font-size:1.2rem;text-align:center;letter-spacing:1px;font-weight:700;width:100%;padding:8px;border-radius:6px;border:1px solid var(--nord4,#EAECF0);background:#fff" />
               </div>
 
               <!-- 12-key Grid -->
               <div style="display:grid;grid-template-columns:repeat(3, minmax(0,1fr));gap:8px;margin-bottom:12px">
                 ${["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"].map((key) => `
-                  <button type="button" class="nr-dial-key" data-key="${key}" style="padding:12px;font-size:1.15rem;font-weight:700;border:1px solid var(--nord4,#d8dee9);border-radius:8px;background:var(--nord6,#eceff4);cursor:pointer;color:var(--nord0,#2e3440)">
+                  <button type="button" class="nr-dial-key" data-key="${key}" style="padding:12px;font-size:1.15rem;font-weight:700;border:1px solid var(--nord4,#EAECF0);border-radius:8px;background:var(--nord6,#F9FAFB);cursor:pointer;color:var(--nord0,#101828)">
                     ${key}
                   </button>
                 `).join("")}
@@ -402,18 +402,18 @@ export default {
               </div>
 
               <!-- Speed Dial -->
-              <div style="margin-top:14px;border-top:1px solid var(--nord4,#e5e9f0);padding-top:10px">
-                <span style="font-size:.68rem;font-weight:700;color:var(--nord3,#4c566a);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:6px">Speed Dial</span>
+              <div style="margin-top:14px;border-top:1px solid var(--nord4,#EAECF0);padding-top:10px">
+                <span style="font-size:.68rem;font-weight:700;color:var(--nord3,#667085);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:6px">Speed Dial</span>
                 <div style="display:flex;flex-direction:column;gap:5px;font-size:.74rem">
-                  <div class="row between nr-speed-dial" data-phone="+1-414-555-0192" style="cursor:pointer;padding:4px 6px;border-radius:4px;background:var(--nord6,#eceff4)">
+                  <div class="row between nr-speed-dial" data-phone="+1-414-555-0192" style="cursor:pointer;padding:4px 6px;border-radius:4px;background:var(--nord6,#F9FAFB)">
                     <strong>Arthur Kowalski (Client)</strong>
                     <span class="tnum muted">+1-414-555-0192</span>
                   </div>
-                  <div class="row between nr-speed-dial" data-phone="+1-414-649-6000" style="cursor:pointer;padding:4px 6px;border-radius:4px;background:var(--nord6,#eceff4)">
+                  <div class="row between nr-speed-dial" data-phone="+1-414-649-6000" style="cursor:pointer;padding:4px 6px;border-radius:4px;background:var(--nord6,#F9FAFB)">
                     <strong>Dr. Sarah Chen, MD (Aurora)</strong>
                     <span class="tnum muted">+1-414-649-6000</span>
                   </div>
-                  <div class="row between nr-speed-dial" data-phone="+1-414-555-0148" style="cursor:pointer;padding:4px 6px;border-radius:4px;background:var(--nord6,#eceff4)">
+                  <div class="row between nr-speed-dial" data-phone="+1-414-555-0148" style="cursor:pointer;padding:4px 6px;border-radius:4px;background:var(--nord6,#F9FAFB)">
                     <strong>Dana Whitfield, PCW</strong>
                     <span class="tnum muted">+1-414-555-0148</span>
                   </div>
@@ -422,7 +422,7 @@ export default {
             </nord-card>
 
             <!-- Right: Active Call Monitor -->
-            <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
+            <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0)">
               <div class="row between" style="margin-bottom:12px">
                 <span class="badge-ai">${icon("phone")} Active Call &amp; Ambient Scribe Monitor</span>
                 <nord-badge variant="${activeCall ? "danger" : "neutral"}">${activeCall ? "Call in Progress" : "Line Idle"}</nord-badge>
@@ -432,28 +432,28 @@ export default {
                 <div style="padding:16px;border-radius:8px;background:rgba(94, 129, 172, 0.08);border:1px solid rgba(94, 129, 172, 0.3);margin-bottom:14px">
                   <div class="row between" style="margin-bottom:8px">
                     <div>
-                      <strong style="font-size:1.1rem;color:var(--nord0,#2e3440)">${activeCall.name}</strong>
+                      <strong style="font-size:1.1rem;color:var(--nord0,#101828)">${activeCall.name}</strong>
                       <div class="tnum muted" style="font-size:.75rem">${activeCall.number} · Connected via ${voip.sipDomain}:${voip.sipPort}</div>
                     </div>
-                    <div class="tnum" style="font-size:1.1rem;font-weight:700;color:var(--nord11,#bf616a)" id="call-timer">00:45</div>
+                    <div class="tnum" style="font-size:1.1rem;font-weight:700;color:var(--nord11,#B42318)" id="call-timer">00:45</div>
                   </div>
 
-                  <div style="padding:10px;border-radius:6px;background:#fff;border:1px solid var(--nord5,#e5e9f0);font-size:.76rem;line-height:1.45;margin-bottom:12px">
+                  <div style="padding:10px;border-radius:6px;background:#fff;border:1px solid var(--nord5,#EAECF0);font-size:.76rem;line-height:1.45;margin-bottom:12px">
                     <div class="row between" style="margin-bottom:4px">
-                      <strong style="color:var(--nord10,#5e81ac);display:flex;align-items:center;gap:4px">
+                      <strong style="color:var(--nord10,#1570EF);display:flex;align-items:center;gap:4px">
                         ${icon("mic")}&nbsp;Live Voice-to-Text Speech Recognition:
                       </strong>
                       <span class="chip success" style="font-size:.65rem">STT Active</span>
                     </div>
-                    <div id="live-transcription-text" style="color:var(--nord0,#2e3440);min-height:50px">
+                    <div id="live-transcription-text" style="color:var(--nord0,#101828);min-height:50px">
                       ${activeCall.transcriptText || '"Nurse Rachel: Connected. Checking client vitals and confirming scheduled personal care tasks for today\'s afternoon visit... Arthur Kowalski: Thank you Nurse Rachel, Dana arrived right on time at 10 AM and we completed my knee exercises."'}
                     </div>
                   </div>
 
                   <!-- Audio Waveform Live Pulse -->
-                  <div style="padding:6px 12px;background:#fff;border-radius:6px;border:1px solid var(--nord5,#e5e9f0);display:flex;align-items:center;gap:3px;margin-bottom:12px;height:24px">
+                  <div style="padding:6px 12px;background:#fff;border-radius:6px;border:1px solid var(--nord5,#EAECF0);display:flex;align-items:center;gap:3px;margin-bottom:12px;height:24px">
                     ${[12, 22, 14, 28, 16, 24, 18, 30, 22, 14, 26, 18, 12, 20, 28, 16, 10, 22, 14, 26].map((h) => `
-                      <span style="flex:1;height:${h}px;background:#5e81ac;border-radius:2px;display:inline-block"></span>
+                      <span style="flex:1;height:${h}px;background:#1570EF;border-radius:2px;display:inline-block"></span>
                     `).join("")}
                   </div>
 
@@ -470,11 +470,11 @@ export default {
                   </div>
                 </div>
               ` : `
-                <div style="text-align:center;padding:48px 20px;color:var(--nord3,#4c566a)">
-                  <div style="width:48px;height:48px;border-radius:50%;background:var(--nord6,#eceff4);margin:0 auto 12px;display:grid;place-items:center;color:var(--nord10,#5e81ac)">
+                <div style="text-align:center;padding:48px 20px;color:var(--nord3,#667085)">
+                  <div style="width:48px;height:48px;border-radius:50%;background:var(--nord6,#F9FAFB);margin:0 auto 12px;display:grid;place-items:center;color:var(--nord10,#1570EF)">
                     ${icon("phone")}
                   </div>
-                  <strong style="display:block;font-size:.9rem;color:var(--nord0,#2e3440);margin-bottom:4px">Ready to place or receive HIPAA calls</strong>
+                  <strong style="display:block;font-size:.9rem;color:var(--nord0,#101828);margin-bottom:4px">Ready to place or receive HIPAA calls</strong>
                   <p class="muted" style="margin:0;font-size:.78rem;max-width:360px;margin:0 auto">
                     Registered on <strong>${voip.provider}</strong> (${voip.sipDomain}). Dial a number, select a speed-dial contact, or click "Call" from the Contacts Directory.
                   </p>

@@ -2,6 +2,10 @@
 // Dedicated module for direct client/family portal chat, PCW field dispatch, and emergency broadcasts.
 import { icon } from "../icons.js";
 import { getOSState, updateOSState } from "../os-state.js";
+import { apiClient, showToast } from "../api-client.js";
+
+let _msgHydrated = false;
+let _msgSource = "local";
 
 const DEFAULT_THREADS = [
   {
@@ -56,6 +60,36 @@ export default {
       };
     }
 
+    // Hydrate persisted SMS/internal messages from MongoDB Atlas once per session
+    if (!_msgHydrated) {
+      _msgHydrated = true;
+      apiClient.comms.listLogs("sms").then((logs) => {
+        if (Array.isArray(logs) && logs.length) {
+          _msgSource = "MongoDB Atlas";
+          updateOSState((draft) => {
+            if (!draft.messagingState) {
+              draft.messagingState = { threads: [...DEFAULT_THREADS], activeThreadId: "thread-arthur" };
+            }
+            const t = draft.messagingState.threads[0];
+            if (t) {
+              const seen = new Set(t.messages.map((m) => m.text));
+              logs.slice(0, 10).reverse().forEach((row) => {
+                if (row.body && !seen.has(row.body)) {
+                  t.messages.push({
+                    sender: row.sender || "Nurse Rachel Care Platform",
+                    text: row.body,
+                    time: row.created_at ? new Date(row.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Synced",
+                    isStaff: row.direction !== "INBOUND",
+                  });
+                }
+              });
+            }
+          });
+          if (container.isConnected) this.render(container, ctx);
+        }
+      }).catch(() => {});
+    }
+
     const activeThread = s.messagingState.threads.find((t) => t.id === s.messagingState.activeThreadId) || s.messagingState.threads[0];
 
     container.innerHTML = `
@@ -74,7 +108,7 @@ export default {
             </div>
             <div class="row" style="gap:8px">
               <nord-badge variant="success">10DLC Carrier Verified</nord-badge>
-              <nord-badge variant="highlight">Real-time Push &amp; SMS</nord-badge>
+              <nord-badge variant="${_msgSource === "MongoDB Atlas" ? "success" : "neutral"}">${_msgSource}</nord-badge>
             </div>
           </div>
         </nord-card>
@@ -158,6 +192,15 @@ export default {
         updateOSState((draft) => {
           draft.messagingState = s.messagingState;
         });
+        apiClient.comms.sendMessage({
+          recipient_phone: activeThread.phone,
+          recipient_name: activeThread.title,
+          client_id: activeThread.id === "thread-arthur" ? "c-arthur" : "c-ellie",
+          message_text: val,
+          channel: "sms",
+        }).then((res) => {
+          if (res?.source === "mongodb") _msgSource = "MongoDB Atlas";
+        }).catch(() => showToast("Message stored locally (API offline).", "warning"));
         this.render(container, ctx);
       };
     });
@@ -190,6 +233,15 @@ export default {
         updateOSState((draft) => {
           draft.messagingState = s.messagingState;
         });
+        apiClient.comms.sendMessage({
+          recipient_phone: activeThread.phone,
+          recipient_name: activeThread.title,
+          client_id: activeThread.id === "thread-arthur" ? "c-arthur" : "c-ellie",
+          message_text: val,
+          channel: "sms",
+        }).then((res) => {
+          if (res?.source === "mongodb") _msgSource = "MongoDB Atlas";
+        }).catch(() => showToast("Message stored locally (API offline).", "warning"));
         this.render(container, ctx);
 
         // Scroll chat stream

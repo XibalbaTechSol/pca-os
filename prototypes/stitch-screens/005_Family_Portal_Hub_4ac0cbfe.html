@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><title>CareOS Family Portal</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Rubik:wght@500;600&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "badge-blue-bg": "#E8F2FD", "secondary-fixed": "#d6e3ff", "surface": "#f8f9ff", "on-error-container": "#93000a", "on-primary-container": "#fefcff", "on-primary-fixed-variant": "#00458f", "on-secondary-fixed": "#001b3d", "status-warning": "#F59E0B", "status-info": "#0080FF", "border-strong": "#CBD5E1", "on-error": "#ffffff", "inverse-primary": "#abc7ff", "on-tertiary-container": "#f5fff6", "surface-bright": "#f8f9ff", "surface-tint": "#005cbb", "on-tertiary-fixed": "#002113", "error-container": "#ffdad6", "on-surface": "#0b1c30", "surface-slate": "#F8FAFC", "on-surface-variant": "#414754", "surface-container-highest": "#d3e4fe", "sidebar-navy": "#1E293B", "outline-variant": "#c1c6d7", "sidebar-surface": "#0F172A", "on-secondary": "#ffffff", "primary-container": "#0072e4", "tertiary-fixed-dim": "#4edea3", "on-secondary-fixed-variant": "#274777", "surface-muted": "#F1F5F9", "on-secondary-container": "#345383", "on-tertiary": "#ffffff", "badge-amber-bg": "#FEF3C7", "on-background": "#0b1c30", "surface-dim": "#cbdbf5", "secondary": "#405f90", "primary": "#005ab6", "on-tertiary-fixed-variant": "#005236", "surface-variant": "#d3e4fe", "tertiary": "#006947", "surface-container-high": "#dce9ff", "surface-container": "#e5eeff", "tertiary-fixed": "#6ffbbe", "tertiary-container": "#00855b", "badge-teal-bg": "#E6FBF5", "outline": "#717786", "inverse-on-surface": "#eaf1ff", "surface-container-lowest": "#ffffff", "secondary-container": "#a9c7ff", "border-subtle": "#E2E8F0", "error": "#ba1a1a", "surface-container-low": "#eff4ff", "status-success": "#10B981", "surface-clinical": "#FFFFFF", "on-primary": "#ffffff", "primary-fixed": "#d7e3ff", "badge-red-bg": "#FEE2E2", "primary-fixed-dim": "#abc7ff", "background": "#f8f9ff", "inverse-surface": "#213145", "secondary-fixed-dim": "#a9c7ff", "on-primary-fixed": "#001b3f", "status-alert": "#EF4444" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "space-sm": "0.5rem", "gutter": "1rem", "space-lg": "1.5rem", "margin-lg": "2rem", "space-2xl": "3rem", "space-md": "1rem", "margin-md": "1.5rem", "space-xs": "0.25rem", "margin": "1rem", "gutter-md": "1.5rem", "space-xl": "2rem" }, fontFamily: { "headline-lg": ["Rubik"], "label-md": ["Inter"], "body-md": ["Inter"], "metric-display-sm": ["Rubik"], "metric-display": ["Rubik"], "label-sm": ["Inter"], "title-sm": ["Inter"], "body-lg": ["Inter"], "headline-xl": ["Rubik"], "table-data": ["Inter"], "title-md": ["Inter"], "headline-lg-mobile": ["Rubik"], "headline-md": ["Rubik"], "headline-xl-mobile": ["Rubik"] }, fontSize: { "headline-lg": ["24px", { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "600" }], "label-md": ["12px", { lineHeight: "16px", letterSpacing: "0.02em", fontWeight: "500" }], "body-md": ["13px", { lineHeight: "20px", fontWeight: "400" }], "metric-display-sm": ["28px", { lineHeight: "34px", fontWeight: "600" }], "metric-display": ["36px", { lineHeight: "44px", letterSpacing: "-0.02em", fontWeight: "600" }], "label-sm": ["11px", { lineHeight: "14px", letterSpacing: "0.04em", fontWeight: "600" }], "title-sm": ["14px", { lineHeight: "20px", fontWeight: "600" }], "body-lg": ["15px", { lineHeight: "22px", fontWeight: "400" }], "headline-xl": ["32px", { lineHeight: "40px", letterSpacing: "-0.02em", fontWeight: "600" }], "table-data": ["13px", { lineHeight: "18px", fontWeight: "400" }], "title-md": ["16px", { lineHeight: "24px", fontWeight: "600" }], "headline-lg-mobile": ["20px", { lineHeight: "28px", fontWeight: "600" }], "headline-md": ["18px", { lineHeight: "24px", fontWeight: "500" }], "headline-xl-mobile": ["26px", { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "600" }] } } } };</script><style>@layer base { html, body { width: 100%; margin: 0; padding: 0; min-height: 100%; } .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); } .pt-safe { padding-top: env(safe-area-inset-top, 0px); } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-on-surface antialiased flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(15,23,42,0.04)]"><div class="h-16 px-gutter flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-sm min-w-0"><button aria-label="Switch active client or family member" class="flex items-center gap-space-xs text-left min-h-[44px] py-space-xs rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" type="button"><div class="flex flex-col min-w-0"><span class="font-label-sm text-label-sm text-on-surface-variant truncate uppercase tracking-wider">CareOS Family Portal • Arriaga Care</span><div class="flex items-center gap-1"><span class="font-title-md text-title-md text-on-surface truncate">Home</span><span class="material-symbols-outlined text-[18px] text-on-surface-variant shrink-0">unfold_more</span></div></div></button></div><div class="flex items-center gap-space-xs shrink-0"><button aria-label="Notifications" class="relative w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-status-alert ring-2 ring-surface"></span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-sm"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-20 bg-surface px-gutter"><div class="flex flex-col w-full pb-8">
+<!-- Welcoming Client Hero & Care Status -->
+<section class="bg-surface-container-lowest rounded-3xl p-5 shadow-sm mb-4">
+<div class="flex items-start justify-between gap-3 mb-4">
+<div class="flex items-center gap-3 min-w-0">
+<div class="relative shrink-0">
+<img class="w-14 h-14 rounded-full object-cover shadow-sm" data-alt="A warm, smiling 74-year-old grandfather named Arthur with gentle laugh lines, silver hair, wearing a cozy navy blue knit cardigan indoors in bright, soft natural morning sunlight. Modern healthcare portrait aesthetic, crisp and reassuring." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCncNP-ifV5CbHrCZ_aCYep54kLpperKDXDQWaadCzbGhP9JY78MIxlkHB5BxT3ndN-JqLzlqZmHFRsvp1e5d2aJ4R6A2dB77MSx0wPNBQWH94vVZojDQQhwV2US7P0jm2LnSW8WeV8XgnOt5ozUCvdTe3C2VhDZLs3uJCzIOpKNW9Rynws2tpYIZztVQsdNZZIpakYP3Gn5rx9zRIaWEUedqrPSERyJsr-QbwTpg"/>
+<span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-status-success flex items-center justify-center text-on-primary text-[10px] shadow-sm" title="Active &amp; Well">
+<span class="material-symbols-outlined text-[13px]" style="font-variation-settings: 'FILL' 1;">check</span>
+</span>
+</div>
+<div class="min-w-0">
+<div class="flex items-center gap-1.5 mb-0.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Hello, Sarah</span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<span class="font-label-sm text-label-sm text-tertiary font-semibold">Dad's Portal</span>
+</div>
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface truncate">Arthur “Artie” Pendleton</h1>
+<p class="font-body-md text-body-md text-on-surface-variant flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[16px] text-primary">verified_user</span>
+<span class="truncate">Personal Care • Active Authorization</span>
+</p>
+</div>
+</div>
+<div class="shrink-0">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm shadow-sm">
+<span class="w-2 h-2 rounded-full bg-status-success"></span>
+          Doing Well
+        </span>
+</div>
+</div>
+<!-- Metric Summary Bento Grid -->
+<div class="grid grid-cols-2 gap-2.5">
+<!-- Card 1: Next Visit -->
+<div class="col-span-2 bg-badge-blue-bg/60 rounded-2xl p-3.5 flex items-center justify-between gap-3 shadow-sm">
+<div class="flex items-center gap-3">
+<div class="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[24px]">schedule</span>
+</div>
+<div class="min-w-0">
+<span class="font-label-sm text-label-sm text-on-surface-variant block uppercase tracking-wide">Next Visit Today</span>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold block">2:00 PM – 4:30 PM</span>
+<span class="font-body-md text-body-md text-on-surface-variant truncate block">Mercedes Valdes, CNA</span>
+</div>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-primary text-on-primary font-label-sm text-label-sm shadow-sm shrink-0">
+          In ~45m
+        </span>
+</div>
+<!-- Card 2: Weekly Hours Delivered -->
+<div class="bg-surface-slate rounded-2xl p-3 flex flex-col justify-between shadow-sm">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Weekly Hours</span>
+<span class="material-symbols-outlined text-primary text-[18px]">timelapse</span>
+</div>
+<div class="my-1">
+<span class="font-headline-md text-headline-md text-on-surface font-semibold">14.5</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">/ 18.0 hrs</span>
+</div>
+<!-- Progress track -->
+<div class="w-full bg-surface-container rounded-full h-2 overflow-hidden mt-1">
+<div class="bg-primary h-2 rounded-full" style="width: 80%"></div>
+</div>
+</div>
+<!-- Card 3: Caregiver On Duty -->
+<div class="bg-surface-slate rounded-2xl p-3 flex flex-col justify-between shadow-sm">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Care Status</span>
+<span class="inline-flex items-center gap-1 text-tertiary font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-status-success animate-pulse"></span>
+            EVV Active
+          </span>
+</div>
+<div class="my-1">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold line-clamp-1">Mercedes V.</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Verified Check-in</span>
+</div>
+<div class="flex items-center gap-1 text-primary font-label-sm text-label-sm mt-1">
+<span class="material-symbols-outlined text-[14px]">pin_drop</span>
+<span>At Dad's Home</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Care Coordinator Outreach Card -->
+<section class="bg-gradient-to-br from-surface-container-highest/40 to-badge-blue-bg/40 rounded-3xl p-4 mb-5 shadow-sm">
+<div class="flex items-start gap-3 mb-3">
+<div class="relative shrink-0">
+<img class="w-12 h-12 rounded-full object-cover shadow-sm" data-alt="A friendly, compassionate Hispanic female registered nurse with her hair neatly tied back, warm confident smile, wearing soft teal scrubs in a bright healthcare agency office, soft natural bokeh background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDGUppu8-dCqnmEwRHz_IXuNB66GmC5isa7Z54FCIvujOwdCe_3jwCrtlGXtM4BTjLLN00dDFGCsKM8qoZWBmhBDRNYzfqKMEq9omPHZoM1BOtqCfT1rlWOOoz4GCznBYb272wz-u3MrW4EkCuiOAlGdE_hqbCkaB5WryZS-jDySlDiEznGvIsmYv7MXdnc8xJAOj7O_ROlt3Ag0mqnfS3nhFeDaYBPtprZhO4Blg"/>
+<span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-status-success ring-2 ring-surface"></span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between">
+<h2 class="font-title-sm text-title-sm text-on-surface font-semibold truncate">Miriam Ortiz, RN</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Mon–Fri 8–5</span>
+</div>
+<span class="font-label-sm text-label-sm text-primary font-medium block">Dedicated Care Coordinator</span>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">
+          Questions about Dad's shifts or care plan updates? Miriam is available.
+        </p>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-2 pt-1">
+<button class="flex items-center justify-center gap-1.5 py-2.5 px-3 bg-primary text-on-primary rounded-xl font-label-md text-label-md font-medium shadow-sm active:scale-[0.98] transition-all hover:bg-primary-container" onclick="openCoordinatorMessage()" type="button">
+<span class="material-symbols-outlined text-[18px]">chat</span>
+<span>Message Miriam</span>
+</button>
+<a class="flex items-center justify-center gap-1.5 py-2.5 px-3 bg-surface-container-lowest text-on-surface rounded-xl font-label-md text-label-md font-medium shadow-sm active:scale-[0.98] transition-all hover:bg-surface-container" href="tel:3055550198">
+<span class="material-symbols-outlined text-[18px] text-primary">call</span>
+<span>(305) 555-0198</span>
+</a>
+</div>
+</section>
+<!-- Upcoming Care Schedule -->
+<section class="mb-5">
+<div class="flex items-center justify-between mb-3 px-1">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[20px]">calendar_today</span>
+<h2 class="font-title-md text-title-md text-on-surface font-semibold">Upcoming Schedule</h2>
+</div>
+<button class="font-label-md text-label-md text-primary font-medium flex items-center gap-0.5 hover:underline" type="button">
+<span>View Month</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</div>
+<!-- Active Today Visit Card -->
+<div class="bg-surface-container-lowest rounded-3xl p-4 shadow-sm mb-3">
+<div class="flex items-center justify-between gap-2 pb-2.5">
+<div class="flex items-center gap-2">
+<span class="px-2.5 py-1 rounded-full bg-badge-amber-bg text-on-surface font-label-sm text-label-sm font-semibold">
+            Today • 2:00 PM – 4:30 PM
+          </span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">(2.5 hrs)</span>
+</div>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">navigation</span>
+          En Route
+        </span>
+</div>
+<div class="flex items-center gap-3 py-2">
+<img class="w-11 h-11 rounded-full object-cover shrink-0 shadow-sm" data-alt="Close-up portrait of Mercedes, a gentle 45-year-old certified nursing assistant with kind eyes, wearing clean royal blue clinical scrubs with an identification lanyard, soft clinic hallway background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBCMVNiz08STNtU5J2KL_XAn4u97jaqZGW7towqngIKPMrHfK0BOwlBJr5RGOvmOYsASEsY6pLvy6lxZddcBTOfzHxicQRaajvW4k2-ffx3CcmvaX6t1I_TsQnp-jGJnoYJpP-Alrkn-6yKbm1OVOyw_QFFMascP0u1Gt20m7L6Fl4DZGR6XRvThv0dw0gP161e5fNzuKqqS_U57IGXYjRQKqkVmeIsQuDFtyuCPA"/>
+<div class="min-w-0 flex-1">
+<div class="flex items-center gap-1.5">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold truncate">Mercedes Valdes, CNA</span>
+<span class="material-symbols-outlined text-[16px] text-tertiary" title="Certified Verified">verified</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Primary Caregiver • 4.9 ★</span>
+</div>
+</div>
+<!-- Activities List -->
+<div class="bg-surface-slate rounded-2xl p-3 my-2.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider block mb-1.5 font-semibold">Scheduled Focus:</span>
+<ul class="space-y-1">
+<li class="flex items-center gap-2 font-body-md text-body-md text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-primary">bathtub</span>
+<span>Assisted Bed Bath &amp; Hygiene</span>
+</li>
+<li class="flex items-center gap-2 font-body-md text-body-md text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-tertiary">fitness_center</span>
+<span>Range-of-Motion Exercises (Shoulders &amp; Knees)</span>
+</li>
+<li class="flex items-center gap-2 font-body-md text-body-md text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-status-warning">local_cafe</span>
+<span>Afternoon Hydration &amp; Healthy Snack</span>
+</li>
+</ul>
+</div>
+<!-- Card Action Row -->
+<div class="flex items-center justify-between pt-1 gap-2">
+<button class="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-surface-container text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-colors" onclick="toggleNoteModal()" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary">edit_note</span>
+<span>Leave Caregiver Note</span>
+</button>
+<button class="px-3 py-2 rounded-xl bg-surface-muted text-on-surface-variant font-label-md text-label-md hover:text-on-surface hover:bg-surface-container transition-colors" type="button">
+          Reschedule
+        </button>
+</div>
+</div>
+<!-- Upcoming Row (Tomorrow) -->
+<div class="bg-surface-container-lowest/80 rounded-2xl p-3.5 flex items-center justify-between gap-3 shadow-sm">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-10 h-10 rounded-xl bg-surface-container flex flex-col items-center justify-center text-on-surface shrink-0">
+<span class="font-label-sm text-[10px] leading-tight uppercase font-semibold text-primary">MAY</span>
+<span class="font-title-sm text-title-sm font-bold leading-tight">15</span>
+</div>
+<div class="min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-title-sm text-title-sm text-on-surface font-medium truncate">Tomorrow • 9:00 AM – 12:00 PM</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant truncate">Morning ADLs &amp; PT Assist with Yuliana Vance, HHA</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline-variant text-[20px] shrink-0">chevron_right</span>
+</div>
+</section>
+<!-- Chronological Feed of Caregiver Notes -->
+<section class="mb-5">
+<div class="flex items-center justify-between mb-3 px-1">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[20px]">sticky_note_2</span>
+<h2 class="font-title-md text-title-md text-on-surface font-semibold">Caregiver Updates</h2>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary font-semibold bg-badge-teal-bg px-2 py-0.5 rounded-full">2 New Logs</span>
+</div>
+<!-- Filter Pills -->
+<div class="flex items-center gap-2 overflow-x-auto pb-2 mb-2 no-scrollbar">
+<button class="px-3 py-1.5 rounded-full bg-primary text-on-primary font-label-md text-label-md font-medium shrink-0 shadow-sm" type="button">
+        All Notes (14)
+      </button>
+<button class="px-3 py-1.5 rounded-full bg-surface-container text-on-surface-variant hover:text-on-surface font-label-md text-label-md font-medium shrink-0" type="button">
+        Care Logs
+      </button>
+<button class="px-3 py-1.5 rounded-full bg-surface-container text-on-surface-variant hover:text-on-surface font-label-md text-label-md font-medium shrink-0" type="button">
+        Vitals &amp; Meals
+      </button>
+<button class="px-3 py-1.5 rounded-full bg-surface-container text-on-surface-variant hover:text-on-surface font-label-md text-label-md font-medium shrink-0" type="button">
+        Photos &amp; Moments
+      </button>
+</div>
+<div class="space-y-3">
+<!-- Note Item 1 (Yesterday Evening) -->
+<article class="bg-surface-container-lowest rounded-3xl p-4 shadow-sm">
+<div class="flex items-start justify-between gap-3 mb-2.5">
+<div class="flex items-center gap-2.5">
+<img class="w-9 h-9 rounded-full object-cover shrink-0 shadow-sm" data-alt="Caregiver Mercedes smiling warmly in a clinical portrait style, wearing navy scrubs with hospital credentials badge." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBw7yvHdtcjxTxFfr4yxLohrh-HYGJ64x-bQDVglp85BOZedjolK8JBXQuvBcSgIUUkdIMyQVk8cSSQ_83GWSCzqgmAn18O7vI3UruX19DDwDb5Kka0IBu-HHteNAEEo93LvcbtEBhfjOuNBjmlHSjfqwHzbU29cZgSM6GVCgv9Ti3PkD5Nfk3x84uwuL9WcWguGcXf-KGlv7hXa49GlMsAZpPf4vS4mf4sAM9i8w"/>
+<div>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold block">Mercedes Valdes, CNA</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Yesterday • May 13 at 4:32 PM</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-badge-blue-bg text-primary font-label-sm text-label-sm font-semibold">
+            Shift Wrap-up
+          </span>
+</div>
+<p class="font-body-md text-body-md text-on-surface leading-relaxed mb-3">
+          Arthur had a wonderful afternoon! We completed all 4 planned mobility exercises with the gait belt. He drank 20oz of water and thoroughly enjoyed reading in the sunroom. Mild stiffness in the left shoulder was noted and massaged with a warm towel.
+        </p>
+<!-- Activity Tags -->
+<div class="flex flex-wrap gap-1.5 mb-3">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-slate text-on-surface font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px] text-status-success">check_circle</span>
+            Gait Belt Transfer
+          </span>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-slate text-on-surface font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px] text-status-success">check_circle</span>
+            Hydration: 20 oz
+          </span>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-slate text-on-surface font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px] text-status-success">check_circle</span>
+            Mobility Drills Met
+          </span>
+</div>
+<!-- Social Action / Delight Interactivity -->
+<div class="flex items-center justify-between pt-2">
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-badge-red-bg/40 text-on-surface font-label-md text-label-md hover:bg-badge-red-bg transition-colors group" onclick="toggleHeart(this)" type="button">
+<span class="material-symbols-outlined text-[18px] text-status-alert group-hover:scale-110 transition-transform">favorite</span>
+<span class="text-heart-count font-semibold">Thank Mercedes (1)</span>
+</button>
+<button class="font-label-md text-label-md text-primary font-medium flex items-center gap-1 hover:underline" onclick="replyPrompt('Mercedes Valdes')" type="button">
+<span class="material-symbols-outlined text-[16px]">reply</span>
+<span>Reply to Note</span>
+</button>
+</div>
+</article>
+<!-- Note Item 2 (Previous Day) -->
+<article class="bg-surface-container-lowest rounded-3xl p-4 shadow-sm">
+<div class="flex items-start justify-between gap-3 mb-2.5">
+<div class="flex items-center gap-2.5">
+<div class="w-9 h-9 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container font-semibold font-title-sm shrink-0">
+              YV
+            </div>
+<div>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold block">Yuliana Vance, HHA</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">May 12 at 11:45 AM</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">
+            Morning ADL
+          </span>
+</div>
+<p class="font-body-md text-body-md text-on-surface leading-relaxed mb-3">
+          Morning routine completed smoothly. Morning medication taken at 9:15 AM with oatmeal and berries. Arthur walked 120 paces in the garden with the walker and was in high spirits!
+        </p>
+<!-- Vitals Highlight Pill -->
+<div class="bg-surface-slate rounded-2xl p-2.5 flex items-center justify-between mb-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">monitor_heart</span>
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Recorded Blood Pressure</span>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">124 / 82 mmHg</span>
+</div>
+</div>
+<span class="px-2 py-1 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-medium">
+            Optimal
+          </span>
+</div>
+<!-- Family acknowledgment action -->
+<div class="flex items-center justify-between pt-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-tertiary">done_all</span>
+            Acknowledged by Sarah &amp; David
+          </span>
+<button class="font-label-md text-label-md text-primary font-medium hover:underline" onclick="replyPrompt('Yuliana Vance')" type="button">
+            Reply
+          </button>
+</div>
+</article>
+</div>
+</section>
+<!-- Quick Access & Document Hub -->
+<section class="mb-4">
+<h2 class="font-title-md text-title-md text-on-surface font-semibold mb-3 px-1">Care Resources &amp; Records</h2>
+<div class="grid grid-cols-1 gap-2.5">
+<!-- Item 1: Download Care Summary -->
+<a class="bg-surface-container-lowest rounded-2xl p-3.5 flex items-center justify-between shadow-sm active:scale-[0.99] transition-transform hover:bg-surface-slate" href="#">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-badge-blue-bg flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[22px]">picture_as_pdf</span>
+</div>
+<div>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold block">Download Weekly Care Summary</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">PDF • May 7 – May 14 (EVV Timestamps)</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline-variant text-[20px]">download</span>
+</a>
+<!-- Item 2: Medicaid SMMC Details -->
+<a class="bg-surface-container-lowest rounded-2xl p-3.5 flex items-center justify-between shadow-sm active:scale-[0.99] transition-transform hover:bg-surface-slate" href="#">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-badge-teal-bg flex items-center justify-center text-tertiary shrink-0">
+<span class="material-symbols-outlined text-[22px]">health_and_safety</span>
+</div>
+<div>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold block">Medicaid SMMC Auth Details</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Auth #FL-88902 • Renews Oct 2025</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline-variant text-[20px]">chevron_right</span>
+</a>
+<!-- Item 3: Care Plan & Goals -->
+<a class="bg-surface-container-lowest rounded-2xl p-3.5 flex items-center justify-between shadow-sm active:scale-[0.99] transition-transform hover:bg-surface-slate" href="#">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-badge-amber-bg flex items-center justify-center text-status-warning shrink-0">
+<span class="material-symbols-outlined text-[22px]">flag_circle</span>
+</div>
+<div>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold block">Care Plan &amp; Independence Goals</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Updated by Miriam Ortiz, RN on May 2</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline-variant text-[20px]">chevron_right</span>
+</a>
+</div>
+</section>
+<!-- Interactive Slide-Up Modal: Quick Note to Caregiver -->
+<div class="fixed inset-0 z-50 bg-sidebar-surface/40 backdrop-blur-sm hidden flex-col justify-end transition-opacity" id="quick-note-modal">
+<div class="bg-surface-container-lowest rounded-t-3xl p-5 w-full max-w-lg mx-auto shadow-2xl flex flex-col">
+<div class="w-12 h-1.5 bg-border-strong rounded-full mx-auto mb-4"></div>
+<div class="flex items-center justify-between mb-3">
+<div>
+<h3 class="font-headline-md text-headline-md text-on-surface font-semibold">Note for Mercedes Valdes</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Arriving today at 2:00 PM for Arthur</p>
+</div>
+<button class="w-8 h-8 rounded-full bg-surface-slate flex items-center justify-center text-on-surface-variant hover:text-on-surface" onclick="toggleNoteModal()" type="button">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<div class="mb-3">
+<label class="font-label-sm text-label-sm text-on-surface-variant block mb-1" for="caregiver-note-input">Your instructions or heads-up:</label>
+<textarea class="w-full rounded-2xl bg-surface-slate p-3 font-body-md text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/40 resize-none" id="caregiver-note-input" placeholder="e.g. Dad took an extra 20 min nap after lunch. Favorite blue sweater is on the chair." rows="3"></textarea>
+</div>
+<div class="flex items-center gap-2 mb-4">
+<button class="px-2.5 py-1 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm hover:bg-primary hover:text-on-primary transition-colors" onclick="insertQuickChip('Dad feels well rested')" type="button">
+          “Dad is rested”
+        </button>
+<button class="px-2.5 py-1 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm hover:bg-primary hover:text-on-primary transition-colors" onclick="insertQuickChip('Check left shoulder comfort')" type="button">
+          “Check left shoulder”
+        </button>
+</div>
+<div class="flex items-center gap-3">
+<button class="flex-1 py-3 rounded-xl bg-surface-container text-on-surface font-label-md text-label-md font-medium" onclick="toggleNoteModal()" type="button">
+          Cancel
+        </button>
+<button class="flex-1 py-3 rounded-xl bg-primary text-on-primary font-label-md text-label-md font-medium shadow-sm hover:bg-primary-container transition-colors" onclick="sendCaregiverNote()" type="button">
+          Send to Mercedes
+        </button>
+</div>
+</div>
+</div>
+<!-- Toast Confirmation Feedback -->
+<div class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-sidebar-navy text-on-primary px-4 py-2.5 rounded-full shadow-lg font-label-md text-label-md flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300 transform translate-y-3" id="portal-toast">
+<span class="material-symbols-outlined text-status-success text-[18px]">check_circle</span>
+<span id="toast-message">Note shared with Mercedes!</span>
+</div>
+</div>
+<script>
+  function toggleHeart(button) {
+    const heartIcon = button.querySelector('.material-symbols-outlined');
+    const countLabel = button.querySelector('.text-heart-count');
+    const isFilled = heartIcon.style.fontVariationSettings?.includes("'FILL' 1");
+
+    if (!isFilled) {
+      heartIcon.style.fontVariationSettings = "'FILL' 1";
+      button.classList.remove('bg-badge-red-bg/40');
+      button.classList.add('bg-badge-red-bg');
+      countLabel.textContent = "Thanked! (2)";
+      showToast("Sent a warm thank-you to Mercedes!");
+    } else {
+      heartIcon.style.fontVariationSettings = "'FILL' 0";
+      button.classList.add('bg-badge-red-bg/40');
+      button.classList.remove('bg-badge-red-bg');
+      countLabel.textContent = "Thank Mercedes (1)";
+    }
+  }
+
+  function toggleNoteModal() {
+    const modal = document.getElementById('quick-note-modal');
+    if (modal.classList.contains('hidden')) {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => {
+        const input = document.getElementById('caregiver-note-input');
+        if (input) input.focus();
+      }, 50);
+    } else {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+  }
+
+  function insertQuickChip(text) {
+    const input = document.getElementById('caregiver-note-input');
+    if (input) {
+      input.value = input.value ? (input.value + " • " + text) : text;
+      input.focus();
+    }
+  }
+
+  function sendCaregiverNote() {
+    const input = document.getElementById('caregiver-note-input');
+    if (input && input.value.trim() !== '') {
+      toggleNoteModal();
+      showToast("Note delivered to Mercedes's active tablet!");
+      input.value = '';
+    } else {
+      toggleNoteModal();
+      showToast("Note acknowledged!");
+    }
+  }
+
+  function openCoordinatorMessage() {
+    showToast("Opening secure chat with Miriam Ortiz, RN...");
+  }
+
+  function replyPrompt(name) {
+    const input = document.getElementById('caregiver-note-input');
+    if (input) {
+      input.value = "Hi " + name.split(' ')[0] + ", thank you so much for ";
+      toggleNoteModal();
+    }
+  }
+
+  function showToast(message) {
+    const toast = document.getElementById('portal-toast');
+    const msgEl = document.getElementById('toast-message');
+    if (toast && msgEl) {
+      msgEl.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2800);
+    }
+  }
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface/90 backdrop-blur-xl shadow-[0_-2px_12px_rgba(15,23,42,0.05)]" data-active-classes="text-primary font-title-sm"><div class="flex justify-around items-center h-20 px-space-xs"><a aria-current="page" class="flex flex-col items-center justify-center gap-1 min-w-[64px] min-h-[48px] px-space-xs transition-all text-primary font-title-sm" data-path="home" href="#"><span class="material-symbols-outlined text-[22px]">roofing</span><span class="font-label-sm text-label-sm">Home</span></a><a class="flex flex-col items-center justify-center gap-1 min-w-[64px] min-h-[48px] px-space-xs text-on-surface-variant hover:text-on-surface transition-all" data-path="visits" href="#"><span class="material-symbols-outlined text-[22px]">event_available</span><span class="font-label-sm text-label-sm">Visits</span></a><a class="flex flex-col items-center justify-center gap-1 min-w-[64px] min-h-[48px] px-space-xs text-on-surface-variant hover:text-on-surface transition-all" data-path="care-plan" href="#"><span class="material-symbols-outlined text-[22px]">assignment</span><span class="font-label-sm text-label-sm">Care Plan</span></a><a class="flex flex-col items-center justify-center gap-1 min-w-[64px] min-h-[48px] px-space-xs text-on-surface-variant hover:text-on-surface transition-all" data-path="messages" href="#"><span class="material-symbols-outlined text-[22px]">chat_bubble</span><span class="font-label-sm text-label-sm">Messages</span></a></div></nav></body></html>

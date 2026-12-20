@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Rubik:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={"darkMode":"class","theme":{"extend":{"colors":{"on-error-container":"#93000a","tertiary-container":"#00855b","surface-container":"#e5eeff","on-error":"#ffffff","inverse-primary":"#abc7ff","badge-teal-bg":"#E6FBF5","surface-container-highest":"#d3e4fe","on-primary-fixed-variant":"#00458f","surface-bright":"#f8f9ff","secondary-fixed":"#d6e3ff","status-warning":"#F59E0B","inverse-on-surface":"#eaf1ff","sidebar-navy":"#1E293B","on-tertiary-container":"#f5fff6","on-primary":"#ffffff","on-secondary":"#ffffff","tertiary-fixed-dim":"#4edea3","surface-clinical":"#FFFFFF","badge-blue-bg":"#E8F2FD","primary-container":"#0072e4","on-tertiary-fixed-variant":"#005236","surface-muted":"#F1F5F9","error-container":"#ffdad6","tertiary":"#006947","on-tertiary-fixed":"#002113","outline":"#717786","on-secondary-fixed":"#001b3d","on-surface":"#0b1c30","secondary":"#405f90","surface-container-lowest":"#ffffff","sidebar-surface":"#0F172A","on-primary-fixed":"#001b3f","surface-container-high":"#dce9ff","error":"#ba1a1a","badge-amber-bg":"#FEF3C7","on-primary-container":"#fefcff","inverse-surface":"#213145","tertiary-fixed":"#6ffbbe","on-secondary-fixed-variant":"#274777","surface-dim":"#cbdbf5","surface-container-low":"#eff4ff","primary-fixed":"#d7e3ff","on-surface-variant":"#414754","status-success":"#10B981","primary":"#005ab6","surface-variant":"#d3e4fe","primary-fixed-dim":"#abc7ff","outline-variant":"#c1c6d7","status-info":"#0080FF","background":"#f8f9ff","secondary-fixed-dim":"#a9c7ff","surface-slate":"#F8FAFC","on-tertiary":"#ffffff","border-subtle":"#E2E8F0","badge-red-bg":"#FEE2E2","surface":"#f8f9ff","secondary-container":"#a9c7ff","border-strong":"#CBD5E1","status-alert":"#EF4444","surface-tint":"#005cbb","on-background":"#0b1c30","on-secondary-container":"#345383"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-md":"1rem","margin-md":"1.5rem","space-sm":"0.5rem","gutter-md":"1.5rem","space-lg":"1.5rem","space-xs":"0.25rem","space-2xl":"3rem","gutter":"1rem","margin":"1rem","space-xl":"2rem","margin-lg":"2rem"},"fontFamily":{"headline-xl-mobile":["Rubik"],"title-sm":["Inter"],"headline-md":["Rubik"],"metric-display-sm":["Rubik"],"title-md":["Inter"],"headline-lg":["Rubik"],"table-data":["Inter"],"metric-display":["Rubik"],"label-sm":["Inter"],"body-md":["Inter"],"headline-lg-mobile":["Rubik"],"headline-xl":["Rubik"],"body-lg":["Inter"],"label-md":["Inter"]},"fontSize":{"headline-xl-mobile":["26px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"600"}],"title-sm":["14px",{"lineHeight":"20px","fontWeight":"600"}],"headline-md":["18px",{"lineHeight":"24px","fontWeight":"500"}],"metric-display-sm":["28px",{"lineHeight":"34px","fontWeight":"600"}],"title-md":["16px",{"lineHeight":"24px","fontWeight":"600"}],"headline-lg":["24px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"600"}],"table-data":["13px",{"lineHeight":"18px","fontWeight":"400"}],"metric-display":["36px",{"lineHeight":"44px","letterSpacing":"-0.02em","fontWeight":"600"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"600"}],"body-md":["13px",{"lineHeight":"20px","fontWeight":"400"}],"headline-lg-mobile":["20px",{"lineHeight":"28px","fontWeight":"600"}],"headline-xl":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"600"}],"body-lg":["15px",{"lineHeight":"22px","fontWeight":"400"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"500"}]}}}};</script></head><body class="bg-background font-body-md text-on-surface"><aside class="fixed left-0 top-0 h-full w-64 bg-sidebar-surface z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col"><div class="h-14 px-space-md flex items-center justify-between bg-sidebar-navy"><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[20px]">vital_signs</span></div><div><div class="font-title-sm text-title-sm text-on-primary leading-tight tracking-tight">CareOS</div><div class="font-label-sm text-label-sm text-outline-variant uppercase tracking-wider">Agency Edition</div></div></div><div class="flex items-center"><span class="material-symbols-outlined text-outline-variant text-[18px]">verified_user</span></div></div><div class="overflow-y-auto px-space-sm py-space-md flex flex-col gap-space-lg"><nav class="flex flex-col gap-space-xs" data-active-classes="bg-primary text-on-primary font-title-sm text-title-sm rounded-lg"><div class="px-space-sm pb-space-xs font-label-sm text-label-sm uppercase text-outline-variant tracking-wider">Operations &amp; Care</div><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-navy hover:text-on-primary transition-all font-body-md text-body-md" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[18px]">space_dashboard</span><span>Dashboard</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-navy hover:text-on-primary transition-all font-body-md text-body-md" data-path="shift-dispatch-schedule" href="#"><span class="material-symbols-outlined text-[18px]">calendar_clock</span><span>Shift Dispatch &amp; Schedule</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-navy hover:text-on-primary transition-all font-body-md text-body-md" data-path="client-dossiers" href="#"><span class="material-symbols-outlined text-[18px]">folder_shared</span><span>Client Dossiers</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-navy hover:text-on-primary transition-all font-body-md text-body-md" data-path="caregiver-staff-directory" href="#"><span class="material-symbols-outlined text-[18px]">badge</span><span>Caregiver &amp; Staff Directory</span></a></nav><nav class="flex flex-col gap-space-xs" data-active-classes="bg-primary text-on-primary font-title-sm text-title-sm rounded-lg"><div class="px-space-sm pb-space-xs font-label-sm text-label-sm uppercase text-outline-variant tracking-wider">Clinical Governance</div><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-navy hover:text-on-primary transition-all font-body-md text-body-md" data-path="protocols-care" href="#"><span class="material-symbols-outlined text-[18px]">clinical_notes</span><span>Protocols &amp; Care</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-navy hover:text-on-primary transition-all font-body-md text-body-md" data-path="assessments" href="#"><span class="material-symbols-outlined text-[18px]">rule</span><span>Assessments</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-navy hover:text-on-primary transition-all font-body-md text-body-md" data-path="qa-audit-forms" href="#"><span class="material-symbols-outlined text-[18px]">assignment_turned_in</span><span>QA &amp; Audit Forms</span></a></nav><nav class="flex flex-col gap-space-xs" data-active-classes="bg-primary text-on-primary font-title-sm text-title-sm rounded-lg"><div class="px-space-sm pb-space-xs font-label-sm text-label-sm uppercase text-outline-variant tracking-wider">Revenue Cycle &amp; Billing</div><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-navy hover:text-on-primary transition-all font-body-md text-body-md" data-path="billing-evv-claims" href="#"><span class="material-symbols-outlined text-[18px]">receipt_long</span><span>Billing &amp; EVV Claims</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-navy hover:text-on-primary transition-all font-body-md text-body-md" data-path="claims-edi-batches" href="#"><span class="material-symbols-outlined text-[18px]">lan</span><span>Claims EDI Batches</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-navy hover:text-on-primary transition-all font-body-md text-body-md" data-path="financial-analytics" href="#"><span class="material-symbols-outlined text-[18px]">monitoring</span><span>Financial Analytics</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-navy hover:text-on-primary transition-all font-body-md text-body-md" data-path="270-271-eligibility" href="#"><span class="material-symbols-outlined text-[18px]">fact_check</span><span>270/271 Eligibility</span></a></nav><nav class="flex flex-col gap-space-xs" data-active-classes="bg-primary text-on-primary font-title-sm text-title-sm rounded-lg"><div class="px-space-sm pb-space-xs font-label-sm text-label-sm uppercase text-outline-variant tracking-wider">System Config</div><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-navy hover:text-on-primary transition-all font-body-md text-body-md" data-path="agency-settings" href="#"><span class="material-symbols-outlined text-[18px]">settings</span><span>Agency Settings</span></a></nav></div></div><div class="p-space-sm bg-sidebar-navy/60"><div class="flex items-center justify-between p-space-xs bg-sidebar-navy rounded-lg"><div class="flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-status-success"></span><span class="font-label-sm text-label-sm text-outline-variant uppercase">EVV Node: FL-04</span></div><span class="font-label-sm text-label-sm text-status-success font-semibold">SYNC 100%</span></div></div></aside><div class="pl-64"><header class="fixed top-0 left-64 right-0 h-14 bg-surface-clinical/95 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-gutter-md"><div class="flex items-center gap-space-md flex-1 max-w-xl"><div class="relative w-full max-w-md"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span><input class="w-full h-9 pl-9 pr-space-md bg-surface-slate rounded-lg text-on-surface font-body-md text-body-md placeholder:text-outline focus:outline-none focus:bg-surface-clinical transition-all" placeholder="Universal Search: Patients, NPI, Shifts, Authorizations (⌘K)..." type="text"/></div><div class="hidden xl:flex items-center gap-space-xs px-space-sm py-1 bg-badge-teal-bg rounded-full"><span class="w-2 h-2 rounded-full bg-tertiary"></span><span class="font-label-sm text-label-sm text-tertiary font-semibold uppercase tracking-wide">EVV Aggregator: Active</span></div><div class="hidden lg:flex items-center gap-space-xs px-space-sm py-1 bg-surface-container rounded-full"><span class="material-symbols-outlined text-primary text-[14px]">verified</span><span class="font-label-sm text-label-sm text-primary font-semibold uppercase tracking-wide">FL AHCA Compliant</span></div></div><div class="flex items-center gap-space-md"><button class="relative p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-slate transition-colors"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-status-alert"></span></button><div class="h-6 w-px bg-border-subtle"></div><div class="flex items-center gap-space-sm"><div class="text-right"><div class="font-title-sm text-title-sm text-on-surface leading-snug">Dr. Elena Rostova, BCBA-D</div><div class="font-label-sm text-label-sm text-on-surface-variant">Clinical Operations Director</div></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-14 bg-surface-slate min-h-screen"><div class="flex flex-col w-full relative">
+<!-- Dimmed CRM Staff Directory Background (Context Screen Representation) -->
+<div class="w-full opacity-35 pointer-events-none select-none filter blur-[1px]">
+<!-- Top Action Bar in background -->
+<div class="bg-primary px-space-md py- space-sm text-on-primary flex items-center justify-between shadow-sm">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[24px]">group</span>
+<span class="font-headline-md text-headline-md tracking-tight">Staff Directory &amp; Roster</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-clinical/20 text-on-primary font-label-sm text-label-sm font-semibold">142 Active Members</span>
+</div>
+<div class="flex items-center gap-space-sm">
+<div class="h-8 px-3 rounded bg-surface-clinical/10 text-on-primary text-body-md flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px]">search</span>
+<span>Search roster...</span>
+</div>
+<button class="h-8 px-3 bg-surface-clinical text-primary rounded font-title-sm text-title-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">add</span> Add Staff
+        </button>
+</div>
+</div>
+<!-- Table Outline -->
+<div class="p-gutter-md">
+<div class="bg-surface-clinical rounded-xl shadow-sm overflow-hidden">
+<table class="w-full text-left font-table-data text-table-data">
+<thead class="bg-surface-slate text-on-surface-variant font-label-sm text-label-sm uppercase">
+<tr>
+<th class="py-3 px-4">Staff Member</th>
+<th class="py-3 px-4">Role / Credential</th>
+<th class="py-3 px-4">Contact</th>
+<th class="py-3 px-4">Proximity / Zone</th>
+<th class="py-3 px-4">Status</th>
+</tr>
+</thead>
+<tbody class="text-on-surface">
+<tr>
+<td class="py-3.5 px-4 font-title-sm text-title-sm">Danielle Brooks, RBT</td>
+<td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded bg-badge-blue-bg text-primary font-label-md text-label-md">RBT - Level II</span></td>
+<td class="py-3.5 px-4">danielle.b@careos.health • (305) 555-0192</td>
+<td class="py-3.5 px-4">Coral Gables (2.4 mi)</td>
+<td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded bg-badge-teal-bg text-tertiary font-label-sm text-label-sm">Active On-Duty</span></td>
+</tr>
+<tr>
+<td class="py-3.5 px-4 font-title-sm text-title-sm">Manuel Delgado, CNA</td>
+<td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded bg-badge-teal-bg text-tertiary font-label-md text-label-md">CNA Certified</span></td>
+<td class="py-3.5 px-4">m.delgado@careos.health • (786) 412-8809</td>
+<td class="py-3.5 px-4">Kendall South (4.1 mi)</td>
+<td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded bg-badge-amber-bg text-status-warning font-label-sm text-label-sm">Shift Standby</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<!-- Modal Backdrop Overlay -->
+<div class="fixed inset-0 top-14 left-64 bg-sidebar-navy/60 backdrop-blur-[3px] z-50 flex items-center justify-center p-gutter overflow-y-auto">
+<!-- Main Modal Container -->
+<div class="bg-surface-clinical w-full max-w-6xl max-h-[942px] rounded-xl shadow-2xl flex flex-col overflow-hidden relative animate-in fade-in zoom-in-95 duration-200">
+<!-- Top Modal Navigation / Header -->
+<div class="px-gutter-md py-4 bg-surface-slate flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-[0_1px_4px_rgba(15,23,42,0.05)] relative z-10">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-primary-container text-on-primary flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[24px]">send_to_mobile</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h2 class="font-headline-md text-headline-md text-on-surface">Bulk SMS &amp; Staff Outreach Broadcast</h2>
+<span class="px-2 py-0.5 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm flex items-center gap-1 font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary animate-pulse"></span> Twilio 10DLC Live
+              </span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant flex items-center gap-2">
+<span>Automated HIPAA-compliant carrier blast</span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<span>Two-way CRM dispatch channel</span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<span class="text-tertiary font-label-sm text-label-sm uppercase font-semibold">Florida AHCA Audited</span>
+</p>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<div class="hidden lg:flex items-center gap-1.5 px-3 py-1 bg-surface-clinical rounded-lg shadow-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-primary text-[16px]">phonelink_ring</span>
+<span class="font-label-sm text-label-sm">Routing Node: <strong>(888) 312-CARE</strong></span>
+</div>
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" onclick="window.history.back()" title="Close Broadcast Modal">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+</div>
+<!-- Main Body: Two-Column Composition Grid -->
+<div class="flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 bg-surface-bright">
+<!-- Left Side: Audience & Composer (7 cols) -->
+<div class="lg:col-span-7 p-gutter-md flex flex-col gap-space-lg bg-surface-clinical">
+<!-- Section 1: Audience Segmentation Presets -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="font-title-sm text-title-sm text-on-surface">Target Audience Preset</span>
+<span class="material-symbols-outlined text-[15px] text-outline" title="Presets filter active field rosters dynamically based on credential expiry and shift location">info</span>
+</div>
+<span class="font-label-sm text-label-sm text-primary font-semibold">Preset Active: Urgent Shift Fill</span>
+</div>
+<!-- Audience Buttons -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-2 pt-1">
+<!-- Active Preset -->
+<button class="flex flex-col text-left p-2.5 rounded-lg bg-surface-container-low text-on-surface shadow-sm ring-1 ring-primary transition-all" type="button">
+<div class="flex items-center justify-between w-full">
+<span class="material-symbols-outlined text-primary text-[18px]">emergency</span>
+<span class="px-1.5 py-0.2 rounded-full bg-primary text-on-primary font-label-sm text-label-sm font-bold">18</span>
+</div>
+<span class="font-title-sm text-title-sm mt-1.5 leading-snug">Open Urgent Shift</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">&lt; 5mi Proximity</span>
+</button>
+<button class="flex flex-col text-left p-2.5 rounded-lg bg-surface-slate text-on-surface hover:bg-surface-container-low transition-all" type="button">
+<div class="flex items-center justify-between w-full">
+<span class="material-symbols-outlined text-status-warning text-[18px]">verified_user</span>
+<span class="px-1.5 py-0.2 rounded-full bg-badge-amber-bg text-on-surface font-label-sm text-label-sm font-semibold">5</span>
+</div>
+<span class="font-title-sm text-title-sm mt-1.5 leading-snug">Expiring Docs</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">&lt;14d CPR/BLS/TB</span>
+</button>
+<button class="flex flex-col text-left p-2.5 rounded-lg bg-surface-slate text-on-surface hover:bg-surface-container-low transition-all" type="button">
+<div class="flex items-center justify-between w-full">
+<span class="material-symbols-outlined text-tertiary text-[18px]">cyclone</span>
+<span class="px-1.5 py-0.2 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">42</span>
+</div>
+<span class="font-title-sm text-title-sm mt-1.5 leading-snug">On-Duty Alert</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Active Visits Today</span>
+</button>
+<button class="flex flex-col text-left p-2.5 rounded-lg bg-surface-slate text-on-surface hover:bg-surface-container-low transition-all" type="button">
+<div class="flex items-center justify-between w-full">
+<span class="material-symbols-outlined text-outline text-[18px]">contacts</span>
+<span class="px-1.5 py-0.2 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm font-semibold">142</span>
+</div>
+<span class="font-title-sm text-title-sm mt-1.5 leading-snug">Full Agency Pool</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">All Valid Credentials</span>
+</button>
+</div>
+</div>
+<!-- Section 2: Refined Match Filters -->
+<div class="p-3 bg-surface-slate rounded-lg flex flex-col gap-2.5">
+<div class="flex items-center justify-between text-on-surface">
+<span class="font-label-md text-label-md uppercase tracking-wider text-outline">Parametric Audience Modifiers</span>
+<button class="font-label-sm text-label-sm text-primary font-medium hover:underline flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[14px]">tune</span> Customize Logic
+              </button>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+<div class="bg-surface-clinical px-2.5 py-1.5 rounded shadow-sm">
+<div class="font-label-sm text-label-sm text-outline">Clinical Roles</div>
+<div class="font-title-sm text-title-sm text-on-surface flex items-center justify-between mt-0.5">
+<span>CNA, RBT, LPN</span>
+<span class="material-symbols-outlined text-outline text-[14px]">expand_more</span>
+</div>
+</div>
+<div class="bg-surface-clinical px-2.5 py-1.5 rounded shadow-sm">
+<div class="font-label-sm text-label-sm text-outline">Case Zone</div>
+<div class="font-title-sm text-title-sm text-on-surface flex items-center justify-between mt-0.5">
+<span>Coral Gables +5mi</span>
+<span class="material-symbols-outlined text-outline text-[14px]">near_me</span>
+</div>
+</div>
+<div class="bg-surface-clinical px-2.5 py-1.5 rounded shadow-sm">
+<div class="font-label-sm text-label-sm text-outline">Language Match</div>
+<div class="font-title-sm text-title-sm text-on-surface flex items-center justify-between mt-0.5">
+<span>Bilingual (EN / ES)</span>
+<span class="material-symbols-outlined text-outline text-[14px]">translate</span>
+</div>
+</div>
+</div>
+<!-- Targeted Caregivers Sample Pills -->
+<div class="flex flex-wrap items-center gap-1.5 pt-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Matched (24):</span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container font-label-sm text-label-sm text-on-surface">
+<span class="w-1.5 h-1.5 rounded-full bg-status-success"></span> Camila Rodriguez, CNA
+              </span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container font-label-sm text-label-sm text-on-surface">
+<span class="w-1.5 h-1.5 rounded-full bg-status-success"></span> Danielle Brooks, RBT
+              </span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container font-label-sm text-label-sm text-on-surface">
+<span class="w-1.5 h-1.5 rounded-full bg-status-success"></span> Manuel Delgado, CNA
+              </span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container font-label-sm text-label-sm text-on-surface">
+<span class="w-1.5 h-1.5 rounded-full bg-status-success"></span> Carla Jenkins, LPN
+              </span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high font-label-sm text-label-sm text-primary font-bold">+20 more</span>
+</div>
+</div>
+<!-- Section 3: SMS Content Template & Dynamic Variables -->
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<label class="font-title-sm text-title-sm text-on-surface">Message Template &amp; Copy</label>
+<div class="flex items-center gap-1">
+<span class="font-label-sm text-label-sm text-outline">Load Preset:</span>
+<select class="bg-surface-slate text-on-surface font-label-md text-label-md px-2 py-1 rounded focus:outline-none cursor-pointer" id="templateSelector">
+<option selected="" value="urgent_shift">Urgent Shift: Coral Gables ($26/hr + $30 Bonus)</option>
+<option value="credential_renewal">Compliance: CPR / BLS Renewal Safeguard</option>
+<option value="weather_prep">Weather Protocol: Miami-Dade County Alert</option>
+<option value="custom">Blank Custom Broadcast</option>
+</select>
+</div>
+</div>
+<!-- Token Insertion Bar -->
+<div class="flex flex-wrap items-center gap-1.5 py-1">
+<span class="font-label-sm text-label-sm text-outline uppercase font-semibold">Variables:</span>
+<button class="px-2 py-0.5 rounded bg-badge-blue-bg text-primary font-label-sm text-label-sm hover:bg-primary hover:text-on-primary transition-colors cursor-pointer" onclick="insertVariable('{{Staff_First_Name}}')" type="button">+ First Name</button>
+<button class="px-2 py-0.5 rounded bg-badge-blue-bg text-primary font-label-sm text-label-sm hover:bg-primary hover:text-on-primary transition-colors cursor-pointer" onclick="insertVariable('{{Shift_Date}}')" type="button">+ Shift Date</button>
+<button class="px-2 py-0.5 rounded bg-badge-blue-bg text-primary font-label-sm text-label-sm hover:bg-primary hover:text-on-primary transition-colors cursor-pointer" onclick="insertVariable('{{Shift_Rate}}')" type="button">+ Hourly Rate</button>
+<button class="px-2 py-0.5 rounded bg-badge-blue-bg text-primary font-label-sm text-label-sm hover:bg-primary hover:text-on-primary transition-colors cursor-pointer" onclick="insertVariable('{{Case_Neighborhood}}')" type="button">+ Zone/Area</button>
+<button class="px-2 py-0.5 rounded bg-badge-blue-bg text-primary font-label-sm text-label-sm hover:bg-primary hover:text-on-primary transition-colors cursor-pointer" onclick="insertVariable('{{Supervisor_Phone}}')" type="button">+ Dispatch Tel</button>
+</div>
+<!-- SMS Message Text Box -->
+<div class="relative flex flex-col">
+<textarea class="w-full p-3 bg-surface-slate rounded-lg text-on-surface font-body-md text-body-md focus:bg-surface-clinical focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all resize-none shadow-inner" id="smsBody" placeholder="Type clinical dispatch notice here..." rows="5">Hi {{Staff_First_Name}}, urgent coverage needed for Sat 08:00 AM in Coral Gables ($26/hr + $30 differential). Reply YES to claim instantly or call dispatch: (305) 554-1920. CareOS Ops.</textarea>
+<!-- Character / Segment Status Row -->
+<div class="flex items-center justify-between px-3 py-1.5 bg-surface-slate rounded-b-lg text-on-surface-variant font-label-sm text-label-sm -mt-1">
+<div class="flex items-center gap-2">
+<span class="font-semibold text-on-surface" id="charCount">148</span> / 160 chars
+                  <span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<span class="text-tertiary font-semibold">1 GSM Segment</span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<span class="text-outline">Opt-out append: "STOP2End" (Included)</span>
+</div>
+<div class="flex items-center gap-1 text-primary">
+<span class="material-symbols-outlined text-[14px]">lock</span>
+<span>HIPAA Sanitized</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Section 4: Dispatch Safeguards & Response Routing -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+<div class="p-3 bg-surface-slate rounded-lg flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-on-surface">Dispatch Window</span>
+<span class="px-1.5 py-0.2 rounded bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">TCPA OK</span>
+</div>
+<label class="flex items-center gap-2 cursor-pointer mt-1">
+<input checked="" class="text-primary focus:ring-0 cursor-pointer" name="dispatchTiming" type="radio"/>
+<span class="font-body-md text-body-md text-on-surface">Immediate Send (High Urgency)</span>
+</label>
+<label class="flex items-center gap-2 cursor-pointer">
+<input class="text-primary focus:ring-0 cursor-pointer" name="dispatchTiming" type="radio"/>
+<span class="font-body-md text-body-md text-on-surface-variant">Scheduled: 08:00 AM Window</span>
+</label>
+</div>
+<div class="p-3 bg-surface-slate rounded-lg flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-on-surface">Response Routing</span>
+<span class="material-symbols-outlined text-[16px] text-tertiary">forum</span>
+</div>
+<div class="font-body-md text-body-md text-on-surface-variant">
+                Auto-assign inbound replies to:
+              </div>
+<div class="flex items-center gap-2 mt-0.5">
+<div class="w-5 h-5 rounded-full bg-primary text-on-primary flex items-center justify-center font-label-sm text-label-sm font-bold">MO</div>
+<span class="font-title-sm text-title-sm text-on-surface">Miriam Ortiz, RN (Lead Dispatch)</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Side: Live Interactive Phone Device Preview (5 cols) -->
+<div class="lg:col-span-5 bg-surface-slate p-gutter-md flex flex-col items-center justify-between shadow-inner">
+<div class="w-full flex items-center justify-between mb-2">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[18px]">smartphone</span>
+<span class="font-title-sm text-title-sm text-on-surface">Recipient Handset Simulation</span>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-badge-teal-bg text-tertiary font-semibold">iOS / Carrier Verified</span>
+</div>
+<!-- Handset Outer Frame -->
+<div class="w-[305px] h-[550px] bg-sidebar-navy rounded-[40px] p-3 shadow-2xl relative flex flex-col ring-4 ring-slate-800">
+<!-- Screen Notch / Dynamic Island -->
+<div class="w-24 h-4 bg-black rounded-full mx-auto mb-2 flex items-center justify-center">
+<div class="w-2 h-2 rounded-full bg-slate-900 ml-auto mr-2"></div>
+</div>
+<!-- Phone Screen Viewport -->
+<div class="flex-1 bg-surface-clinical rounded-[28px] overflow-hidden flex flex-col shadow-inner">
+<!-- Phone Status Header -->
+<div class="px-4 py-2 bg-surface-slate flex items-center justify-between text-on-surface">
+<div class="flex items-center gap-1 text-[11px] font-bold">
+<span>9:41</span>
+</div>
+<div class="flex items-center gap-1 text-[12px]">
+<span class="material-symbols-outlined text-[14px]">signal_cellular_alt</span>
+<span class="material-symbols-outlined text-[14px]">wifi</span>
+<span class="material-symbols-outlined text-[14px]">battery_full</span>
+</div>
+</div>
+<!-- SMS Sender Bar -->
+<div class="px-4 py-2.5 bg-surface-slate flex flex-col items-center text-center shadow-sm">
+<div class="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-sm">
+<span class="material-symbols-outlined text-[20px]">medical_services</span>
+</div>
+<span class="font-title-sm text-title-sm text-on-surface mt-1">CareOS Dispatch</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+                  (888) 312-CARE • Verified Toll-Free
+                </span>
+</div>
+<!-- Message History Body -->
+<div class="flex-1 p-3.5 overflow-y-auto flex flex-col gap-3 bg-surface-bright">
+<!-- Timestamp -->
+<div class="text-center">
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-sm text-label-sm text-outline">Today 09:41 AM</span>
+</div>
+<!-- Recipient Dynamic Message Bubble -->
+<div class="flex flex-col gap-1 items-start max-w-[92%]">
+<div class="bg-surface-slate text-on-surface p-3 rounded-2xl rounded-tl-sm text-[12.5px] leading-relaxed shadow-sm" id="liveSmsPreview">
+                    Hi Camila, urgent coverage needed for Sat 08:00 AM in Coral Gables ($26/hr + $30 differential). Reply YES to claim instantly or call dispatch: (305) 554-1920. CareOS Ops.
+                  </div>
+<span class="text-[10px] text-outline ml-1">Delivered via Twilio AHCA Route</span>
+</div>
+<!-- Handset Interactive Quick Action Simulation -->
+<div class="mt-auto flex flex-col gap-1.5 pt-2">
+<div class="text-center font-label-sm text-label-sm text-outline">Simulate Staff Reply:</div>
+<div class="grid grid-cols-2 gap-1.5">
+<button class="py-1.5 rounded-lg bg-tertiary text-on-tertiary font-title-sm text-title-sm hover:opacity-90 transition-opacity flex items-center justify-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-[14px]">check</span> YES (Claim)
+                    </button>
+<button class="py-1.5 rounded-lg bg-surface-container-high text-on-surface font-title-sm text-title-sm hover:bg-surface-container transition-colors flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[14px]">close</span> Pass
+                    </button>
+</div>
+<button class="py-1 rounded bg-badge-blue-bg text-primary font-label-sm text-label-sm hover:bg-primary/20 transition-colors flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[14px]">call</span> Call Dispatcher (Miriam)
+                  </button>
+</div>
+</div>
+<!-- Bottom Virtual Keyboard Bar -->
+<div class="p-2 bg-surface-slate flex items-center gap-2 shadow-inner">
+<span class="material-symbols-outlined text-outline text-[18px]">add_circle</span>
+<div class="flex-1 h-7 bg-surface-clinical rounded-full px-3 text-[11px] text-outline flex items-center">
+                  iMessage • SMS
+                </div>
+<div class="w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[13px]">arrow_upward</span>
+</div>
+</div>
+</div>
+<!-- Home Bar Indicator -->
+<div class="w-28 h-1 bg-white/40 rounded-full mx-auto mt-2"></div>
+</div>
+<!-- Bottom Telemetry Card -->
+<div class="w-full max-w-sm mt-3 p-2.5 rounded-lg bg-surface-clinical shadow-sm flex items-center justify-between text-on-surface">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary text-[18px]">speed</span>
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm">15 msgs / sec</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Throughput Burst Rate</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-title-sm text-title-sm text-primary">100% 10DLC</span>
+<div class="font-label-sm text-label-sm text-on-surface-variant">Opt-Out Filter Active</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Footer Action & Billing Bar -->
+<div class="px-gutter-md py-3.5 bg-surface-slate flex flex-col sm:flex-row items-center justify-between gap-3 shadow-[0_-1px_4px_rgba(15,23,42,0.04)] relative z-10">
+<!-- Cost & Carrier Meta -->
+<div class="flex items-center gap-3">
+<div class="flex flex-col">
+<div class="flex items-center gap-1 font-title-sm text-title-sm text-on-surface">
+<span>Estimated Cost:</span>
+<span class="text-primary font-bold">$0.19</span>
+<span class="font-label-sm text-label-sm text-outline font-normal">(24 recipients × $0.0079)</span>
+</div>
+<div class="flex items-center gap-2 font-label-sm text-label-sm text-on-surface-variant">
+<span>Agency Twilio Balance: <strong>$412.50</strong></span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<span class="text-tertiary flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[12px]">check_circle</span> Pre-approved
+              </span>
+</div>
+</div>
+</div>
+<!-- Action CTAs -->
+<div class="flex items-center gap-2.5 w-full sm:w-auto justify-end">
+<button class="px-4 py-2 rounded-lg bg-surface-clinical text-on-surface font-title-sm text-title-sm hover:bg-surface-container transition-all shadow-sm" onclick="window.history.back()" type="button">
+            Cancel
+          </button>
+<button class="px-4 py-2 rounded-lg bg-surface-container text-on-surface font-title-sm text-title-sm hover:bg-surface-container-high transition-all" onclick="saveDraftNotification()" type="button">
+            Save as Draft
+          </button>
+<button class="px-5 py-2.5 rounded-lg bg-primary text-on-primary font-title-sm text-title-sm shadow-md hover:bg-primary-container transition-all flex items-center gap-2 group" id="sendBroadcastBtn" onclick="executeBroadcast()" type="button">
+<span class="material-symbols-outlined text-[18px] group-hover:translate-x-0.5 transition-transform">send</span>
+<span>Broadcast SMS to 24 Staff Members</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+  // Real-time Textarea to Live Phone Preview & Char Counter
+  const smsTextarea = document.getElementById('smsBody');
+  const livePreview = document.getElementById('liveSmsPreview');
+  const charCounter = document.getElementById('charCount');
+  const templateSelector = document.getElementById('templateSelector');
+  const sendBtn = document.getElementById('sendBroadcastBtn');
+
+  function updatePreview() {
+    if (!smsTextarea) return;
+    const text = smsTextarea.value;
+    charCounter.textContent = text.length;
+    // Replace dynamic variables with demo data for real preview
+    const rendered = text
+      .replace(/{{Staff_First_Name}}/g, "Camila")
+      .replace(/{{Shift_Date}}/g, "Sat 08:00 AM")
+      .replace(/{{Shift_Rate}}/g, "$26/hr")
+      .replace(/{{Case_Neighborhood}}/g, "Coral Gables")
+      .replace(/{{Supervisor_Phone}}/g, "(305) 554-1920");
+    livePreview.textContent = rendered;
+  }
+
+  if (smsTextarea) {
+    smsTextarea.addEventListener('input', updatePreview);
+  }
+
+  function insertVariable(variableKey) {
+    if (!smsTextarea) return;
+    const startPos = smsTextarea.selectionStart;
+    const endPos = smsTextarea.selectionEnd;
+    const val = smsTextarea.value;
+    smsTextarea.value = val.substring(0, startPos) + variableKey + val.substring(endPos, val.length);
+    smsTextarea.focus();
+    smsTextarea.selectionStart = startPos + variableKey.length;
+    smsTextarea.selectionEnd = startPos + variableKey.length;
+    updatePreview();
+  }
+
+  if (templateSelector) {
+    templateSelector.addEventListener('change', function(e) {
+      const mode = e.target.value;
+      if (mode === 'urgent_shift') {
+        smsTextarea.value = "Hi {{Staff_First_Name}}, urgent coverage needed for Sat 08:00 AM in Coral Gables ($26/hr + $30 differential). Reply YES to claim instantly or call dispatch: (305) 554-1920. CareOS Ops.";
+      } else if (mode === 'credential_renewal') {
+        smsTextarea.value = "Hello {{Staff_First_Name}}, your clinical CPR/BLS documentation expires in <14 days. Please tap to upload verification to stay eligible for shifts: https://careos.link/renew. CareOS HR.";
+      } else if (mode === 'weather_prep') {
+        smsTextarea.value = "EMERGENCY NOTICE: Miami-Dade County Severe Weather protocol initiated. All field clinicians on duty report status to coordinator via reply or dispatch line: (305) 554-1920. Stay safe.";
+      } else if (mode === 'custom') {
+        smsTextarea.value = "CareOS Announcement: Hi {{Staff_First_Name}}, ";
+      }
+      updatePreview();
+    });
+  }
+
+  function executeBroadcast() {
+    if (!sendBtn) return;
+    sendBtn.disabled = true;
+    sendBtn.innerHTML = `
+      <span class="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin"></span>
+      <span>Broadcasting 24 Messages...</span>
+    `;
+    setTimeout(() => {
+      sendBtn.className = "px-5 py-2.5 rounded-lg bg-tertiary text-on-tertiary font-title-sm text-title-sm shadow-md flex items-center gap-2";
+      sendBtn.innerHTML = `
+        <span class="material-symbols-outlined text-[18px]">check_circle</span>
+        <span>Dispatched to 24 Staff!</span>
+      `;
+      setTimeout(() => {
+        alert("Broadcast successfully dispatched via Twilio 10DLC. Inbound responses are routed to Miriam Ortiz, RN.");
+      }, 300);
+    }, 1200);
+  }
+
+  function saveDraftNotification() {
+    alert("Draft template saved to Agency Templates library.");
+  }
+</script></main></div></body></html>

@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Rubik:wght@500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"status-info":"#0080FF","surface-variant":"#d3e4fe","inverse-primary":"#abc7ff","outline-variant":"#c1c6d7","sidebar-navy":"#1E293B","on-surface-variant":"#414754","surface-container-high":"#dce9ff","on-primary":"#ffffff","surface-dim":"#cbdbf5","surface":"#f8f9ff","on-error":"#ffffff","tertiary-fixed":"#6ffbbe","surface-container-lowest":"#ffffff","on-secondary":"#ffffff","sidebar-surface":"#0F172A","surface-muted":"#F1F5F9","tertiary-fixed-dim":"#4edea3","surface-tint":"#005cbb","on-primary-fixed":"#001b3f","primary-fixed-dim":"#abc7ff","secondary-fixed-dim":"#a9c7ff","on-tertiary-fixed-variant":"#005236","on-tertiary-fixed":"#002113","primary":"#005ab6","tertiary-container":"#00855b","secondary-fixed":"#d6e3ff","on-tertiary":"#ffffff","surface-container":"#e5eeff","on-error-container":"#93000a","secondary-container":"#a9c7ff","status-alert":"#EF4444","error":"#ba1a1a","badge-amber-bg":"#FEF3C7","primary-fixed":"#d7e3ff","border-subtle":"#E2E8F0","status-warning":"#F59E0B","on-tertiary-container":"#f5fff6","badge-teal-bg":"#E6FBF5","surface-slate":"#F8FAFC","surface-clinical":"#FFFFFF","secondary":"#405f90","inverse-on-surface":"#eaf1ff","error-container":"#ffdad6","on-surface":"#0b1c30","outline":"#717786","status-success":"#10B981","on-secondary-fixed":"#001b3d","badge-red-bg":"#FEE2E2","badge-blue-bg":"#E8F2FD","surface-container-low":"#eff4ff","background":"#f8f9ff","inverse-surface":"#213145","on-primary-fixed-variant":"#00458f","primary-container":"#0072e4","on-secondary-container":"#345383","surface-bright":"#f8f9ff","tertiary":"#006947","on-background":"#0b1c30","on-primary-container":"#fefcff","on-secondary-fixed-variant":"#274777","border-strong":"#CBD5E1","surface-container-highest":"#d3e4fe"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"margin":"1rem","margin-lg":"2rem","space-md":"1rem","margin-md":"1.5rem","gutter-md":"1.5rem","space-lg":"1.5rem","gutter":"1rem","space-xl":"2rem","space-sm":"0.5rem","space-xs":"0.25rem","space-2xl":"3rem"},"fontFamily":{"metric-display":["Rubik"],"headline-xl-mobile":["Rubik"],"metric-display-sm":["Rubik"],"body-md":["Inter"],"label-md":["Inter"],"headline-xl":["Rubik"],"headline-md":["Rubik"],"headline-lg":["Rubik"],"headline-lg-mobile":["Rubik"],"label-sm":["Inter"],"title-md":["Inter"],"title-sm":["Inter"],"body-lg":["Inter"],"table-data":["Inter"]},"fontSize":{"metric-display":["36px",{"lineHeight":"44px","letterSpacing":"-0.02em","fontWeight":"600"}],"headline-xl-mobile":["26px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"600"}],"metric-display-sm":["28px",{"lineHeight":"34px","fontWeight":"600"}],"body-md":["13px",{"lineHeight":"20px","fontWeight":"400"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"500"}],"headline-xl":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"600"}],"headline-md":["18px",{"lineHeight":"24px","fontWeight":"500"}],"headline-lg":["24px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-lg-mobile":["20px",{"lineHeight":"28px","fontWeight":"600"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"600"}],"title-md":["16px",{"lineHeight":"24px","fontWeight":"600"}],"title-sm":["14px",{"lineHeight":"20px","fontWeight":"600"}],"body-lg":["15px",{"lineHeight":"22px","fontWeight":"400"}],"table-data":["13px",{"lineHeight":"18px","fontWeight":"400"}]}}}}</script></head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-screen w-72 bg-sidebar-surface text-on-primary z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.08)]"><div class="flex flex-col flex-1 overflow-y-auto"><div class="p-space-lg bg-sidebar-navy/60"><div class="flex items-center gap-space-sm mb-space-xs"><div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center text-on-primary"><span class="material-symbols-outlined text-[20px]">health_and_safety</span></div><div class="flex flex-col"><span class="font-title-md text-title-md text-on-primary tracking-tight font-bold">CareOS <span class="text-primary-fixed text-label-sm font-label-sm px-1.5 py-0.5 rounded bg-primary/40 uppercase ml-1">Agency</span></span><span class="font-label-sm text-label-sm text-outline-variant">Enterprise Behavioral Health</span></div></div><div class="mt-space-sm pt-space-sm border-t border-sidebar-navy"><div class="flex items-center justify-between p-space-xs rounded-lg bg-sidebar-navy/90 hover:bg-sidebar-navy cursor-pointer transition-colors"><div class="flex flex-col min-w-0 pr-space-xs"><span class="font-title-sm text-title-sm text-on-primary truncate">Arriaga Care Partners</span><span class="font-label-sm text-label-sm text-outline-variant truncate">Miami • FL AHCA #29999482</span></div><span class="material-symbols-outlined text-outline-variant text-[18px]">unfold_more</span></div></div></div><nav class="flex-1 px-space-md py-space-md space-y-space-md" data-active-classes="bg-primary-container text-on-primary font-semibold rounded-lg shadow-sm"><div class="space-y-space-xs"><span class="px-space-sm font-label-sm text-label-sm font-semibold tracking-wider text-outline-variant uppercase">Operations</span><div class="space-y-1"><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-navy hover:text-on-primary transition-colors font-body-md text-body-md" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[20px]">dashboard</span><span>Dashboard</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-navy hover:text-on-primary transition-colors font-body-md text-body-md" data-path="shift-dispatch-&amp;-schedule" href="#"><span class="material-symbols-outlined text-[20px]">calendar_month</span><span>Shift Dispatch &amp; Schedule</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-navy hover:text-on-primary transition-colors font-body-md text-body-md" data-path="client-dossiers" href="#"><span class="material-symbols-outlined text-[20px]">folder_shared</span><span>Client Dossiers</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-navy hover:text-on-primary transition-colors font-body-md text-body-md" data-path="caregiver-&amp;-staff" href="#"><span class="material-symbols-outlined text-[20px]">badge</span><span>Caregiver &amp; Staff</span></a></div></div><div class="space-y-space-xs"><span class="px-space-sm font-label-sm text-label-sm font-semibold tracking-wider text-outline-variant uppercase">Clinical Governance</span><div class="space-y-1"><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-navy hover:text-on-primary transition-colors font-body-md text-body-md" data-path="protocols-&amp;-care" href="#"><span class="material-symbols-outlined text-[20px]">clinical_notes</span><span>Protocols &amp; Care</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-navy hover:text-on-primary transition-colors font-body-md text-body-md" data-path="assessments" href="#"><span class="material-symbols-outlined text-[20px]">assignment_turned_in</span><span>Assessments</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-navy hover:text-on-primary transition-colors font-body-md text-body-md" data-path="qa-&amp;-audit-forms" href="#"><span class="material-symbols-outlined text-[20px]">verified</span><span>QA &amp; Audit Forms</span></a></div></div><div class="space-y-space-xs"><span class="px-space-sm font-label-sm text-label-sm font-semibold tracking-wider text-outline-variant uppercase">Revenue Cycle &amp; Billing</span><div class="space-y-1"><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-navy hover:text-on-primary transition-colors font-body-md text-body-md" data-path="financial-analytics" href="#"><span class="material-symbols-outlined text-[20px]">query_stats</span><span>Financial Analytics</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-navy hover:text-on-primary transition-colors font-body-md text-body-md" data-path="billing-&amp;-evv-claims" href="#"><span class="material-symbols-outlined text-[20px]">receipt_long</span><span>Billing &amp; EVV Claims</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-navy hover:text-on-primary transition-colors font-body-md text-body-md" data-path="prior-authorizations" href="#"><span class="material-symbols-outlined text-[20px]">fact_check</span><span>Prior Authorizations</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-navy hover:text-on-primary transition-colors font-body-md text-body-md" data-path="claims-edi-batches" href="#"><span class="material-symbols-outlined text-[20px]">outbox</span><span>Claims EDI Batches</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-navy hover:text-on-primary transition-colors font-body-md text-body-md" data-path="270/271-eligibility" href="#"><span class="material-symbols-outlined text-[20px]">verified_user</span><span>270/271 Eligibility</span></a><a aria-current="page" class="flex items-center gap-space-sm px-space-sm py-2 transition-colors bg-primary-container text-on-primary font-semibold rounded-lg shadow-sm" data-path="billing-&amp;-pos-settings" href="#"><span class="material-symbols-outlined text-[20px]">settings_suggest</span><span>Billing &amp; POS Settings</span></a></div></div><div class="space-y-space-xs"><span class="px-space-sm font-label-sm text-label-sm font-semibold tracking-wider text-outline-variant uppercase">Governance &amp; Settings</span><div class="space-y-1"><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-navy hover:text-on-primary transition-colors font-body-md text-body-md" data-path="agency-settings" href="#"><span class="material-symbols-outlined text-[20px]">admin_panel_settings</span><span>Agency Settings</span></a></div></div></nav></div><div class="p-space-md border-t border-sidebar-navy bg-sidebar-navy/40"><div class="flex items-center gap-space-sm"><div class="relative flex-shrink-0"><div class="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center text-on-primary font-title-sm text-title-sm font-semibold">ER</div><span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-status-success ring-2 ring-sidebar-surface"></span></div><div class="flex flex-col min-w-0 flex-1"><span class="font-title-sm text-title-sm text-on-primary truncate font-semibold">Dr. Elena Rostova</span><span class="font-label-sm text-label-sm text-outline-variant truncate">BCBA-D • Clinical Ops Dir</span></div><span class="material-symbols-outlined text-outline-variant text-[20px] cursor-pointer hover:text-on-primary">more_vert</span></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-14 bg-surface-clinical/95 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 px-space-lg flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-md flex-1 max-w-xl"><div class="relative w-full"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span><input class="w-full h-9 pl-9 pr-14 bg-surface-slate rounded-lg text-body-md font-body-md text-on-surface placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary shadow-inner" placeholder="Search clients, CPT codes, POS settings, NPIs..." type="text"/><span class="absolute right-2.5 top-1/2 -translate-y-1/2 font-label-sm text-label-sm text-outline bg-surface-container px-1.5 py-0.5 rounded font-medium">⌘K</span></div></div><div class="flex items-center gap-space-md flex-shrink-0"><div class="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold"><span class="w-2 h-2 rounded-full bg-status-success animate-pulse"></span><span>EVV Aggregator: Synced 2m ago</span></div><div class="hidden lg:flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container text-secondary font-label-sm text-label-sm font-medium"><span class="material-symbols-outlined text-[16px]">gavel</span><span>FL AHCA Standard 59A-8 &amp; Rule 59G</span></div><div class="flex items-center gap-space-xs"><button class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-slate text-on-surface hover:bg-surface-container font-title-sm text-title-sm font-medium transition-colors" type="button"><span class="material-symbols-outlined text-[18px]">sync_alt</span><span>Test EDI</span></button><button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-title-sm text-title-sm font-medium transition-colors shadow-sm" type="button"><span class="material-symbols-outlined text-[18px]">add</span><span>New Billing Rule</span></button></div><div class="h-5 w-px bg-border-subtle"></div><div class="flex items-center gap-space-sm"><button class="relative p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-slate transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-1 right-1 w-4 h-4 bg-status-alert text-on-primary rounded-full font-label-sm text-[10px] leading-none flex items-center justify-center font-bold">5</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-14 bg-surface min-h-screen"><div class="flex flex-col w-full">
+<!-- Interactive Toast Notification -->
+<div class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none flex items-center gap-space-sm bg-sidebar-surface text-on-primary px-space-md py-space-sm rounded-lg shadow-xl border-l-4 border-status-success" id="toastNotification">
+<span class="material-symbols-outlined text-status-success text-[20px]">check_circle</span>
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-on-primary font-semibold" id="toastMessage">Configuration rules synced</span>
+<span class="font-label-sm text-label-sm text-outline-variant">EDI 837P batch generator updated in real-time</span>
+</div>
+</div>
+<!-- Page Header & Regulatory Context -->
+<section class="px-space-xl pt-space-lg pb-space-md bg-surface-clinical">
+<!-- Breadcrumb & Compliance Badge Bar -->
+<div class="flex flex-wrap items-center justify-between gap-space-sm mb-space-xs">
+<nav class="flex items-center gap-1.5 text-on-surface-variant font-label-md text-label-md">
+<span class="hover:text-primary cursor-pointer transition-colors">Revenue Cycle</span>
+<span class="material-symbols-outlined text-[14px] text-outline">chevron_right</span>
+<span class="hover:text-primary cursor-pointer transition-colors">Configuration &amp; Rules</span>
+<span class="material-symbols-outlined text-[14px] text-outline">chevron_right</span>
+<span class="text-on-surface font-semibold">Billing &amp; POS Settings</span>
+</nav>
+<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-badge-blue-bg text-primary font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+<span>HIPAA ASC X12 5010 &amp; AHCA Rule 59G-4.089 Concordant</span>
+</div>
+</div>
+<!-- Title & Primary Command Actions -->
+<div class="flex flex-col xl:flex-row xl:items-end justify-between gap-space-md mt-space-xs">
+<div class="max-w-3xl">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight font-semibold">Billing &amp; Place of Service (POS) Settings</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1 leading-relaxed">
+          Configure institutional Place of Service codes, Medicaid &amp; Commercial fee schedules, automated CPT/HCPCS modifier rules, and EVV rounding tolerance brackets.
+        </p>
+</div>
+<!-- Action Button Group -->
+<div class="flex flex-wrap items-center gap-space-xs">
+<button class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-surface-slate text-on-surface hover:bg-surface-container font-title-sm text-title-sm font-medium transition-colors shadow-sm" onclick="triggerToast('Audit trail ledger generated (142 log entries)')" type="button">
+<span class="material-symbols-outlined text-[18px]">history_edu</span>
+<span>Audit Log &amp; Change Trail (142)</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-surface-slate text-on-surface hover:bg-surface-container font-title-sm text-title-sm font-medium transition-colors shadow-sm" onclick="triggerToast('Fee Schedule Matrix exported (CSV format)')" type="button">
+<span class="material-symbols-outlined text-[18px]">file_download</span>
+<span>Export Matrix</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-surface-container-high text-primary hover:bg-surface-container font-title-sm text-title-sm font-medium transition-colors shadow-sm" onclick="openDrawer('addPosDrawer')" type="button">
+<span class="material-symbols-outlined text-[18px]">add_location_alt</span>
+<span>+ Add POS Code</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-status-info hover:bg-primary-container text-on-primary font-title-sm text-title-sm font-medium transition-all shadow-sm" onclick="triggerToast('All billing rules &amp; fee schedules saved to production EDI engine')" type="button">
+<span class="material-symbols-outlined text-[18px]">check</span>
+<span>Save Settings Changes</span>
+</button>
+</div>
+</div>
+<!-- Executive KPI Status Strip -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md mt-space-lg pt-space-md bg-surface-slate rounded-xl p-space-md shadow-sm">
+<!-- KPI 1 -->
+<div class="bg-surface-clinical rounded-lg p-space-md shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface-variant font-medium">Active POS Codes</span>
+<div class="w-9 h-9 rounded-full bg-badge-blue-bg flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">domain</span>
+</div>
+</div>
+<div class="mt-space-sm">
+<div class="font-metric-display-sm text-metric-display-sm text-on-surface">8 Configured</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-1 line-clamp-1" title="POS 03 School, POS 11 Office, POS 12 Home, POS 99 Other active in EDI 837P pipeline">
+            POS 03 School, POS 11 Office, POS 12 Home active
+          </p>
+</div>
+</div>
+<!-- KPI 2 -->
+<div class="bg-surface-clinical rounded-lg p-space-md shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface-variant font-medium">Contracted Payer Schedules</span>
+<div class="w-9 h-9 rounded-full bg-badge-teal-bg flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined text-[20px]">request_quote</span>
+</div>
+</div>
+<div class="mt-space-sm">
+<div class="font-metric-display-sm text-metric-display-sm text-on-surface">6 Active Schedules</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-1 line-clamp-1" title="Sunshine LTC, Simply MMA, Humana, Florida FFS, Aetna, VA Care">
+            Sunshine LTC, Simply MMA, Humana, FL FFS...
+          </p>
+</div>
+</div>
+<!-- KPI 3 -->
+<div class="bg-surface-clinical rounded-lg p-space-md shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface-variant font-medium">Automated Modifier Rules</span>
+<div class="w-9 h-9 rounded-full bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">auto_fix_high</span>
+</div>
+</div>
+<div class="mt-space-sm">
+<div class="font-metric-display-sm text-metric-display-sm text-on-surface">14 Logic Rules</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-1 line-clamp-1" title="Auto-applies HO (Master's), HN (Bachelor's/RBT), XP (Separate), GT/95">
+            Auto HO (Master's), HN (RBT), XP, GT/95
+          </p>
+</div>
+</div>
+<!-- KPI 4 -->
+<div class="bg-surface-clinical rounded-lg p-space-md shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface-variant font-medium">EVV Rounding Tolerance</span>
+<div class="w-9 h-9 rounded-full bg-badge-amber-bg flex items-center justify-center text-status-warning">
+<span class="material-symbols-outlined text-[20px]">timelapse</span>
+</div>
+</div>
+<div class="mt-space-sm">
+<div class="font-metric-display-sm text-metric-display-sm text-on-surface">FL AHCA 15-Min</div>
+<p class="font-label-sm text-label-sm text-status-success font-medium mt-1 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">lock</span>
+<span>8-min midpoint threshold locked</span>
+</p>
+</div>
+</div>
+</div>
+<!-- Contextual Tab Navigation -->
+<div class="flex items-center gap-space-sm mt-space-lg overflow-x-auto no-scrollbar">
+<button class="inline-flex items-center gap-2 pb-2.5 px-1 font-title-sm text-title-sm text-primary font-semibold relative after:content-[''] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-primary whitespace-nowrap">
+<span>Place of Service (POS) Codes &amp; Geofencing</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-primary font-label-sm text-label-sm">8</span>
+</button>
+<button class="inline-flex items-center gap-2 pb-2.5 px-3 font-title-sm text-title-sm text-on-surface-variant hover:text-on-surface transition-colors whitespace-nowrap" onclick="triggerToast('Navigating to Fee Schedules Matrix')">
+<span>Fee Schedules &amp; CPT Rates</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-slate text-on-surface-variant font-label-sm text-label-sm">6 Payers</span>
+</button>
+<button class="inline-flex items-center gap-2 pb-2.5 px-3 font-title-sm text-title-sm text-on-surface-variant hover:text-on-surface transition-colors whitespace-nowrap" onclick="triggerToast('Viewing Automated Modifiers Rules Engine')">
+<span>Automated Modifiers &amp; Roles</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-slate text-on-surface-variant font-label-sm text-label-sm">14 Rules</span>
+</button>
+<button class="inline-flex items-center gap-2 pb-2.5 px-3 font-title-sm text-title-sm text-on-surface-variant hover:text-on-surface transition-colors whitespace-nowrap" onclick="triggerToast('Inspecting EVV Claims Guardrails')">
+<span>EVV Rounding &amp; Guardrails</span>
+</button>
+<button class="inline-flex items-center gap-2 pb-2.5 px-3 font-title-sm text-title-sm text-on-surface-variant hover:text-on-surface transition-colors whitespace-nowrap" onclick="triggerToast('Loading Clearinghouse EDI Profiles')">
+<span>Clearinghouse EDI 837P Profiles</span>
+</button>
+</div>
+</section>
+<!-- Canvas Body Container -->
+<div class="px-space-xl py-space-lg space-y-space-lg">
+<!-- SECTION 1: Active Place of Service Directory & Geofence Policy Table -->
+<div class="bg-surface-clinical rounded-xl p-space-lg shadow-sm">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md mb-space-md">
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface font-semibold">Institutional Place of Service Directory</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">Control EDI Box 24B crosswalks, EVV dispatch rules, and real-time geofence tolerance buffers.</p>
+</div>
+<!-- Search & Filter Controls -->
+<div class="flex flex-wrap items-center gap-space-sm">
+<div class="relative w-64">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span>
+<input class="w-full h-9 pl-9 pr-3 bg-surface-slate rounded-lg text-body-md font-body-md text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-clinical shadow-inner" id="posFilterInput" onkeyup="filterPosTable()" placeholder="Filter POS code or desc..." type="text"/>
+</div>
+<div class="flex items-center bg-surface-slate p-1 rounded-lg">
+<button class="px-2.5 py-1 rounded bg-surface-clinical font-label-sm text-label-sm font-semibold text-primary shadow-sm" type="button">All POS (8)</button>
+<button class="px-2.5 py-1 rounded font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface" type="button">Community (4)</button>
+<button class="px-2.5 py-1 rounded font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface" type="button">Facility (2)</button>
+<button class="px-2.5 py-1 rounded font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface" type="button">Virtual (2)</button>
+</div>
+</div>
+</div>
+<!-- POS Data Table -->
+<div class="overflow-x-auto rounded-lg bg-surface-slate">
+<table class="w-full text-left border-collapse" id="posTable">
+<thead>
+<tr class="bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider">
+<th class="py-3 px-4 font-semibold">POS Code</th>
+<th class="py-3 px-4 font-semibold">Official Description</th>
+<th class="py-3 px-4 font-semibold">Associated Taxonomy / Staging</th>
+<th class="py-3 px-4 font-semibold">EVV Geofence Requirement</th>
+<th class="py-3 px-4 font-semibold">Auto Modifiers</th>
+<th class="py-3 px-4 font-semibold">Payer Concordance</th>
+<th class="py-3 px-4 font-semibold text-right">Dispatch &amp; Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y-0 text-table-data font-table-data text-on-surface bg-surface-clinical">
+<!-- Code 12 -->
+<tr class="hover:bg-surface-slate transition-colors group">
+<td class="py-3.5 px-4 font-semibold">
+<div class="flex items-center gap-2">
+<span class="w-7 h-7 rounded bg-surface-container text-primary font-bold flex items-center justify-center font-title-sm text-title-sm">12</span>
+<span class="font-semibold text-on-surface">Code 12</span>
+</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="font-medium text-on-surface">Home</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">Private residence of recipient</div>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center gap-1 font-body-md text-body-md text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-outline">cottage</span>
+<span>Primary Client Residence</span>
+</span>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">fmd_good</span>
+<span>500ft Mandatory Geofence</span>
+</span>
+</td>
+<td class="py-3.5 px-4">
+<span class="font-label-sm text-label-sm text-outline-variant font-mono">None (Base Standard)</span>
+</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-1 text-tertiary font-label-sm text-label-sm font-semibold">
+<span class="w-2 h-2 rounded-full bg-status-success"></span>
+<span>All 6 Payers Accepted</span>
+</div>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="inline-flex items-center justify-end gap-2">
+<!-- Custom Toggle Switch -->
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" onchange="toggleActiveState(this, 'POS 12')" type="checkbox"/>
+<div class="w-9 h-5 bg-border-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-status-info"></div>
+</label>
+<button class="p-1.5 text-on-surface-variant hover:text-primary rounded hover:bg-surface-container transition-colors" onclick="editPosModal('12', 'Home', '500ft')" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Code 03 -->
+<tr class="hover:bg-surface-slate transition-colors group">
+<td class="py-3.5 px-4 font-semibold">
+<div class="flex items-center gap-2">
+<span class="w-7 h-7 rounded bg-surface-container text-primary font-bold flex items-center justify-center font-title-sm text-title-sm">03</span>
+<span class="font-semibold text-on-surface">Code 03</span>
+</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="font-medium text-on-surface">School</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">Accredited institution, daycare, IEP campus</div>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center gap-1 font-body-md text-body-md text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-outline">school</span>
+<span>Accredited K-12 District / Daycare</span>
+</span>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container text-secondary font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">pin_drop</span>
+<span>School Address + 300ft Buffer</span>
+</span>
+</td>
+<td class="py-3.5 px-4">
+<span class="font-label-sm text-label-sm text-outline-variant font-mono">None</span>
+</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-1 text-status-warning font-label-sm text-label-sm font-semibold">
+<span class="w-2 h-2 rounded-full bg-status-warning"></span>
+<span>Requires School Auth Rider</span>
+</div>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="inline-flex items-center justify-end gap-2">
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" onchange="toggleActiveState(this, 'POS 03')" type="checkbox"/>
+<div class="w-9 h-5 bg-border-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-status-info"></div>
+</label>
+<button class="p-1.5 text-on-surface-variant hover:text-primary rounded hover:bg-surface-container transition-colors" onclick="editPosModal('03', 'School', '300ft')" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Code 11 -->
+<tr class="hover:bg-surface-slate transition-colors group">
+<td class="py-3.5 px-4 font-semibold">
+<div class="flex items-center gap-2">
+<span class="w-7 h-7 rounded bg-surface-container text-primary font-bold flex items-center justify-center font-title-sm text-title-sm">11</span>
+<span class="font-semibold text-on-surface">Code 11</span>
+</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="font-medium text-on-surface">Office</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">Arriaga Clinical Center (Miami Suite 400)</div>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center gap-1 font-body-md text-body-md text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-outline">local_hospital</span>
+<span>Central Clinical Facility</span>
+</span>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-slate text-on-surface-variant font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">lock_clock</span>
+<span>Facility Kiosk or Beacon</span>
+</span>
+</td>
+<td class="py-3.5 px-4">
+<span class="font-label-sm text-label-sm text-outline-variant font-mono">None</span>
+</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-1 text-tertiary font-label-sm text-label-sm font-semibold">
+<span class="w-2 h-2 rounded-full bg-status-success"></span>
+<span>100% Concordant</span>
+</div>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="inline-flex items-center justify-end gap-2">
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" onchange="toggleActiveState(this, 'POS 11')" type="checkbox"/>
+<div class="w-9 h-5 bg-border-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-status-info"></div>
+</label>
+<button class="p-1.5 text-on-surface-variant hover:text-primary rounded hover:bg-surface-container transition-colors" onclick="editPosModal('11', 'Office', 'Kiosk')" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Code 10 -->
+<tr class="hover:bg-surface-slate transition-colors group">
+<td class="py-3.5 px-4 font-semibold">
+<div class="flex items-center gap-2">
+<span class="w-7 h-7 rounded bg-surface-container text-primary font-bold flex items-center justify-center font-title-sm text-title-sm">10</span>
+<span class="font-semibold text-on-surface">Code 10</span>
+</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="font-medium text-on-surface">Telehealth Patient's Home</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">HIPAA audio/video encrypted session</div>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center gap-1 font-body-md text-body-md text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-outline">videocam</span>
+<span>CareOS Telecare Portal (WebRTC)</span>
+</span>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">wifi</span>
+<span>Exempt (Virtual Session)</span>
+</span>
+</td>
+<td class="py-3.5 px-4">
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-badge-blue-bg text-primary font-mono font-semibold">95 / GT</span>
+</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-1 text-tertiary font-label-sm text-label-sm font-semibold">
+<span class="w-2 h-2 rounded-full bg-status-success"></span>
+<span>All 6 Payers Accepted</span>
+</div>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="inline-flex items-center justify-end gap-2">
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" onchange="toggleActiveState(this, 'POS 10')" type="checkbox"/>
+<div class="w-9 h-5 bg-border-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-status-info"></div>
+</label>
+<button class="p-1.5 text-on-surface-variant hover:text-primary rounded hover:bg-surface-container transition-colors" onclick="editPosModal('10', 'Telehealth in Home', 'Exempt')" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Code 02 -->
+<tr class="hover:bg-surface-slate transition-colors group">
+<td class="py-3.5 px-4 font-semibold">
+<div class="flex items-center gap-2">
+<span class="w-7 h-7 rounded bg-surface-container text-primary font-bold flex items-center justify-center font-title-sm text-title-sm">02</span>
+<span class="font-semibold text-on-surface">Code 02</span>
+</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="font-medium text-on-surface">Telehealth Other than Home</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">Originating site facility session</div>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center gap-1 font-body-md text-body-md text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-outline">devices</span>
+<span>Staged Clinic / Satellite</span>
+</span>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">wifi</span>
+<span>Exempt (Virtual Session)</span>
+</span>
+</td>
+<td class="py-3.5 px-4">
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-badge-blue-bg text-primary font-mono font-semibold">GT</span>
+</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-1 text-tertiary font-label-sm text-label-sm font-semibold">
+<span class="w-2 h-2 rounded-full bg-status-success"></span>
+<span>Commercial &amp; VA Only</span>
+</div>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="inline-flex items-center justify-end gap-2">
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" onchange="toggleActiveState(this, 'POS 02')" type="checkbox"/>
+<div class="w-9 h-5 bg-border-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-status-info"></div>
+</label>
+<button class="p-1.5 text-on-surface-variant hover:text-primary rounded hover:bg-surface-container transition-colors" onclick="editPosModal('02', 'Telehealth Other', 'Exempt')" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Code 99 -->
+<tr class="hover:bg-surface-slate transition-colors group">
+<td class="py-3.5 px-4 font-semibold">
+<div class="flex items-center gap-2">
+<span class="w-7 h-7 rounded bg-surface-container text-primary font-bold flex items-center justify-center font-title-sm text-title-sm">99</span>
+<span class="font-semibold text-on-surface">Code 99</span>
+</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="font-medium text-on-surface">Other Place of Service</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">Community library, park, public outing</div>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center gap-1 font-body-md text-body-md text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-outline">nature_people</span>
+<span>Community Staging / ADL Outing</span>
+</span>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-badge-amber-bg text-status-warning font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">near_me</span>
+<span>GPS Capture at Check-in</span>
+</span>
+</td>
+<td class="py-3.5 px-4">
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-slate text-on-surface-variant font-mono">XP / Custom</span>
+</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-1 text-error font-label-sm text-label-sm font-semibold">
+<span class="w-2 h-2 rounded-full bg-error"></span>
+<span>Prior Auth Narrative Mandatory</span>
+</div>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="inline-flex items-center justify-end gap-2">
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" onchange="toggleActiveState(this, 'POS 99')" type="checkbox"/>
+<div class="w-9 h-5 bg-border-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-status-info"></div>
+</label>
+<button class="p-1.5 text-on-surface-variant hover:text-primary rounded hover:bg-surface-container transition-colors" onclick="editPosModal('99', 'Other Place', 'GPS Check-in')" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- SECTION 2: Interactive Configuration Modules (Two-Column Layout) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+<!-- Left Column: CPT & HCPCS Contracted Fee Schedule Master -->
+<div class="lg:col-span-7 bg-surface-clinical rounded-xl p-space-lg shadow-sm flex flex-col justify-between">
+<div>
+<!-- Header and Payer Select -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm pb-space-md">
+<div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[22px]">attach_money</span>
+<h3 class="font-headline-md text-headline-md text-on-surface font-semibold">Contracted Fee Schedule Master</h3>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">Define billable allowable rates per 15-minute unit and Box 24J NPI rendering logic.</p>
+</div>
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-slate text-primary hover:bg-surface-container font-label-md text-label-md font-semibold transition-colors" onclick="triggerToast('Opening Import EDI 835 Wizard')" type="button">
+<span class="material-symbols-outlined text-[16px]">upload_file</span>
+<span>Import 835/ERA</span>
+</button>
+</div>
+<!-- Payer Contract Picker -->
+<div class="bg-surface-slate p-space-sm rounded-lg mb-space-md flex flex-col sm:flex-row items-center justify-between gap-space-sm">
+<div class="flex items-center gap-2 w-full sm:w-auto">
+<span class="material-symbols-outlined text-outline text-[20px]">account_balance</span>
+<span class="font-label-md text-label-md font-semibold text-on-surface">Target Payer:</span>
+<select class="bg-surface-clinical text-on-surface font-title-sm text-title-sm font-semibold rounded px-2.5 py-1 focus:outline-none cursor-pointer" id="payerSelector" onchange="updatePayerSchedule(this.value)">
+<option value="sunshine">Sunshine Health LTC (FL-SUN-8841 • Exp Dec 2026)</option>
+<option value="simply">Simply Healthcare MMA (MMA-FL-1902)</option>
+<option value="humana">Humana Healthy Horizons Medicaid</option>
+<option value="ffs">Florida Medicaid Direct FFS (Standard)</option>
+</select>
+</div>
+<span class="font-label-sm text-label-sm px-2.5 py-1 rounded bg-badge-teal-bg text-tertiary font-semibold whitespace-nowrap">Tier 1 Auto-Adjudication</span>
+</div>
+<!-- Rate Cards Container -->
+<div class="space-y-space-sm" id="cptCardsContainer">
+<!-- CPT 97153 -->
+<div class="p-space-md bg-surface-slate rounded-lg hover:bg-surface-container-low transition-colors">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-xs">
+<div class="flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-badge-blue-bg flex items-center justify-center text-primary font-bold font-title-sm text-title-sm">
+                    97153
+                  </div>
+<div>
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">Adaptive Behavior Treatment by Tech</span>
+<span class="px-2 py-0.5 rounded bg-surface-container font-mono text-primary font-label-sm text-label-sm font-semibold">Mod: HN</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">RBT / Paraprofessional 1-on-1 direct therapy</span>
+</div>
+</div>
+<div class="flex items-center gap-space-md mt-2 sm:mt-0">
+<div class="text-right">
+<span class="font-title-md text-title-md font-bold text-on-surface">$18.50</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">/ 15m unit ($74.00/hr)</span>
+</div>
+<button class="p-1.5 rounded hover:bg-surface-clinical text-on-surface-variant hover:text-primary transition-colors" onclick="editCptRate('97153', 18.50)" type="button">
+<span class="material-symbols-outlined text-[18px]">tune</span>
+</button>
+</div>
+</div>
+<!-- Rule flags -->
+<div class="mt-space-sm pt-space-xs flex flex-wrap items-center gap-space-md text-label-sm font-label-sm text-on-surface-variant">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-status-success">check_circle</span>
+<span>Box 24J BCBA Supervisor NPI Required</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-status-success">check_circle</span>
+<span>EVV Geofence Locked</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-status-success">check_circle</span>
+<span>Daily Cap: 32 units (8 hrs)</span>
+</div>
+</div>
+</div>
+<!-- CPT 97155 -->
+<div class="p-space-md bg-surface-slate rounded-lg hover:bg-surface-container-low transition-colors">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-xs">
+<div class="flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary font-bold font-title-sm text-title-sm">
+                    97155
+                  </div>
+<div>
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">Protocol Modification / Clinical Supervision</span>
+<span class="px-2 py-0.5 rounded bg-surface-container font-mono text-primary font-label-sm text-label-sm font-semibold">Mod: HO</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Direct BCBA or Lead Analyst modification of treatment plan</span>
+</div>
+</div>
+<div class="flex items-center gap-space-md mt-2 sm:mt-0">
+<div class="text-right">
+<span class="font-title-md text-title-md font-bold text-on-surface">$28.00</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">/ 15m unit ($112.00/hr)</span>
+</div>
+<button class="p-1.5 rounded hover:bg-surface-clinical text-on-surface-variant hover:text-primary transition-colors" onclick="editCptRate('97155', 28.00)" type="button">
+<span class="material-symbols-outlined text-[18px]">tune</span>
+</button>
+</div>
+</div>
+<div class="mt-space-sm pt-space-xs flex flex-wrap items-center gap-space-md text-label-sm font-label-sm text-on-surface-variant">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-status-success">check_circle</span>
+<span>Self-rendering BCBA (Box 24J Match)</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-status-success">check_circle</span>
+<span>Telehealth Eligible (Modifier 95 Allowed)</span>
+</div>
+</div>
+</div>
+<!-- CPT 97156 -->
+<div class="p-space-md bg-surface-slate rounded-lg hover:bg-surface-container-low transition-colors">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-xs">
+<div class="flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-badge-teal-bg flex items-center justify-center text-tertiary font-bold font-title-sm text-title-sm">
+                    97156
+                  </div>
+<div>
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">Family Guidance &amp; Behavior Training</span>
+<span class="px-2 py-0.5 rounded bg-surface-container font-mono text-primary font-label-sm text-label-sm font-semibold">Mod: HO</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Caregiver coaching without patient present or multi-caregiver</span>
+</div>
+</div>
+<div class="flex items-center gap-space-md mt-2 sm:mt-0">
+<div class="text-right">
+<span class="font-title-md text-title-md font-bold text-on-surface">$25.00</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">/ 15m unit ($100.00/hr)</span>
+</div>
+<button class="p-1.5 rounded hover:bg-surface-clinical text-on-surface-variant hover:text-primary transition-colors" onclick="editCptRate('97156', 25.00)" type="button">
+<span class="material-symbols-outlined text-[18px]">tune</span>
+</button>
+</div>
+</div>
+<div class="mt-space-sm pt-space-xs flex flex-wrap items-center gap-space-md text-label-sm font-label-sm text-on-surface-variant">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-status-success">check_circle</span>
+<span>Lead BCBA Only</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-status-success">check_circle</span>
+<span>POS 10 Telehealth Permitted</span>
+</div>
+</div>
+</div>
+<!-- HCPCS T1019 -->
+<div class="p-space-md bg-surface-slate rounded-lg hover:bg-surface-container-low transition-colors">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-xs">
+<div class="flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-secondary font-bold font-title-sm text-title-sm">
+                    T1019
+                  </div>
+<div>
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">Personal Care Services / ADL Attendant</span>
+<span class="px-2 py-0.5 rounded bg-surface-slate font-mono text-on-surface-variant font-label-sm text-label-sm">Mod: U1</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Certified Nursing Assistant (CNA) / Home Health Aide</span>
+</div>
+</div>
+<div class="flex items-center gap-space-md mt-2 sm:mt-0">
+<div class="text-right">
+<span class="font-title-md text-title-md font-bold text-on-surface">$8.75</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">/ 15m unit ($35.00/hr)</span>
+</div>
+<button class="p-1.5 rounded hover:bg-surface-clinical text-on-surface-variant hover:text-primary transition-colors" onclick="editCptRate('T1019', 8.75)" type="button">
+<span class="material-symbols-outlined text-[18px]">tune</span>
+</button>
+</div>
+</div>
+<div class="mt-space-sm pt-space-xs flex flex-wrap items-center gap-space-md text-label-sm font-label-sm text-on-surface-variant">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-status-success">check_circle</span>
+<span>Florida AHCA EVV Mandatory Aggregator Transmission</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="pt-space-md mt-space-md flex items-center justify-between">
+<button class="inline-flex items-center gap-1 text-primary hover:text-primary-container font-title-sm text-title-sm font-semibold transition-colors" onclick="triggerToast('Custom CPT form requested')" type="button">
+<span class="material-symbols-outlined text-[18px]">add_circle</span>
+<span>+ Add Custom Procedure Code Rate</span>
+</button>
+<span class="font-label-sm text-label-sm text-outline">Payer Schedule ID: SUN-FL-8841-V4</span>
+</div>
+</div>
+<!-- Right Column: Automated Claim Scrubbing & EVV Billing Guardrails -->
+<div class="lg:col-span-5 bg-surface-clinical rounded-xl p-space-lg shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between pb-space-md">
+<div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-status-success text-[22px]">policy</span>
+<h3 class="font-headline-md text-headline-md text-on-surface font-semibold">EVV &amp; Claims Scrubbing Guardrails</h3>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">Statutory pre-bill gates preventing EDI 837 rejection.</p>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">Active Engine</span>
+</div>
+<!-- Scrubbing Toggles List -->
+<div class="space-y-space-md">
+<!-- Guardrail 1 -->
+<div class="p-space-md bg-surface-slate rounded-lg">
+<div class="flex items-start justify-between gap-space-sm">
+<div>
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm font-semibold text-on-surface">Automated 8-Minute Midpoint Rule</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container text-primary font-label-sm text-label-sm font-bold">FL 59G</span>
+</div>
+<p class="font-label-md text-label-md text-on-surface-variant mt-1">
+                    Under 8m = 0 units; 8-22m = 1 unit; 23-37m = 2 units; 38-52m = 3 units; 53-67m = 4 units. Eliminates rounding disputes.
+                  </p>
+</div>
+<div class="flex-shrink-0 flex items-center gap-1 text-tertiary">
+<span class="material-symbols-outlined text-[20px]">lock</span>
+</div>
+</div>
+<div class="mt-space-xs text-tertiary font-label-sm text-label-sm font-semibold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-status-success"></span>
+<span>Mandatory Compliance Rule (Locked by AHCA Engine)</span>
+</div>
+</div>
+<!-- Guardrail 2 -->
+<div class="p-space-md bg-surface-slate rounded-lg">
+<div class="flex items-start justify-between gap-space-sm">
+<div>
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm font-semibold text-on-surface">Hard-Gate Claims without Geofence Concordance</span>
+</div>
+<p class="font-label-md text-label-md text-on-surface-variant mt-1">
+                    Blocks 837 staging if caregiver GPS check-out occurred &gt;500ft outside verified POS boundary without supervisor signed exception.
+                  </p>
+</div>
+<label class="relative inline-flex items-center cursor-pointer flex-shrink-0 mt-1">
+<input checked="" class="sr-only peer" onchange="triggerToast('Geofence hard-gate updated')" type="checkbox"/>
+<div class="w-9 h-5 bg-border-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-status-info"></div>
+</label>
+</div>
+<div class="mt-space-xs text-primary font-label-sm text-label-sm font-medium">
+                Active: Exceptions route to Clinical Ops Queue
+              </div>
+</div>
+<!-- Guardrail 3 -->
+<div class="p-space-md bg-surface-slate rounded-lg">
+<div class="flex items-start justify-between gap-space-sm">
+<div>
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm font-semibold text-on-surface">Modifier Cascading by Clinician Credential</span>
+</div>
+<p class="font-label-md text-label-md text-on-surface-variant mt-1">
+                    Inspects staff state licensing registry and appends HO (Master's/BCBA), HN (Bachelor's/RBT), XP (Separate), or U1 automatically.
+                  </p>
+</div>
+<label class="relative inline-flex items-center cursor-pointer flex-shrink-0 mt-1">
+<input checked="" class="sr-only peer" onchange="triggerToast('Modifier cascading rules toggled')" type="checkbox"/>
+<div class="w-9 h-5 bg-border-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-status-info"></div>
+</label>
+</div>
+</div>
+<!-- Guardrail 4 -->
+<div class="p-space-md bg-surface-slate rounded-lg">
+<div class="flex items-start justify-between gap-space-sm">
+<div>
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm font-semibold text-on-surface">Require Companion 278 Prior Authorization ICN</span>
+</div>
+<p class="font-label-md text-label-md text-on-surface-variant mt-1">
+                    Halts claim creation if active client authorization remaining balance is lower than billed session duration.
+                  </p>
+</div>
+<label class="relative inline-flex items-center cursor-pointer flex-shrink-0 mt-1">
+<input checked="" class="sr-only peer" onchange="triggerToast('Prior Authorization gate toggled')" type="checkbox"/>
+<div class="w-9 h-5 bg-border-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-status-info"></div>
+</label>
+</div>
+</div>
+</div>
+</div>
+<div class="pt-space-md mt-space-md bg-surface-container-low p-space-sm rounded-lg flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-secondary font-medium">Scrubbing Pass Rate: 99.4% first-pass clean claims</span>
+<button class="text-primary hover:underline font-label-sm text-label-sm font-semibold" onclick="triggerToast('Scrubbing diagnostics test triggered')" type="button">Run Test</button>
+</div>
+</div>
+</div>
+<!-- Bottom Compliance Attestation & Digital Signoff Bar -->
+<div class="bg-surface-clinical rounded-xl p-space-md shadow-sm flex flex-col md:flex-row items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-md">
+<div class="w-10 h-10 rounded-full bg-badge-teal-bg flex items-center justify-center text-tertiary flex-shrink-0">
+<span class="material-symbols-outlined text-[24px]">verified_user</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm font-semibold text-on-surface">Florida Medicaid AHCA Standard 59A-8 &amp; Rule 59G-1.070 Concordance Active</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-status-success text-on-primary">VALIDATED</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">
+            Last configuration audit signed by Dr. Elena Rostova (NPI #1982847102) on Oct 14, 2025 • Cryptographic Hash: #CFG-8829-01A
+          </span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm flex-shrink-0">
+<button class="px-3 py-1.5 rounded-lg bg-surface-slate text-on-surface hover:bg-surface-container font-title-sm text-title-sm font-medium transition-colors" onclick="triggerToast('Restored previous snapshot from Oct 01, 2025')" type="button">
+          Revert to Snapshot
+        </button>
+<button class="px-3.5 py-1.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-title-sm text-title-sm font-medium transition-colors shadow-sm inline-flex items-center gap-1.5" onclick="triggerMockEDI()" type="button">
+<span class="material-symbols-outlined text-[16px]">play_circle</span>
+<span>Test Configuration with Mock 837P</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Slide-Over Drawer: Add / Edit POS Location Code -->
+<div aria-labelledby="slide-over-title" aria-modal="true" class="fixed inset-0 z-50 overflow-hidden hidden" id="addPosDrawer" role="dialog">
+<!-- Backdrop -->
+<div class="absolute inset-0 bg-sidebar-surface/50 backdrop-blur-sm transition-opacity" onclick="closeDrawer('addPosDrawer')"></div>
+<div class="pointer-events-none fixed inset-y-0 right-0 flex max-w-full pl-10">
+<div class="pointer-events-auto w-screen max-w-md bg-surface-clinical shadow-2xl flex flex-col justify-between">
+<!-- Drawer Header -->
+<div class="px-space-lg py-space-md bg-surface-slate flex items-center justify-between">
+<div>
+<h2 class="font-headline-md text-headline-md font-semibold text-on-surface" id="drawerTitle">Add Place of Service (POS)</h2>
+<p class="font-label-md text-label-md text-on-surface-variant mt-0.5">Configure institutional code for EDI 837P Loop 2300 Box 24B</p>
+</div>
+<button class="text-on-surface-variant hover:text-on-surface p-1 rounded-lg" onclick="closeDrawer('addPosDrawer')" type="button">
+<span class="material-symbols-outlined text-[22px]">close</span>
+</button>
+</div>
+<!-- Drawer Form Body -->
+<div class="p-space-lg overflow-y-auto space-y-space-md flex-1">
+<div>
+<label class="block font-label-md text-label-md font-semibold text-on-surface mb-1">POS Code (CMS 2-Digit Standard)</label>
+<input class="w-full h-10 px-3 bg-surface-slate rounded-lg text-body-md font-body-md text-on-surface focus:outline-none focus:ring-1 focus:ring-primary shadow-inner" id="inputPosCode" placeholder="e.g., 12, 03, 11, 99" type="text"/>
+</div>
+<div>
+<label class="block font-label-md text-label-md font-semibold text-on-surface mb-1">Official CMS Description</label>
+<input class="w-full h-10 px-3 bg-surface-slate rounded-lg text-body-md font-body-md text-on-surface focus:outline-none focus:ring-1 focus:ring-primary shadow-inner" id="inputPosDesc" placeholder="e.g., Patient Residence / In-Home" type="text"/>
+</div>
+<div>
+<label class="block font-label-md text-label-md font-semibold text-on-surface mb-1">Facility Taxonomy / Service Staging Category</label>
+<select class="w-full h-10 px-3 bg-surface-slate rounded-lg text-body-md font-body-md text-on-surface focus:outline-none cursor-pointer">
+<option>In-Home &amp; Community Living</option>
+<option>Accredited Educational Campus</option>
+<option>Care Center / Specialized Clinic</option>
+<option>Virtual / Telebehavioral Care</option>
+<option>Other / Transitional Environment</option>
+</select>
+</div>
+<div>
+<label class="block font-label-md text-label-md font-semibold text-on-surface mb-1">EVV Geofencing Tolerance Requirement</label>
+<select class="w-full h-10 px-3 bg-surface-slate rounded-lg text-body-md font-body-md text-on-surface focus:outline-none cursor-pointer" id="inputGeofence">
+<option value="500ft Mandatory">500ft Radius (Standard Patient Home)</option>
+<option value="300ft Buffer">300ft Radius (School / Campus Boundary)</option>
+<option value="Kiosk">Kiosk / Bluetooth Beacon (In-Clinic)</option>
+<option value="Exempt">Exempt from EVV Geofence (Virtual / Telehealth)</option>
+<option value="Manual Verification">Manual Verification (Community Outing)</option>
+</select>
+<span class="font-label-sm text-label-sm text-outline mt-1 block">Configures mobile app auto-clock-in geofence radius.</span>
+</div>
+<div>
+<label class="block font-label-md text-label-md font-semibold text-on-surface mb-1">Default Modifier Auto-Attachment</label>
+<input class="w-full h-10 px-3 bg-surface-slate rounded-lg text-body-md font-body-md text-on-surface focus:outline-none shadow-inner" placeholder="e.g. 95, GT, XP (or leave blank)" type="text"/>
+</div>
+<div class="p-space-sm bg-badge-teal-bg rounded-lg">
+<div class="flex items-center gap-2 text-tertiary">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+<span class="font-label-md text-label-md font-semibold">AHCA Crosswalk Sync</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-1">
+              Saving this code updates Florida EVV Aggregator routing definitions instantly across all mobile staff devices.
+            </p>
+</div>
+</div>
+<!-- Drawer Footer Actions -->
+<div class="px-space-lg py-space-md bg-surface-slate flex items-center justify-end gap-space-sm">
+<button class="px-4 py-2 rounded-lg bg-surface-clinical text-on-surface hover:bg-surface-container font-title-sm text-title-sm font-medium transition-colors" onclick="closeDrawer('addPosDrawer')" type="button">
+            Cancel
+          </button>
+<button class="px-4 py-2 rounded-lg bg-status-info text-on-primary hover:bg-primary-container font-title-sm text-title-sm font-medium transition-all shadow-sm" onclick="saveNewPos()" type="button">
+            Save POS Configuration
+          </button>
+</div>
+</div>
+</div>
+</div>
+<!-- Interactive JavaScript -->
+<script>
+    function triggerToast(message) {
+      const toast = document.getElementById('toastNotification');
+      const msgEl = document.getElementById('toastMessage');
+      if (toast && msgEl) {
+        msgEl.textContent = message;
+        toast.classList.remove('opacity-0', 'translate-y-24');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        setTimeout(() => {
+          toast.classList.remove('opacity-100', 'translate-y-0');
+          toast.classList.add('opacity-0', 'translate-y-24');
+        }, 3200);
+      }
+    }
+
+    function triggerMockEDI() {
+      triggerToast('Mock EDI 837P Batch #MOCK-9912 generated successfully: 0 rejections');
+    }
+
+    function openDrawer(drawerId) {
+      const el = document.getElementById(drawerId);
+      if (el) el.classList.remove('hidden');
+    }
+
+    function closeDrawer(drawerId) {
+      const el = document.getElementById(drawerId);
+      if (el) el.classList.add('hidden');
+    }
+
+    function editPosModal(code, desc, geofence) {
+      const title = document.getElementById('drawerTitle');
+      const inputCode = document.getElementById('inputPosCode');
+      const inputDesc = document.getElementById('inputPosDesc');
+      if (title) title.textContent = 'Edit POS Code ' + code;
+      if (inputCode) inputCode.value = code;
+      if (inputDesc) inputDesc.value = desc;
+      openDrawer('addPosDrawer');
+    }
+
+    function saveNewPos() {
+      const code = document.getElementById('inputPosCode').value || '15';
+      const desc = document.getElementById('inputPosDesc').value || 'New Care Site';
+      closeDrawer('addPosDrawer');
+      triggerToast('POS Code ' + code + ' (' + desc + ') added to dispatch matrix');
+    }
+
+    function toggleActiveState(checkbox, label) {
+      const state = checkbox.checked ? 'activated' : 'deactivated';
+      triggerToast(label + ' ' + state + ' for shift dispatch & EDI 837P');
+    }
+
+    function updatePayerSchedule(payerKey) {
+      triggerToast('Fee Schedule switched to ' + payerKey.toUpperCase() + ' master rates');
+    }
+
+    function editCptRate(cpt, currentRate) {
+      const newRate = prompt('Enter new allowable rate per 15-minute unit for ' + cpt + ':', currentRate.toFixed(2));
+      if (newRate !== null && !isNaN(newRate)) {
+        triggerToast('Rate for ' + cpt + ' adjusted to $' + parseFloat(newRate).toFixed(2) + ' / 15m');
+      }
+    }
+
+    function filterPosTable() {
+      const input = document.getElementById('posFilterInput');
+      const filter = input.value.toUpperCase();
+      const table = document.getElementById('posTable');
+      const tr = table.getElementsByTagName('tr');
+
+      for (let i = 1; i < tr.length; i++) {
+        let textContent = tr[i].textContent || tr[i].innerText;
+        if (textContent.toUpperCase().indexOf(filter) > -1) {
+          tr[i].style.display = '';
+        } else {
+          tr[i].style.display = 'none';
+        }
+      }
+    }
+  </script>
+</div></main></div></body></html>

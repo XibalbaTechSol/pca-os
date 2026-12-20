@@ -4,6 +4,10 @@
 // device identity for the PCW mobile workforce.
 import { icon } from "../icons.js";
 import { getOSState, updateOSState } from "../os-state.js";
+import { apiClient, showToast } from "../api-client.js";
+
+let _hrHydrated = false;
+let _hrSource = "local";
 
 // "Today" for the prototype — keep in sync with the seeded clinical dates.
 const TODAY = new Date("2026-11-08");
@@ -128,7 +132,7 @@ export default {
   shortLabel: "Roster, I-9/W-2, DOJ, expirations & Ed25519",
   icon: "award",
   badge: "Staff",
-  category: "Operations & Compliance",
+  category: "Quality & Compliance",
 
   render(container, ctx = {}) {
     // getOSState() returns a fresh parse of persisted state each call, and only
@@ -159,14 +163,14 @@ export default {
     container.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:14px;width:100%">
         <!-- Top Banner -->
-        <nord-card padding="m" style="background:#fff;border:1px solid var(--nord4,#d8dee9)">
+        <nord-card padding="m" style="background:#fff;border:1px solid var(--nord4,#EAECF0)">
           <div class="row between" style="flex-wrap:wrap;gap:12px">
             <div>
               <span class="badge-ai">${icon("award")} Agency HR, Credentialing &amp; Workforce Security</span>
-              <h2 style="margin:4px 0 2px;font-size:1.25rem;color:var(--nord0,#2e3440)">
+              <h2 style="margin:4px 0 2px;font-size:1.25rem;color:var(--nord0,#101828)">
                 Staff Roster, WI DOJ Caregiver Compliance &amp; Ed25519 Identity
               </h2>
-              <p class="muted" style="margin:0;font-size:.78rem;color:var(--nord3,#4c566a)">
+              <p class="muted" style="margin:0;font-size:.78rem;color:var(--nord3,#667085)">
                 Form I-9 / W-2, Wis. Stat. § 50.065 caregiver background, OIG-LEIE / SAM exclusion screening,
                 annual TB &amp; CPR, and device-bound Ed25519 identity for the mobile workforce.
               </p>
@@ -177,22 +181,22 @@ export default {
             </div>
           </div>
 
-          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(190px, 1fr));gap:10px;margin-top:14px;padding:12px;background:var(--nord6,#eceff4);border-radius:6px;border:1px solid var(--nord5,#e5e9f0);font-size:.75rem">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(190px, 1fr));gap:10px;margin-top:14px;padding:12px;background:var(--nord6,#F9FAFB);border-radius:6px;border:1px solid var(--nord5,#EAECF0);font-size:.75rem">
             <div>
-              <span style="font-size:.66rem;font-weight:700;color:var(--nord3,#4c566a);text-transform:uppercase">Active Staff</span>
-              <div class="tnum" style="font-size:1.1rem;font-weight:700;color:var(--nord0,#2e3440)">${staff.length} Credentialed</div>
+              <span style="font-size:.66rem;font-weight:700;color:var(--nord3,#667085);text-transform:uppercase">Active Staff</span>
+              <div class="tnum" style="font-size:1.1rem;font-weight:700;color:var(--nord0,#101828)">${staff.length} Credentialed</div>
             </div>
             <div>
-              <span style="font-size:.66rem;font-weight:700;color:var(--nord3,#4c566a);text-transform:uppercase">Fully Compliant</span>
+              <span style="font-size:.66rem;font-weight:700;color:var(--nord3,#667085);text-transform:uppercase">Fully Compliant</span>
               <div class="tnum" style="font-size:1.1rem;font-weight:700;color:${compliantPct === 100 ? "var(--nord14,#4c7a34)" : "var(--nord13,#b8902a)"}">${compliantPct}%</div>
             </div>
             <div>
-              <span style="font-size:.66rem;font-weight:700;color:var(--nord3,#4c566a);text-transform:uppercase">Expiring ≤ 90d</span>
+              <span style="font-size:.66rem;font-weight:700;color:var(--nord3,#667085);text-transform:uppercase">Expiring ≤ 90d</span>
               <div class="tnum" style="font-size:1.1rem;font-weight:700;color:${dueSoon.length ? "var(--nord13,#b8902a)" : "var(--nord14,#4c7a34)"}">${dueSoon.length} Credentials</div>
             </div>
             <div>
-              <span style="font-size:.66rem;font-weight:700;color:var(--nord3,#4c566a);text-transform:uppercase">Overdue / Lapsed</span>
-              <div class="tnum" style="font-size:1.1rem;font-weight:700;color:${overdue ? "var(--nord11,#bf616a)" : "var(--nord14,#4c7a34)"}">${overdue} Action Needed</div>
+              <span style="font-size:.66rem;font-weight:700;color:var(--nord3,#667085);text-transform:uppercase">Overdue / Lapsed</span>
+              <div class="tnum" style="font-size:1.1rem;font-weight:700;color:${overdue ? "var(--nord11,#B42318)" : "var(--nord14,#4c7a34)"}">${overdue} Action Needed</div>
             </div>
           </div>
         </nord-card>
@@ -203,7 +207,7 @@ export default {
 
         <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">
           <!-- Credential Expiration Tracker (computed) -->
-          <nord-card padding="m" style="background:#fff;border:1px solid var(--nord4,#d8dee9)">
+          <nord-card padding="m" style="background:#fff;border:1px solid var(--nord4,#EAECF0)">
             <div class="row between" style="margin-bottom:10px">
               <span class="badge-ai">${icon("clock")} Credential Expiration Tracker</span>
               <nord-badge variant="${overdue ? "danger" : dueSoon.length ? "warning" : "success"}">${dueSoon.length ? `${dueSoon.length} need attention` : "All current"}</nord-badge>
@@ -211,7 +215,7 @@ export default {
             ${dueSoon.length ? `
               <div style="display:flex;flex-direction:column;gap:6px">
                 ${dueSoon.map((w) => `
-                  <div class="row between" style="padding:7px 10px;border:1px solid var(--nord5,#e5e9f0);border-radius:6px;font-size:.75rem">
+                  <div class="row between" style="padding:7px 10px;border:1px solid var(--nord5,#EAECF0);border-radius:6px;font-size:.75rem">
                     <div>
                       <strong>${w.label}</strong>
                       <div class="muted" style="font-size:.69rem">${w.name} · exp <span class="tnum">${w.exp}</span></div>
@@ -223,14 +227,14 @@ export default {
           </nord-card>
 
           <!-- Ed25519 Workforce Security -->
-          <nord-card padding="m" style="background:#fff;border:1px solid var(--nord4,#d8dee9)">
+          <nord-card padding="m" style="background:#fff;border:1px solid var(--nord4,#EAECF0)">
             <div class="row between" style="margin-bottom:10px">
               <span class="badge-ai">${icon("key")} Ed25519 Workforce Device Identity</span>
               <nord-badge variant="highlight">PCW Mobile Portal</nord-badge>
             </div>
             <div style="display:flex;flex-direction:column;gap:6px">
               ${staff.map((st) => `
-                <div class="row between" style="padding:7px 10px;border:1px solid var(--nord5,#e5e9f0);border-radius:6px;font-size:.74rem">
+                <div class="row between" style="padding:7px 10px;border:1px solid var(--nord5,#EAECF0);border-radius:6px;font-size:.74rem">
                   <div>
                     <strong>${st.name.split(",")[0]}</strong>
                     <div class="muted" style="font-size:.68rem">key <span class="tnum">${st.device.fingerprint}</span> · MFA ${st.device.mfa}</div>
@@ -238,7 +242,7 @@ export default {
                   <span class="chip ${st.device.lastSignIn === "—" ? "warn" : "success"}">${st.device.lastSignIn === "—" ? "Unpaired" : "Signed in " + st.device.lastSignIn}</span>
                 </div>`).join("")}
             </div>
-            <div style="margin-top:10px;padding:8px 10px;border-radius:6px;background:var(--nord6,#eceff4);font-size:.7rem;line-height:1.4;color:var(--nord3,#4c566a)">
+            <div style="margin-top:10px;padding:8px 10px;border-radius:6px;background:var(--nord6,#F9FAFB);font-size:.7rem;line-height:1.4;color:var(--nord3,#667085)">
               Vault: SQLCipher AES-256-GCM · FIPS 140-3 · BAA endpoint
               <span class="tnum">bedrock-fips.us-east-1.amazonaws.com</span> (BAA #WI-HHS-9941)
             </div>
@@ -246,15 +250,18 @@ export default {
         </div>
 
         <!-- Staff Credentialing Table -->
-        <nord-card padding="m" style="background:#fff;border:1px solid var(--nord4,#d8dee9)">
+        <nord-card padding="m" style="background:#fff;border:1px solid var(--nord4,#EAECF0)">
           <div class="row between" style="margin-bottom:12px">
             <span class="badge-ai">${icon("award")} Staff Credentialing &amp; Statutory Screening</span>
-            <nord-badge variant="${overdue ? "danger" : "success"}">${overdue ? "Lapsed items present" : "All files verified"}</nord-badge>
+            <div class="row" style="gap:8px">
+              <nord-badge variant="${_hrSource === "MongoDB Atlas" ? "success" : "neutral"}">${_hrSource}</nord-badge>
+              <nord-badge variant="${overdue ? "danger" : "success"}">${overdue ? "Lapsed items present" : "All files verified"}</nord-badge>
+            </div>
           </div>
           <div style="overflow-x:auto">
             <table style="width:100%;border-collapse:collapse;font-size:.75rem">
               <thead>
-                <tr style="background:var(--nord6,#eceff4);text-align:left;border-bottom:1px solid var(--nord4,#d8dee9)">
+                <tr style="background:var(--nord6,#F9FAFB);text-align:left;border-bottom:1px solid var(--nord4,#EAECF0)">
                   <th style="padding:8px 10px">Staff &amp; Title</th>
                   <th style="padding:8px 10px">Hired</th>
                   <th style="padding:8px 10px">I-9</th>
@@ -266,8 +273,8 @@ export default {
               </thead>
               <tbody>
                 ${staff.map((st) => `
-                  <tr style="border-bottom:1px solid var(--nord5,#e5e9f0)">
-                    <td style="padding:9px 10px"><strong style="color:var(--nord0,#2e3440)">${st.name}</strong><div class="muted" style="font-size:.69rem">${st.role}</div></td>
+                  <tr style="border-bottom:1px solid var(--nord5,#EAECF0)">
+                    <td style="padding:9px 10px"><strong style="color:var(--nord0,#101828)">${st.name}</strong><div class="muted" style="font-size:.69rem">${st.role}</div></td>
                     <td style="padding:9px 10px"><span class="tnum" style="font-size:.72rem">${st.hireDate}</span></td>
                     <td style="padding:9px 10px"><span class="chip ${st.i9Status.includes("Verified") ? "success" : "warn"}">${st.i9Status}</span></td>
                     <td style="padding:9px 10px"><span class="chip ${st.caregiverRegistry.startsWith("Cleared") ? "success" : "warn"}">${st.caregiverRegistry}</span></td>
@@ -280,6 +287,43 @@ export default {
           </div>
         </nord-card>
       </div>`;
+
+    // Hydrate live staff roster from MongoDB Atlas once per session
+    if (!_hrHydrated) {
+      _hrHydrated = true;
+      Promise.all([apiClient.hr.listStaff(), apiClient.hr.complianceSummary()]).then(([rows]) => {
+        if (Array.isArray(rows) && rows.length) {
+          _hrSource = "MongoDB Atlas";
+          updateOSState((d) => {
+            if (!d.hrSecurityState) d.hrSecurityState = { staff: [...DEFAULT_CREDENTIALS], showOnboard: false, toast: "" };
+            const existingNames = new Set(d.hrSecurityState.staff.map((x) => (x.name || "").toLowerCase()));
+            rows.forEach((r) => {
+              if (!existingNames.has((r.name || "").toLowerCase())) {
+                d.hrSecurityState.staff.push({
+                  id: r.id,
+                  name: r.name,
+                  role: r.role || "Personal Care Worker (PCW)",
+                  staffType: (r.role || "").includes("RN") ? "RN" : "PCW",
+                  hireDate: (r.created_at || "2026-11-08").slice(0, 10),
+                  i9Status: "Verified (Atlas Sync)",
+                  w2Status: r.status || "Active",
+                  caregiverRegistry: "Cleared — No Findings",
+                  oigExclusion: "Clear (OIG-LEIE + SAM)",
+                  credentials: [
+                    { label: "Annual TB", exp: r.tb_test_status === "CLEARED" ? "2027-12-01" : "2026-11-15" },
+                    { label: "CPR / First Aid", exp: r.cpr_first_aid_status === "CURRENT" ? "2027-12-01" : "2026-11-15" },
+                  ],
+                  device: { fingerprint: "ed25519:atlas…synced", mfa: "Passkey", lastSignIn: "Active" },
+                  complianceStatus: r.tb_test_status === "CLEARED" && r.cpr_first_aid_status === "CURRENT" ? "100% Compliant" : "Onboarding",
+                  statusVariant: r.tb_test_status === "CLEARED" ? "success" : "info",
+                });
+              }
+            });
+          });
+          if (container.isConnected) this.render(container, ctx);
+        }
+      }).catch(() => {});
+    }
 
     // --- Handlers ---
     const onboardBtn = container.querySelector("#btn-onboard-staff");
@@ -313,11 +357,35 @@ export default {
           d.hrSecurityState.showOnboard = false;
           d.hrSecurityState.toast = `${name} added to onboarding pipeline — DOJ background and E-Verify initiated.`;
         });
+        apiClient.hr.onboard({
+          name: `${name}, PCW`,
+          role,
+          email: `${name.toLowerCase().replace(/[^a-z0-9]+/g, ".")}@lakeshorehealth.com`,
+          phone: "+1-414-555-0190",
+          training_40h: false,
+          tb_cleared: false,
+          cpr_certified: false,
+        }).then((res) => {
+          if (res?.source === "mongodb") _hrSource = "MongoDB Atlas";
+          if (container.isConnected) this.render(container, ctx);
+        }).catch(() => showToast("Saved onboarding locally (API offline).", "warning"));
         this.render(container, ctx);
       };
       const cancel = container.querySelector("#hr-onboard-cancel");
       if (cancel) cancel.onclick = () => {
         updateOSState((d) => { d.hrSecurityState.showOnboard = false; });
+        apiClient.hr.onboard({
+          name: `${name}, PCW`,
+          role,
+          email: `${name.toLowerCase().replace(/[^a-z0-9]+/g, ".")}@lakeshorehealth.com`,
+          phone: "+1-414-555-0190",
+          training_40h: false,
+          tb_cleared: false,
+          cpr_certified: false,
+        }).then((res) => {
+          if (res?.source === "mongodb") _hrSource = "MongoDB Atlas";
+          if (container.isConnected) this.render(container, ctx);
+        }).catch(() => showToast("Saved onboarding locally (API offline).", "warning"));
         this.render(container, ctx);
       };
     }
@@ -327,8 +395,8 @@ export default {
   _onboardForm() {
     const done = ONBOARDING_STEPS.filter((s) => s.done).length;
     return `
-      <nord-card padding="l" style="background:#fff;border:2px solid var(--nord10,#5e81ac);border-radius:10px">
-        <div class="row between" style="margin-bottom:12px;border-bottom:1px solid var(--nord4,#e5e9f0);padding-bottom:10px">
+      <nord-card padding="l" style="background:#fff;border:2px solid var(--nord10,#1570EF);border-radius:10px">
+        <div class="row between" style="margin-bottom:12px;border-bottom:1px solid var(--nord4,#EAECF0);padding-bottom:10px">
           <span class="badge-ai">${icon("plus")} Onboard New Caregiver (Day 1/14)</span>
           <nord-button size="s" variant="plain" id="hr-onboard-cancel">Cancel</nord-button>
         </div>
@@ -348,9 +416,9 @@ export default {
         <strong style="font-size:.76rem;display:block;margin-bottom:6px">Statutory onboarding checklist (${done}/${ONBOARDING_STEPS.length} complete):</strong>
         <div style="display:flex;flex-direction:column;gap:4px">
           ${ONBOARDING_STEPS.map((s) => `
-            <div class="row" style="gap:8px;font-size:.74rem;padding:5px 8px;border:1px solid var(--nord5,#e5e9f0);border-radius:5px">
+            <div class="row" style="gap:8px;font-size:.74rem;padding:5px 8px;border:1px solid var(--nord5,#EAECF0);border-radius:5px">
               <span style="color:${s.done ? "var(--nord14,#4c7a34)" : "var(--nord3,#9aa3af)"}">${icon(s.done ? "check" : "clock")}</span>
-              <span style="${s.done ? "" : "color:var(--nord3,#4c566a)"}">${s.step}</span>
+              <span style="${s.done ? "" : "color:var(--nord3,#667085)"}">${s.step}</span>
               <span class="chip ${s.done ? "success" : "warn"}" style="margin-left:auto">${s.done ? "Done" : "Pending"}</span>
             </div>`).join("")}
         </div>

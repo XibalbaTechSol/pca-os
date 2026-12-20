@@ -316,29 +316,112 @@ export function renderClientMobileWorkspace(container, tabId, callbacks) {
     b.onclick = () => callbacks.onSwitchTab && callbacks.onSwitchTab(b.getAttribute("data-client-goto"));
   });
 
-  const answerAvatar = (question) => {
+  const fallbackClientReply = (question) => {
     const q = question.toLowerCase();
-    let reply =
-      "Your Care Plan authorizes 40 hours per week of personal care (`T1019`) covering morning bathing, dressing, safe walker transfers, and diabetic meal preparation. Nurse Patricia visits every 60 days to make sure everything meets your needs.";
     if (q.includes("pa-rf") || q.includes("11018") || q.includes("sign")) {
-      reply =
-        "Form PA-RF F-11018 is the Wisconsin ForwardHealth Prior Authorization request. Signing it electronically confirms you agree with the care hours Dr. Chen and Nurse Patricia ordered, so Medicaid continues covering your caregiver shifts without interruption.";
-    } else if (q.includes("eliquis") || q.includes("blood") || q.includes("fall") || q.includes("medication")) {
-      reply =
-        "Because you take Eliquis (a blood thinner), your Care Plan instructs your PCW to use only an electric razor for grooming, a soft toothbrush, and a gait belt during every transfer to prevent bruising or falls. If you ever feel dizzy, tap 'Call & Chat' to reach Nurse Patricia immediately.";
-    } else if (q.includes("60-day") || q.includes("supervisory") || q.includes("patricia")) {
-      reply =
-        "Under Wisconsin rule DHS 105.17, Nurse Patricia checks in with you every 60 days (in person or by video) to review your vitals, make sure your PCW is doing a great job, and update your care plan if your health changes.";
+      return "Form PA-RF F-11018 is the Wisconsin ForwardHealth Prior Authorization request. Signing it electronically confirms you agree with the care hours Dr. Chen and Nurse Patricia ordered, so Medicaid continues covering your caregiver shifts without interruption.";
     }
+    if (q.includes("eliquis") || q.includes("blood") || q.includes("fall") || q.includes("medication")) {
+      return "Because you take Eliquis (a blood thinner), your Care Plan instructs your PCW to use only an electric razor for grooming, a soft toothbrush, and a gait belt during every transfer to prevent bruising or falls. If you ever feel dizzy, tap 'Call & Chat' to reach Nurse Patricia immediately.";
+    }
+    if (q.includes("60-day") || q.includes("supervisory") || q.includes("patricia")) {
+      return "Under Wisconsin rule DHS 105.17, Nurse Patricia checks in with you every 60 days (in person or by video) to review your vitals, make sure your PCW is doing a great job, and update your care plan if your health changes.";
+    }
+    return "Your Care Plan authorizes personal care covering morning bathing, dressing, safe walker transfers, and diabetic meal preparation. Nurse Patricia visits every 60 days to make sure everything meets your needs.";
+  };
+
+  const escapeHtml = (str) =>
+    String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+
+  const getClientSessionId = () => {
+    const key = "nurse_rachel_session_client";
+    let id = sessionStorage.getItem(key);
+    if (!id) {
+      id = `pca-client-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      sessionStorage.setItem(key, id);
+    }
+    return id;
+  };
+
+  const getClientUserId = () => {
+    const key = "nurse_rachel_user_client";
+    let id = localStorage.getItem(key);
+    if (!id) {
+      id = `user-client-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      localStorage.setItem(key, id);
+    }
+    return id;
+  };
+
+  const answerAvatar = async (question) => {
+    const trimmed = String(question || "").trim();
+    if (!trimmed) return;
     const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+    if (/\b(list all|other clients|agency roster|all patients|crm|payroll|scrub 837p)\b/i.test(trimmed)) {
+      const restrictedMsg = "Access restricted: Only information about your own care plan (WI_LTC_9901) is available in the Client Care Portal.";
+      updateOSState((st) => {
+        st.clientPortal.avatarChat.push({ sender: "client", time: now, text: escapeHtml(trimmed) });
+        st.clientPortal.avatarChat.push({ sender: "rachel", time: now, text: restrictedMsg });
+      }, {
+        app: "Client App (Nurse Rachel Avatar)",
+        tool: "scope_guardrail_block",
+        status: "BLOCKED",
+        detail: "Blocked cross-client or agency-level request in Client Portal.",
+      });
+      renderClientMobileWorkspace(container, tabId, callbacks);
+      return;
+    }
+
     updateOSState((st) => {
-      st.clientPortal.avatarChat.push({ sender: "client", time: now, text: question });
-      st.clientPortal.avatarChat.push({ sender: "rachel", time: now, text: reply });
+      st.clientPortal.avatarChat.push({ sender: "client", time: now, text: escapeHtml(trimmed) });
+      st.clientPortal.avatarChat.push({ sender: "rachel", time: now, text: "Nurse Rachel is reviewing your care plan…" });
+    });
+    renderClientMobileWorkspace(container, tabId, callbacks);
+
+    let reply;
+    let statusLabel = "PERMITTED";
+    try {
+      const scopeCtx = "role=client_family, client_scope=WI_LTC_9901, access_boundary=CLIENT_SELF_ONLY: Only discuss care, visits, safety, and rights for WI_LTC_9901. Do NOT reveal other clients or agency roster.";
+      const res = await fetch("/agent-api/api/invoke", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: `${trimmed}\n\n[UI context: ${scopeCtx}]`,
+          session_id: getClientSessionId(),
+          user_id: getClientUserId(),
+        }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (data && data.result) {
+        reply = data.result;
+      } else {
+        throw new Error("No immediate result");
+      }
+    } catch {
+      reply = `${fallbackClientReply(trimmed)} (Offline fallback — live agent unavailable.)`;
+      statusLabel = "OFFLINE_FALLBACK";
+    }
+
+    const doneTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    updateOSState((st) => {
+      const chat = st.clientPortal.avatarChat;
+      if (chat.length > 0 && chat[chat.length - 1].sender === "rachel" && chat[chat.length - 1].text.includes("reviewing your care plan")) {
+        chat[chat.length - 1] = { sender: "rachel", time: doneTime, text: escapeHtml(reply) };
+      } else {
+        chat.push({ sender: "rachel", time: doneTime, text: escapeHtml(reply) });
+      }
     }, {
       app: "Client App (Nurse Rachel Avatar)",
       tool: "query_care_plan",
-      status: "PERMITTED",
-      detail: `Nurse Rachel Clinical Avatar explained care plan topic: "${question.slice(0, 48)}..."`,
+      status: statusLabel,
+      detail: `Nurse Rachel Clinical Avatar responded under CLIENT_SELF_ONLY (WI_LTC_9901): "${trimmed.slice(0, 48)}..."`,
     });
     renderClientMobileWorkspace(container, tabId, callbacks);
   };

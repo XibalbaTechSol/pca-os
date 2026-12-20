@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Rubik:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "secondary-container": "#a9c7ff", "tertiary-fixed": "#6ffbbe", "error-container": "#ffdad6", "secondary": "#405f90", "on-surface-variant": "#414754", "badge-red-bg": "#FEE2E2", "outline-variant": "#c1c6d7", "primary-fixed": "#d7e3ff", "on-primary-fixed": "#001b3f", "on-tertiary-fixed": "#002113", "inverse-on-surface": "#eaf1ff", "on-error": "#ffffff", "surface-bright": "#f8f9ff", "on-secondary-container": "#345383", "on-surface": "#0b1c30", "surface-container-low": "#eff4ff", "background": "#f8f9ff", "on-error-container": "#93000a", "on-primary-fixed-variant": "#00458f", "surface-container-high": "#dce9ff", "on-tertiary": "#ffffff", "badge-amber-bg": "#FEF3C7", "sidebar-surface": "#0F172A", "secondary-fixed-dim": "#a9c7ff", "primary-container": "#0072e4", "surface-tint": "#005cbb", "on-secondary-fixed-variant": "#274777", "surface-dim": "#cbdbf5", "inverse-surface": "#213145", "surface-container-highest": "#d3e4fe", "surface-variant": "#d3e4fe", "surface-container": "#e5eeff", "status-warning": "#F59E0B", "on-secondary-fixed": "#001b3d", "status-alert": "#EF4444", "outline": "#717786", "error": "#ba1a1a", "surface-slate": "#F8FAFC", "badge-teal-bg": "#E6FBF5", "surface-muted": "#F1F5F9", "surface-clinical": "#FFFFFF", "on-secondary": "#ffffff", "on-primary-container": "#fefcff", "on-primary": "#ffffff", "status-success": "#10B981", "surface-container-lowest": "#ffffff", "surface": "#f8f9ff", "on-tertiary-fixed-variant": "#005236", "primary-fixed-dim": "#abc7ff", "status-info": "#0080FF", "tertiary-fixed-dim": "#4edea3", "on-tertiary-container": "#f5fff6", "secondary-fixed": "#d6e3ff", "border-strong": "#CBD5E1", "border-subtle": "#E2E8F0", "badge-blue-bg": "#E8F2FD", "on-background": "#0b1c30", "primary": "#005ab6", "tertiary": "#006947", "tertiary-container": "#00855b", "sidebar-navy": "#1E293B", "inverse-primary": "#abc7ff" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "margin": "1rem", "space-lg": "1.5rem", "space-xl": "2rem", "gutter": "1rem", "margin-md": "1.5rem", "gutter-md": "1.5rem", "space-sm": "0.5rem", "space-md": "1rem", "margin-lg": "2rem", "space-2xl": "3rem", "space-xs": "0.25rem" }, "fontFamily": { "headline-xl": ["Rubik"], "headline-lg-mobile": ["Rubik"], "label-md": ["Inter"], "table-data": ["Inter"], "headline-lg": ["Rubik"], "headline-md": ["Rubik"], "body-md": ["Inter"], "label-sm": ["Inter"], "title-md": ["Inter"], "metric-display": ["Rubik"], "metric-display-sm": ["Rubik"], "headline-xl-mobile": ["Rubik"], "title-sm": ["Inter"], "body-lg": ["Inter"] } } } };</script></head><body class="bg-background font-body-md text-body-md text-on-surface antialiased overflow-x-hidden">
+<!-- Sidebar -->
+<aside class="fixed left-0 top-0 h-full w-72 bg-[#0b1329] z-50 flex flex-col text-slate-300 shadow-2xl border-r border-slate-800/80">
+<div class="h-16 px-4 flex items-center justify-between border-b border-slate-800/80 shrink-0 bg-[#070d1e]">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-700 to-sky-500 flex items-center justify-center text-white shadow-lg shadow-blue-500/25 ring-1 ring-white/20">
+<span class="material-symbols-outlined text-[20px]">vital_signs</span>
+</div>
+<div>
+<div class="flex items-center gap-1.5">
+<span class="font-headline-md text-headline-md tracking-tight text-white font-bold">CareOS</span>
+<span class="text-[10px] px-1.5 py-0.5 rounded font-mono font-bold bg-blue-500/20 text-blue-400 border border-blue-400/30 uppercase tracking-wider">AGENCY</span>
+</div>
+<span class="text-[11px] text-slate-400 font-medium block -mt-0.5">Enterprise Behavioral Platform</span>
+</div>
+</div>
+<button class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">dock_to_right</span>
+</button>
+</div>
+<div class="p-3 shrink-0">
+<div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between hover:border-slate-700 transition-colors cursor-pointer group">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-8 h-8 rounded-lg bg-blue-950 border border-blue-800/60 flex items-center justify-center text-blue-400 shrink-0">
+<span class="material-symbols-outlined text-[18px]">local_hospital</span>
+</div>
+<div class="min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="text-xs font-semibold text-white truncate block">Arriaga Care Partners</span>
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+</div>
+<span class="text-[11px] text-slate-400 truncate block">Miami • FL AHCA #29999482</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-[16px] text-slate-400 group-hover:text-white transition-colors shrink-0">unfold_more</span>
+</div>
+</div>
+<div class="flex-1 overflow-y-auto px-3 py-1 space-y-6">
+<div>
+<span class="px-2 text-[10px] font-bold tracking-wider uppercase text-slate-400 font-mono block mb-1.5">Operations &amp; Care</span>
+<nav class="space-y-0.5">
+<a class="flex items-center justify-between px-2.5 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors group" href="#">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[18px] text-slate-400 group-hover:text-blue-400 transition-colors">grid_view</span>
+<span class="text-sm font-medium">Dashboard</span>
+</div>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">3 Alerts</span>
+</a>
+<a class="flex items-center justify-between px-2.5 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors group" href="#">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[18px] text-slate-400 group-hover:text-blue-400 transition-colors">calendar_clock</span>
+<span class="text-sm font-medium">Shift Dispatch &amp; Schedule</span>
+</div>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30">18 Visits</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors group" href="#">
+<span class="material-symbols-outlined text-[18px] text-slate-400 group-hover:text-blue-400 transition-colors">clinical_notes</span>
+<span class="text-sm font-medium">Client Dossiers</span>
+</a>
+<a class="flex items-center justify-between px-2.5 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors group" href="#">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[18px] text-slate-400 group-hover:text-blue-400 transition-colors">badge</span>
+<span class="text-sm font-medium">Caregiver &amp; Staff</span>
+</div>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">2 Expiring</span>
+</a>
+</nav>
+</div>
+<div>
+<span class="px-2 text-[10px] font-bold tracking-wider uppercase text-blue-400 font-mono block mb-1.5">Revenue Cycle &amp; Integrity</span>
+<nav class="space-y-0.5">
+<a class="flex items-center justify-between px-2.5 py-2 rounded-lg bg-blue-600 text-white font-semibold shadow-md shadow-blue-900/50 group" href="#">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[18px] text-white">bar_chart</span>
+<span class="text-sm">Financial Analytics</span>
+</div>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-white/20 text-white">Variant A</span>
+</a>
+<a class="flex items-center justify-between px-2.5 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors group" href="#">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[18px] text-slate-400 group-hover:text-blue-400 transition-colors">payments</span>
+<span class="text-sm font-medium">Billing &amp; EVV Claims</span>
+</div>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">$42.8k</span>
+</a>
+<a class="flex items-center justify-between px-2.5 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors group" href="#">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[18px] text-slate-400 group-hover:text-blue-400 transition-colors">assignment_turned_in</span>
+<span class="text-sm font-medium">Prior Authorizations</span>
+</div>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">4 Renewals</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors group" href="#">
+<span class="material-symbols-outlined text-[18px] text-slate-400 group-hover:text-blue-400 transition-colors">dataset</span>
+<span class="text-sm font-medium">Claims EDI Batches</span>
+</a>
+</nav>
+</div>
+<div>
+<span class="px-2 text-[10px] font-bold tracking-wider uppercase text-slate-400 font-mono block mb-1.5">Governance</span>
+<nav class="space-y-0.5">
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors group" href="#">
+<span class="material-symbols-outlined text-[18px] text-slate-400 group-hover:text-blue-400 transition-colors">verified</span>
+<span class="text-sm font-medium">Quality Assurance &amp; Forms</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors group" href="#">
+<span class="material-symbols-outlined text-[18px] text-slate-400 group-hover:text-blue-400 transition-colors">settings</span>
+<span class="text-sm font-medium">Agency Settings</span>
+</a>
+</nav>
+</div>
+</div>
+<div class="p-3 border-t border-slate-800 bg-[#070d1e] shrink-0">
+<div class="p-2 rounded-xl bg-slate-900/80 border border-slate-800/90 flex items-center justify-between hover:border-slate-700 transition-colors cursor-pointer group">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="relative">
+<div class="w-9 h-9 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center font-bold text-white text-xs ring-2 ring-blue-500/30">ER</div>
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#070d1e]"></span>
+</div>
+<div class="min-w-0">
+<div class="flex items-center gap-1">
+<span class="text-xs font-semibold text-white truncate block">Dr. Elena Rostova</span>
+<span class="text-[9px] px-1 py-0.2 rounded font-mono font-bold bg-blue-500/20 text-blue-300">BCBA-D</span>
+</div>
+<span class="text-[11px] text-slate-400 truncate block">Clinical Ops Dir • On Call</span>
+</div>
+</div>
+<button class="text-slate-400 group-hover:text-white transition-colors p-1" type="button">
+<span class="material-symbols-outlined text-[16px]">more_vert</span>
+</button>
+</div>
+</div>
+</aside>
+<!-- Main Wrapper -->
+<div class="pl-72">
+<!-- Top Header Bar -->
+<header class="fixed top-0 left-72 right-0 h-16 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-[0_1px_4px_rgba(0,0,0,0.03)] z-40 px-6 flex items-center justify-between gap-4">
+<div class="flex items-center gap-4 flex-1 min-w-0">
+<div class="relative flex-1 max-w-lg">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-[19px]">search</span>
+<input class="w-full pl-10 pr-12 py-2 text-sm rounded-xl bg-slate-100/80 text-slate-800 placeholder-slate-400 border border-slate-200/60 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:bg-white transition-all" placeholder="Search clients, CPT codes, 835 ERA trace, or claim ICN..." type="text"/>
+<kbd class="absolute right-3 top-1/2 -translate-y-1/2 px-1.5 py-0.5 text-[10px] font-mono text-slate-400 bg-white border border-slate-200 rounded shadow-xs">⌘K</kbd>
+</div>
+<div class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 text-xs font-medium border border-slate-200/60 shrink-0">
+<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+<span>ERA 835 Aggregator: <strong class="text-slate-900 font-semibold">Live Audited</strong></span>
+</div>
+<div class="hidden 2xl:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 text-xs font-semibold border border-blue-100 shrink-0">
+<span class="material-symbols-outlined text-[15px]">verified_user</span>
+<span>CARC / RARC Audit Engine v4.2</span>
+</div>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<button class="px-3.5 py-2 bg-blue-600 text-white rounded-xl text-xs font-semibold hover:bg-blue-700 transition-colors flex items-center gap-1.5 shadow-sm shadow-blue-600/30" type="button">
+<span class="material-symbols-outlined text-[16px]">sync</span>
+<span>Run Remittance Audit</span>
+</button>
+<button aria-label="Notifications" class="relative w-9 h-9 rounded-xl flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors border border-slate-200/70" type="button">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-rose-500 text-white font-bold text-[10px] flex items-center justify-center ring-2 ring-white">5</span>
+</button>
+<div class="h-6 w-px bg-slate-200 mx-0.5"></div>
+<div class="flex items-center gap-2.5 pl-1 cursor-pointer group">
+<div class="w-9 h-9 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white text-xs font-bold ring-2 ring-blue-100 shadow-sm">ER</div>
+<div class="hidden md:block text-left leading-tight">
+<div class="flex items-center gap-1.5">
+<span class="text-xs font-semibold text-slate-900 group-hover:text-blue-600 transition-colors">Dr. Elena Rostova</span>
+<span class="text-[9px] px-1 py-0.2 rounded font-mono font-bold bg-slate-100 text-slate-700 border border-slate-200">BCBA-D</span>
+</div>
+<span class="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+<span>Clinical Dir • On Call</span>
+</span>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Page Content Behind Drawer -->
+<main class="relative w-full pt-16 bg-background min-h-screen"><div class="flex flex-col w-full">
+<!-- Interactive Top Action & Sub-Header Strip -->
+<section class="w-full px-6 py-5 bg-surface-container-lowest shadow-sm">
+<div class="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2">
+<span class="px-2 py-0.5 rounded text-label-sm font-label-md bg-badge-blue-bg text-primary font-semibold tracking-wider uppercase">FL AHCA 59A-8 &amp; BACB COMPLIANT</span>
+<span class="text-label-sm font-label-md text-on-surface-variant flex items-center gap-1">
+<span class="inline-block w-1.5 h-1.5 rounded-full bg-status-success"></span> LMS Cloud Sync Active (Synced 4m ago)
+          </span>
+</div>
+<h1 class="text-headline-lg font-headline-lg text-on-surface tracking-tight mt-1">Staff Learning Academy &amp; Compliance Tracker</h1>
+<p class="text-body-md font-body-md text-on-surface-variant mt-0.5">Continuous clinical competence, mandatory Florida state regulatory tracks, and BACB CEU verifications for field staff.</p>
+</div>
+<!-- Action Cluster -->
+<div class="flex items-center gap-3 shrink-0">
+<button class="px-3.5 py-2 rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md hover:bg-surface-container transition-all flex items-center gap-2 shadow-sm" id="openTranscriptBtn" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary">download_for_offline</span>
+<span>Export CEU Transcript</span>
+</button>
+<button class="px-4 py-2 rounded-lg bg-primary text-on-primary font-label-md text-label-md hover:bg-primary-container transition-all flex items-center gap-2 shadow-md shadow-primary/20" id="assignTrainingBtn" type="button">
+<span class="material-symbols-outlined text-[18px]">add_task</span>
+<span>+ Assign Mandatory Track</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Metric & Compliance Executive Grid -->
+<section class="w-full px-6 py-6 max-w-7xl mx-auto">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+<!-- Metric 1: Compliance Rate -->
+<div class="p-5 rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="text-label-sm font-label-md text-on-surface-variant uppercase tracking-wider font-semibold">Staff Compliance Rate</span>
+<span class="text-metric-display font-metric-display text-on-surface mt-1">96.4%</span>
+</div>
+<div class="w-11 h-11 rounded-xl bg-badge-teal-bg text-status-success flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[24px]">verified</span>
+</div>
+</div>
+<div class="mt-4 flex items-center gap-1.5 text-label-sm font-label-md text-status-success">
+<span class="material-symbols-outlined text-[16px]">trending_up</span>
+<span class="font-semibold">+2.1% MoM</span>
+<span class="text-on-surface-variant font-normal">across 48 active field staff</span>
+</div>
+<div class="w-full bg-surface-container-high h-1.5 rounded-full mt-3 overflow-hidden">
+<div class="bg-status-success h-full rounded-full" style="width: 96.4%;"></div>
+</div>
+</div>
+<!-- Metric 2: Active Modules -->
+<div class="p-5 rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-shadow">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="text-label-sm font-label-md text-on-surface-variant uppercase tracking-wider font-semibold">In-Progress Curricula</span>
+<span class="text-metric-display font-metric-display text-on-surface mt-1">4 Active</span>
+</div>
+<div class="w-11 h-11 rounded-xl bg-badge-blue-bg text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[24px]">school</span>
+</div>
+</div>
+<div class="mt-4 flex items-center gap-1.5 text-label-sm font-label-md text-primary">
+<span class="material-symbols-outlined text-[16px]">schedule</span>
+<span class="font-semibold">2 Near Completion</span>
+<span class="text-on-surface-variant font-normal">(&gt;75% done)</span>
+</div>
+<div class="w-full bg-surface-container-high h-1.5 rounded-full mt-3 overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 65%;"></div>
+</div>
+</div>
+<!-- Metric 3: Imminent Deadlines -->
+<div class="p-5 rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-shadow">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="text-label-sm font-label-md text-on-surface-variant uppercase tracking-wider font-semibold">Statutory Deadlines</span>
+<span class="text-metric-display font-metric-display text-status-alert mt-1">2 Urgent</span>
+</div>
+<div class="w-11 h-11 rounded-xl bg-badge-red-bg text-status-alert flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[24px]">crisis_alert</span>
+</div>
+</div>
+<div class="mt-3 text-label-sm font-label-md text-on-surface leading-tight">
+<div class="flex items-center justify-between text-status-alert font-semibold">
+<span>AHCA Annual Abuse Prev.</span>
+<span class="px-1.5 py-0.2 rounded bg-badge-red-bg text-[10px]">Due 4d</span>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant mt-1.5">
+<span>BLS CPR Recertification</span>
+<span class="px-1.5 py-0.2 rounded bg-badge-amber-bg text-status-warning text-[10px] font-semibold">Due 14d</span>
+</div>
+</div>
+</div>
+<!-- Metric 4: CEU Total -->
+<div class="p-5 rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-shadow">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="text-label-sm font-label-md text-on-surface-variant uppercase tracking-wider font-semibold">Accredited CEUs YTD</span>
+<span class="text-metric-display font-metric-display text-on-surface mt-1">34.5</span>
+</div>
+<div class="w-11 h-11 rounded-xl bg-badge-amber-bg text-status-warning flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[24px]">workspace_premium</span>
+</div>
+</div>
+<div class="mt-4 flex items-center gap-1.5 text-label-sm font-label-md text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-tertiary">check_circle</span>
+<span class="font-semibold text-tertiary">100% Board Certified</span>
+<span class="text-on-surface-variant font-normal">FL Board of Nursing / BACB</span>
+</div>
+<div class="w-full bg-surface-container-high h-1.5 rounded-full mt-3 overflow-hidden">
+<div class="bg-status-warning h-full rounded-full" style="width: 82%;"></div>
+</div>
+</div>
+</div>
+</section>
+<!-- Filter & Tab Controller -->
+<section class="w-full px-6 max-w-7xl mx-auto">
+<div class="bg-surface-container-lowest p-3 rounded-2xl shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+<!-- Scrollable Category Tabs -->
+<div class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0" id="categoryChips">
+<button class="category-btn active px-3.5 py-1.5 rounded-lg bg-primary text-on-primary font-label-md text-label-md transition-colors shrink-0 shadow-sm" data-category="all" type="button">
+          All Modules (24)
+        </button>
+<button class="category-btn px-3.5 py-1.5 rounded-lg bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label-md text-label-md transition-colors shrink-0" data-category="mandatory" type="button">
+          Mandatory AHCA &amp; Compliance (8)
+        </button>
+<button class="category-btn px-3.5 py-1.5 rounded-lg bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label-md text-label-md transition-colors shrink-0" data-category="clinical" type="button">
+          Clinical &amp; Patient Care (6)
+        </button>
+<button class="category-btn px-3.5 py-1.5 rounded-lg bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label-md text-label-md transition-colors shrink-0" data-category="behavioral" type="button">
+          Behavioral &amp; De-escalation (5)
+        </button>
+<button class="category-btn px-3.5 py-1.5 rounded-lg bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label-md text-label-md transition-colors shrink-0" data-category="evv" type="button">
+          EVV &amp; Telemetry (3)
+        </button>
+<button class="category-btn px-3.5 py-1.5 rounded-lg bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label-md text-label-md transition-colors shrink-0" data-category="ceu" type="button">
+          CEU Accredited (12)
+        </button>
+</div>
+<!-- Quick Search & Sorter -->
+<div class="flex items-center gap-2 shrink-0">
+<div class="relative w-full sm:w-60">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-on-surface-variant">search</span>
+<input class="w-full pl-9 pr-3 py-1.5 bg-surface-container-low text-on-surface text-body-md font-body-md rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 placeholder-outline" id="academySearch" placeholder="Filter courses or CPT..." type="text"/>
+</div>
+<select class="bg-surface-container-low text-on-surface text-label-md font-label-md py-1.5 pl-3 pr-8 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer" id="courseSort">
+<option value="due">Sort: Due Date</option>
+<option value="progress">Sort: Progress %</option>
+<option value="recent">Sort: Recently Added</option>
+<option value="ceu">Sort: Highest CEUs</option>
+</select>
+</div>
+</div>
+</section>
+<!-- Section 1: Resume Active Training Modules -->
+<section class="w-full px-6 py-6 max-w-7xl mx-auto">
+<div class="flex items-center justify-between mb-4">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-primary text-[22px]">play_circle</span>
+<h2 class="text-title-md font-title-md text-on-surface">Resume Your Training</h2>
+<span class="px-2 py-0.5 rounded-full bg-badge-blue-bg text-primary text-label-sm font-label-md font-semibold">4 Ongoing</span>
+</div>
+<a class="text-primary hover:text-primary-container text-label-md font-label-md font-semibold flex items-center gap-1" href="#fullCatalog">
+        View All Assigned Modules
+        <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+<!-- Active Cards Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+<!-- Card 1 -->
+<div class="bg-surface-container-lowest rounded-2xl shadow-sm hover:shadow-md transition-all p-5 flex flex-col justify-between group relative overflow-hidden">
+<div class="absolute top-0 left-0 w-1.5 h-full bg-primary"></div>
+<div>
+<!-- Thumbnail / Visual Banner -->
+<div class="relative w-full h-36 rounded-xl overflow-hidden bg-surface-container mb-4">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Close up photograph of a healthcare physical therapy session showing ergonomic bed to wheelchair patient transfer technique with supportive gait belt in modern clinic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDxS_9M2H9BHOQ6lVvZXWaXvOeTV9g53JzBV7uAG1qy_5tpIhZg0FuS-bkh2s4EZCDCtJXhNHiA5ttBVCimVRQv1YZnRGx24DVaphABeFcO9KpqIND4GWk1YJ_xJCV5GQZeRe2iwHpjqRZHuL3eWU7ifCp5rIcBDVSpa_9QWPIfTjJMbXoi3qfcWdXmiJaCSoY0CvbtaHlVBhDLD_JMEGQQiykG9U3huYJpsIcx2A"/>
+<div class="absolute inset-0 bg-gradient-to-t from-sidebar-surface/80 via-sidebar-surface/20 to-transparent"></div>
+<div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">
+<span class="px-2 py-0.5 rounded bg-badge-red-bg text-status-alert text-[10px] font-bold tracking-wider font-mono uppercase">AHCA Mandatory</span>
+</div>
+<div class="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-white text-label-sm font-label-md">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[15px]">timer</span> 18 mins left</span>
+<span class="bg-black/40 backdrop-blur-sm px-2 py-0.5 rounded">Module 4 of 6</span>
+</div>
+</div>
+<div class="flex items-center justify-between text-label-sm font-label-md text-on-surface-variant mb-1">
+<span>Safety &amp; Mobilization</span>
+<span class="text-primary font-semibold">1.5 CEUs Accredited</span>
+</div>
+<h3 class="text-title-sm font-title-sm text-on-surface group-hover:text-primary transition-colors">Safe Patient Transfers: Ergonomics &amp; Post-Fall Assessment</h3>
+<p class="text-body-md font-body-md text-on-surface-variant mt-1 line-clamp-2">Clinical biomechanics, mechanical lift deployment, and immediate AHCA mandatory 24h event documentation.</p>
+<div class="flex items-center gap-2 mt-3 text-label-sm font-label-md text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">person</span>
+<span class="text-on-surface-variant">Instructor:</span>
+<span class="font-medium">Miriam Ortiz, RN, BSN</span>
+</div>
+</div>
+<div class="mt-5 pt-3 border-t border-surface-container">
+<div class="flex items-center justify-between text-label-sm font-label-md mb-1.5">
+<span class="font-semibold text-on-surface">Overall Progress</span>
+<span class="font-bold text-primary">68% Completed</span>
+</div>
+<div class="w-full bg-surface-container-high h-2 rounded-full overflow-hidden mb-4">
+<div class="bg-primary h-full rounded-full transition-all duration-500" style="width: 68%;"></div>
+</div>
+<button class="w-full py-2.5 px-4 rounded-xl bg-primary text-on-primary font-label-md text-label-md hover:bg-primary-container transition-colors flex items-center justify-center gap-2 shadow-sm shadow-primary/30" type="button">
+<span class="material-symbols-outlined text-[18px]">play_arrow</span>
+<span>Resume Module 4</span>
+</button>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="bg-surface-container-lowest rounded-2xl shadow-sm hover:shadow-md transition-all p-5 flex flex-col justify-between group relative overflow-hidden">
+<div class="absolute top-0 left-0 w-1.5 h-full bg-primary"></div>
+<div>
+<!-- Thumbnail / Visual Banner -->
+<div class="relative w-full h-36 rounded-xl overflow-hidden bg-surface-container mb-4">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Clinical behavioral specialist conducting gentle verbal de-escalation therapeutic interaction in bright sunlight pediatric clinic setting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAwSOEWy-wJumVcwjDDzFT4IxS5LrX32RTY4ZDu6x2SfXvG_nLLafu5Bb7wO2DEOm7Fk4npfKojEBCyFrA-ZSn-MPp0ZI0YDZNQqWHiMJGnBCeJlIZgCprfU7effV_gSZeceXpxa40Nj71gmL4wiLy8nhEsYset0QvQP1rxj8-RqmIonVdL4i5tMG8yfZ2f5D2ehmuTWECyL47lpMxFcAS3B5NCX-hOTpeOPgUO6Q"/>
+<div class="absolute inset-0 bg-gradient-to-t from-sidebar-surface/80 via-sidebar-surface/20 to-transparent"></div>
+<div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">
+<span class="px-2 py-0.5 rounded bg-badge-amber-bg text-status-warning text-[10px] font-bold tracking-wider font-mono uppercase">Crisis Prevention</span>
+</div>
+<div class="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-white text-label-sm font-label-md">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[15px]">timer</span> 12 mins left</span>
+<span class="bg-black/40 backdrop-blur-sm px-2 py-0.5 rounded">Module 5 of 5</span>
+</div>
+</div>
+<div class="flex items-center justify-between text-label-sm font-label-md text-on-surface-variant mb-1">
+<span>Behavioral Intervention</span>
+<span class="text-tertiary font-semibold">2.0 BACB CEUs</span>
+</div>
+<h3 class="text-title-sm font-title-sm text-on-surface group-hover:text-primary transition-colors">Crisis Prevention (CPI): Verbal De-escalation Mastery</h3>
+<p class="text-body-md font-body-md text-on-surface-variant mt-1 line-clamp-2">Trauma-informed non-violent behavioral stabilization, early pacing signs, and functional antecedent reset.</p>
+<div class="flex items-center gap-2 mt-3 text-label-sm font-label-md text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">person</span>
+<span class="text-on-surface-variant">Instructor:</span>
+<span class="font-medium">Dr. Elena Rostova, BCBA-D</span>
+</div>
+</div>
+<div class="mt-5 pt-3 border-t border-surface-container">
+<div class="flex items-center justify-between text-label-sm font-label-md mb-1.5">
+<span class="font-semibold text-on-surface">Overall Progress</span>
+<span class="font-bold text-status-success">85% Completed</span>
+</div>
+<div class="w-full bg-surface-container-high h-2 rounded-full overflow-hidden mb-4">
+<div class="bg-status-success h-full rounded-full transition-all duration-500" style="width: 85%;"></div>
+</div>
+<button class="w-full py-2.5 px-4 rounded-xl bg-primary text-on-primary font-label-md text-label-md hover:bg-primary-container transition-colors flex items-center justify-center gap-2 shadow-sm shadow-primary/30" type="button">
+<span class="material-symbols-outlined text-[18px]">play_arrow</span>
+<span>Resume Final Exam</span>
+</button>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="bg-surface-container-lowest rounded-2xl shadow-sm hover:shadow-md transition-all p-5 flex flex-col justify-between group relative overflow-hidden">
+<div class="absolute top-0 left-0 w-1.5 h-full bg-status-info"></div>
+<div>
+<!-- Thumbnail / Visual Banner -->
+<div class="relative w-full h-36 rounded-xl overflow-hidden bg-surface-container mb-4">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Caregiver holding digital mobile tablet showing GPS map route verification and electronic visit verification interface outdoors in Miami" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB4bigKeaz_R9OhsELRXZdxO_o3O70un0fAZyX8bUpcUlgtdq4zJwdYM3MjMuew2NIP5EF0tm1wPZ1qLtt11V9OnLOh9rBO3B7jOpux4mGnmon5RXo8GEEYH7iwKagUraCfJxe2WMWuaoq7kjO_oGaeki9MnU-qbdi_bsBkgL_JQ3tA-8OdD80gwPM89abhQKiT5s1SbaLu4dKvLTeQ3kxZUizthtikVCI5-UmRww"/>
+<div class="absolute inset-0 bg-gradient-to-t from-sidebar-surface/80 via-sidebar-surface/20 to-transparent"></div>
+<div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">
+<span class="px-2 py-0.5 rounded bg-badge-blue-bg text-primary text-[10px] font-bold tracking-wider font-mono uppercase">EVV Regulatory</span>
+</div>
+<div class="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-white text-label-sm font-label-md">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[15px]">timer</span> 35 mins left</span>
+<span class="bg-black/40 backdrop-blur-sm px-2 py-0.5 rounded">Module 1 of 4</span>
+</div>
+</div>
+<div class="flex items-center justify-between text-label-sm font-label-md text-on-surface-variant mb-1">
+<span>Billing Integrity</span>
+<span class="text-primary font-semibold">1.0 Compliance Unit</span>
+</div>
+<h3 class="text-title-sm font-title-sm text-on-surface group-hover:text-primary transition-colors">EVV Geofencing &amp; Cures Act Field Exception Logging</h3>
+<p class="text-body-md font-body-md text-on-surface-variant mt-1 line-clamp-2">Mitigating GPS drift flags, real-time client biometric signoff protocols, and AHCA audit trail compliance.</p>
+<div class="flex items-center gap-2 mt-3 text-label-sm font-label-md text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">person</span>
+<span class="text-on-surface-variant">Instructor:</span>
+<span class="font-medium">Carlos Méndez, RHIA</span>
+</div>
+</div>
+<div class="mt-5 pt-3 border-t border-surface-container">
+<div class="flex items-center justify-between text-label-sm font-label-md mb-1.5">
+<span class="font-semibold text-on-surface">Overall Progress</span>
+<span class="font-bold text-status-info">25% Completed</span>
+</div>
+<div class="w-full bg-surface-container-high h-2 rounded-full overflow-hidden mb-4">
+<div class="bg-status-info h-full rounded-full transition-all duration-500" style="width: 25%;"></div>
+</div>
+<button class="w-full py-2.5 px-4 rounded-xl bg-surface-container-low text-on-surface hover:bg-surface-container font-label-md text-label-md transition-colors flex items-center justify-center gap-2" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary">play_arrow</span>
+<span>Resume Module 2</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 2: Course Catalog & Curriculum Grid -->
+<section class="w-full px-6 py-6 max-w-7xl mx-auto" id="fullCatalog">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+<div>
+<h2 class="text-title-md font-title-md text-on-surface">Course Catalog &amp; Available Curriculum</h2>
+<p class="text-body-md font-body-md text-on-surface-variant mt-0.5">Explore elective clinical certifications, HIPAA 5010 updates, and annual Florida compliance modules.</p>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-label-sm font-label-md text-on-surface-variant">Showing 6 of 24 modules</span>
+</div>
+</div>
+<!-- Catalog Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="catalogCardsContainer">
+<!-- Catalog Item 1 -->
+<div class="bg-surface-container-lowest rounded-2xl shadow-sm hover:shadow-md transition-all p-5 flex flex-col justify-between" data-category="mandatory">
+<div>
+<div class="flex items-start justify-between gap-2 mb-3">
+<span class="px-2.5 py-1 rounded bg-badge-red-bg text-status-alert text-[11px] font-bold font-mono">AHCA RULE 59A-8</span>
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant text-label-sm font-label-md">45 mins</span>
+</div>
+<h3 class="text-title-sm font-title-sm text-on-surface font-semibold">Florida Mandatory Abuse, Neglect &amp; Exploitation Reporting</h3>
+<p class="text-body-md font-body-md text-on-surface-variant mt-1.5">Statutory 39 &amp; 415 requirements for healthcare workers, direct Florida Abuse Hotline 1-800-96-ABUSE protocol.</p>
+<div class="flex flex-wrap items-center gap-2 mt-4">
+<span class="px-2 py-0.5 rounded-full bg-badge-teal-bg text-status-success text-[11px] font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">check</span> 1.0 CEU
+            </span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant text-[11px]">FL Dept of Children &amp; Families</span>
+</div>
+</div>
+<div class="mt-6 pt-4 border-t border-surface-container flex items-center justify-between gap-2">
+<span class="px-2.5 py-1 rounded bg-badge-amber-bg text-status-warning text-label-sm font-label-md font-semibold">Mandatory Due Nov 30</span>
+<div class="flex items-center gap-1.5">
+<button class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors" title="View Syllabus" type="button">
+<span class="material-symbols-outlined text-[18px]">menu_book</span>
+</button>
+<button class="px-3.5 py-1.5 rounded-lg bg-primary text-on-primary font-label-md text-label-md hover:bg-primary-container transition-colors" type="button">
+              Start Course
+            </button>
+</div>
+</div>
+</div>
+<!-- Catalog Item 2 -->
+<div class="bg-surface-container-lowest rounded-2xl shadow-sm hover:shadow-md transition-all p-5 flex flex-col justify-between" data-category="clinical">
+<div>
+<div class="flex items-start justify-between gap-2 mb-3">
+<span class="px-2.5 py-1 rounded bg-badge-blue-bg text-primary text-[11px] font-bold font-mono">DEMENTIA CARE SPEC</span>
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant text-label-sm font-label-md">2.5 hrs</span>
+</div>
+<h3 class="text-title-sm font-title-sm text-on-surface font-semibold">Alzheimer's &amp; Related Dementias: Stage 3 Management</h3>
+<p class="text-body-md font-body-md text-on-surface-variant mt-1.5">Wandering prevention, sensory modulation techniques, communication hurdles in late-stage neurocognitive cases.</p>
+<div class="flex flex-wrap items-center gap-2 mt-4">
+<span class="px-2 py-0.5 rounded-full bg-badge-teal-bg text-status-success text-[11px] font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">check</span> 2.5 CEUs
+            </span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant text-[11px]">FL Dept of Elder Affairs</span>
+</div>
+</div>
+<div class="mt-6 pt-4 border-t border-surface-container flex items-center justify-between gap-2">
+<span class="px-2.5 py-1 rounded bg-badge-teal-bg text-status-success text-label-sm font-label-md font-semibold">Enrolled</span>
+<div class="flex items-center gap-1.5">
+<button class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors" title="View Syllabus" type="button">
+<span class="material-symbols-outlined text-[18px]">menu_book</span>
+</button>
+<button class="px-3.5 py-1.5 rounded-lg bg-surface-container-low text-on-surface hover:bg-surface-container font-label-md text-label-md transition-colors" type="button">
+              Continue
+            </button>
+</div>
+</div>
+</div>
+<!-- Catalog Item 3 -->
+<div class="bg-surface-container-lowest rounded-2xl shadow-sm hover:shadow-md transition-all p-5 flex flex-col justify-between" data-category="mandatory">
+<div>
+<div class="flex items-start justify-between gap-2 mb-3">
+<span class="px-2.5 py-1 rounded bg-badge-red-bg text-status-alert text-[11px] font-bold font-mono">OSHA 1910.1030</span>
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant text-label-sm font-label-md">1.0 hr</span>
+</div>
+<h3 class="text-title-sm font-title-sm text-on-surface font-semibold">OSHA Bloodborne Pathogens &amp; Needle-Stick Infection Control</h3>
+<p class="text-body-md font-body-md text-on-surface-variant mt-1.5">Standard universal precautions, biohazard containment in home health, exposure post-incident protocols.</p>
+<div class="flex flex-wrap items-center gap-2 mt-4">
+<span class="px-2 py-0.5 rounded-full bg-badge-teal-bg text-status-success text-[11px] font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">check</span> 1.0 CEU
+            </span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant text-[11px]">OSHA Standard</span>
+</div>
+</div>
+<div class="mt-6 pt-4 border-t border-surface-container flex items-center justify-between gap-2">
+<span class="px-2.5 py-1 rounded bg-surface-container text-on-surface-variant text-label-sm font-label-md">Not Started</span>
+<div class="flex items-center gap-1.5">
+<button class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors" title="View Syllabus" type="button">
+<span class="material-symbols-outlined text-[18px]">menu_book</span>
+</button>
+<button class="px-3.5 py-1.5 rounded-lg bg-primary text-on-primary font-label-md text-label-md hover:bg-primary-container transition-colors" type="button">
+              Start Course
+            </button>
+</div>
+</div>
+</div>
+<!-- Catalog Item 4 -->
+<div class="bg-surface-container-lowest rounded-2xl shadow-sm hover:shadow-md transition-all p-5 flex flex-col justify-between" data-category="ceu">
+<div>
+<div class="flex items-start justify-between gap-2 mb-3">
+<span class="px-2.5 py-1 rounded bg-badge-blue-bg text-primary text-[11px] font-bold font-mono">HIPAA SECURITY</span>
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant text-label-sm font-label-md">40 mins</span>
+</div>
+<h3 class="text-title-sm font-title-sm text-on-surface font-semibold">HIPAA 5010 &amp; Telehealth Client Privacy Protection 2025</h3>
+<p class="text-body-md font-body-md text-on-surface-variant mt-1.5">End-to-end encrypted notes transmission, remote tablet safeguarding, and ePHI breach penalty updates.</p>
+<div class="flex flex-wrap items-center gap-2 mt-4">
+<span class="px-2 py-0.5 rounded-full bg-badge-teal-bg text-status-success text-[11px] font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">check</span> 1.5 CEUs
+            </span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant text-[11px]">HHS / OCR Verified</span>
+</div>
+</div>
+<div class="mt-6 pt-4 border-t border-surface-container flex items-center justify-between gap-2">
+<span class="px-2.5 py-1 rounded bg-badge-teal-bg text-status-success text-label-sm font-label-md font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">check_circle</span> Completed
+          </span>
+<div class="flex items-center gap-1.5">
+<button class="px-3.5 py-1.5 rounded-lg bg-surface-container-low text-on-surface hover:bg-surface-container font-label-md text-label-md transition-colors flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[16px]">history</span> Review
+            </button>
+</div>
+</div>
+</div>
+<!-- Catalog Item 5 -->
+<div class="bg-surface-container-lowest rounded-2xl shadow-sm hover:shadow-md transition-all p-5 flex flex-col justify-between" data-category="behavioral">
+<div>
+<div class="flex items-start justify-between gap-2 mb-3">
+<span class="px-2.5 py-1 rounded bg-badge-amber-bg text-status-warning text-[11px] font-bold font-mono">BACB ETHICS</span>
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant text-label-sm font-label-md">2.0 hrs</span>
+</div>
+<h3 class="text-title-sm font-title-sm text-on-surface font-semibold">Applied Ethics in In-Home ABA &amp; Boundary Management</h3>
+<p class="text-body-md font-body-md text-on-surface-variant mt-1.5">Dual relationship pitfalls, culturally responsive reinforcement protocols, and supervisor escalation trees.</p>
+<div class="flex flex-wrap items-center gap-2 mt-4">
+<span class="px-2 py-0.5 rounded-full bg-badge-teal-bg text-status-success text-[11px] font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">check</span> 2.0 BACB CEUs
+            </span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant text-[11px]">Behavior Analyst Cert Board</span>
+</div>
+</div>
+<div class="mt-6 pt-4 border-t border-surface-container flex items-center justify-between gap-2">
+<span class="px-2.5 py-1 rounded bg-surface-container text-on-surface-variant text-label-sm font-label-md">Elective</span>
+<div class="flex items-center gap-1.5">
+<button class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors" title="View Syllabus" type="button">
+<span class="material-symbols-outlined text-[18px]">menu_book</span>
+</button>
+<button class="px-3.5 py-1.5 rounded-lg bg-primary text-on-primary font-label-md text-label-md hover:bg-primary-container transition-colors" type="button">
+              Enroll Now
+            </button>
+</div>
+</div>
+</div>
+<!-- Catalog Item 6 -->
+<div class="bg-surface-container-lowest rounded-2xl shadow-sm hover:shadow-md transition-all p-5 flex flex-col justify-between" data-category="evv">
+<div>
+<div class="flex items-start justify-between gap-2 mb-3">
+<span class="px-2.5 py-1 rounded bg-badge-blue-bg text-primary text-[11px] font-bold font-mono">TELEMETRY &amp; VITALS</span>
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant text-label-sm font-label-md">50 mins</span>
+</div>
+<h3 class="text-title-sm font-title-sm text-on-surface font-semibold">Remote Client Biometrics &amp; Real-Time Vitals Escalation</h3>
+<p class="text-body-md font-body-md text-on-surface-variant mt-1.5">Bluetooth pulse oximeter sync, blood glucose threshold alerting, and immediate on-call physician paging.</p>
+<div class="flex flex-wrap items-center gap-2 mt-4">
+<span class="px-2 py-0.5 rounded-full bg-badge-teal-bg text-status-success text-[11px] font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">check</span> 1.0 CEU
+            </span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant text-[11px]">Telemetry Board Verified</span>
+</div>
+</div>
+<div class="mt-6 pt-4 border-t border-surface-container flex items-center justify-between gap-2">
+<span class="px-2.5 py-1 rounded bg-badge-blue-bg text-primary text-label-sm font-label-md font-semibold">Recommended</span>
+<div class="flex items-center gap-1.5">
+<button class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors" title="View Syllabus" type="button">
+<span class="material-symbols-outlined text-[18px]">menu_book</span>
+</button>
+<button class="px-3.5 py-1.5 rounded-lg bg-primary text-on-primary font-label-md text-label-md hover:bg-primary-container transition-colors" type="button">
+              Start Course
+            </button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 3: Digital Badge Showcase & Earned Certifications -->
+<section class="w-full px-6 py-6 max-w-7xl mx-auto mb-12">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-badge-teal-bg text-tertiary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[24px]">military_tech</span>
+</div>
+<div>
+<h2 class="text-title-md font-title-md text-on-surface">Verified Credentials &amp; Digital Badges</h2>
+<p class="text-body-md font-body-md text-on-surface-variant">Cryptographically signed regulatory certifications ready for AHCA survey inspection audits.</p>
+</div>
+</div>
+<button class="px-3.5 py-2 rounded-lg bg-surface-container-low text-on-surface hover:bg-surface-container font-label-md text-label-md transition-colors flex items-center gap-2 self-start sm:self-auto" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary">verified_user</span>
+<span>Download Full Credential Packet</span>
+</button>
+</div>
+<!-- Badges Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+<!-- Badge 1: AHCA Level 2 -->
+<div class="bg-surface-container-lowest p-5 rounded-2xl shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+<div>
+<div class="flex items-start justify-between">
+<div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-primary to-primary-container flex items-center justify-center text-on-primary shadow-md shadow-primary/20">
+<span class="material-symbols-outlined text-[28px]">shield</span>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-badge-teal-bg text-status-success text-label-sm font-label-md font-bold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-status-success"></span> ACTIVE &amp; CLEARED
+            </span>
+</div>
+<h3 class="text-title-sm font-title-sm text-on-surface mt-4">Florida AHCA Level 2 Background Screening</h3>
+<p class="text-body-md font-body-md text-on-surface-variant mt-1">FDLE &amp; FBI biometric fingerprint clearance verified under Clearinghouse #AHCA-2999482.</p>
+<div class="mt-4 p-3 rounded-xl bg-surface-container-low text-label-sm font-label-md space-y-1.5 font-mono">
+<div class="flex items-center justify-between text-on-surface-variant">
+<span>ISSUED:</span>
+<span class="text-on-surface font-semibold">Jan 12, 2025</span>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant">
+<span>RENEWAL BY:</span>
+<span class="text-status-success font-semibold">Jan 12, 2030 (5-Yr)</span>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant text-[10px] truncate">
+<span>HASH:</span>
+<span class="text-outline truncate">sha256-8a9d...f04e</span>
+</div>
+</div>
+</div>
+<div class="mt-4 pt-3 border-t border-surface-container flex items-center justify-between">
+<span class="text-label-sm font-label-md text-on-surface-variant">Auth: State of Florida</span>
+<button class="text-primary hover:text-primary-container text-label-md font-label-md font-semibold flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[16px]">picture_as_pdf</span>
+<span>View Certificate</span>
+</button>
+</div>
+</div>
+<!-- Badge 2: AHA BLS CPR -->
+<div class="bg-surface-container-lowest p-5 rounded-2xl shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+<div>
+<div class="flex items-start justify-between">
+<div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-status-alert to-rose-400 flex items-center justify-center text-white shadow-md shadow-status-alert/20">
+<span class="material-symbols-outlined text-[28px]">favorite</span>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-badge-amber-bg text-status-warning text-label-sm font-label-md font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">timer</span> RENEW IN 14 DAYS
+            </span>
+</div>
+<h3 class="text-title-sm font-title-sm text-on-surface mt-4">AHA BLS Healthcare Provider (CPR &amp; AED)</h3>
+<p class="text-body-md font-body-md text-on-surface-variant mt-1">American Heart Association adult, child, infant high-performance CPR &amp; choking intervention.</p>
+<div class="mt-4 p-3 rounded-xl bg-surface-container-low text-label-sm font-label-md space-y-1.5 font-mono">
+<div class="flex items-center justify-between text-on-surface-variant">
+<span>ISSUED:</span>
+<span class="text-on-surface font-semibold">Nov 28, 2023</span>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant">
+<span>EXPIRES:</span>
+<span class="text-status-warning font-semibold">Nov 28, 2025</span>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant text-[10px] truncate">
+<span>ECARD ID:</span>
+<span class="text-outline truncate">2354-9981-AHA</span>
+</div>
+</div>
+</div>
+<div class="mt-4 pt-3 border-t border-surface-container flex items-center justify-between">
+<span class="text-label-sm font-label-md text-on-surface-variant">Auth: AHA Training Center</span>
+<button class="text-primary hover:text-primary-container text-label-md font-label-md font-semibold flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[16px]">refresh</span>
+<span>Book Recert</span>
+</button>
+</div>
+</div>
+<!-- Badge 3: CPI De-escalation -->
+<div class="bg-surface-container-lowest p-5 rounded-2xl shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+<div>
+<div class="flex items-start justify-between">
+<div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-secondary to-blue-500 flex items-center justify-center text-white shadow-md shadow-secondary/20">
+<span class="material-symbols-outlined text-[28px]">psychology</span>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-badge-teal-bg text-status-success text-label-sm font-label-md font-bold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-status-success"></span> ACTIVE
+            </span>
+</div>
+<h3 class="text-title-sm font-title-sm text-on-surface mt-4">CPI Nonviolent Crisis Intervention (NVCI)</h3>
+<p class="text-body-md font-body-md text-on-surface-variant mt-1">Crisis Prevention Institute certified verbal resolution and disengagement physical techniques.</p>
+<div class="mt-4 p-3 rounded-xl bg-surface-container-low text-label-sm font-label-md space-y-1.5 font-mono">
+<div class="flex items-center justify-between text-on-surface-variant">
+<span>ISSUED:</span>
+<span class="text-on-surface font-semibold">Mar 15, 2025</span>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant">
+<span>EXPIRES:</span>
+<span class="text-status-success font-semibold">Mar 15, 2027</span>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant text-[10px] truncate">
+<span>REG ID:</span>
+<span class="text-outline truncate">CPI-FL-90214</span>
+</div>
+</div>
+</div>
+<div class="mt-4 pt-3 border-t border-surface-container flex items-center justify-between">
+<span class="text-label-sm font-label-md text-on-surface-variant">Auth: Crisis Prevention Inst.</span>
+<button class="text-primary hover:text-primary-container text-label-md font-label-md font-semibold flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[16px]">picture_as_pdf</span>
+<span>View Certificate</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Slide-Over Drawer for "Assign Training Track" -->
+<div class="fixed inset-0 bg-sidebar-surface/60 backdrop-blur-sm z-50 hidden transition-opacity" id="assignDrawerOverlay">
+<div class="fixed right-0 top-0 bottom-0 w-full max-w-lg bg-surface-container-lowest shadow-2xl flex flex-col z-50" id="assignDrawerPanel">
+<!-- Drawer Header -->
+<div class="px-6 py-5 bg-surface-container-low border-b border-surface-container flex items-center justify-between shrink-0">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-primary text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">add_task</span>
+</div>
+<div>
+<h3 class="text-title-sm font-title-sm text-on-surface">Assign Regulatory Training Track</h3>
+<span class="text-label-sm font-label-md text-on-surface-variant">Florida AHCA 59A-8 &amp; Agency Compliance</span>
+</div>
+</div>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" id="closeAssignDrawer" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- Drawer Form Body -->
+<div class="flex-1 overflow-y-auto p-6 space-y-5">
+<div>
+<label class="block text-label-md font-label-md text-on-surface mb-1.5">Select Clinician / Field Staff</label>
+<select class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low text-on-surface border border-border-subtle focus:outline-none focus:ring-2 focus:ring-primary/20 text-body-md font-body-md">
+<option value="all">Entire Agency Field Staff (48 Active RBTs &amp; Nurses)</option>
+<option value="rbt">All Registered Behavior Technicians (RBTs)</option>
+<option value="rn">Registered Nurses (RN/LPNs)</option>
+<option value="single">Single Staff: Dr. Elena Rostova, BCBA-D</option>
+<option value="single2">Single Staff: Marco Diaz, RBT</option>
+</select>
+</div>
+<div>
+<label class="block text-label-md font-label-md text-on-surface mb-1.5">Curriculum / Track</label>
+<select class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low text-on-surface border border-border-subtle focus:outline-none focus:ring-2 focus:ring-primary/20 text-body-md font-body-md">
+<option value="ahca_annual">Annual AHCA Mandatory 59A-8 Bundle (3 Courses • 4.5 CEUs)</option>
+<option value="cpi_verbal">Crisis Prevention (CPI) Verbal De-escalation 2025</option>
+<option value="hipaa_tele">HIPAA 5010 &amp; Telehealth Client Privacy</option>
+<option value="evv_geofence">EVV Geofencing &amp; Cures Act Field Exception Logging</option>
+</select>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div>
+<label class="block text-label-md font-label-md text-on-surface mb-1.5">Mandatory Due Date</label>
+<input class="w-full px-3.5 py-2 rounded-xl bg-surface-container-low text-on-surface border border-border-subtle focus:outline-none focus:ring-2 focus:ring-primary/20 text-body-md font-body-md" type="date" value="2025-12-15"/>
+</div>
+<div>
+<label class="block text-label-md font-label-md text-on-surface mb-1.5">Remittance Audit Priority</label>
+<select class="w-full px-3.5 py-2 rounded-xl bg-surface-container-low text-on-surface border border-border-subtle focus:outline-none focus:ring-2 focus:ring-primary/20 text-body-md font-body-md">
+<option value="high">High (AHCA Deficit Risk)</option>
+<option value="normal">Standard Operational</option>
+<option value="elective">Elective Continuing Ed</option>
+</select>
+</div>
+</div>
+<div class="p-4 rounded-xl bg-badge-blue-bg/60 border border-primary/20">
+<div class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5">info</span>
+<div class="text-label-sm font-label-md text-on-surface">
+<span class="font-bold text-primary">Automated LMS Notification:</span>
+<p class="mt-0.5 text-on-surface-variant font-normal">Assigned staff members receive automated in-app push reminders and SMS alerts 14d, 7d, and 48h prior to the designated deadline.</p>
+</div>
+</div>
+</div>
+<div>
+<label class="block text-label-md font-label-md text-on-surface mb-1.5">Supervisor Administrative Notes</label>
+<textarea class="w-full px-3.5 py-2 rounded-xl bg-surface-container-low text-on-surface border border-border-subtle focus:outline-none focus:ring-2 focus:ring-primary/20 text-body-md font-body-md" placeholder="Enter custom instructions or accreditation verification notes for audit logs..." rows="3"></textarea>
+</div>
+</div>
+<!-- Drawer Footer -->
+<div class="p-5 bg-surface-container-low border-t border-surface-container flex items-center justify-end gap-3 shrink-0">
+<button class="px-4 py-2 rounded-xl bg-surface-container text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-colors" id="cancelAssignDrawer" type="button">
+          Cancel
+        </button>
+<button class="px-5 py-2 rounded-xl bg-primary text-on-primary font-label-md text-label-md hover:bg-primary-container transition-colors shadow-md shadow-primary/25 flex items-center gap-1.5" id="confirmAssign" type="button">
+<span class="material-symbols-outlined text-[18px]">send</span>
+<span>Dispatch Assignments</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+  // Simple category filtering logic
+  const categoryChips = document.querySelectorAll('.category-btn');
+  const catalogCards = document.querySelectorAll('#catalogCardsContainer > div');
+  const searchInput = document.getElementById('academySearch');
+
+  categoryChips.forEach(button => {
+    button.addEventListener('click', () => {
+      categoryChips.forEach(b => {
+        b.classList.remove('bg-primary', 'text-on-primary', 'active');
+        b.classList.add('bg-surface-container-low', 'text-on-surface-variant');
+      });
+      button.classList.add('bg-primary', 'text-on-primary', 'active');
+      button.classList.remove('bg-surface-container-low', 'text-on-surface-variant');
+
+      const cat = button.getAttribute('data-category');
+      catalogCards.forEach(card => {
+        if (cat === 'all' || card.getAttribute('data-category') === cat) {
+          card.style.display = 'flex';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    });
+  });
+
+  // Client-side quick filter
+  if (searchInput) {
+    searchInput.addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase();
+      catalogCards.forEach(card => {
+        const text = card.textContent.toLowerCase();
+        if (text.includes(q)) {
+          card.style.display = 'flex';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    });
+  }
+
+  // Drawer open / close handlers
+  const assignDrawerOverlay = document.getElementById('assignDrawerOverlay');
+  const assignBtn = document.getElementById('assignTrainingBtn');
+  const closeAssignDrawer = document.getElementById('closeAssignDrawer');
+  const cancelAssignDrawer = document.getElementById('cancelAssignDrawer');
+  const confirmAssign = document.getElementById('confirmAssign');
+
+  function openAssign() {
+    if (assignDrawerOverlay) assignDrawerOverlay.classList.remove('hidden');
+  }
+
+  function closeAssign() {
+    if (assignDrawerOverlay) assignDrawerOverlay.classList.add('hidden');
+  }
+
+  if (assignBtn) assignBtn.addEventListener('click', openAssign);
+  if (closeAssignDrawer) closeAssignDrawer.addEventListener('click', closeAssign);
+  if (cancelAssignDrawer) cancelAssignDrawer.addEventListener('click', closeAssign);
+  if (confirmAssign) {
+    confirmAssign.addEventListener('click', () => {
+      alert('Track assigned successfully to field staff. LMS notification sent.');
+      closeAssign();
+    });
+  }
+
+  if (assignDrawerOverlay) {
+    assignDrawerOverlay.addEventListener('click', (e) => {
+      if (e.target === assignDrawerOverlay) closeAssign();
+    });
+  }
+</script></main>
+</div>
+<script>
+  const overlay = document.getElementById('clientDrawerOverlay');
+  const panel = document.getElementById('clientDrawerPanel');
+
+  function closeDrawer() {
+    if (overlay) {
+      overlay.classList.add('hidden');
+    }
+  }
+
+  function openDrawer() {
+    if (overlay) {
+      overlay.classList.remove('hidden');
+    }
+  }
+
+  if (overlay) {
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) {
+        closeDrawer();
+      }
+    });
+  }
+</script>
+</body></html>

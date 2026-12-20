@@ -1,22 +1,22 @@
 <!doctype html>
 <html lang="en">
-<head>
+<head><link rel="icon" type="image/svg+xml" href="/shared/favicon.svg">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <title>Personal Care Agency OS — RN Field Companion PWA (Port 7002)</title>
   <meta name="description" content="Personal Care Agency OS RN Field Companion Progressive Web App (PWA): Dedicated nurse bedside assessment, 60-day supervisory, and ambient scribe app running independently on Port 7002." />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Agency OS RN" />
-  <meta name="theme-color" content="#2e3440" />
+  <meta name="theme-color" content="#FFFFFF" />
   <script src="shared/nord-boot.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     html, body {
       height: 100%; margin: 0; padding: 0;
-      background: var(--n-color-background, #eceff4);
-      color: var(--n-color-text, #2e3440);
+      background: #F9FAFB;
+      color: #101828;
       font-family: var(--n-font-family, Inter, system-ui, sans-serif);
       -webkit-font-smoothing: antialiased;
     }
@@ -24,7 +24,7 @@
       max-width: 520px; margin: 0 auto; min-height: 100vh;
       display: flex; flex-direction: column;
       background: var(--n-color-surface, #ffffff);
-      box-shadow: 0 0 32px rgba(46, 52, 64, 0.12);
+      border-inline: 1px solid #EAECF0; box-shadow: 0 4px 20px rgba(16, 24, 40, 0.06);
       position: relative;
     }
     /* Clean Mobile Top App Bar */
@@ -32,7 +32,7 @@
       box-sizing: border-box;
       position: sticky; top: 0; z-index: 50;
       background: var(--n-color-surface, #ffffff);
-      border-bottom: 1px solid var(--n-color-border, #d8dee9);
+      border-bottom: 1px solid #EAECF0;
       padding: 10px 14px;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
@@ -40,11 +40,11 @@
       display: flex; align-items: center; gap: 8px; min-width: 0;
     }
     .mobile-top-brand h1 {
-      margin: 0; font-size: 0.95rem; font-weight: 700; letter-spacing: -0.01em; color: var(--nord0, #2e3440);
+      margin: 0; font-size: 0.95rem; font-weight: 700; letter-spacing: -0.01em; color: #101828;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .mobile-top-brand small {
-      display: block; font-size: 0.68rem; color: var(--n-color-text-weaker, #4c566a);
+      display: block; font-size: 0.68rem; color: #667085;
     }
     /* Mobile Main Content Area */
     .mobile-content {
@@ -57,45 +57,48 @@
       position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
       width: 100%; max-width: 520px; height: 62px; z-index: 60;
       background: var(--n-color-surface, #ffffff);
-      border-top: 1px solid var(--n-color-border, #d8dee9);
+      border-top: 1px solid #EAECF0;
       display: flex; align-items: center; justify-content: space-around;
-      padding: 2px 6px; box-shadow: 0 -4px 16px rgba(46, 52, 64, 0.08);
+      padding: 2px 6px; box-shadow: none;
     }
     .mob-tab-btn {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       gap: 3px; flex: 1; height: 100%; text-decoration: none; border: 0; background: transparent;
-      color: var(--n-color-text-weaker, #4c566a); font-size: 0.65rem; font-weight: 500; cursor: pointer;
+      color: #667085; font-size: 0.65rem; font-weight: 500; cursor: pointer;
       border-radius: 8px; padding: 4px 2px;
     }
-    .mob-tab-btn:hover { color: var(--n-color-text, #2e3440); }
+    .mob-tab-btn:hover { color: #101828; }
     .mob-tab-btn.active {
-      color: var(--rachel-ai, #5e81ac); font-weight: 700; background: rgba(94, 129, 172, 0.12);
+      color: #1570EF; font-weight: 700; background: #EFF8FF;
     }
     .mob-tab-btn svg { width: 19px; height: 19px; }
     .mob-tab-lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 
     /* App Port Link Bar */
     .mobile-port-bar {
-      padding: 6px 12px; background: var(--nord0, #2e3440);
-      border-bottom: 1px solid var(--nord1, #3b4252);
-      display: flex; align-items: center; justify-content: space-between;
-      font-size: 0.68rem; color: var(--nord4, #d8dee9);
+      padding: 5px 12px; background: #F9FAFB;
+      border-bottom: 1px solid #EAECF0;
+      display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+      font-size: 0.66rem; color: #667085;
     }
+    .mobile-port-bar-label { text-transform: uppercase; letter-spacing: .03em; font-weight: 600; opacity: .7; }
     .mobile-port-bar a {
-      color: var(--nord8, #88c0d0); text-decoration: none; font-weight: 600;
+      color: #667085; text-decoration: none; font-weight: 600;
+      padding: 2px 7px; border-radius: 6px;
     }
-    .mobile-port-bar a:hover { text-decoration: underline; }
+    .mobile-port-bar a:hover { background: #F2F4F7; color: #1570EF; }
   </style>
 </head>
 <body>
   <div class="mobile-app-shell">
     <!-- Quick App Switcher Bar -->
     <div class="mobile-port-bar">
-      <span><strong style="color:#fff">Port 7002</strong> · RN Companion PWA</span>
-      <div class="row" style="gap:8px">
-        <a href="http://localhost:7001/desktop-os.html" title="Switch to Office App">Office :7001 ↗</a>
-        <a href="http://localhost:7003/pcw-mobile.html" title="Switch to PCW App">PCW :7003 ↗</a>
-        <a href="http://localhost:7004/client-mobile.html" title="Switch to Client App">Client :7004 ↗</a>
+      <span class="mobile-port-bar-label">Switch app</span>
+      <div class="row" style="gap:2px">
+        <a href="http://localhost:7000/" title="Platform Hub">Hub ↗</a>
+        <a href="http://localhost:7001/desktop-os.html" title="Agency Desktop">Office ↗</a>
+        <a href="http://localhost:7003/pcw-mobile.html" title="PCW Field App">PCW ↗</a>
+        <a href="http://localhost:7004/client-mobile.html" title="Client Portal">Client ↗</a>
       </div>
     </div>
 

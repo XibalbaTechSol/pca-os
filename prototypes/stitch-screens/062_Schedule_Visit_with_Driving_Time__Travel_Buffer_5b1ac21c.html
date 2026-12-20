@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Rubik:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={"darkMode":"class","theme":{"extend":{"colors":{"tertiary-fixed-dim":"#4edea3","inverse-on-surface":"#eaf1ff","inverse-primary":"#abc7ff","secondary-fixed-dim":"#a9c7ff","on-secondary-container":"#345383","secondary":"#405f90","surface-bright":"#f8f9ff","outline-variant":"#c1c6d7","badge-red-bg":"#FEE2E2","surface-clinical":"#FFFFFF","surface-variant":"#d3e4fe","outline":"#717786","on-secondary":"#ffffff","on-tertiary-fixed-variant":"#005236","on-secondary-fixed-variant":"#274777","secondary-fixed":"#d6e3ff","on-error-container":"#93000a","surface-muted":"#F1F5F9","primary":"#005ab6","status-info":"#0080FF","primary-container":"#0072e4","inverse-surface":"#213145","on-surface":"#0b1c30","on-secondary-fixed":"#001b3d","on-primary-fixed":"#001b3f","surface-container-highest":"#d3e4fe","surface-slate":"#F8FAFC","on-tertiary-container":"#f5fff6","border-subtle":"#E2E8F0","secondary-container":"#a9c7ff","on-background":"#0b1c30","sidebar-navy":"#1E293B","on-surface-variant":"#414754","surface-container-lowest":"#ffffff","primary-fixed-dim":"#abc7ff","on-tertiary-fixed":"#002113","badge-amber-bg":"#FEF3C7","on-primary-fixed-variant":"#00458f","surface-container":"#e5eeff","background":"#f8f9ff","surface-container-low":"#eff4ff","badge-blue-bg":"#E8F2FD","surface-container-high":"#dce9ff","status-alert":"#EF4444","error-container":"#ffdad6","status-success":"#10B981","tertiary-container":"#00855b","surface-dim":"#cbdbf5","status-warning":"#F59E0B","tertiary-fixed":"#6ffbbe","error":"#ba1a1a","surface":"#f8f9ff","surface-tint":"#005cbb","border-strong":"#CBD5E1","sidebar-surface":"#0F172A","badge-teal-bg":"#E6FBF5","on-primary-container":"#fefcff","tertiary":"#006947","primary-fixed":"#d7e3ff","on-primary":"#ffffff","on-tertiary":"#ffffff","on-error":"#ffffff"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-xl":"2rem","space-md":"1rem","space-xs":"0.25rem","space-2xl":"3rem","gutter":"1rem","gutter-md":"1.5rem","margin-lg":"2rem","space-sm":"0.5rem","margin-md":"1.5rem","margin":"1rem","space-lg":"1.5rem"},"fontFamily":{"title-sm":["Inter"],"title-md":["Inter"],"label-md":["Inter"],"headline-lg-mobile":["Rubik"],"headline-lg":["Rubik"],"headline-md":["Rubik"],"metric-display":["Rubik"],"table-data":["Inter"],"headline-xl-mobile":["Rubik"],"metric-display-sm":["Rubik"],"body-lg":["Inter"],"body-md":["Inter"],"label-sm":["Inter"],"headline-xl":["Rubik"]},"fontSize":{"title-sm":["14px",{"lineHeight":"20px","fontWeight":"600"}],"title-md":["16px",{"lineHeight":"24px","fontWeight":"600"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"500"}],"headline-lg-mobile":["20px",{"lineHeight":"28px","fontWeight":"600"}],"headline-lg":["24px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-md":["18px",{"lineHeight":"24px","fontWeight":"500"}],"metric-display":["36px",{"lineHeight":"44px","letterSpacing":"-0.02em","fontWeight":"600"}],"table-data":["13px",{"lineHeight":"18px","fontWeight":"400"}],"headline-xl-mobile":["26px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"600"}],"metric-display-sm":["28px",{"lineHeight":"34px","fontWeight":"600"}],"body-lg":["15px",{"lineHeight":"22px","fontWeight":"400"}],"body-md":["13px",{"lineHeight":"20px","fontWeight":"400"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"600"}],"headline-xl":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"600"}]}}}}</script></head><body class="bg-surface-slate font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-64 bg-sidebar-navy z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.06)]"><div class="flex flex-col flex-1 min-h-0"><div class="p-space-md flex flex-col gap-space-xs bg-sidebar-surface"><div class="flex items-center gap-space-sm"><img alt="Personal Care Agency OS Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBkMNORoXwcF51SJifr6EQWa7kccqTMT5P6qX6FZ-7UdZk--ZRubgDJVtyIX6MX2oSMLlii1f1xhexASvnixxk77ieMGnCTKdutXAISDaHJO6ntV8I9Xhtm1UZ0XUryGMUdhnKFxXZd4O8GalKuKarSjllK0BS8ytXIwFtJq11kxSRzBz40hH0SBcpEZUHJxK8n9boOMYusm8mEDyDFVcm28gu3L2-AqJNcrDF_gw"/><div class="flex flex-col min-w-0"><span class="font-headline-md text-headline-md text-surface tracking-tight truncate">CareOS</span><span class="font-label-sm text-label-sm text-outline-variant uppercase tracking-wider">Agency Edition</span></div></div><div class="mt-space-xs flex items-center justify-between px-space-sm py-1.5 rounded-lg bg-sidebar-navy text-surface-bright cursor-pointer hover:bg-opacity-80 transition-colors"><div class="flex items-center gap-1.5 min-w-0"><span class="material-symbols-outlined text-status-info text-sm flex-shrink-0">corporate_fare</span><span class="font-label-md text-label-md truncate text-surface-bright">Arriaga Care Partners - Miami North</span></div><span class="material-symbols-outlined text-outline-variant text-base flex-shrink-0">unfold_more</span></div></div><nav class="flex-1 overflow-y-auto px-space-sm py-space-md space-y-1" data-active-classes="bg-primary text-on-primary font-semibold shadow-sm"><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-surface hover:text-surface transition-colors" data-path="dashboard" href="#"><div class="flex items-center gap-space-sm min-w-0"><span class="material-symbols-outlined text-lg flex-shrink-0">dashboard</span><span class="font-body-md text-body-md truncate">Dashboard</span></div><span class="px-1.5 py-0.5 rounded-full bg-status-alert text-surface-clinical font-label-sm text-label-sm font-semibold">3 Alerts</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-surface hover:text-surface transition-colors" data-path="shift-dispatch-schedule" href="#"><div class="flex items-center gap-space-sm min-w-0"><span class="material-symbols-outlined text-lg flex-shrink-0">calendar_month</span><span class="font-body-md text-body-md truncate">Shift Dispatch &amp; Schedule</span></div><span class="px-1.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label-sm text-label-sm font-medium">18 Visits</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-surface hover:text-surface transition-colors" data-path="client-dossiers" href="#"><div class="flex items-center gap-space-sm min-w-0"><span class="material-symbols-outlined text-lg flex-shrink-0">groups</span><span class="font-body-md text-body-md truncate">Client Dossiers</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-surface hover:text-surface transition-colors" data-path="caregiver-staff" href="#"><div class="flex items-center gap-space-sm min-w-0"><span class="material-symbols-outlined text-lg flex-shrink-0">badge</span><span class="font-body-md text-body-md truncate">Caregiver &amp; Staff</span></div><span class="px-1.5 py-0.5 rounded-full bg-badge-amber-bg text-on-surface font-label-sm text-label-sm font-semibold">2 Expiring</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-surface hover:text-surface transition-colors" data-path="billing-evv-claims" href="#"><div class="flex items-center gap-space-sm min-w-0"><span class="material-symbols-outlined text-lg flex-shrink-0">receipt_long</span><span class="font-body-md text-body-md truncate">Billing &amp; EVV Claims</span></div><span class="px-1.5 py-0.5 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">$42.8k</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-surface hover:text-surface transition-colors" data-path="quality-assurance-forms" href="#"><div class="flex items-center gap-space-sm min-w-0"><span class="material-symbols-outlined text-lg flex-shrink-0">verified</span><span class="font-body-md text-body-md truncate">Quality Assurance &amp; Forms</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-surface hover:text-surface transition-colors" data-path="agency-settings" href="#"><div class="flex items-center gap-space-sm min-w-0"><span class="material-symbols-outlined text-lg flex-shrink-0">settings</span><span class="font-body-md text-body-md truncate">Agency Settings</span></div></a></nav></div><div class="p-space-sm bg-sidebar-surface m-space-xs rounded-xl"><div class="flex items-center gap-space-sm"><div class="relative flex-shrink-0"><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-2 ring-border-strong" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAI7752mD9dagj5zGDSy5ET5r-RZoohAolkSO0kvWaOEWy5bvBzhs7ZkqXUGsUBjhOvY7K3BVtDPHZeKXhtretoOKxtRjZeoU_WEi27coqD98Q_6eQHxA9fCkj_uhEsMPpRi0TQFATvKYRY8eeV-uLPZ4JrJ8-s1L9jYhS7antJrKcNnCC39Vjl9LSOIqtkG36LgOJuJJQTaf2yUctblhpg1E4Dj1IRQm0CNI4h2A"/><span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-status-success ring-2 ring-sidebar-surface"></span></div><div class="flex flex-col min-w-0 flex-1"><div class="flex items-center justify-between"><span class="font-title-sm text-title-sm text-surface truncate">Dr. Elena Rostova</span></div><span class="font-label-sm text-label-sm text-outline-variant truncate">Clinical Operations Director</span><div class="mt-1 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-status-success animate-pulse"></span><span class="font-label-sm text-label-sm text-status-success">Online / On Call</span></div></div></div></div></aside><div class="pl-64 flex flex-col min-h-screen"><header class="fixed top-0 left-64 right-0 h-14 bg-surface-clinical/95 backdrop-blur-xl z-40 flex items-center justify-between px-gutter-md shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-space-md flex-1 max-w-xl"><div class="relative w-full flex items-center"><span class="material-symbols-outlined absolute left-3 text-outline text-lg pointer-events-none">search</span><input class="w-full h-9 pl-9 pr-4 rounded-lg bg-surface-muted text-on-surface font-body-md text-body-md placeholder:text-outline focus:outline-none focus:bg-surface-clinical focus:ring-2 focus:ring-primary/25 transition-all" placeholder="Search clients, caregivers, authorizations, or NPI... [Cmd+K]" type="text"/></div></div><div class="flex items-center gap-space-md"><div class="hidden md:flex items-center gap-2 px-space-sm py-1 rounded-full bg-badge-teal-bg text-tertiary"><span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-status-success opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-status-success"></span></span><span class="font-label-sm text-label-sm font-medium">EVV Aggregator: Synced 2m ago</span></div><button class="inline-flex items-center gap-1.5 px-space-md py-1.5 rounded-lg bg-status-info text-on-primary font-title-sm text-title-sm hover:bg-primary transition-colors shadow-sm" type="button"><span class="material-symbols-outlined text-base">add</span><span>New Dispatch</span></button><div class="relative cursor-pointer p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-muted transition-colors"><span class="material-symbols-outlined text-xl">notifications</span><span class="absolute top-1 right-1 w-4 h-4 rounded-full bg-status-alert text-surface-clinical font-label-sm text-label-sm flex items-center justify-center font-bold">5</span></div><div class="h-6 w-px bg-border-subtle"></div><div class="flex items-center gap-space-sm pl-space-xs"><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-1 ring-border-strong" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAI7752mD9dagj5zGDSy5ET5r-RZoohAolkSO0kvWaOEWy5bvBzhs7ZkqXUGsUBjhOvY7K3BVtDPHZeKXhtretoOKxtRjZeoU_WEi27coqD98Q_6eQHxA9fCkj_uhEsMPpRi0TQFATvKYRY8eeV-uLPZ4JrJ8-s1L9jYhS7antJrKcNnCC39Vjl9LSOIqtkG36LgOJuJJQTaf2yUctblhpg1E4Dj1IRQm0CNI4h2A"/></div></div></header><main class="w-full pt-14 px-gutter-md pb-space-2xl bg-surface-slate flex-1"><div class="flex flex-col w-full relative">
+<!-- Interactive Weekly Calendar Canvas in Background -->
+<div class="w-full select-none opacity-40 pointer-events-none filter blur-[1.5px] transition-all duration-300">
+<!-- Sub-bar & Calendar Toolbar -->
+<div class="flex items-center justify-between pb-space-md mb-space-md">
+<div class="flex items-center gap-space-md">
+<div class="flex items-center gap-space-xs bg-surface-clinical rounded-lg px-space-sm py-1 shadow-sm">
+<button class="px-3 py-1 font-title-sm text-title-sm text-on-surface hover:bg-surface-muted rounded">Today</button>
+<button class="p-1 text-outline hover:text-on-surface rounded"><span class="material-symbols-outlined text-lg">chevron_left</span></button>
+<button class="p-1 text-outline hover:text-on-surface rounded"><span class="material-symbols-outlined text-lg">chevron_right</span></button>
+</div>
+<span class="font-headline-md text-headline-md text-on-surface tracking-tight">Apr 13, 2025 – Apr 19, 2025</span>
+<span class="px-2.5 py-0.5 rounded-full bg-badge-blue-bg text-primary font-label-sm text-label-sm">Miami-Dade North Network</span>
+</div>
+<div class="flex items-center gap-space-sm">
+<div class="flex items-center bg-surface-clinical rounded-lg p-0.5 shadow-sm">
+<button class="px-3 py-1 font-label-md text-label-md rounded text-outline">Day</button>
+<button class="px-3 py-1 font-label-md text-label-md rounded bg-primary text-on-primary font-semibold shadow-sm">Week</button>
+<button class="px-3 py-1 font-label-md text-label-md rounded text-outline">Month</button>
+<button class="px-3 py-1 font-label-md text-label-md rounded text-outline">List</button>
+</div>
+</div>
+</div>
+<!-- Calendar Mock Grid -->
+<div class="bg-surface-clinical rounded-xl shadow-sm overflow-hidden">
+<div class="grid grid-cols-8 bg-surface-slate text-outline font-label-sm text-label-sm py-2 px-3 text-center">
+<div class="text-left font-medium">Time / GMT-4</div>
+<div class="font-medium">Sun 13</div>
+<div class="font-medium">Mon 14</div>
+<div class="font-medium">Tue 15</div>
+<div class="font-semibold text-primary">Wed 16 (Today)</div>
+<div class="font-medium">Thu 17</div>
+<div class="font-medium">Fri 18</div>
+<div class="font-medium">Sat 19</div>
+</div>
+<div class="h-96 grid grid-cols-8 gap-px bg-surface-muted/60 p-2">
+<div class="flex flex-col justify-between py-2 text-outline font-label-sm text-label-sm">
+<span>06:00 AM</span>
+<span>07:00 AM</span>
+<span>08:00 AM</span>
+<span>09:00 AM</span>
+<span>10:00 AM</span>
+<span>11:00 AM</span>
+</div>
+<div class="bg-surface-clinical rounded-md"></div>
+<div class="bg-surface-clinical rounded-md p-1.5">
+<div class="bg-badge-teal-bg text-tertiary p-2 rounded text-xs font-medium">08:00 - 10:00 A. Ruiz (97153)</div>
+</div>
+<div class="bg-surface-clinical rounded-md"></div>
+<div class="bg-surface-clinical rounded-md p-1.5 relative">
+<div class="bg-badge-blue-bg text-primary p-2 rounded text-xs font-medium">07:00 - 08:30 Pending Add</div>
+</div>
+<div class="bg-surface-clinical rounded-md"></div>
+<div class="bg-surface-clinical rounded-md"></div>
+<div class="bg-surface-clinical rounded-md"></div>
+</div>
+</div>
+</div>
+<!-- Clinical Modal Backdrop Overlay -->
+<div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-sidebar-surface/60 backdrop-blur-sm overflow-y-auto" id="schedule-modal-backdrop">
+<!-- Modal Dialog Surface -->
+<div class="relative w-full max-w-4xl bg-surface-clinical rounded-xl shadow-2xl overflow-hidden flex flex-col my-auto transition-all animate-in fade-in zoom-in-95 duration-200">
+<!-- Top Colored Accent Clinical Strip & Primary Modal Header -->
+<div class="w-full bg-status-info px-gutter-md py-3.5 flex items-center justify-between text-on-primary">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-on-primary/20 flex items-center justify-center text-on-primary">
+<span class="material-symbols-outlined text-lg">commute</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<h2 class="font-title-md text-title-md font-semibold tracking-tight">Schedule Visit Encounter with Travel Buffer</h2>
+<span class="px-2 py-0.5 rounded-full bg-on-primary/25 font-label-sm text-label-sm tracking-wide">FL-AHCA EVV Active</span>
+</div>
+<p class="font-label-md text-label-md text-on-primary/80">Configure behavior treatment, travel time allowance, and prior-authorization balance</p>
+</div>
+</div>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-primary/80 hover:text-on-primary hover:bg-on-primary/10 transition-colors" onclick="document.getElementById('schedule-modal-backdrop').classList.add('hidden')" type="button">
+<span class="material-symbols-outlined text-xl">close</span>
+</button>
+</div>
+<!-- Service Type Sub-tabs (from Image 1 / Matrix Paradigm) -->
+<div class="px-gutter-md pt-3 pb-2 bg-surface-slate flex items-center justify-between shadow-inner">
+<div class="flex items-center gap-1.5 bg-surface-muted p-1 rounded-lg">
+<button class="px-3.5 py-1.5 rounded-md font-title-sm text-title-sm bg-surface-clinical text-primary shadow-sm flex items-center gap-1.5" type="button">
+<span class="w-2 h-2 rounded-full bg-status-info"></span>
+            Behavior Treatment (97153)
+          </button>
+<button class="px-3.5 py-1.5 rounded-md font-body-md text-body-md text-on-surface-variant hover:text-on-surface hover:bg-surface-clinical/50 transition-colors" type="button">
+            Medical Visit
+          </button>
+<button class="px-3.5 py-1.5 rounded-md font-body-md text-body-md text-on-surface-variant hover:text-on-surface hover:bg-surface-clinical/50 transition-colors" type="button">
+            Family Training (97156)
+          </button>
+<button class="px-3.5 py-1.5 rounded-md font-body-md text-body-md text-on-surface-variant hover:text-on-surface hover:bg-surface-clinical/50 transition-colors" type="button">
+            Supervision (97155)
+          </button>
+</div>
+<div class="flex items-center gap-1 text-outline font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-sm">schedule</span>
+<span>Draft ID: #DISP-8841</span>
+</div>
+</div>
+<!-- Modal Body Form Area -->
+<div class="p-gutter-md space-y-space-md max-h-[calc(85vh-160px)] overflow-y-auto">
+<!-- Section 1: Client & Provider Pairing -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md bg-surface-slate p-space-md rounded-xl">
+<!-- Client Field -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<label class="font-title-sm text-title-sm text-on-surface flex items-center gap-1">
+                Client <span class="text-status-alert">*</span>
+</label>
+<span class="font-label-sm text-label-sm text-tertiary bg-badge-teal-bg px-2 py-0.5 rounded">Active Plan</span>
+</div>
+<div class="relative">
+<select class="w-full h-10 pl-9 pr-8 rounded-lg bg-surface-clinical text-on-surface font-body-md text-body-md shadow-sm appearance-none focus:outline-none focus:ring-2 focus:ring-primary/25 cursor-pointer">
+<option selected="">Adrian Ruiz (#FL-MED-449102)</option>
+<option>Kevin Taylor (#FL-MED-102941)</option>
+<option>Matt Arnold (#FL-MED-849110)</option>
+</select>
+<span class="material-symbols-outlined absolute left-2.5 top-2.5 text-outline text-lg pointer-events-none">person</span>
+<span class="material-symbols-outlined absolute right-2.5 top-2.5 text-outline text-lg pointer-events-none">expand_more</span>
+</div>
+<div class="flex items-center gap-2 mt-0.5 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-xs text-outline">home_pin</span>
+<span>Home: 7440 SW 24th St, Miami</span>
+<span class="text-outline-variant">•</span>
+<span class="text-primary font-medium">Sunshine Health LTC</span>
+</div>
+</div>
+<!-- Provider Field -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<label class="font-title-sm text-title-sm text-on-surface flex items-center gap-1">
+                Therapist / Provider <span class="text-status-alert">*</span>
+</label>
+<span class="font-label-sm text-label-sm text-on-surface-variant bg-badge-amber-bg px-2 py-0.5 rounded font-medium">4.5h / 8.0h Daily Cap</span>
+</div>
+<div class="relative">
+<select class="w-full h-10 pl-9 pr-8 rounded-lg bg-surface-clinical text-on-surface font-body-md text-body-md shadow-sm appearance-none focus:outline-none focus:ring-2 focus:ring-primary/25 cursor-pointer">
+<option selected="">David Pfeffer (RBT - Behavior Tech)</option>
+<option>Maria Gonzalez (BCBA)</option>
+<option>Julian Sterling (RBT)</option>
+</select>
+<span class="material-symbols-outlined absolute left-2.5 top-2.5 text-outline text-lg pointer-events-none">badge</span>
+<span class="material-symbols-outlined absolute right-2.5 top-2.5 text-outline text-lg pointer-events-none">expand_more</span>
+</div>
+<div class="flex items-center gap-1.5 mt-0.5 font-label-sm text-label-sm text-on-surface-variant">
+<span class="w-2 h-2 rounded-full bg-status-success"></span>
+<span>3 visits scheduled today (No clinical overlap detected)</span>
+</div>
+</div>
+</div>
+<!-- Section 2: Date, Time & Location Parameters -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-space-md">
+<!-- Date -->
+<div class="md:col-span-3 flex flex-col gap-1.5">
+<label class="font-title-sm text-title-sm text-on-surface flex items-center gap-1">
+              Date <span class="text-status-alert">*</span>
+</label>
+<div class="relative">
+<input class="w-full h-10 pl-9 pr-3 rounded-lg bg-surface-clinical text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/25" type="text" value="04/16/2025"/>
+<span class="material-symbols-outlined absolute left-2.5 top-2.5 text-outline text-lg pointer-events-none">calendar_today</span>
+</div>
+</div>
+<!-- Start Time -->
+<div class="md:col-span-2 flex flex-col gap-1.5">
+<label class="font-title-sm text-title-sm text-on-surface flex items-center gap-1">
+              Start Time <span class="text-status-alert">*</span>
+</label>
+<input class="w-full h-10 px-3 rounded-lg bg-surface-clinical text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/25 text-center font-medium" type="text" value="07:00 AM"/>
+</div>
+<!-- End Time -->
+<div class="md:col-span-2 flex flex-col gap-1.5">
+<label class="font-title-sm text-title-sm text-on-surface flex items-center gap-1">
+              End Time <span class="text-status-alert">*</span>
+</label>
+<input class="w-full h-10 px-3 rounded-lg bg-surface-clinical text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/25 text-center font-medium" type="text" value="08:30 AM"/>
+</div>
+<!-- Duration & Billable Units Indicator -->
+<div class="md:col-span-5 flex flex-col gap-1.5 justify-end">
+<div class="h-10 px-3 rounded-lg bg-surface-slate flex items-center justify-between shadow-sm">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-status-info text-lg">timer</span>
+<span class="font-body-md text-body-md text-on-surface">Duration: <strong class="text-on-surface font-semibold">1.5 hrs</strong></span>
+</div>
+<span class="px-2 py-0.5 rounded bg-badge-blue-bg text-primary font-label-md text-label-md font-semibold tracking-wide">6 Billable Units</span>
+</div>
+</div>
+<!-- POS Location -->
+<div class="md:col-span-7 flex flex-col gap-1.5">
+<label class="font-title-sm text-title-sm text-on-surface flex items-center gap-1">
+              Location / Place of Service (POS) <span class="text-status-alert">*</span>
+</label>
+<div class="relative">
+<select class="w-full h-10 pl-9 pr-8 rounded-lg bg-surface-clinical text-on-surface font-body-md text-body-md shadow-sm appearance-none focus:outline-none focus:ring-2 focus:ring-primary/25 cursor-pointer">
+<option selected="">School (POS 03) – Sunset Elementary, 10201 SW 48th St</option>
+<option>Home (POS 12) – Client Primary Residence</option>
+<option>Clinic / Center (POS 11) – Miami Center 4A</option>
+<option>Community (POS 99) – Miami Public Library Branch</option>
+</select>
+<span class="material-symbols-outlined absolute left-2.5 top-2.5 text-outline text-lg pointer-events-none">domain</span>
+<span class="material-symbols-outlined absolute right-2.5 top-2.5 text-outline text-lg pointer-events-none">expand_more</span>
+</div>
+</div>
+<!-- Procedure Code -->
+<div class="md:col-span-5 flex flex-col gap-1.5">
+<label class="font-title-sm text-title-sm text-on-surface flex items-center gap-1">
+              Procedure / CPT Code <span class="text-status-alert">*</span>
+</label>
+<div class="relative">
+<select class="w-full h-10 pl-9 pr-8 rounded-lg bg-surface-clinical text-on-surface font-body-md text-body-md shadow-sm appearance-none focus:outline-none focus:ring-2 focus:ring-primary/25 cursor-pointer">
+<option selected="">97153 – Adaptive Behavior Protocol</option>
+<option>97155 – Protocol Modification (BCBA)</option>
+<option>97156 – Family Adaptive Guidance</option>
+</select>
+<span class="material-symbols-outlined absolute left-2.5 top-2.5 text-outline text-lg pointer-events-none">medical_services</span>
+<span class="material-symbols-outlined absolute right-2.5 top-2.5 text-outline text-lg pointer-events-none">expand_more</span>
+</div>
+</div>
+</div>
+<!-- Section 3: High-Visibility Driving Time & Transit Calculation Module (IMAGE_7 / IMAGE_87 Feature) -->
+<div class="bg-surface-slate rounded-xl p-space-md shadow-sm space-y-space-md">
+<!-- Module Header & Compliance Pill -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-7 h-7 rounded-md bg-status-info text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-base">directions_car</span>
+</div>
+<h3 class="font-title-md text-title-md text-on-surface">Driving Time &amp; Transit Calculation</h3>
+</div>
+<div class="flex items-center gap-1.5 bg-badge-teal-bg text-tertiary px-2.5 py-1 rounded-full font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-sm">verified</span>
+<span>EVV GPS Radius Verified</span>
+</div>
+</div>
+<!-- Toggle: Driving Time To Service (Checked) -->
+<div class="bg-surface-clinical rounded-lg p-space-md shadow-sm space-y-space-sm">
+<div class="flex items-center justify-between">
+<label class="flex items-center gap-space-sm cursor-pointer select-none">
+<input checked="" class="w-4 h-4 rounded text-status-info focus:ring-primary accent-status-info cursor-pointer" type="checkbox"/>
+<span class="font-title-sm text-title-sm text-on-surface">With Driving Time To Service (Pre-Visit Transit)</span>
+</label>
+<span class="px-2 py-0.5 rounded bg-badge-blue-bg text-primary font-label-sm text-label-sm font-medium">Automatic Shift Buffer</span>
+</div>
+<!-- Start & Destination Addresses -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md pt-space-xs">
+<div class="flex flex-col gap-1">
+<span class="font-label-md text-label-md text-outline">Transit Start Address</span>
+<div class="relative">
+<input class="w-full h-9 pl-8 pr-3 rounded bg-surface-slate text-on-surface font-body-md text-body-md focus:outline-none focus:ring-1 focus:ring-primary shadow-inner" type="text" value="Agency Hub / 1852 Cherry Road, Miami, FL 33145"/>
+<span class="material-symbols-outlined absolute left-2 top-2 text-outline text-base pointer-events-none">storefront</span>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<span class="font-label-md text-label-md text-outline">Destination (Auto-populated from POS)</span>
+<div class="relative">
+<input class="w-full h-9 pl-8 pr-3 rounded bg-surface-slate text-on-surface font-body-md text-body-md focus:outline-none focus:ring-1 focus:ring-primary shadow-inner" readonly="" type="text" value="Sunset Elementary / 10201 SW 48th St, Miami, FL 33165"/>
+<span class="material-symbols-outlined absolute left-2 top-2 text-outline text-base pointer-events-none">school</span>
+</div>
+</div>
+</div>
+<!-- Interactive Transit Telemetry Strip (Reference Image 7) -->
+<div class="mt-space-sm p-space-sm bg-surface-muted rounded-lg flex flex-wrap items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-lg">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Distance</span>
+<span class="font-title-md text-title-md text-on-surface font-semibold">6.4 Miles</span>
+</div>
+<div class="h-8 w-px bg-outline-variant/30"></div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Traffic Est. Duration</span>
+<span class="font-title-md text-title-md text-on-surface font-semibold">18 Minutes</span>
+</div>
+<div class="h-8 w-px bg-outline-variant/30"></div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Scheduled Transit Block</span>
+<span class="font-title-sm text-title-sm text-status-info font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">departure_board</span>
+                    06:35 AM – 07:00 AM (25m buffer)
+                  </span>
+</div>
+</div>
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-clinical text-primary font-label-md text-label-md font-semibold hover:bg-surface-bright shadow-sm transition-all" type="button">
+<span class="material-symbols-outlined text-base">refresh</span>
+<span>Recalculate Route</span>
+</button>
+</div>
+</div>
+<!-- Toggle: Driving Time From Service -->
+<div class="bg-surface-clinical rounded-lg p-space-md shadow-sm">
+<div class="flex items-center justify-between">
+<label class="flex items-center gap-space-sm cursor-pointer select-none">
+<input checked="" class="w-4 h-4 rounded text-status-info focus:ring-primary accent-status-info cursor-pointer" type="checkbox"/>
+<span class="font-title-sm text-title-sm text-on-surface">With Driving Time From Service (Post-Visit Transit to next client)</span>
+</label>
+<span class="font-label-sm text-label-sm text-outline">Next: Kevin Taylor (1142 SW 87th Ave)</span>
+</div>
+<div class="mt-space-sm flex items-center justify-between text-on-surface-variant font-label-md text-label-md bg-surface-slate px-3 py-2 rounded">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-sm text-outline">alt_route</span>
+<span>Subsequent Leg: Sunset Elementary → Kevin Taylor Residence</span>
+</div>
+<span class="font-semibold text-on-surface">12 min • 4.1 mi (Transit block: 08:30 AM – 08:45 AM)</span>
+</div>
+</div>
+<!-- Agency Policy Safety Rule Alert (from Image 87 / Agency Rules) -->
+<div class="flex items-start gap-space-sm p-3 rounded-lg bg-badge-amber-bg/70 text-on-surface">
+<span class="material-symbols-outlined text-status-warning text-lg flex-shrink-0 mt-0.5">policy</span>
+<div class="flex flex-col min-w-0">
+<span class="font-title-sm text-title-sm font-semibold">AHCA FL &amp; Agency Driving Threshold Check</span>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                Daily max allowed driving time is <strong>120 mins</strong> per provider. David Pfeffer has currently utilized <strong>38 mins</strong> today. This combined booking (+37m) remains well within compliant parameters (75/120 mins).
+              </p>
+</div>
+</div>
+</div>
+<!-- Section 4: Recurrence & Authorization Balance Check -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<!-- Recurrence Config -->
+<div class="p-space-md bg-surface-slate rounded-xl space-y-2">
+<label class="flex items-center gap-space-sm cursor-pointer select-none">
+<input checked="" class="w-4 h-4 rounded text-status-info focus:ring-primary accent-status-info cursor-pointer" type="checkbox"/>
+<span class="font-title-sm text-title-sm text-on-surface">Repeat this visit schedule</span>
+</label>
+<p class="font-body-md text-body-md text-on-surface-variant pl-6">
+              Recur every <strong>Monday, Wednesday, Friday</strong> for the next <strong>4 weeks</strong> (12 total sessions).
+            </p>
+<div class="pl-6 pt-1 flex items-center gap-2">
+<span class="px-2 py-0.5 rounded bg-surface-clinical text-on-surface font-label-sm text-label-sm font-medium shadow-sm">M</span>
+<span class="px-2 py-0.5 rounded bg-primary text-on-primary font-label-sm text-label-sm font-medium shadow-sm">W</span>
+<span class="px-2 py-0.5 rounded bg-surface-clinical text-on-surface font-label-sm text-label-sm font-medium shadow-sm">F</span>
+<span class="font-label-sm text-label-sm text-outline ml-2">Ends: May 14, 2025</span>
+</div>
+</div>
+<!-- Prior Authorization Deduction Balance -->
+<div class="p-space-md bg-badge-teal-bg/60 rounded-xl space-y-2">
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-tertiary flex items-center gap-1.5 font-semibold">
+<span class="material-symbols-outlined text-lg">fact_check</span>
+                Prior Auth #AUTH-2024-9912A
+              </span>
+<span class="font-label-sm text-label-sm text-tertiary font-bold">Valid thru Sep 2025</span>
+</div>
+<div class="space-y-1">
+<div class="flex items-center justify-between font-label-md text-label-md">
+<span class="text-on-surface-variant">Available Units: 38 / 60 Units</span>
+<span class="text-status-alert font-medium">-6 Units This Booking</span>
+</div>
+<div class="w-full bg-surface-clinical rounded-full h-2 overflow-hidden shadow-inner">
+<div class="bg-status-success h-full rounded-full" style="width: 53%;"></div>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary block pt-0.5">
+                Post-booking balance: <strong>32 Units remain</strong> (Authorization Healthy)
+              </span>
+</div>
+</div>
+</div>
+</div>
+<!-- Modal Action Footer -->
+<div class="px-gutter-md py-space-md bg-surface-slate flex flex-col sm:flex-row items-center justify-between gap-space-md shadow-md">
+<div class="flex items-center gap-space-sm w-full sm:w-auto">
+<button class="w-full sm:w-auto px-space-md py-2 rounded-lg bg-surface-clinical text-on-surface font-title-sm text-title-sm shadow-sm hover:bg-surface-muted transition-colors" onclick="document.getElementById('schedule-modal-backdrop').classList.add('hidden')" type="button">
+            Cancel
+          </button>
+<button class="w-full sm:w-auto px-space-md py-2 rounded-lg bg-surface-clinical text-on-surface-variant font-title-sm text-title-sm shadow-sm hover:bg-surface-muted transition-colors" type="button">
+            Save as Draft
+          </button>
+</div>
+<div class="flex items-center gap-space-md w-full sm:w-auto justify-end">
+<div class="hidden lg:flex items-center gap-1.5 text-status-success font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-base">check_circle</span>
+<span>Zero Travel or Scheduling Conflicts</span>
+</div>
+<button class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-space-lg py-2.5 rounded-lg bg-status-info text-on-primary font-title-sm text-title-sm font-semibold hover:bg-primary transition-all shadow-md active:scale-95" onclick="alert('Visit confirmed with 25-minute Pre-Service transit buffer synced to David Pfeffer\'s dispatch schedule.')" type="button">
+<span>Confirm &amp; Add Visit with Travel Buffer</span>
+<span class="material-symbols-outlined text-base">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+  // Interactive micro-interaction script for modal tabs and toggle demo
+  document.addEventListener('DOMContentLoaded', () => {
+    const tabButtons = document.querySelectorAll('button[class*="Behavior Treatment"]');
+    // Ensure modal keyboard escape support
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const modal = document.getElementById('schedule-modal-backdrop');
+        if (modal) modal.classList.toggle('hidden');
+      }
+    });
+  });
+</script></main></div></body></html>

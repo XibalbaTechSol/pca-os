@@ -8,7 +8,7 @@ export default {
   shortLabel: "Fillable Forms (10)",
   icon: "doc",
   badge: "663 Fields",
-  category: "Clinical & Care",
+  category: "Forms & Records",
   render(container, ctx) {
     renderAgencyWorkspace(container, this.tabId, ctx);
   },

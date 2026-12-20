@@ -1,0 +1,1140 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_dashboard" name="shell-type"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Rubik:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "secondary-container": "#a9c7ff", "tertiary-fixed": "#6ffbbe", "error-container": "#ffdad6", "secondary": "#405f90", "on-surface-variant": "#414754", "badge-red-bg": "#FEE2E2", "outline-variant": "#c1c6d7", "primary-fixed": "#d7e3ff", "on-primary-fixed": "#001b3f", "on-tertiary-fixed": "#002113", "inverse-on-surface": "#eaf1ff", "on-error": "#ffffff", "surface-bright": "#f8f9ff", "on-secondary-container": "#345383", "on-surface": "#0b1c30", "surface-container-low": "#eff4ff", "background": "#f8f9ff", "on-error-container": "#93000a", "on-primary-fixed-variant": "#00458f", "surface-container-high": "#dce9ff", "on-tertiary": "#ffffff", "badge-amber-bg": "#FEF3C7", "sidebar-surface": "#0F172A", "secondary-fixed-dim": "#a9c7ff", "primary-container": "#0072e4", "surface-tint": "#005cbb", "on-secondary-fixed-variant": "#274777", "surface-dim": "#cbdbf5", "inverse-surface": "#213145", "surface-container-highest": "#d3e4fe", "surface-variant": "#d3e4fe", "surface-container": "#e5eeff", "status-warning": "#F59E0B", "on-secondary-fixed": "#001b3d", "status-alert": "#EF4444", "outline": "#717786", "error": "#ba1a1a", "surface-slate": "#F8FAFC", "badge-teal-bg": "#E6FBF5", "surface-muted": "#F1F5F9", "surface-clinical": "#FFFFFF", "on-secondary": "#ffffff", "on-primary-container": "#fefcff", "on-primary": "#ffffff", "status-success": "#10B981", "surface-container-lowest": "#ffffff", "surface": "#f8f9ff", "on-tertiary-fixed-variant": "#005236", "primary-fixed-dim": "#abc7ff", "status-info": "#0080FF", "tertiary-fixed-dim": "#4edea3", "on-tertiary-container": "#f5fff6", "secondary-fixed": "#d6e3ff", "border-strong": "#CBD5E1", "border-subtle": "#E2E8F0", "badge-blue-bg": "#E8F2FD", "on-background": "#0b1c30", "primary": "#005ab6", "tertiary": "#006947", "tertiary-container": "#00855b", "sidebar-navy": "#1E293B", "inverse-primary": "#abc7ff" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "margin": "1rem", "space-lg": "1.5rem", "space-xl": "2rem", "gutter": "1rem", "margin-md": "1.5rem", "gutter-md": "1.5rem", "space-sm": "0.5rem", "space-md": "1rem", "margin-lg": "2rem", "space-2xl": "3rem", "space-xs": "0.25rem" }, "fontFamily": { "headline-xl": ["Rubik"], "headline-lg-mobile": ["Rubik"], "label-md": ["Inter"], "table-data": ["Inter"], "headline-lg": ["Rubik"], "headline-md": ["Rubik"], "body-md": ["Inter"], "label-sm": ["Inter"], "title-md": ["Inter"], "metric-display": ["Rubik"], "metric-display-sm": ["Rubik"], "headline-xl-mobile": ["Rubik"], "title-sm": ["Inter"], "body-lg": ["Inter"] }, "fontSize": { "headline-xl": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "headline-lg-mobile": ["20px", { "lineHeight": "28px", "fontWeight": "600" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }], "table-data": ["13px", { "lineHeight": "18px", "fontWeight": "400" }], "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-md": ["18px", { "lineHeight": "24px", "fontWeight": "500" }], "body-md": ["13px", { "lineHeight": "20px", "fontWeight": "400" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }], "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }], "metric-display": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "metric-display-sm": ["28px", { "lineHeight": "34px", "fontWeight": "600" }], "headline-xl-mobile": ["26px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }], "body-lg": ["15px", { "lineHeight": "22px", "fontWeight": "400" }] } } } };</script></head><body class="bg-background font-body-md text-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-[#0b1329] z-50 flex flex-col text-slate-300 shadow-2xl border-r border-slate-800/80">
+  <!-- Agency Brand Header -->
+  <div class="h-16 px-4 flex items-center justify-between border-b border-slate-800/80 shrink-0 bg-[#070d1e]">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-700 to-sky-500 flex items-center justify-center text-white shadow-lg shadow-blue-500/25 ring-1 ring-white/20">
+        <span class="material-symbols-outlined text-[20px]">vital_signs</span>
+      </div>
+      <div>
+        <div class="flex items-center gap-1.5">
+          <span class="font-headline-md text-headline-md tracking-tight text-white font-bold">CareOS</span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded font-mono font-bold bg-blue-500/20 text-blue-400 border border-blue-400/30 uppercase tracking-wider">AGENCY</span>
+        </div>
+        <span class="text-[11px] text-slate-400 font-medium block -mt-0.5">Enterprise Behavioral Platform</span>
+      </div>
+    </div>
+    <button class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition-colors" type="button">
+      <span class="material-symbols-outlined text-[18px]">dock_to_right</span>
+    </button>
+  </div>
+
+  <!-- Agency Switcher Card -->
+  <div class="p-3 shrink-0">
+    <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between hover:border-slate-700 transition-colors cursor-pointer group">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-blue-950 border border-blue-800/60 flex items-center justify-center text-blue-400 shrink-0">
+          <span class="material-symbols-outlined text-[18px]">local_hospital</span>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs font-semibold text-white truncate block">Arriaga Care Partners</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+          </div>
+          <span class="text-[11px] text-slate-400 truncate block">Miami • FL AHCA #29999482</span>
+        </div>
+      </div>
+      <span class="material-symbols-outlined text-[16px] text-slate-400 group-hover:text-white transition-colors shrink-0">unfold_more</span>
+    </div>
+  </div>
+
+  <!-- Navigation Links -->
+  <div class="flex-1 overflow-y-auto px-3 py-1 space-y-6 scrollbar-thin scrollbar-thumb-slate-800">
+    <!-- Group 1: Operations -->
+    <div>
+      <span class="px-2 text-[10px] font-bold tracking-wider uppercase text-slate-400 font-mono block mb-1.5">Operations &amp; Care</span>
+      <nav class="space-y-0.5">
+        <a class="flex items-center justify-between px-2.5 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors group" href="#">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[18px] text-slate-400 group-hover:text-blue-400 transition-colors">grid_view</span>
+            <span class="text-sm font-medium">Dashboard</span>
+          </div>
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">3 Alerts</span>
+        </a>
+        <a class="flex items-center justify-between px-2.5 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors group" href="#">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[18px] text-slate-400 group-hover:text-blue-400 transition-colors">calendar_clock</span>
+            <span class="text-sm font-medium">Shift Dispatch &amp; Schedule</span>
+          </div>
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30">18 Visits</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors group" href="#">
+          <span class="material-symbols-outlined text-[18px] text-slate-400 group-hover:text-blue-400 transition-colors">clinical_notes</span>
+          <span class="text-sm font-medium">Client Dossiers</span>
+        </a>
+        <a class="flex items-center justify-between px-2.5 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors group" href="#">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[18px] text-slate-400 group-hover:text-blue-400 transition-colors">menu_book</span>
+            <span class="text-sm font-medium">Protocols &amp; Care</span>
+          </div>
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-teal-500/20 text-teal-300 border border-teal-500/30">AHCA</span>
+        </a>
+        <a class="flex items-center justify-between px-2.5 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors group" href="#">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[18px] text-slate-400 group-hover:text-blue-400 transition-colors">badge</span>
+            <span class="text-sm font-medium">Caregiver &amp; Staff</span>
+          </div>
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">2 Expiring</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Group 2: Revenue Cycle (Active Context) -->
+    <div>
+      <span class="px-2 text-[10px] font-bold tracking-wider uppercase text-blue-400 font-mono block mb-1.5">Revenue Cycle &amp; Integrity</span>
+      <nav class="space-y-0.5">
+        <!-- Active Tab: Financial Analytics & Ledger -->
+        <a class="flex items-center justify-between px-2.5 py-2 rounded-lg bg-blue-600 text-white font-semibold shadow-md shadow-blue-900/50 group" href="#">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[18px] text-white">bar_chart</span>
+            <span class="text-sm">Financial Analytics</span>
+          </div>
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-white/20 text-white">Live</span>
+        </a>
+        <a class="flex items-center justify-between px-2.5 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors group" href="#">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[18px] text-slate-400 group-hover:text-blue-400 transition-colors">payments</span>
+            <span class="text-sm font-medium">Billing &amp; EVV Claims</span>
+          </div>
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">$42.8k</span>
+        </a>
+        <a class="flex items-center justify-between px-2.5 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors group" href="#">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[18px] text-slate-400 group-hover:text-blue-400 transition-colors">assignment_turned_in</span>
+            <span class="text-sm font-medium">Prior Authorizations</span>
+          </div>
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">4 Renewals</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors group" href="#">
+          <span class="material-symbols-outlined text-[18px] text-slate-400 group-hover:text-blue-400 transition-colors">dataset</span>
+          <span class="text-sm font-medium">Claims EDI Batches</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors group" href="#">
+          <span class="material-symbols-outlined text-[18px] text-slate-400 group-hover:text-blue-400 transition-colors">sync_saved_locally</span>
+          <span class="text-sm font-medium">270/271 Eligibility</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Group 3: Compliance & Administration -->
+    <div>
+      <span class="px-2 text-[10px] font-bold tracking-wider uppercase text-slate-400 font-mono block mb-1.5">Governance</span>
+      <nav class="space-y-0.5">
+        <a class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors group" href="#">
+          <span class="material-symbols-outlined text-[18px] text-slate-400 group-hover:text-blue-400 transition-colors">verified</span>
+          <span class="text-sm font-medium">Quality Assurance &amp; Forms</span>
+        </a>
+        <a class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors group" href="#">
+          <span class="material-symbols-outlined text-[18px] text-slate-400 group-hover:text-blue-400 transition-colors">settings</span>
+          <span class="text-sm font-medium">Agency Settings</span>
+        </a>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Bottom Pinned User Profile -->
+  <div class="p-3 border-t border-slate-800 bg-[#070d1e] shrink-0">
+    <div class="p-2 rounded-xl bg-slate-900/80 border border-slate-800/90 flex items-center justify-between hover:border-slate-700 transition-colors cursor-pointer group">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="relative">
+          <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center font-bold text-white text-xs ring-2 ring-blue-500/30">
+            ER
+          </div>
+          <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#070d1e]"></span>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1">
+            <span class="text-xs font-semibold text-white truncate block">Dr. Elena Rostova</span>
+            <span class="text-[9px] px-1 py-0.2 rounded font-mono font-bold bg-blue-500/20 text-blue-300">BCBA-D</span>
+          </div>
+          <span class="text-[11px] text-slate-400 truncate block">Clinical Ops Dir • On Call</span>
+        </div>
+      </div>
+      <button class="text-slate-400 group-hover:text-white transition-colors p-1" type="button">
+        <span class="material-symbols-outlined text-[16px]">more_vert</span>
+      </button>
+    </div>
+  </div>
+</aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-[0_1px_4px_rgba(0,0,0,0.03)] z-40 px-6 flex items-center justify-between gap-4">
+  <!-- Left: Global Context & Enhanced Search Bar -->
+  <div class="flex items-center gap-4 flex-1 min-w-0">
+    <div class="relative flex-1 max-w-lg">
+      <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-[19px]">search</span>
+      <input class="w-full pl-10 pr-12 py-2 text-sm rounded-xl bg-slate-100/80 text-slate-800 placeholder-slate-400 border border-slate-200/60 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:bg-white transition-all" placeholder="Search clients, caregivers, authorizations, or NPI..." type="text">
+      <kbd class="absolute right-3 top-1/2 -translate-y-1/2 px-1.5 py-0.5 text-[10px] font-mono text-slate-400 bg-white border border-slate-200 rounded shadow-xs">⌘K</kbd>
+    </div>
+    <div class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 text-xs font-medium border border-slate-200/60 shrink-0">
+      <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+      <span>EVV Aggregator: <strong class="text-slate-900 font-semibold">Synced 2m ago</strong></span>
+    </div>
+    <div class="hidden 2xl:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 text-xs font-semibold border border-blue-100 shrink-0">
+      <span class="material-symbols-outlined text-[15px]">verified_user</span>
+      <span>FL AHCA Standard 59A-8</span>
+    </div>
+  </div>
+
+  <!-- Right: Actions, Notifications & Profile -->
+  <div class="flex items-center gap-3 shrink-0">
+    <button class="px-3.5 py-2 bg-blue-600 text-white rounded-xl text-xs font-semibold hover:bg-blue-700 transition-colors flex items-center gap-1.5 shadow-sm shadow-blue-600/30" type="button">
+      <span class="material-symbols-outlined text-[16px]">add</span>
+      <span>New Dispatch</span>
+    </button>
+    <button class="relative w-9 h-9 rounded-xl flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors border border-slate-200/70" type="button" aria-label="Notifications">
+      <span class="material-symbols-outlined text-[20px]">notifications</span>
+      <span class="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-rose-500 text-white font-bold text-[10px] flex items-center justify-center ring-2 ring-white">5</span>
+    </button>
+    <div class="h-6 w-px bg-slate-200 mx-0.5"></div>
+    <div class="flex items-center gap-2.5 pl-1 cursor-pointer group">
+      <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white text-xs font-bold ring-2 ring-blue-100 shadow-sm">
+        ER
+      </div>
+      <div class="hidden md:block text-left leading-tight">
+        <div class="flex items-center gap-1.5">
+          <span class="text-xs font-semibold text-slate-900 group-hover:text-blue-600 transition-colors">Dr. Elena Rostova</span>
+          <span class="text-[9px] px-1 py-0.2 rounded font-mono font-bold bg-slate-100 text-slate-700 border border-slate-200">BCBA-D</span>
+        </div>
+        <span class="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span>Clinical Dir • On Call</span>
+        </span>
+      </div>
+    </div>
+  </div>
+</header><main class="relative w-full pt-16 bg-background min-h-screen"><div class="flex flex-col w-full pb-16">
+<!-- Top Context Header Ribbon -->
+<section class="w-full bg-surface-container-lowest shadow-sm">
+<div class="px-gutter-md py-space-md">
+<!-- Breadcrumb Hierarchy & Sync Metadata -->
+<div class="flex flex-wrap items-center justify-between gap-space-sm mb-space-sm">
+<nav class="flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant">
+<span class="hover:text-primary transition-colors cursor-pointer">Revenue Cycle</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="hover:text-primary transition-colors cursor-pointer">Reports &amp; Analytics</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="font-semibold text-primary">Financial Analytics &amp; Revenue Integrity</span>
+</nav>
+<div class="flex items-center gap-space-sm">
+<span class="px-2 py-0.5 rounded-full font-label-sm text-label-sm bg-badge-teal-bg text-tertiary font-medium flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-status-success animate-pulse"></span>
+            CMS 1500 / 837P Auto-Reconciled
+          </span>
+<span class="font-label-sm text-label-sm text-outline">Fiscal YTD: Jan 01 – Aug 31, 2024</span>
+</div>
+</div>
+<!-- Action-Oriented Title & Operations Toolbar -->
+<div class="flex flex-col xl:flex-row xl:items-center justify-between gap-space-md">
+<div class="flex flex-col gap-0.5">
+<div class="flex items-center gap-space-sm">
+<h1 class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">Financial Analytics &amp; Revenue Integrity</h1>
+<span class="px-2 py-0.5 rounded font-label-sm text-label-sm bg-primary-fixed text-on-primary-fixed font-semibold uppercase">FL AHCA Tier 1</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-3xl">
+            Agency-wide yield analysis, payroll-to-billing margin reconciliation, units consumption, and insurance remittance tracking.
+          </p>
+</div>
+<div class="flex flex-wrap items-center gap-space-sm">
+<!-- Prominent Filter Toggle faithfully reflecting Reference 13 -->
+<button class="px-space-md py-2 rounded-lg bg-surface-container-low text-on-surface font-title-sm text-title-sm font-semibold hover:bg-surface-container-high transition-all flex items-center gap-2 shadow-sm" id="filterToggleBtn" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary">tune</span>
+<span>Filters</span>
+<span class="px-1.5 py-0.2 rounded font-label-sm text-label-sm bg-primary text-on-primary font-bold">YTD • All Payers</span>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">keyboard_arrow_down</span>
+</button>
+<button class="px-space-md py-2 rounded-lg bg-surface-container-lowest text-on-surface font-title-sm text-title-sm font-medium hover:bg-surface-container-low transition-colors flex items-center gap-2 shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">schedule_send</span>
+<span>Schedule Automated Report</span>
+</button>
+<button class="px-space-md py-2 rounded-lg bg-primary text-on-primary font-title-sm text-title-sm font-semibold hover:bg-surface-tint transition-all flex items-center gap-2 shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">download</span>
+<span>Export Financial Ledger</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Active Filter Ribbon (Collapsible Micro-Panel) -->
+<div class="px-gutter-md py-2 bg-surface-container-low flex flex-wrap items-center gap-space-xs font-label-sm text-label-sm" id="filterPillRail">
+<span class="font-semibold text-on-surface-variant uppercase tracking-wider pr-1">Active Criteria:</span>
+<span class="px-2 py-1 rounded bg-surface-container-lowest text-on-surface flex items-center gap-1 shadow-sm">
+        Period: <strong class="text-primary">Jan 1, 2024 – Dec 31, 2024 (YTD)</strong>
+<span class="material-symbols-outlined text-[14px] cursor-pointer text-outline hover:text-on-surface">close</span>
+</span>
+<span class="px-2 py-1 rounded bg-surface-container-lowest text-on-surface flex items-center gap-1 shadow-sm">
+        Payer Groups: <strong class="text-primary">All Medicaid, LTC &amp; Managed Care</strong>
+<span class="material-symbols-outlined text-[14px] cursor-pointer text-outline hover:text-on-surface">close</span>
+</span>
+<span class="px-2 py-1 rounded bg-surface-container-lowest text-on-surface flex items-center gap-1 shadow-sm">
+        Billing Status: <strong class="text-tertiary">Claims Invoiced &amp; Adjudicated</strong>
+<span class="material-symbols-outlined text-[14px] cursor-pointer text-outline hover:text-on-surface">close</span>
+</span>
+<button class="ml-auto font-label-sm text-label-sm text-primary font-semibold hover:underline" type="button">Clear All Filters</button>
+</div>
+</section>
+<!-- Executive Financial Header Ribbon (Exact Reference 13 Numbers) -->
+<section class="w-full px-gutter-md mt-space-md">
+<div class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-space-sm">
+<!-- 1: Total Sessions -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Total Sessions</span>
+<div class="w-7 h-7 rounded-lg bg-badge-blue-bg flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[16px]">event_repeat</span>
+</div>
+</div>
+<div class="mt-space-sm">
+<span class="font-metric-display-sm text-metric-display-sm text-on-surface font-bold">19,922</span>
+<div class="flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[14px] text-tertiary">trending_up</span>
+<span class="font-label-sm text-label-sm text-tertiary font-semibold">+14.2%</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">vs 2023</span>
+</div>
+</div>
+</div>
+<!-- 2: Units Completed -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Units Completed</span>
+<div class="w-7 h-7 rounded-lg bg-surface-container flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[16px]">task_alt</span>
+</div>
+</div>
+<div class="mt-space-sm">
+<span class="font-metric-display-sm text-metric-display-sm text-on-surface font-bold">306,457</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant block mt-0.5">76,614.25 Clinical Hrs</span>
+</div>
+</div>
+<!-- 3: Units Billed -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Units Billed</span>
+<div class="w-7 h-7 rounded-lg bg-badge-teal-bg flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined text-[16px]">receipt</span>
+</div>
+</div>
+<div class="mt-space-sm">
+<span class="font-metric-display-sm text-metric-display-sm text-on-surface font-bold">306,457</span>
+<span class="font-label-sm text-label-sm text-tertiary font-semibold flex items-center gap-1 mt-0.5">
+<span class="w-1.5 h-1.5 rounded-full bg-status-success"></span>
+            100% Billing Capture
+          </span>
+</div>
+</div>
+<!-- 4: Units Paid -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Units Paid</span>
+<div class="w-7 h-7 rounded-lg bg-badge-amber-bg flex items-center justify-center text-status-warning">
+<span class="material-symbols-outlined text-[16px]">price_check</span>
+</div>
+</div>
+<div class="mt-space-sm">
+<span class="font-metric-display-sm text-metric-display-sm text-on-surface font-bold">283,573</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium block mt-0.5">92.5% Remittance Rate</span>
+</div>
+</div>
+<!-- 5: Paid to Therapists -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Paid to Caregivers</span>
+<div class="w-7 h-7 rounded-lg bg-surface-container flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">group</span>
+</div>
+</div>
+<div class="mt-space-sm">
+<span class="font-title-md text-title-md text-on-surface font-bold block truncate">$2,356,570.77</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant block mt-0.5">Payroll Direct Expense</span>
+</div>
+</div>
+<!-- 6: Billed to Insurance -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Billed to Payer</span>
+<div class="w-7 h-7 rounded-lg bg-badge-blue-bg flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[16px]">account_balance_wallet</span>
+</div>
+</div>
+<div class="mt-space-sm">
+<span class="font-title-md text-title-md text-primary font-bold block truncate">$3,726,442.88</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant block mt-0.5">Gross Invoiced Charges</span>
+</div>
+</div>
+<!-- 7: Paid by Insurance -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-semibold">Paid by Payer</span>
+<div class="w-7 h-7 rounded-lg bg-badge-teal-bg flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+</div>
+</div>
+<div class="mt-space-sm">
+<span class="font-title-md text-title-md text-tertiary font-bold block truncate">$3,581,084.51</span>
+<span class="font-label-sm text-label-sm text-tertiary font-semibold block mt-0.5">96.1% Yield Realized</span>
+</div>
+</div>
+<!-- 8: Net Agency Operating Margin -->
+<div class="bg-primary text-on-primary p-space-md rounded-xl shadow-md flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-primary-fixed font-bold">Net Agency Margin</span>
+<div class="w-7 h-7 rounded-lg bg-surface-container-lowest/15 flex items-center justify-center text-on-primary">
+<span class="material-symbols-outlined text-[16px]">savings</span>
+</div>
+</div>
+<div class="mt-space-sm">
+<span class="font-title-md text-title-md text-on-primary font-bold block truncate">$1,224,513.74</span>
+<span class="font-label-sm text-label-sm text-primary-fixed font-semibold block mt-0.5">34.2% Gross Operating Margin</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Interactive Financial Intelligence & Payer Contribution Bento -->
+<section class="w-full px-gutter-md mt-space-md grid grid-cols-1 lg:grid-cols-3 gap-space-md">
+<!-- Chart 1: Monthly Billed vs Paid Stacked Trend -->
+<div class="lg:col-span-2 bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex flex-wrap items-center justify-between gap-space-sm mb-space-md">
+<div>
+<div class="flex items-center gap-2">
+<h2 class="font-title-md text-title-md text-on-surface font-bold">Revenue Invoiced vs. Remittance Realized</h2>
+<span class="px-1.5 py-0.5 rounded font-label-sm text-label-sm bg-badge-teal-bg text-tertiary font-bold">Denial Drift: &lt; 2.4%</span>
+</div>
+<span class="font-body-md text-body-md text-on-surface-variant">6-Month historical velocity with payroll expense alignment</span>
+</div>
+<div class="flex items-center gap-space-sm font-label-sm text-label-sm">
+<div class="flex items-center gap-1.5">
+<span class="w-3 h-3 rounded-sm bg-primary"></span>
+<span class="text-on-surface-variant">Billed to Payer</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-3 h-3 rounded-sm bg-tertiary"></span>
+<span class="text-on-surface-variant">Paid by Payer</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-3 h-3 rounded-sm bg-secondary-container"></span>
+<span class="text-on-surface-variant">Therapist Payroll</span>
+</div>
+</div>
+</div>
+<!-- Custom Micro SVG Visualization: 6 Months Stacked Bar Dynamics -->
+<div class="w-full h-56 flex items-end gap-3 sm:gap-6 pt-4 pb-2 px-2 bg-surface-container-low rounded-lg">
+<!-- Month 1: March -->
+<div class="flex-1 flex flex-col items-center h-full justify-end group cursor-pointer">
+<span class="font-label-sm text-label-sm text-on-surface font-semibold opacity-0 group-hover:opacity-100 transition-opacity mb-1">$582k</span>
+<div class="w-full max-w-[44px] flex items-end gap-1 h-44">
+<div class="w-1/3 bg-primary rounded-t-sm h-[88%] transition-all group-hover:brightness-110" title="Billed: $582,100"></div>
+<div class="w-1/3 bg-tertiary rounded-t-sm h-[84%] transition-all group-hover:brightness-110" title="Paid: $558,900"></div>
+<div class="w-1/3 bg-secondary-container rounded-t-sm h-[56%] transition-all group-hover:brightness-110" title="Caregiver Pay: $370,400"></div>
+</div>
+<span class="font-label-sm text-label-sm text-outline font-semibold mt-2">MAR</span>
+</div>
+<!-- Month 2: April -->
+<div class="flex-1 flex flex-col items-center h-full justify-end group cursor-pointer">
+<span class="font-label-sm text-label-sm text-on-surface font-semibold opacity-0 group-hover:opacity-100 transition-opacity mb-1">$610k</span>
+<div class="w-full max-w-[44px] flex items-end gap-1 h-44">
+<div class="w-1/3 bg-primary rounded-t-sm h-[92%] transition-all group-hover:brightness-110" title="Billed: $610,400"></div>
+<div class="w-1/3 bg-tertiary rounded-t-sm h-[89%] transition-all group-hover:brightness-110" title="Paid: $588,200"></div>
+<div class="w-1/3 bg-secondary-container rounded-t-sm h-[58%] transition-all group-hover:brightness-110" title="Caregiver Pay: $386,000"></div>
+</div>
+<span class="font-label-sm text-label-sm text-outline font-semibold mt-2">APR</span>
+</div>
+<!-- Month 3: May -->
+<div class="flex-1 flex flex-col items-center h-full justify-end group cursor-pointer">
+<span class="font-label-sm text-label-sm text-on-surface font-semibold opacity-0 group-hover:opacity-100 transition-opacity mb-1">$635k</span>
+<div class="w-full max-w-[44px] flex items-end gap-1 h-44">
+<div class="w-1/3 bg-primary rounded-t-sm h-[95%] transition-all group-hover:brightness-110" title="Billed: $635,120"></div>
+<div class="w-1/3 bg-tertiary rounded-t-sm h-[91%] transition-all group-hover:brightness-110" title="Paid: $610,800"></div>
+<div class="w-1/3 bg-secondary-container rounded-t-sm h-[60%] transition-all group-hover:brightness-110" title="Caregiver Pay: $401,300"></div>
+</div>
+<span class="font-label-sm text-label-sm text-outline font-semibold mt-2">MAY</span>
+</div>
+<!-- Month 4: June -->
+<div class="flex-1 flex flex-col items-center h-full justify-end group cursor-pointer">
+<span class="font-label-sm text-label-sm text-on-surface font-semibold opacity-0 group-hover:opacity-100 transition-opacity mb-1">$618k</span>
+<div class="w-full max-w-[44px] flex items-end gap-1 h-44">
+<div class="w-1/3 bg-primary rounded-t-sm h-[93%] transition-all group-hover:brightness-110" title="Billed: $618,300"></div>
+<div class="w-1/3 bg-tertiary rounded-t-sm h-[90%] transition-all group-hover:brightness-110" title="Paid: $596,250"></div>
+<div class="w-1/3 bg-secondary-container rounded-t-sm h-[59%] transition-all group-hover:brightness-110" title="Caregiver Pay: $392,000"></div>
+</div>
+<span class="font-label-sm text-label-sm text-outline font-semibold mt-2">JUN</span>
+</div>
+<!-- Month 5: July -->
+<div class="flex-1 flex flex-col items-center h-full justify-end group cursor-pointer">
+<span class="font-label-sm text-label-sm text-on-surface font-semibold opacity-0 group-hover:opacity-100 transition-opacity mb-1">$654k</span>
+<div class="w-full max-w-[44px] flex items-end gap-1 h-44">
+<div class="w-1/3 bg-primary rounded-t-sm h-[98%] transition-all group-hover:brightness-110" title="Billed: $654,200"></div>
+<div class="w-1/3 bg-tertiary rounded-t-sm h-[94%] transition-all group-hover:brightness-110" title="Paid: $628,400"></div>
+<div class="w-1/3 bg-secondary-container rounded-t-sm h-[61%] transition-all group-hover:brightness-110" title="Caregiver Pay: $411,000"></div>
+</div>
+<span class="font-label-sm text-label-sm text-outline font-semibold mt-2">JUL</span>
+</div>
+<!-- Month 6: August (Active) -->
+<div class="flex-1 flex flex-col items-center h-full justify-end group cursor-pointer">
+<span class="font-label-sm text-label-sm text-primary font-bold opacity-100 mb-1">$626k</span>
+<div class="w-full max-w-[44px] flex items-end gap-1 h-44 relative">
+<div class="w-1/3 bg-primary rounded-t-sm h-[94%] shadow-sm" title="Billed: $626,322"></div>
+<div class="w-1/3 bg-tertiary rounded-t-sm h-[89%] shadow-sm" title="Paid: $598,534"></div>
+<div class="w-1/3 bg-secondary-container rounded-t-sm h-[58%] shadow-sm" title="Caregiver Pay: $395,870"></div>
+</div>
+<span class="font-label-sm text-label-sm text-primary font-bold mt-2">AUG (MTD)</span>
+</div>
+</div>
+<!-- Quick Metrics Legend Footnote -->
+<div class="flex flex-wrap items-center justify-between gap-space-sm pt-space-sm text-on-surface-variant font-label-sm text-label-sm">
+<span>Average Day-to-Payment (DSO): <strong class="text-on-surface">14.6 days</strong> (Benchmark: 28 days)</span>
+<span class="text-tertiary font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">verified</span>
+          Electronic Remittance Advice (835) Match: 99.8%
+        </span>
+</div>
+</div>
+<!-- Chart 2: Payer Contribution Breakdown -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-space-sm">
+<h2 class="font-title-md text-title-md text-on-surface font-bold">Payer Contribution &amp; Mix</h2>
+<span class="material-symbols-outlined text-outline text-[18px]">pie_chart</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mb-space-md">Realized collections segmented by primary payer contract</p>
+<!-- Donut & Legend representation -->
+<div class="flex items-center gap-space-md py-space-sm">
+<!-- Circular Donut SVG -->
+<div class="relative w-28 h-28 shrink-0 flex items-center justify-center">
+<svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+<!-- Background Ring -->
+<circle class="text-surface-container" cx="18" cy="18" fill="none" r="15.9155" stroke="currentColor" stroke-width="3.8"></circle>
+<!-- Sunshine Health: 48% -->
+<circle class="text-primary" cx="18" cy="18" fill="none" r="15.9155" stroke="currentColor" stroke-dasharray="48 52" stroke-dashoffset="0" stroke-width="4.2"></circle>
+<!-- Humana: 24% -->
+<circle class="text-tertiary" cx="18" cy="18" fill="none" r="15.9155" stroke="currentColor" stroke-dasharray="24 76" stroke-dashoffset="-48" stroke-width="4.2"></circle>
+<!-- Florida Medicaid: 18% -->
+<circle class="text-status-warning" cx="18" cy="18" fill="none" r="15.9155" stroke="currentColor" stroke-dasharray="18 82" stroke-dashoffset="-72" stroke-width="4.2"></circle>
+<!-- VA: 10% -->
+<circle class="text-secondary" cx="18" cy="18" fill="none" r="15.9155" stroke="currentColor" stroke-dasharray="10 90" stroke-dashoffset="-90" stroke-width="4.2"></circle>
+</svg>
+<div class="absolute flex flex-col items-center leading-none">
+<span class="font-headline-md text-headline-md text-on-surface font-bold">4</span>
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Payers</span>
+</div>
+</div>
+<!-- Payer Legend Stack -->
+<div class="flex flex-col gap-2 flex-1 min-w-0">
+<div class="flex items-center justify-between text-body-md">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="w-2.5 h-2.5 rounded-full bg-primary shrink-0"></span>
+<span class="truncate font-medium text-on-surface">Sunshine LTC</span>
+</div>
+<span class="font-semibold text-on-surface shrink-0">48%</span>
+</div>
+<div class="flex items-center justify-between text-body-md">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="w-2.5 h-2.5 rounded-full bg-tertiary shrink-0"></span>
+<span class="truncate font-medium text-on-surface">Humana Horizons</span>
+</div>
+<span class="font-semibold text-on-surface shrink-0">24%</span>
+</div>
+<div class="flex items-center justify-between text-body-md">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="w-2.5 h-2.5 rounded-full bg-status-warning shrink-0"></span>
+<span class="truncate font-medium text-on-surface">Medicaid MMA</span>
+</div>
+<span class="font-semibold text-on-surface shrink-0">18%</span>
+</div>
+<div class="flex items-center justify-between text-body-md">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary shrink-0"></span>
+<span class="truncate font-medium text-on-surface">VA Comm. Care</span>
+</div>
+<span class="font-semibold text-on-surface shrink-0">10%</span>
+</div>
+</div>
+</div>
+</div>
+<div class="pt-space-sm bg-surface-container-low p-space-sm rounded-lg flex items-center justify-between">
+<div>
+<span class="font-label-sm text-label-sm uppercase text-outline block">Largest Remitter</span>
+<span class="font-title-sm text-title-sm font-semibold text-primary">Sunshine Health Plan ($1,718,920.56)</span>
+</div>
+<span class="material-symbols-outlined text-primary text-[20px]">corporate_fare</span>
+</div>
+</div>
+</section>
+<!-- Client-Level Revenue & Hours Ledger (Table faithfully reproducing Reference 13) -->
+<section class="w-full px-gutter-md mt-space-md">
+<div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">
+<!-- Table Header Bar & Sorting Controls -->
+<div class="p-space-md flex flex-col md:flex-row md:items-center justify-between gap-space-md bg-surface-container-low">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-on-primary shadow-sm">
+<span class="material-symbols-outlined text-[18px]">table_rows</span>
+</div>
+<div>
+<h2 class="font-title-md text-title-md text-on-surface font-bold">Client Revenue &amp; Units Utilization Ledger</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Reconciled directly against 837P batch claims and therapist payroll hours</span>
+</div>
+</div>
+<!-- Sort By Toolbar as explicitly called out in Reference 13 -->
+<div class="flex flex-wrap items-center gap-2 font-label-md text-label-md">
+<span class="font-semibold text-on-surface-variant">Sort By:</span>
+<button class="px-2.5 py-1 rounded bg-surface-container-lowest font-medium text-on-surface shadow-sm hover:bg-surface-container-high transition-colors flex items-center gap-1" id="sortClientBtn" type="button">
+<span>Client Name</span>
+<span class="material-symbols-outlined text-[14px] text-outline">unfold_more</span>
+</button>
+<button class="px-2.5 py-1 rounded bg-primary text-on-primary font-semibold shadow-sm flex items-center gap-1" id="sortUnitsBtn" type="button">
+<span>Units Billed</span>
+<span class="material-symbols-outlined text-[14px]">arrow_downward</span>
+</button>
+<button class="px-2.5 py-1 rounded bg-surface-container-lowest font-medium text-on-surface shadow-sm hover:bg-surface-container-high transition-colors flex items-center gap-1" id="sortHoursBtn" type="button">
+<span>Hours Billed</span>
+<span class="material-symbols-outlined text-[14px] text-outline">unfold_more</span>
+</button>
+<button class="px-2.5 py-1 rounded bg-surface-container-lowest font-medium text-on-surface shadow-sm hover:bg-surface-container-high transition-colors flex items-center gap-1" id="sortAmountBtn" type="button">
+<span>Amount Billed</span>
+<span class="material-symbols-outlined text-[14px] text-outline">unfold_more</span>
+</button>
+</div>
+</div>
+<!-- High-Density Clinical Financial Table -->
+<div class="w-full overflow-x-auto">
+<table class="w-full text-left font-table-data text-table-data">
+<thead>
+<tr class="bg-surface-slate text-outline font-label-sm text-label-sm uppercase tracking-wider">
+<th class="py-3 px-space-md font-semibold" scope="col">Client Legal Name &amp; ID</th>
+<th class="py-3 px-space-md font-semibold" scope="col">Primary Payer</th>
+<th class="py-3 px-space-md font-semibold text-center" scope="col">Sessions</th>
+<th class="py-3 px-space-md font-semibold text-right" scope="col">Units Billed</th>
+<th class="py-3 px-space-md font-semibold text-right" scope="col">Hours Billed</th>
+<th class="py-3 px-space-md font-semibold text-right" scope="col">Billed to Payer</th>
+<th class="py-3 px-space-md font-semibold text-right" scope="col">Paid by Insurance</th>
+<th class="py-3 px-space-md font-semibold text-center" scope="col">Collection %</th>
+<th class="py-3 px-space-md font-semibold text-right" scope="col">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y-0 text-on-surface">
+<!-- Row 1: Abagail O'Connell -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-2.5">
+<div class="w-7 h-7 rounded-full bg-surface-container-high flex items-center justify-center font-bold text-primary font-label-sm text-label-sm">AO</div>
+<div class="leading-tight">
+<span class="font-semibold text-on-surface block hover:text-primary cursor-pointer">Abagail O'Connell</span>
+<span class="font-label-sm text-label-sm text-outline">#CLI-4401 • Pediatric Habilitation</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="px-2 py-0.5 rounded font-label-sm text-label-sm bg-badge-blue-bg text-primary font-semibold">FL Medicaid LTC</span>
+</td>
+<td class="py-3.5 px-space-md text-center font-medium">122</td>
+<td class="py-3.5 px-space-md text-right font-bold text-on-surface">1,900</td>
+<td class="py-3.5 px-space-md text-right font-medium text-on-surface-variant">474.85 hrs</td>
+<td class="py-3.5 px-space-md text-right font-semibold text-on-surface">$23,180.00</td>
+<td class="py-3.5 px-space-md text-right font-bold text-tertiary">$22,484.60</td>
+<td class="py-3.5 px-space-md text-center">
+<span class="px-2 py-0.5 rounded-full font-label-sm text-label-sm bg-badge-teal-bg text-tertiary font-bold">97.0%</span>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<button class="px-2 py-1 rounded bg-surface-container-low text-primary hover:bg-primary hover:text-on-primary transition-all font-label-sm text-label-sm font-semibold flex items-center gap-1 ml-auto" type="button">
+<span class="material-symbols-outlined text-[14px]">receipt_long</span>
+<span>Statement</span>
+</button>
+</td>
+</tr>
+<!-- Row 2: Abraham D'Amore -->
+<tr class="hover:bg-surface-container-low/60 transition-colors bg-surface-container-lowest">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-2.5">
+<div class="w-7 h-7 rounded-full bg-secondary-container flex items-center justify-center font-bold text-on-secondary-container font-label-sm text-label-sm">AD</div>
+<div class="leading-tight">
+<span class="font-semibold text-on-surface block hover:text-primary cursor-pointer">Abraham D'Amore</span>
+<span class="font-label-sm text-label-sm text-outline">#CLI-2291 • Early Intervention ABA</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="px-2 py-0.5 rounded font-label-sm text-label-sm bg-surface-container-high text-on-surface-variant font-semibold">Humana Horizons</span>
+</td>
+<td class="py-3.5 px-space-md text-center font-medium">340</td>
+<td class="py-3.5 px-space-md text-right font-bold text-on-surface">5,440</td>
+<td class="py-3.5 px-space-md text-right font-medium text-on-surface-variant">1,360.00 hrs</td>
+<td class="py-3.5 px-space-md text-right font-semibold text-on-surface">$66,368.00</td>
+<td class="py-3.5 px-space-md text-right font-bold text-tertiary">$63,713.28</td>
+<td class="py-3.5 px-space-md text-center">
+<span class="px-2 py-0.5 rounded-full font-label-sm text-label-sm bg-badge-teal-bg text-tertiary font-bold">96.0%</span>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<button class="px-2 py-1 rounded bg-surface-container-low text-primary hover:bg-primary hover:text-on-primary transition-all font-label-sm text-label-sm font-semibold flex items-center gap-1 ml-auto" type="button">
+<span class="material-symbols-outlined text-[14px]">receipt_long</span>
+<span>Statement</span>
+</button>
+</td>
+</tr>
+<!-- Row 3: Adrianna Marquardt -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-2.5">
+<div class="w-7 h-7 rounded-full bg-badge-amber-bg flex items-center justify-center font-bold text-on-surface font-label-sm text-label-sm">AM</div>
+<div class="leading-tight">
+<span class="font-semibold text-on-surface block hover:text-primary cursor-pointer">Adrianna Marquardt</span>
+<span class="font-label-sm text-label-sm text-outline">#CLI-8820 • BCBA Direct 97153</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="px-2 py-0.5 rounded font-label-sm text-label-sm bg-badge-teal-bg text-tertiary font-semibold">Sunshine Health LTC</span>
+</td>
+<td class="py-3.5 px-space-md text-center font-medium">294</td>
+<td class="py-3.5 px-space-md text-right font-bold text-on-surface">4,704</td>
+<td class="py-3.5 px-space-md text-right font-medium text-on-surface-variant">1,176.00 hrs</td>
+<td class="py-3.5 px-space-md text-right font-semibold text-on-surface">$57,388.80</td>
+<td class="py-3.5 px-space-md text-right font-bold text-tertiary">$55,093.25</td>
+<td class="py-3.5 px-space-md text-center">
+<span class="px-2 py-0.5 rounded-full font-label-sm text-label-sm bg-badge-teal-bg text-tertiary font-bold">96.0%</span>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<button class="px-2 py-1 rounded bg-surface-container-low text-primary hover:bg-primary hover:text-on-primary transition-all font-label-sm text-label-sm font-semibold flex items-center gap-1 ml-auto" type="button">
+<span class="material-symbols-outlined text-[14px]">receipt_long</span>
+<span>Statement</span>
+</button>
+</td>
+</tr>
+<!-- Row 4: Ansley Grimes -->
+<tr class="hover:bg-surface-container-low/60 transition-colors bg-surface-container-lowest">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-2.5">
+<div class="w-7 h-7 rounded-full bg-badge-blue-bg flex items-center justify-center font-bold text-primary font-label-sm text-label-sm">AG</div>
+<div class="leading-tight">
+<span class="font-semibold text-on-surface block hover:text-primary cursor-pointer">Ansley Grimes</span>
+<span class="font-label-sm text-label-sm text-outline">#CLI-1029 • Intensive In-Home</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="px-2 py-0.5 rounded font-label-sm text-label-sm bg-primary-fixed text-on-primary-fixed font-semibold">Simply Healthcare</span>
+</td>
+<td class="py-3.5 px-space-md text-center font-medium">18</td>
+<td class="py-3.5 px-space-md text-right font-bold text-on-surface">266</td>
+<td class="py-3.5 px-space-md text-right font-medium text-on-surface-variant">66.50 hrs</td>
+<td class="py-3.5 px-space-md text-right font-semibold text-on-surface">$3,245.20</td>
+<td class="py-3.5 px-space-md text-right font-bold text-tertiary">$3,245.20</td>
+<td class="py-3.5 px-space-md text-center">
+<span class="px-2 py-0.5 rounded-full font-label-sm text-label-sm bg-badge-teal-bg text-tertiary font-bold">100.0%</span>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<button class="px-2 py-1 rounded bg-surface-container-low text-primary hover:bg-primary hover:text-on-primary transition-all font-label-sm text-label-sm font-semibold flex items-center gap-1 ml-auto" type="button">
+<span class="material-symbols-outlined text-[14px]">receipt_long</span>
+<span>Statement</span>
+</button>
+</td>
+</tr>
+<!-- Row 5: Ava Gaylord -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-2.5">
+<div class="w-7 h-7 rounded-full bg-surface-container-high flex items-center justify-center font-bold text-secondary font-label-sm text-label-sm">AG</div>
+<div class="leading-tight">
+<span class="font-semibold text-on-surface block hover:text-primary cursor-pointer">Ava Gaylord</span>
+<span class="font-label-sm text-label-sm text-outline">#CLI-9941 • Behavioral Protocol</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="px-2 py-0.5 rounded font-label-sm text-label-sm bg-badge-teal-bg text-tertiary font-semibold">Sunshine Health LTC</span>
+</td>
+<td class="py-3.5 px-space-md text-center font-medium">230</td>
+<td class="py-3.5 px-space-md text-right font-bold text-on-surface">3,671</td>
+<td class="py-3.5 px-space-md text-right font-medium text-on-surface-variant">917.75 hrs</td>
+<td class="py-3.5 px-space-md text-right font-semibold text-on-surface">$44,786.20</td>
+<td class="py-3.5 px-space-md text-right font-bold text-tertiary">$43,442.61</td>
+<td class="py-3.5 px-space-md text-center">
+<span class="px-2 py-0.5 rounded-full font-label-sm text-label-sm bg-badge-teal-bg text-tertiary font-bold">97.0%</span>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<button class="px-2 py-1 rounded bg-surface-container-low text-primary hover:bg-primary hover:text-on-primary transition-all font-label-sm text-label-sm font-semibold flex items-center gap-1 ml-auto" type="button">
+<span class="material-symbols-outlined text-[14px]">receipt_long</span>
+<span>Statement</span>
+</button>
+</td>
+</tr>
+<!-- Row 6: Avis Bartell -->
+<tr class="hover:bg-surface-container-low/60 transition-colors bg-surface-container-lowest">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-2.5">
+<div class="w-7 h-7 rounded-full bg-badge-teal-bg flex items-center justify-center font-bold text-tertiary font-label-sm text-label-sm">AB</div>
+<div class="leading-tight">
+<span class="font-semibold text-on-surface block hover:text-primary cursor-pointer">Avis Bartell</span>
+<span class="font-label-sm text-label-sm text-outline">#CLI-3301 • Severe Behaviors / RBT</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="px-2 py-0.5 rounded font-label-sm text-label-sm bg-badge-blue-bg text-primary font-semibold">FL Medicaid LTC</span>
+</td>
+<td class="py-3.5 px-space-md text-center font-medium">431</td>
+<td class="py-3.5 px-space-md text-right font-bold text-on-surface">6,891</td>
+<td class="py-3.5 px-space-md text-right font-medium text-on-surface-variant">1,722.75 hrs</td>
+<td class="py-3.5 px-space-md text-right font-semibold text-on-surface">$84,070.20</td>
+<td class="py-3.5 px-space-md text-right font-bold text-tertiary">$81,548.09</td>
+<td class="py-3.5 px-space-md text-center">
+<span class="px-2 py-0.5 rounded-full font-label-sm text-label-sm bg-badge-teal-bg text-tertiary font-bold">97.0%</span>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<button class="px-2 py-1 rounded bg-surface-container-low text-primary hover:bg-primary hover:text-on-primary transition-all font-label-sm text-label-sm font-semibold flex items-center gap-1 ml-auto" type="button">
+<span class="material-symbols-outlined text-[14px]">receipt_long</span>
+<span>Statement</span>
+</button>
+</td>
+</tr>
+<!-- Row 7: Ben Okuneva -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-2.5">
+<div class="w-7 h-7 rounded-full bg-secondary-container flex items-center justify-center font-bold text-on-secondary-container font-label-sm text-label-sm">BO</div>
+<div class="leading-tight">
+<span class="font-semibold text-on-surface block hover:text-primary cursor-pointer">Ben Okuneva</span>
+<span class="font-label-sm text-label-sm text-outline">#CLI-6612 • Social Skills Group + 1:1</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="px-2 py-0.5 rounded font-label-sm text-label-sm bg-surface-container-high text-on-surface-variant font-semibold">Humana Horizons</span>
+</td>
+<td class="py-3.5 px-space-md text-center font-medium">412</td>
+<td class="py-3.5 px-space-md text-right font-bold text-on-surface">6,588</td>
+<td class="py-3.5 px-space-md text-right font-medium text-on-surface-variant">1,647.00 hrs</td>
+<td class="py-3.5 px-space-md text-right font-semibold text-on-surface">$80,373.60</td>
+<td class="py-3.5 px-space-md text-right font-bold text-tertiary">$77,962.39</td>
+<td class="py-3.5 px-space-md text-center">
+<span class="px-2 py-0.5 rounded-full font-label-sm text-label-sm bg-badge-teal-bg text-tertiary font-bold">97.0%</span>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<button class="px-2 py-1 rounded bg-surface-container-low text-primary hover:bg-primary hover:text-on-primary transition-all font-label-sm text-label-sm font-semibold flex items-center gap-1 ml-auto" type="button">
+<span class="material-symbols-outlined text-[14px]">receipt_long</span>
+<span>Statement</span>
+</button>
+</td>
+</tr>
+<!-- Row 8: Bennett Langosh -->
+<tr class="hover:bg-surface-container-low/60 transition-colors bg-surface-container-lowest">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-2.5">
+<div class="w-7 h-7 rounded-full bg-badge-amber-bg flex items-center justify-center font-bold text-on-surface font-label-sm text-label-sm">BL</div>
+<div class="leading-tight">
+<span class="font-semibold text-on-surface block hover:text-primary cursor-pointer">Bennett Langosh</span>
+<span class="font-label-sm text-label-sm text-outline">#CLI-7721 • Feeding Assessment</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="px-2 py-0.5 rounded font-label-sm text-label-sm bg-badge-teal-bg text-tertiary font-semibold">Sunshine Health LTC</span>
+</td>
+<td class="py-3.5 px-space-md text-center font-medium">140</td>
+<td class="py-3.5 px-space-md text-right font-bold text-on-surface">2,240</td>
+<td class="py-3.5 px-space-md text-right font-medium text-on-surface-variant">560.00 hrs</td>
+<td class="py-3.5 px-space-md text-right font-semibold text-on-surface">$27,328.00</td>
+<td class="py-3.5 px-space-md text-right font-bold text-tertiary">$26,781.44</td>
+<td class="py-3.5 px-space-md text-center">
+<span class="px-2 py-0.5 rounded-full font-label-sm text-label-sm bg-badge-teal-bg text-tertiary font-bold">98.0%</span>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<button class="px-2 py-1 rounded bg-surface-container-low text-primary hover:bg-primary hover:text-on-primary transition-all font-label-sm text-label-sm font-semibold flex items-center gap-1 ml-auto" type="button">
+<span class="material-symbols-outlined text-[14px]">receipt_long</span>
+<span>Statement</span>
+</button>
+</td>
+</tr>
+<!-- Row 9: Bethel Leannon -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-2.5">
+<div class="w-7 h-7 rounded-full bg-primary-fixed flex items-center justify-center font-bold text-on-primary-fixed font-label-sm text-label-sm">BL</div>
+<div class="leading-tight">
+<span class="font-semibold text-on-surface block hover:text-primary cursor-pointer">Bethel Leannon</span>
+<span class="font-label-sm text-label-sm text-outline">#CLI-5509 • School Transit &amp; Clinic</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="px-2 py-0.5 rounded font-label-sm text-label-sm bg-badge-blue-bg text-primary font-semibold">FL Medicaid LTC</span>
+</td>
+<td class="py-3.5 px-space-md text-center font-medium">428</td>
+<td class="py-3.5 px-space-md text-right font-bold text-on-surface">6,845</td>
+<td class="py-3.5 px-space-md text-right font-medium text-on-surface-variant">1,711.25 hrs</td>
+<td class="py-3.5 px-space-md text-right font-semibold text-on-surface">$83,509.00</td>
+<td class="py-3.5 px-space-md text-right font-bold text-tertiary">$80,168.64</td>
+<td class="py-3.5 px-space-md text-center">
+<span class="px-2 py-0.5 rounded-full font-label-sm text-label-sm bg-badge-teal-bg text-tertiary font-bold">96.0%</span>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<button class="px-2 py-1 rounded bg-surface-container-low text-primary hover:bg-primary hover:text-on-primary transition-all font-label-sm text-label-sm font-semibold flex items-center gap-1 ml-auto" type="button">
+<span class="material-symbols-outlined text-[14px]">receipt_long</span>
+<span>Statement</span>
+</button>
+</td>
+</tr>
+<!-- Row 10: Blake Reilly -->
+<tr class="hover:bg-surface-container-low/60 transition-colors bg-surface-container-lowest">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-2.5">
+<div class="w-7 h-7 rounded-full bg-badge-teal-bg flex items-center justify-center font-bold text-tertiary font-label-sm text-label-sm">BR</div>
+<div class="leading-tight">
+<span class="font-semibold text-on-surface block hover:text-primary cursor-pointer">Blake Reilly</span>
+<span class="font-label-sm text-label-sm text-outline">#CLI-1182 • Caregiver Guidance 97156</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="px-2 py-0.5 rounded font-label-sm text-label-sm bg-primary-fixed text-on-primary-fixed font-semibold">Simply Healthcare</span>
+</td>
+<td class="py-3.5 px-space-md text-center font-medium">24</td>
+<td class="py-3.5 px-space-md text-right font-bold text-on-surface">380</td>
+<td class="py-3.5 px-space-md text-right font-medium text-on-surface-variant">95.00 hrs</td>
+<td class="py-3.5 px-space-md text-right font-semibold text-on-surface">$4,636.00</td>
+<td class="py-3.5 px-space-md text-right font-bold text-tertiary">$4,636.00</td>
+<td class="py-3.5 px-space-md text-center">
+<span class="px-2 py-0.5 rounded-full font-label-sm text-label-sm bg-badge-teal-bg text-tertiary font-bold">100.0%</span>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<button class="px-2 py-1 rounded bg-surface-container-low text-primary hover:bg-primary hover:text-on-primary transition-all font-label-sm text-label-sm font-semibold flex items-center gap-1 ml-auto" type="button">
+<span class="material-symbols-outlined text-[14px]">receipt_long</span>
+<span>Statement</span>
+</button>
+</td>
+</tr>
+<!-- Row 11: Burnice Kohler -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-2.5">
+<div class="w-7 h-7 rounded-full bg-surface-container-high flex items-center justify-center font-bold text-secondary font-label-sm text-label-sm">BK</div>
+<div class="leading-tight">
+<span class="font-semibold text-on-surface block hover:text-primary cursor-pointer">Burnice Kohler</span>
+<span class="font-label-sm text-label-sm text-outline">#CLI-4490 • Adaptive Behavior Tech</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="px-2 py-0.5 rounded font-label-sm text-label-sm bg-badge-teal-bg text-tertiary font-semibold">Sunshine Health LTC</span>
+</td>
+<td class="py-3.5 px-space-md text-center font-medium">336</td>
+<td class="py-3.5 px-space-md text-right font-bold text-on-surface">5,384</td>
+<td class="py-3.5 px-space-md text-right font-medium text-on-surface-variant">1,345.93 hrs</td>
+<td class="py-3.5 px-space-md text-right font-semibold text-on-surface">$65,684.80</td>
+<td class="py-3.5 px-space-md text-right font-bold text-tertiary">$63,714.26</td>
+<td class="py-3.5 px-space-md text-center">
+<span class="px-2 py-0.5 rounded-full font-label-sm text-label-sm bg-badge-teal-bg text-tertiary font-bold">97.0%</span>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<button class="px-2 py-1 rounded bg-surface-container-low text-primary hover:bg-primary hover:text-on-primary transition-all font-label-sm text-label-sm font-semibold flex items-center gap-1 ml-auto" type="button">
+<span class="material-symbols-outlined text-[14px]">receipt_long</span>
+<span>Statement</span>
+</button>
+</td>
+</tr>
+<!-- Row 12: Cara Hauck -->
+<tr class="hover:bg-surface-container-low/60 transition-colors bg-surface-container-lowest">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-2.5">
+<div class="w-7 h-7 rounded-full bg-secondary-container flex items-center justify-center font-bold text-on-secondary-container font-label-sm text-label-sm">CH</div>
+<div class="leading-tight">
+<span class="font-semibold text-on-surface block hover:text-primary cursor-pointer">Cara Hauck</span>
+<span class="font-label-sm text-label-sm text-outline">#CLI-8833 • Comprehensive Clinic + EVV</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="px-2 py-0.5 rounded font-label-sm text-label-sm bg-surface-container-high text-on-surface-variant font-semibold">Humana Horizons</span>
+</td>
+<td class="py-3.5 px-space-md text-center font-medium">530</td>
+<td class="py-3.5 px-space-md text-right font-bold text-on-surface">8,488</td>
+<td class="py-3.5 px-space-md text-right font-medium text-on-surface-variant">2,122.00 hrs</td>
+<td class="py-3.5 px-space-md text-right font-semibold text-on-surface">$103,553.60</td>
+<td class="py-3.5 px-space-md text-right font-bold text-tertiary">$99,411.45</td>
+<td class="py-3.5 px-space-md text-center">
+<span class="px-2 py-0.5 rounded-full font-label-sm text-label-sm bg-badge-teal-bg text-tertiary font-bold">96.0%</span>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<button class="px-2 py-1 rounded bg-surface-container-low text-primary hover:bg-primary hover:text-on-primary transition-all font-label-sm text-label-sm font-semibold flex items-center gap-1 ml-auto" type="button">
+<span class="material-symbols-outlined text-[14px]">receipt_long</span>
+<span>Statement</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination & Ledger Export Sub-footer -->
+<div class="p-space-md bg-surface-slate flex flex-col sm:flex-row sm:items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-sm font-label-md text-label-md text-on-surface-variant">
+<span>Showing <strong class="text-on-surface">1 - 12</strong> of <strong class="text-on-surface">148</strong> active clients</span>
+<span class="w-1 h-1 rounded-full bg-outline"></span>
+<span>Ledger Hash: <code class="font-mono text-outline font-normal">837P-FL-2024-Q3-REV</code></span>
+</div>
+<div class="flex items-center gap-space-sm">
+<div class="flex items-center gap-1">
+<button class="w-8 h-8 rounded bg-surface-container-lowest text-outline hover:text-on-surface flex items-center justify-center transition-colors shadow-sm cursor-not-allowed opacity-50" type="button">
+<span class="material-symbols-outlined text-[16px]">chevron_left</span>
+</button>
+<button class="w-8 h-8 rounded bg-primary text-on-primary font-bold text-label-sm flex items-center justify-center shadow-sm" type="button">1</button>
+<button class="w-8 h-8 rounded bg-surface-container-lowest text-on-surface font-semibold text-label-sm hover:bg-surface-container flex items-center justify-center transition-colors shadow-sm" type="button">2</button>
+<button class="w-8 h-8 rounded bg-surface-container-lowest text-on-surface font-semibold text-label-sm hover:bg-surface-container flex items-center justify-center transition-colors shadow-sm" type="button">3</button>
+<span class="px-1 text-outline">...</span>
+<button class="w-8 h-8 rounded bg-surface-container-lowest text-on-surface font-semibold text-label-sm hover:bg-surface-container flex items-center justify-center transition-colors shadow-sm" type="button">13</button>
+<button class="w-8 h-8 rounded bg-surface-container-lowest text-on-surface hover:text-primary flex items-center justify-center transition-colors shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</div>
+<div class="flex items-center gap-1 ml-space-sm">
+<button class="px-space-sm py-1.5 rounded bg-surface-container-lowest text-on-surface font-label-md text-label-md font-semibold hover:bg-surface-container transition-colors shadow-sm flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[16px] text-tertiary">description</span>
+<span>Export CSV</span>
+</button>
+<button class="px-space-sm py-1.5 rounded bg-surface-container-lowest text-on-surface font-label-md text-label-md font-semibold hover:bg-surface-container transition-colors shadow-sm flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[16px] text-error">picture_as_pdf</span>
+<span>Export PDF Summary</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Interactive Slide-over Filter Drawer (Hidden by default, triggered by Filters button) -->
+<div class="fixed inset-0 bg-sidebar-surface/40 backdrop-blur-sm z-50 transition-opacity duration-300 opacity-0 pointer-events-none" id="filterDrawerOverlay">
+<div class="fixed right-0 top-0 bottom-0 w-full max-w-md bg-surface-clinical shadow-2xl flex flex-col justify-between transition-transform duration-300 translate-x-full" id="filterDrawerPanel">
+<!-- Drawer Header -->
+<div class="p-space-md bg-surface-container-low flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-primary text-on-primary flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[18px]">filter_alt</span>
+</div>
+<div>
+<h3 class="font-title-md text-title-md text-on-surface font-bold">Ledger Filter Criteria</h3>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Adjust fiscal range &amp; payer parameters</span>
+</div>
+</div>
+<button class="w-7 h-7 rounded flex items-center justify-center text-outline hover:text-on-surface hover:bg-surface-container transition-colors" id="closeFilterDrawerBtn" type="button">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<!-- Drawer Body Form -->
+<div class="flex-1 overflow-y-auto p-space-md flex flex-col gap-space-md">
+<div>
+<label class="font-label-sm text-label-sm font-semibold uppercase tracking-wider text-outline block mb-1">Fiscal Date Window</label>
+<select class="w-full h-10 px-3 bg-surface-clinical rounded-lg text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/20">
+<option selected="">Year-to-Date (YTD 2024)</option>
+<option>Last Quarter (Q2 2024)</option>
+<option>Last 30 Days</option>
+<option>Previous Fiscal Year (2023)</option>
+<option>Custom Date Range</option>
+</select>
+</div>
+<div>
+<label class="font-label-sm text-label-sm font-semibold uppercase tracking-wider text-outline block mb-1">Payer Network Inclusion</label>
+<div class="flex flex-col gap-2 mt-1">
+<label class="flex items-center gap-2 p-2 rounded bg-surface-slate cursor-pointer">
+<input checked="" class="rounded text-primary focus:ring-primary/20" type="checkbox">
+<span class="font-body-md text-body-md text-on-surface">Sunshine Health LTC (Medicaid Managed)</span>
+</label>
+<label class="flex items-center gap-2 p-2 rounded bg-surface-slate cursor-pointer">
+<input checked="" class="rounded text-primary focus:ring-primary/20" type="checkbox">
+<span class="font-body-md text-body-md text-on-surface">Humana Healthy Horizons</span>
+</label>
+<label class="flex items-center gap-2 p-2 rounded bg-surface-slate cursor-pointer">
+<input checked="" class="rounded text-primary focus:ring-primary/20" type="checkbox">
+<span class="font-body-md text-body-md text-on-surface">Florida Medicaid MMA Direct Fee-For-Service</span>
+</label>
+<label class="flex items-center gap-2 p-2 rounded bg-surface-slate cursor-pointer">
+<input checked="" class="rounded text-primary focus:ring-primary/20" type="checkbox">
+<span class="font-body-md text-body-md text-on-surface">Simply Healthcare Plans</span>
+</label>
+<label class="flex items-center gap-2 p-2 rounded bg-surface-slate cursor-pointer">
+<input class="rounded text-primary focus:ring-primary/20" type="checkbox">
+<span class="font-body-md text-body-md text-on-surface">Private Commercial Insurance (Aetna, Cigna)</span>
+</label>
+</div>
+</div>
+<div>
+<label class="font-label-sm text-label-sm font-semibold uppercase tracking-wider text-outline block mb-1">Billing Reconciliation Status</label>
+<div class="grid grid-cols-2 gap-2 mt-1">
+<label class="flex items-center gap-1.5 p-2 rounded bg-badge-teal-bg/60 cursor-pointer text-tertiary font-label-md text-label-md font-semibold">
+<input checked="" class="text-tertiary" type="checkbox">
+<span>Paid &gt; 95%</span>
+</label>
+<label class="flex items-center gap-1.5 p-2 rounded bg-badge-amber-bg/60 cursor-pointer text-status-warning font-label-md text-label-md font-semibold">
+<input checked="" class="text-status-warning" type="checkbox">
+<span>Under-remitted</span>
+</label>
+</div>
+</div>
+<div>
+<label class="font-label-sm text-label-sm font-semibold uppercase tracking-wider text-outline block mb-1">CPT Code Focus</label>
+<div class="flex flex-wrap gap-1.5">
+<span class="px-2 py-1 rounded bg-surface-container font-label-sm text-label-sm font-semibold text-on-surface cursor-pointer hover:bg-primary hover:text-on-primary">97151 (Assessment)</span>
+<span class="px-2 py-1 rounded bg-primary text-on-primary font-label-sm text-label-sm font-semibold cursor-pointer">97153 (Direct Tech)</span>
+<span class="px-2 py-1 rounded bg-primary text-on-primary font-label-sm text-label-sm font-semibold cursor-pointer">97155 (Direction)</span>
+<span class="px-2 py-1 rounded bg-surface-container font-label-sm text-label-sm font-semibold text-on-surface cursor-pointer hover:bg-primary hover:text-on-primary">97156 (Family Guidance)</span>
+</div>
+</div>
+</div>
+<!-- Drawer Footer Actions -->
+<div class="p-space-md bg-surface-container-low flex items-center justify-between gap-space-sm">
+<button class="px-space-md py-2 rounded-lg bg-surface-container text-on-surface font-title-sm text-title-sm font-medium hover:bg-surface-container-high transition-colors" id="resetFilterBtn" type="button">
+          Reset Defaults
+        </button>
+<button class="px-space-lg py-2 rounded-lg bg-primary text-on-primary font-title-sm text-title-sm font-semibold hover:bg-surface-tint transition-all shadow-sm" id="applyFilterBtn" type="button">
+          Apply Filter Matrix
+        </button>
+</div>
+</div>
+</div>
+</div>
+<script>
+  // Simple Drawer Micro-interaction
+  const filterBtn = document.getElementById('filterToggleBtn');
+  const overlay = document.getElementById('filterDrawerOverlay');
+  const panel = document.getElementById('filterDrawerPanel');
+  const closeBtn = document.getElementById('closeFilterDrawerBtn');
+  const applyBtn = document.getElementById('applyFilterBtn');
+  const resetBtn = document.getElementById('resetFilterBtn');
+
+  function openDrawer() {
+    overlay.classList.remove('opacity-0', 'pointer-events-none');
+    panel.classList.remove('translate-x-full');
+  }
+
+  function closeDrawer() {
+    overlay.classList.add('opacity-0', 'pointer-events-none');
+    panel.classList.add('translate-x-full');
+  }
+
+  if (filterBtn) filterBtn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (applyBtn) applyBtn.addEventListener('click', closeDrawer);
+  if (resetBtn) resetBtn.addEventListener('click', closeDrawer);
+
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) {
+      closeDrawer();
+    }
+  });
+
+  // Sort button toggle simulation
+  const sortButtons = [
+    document.getElementById('sortClientBtn'),
+    document.getElementById('sortUnitsBtn'),
+    document.getElementById('sortHoursBtn'),
+    document.getElementById('sortAmountBtn')
+  ];
+
+  sortButtons.forEach(btn => {
+    if (btn) {
+      btn.addEventListener('click', () => {
+        sortButtons.forEach(b => {
+          if (b) {
+            b.classList.remove('bg-primary', 'text-on-primary');
+            b.classList.add('bg-surface-container-lowest', 'text-on-surface');
+          }
+        });
+        btn.classList.add('bg-primary', 'text-on-primary');
+        btn.classList.remove('bg-surface-container-lowest', 'text-on-surface');
+      });
+    }
+  });
+</script></main></div>
+
+</body></html>

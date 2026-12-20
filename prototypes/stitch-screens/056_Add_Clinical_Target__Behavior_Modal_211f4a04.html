@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Rubik:wght@500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"surface-slate":"#F8FAFC","surface-container-lowest":"#ffffff","on-primary":"#ffffff","secondary-fixed":"#d6e3ff","surface-container-high":"#dce9ff","inverse-primary":"#abc7ff","outline":"#717786","on-tertiary-fixed":"#002113","on-error":"#ffffff","primary-fixed":"#d7e3ff","badge-amber-bg":"#FEF3C7","on-primary-fixed-variant":"#00458f","border-strong":"#CBD5E1","surface-container-highest":"#d3e4fe","status-warning":"#F59E0B","surface-tint":"#005cbb","on-primary-container":"#fefcff","on-surface-variant":"#414754","status-alert":"#EF4444","primary-container":"#0072e4","on-background":"#0b1c30","inverse-surface":"#213145","surface-bright":"#f8f9ff","on-tertiary-container":"#f5fff6","surface-container":"#e5eeff","border-subtle":"#E2E8F0","badge-red-bg":"#FEE2E2","error-container":"#ffdad6","error":"#ba1a1a","on-surface":"#0b1c30","on-tertiary-fixed-variant":"#005236","sidebar-surface":"#0F172A","tertiary":"#006947","badge-blue-bg":"#E8F2FD","background":"#f8f9ff","outline-variant":"#c1c6d7","on-secondary-fixed":"#001b3d","surface-dim":"#cbdbf5","on-secondary":"#ffffff","on-primary-fixed":"#001b3f","badge-teal-bg":"#E6FBF5","sidebar-navy":"#1E293B","surface":"#f8f9ff","secondary-fixed-dim":"#a9c7ff","status-info":"#0080FF","surface-variant":"#d3e4fe","on-secondary-container":"#345383","tertiary-container":"#00855b","on-error-container":"#93000a","primary-fixed-dim":"#abc7ff","secondary":"#405f90","secondary-container":"#a9c7ff","status-success":"#10B981","inverse-on-surface":"#eaf1ff","on-secondary-fixed-variant":"#274777","tertiary-fixed":"#6ffbbe","surface-clinical":"#FFFFFF","on-tertiary":"#ffffff","primary":"#005ab6","tertiary-fixed-dim":"#4edea3","surface-muted":"#F1F5F9","surface-container-low":"#eff4ff"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"margin-lg":"2rem","space-xl":"2rem","space-2xl":"3rem","margin":"1rem","gutter":"1rem","space-sm":"0.5rem","space-md":"1rem","gutter-md":"1.5rem","margin-md":"1.5rem","space-xs":"0.25rem","space-lg":"1.5rem"},"fontFamily":{"metric-display":["Rubik"],"headline-xl":["Rubik"],"label-sm":["Inter"],"body-md":["Inter"],"body-lg":["Inter"],"headline-lg-mobile":["Rubik"],"label-md":["Inter"],"headline-md":["Rubik"],"headline-lg":["Rubik"],"title-sm":["Inter"],"headline-xl-mobile":["Rubik"],"metric-display-sm":["Rubik"],"title-md":["Inter"],"table-data":["Inter"]},"fontSize":{"metric-display":["36px",{"lineHeight":"44px","letterSpacing":"-0.02em","fontWeight":"600"}],"headline-xl":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"600"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"600"}],"body-md":["13px",{"lineHeight":"20px","fontWeight":"400"}],"body-lg":["15px",{"lineHeight":"22px","fontWeight":"400"}],"headline-lg-mobile":["20px",{"lineHeight":"28px","fontWeight":"600"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"500"}],"headline-md":["18px",{"lineHeight":"24px","fontWeight":"500"}],"headline-lg":["24px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"600"}],"title-sm":["14px",{"lineHeight":"20px","fontWeight":"600"}],"headline-xl-mobile":["26px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"600"}],"metric-display-sm":["28px",{"lineHeight":"34px","fontWeight":"600"}],"title-md":["16px",{"lineHeight":"24px","fontWeight":"600"}],"table-data":["13px",{"lineHeight":"18px","fontWeight":"400"}]}}}};</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-screen w-72 bg-[#0b1329] text-slate-200 z-50 flex flex-col justify-between select-none shadow-[4px_0_24px_rgba(11,19,41,0.25)]"><div class="flex flex-col flex-1 min-h-0"><div class="p-space-md border-b border-slate-800/80"><div class="flex items-center gap-space-sm mb-space-xs"><div class="w-8 h-8 rounded-lg bg-status-info flex items-center justify-center text-on-primary font-headline-md font-bold tracking-tight shadow-md">C</div><div class="flex flex-col"><div class="flex items-center gap-1.5"><span class="font-headline-md text-headline-md text-white tracking-tight font-bold">CareOS</span><span class="px-1.5 py-0.5 rounded bg-blue-500/20 text-status-info text-[9px] font-bold tracking-widest uppercase border border-blue-400/30">Agency Edition</span></div></div></div><div class="mt-space-sm px-space-sm py-1.5 rounded-lg bg-slate-900/90 border border-slate-800 hover:border-slate-700 transition-colors cursor-pointer"><div class="flex items-center justify-between"><div class="min-w-0 pr-1"><p class="text-xs font-semibold text-white truncate">Arriaga Care Partners - Miami</p><p class="text-[10px] text-slate-400 tracking-wider font-mono">AHCA #29999482</p></div><span class="material-symbols-outlined text-slate-400 text-[18px]">unfold_more</span></div></div></div><nav class="flex-1 overflow-y-auto px-space-sm py-space-sm space-y-1" data-active-classes="bg-status-info text-white font-semibold shadow-sm"><a class="group flex items-center justify-between px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800/80 hover:text-white transition-all font-body-md text-body-md" data-path="dashboard" href="#"><div class="flex items-center gap-space-sm min-w-0"><span class="material-symbols-outlined text-[20px] text-slate-400 group-hover:text-white transition-colors">grid_view</span><span class="truncate">Dashboard</span></div><span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-status-alert/20 text-status-alert border border-status-alert/30">3 Alerts</span></a><a class="group flex items-center justify-between px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800/80 hover:text-white transition-all font-body-md text-body-md" data-path="shift-dispatch-and-schedule" href="#"><div class="flex items-center gap-space-sm min-w-0"><span class="material-symbols-outlined text-[20px] text-slate-400 group-hover:text-white transition-colors">calendar_month</span><span class="truncate">Shift Dispatch &amp; Schedule</span></div><span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/15 text-sky-400">18 Visits</span></a><a aria-current="page" class="group flex items-center justify-between px-3 py-2 rounded-lg transition-all bg-status-info text-white font-semibold shadow-sm" data-path="client-dossiers" href="#"><div class="flex items-center gap-space-sm min-w-0"><span class="material-symbols-outlined text-[20px] text-slate-400 group-hover:text-white transition-colors">folder_shared</span><span class="truncate">Client Dossiers</span></div></a><a class="group flex items-center justify-between px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800/80 hover:text-white transition-all font-body-md text-body-md" data-path="caregiver-and-staff" href="#"><div class="flex items-center gap-space-sm min-w-0"><span class="material-symbols-outlined text-[20px] text-slate-400 group-hover:text-white transition-colors">badge</span><span class="truncate">Caregiver &amp; Staff</span></div><span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/20 text-status-warning border border-amber-500/30">2 Expiring</span></a><a class="group flex items-center justify-between px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800/80 hover:text-white transition-all font-body-md text-body-md" data-path="billing-and-evv-claims" href="#"><div class="flex items-center gap-space-sm min-w-0"><span class="material-symbols-outlined text-[20px] text-slate-400 group-hover:text-white transition-colors">payments</span><span class="truncate">Billing &amp; EVV Claims</span></div><span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-status-success font-mono">$42.8k</span></a><a class="group flex items-center justify-between px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800/80 hover:text-white transition-all font-body-md text-body-md" data-path="protocols-and-care-libraries" href="#"><div class="flex items-center gap-space-sm min-w-0"><span class="material-symbols-outlined text-[20px] text-slate-400 group-hover:text-white transition-colors">medical_services</span><span class="truncate">Protocols &amp; Care Libraries</span></div><span class="px-1.5 py-0.5 rounded text-[9px] font-medium bg-slate-800 text-slate-400 border border-slate-700">AHCA/State</span></a><a class="group flex items-center justify-between px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800/80 hover:text-white transition-all font-body-md text-body-md" data-path="prior-authorizations" href="#"><div class="flex items-center gap-space-sm min-w-0"><span class="material-symbols-outlined text-[20px] text-slate-400 group-hover:text-white transition-colors">verified_user</span><span class="truncate">Prior Authorizations</span></div><span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/20 text-status-warning">4 Renewals</span></a><a class="group flex items-center justify-between px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800/80 hover:text-white transition-all font-body-md text-body-md" data-path="quality-assurance-and-forms" href="#"><div class="flex items-center gap-space-sm min-w-0"><span class="material-symbols-outlined text-[20px] text-slate-400 group-hover:text-white transition-colors">fact_check</span><span class="truncate">Quality Assurance &amp; Forms</span></div></a><a class="group flex items-center justify-between px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800/80 hover:text-white transition-all font-body-md text-body-md" data-path="agency-settings" href="#"><div class="flex items-center gap-space-sm min-w-0"><span class="material-symbols-outlined text-[20px] text-slate-400 group-hover:text-white transition-colors">settings</span><span class="truncate">Agency Settings</span></div></a></nav></div><div class="p-space-sm border-t border-slate-800/80 bg-slate-950/40"><div class="flex items-center gap-space-sm p-2 rounded-lg bg-slate-900/80 border border-slate-800"><div class="relative flex-shrink-0"><div class="w-9 h-9 rounded-full bg-slate-700 flex items-center justify-center font-title-sm font-semibold text-white">ER</div><span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-status-success ring-2 ring-slate-900"></span></div><div class="min-w-0 flex-1"><p class="text-xs font-semibold text-white truncate">Dr. Elena Rostova</p><p class="text-[10px] text-slate-400 truncate">Clinical Operations Director</p></div><button class="text-slate-400 hover:text-white transition-colors p-1" type="button"><span class="material-symbols-outlined text-[18px]">more_vert</span></button></div></div></aside><div class="pl-72 min-h-screen bg-surface"><header class="fixed top-0 left-72 right-0 h-14 bg-surface-clinical/95 backdrop-blur-md z-40 border-b border-border-subtle flex items-center justify-between px-gutter-md shadow-[0_1px_3px_rgba(15,23,42,0.04)]"><div class="flex items-center gap-space-md flex-1 max-w-xl"><div class="relative w-full"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span><input class="w-full h-9 pl-9 pr-4 rounded-lg bg-surface-slate border border-border-strong text-body-md font-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-status-info focus:ring-2 focus:ring-status-info/20 transition-all" placeholder="Search clients, targets, behaviors, competencies... [Cmd+K]" type="text"/></div></div><div class="flex items-center gap-space-sm"><div class="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-badge-teal-bg text-tertiary border border-tertiary-fixed font-label-md text-label-md"><span class="w-1.5 h-1.5 rounded-full bg-status-success animate-pulse"></span><span>EVV Aggregator: Synced 2m ago</span></div><div class="hidden lg:flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-slate text-on-surface-variant border border-border-subtle font-label-sm text-label-sm uppercase tracking-wider"><span class="material-symbols-outlined text-[14px] text-status-info">verified</span><span>FL AHCA 59A-8</span></div><button class="h-9 px-3.5 rounded-lg bg-status-info hover:bg-primary text-white font-title-sm text-title-sm flex items-center gap-1.5 shadow-sm transition-colors" type="button"><span class="material-symbols-outlined text-[18px]">add</span><span>New Clinical Target</span></button><button class="relative p-2 rounded-lg text-on-surface-variant hover:bg-surface-muted hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-1 right-1 w-4 h-4 rounded-full bg-status-alert text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-surface-clinical">5</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="w-full pt-14 px-gutter-md pb-space-2xl bg-surface"><div class="flex flex-col w-full relative">
+<!-- BACKGROUND CLIENT DOSSIER VIEW (Context layer under modal) -->
+<div class="w-full flex flex-col gap-space-lg select-none opacity-40 blur-[1.5px] pointer-events-none transition-all duration-300">
+<!-- Client Dossier Header Strip -->
+<div class="bg-surface-clinical rounded-xl p-space-md shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-md">
+<div class="w-16 h-16 rounded-xl bg-badge-blue-bg flex items-center justify-center text-primary font-headline-lg font-bold">
+          AR
+        </div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-headline-lg text-headline-lg text-on-surface">Amelia Rampling</span>
+<span class="px-2 py-0.5 rounded-full text-label-sm font-label-sm bg-badge-teal-bg text-tertiary">Active • Auth Approved</span>
+<span class="px-2 py-0.5 rounded-full text-label-sm font-label-sm bg-surface-muted text-on-surface-variant font-mono">ID: FL-MED-449102</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">DOB: 08/14/2018 (6 yrs) • Primary Payer: Sunshine State Health Medicaid • BCBA: Miriam Ortiz, M.S., BCBA, LBA</p>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="px-3 py-1.5 rounded-lg bg-surface-muted text-on-surface font-title-sm text-title-sm">Export Treatment Plan</button>
+<button class="px-3.5 py-1.5 rounded-lg bg-status-info text-white font-title-sm text-title-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[18px]">add</span> Add Target
+        </button>
+</div>
+</div>
+<!-- Background Summary Metrics & Protocol Tabs -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-space-md">
+<div class="bg-surface-clinical rounded-xl p-space-md shadow-sm">
+<div class="flex items-center justify-between text-on-surface-variant font-label-md text-label-md">
+<span>Acquisition Mastery Rate</span>
+<span class="material-symbols-outlined text-status-success text-[18px]">trending_up</span>
+</div>
+<div class="font-metric-display text-metric-display text-on-surface mt-1">78.4%</div>
+<p class="font-label-sm text-label-sm text-status-success mt-0.5">+4.2% from last auth cycle</p>
+</div>
+<div class="bg-surface-clinical rounded-xl p-space-md shadow-sm">
+<div class="flex items-center justify-between text-on-surface-variant font-label-md text-label-md">
+<span>Active Targets</span>
+<span class="material-symbols-outlined text-status-info text-[18px]">task_alt</span>
+</div>
+<div class="font-metric-display text-metric-display text-on-surface mt-1">24</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">Across 4 behavioral domains</p>
+</div>
+<div class="bg-surface-clinical rounded-xl p-space-md shadow-sm">
+<div class="flex items-center justify-between text-on-surface-variant font-label-md text-label-md">
+<span>Reduction Behaviors</span>
+<span class="material-symbols-outlined text-status-warning text-[18px]">warning</span>
+</div>
+<div class="font-metric-display text-metric-display text-on-surface mt-1">3</div>
+<p class="font-label-sm text-label-sm text-status-warning mt-0.5">Vocal protest, Task avoidance</p>
+</div>
+<div class="bg-surface-clinical rounded-xl p-space-md shadow-sm">
+<div class="flex items-center justify-between text-on-surface-variant font-label-md text-label-md">
+<span>RBT Fidelity Score</span>
+<span class="material-symbols-outlined text-tertiary text-[18px]">verified</span>
+</div>
+<div class="font-metric-display text-metric-display text-on-surface mt-1">94%</div>
+<p class="font-label-sm text-label-sm text-status-success mt-0.5">IOA verified 10/24/2024</p>
+</div>
+</div>
+<!-- Background Table Structure (visual context) -->
+<div class="bg-surface-clinical rounded-xl p-space-md shadow-sm space-y-3">
+<div class="flex items-center justify-between border-b pb-2">
+<span class="font-title-md text-title-md text-on-surface">Behavior Domain 1: Communication &amp; Manding</span>
+<span class="font-label-md text-label-md text-status-info">6 Active Targets</span>
+</div>
+<div class="h-10 bg-surface-slate rounded flex items-center px-3 justify-between">
+<span class="font-body-md text-body-md text-on-surface">Target 1.1: Expresses hunger/thirst using PECS phase III</span>
+<span class="px-2 py-0.5 bg-badge-teal-bg text-tertiary rounded text-label-sm font-label-sm">Mastery Imminent (88%)</span>
+</div>
+<div class="h-10 bg-surface-slate rounded flex items-center px-3 justify-between">
+<span class="font-body-md text-body-md text-on-surface">Target 1.2: Follows 2-step receptive instructions</span>
+<span class="px-2 py-0.5 bg-badge-amber-bg text-status-warning rounded text-label-sm font-label-sm">In Acquisition (52%)</span>
+</div>
+</div>
+</div>
+<!-- MODAL BACKDROP & ELEVATION LAYER -->
+<div class="fixed inset-0 z-50 flex items-center justify-center p-space-sm sm:p-space-md md:p-space-lg bg-sidebar-navy/60 backdrop-blur-sm overflow-y-auto">
+<!-- MODAL DIALOG CONTAINER -->
+<div class="relative w-full max-w-5xl my-auto bg-surface-clinical rounded-2xl shadow-2xl flex flex-col max-h-[92vh] overflow-hidden transform transition-all animate-in fade-in zoom-in-95 duration-200">
+<!-- 1. MODAL CONTAINER HEADER -->
+<div class="px-gutter-md py-space-md bg-surface-clinical flex flex-col gap-space-sm sticky top-0 z-20 shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-badge-blue-bg flex items-center justify-center text-status-info">
+<span class="material-symbols-outlined text-[24px]">psychology</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h1 class="font-headline-md text-headline-md text-on-surface font-bold">Add Replacement Behavior &amp; Target Protocol</h1>
+<span class="px-2 py-0.5 rounded text-[11px] font-bold font-label-sm tracking-wide bg-blue-500/10 text-status-info uppercase">ABA Clinical Engine</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant flex items-center gap-1.5 mt-0.5">
+<span class="font-semibold text-on-surface">Client: Amelia Rampling</span>
+<span class="text-outline">•</span>
+<span class="font-mono text-outline text-[12px]">#FL-MED-449102</span>
+<span class="text-outline">•</span>
+<span>Lead BCBA: Miriam Ortiz, M.S., BCBA, LBA</span>
+</p>
+</div>
+</div>
+<button class="w-8 h-8 rounded-lg bg-surface-muted hover:bg-border-subtle text-on-surface-variant flex items-center justify-center transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- Step Indicator Tabs -->
+<div class="flex items-center gap-space-xs mt-2 bg-surface-slate p-1 rounded-xl">
+<button class="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg bg-surface-clinical text-status-info font-title-sm text-title-sm shadow-sm transition-all" type="button">
+<span class="w-5 h-5 rounded-full bg-status-info text-white text-[11px] font-bold flex items-center justify-center">1</span>
+<span class="font-semibold truncate">Step 1: Info &amp; Measurement</span>
+<span class="material-symbols-outlined text-[16px] text-status-info ml-1">check_circle</span>
+</button>
+<button class="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-on-surface-variant hover:text-on-surface font-title-sm text-title-sm transition-all" type="button">
+<span class="w-5 h-5 rounded-full bg-surface-muted text-on-surface-variant text-[11px] font-semibold flex items-center justify-center">2</span>
+<span class="truncate">Step 2: Target Topography &amp; Prompts</span>
+</button>
+<button class="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-on-surface-variant hover:text-on-surface font-title-sm text-title-sm transition-all" type="button">
+<span class="w-5 h-5 rounded-full bg-surface-muted text-on-surface-variant text-[11px] font-semibold flex items-center justify-center">3</span>
+<span class="truncate">Step 3: STO Milestones &amp; Baseline</span>
+</button>
+</div>
+</div>
+<!-- 2. SCROLLABLE MODAL BODY -->
+<div class="flex-1 overflow-y-auto px-gutter-md py-space-md space-y-space-lg bg-surface-bright">
+<!-- REFERENCE GALLERY PILL (Clinical Guidance parity with system screenshots) -->
+<div class="bg-surface-clinical rounded-xl p-space-sm shadow-sm flex flex-col md:flex-row items-center justify-between gap-space-sm">
+<div class="flex items-center gap-2 min-w-0">
+<span class="material-symbols-outlined text-status-info text-[20px]">verified_user</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold">AHCA Protocol Standard Library:</span>
+<span class="font-body-md text-body-md text-on-surface-variant truncate">Target behaviors must conform to observable, measurable dimensions with distinct baseline IOA verification.</span>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<span class="text-[11px] text-on-surface-variant uppercase font-semibold">Ref Docs:</span>
+<div class="flex items-center gap-1.5">
+<span class="px-2 py-0.5 rounded bg-surface-slate text-[11px] font-mono text-primary font-medium hover:bg-surface-container cursor-pointer">FL-ABA-MOD-21</span>
+<span class="px-2 py-0.5 rounded bg-surface-slate text-[11px] font-mono text-primary font-medium hover:bg-surface-container cursor-pointer">MAND-20</span>
+<span class="px-2 py-0.5 rounded bg-surface-slate text-[11px] font-mono text-primary font-medium hover:bg-surface-container cursor-pointer">OBS-14</span>
+</div>
+</div>
+</div>
+<!-- FORM CONTENT CARD: INFO & PROTOCOL SETUP (Parity with reference https://lh3.googleusercontent.com/aida-public/AB6AXuCIzaTOladCSC2bETJRTdw9T-CCuq9eMphFcHbgmcUurE92elJ_6ACMiRi1J9L_Z_f4N3IHXtR_TJokHrCdJ57Bcw2iEoVhQanzM7trrPcGLiYtaDh5VHdFof3stwjrUqkWuluvmwUhbfYZ_JigPgtV2IkBYpixdjSGILMZxNPpmNAxtK-jxOWiqfTQLPgNrTcmV4kL5KYG7KD8qs2GTI78YEwfntOGDYb-dkHfVhJzxR21MgKciUo) -->
+<div class="bg-surface-clinical rounded-xl p-space-md shadow-sm space-y-space-md">
+<div class="flex items-center justify-between">
+<h2 class="font-title-md text-title-md text-on-surface flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">assignment</span>
+              Goal Specification &amp; Clinical Parameters
+            </h2>
+<span class="text-label-sm font-label-sm text-status-alert">* Required Fields for Medicaid Audit</span>
+</div>
+<!-- Row 1: Name & Start Date -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+<div class="md:col-span-2 flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold flex items-center gap-1">
+                Name <span class="text-status-alert">*</span>
+</label>
+<div class="relative">
+<input class="w-full h-10 px-3 rounded-lg bg-surface-slate text-body-lg font-body-lg text-on-surface focus:outline-none focus:bg-surface-clinical focus:shadow-[0_0_0_2px_rgba(0,128,255,0.25)] transition-all" type="text" value="Answers functional wh- questions with 3+ word phrase"/>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-tertiary text-[18px]">check_circle</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Provide clear, objective topography observable by RBT line technicians.</p>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold flex items-center gap-1">
+                Start Date <span class="text-status-alert">*</span>
+</label>
+<div class="relative">
+<input class="w-full h-10 px-3 rounded-lg bg-surface-slate text-body-md font-body-md text-on-surface focus:outline-none focus:bg-surface-clinical focus:shadow-[0_0_0_2px_rgba(0,128,255,0.25)] transition-all font-mono" type="date" value="2025-04-15"/>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Effective cycle start date.</p>
+</div>
+</div>
+<!-- Row 2: Status & Measure -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold flex items-center gap-1">
+                Status <span class="text-status-alert">*</span>
+</label>
+<div class="relative">
+<select class="w-full h-10 px-3 pr-8 rounded-lg bg-surface-slate text-body-md font-body-md text-on-surface appearance-none focus:outline-none focus:bg-surface-clinical focus:shadow-[0_0_0_2px_rgba(0,128,255,0.25)] transition-all cursor-pointer">
+<option selected="">Ongoing</option>
+<option>On Hold</option>
+<option>Mastered</option>
+<option>Draft</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-on-surface-variant text-[18px]">expand_more</span>
+</div>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold flex items-center gap-1">
+                Measure <span class="text-status-alert">*</span>
+</label>
+<div class="relative">
+<select class="w-full h-10 px-3 pr-8 rounded-lg bg-surface-slate text-body-md font-body-md text-on-surface appearance-none focus:outline-none focus:bg-surface-clinical focus:shadow-[0_0_0_2px_rgba(0,128,255,0.25)] transition-all cursor-pointer">
+<option selected="">Percentage</option>
+<option>Frequency</option>
+<option>Interval (Partial/Whole)</option>
+<option>Duration - minutes</option>
+<option>Rate - per hour</option>
+<option>Latency</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-on-surface-variant text-[18px]">expand_more</span>
+</div>
+</div>
+</div>
+<!-- Row 3: Target Folder / Domain Assignment -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold flex items-center justify-between">
+<span class="flex items-center gap-1">Target Folder / Domain <span class="text-status-alert">*</span></span>
+<button class="text-status-info hover:text-primary font-title-sm text-title-sm flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[16px]">create_new_folder</span>
+                + Create New Folder
+              </button>
+</label>
+<div class="relative">
+<div class="absolute left-3 top-1/2 -translate-y-1/2 flex items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px] text-status-warning">folder</span>
+</div>
+<select class="w-full h-10 pl-9 pr-8 rounded-lg bg-surface-slate text-body-md font-body-md text-on-surface appearance-none focus:outline-none focus:bg-surface-clinical focus:shadow-[0_0_0_2px_rgba(0,128,255,0.25)] transition-all cursor-pointer">
+<option selected="">/Main Folder/Domain 1: Communication &amp; Manding</option>
+<option>/Main Folder/Domain 2: Social Interaction &amp; Reciprocal Play</option>
+<option>/Main Folder/Domain 3: Adaptive Daily Living Skills (ADLs)</option>
+<option>/Main Folder/Domain 4: Emotional Regulation &amp; Coping</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-on-surface-variant text-[18px]">unfold_more</span>
+</div>
+</div>
+<!-- Toggle Question 1: Add Targets -->
+<div class="p-space-md rounded-xl bg-surface-slate flex flex-col md:flex-row md:items-center justify-between gap-space-sm">
+<div>
+<p class="font-title-sm text-title-sm text-on-surface">Would you like to add Targets to this goal?</p>
+<p class="font-body-md text-body-md text-on-surface-variant">Deconstructs the overarching long-term goal into discrete measurable step items for daily data collection.</p>
+</div>
+<div class="flex items-center gap-4 bg-surface-clinical px-3.5 py-1.5 rounded-lg shadow-sm">
+<label class="flex items-center gap-2 cursor-pointer">
+<input checked="" class="w-4 h-4 text-status-info focus:ring-status-info cursor-pointer accent-[#0080ff]" name="add_targets_opt" type="radio"/>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">Yes</span>
+</label>
+<label class="flex items-center gap-2 cursor-pointer text-on-surface-variant">
+<input class="w-4 h-4 text-status-info focus:ring-status-info cursor-pointer accent-[#0080ff]" name="add_targets_opt" type="radio"/>
+<span class="font-body-md text-body-md">No</span>
+</label>
+</div>
+</div>
+<!-- Toggle Question 2: Prompt Data Collection & Hierarchy -->
+<div class="p-space-md rounded-xl bg-surface-slate flex flex-col gap-space-sm">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-sm">
+<div>
+<p class="font-title-sm text-title-sm text-on-surface">Would you like to collect prompt data collection for this goal?</p>
+<p class="font-body-md text-body-md text-on-surface-variant">Enables least-to-most prompt tracking hierarchy during RBT trial entry.</p>
+</div>
+<div class="flex items-center gap-4 bg-surface-clinical px-3.5 py-1.5 rounded-lg shadow-sm shrink-0">
+<label class="flex items-center gap-2 cursor-pointer">
+<input checked="" class="w-4 h-4 text-status-info focus:ring-status-info cursor-pointer accent-[#0080ff]" name="prompt_data_opt" type="radio"/>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">Yes</span>
+</label>
+<label class="flex items-center gap-2 cursor-pointer text-on-surface-variant">
+<input class="w-4 h-4 text-status-info focus:ring-status-info cursor-pointer accent-[#0080ff]" name="prompt_data_opt" type="radio"/>
+<span class="font-body-md text-body-md">No</span>
+</label>
+</div>
+</div>
+<!-- Active Prompt Hierarchy Visualization -->
+<div class="mt-2 pt-space-sm flex flex-col gap-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">Configured Prompt Level Hierarchy (Least-to-Most)</span>
+<div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+<div class="bg-surface-clinical p-2.5 rounded-lg shadow-sm flex items-center justify-between">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="w-2 h-2 rounded-full bg-status-success"></span>
+<span class="font-title-sm text-title-sm text-on-surface truncate">Independent</span>
+</div>
+<span class="font-mono text-[11px] text-tertiary bg-badge-teal-bg px-1.5 py-0.5 rounded font-bold">[I]</span>
+</div>
+<div class="bg-surface-clinical p-2.5 rounded-lg shadow-sm flex items-center justify-between">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="w-2 h-2 rounded-full bg-status-info"></span>
+<span class="font-title-sm text-title-sm text-on-surface truncate">Gestural</span>
+</div>
+<span class="font-mono text-[11px] text-primary bg-badge-blue-bg px-1.5 py-0.5 rounded font-bold">[G]</span>
+</div>
+<div class="bg-surface-clinical p-2.5 rounded-lg shadow-sm flex items-center justify-between">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="w-2 h-2 rounded-full bg-status-warning"></span>
+<span class="font-title-sm text-title-sm text-on-surface truncate">Verbal</span>
+</div>
+<span class="font-mono text-[11px] text-status-warning bg-badge-amber-bg px-1.5 py-0.5 rounded font-bold">[V]</span>
+</div>
+<div class="bg-surface-clinical p-2.5 rounded-lg shadow-sm flex items-center justify-between">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="font-title-sm text-title-sm text-on-surface truncate">Model</span>
+</div>
+<span class="font-mono text-[11px] text-secondary bg-surface-container px-1.5 py-0.5 rounded font-bold">[M]</span>
+</div>
+<div class="bg-surface-clinical p-2.5 rounded-lg shadow-sm flex items-center justify-between">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="w-2 h-2 rounded-full bg-status-alert"></span>
+<span class="font-title-sm text-title-sm text-on-surface truncate">Full Physical</span>
+</div>
+<span class="font-mono text-[11px] text-status-alert bg-badge-red-bg px-1.5 py-0.5 rounded font-bold">[FP]</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- 3. TARGET ITEMS BUILDER SECTION -->
+<div class="bg-surface-clinical rounded-xl p-space-md shadow-sm space-y-space-md">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+<div>
+<h2 class="font-title-md text-title-md text-on-surface flex items-center gap-2">
+<span class="material-symbols-outlined text-status-info text-[22px]">checklist</span>
+                Dynamic Target Items &amp; Mastery Criteria
+              </h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Specify individual stimulus probes. Targets will rotate automatically during data collection sessions.</p>
+</div>
+<button class="h-9 px-3.5 rounded-lg bg-surface-slate hover:bg-surface-container text-status-info font-title-sm text-title-sm flex items-center gap-1.5 transition-colors self-start sm:self-auto" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+              + Add Target Item
+            </button>
+</div>
+<!-- Target Items List -->
+<div class="space-y-space-sm">
+<!-- Target Item 1 -->
+<div class="p-space-md rounded-xl bg-surface-slate hover:bg-surface-container-low transition-all shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div class="flex items-start gap-space-sm flex-1 min-w-0">
+<span class="material-symbols-outlined text-outline text-[20px] mt-1 cursor-grab">drag_indicator</span>
+<div class="w-7 h-7 rounded-full bg-status-info text-white font-title-sm text-title-sm flex items-center justify-center shrink-0">1</div>
+<div class="flex flex-col min-w-0 flex-1">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">"What is your name?"</span>
+<span class="px-2 py-0.5 rounded-full text-label-sm font-label-sm bg-badge-teal-bg text-tertiary">Active Target</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">
+                    Target Response: Amelia states first and last name ("Amelia Rampling") clearly within 5 seconds.
+                  </p>
+</div>
+</div>
+<div class="flex items-center justify-between md:justify-end gap-space-md shrink-0">
+<div class="flex flex-col md:items-end">
+<span class="font-label-sm text-label-sm text-outline uppercase font-semibold">Mastery Criterion</span>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold bg-surface-clinical px-2.5 py-1 rounded shadow-sm">
+                    90% across 3 consecutive sessions
+                  </span>
+</div>
+<div class="flex items-center gap-1">
+<button class="p-1.5 rounded hover:bg-surface-muted text-on-surface-variant" type="button"><span class="material-symbols-outlined text-[18px]">edit</span></button>
+<button class="p-1.5 rounded hover:bg-badge-red-bg text-status-alert" type="button"><span class="material-symbols-outlined text-[18px]">delete</span></button>
+</div>
+</div>
+</div>
+<!-- Target Item 2 -->
+<div class="p-space-md rounded-xl bg-surface-slate hover:bg-surface-container-low transition-all shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div class="flex items-start gap-space-sm flex-1 min-w-0">
+<span class="material-symbols-outlined text-outline text-[20px] mt-1 cursor-grab">drag_indicator</span>
+<div class="w-7 h-7 rounded-full bg-status-info text-white font-title-sm text-title-sm flex items-center justify-center shrink-0">2</div>
+<div class="flex flex-col min-w-0 flex-1">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">"Where do you go to school?"</span>
+<span class="px-2 py-0.5 rounded-full text-label-sm font-label-sm bg-badge-teal-bg text-tertiary">Active Target</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">
+                    Target Response: Amelia responds with school name or "I go to Coral Way Elementary".
+                  </p>
+</div>
+</div>
+<div class="flex items-center justify-between md:justify-end gap-space-md shrink-0">
+<div class="flex flex-col md:items-end">
+<span class="font-label-sm text-label-sm text-outline uppercase font-semibold">Mastery Criterion</span>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold bg-surface-clinical px-2.5 py-1 rounded shadow-sm">
+                    80% across 2 consecutive sessions
+                  </span>
+</div>
+<div class="flex items-center gap-1">
+<button class="p-1.5 rounded hover:bg-surface-muted text-on-surface-variant" type="button"><span class="material-symbols-outlined text-[18px]">edit</span></button>
+<button class="p-1.5 rounded hover:bg-badge-red-bg text-status-alert" type="button"><span class="material-symbols-outlined text-[18px]">delete</span></button>
+</div>
+</div>
+</div>
+<!-- Target Item 3 -->
+<div class="p-space-md rounded-xl bg-surface-slate hover:bg-surface-container-low transition-all shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div class="flex items-start gap-space-sm flex-1 min-w-0">
+<span class="material-symbols-outlined text-outline text-[20px] mt-1 cursor-grab">drag_indicator</span>
+<div class="w-7 h-7 rounded-full bg-status-info text-white font-title-sm text-title-sm flex items-center justify-center shrink-0">3</div>
+<div class="flex flex-col min-w-0 flex-1">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">"What do you want to eat?"</span>
+<span class="px-2 py-0.5 rounded-full text-label-sm font-label-sm bg-badge-amber-bg text-status-warning">Requires Peer Model</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">
+                    Target Response: Spontaneous mand for preferred snack using "I want [item] please".
+                  </p>
+</div>
+</div>
+<div class="flex items-center justify-between md:justify-end gap-space-md shrink-0">
+<div class="flex flex-col md:items-end">
+<span class="font-label-sm text-label-sm text-outline uppercase font-semibold">Mastery Criterion</span>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold bg-surface-clinical px-2.5 py-1 rounded shadow-sm">
+                    85% with peer model
+                  </span>
+</div>
+<div class="flex items-center gap-1">
+<button class="p-1.5 rounded hover:bg-surface-muted text-on-surface-variant" type="button"><span class="material-symbols-outlined text-[18px]">edit</span></button>
+<button class="p-1.5 rounded hover:bg-badge-red-bg text-status-alert" type="button"><span class="material-symbols-outlined text-[18px]">delete</span></button>
+</div>
+</div>
+</div>
+</div>
+<!-- INITIAL OBSERVATIONS & BASELINE SCORE CARD -->
+<div class="pt-space-md flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<h3 class="font-title-sm text-title-sm text-on-surface font-bold flex items-center gap-2">
+<span class="material-symbols-outlined text-status-info text-[20px]">analytics</span>
+                Initial Observations &amp; Baseline Metrics
+              </h3>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Standardized Intake Assessment Mode</span>
+</div>
+<!-- Rich Text Formatting Toolbar & Field -->
+<div class="flex flex-col rounded-xl overflow-hidden shadow-sm bg-surface-clinical">
+<!-- Toolbar -->
+<div class="flex flex-wrap items-center gap-1 p-2 bg-surface-slate text-on-surface-variant">
+<button class="p-1.5 rounded hover:bg-surface-muted text-on-surface font-bold font-serif text-sm" type="button">B</button>
+<button class="p-1.5 rounded hover:bg-surface-muted text-on-surface italic font-serif text-sm" type="button">I</button>
+<button class="p-1.5 rounded hover:bg-surface-muted text-on-surface underline text-sm" type="button">U</button>
+<span class="w-px h-4 bg-outline-variant mx-1"></span>
+<button class="p-1.5 rounded hover:bg-surface-muted" type="button"><span class="material-symbols-outlined text-[18px]">format_list_bulleted</span></button>
+<button class="p-1.5 rounded hover:bg-surface-muted" type="button"><span class="material-symbols-outlined text-[18px]">format_list_numbered</span></button>
+<span class="w-px h-4 bg-outline-variant mx-1"></span>
+<button class="p-1.5 rounded hover:bg-surface-muted text-xs font-semibold px-2" type="button">Paragraph</button>
+<button class="p-1.5 rounded hover:bg-surface-muted" type="button"><span class="material-symbols-outlined text-[18px]">link</span></button>
+</div>
+<textarea class="w-full p-3 bg-surface-clinical text-body-md font-body-md text-on-surface focus:outline-none resize-none" placeholder="Document direct clinical observation notes, baseline environmental variables, and therapist antecedent delivery..." rows="3">Client demonstrated inconsistent verbal responding when posed natural wh- questions during lunchtime and play transitions. Response latency averaged 7.8 seconds with frequent echolalic repetition of the question prompt rather than providing semantic answers.</textarea>
+</div>
+<!-- Metrics Dual Banner: Baseline rate & Barriers -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<div class="p-space-md rounded-xl bg-badge-blue-bg flex items-center justify-between">
+<div>
+<span class="font-label-sm text-label-sm text-primary uppercase font-bold tracking-wider">Baseline Success Rate</span>
+<div class="font-metric-display-sm text-metric-display-sm text-on-surface font-bold mt-0.5">22%</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">Across 5 observational trials recorded by BCBA.</p>
+</div>
+<!-- Inline Visual Chart: Baseline gauge progress -->
+<div class="relative w-16 h-16 shrink-0 flex items-center justify-center">
+<svg class="w-full h-full transform -rotate-90" viewbox="0 0 36 36">
+<path class="text-surface-slate" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3.5"></path>
+<path class="text-status-info" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="22, 100" stroke-linecap="round" stroke-width="3.5"></path>
+</svg>
+<span class="absolute font-title-sm text-title-sm font-bold text-on-surface">22%</span>
+</div>
+</div>
+<div class="p-space-md rounded-xl bg-badge-amber-bg flex flex-col justify-between">
+<div>
+<div class="flex items-center gap-1.5 text-status-warning font-bold font-label-sm text-label-sm uppercase tracking-wider">
+<span class="material-symbols-outlined text-[16px]">report_problem</span>
+<span>Barriers Identified</span>
+</div>
+<p class="font-title-sm text-title-sm text-on-surface font-semibold mt-1">
+                    Distractibility during high auditory noise environments
+                  </p>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">
+                    Recommend noise-dampening ear defenders or designated low-stimulus learning alcove during acquisition trials.
+                  </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- REFERENCE EVIDENCE STRIP (Images linked in system specs) -->
+<div class="bg-surface-clinical rounded-xl p-space-md shadow-sm space-y-3">
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold flex items-center gap-2">
+<span class="material-symbols-outlined text-outline text-[18px]">photo_library</span>
+              Clinical Reference Artifacts &amp; Prior Assessment Records
+            </span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">5 Attachments Verified</span>
+</div>
+<div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+<div class="flex flex-col gap-1 group cursor-pointer">
+<div class="w-full aspect-[1.79] rounded-lg overflow-hidden bg-surface-slate shadow-sm group-hover:opacity-90 transition-opacity">
+<img alt="Target configuration schema" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCIzaTOladCSC2bETJRTdw9T-CCuq9eMphFcHbgmcUurE92elJ_6ACMiRi1J9L_Z_f4N3IHXtR_TJokHrCdJ57Bcw2iEoVhQanzM7trrPcGLiYtaDh5VHdFof3stwjrUqkWuluvmwUhbfYZ_JigPgtV2IkBYpixdjSGILMZxNPpmNAxtK-jxOWiqfTQLPgNrTcmV4kL5KYG7KD8qs2GTI78YEwfntOGDYb-dkHfVhJzxR21MgKciUo"/>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface truncate">Target Setup Schema</span>
+</div>
+<div class="flex flex-col gap-1 group cursor-pointer">
+<div class="w-full aspect-[1.79] rounded-lg overflow-hidden bg-surface-slate shadow-sm group-hover:opacity-90 transition-opacity">
+<img alt="Target management analyst view" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA1TMR2f_IeJIR2K3X7IPZwwwTSvbvP2sjluHAxaLxBBCIi4ikZDmDUfayakN7HpXPOQGCUdJv-k6MQnypq2Vpbau2jtrLk_DXgCsapl71cGhGc4XHgjKfavhhjEYGwGkoGsxl89py21pbLMOiyAwUt1lCTCMQcOL-hEuj3GsJrWW_iQEQsX1Bj6MccqSHBZVPY7e-EJx7oQo4uosr__yoCgkqRk78QRmx2RNZmKJF9_ktENpjDBcc"/>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface truncate">Analyst Target Board</span>
+</div>
+<div class="flex flex-col gap-1 group cursor-pointer">
+<div class="w-full aspect-[1.79] rounded-lg overflow-hidden bg-surface-slate shadow-sm group-hover:opacity-90 transition-opacity">
+<img alt="Initial observations baseline intake" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDO2owqdJBvP0s7QsZ3SsFONWh_tNEX4Vb23sTjPS1iZ3fafRY17MnFNAYWd0q_ld95RLlg__PEzXdYZsQmbKbKtkwbi8DH_M3pWjVqN0D3AMU7sYHlSCqhcJPbEFQYa9onBQlsBHud10WYdt_TN-SjAh_VNfoWvL039896SjAlR-s-0kJmDyOK7gtW3kd_XlgrForT4F1WzrNiOSf-Er8cn4K2DMrlvNWnskrGe4Q-RNgCW3417Ew"/>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface truncate">Baseline Observations</span>
+</div>
+<div class="flex flex-col gap-1 group cursor-pointer">
+<div class="w-full aspect-[1.79] rounded-lg overflow-hidden bg-surface-slate shadow-sm group-hover:opacity-90 transition-opacity">
+<img alt="Maladaptive behaviors record" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAg-yi-WQE_dreWZpO8eY-r1U9AKreIRCq3XRGcEsDWz724YX_jgmq1URbSr0A3rWI8wxUCGuoLAxATHM-MbkjLa03Kfg_oFtwVowDDGck2EWuOaqjygrox6MM8XcSId41sEzVI926TBf16qrlY5x3_PpT04teq0dJpp--xkYU2AM7FO1ygJF4pTwSH_W6V0qD-T7dmJ1g2rr_euV89coIukiIjoTJ-9hciOwNgXGuK_F_8eP730OI"/>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface truncate">Maladaptive Matrix</span>
+</div>
+<div class="flex flex-col gap-1 group cursor-pointer">
+<div class="w-full aspect-[1.79] rounded-lg overflow-hidden bg-surface-slate shadow-sm group-hover:opacity-90 transition-opacity">
+<img alt="Replacement behavior protocols" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD_vDQD2uXfjdqOFpyWAg9q2MypHX10J2ji0KZ90WCYYSNrVhDZMMIbER2PMvEdZ0prI0CoATL5udWehja9w8ekmcxDzRIr00uBlugpdONNvehMbPUM2RQMgDuIjpfPlkaWJk-Ia_vobjfqrpfVemlE3WOzsITxVIlGOCbzD6zlqmng0b9ToWsvP8S8pxcarX2-nUPJhaBCsJD0bpxgoJSwICmBsu-l4EdvPS0Me1zC2sj1NN6Qbqs"/>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface truncate">Replacement Mapping</span>
+</div>
+</div>
+</div>
+</div>
+<!-- 4. MODAL FOOTER ACTION BAR -->
+<div class="px-gutter-md py-space-md bg-surface-clinical flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-space-md sticky bottom-0 z-20 shadow-[0_-1px_3px_rgba(15,23,42,0.06)]">
+<!-- Left Action -->
+<button class="h-10 px-4 rounded-lg bg-surface-slate hover:bg-surface-container text-primary font-title-sm text-title-sm flex items-center justify-center gap-2 transition-all" type="button">
+<span class="material-symbols-outlined text-[20px] text-primary">auto_awesome</span>
+<span>Auto-Generate STOs with Clinical AI Engine</span>
+</button>
+<!-- Right Actions -->
+<div class="flex items-center justify-end gap-space-sm">
+<button class="h-10 px-5 rounded-lg bg-surface-slate hover:bg-surface-container text-on-surface font-title-sm text-title-sm transition-colors" type="button">
+            Cancel
+          </button>
+<button class="h-10 px-6 rounded-lg bg-status-info hover:bg-primary text-white font-title-sm text-title-sm flex items-center justify-center gap-2 shadow-sm transition-all" type="button">
+<span>Save &amp; Configure Data Sheet</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div></main></div></body></html>

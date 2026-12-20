@@ -47,7 +47,7 @@ export default {
   shortLabel: "Real X12 837P claims, built from completed EVV visits",
   icon: "dollar",
   badge: "Claims",
-  category: "Operations & Compliance",
+  category: "Billing & EVV",
 
   render(container, ctx = {}) {
     const self = this;
@@ -154,7 +154,7 @@ export default {
 
       container.innerHTML = `
         <div style="display:flex;flex-direction:column;gap:16px;width:100%;max-width:1280px;margin:0 auto">
-          <nord-card padding="m" style="border:1px solid #cbd5e1;border-top:4px solid #5e81ac">
+          <nord-card padding="m" style="border:1px solid #cbd5e1;border-top:4px solid #1570EF">
             <div class="row between" style="align-items:flex-start;flex-wrap:wrap;gap:10px">
               <div>
                 <h2 style="margin:0 0 4px">Billing &amp; Claims</h2>

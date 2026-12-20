@@ -10,7 +10,7 @@ export default {
   shortLabel: "Hermes-HIPAA & statutory RAG",
   icon: "cpu",
   badge: "RAG",
-  category: "Operations & Compliance",
+  category: "Quality & Compliance",
   render(container, ctx) {
     renderAgencyWorkspace(container, this.tabId, ctx);
   },

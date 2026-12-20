@@ -1,22 +1,30 @@
 import React, { useState } from 'react';
 import { Mic, MicOff, Send, Sparkles, Scale, BookOpen } from 'lucide-react';
 import { ActionSpaceZone } from '../types/clinical';
+import { sendToNurseRachel } from '../services/nurseRachelAgent';
 
 interface VoiceAssistantBarProps {
   zone: ActionSpaceZone;
   onSendMessage: (msg: string) => void;
   onOpenRegulatoryRAG?: () => void;
+  activeRole?: 'agency_admin' | 'client' | 'pcw';
+  clientId?: string;
+  clientName?: string;
 }
 
 export const VoiceAssistantBar: React.FC<VoiceAssistantBarProps> = ({
   zone: _zone,
   onSendMessage,
   onOpenRegulatoryRAG,
+  activeRole = 'pcw',
+  clientId = 'WI_LTC_9901',
+  clientName = 'Eleanor M. Jenkins',
 }) => {
   const [isListening, setIsListening] = useState<boolean>(false);
+  const [isSending, setIsSending] = useState<boolean>(false);
   const [inputValue, setInputValue] = useState<string>('');
   const [lastNurseUtterance, setLastNurseUtterance] = useState<string>(
-    'Hello! How are you feeling today? You can report vitals, ask questions about your care plan, or consult regulatory mandates.'
+    'Hello! How are you feeling today? You can report vitals, ask questions about your care plan, or consult Wisconsin Medicaid regulatory mandates.'
   );
   const [statutoryCitation, setStatutoryCitation] = useState<{
     code: string;
@@ -42,7 +50,7 @@ export const VoiceAssistantBar: React.FC<VoiceAssistantBarProps> = ({
       recognition.onresult = (event: any) => {
         const transcript = event.results[0][0].transcript;
         setInputValue(transcript);
-        handleSend(transcript);
+        void handleSend(transcript);
       };
       recognition.onerror = () => setIsListening(false);
       recognition.onend = () => setIsListening(false);
@@ -53,162 +61,160 @@ export const VoiceAssistantBar: React.FC<VoiceAssistantBarProps> = ({
     }
   };
 
-  const handleSend = (text: string) => {
-    if (!text.trim()) return;
+  const handleSend = async (text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed || isSending) return;
 
-    const lower = text.toLowerCase();
+    const lower = trimmed.toLowerCase();
+    setInputValue('');
+    onSendMessage(trimmed);
 
-    // 1. Clinical Boundary Check
+    // Immediate local safety interlock for out-of-scope clinical commands
     if (
       lower.includes('prescribe') ||
       lower.includes('insulin') ||
       lower.includes('medication change') ||
       lower.includes('diagnose')
     ) {
-      setStatutoryCitation(null);
-      setLastNurseUtterance(
-        '⚠️ Boundary alert: I cannot diagnose conditions or prescribe medications. I am alerting your supervising RN right now. If this is an emergency, please press the Red Emergency button.'
-      );
-    }
-    // 2. Regulatory RAG Grounding: 21st Century Cures Act & EVV
-    else if (lower.includes('cures act') || lower.includes('evv') || lower.includes('gps') || lower.includes('six parameter')) {
       setStatutoryCitation({
-        code: '21st Century Cures Act § 12006(a)',
-        rule: 'Six parameters mandatory: Service code (T1019), recipient, date, GPS geofence, caregiver, start/end timestamps. Unverified shifts cannot be billed.',
+        code: 'Wis. Admin. Code § DHS 105.17',
+        rule: 'Personal care workers and AI assistants cannot diagnose conditions or prescribe/modify medications. Supervising RN alert triggered.',
       });
       setLastNurseUtterance(
-        'According to 21st Century Cures Act § 12006(a), Electronic Visit Verification (EVV) requires real-time capture of 6 statutory parameters: service type (T1019), member ID, worker ID, date, GPS coordinates, and exact start/stop timestamps. Sandata Alt-EVV matches these directly to 837 claim files.'
+        'Boundary alert: I cannot diagnose conditions or prescribe medications. I am alerting your supervising RN right now. If this is an emergency, please press the Emergency / RN Call button.'
       );
-    }
-    // 3. Regulatory RAG Grounding: Wisconsin DHS 105.17 Supervisory Review Clock
-    else if (lower.includes('dhs 105.17') || lower.includes('supervisory') || lower.includes('60 day') || lower.includes('rn visit')) {
-      setStatutoryCitation({
-        code: 'Wis. Admin. Code § DHS 105.17(2)(b)',
-        rule: 'RN must complete an on-site supervisory review at least once every 60 days. Exceeding 60 days halts autonomous claim generation.',
-      });
-      setLastNurseUtterance(
-        'Under Wisconsin Administrative Code § DHS 105.17(2)(b), the supervising registered nurse must conduct an in-person supervisory visit at least once every 60 days to evaluate the PCW and re-assess the client. Our system tracks this clock automatically.'
-      );
-    }
-    // 4. Regulatory RAG Grounding: MAPP Insurance & Monthly Premium
-    else if (lower.includes('mapp') || lower.includes('medicaid purchase plan') || lower.includes('premium')) {
-      setStatutoryCitation({
-        code: 'Wisconsin DHS 103 / Medicaid Eligibility Handbook Ch. 26',
-        rule: 'MAPP members must maintain monthly premium payments. Failure to pay results in coverage lapse and claim recoupment.',
-      });
-      setLastNurseUtterance(
-        'Under Wisconsin Medicaid Purchase Plan (MAPP) guidelines, employed members with disabilities pay a monthly state premium. ForwardHealth EDI 271 verifications must verify the premium is paid through the current month before delivering T1019 care.'
-      );
-    }
-    // 5. Regulatory RAG Grounding: Hospital Hold & Inpatient Exclusion
-    else if (lower.includes('hospital') || lower.includes('inpatient') || lower.includes('admission') || lower.includes('discharge')) {
-      setStatutoryCitation({
-        code: 'Wis. Admin. Code § DHS 107.112(4) & False Claims Act',
-        rule: 'Personal care delivered during inpatient hospital stays is strictly non-covered. Automated ADT sentinel locks EVV clock-ins during stays.',
-      });
-      setLastNurseUtterance(
-        'Under Wisconsin DHS 107.112(4), personal care services cannot be billed while a client is an inpatient in a hospital or facility. Our ADT sentinel automatically puts care on hold to prevent False Claims Act violations.'
-      );
-    }
-    // 6. Regulatory RAG Grounding: ACA § 6407 30-Day Face-to-Face & CMS-485
-    else if (lower.includes('face to face') || lower.includes('f2f') || lower.includes('485') || lower.includes('physician order')) {
-      setStatutoryCitation({
-        code: 'ACA § 6407 & 42 CFR § 440.70(f)',
-        rule: 'Physician Face-to-Face encounter required within 90 days prior or 30 days post Start of Care. Dispatched via cloud eFax.',
-      });
-      setLastNurseUtterance(
-        'Pursuant to ACA § 6407 and 42 CFR § 440.70, an in-person Face-to-Face physician encounter is required within 30 days of Start of Care. CMS-485 orders are dispatched via automated eFax and digital e-signatures.'
-      );
-    }
-    // 7. General Care Plan / ADL Logging
-    else {
-      setStatutoryCitation(null);
-      setLastNurseUtterance(
-        `I've noted: "${text}". Your personal care log has been updated under Integrity Protocol.`
-      );
+      return;
     }
 
-    onSendMessage(text);
-    setInputValue('');
+    setStatutoryCitation(null);
+    setIsSending(true);
+    setLastNurseUtterance('Nurse Rachel is reviewing your request…');
+
+    const isClientScope = activeRole === 'client';
+    const staffOnlyPattern = /\b(list all|other clients|agency roster|open crm|open ehr|all patients|payroll|supervisory audit for)\b/i;
+    if (isClientScope && staffOnlyPattern.test(trimmed)) {
+      setIsSending(false);
+      setLastNurseUtterance(
+        'Access restricted: Agency and RN clinical tools or other client records are not available in Client / Guardian scope.'
+      );
+      return;
+    }
+
+    try {
+      const reply = await sendToNurseRachel(trimmed, {
+        scopeKey: activeRole,
+        context: {
+          view: isClientScope ? 'My Care Dashboard' : 'Shift Workspace',
+          surface: 'VoiceAssistantBar',
+          role: activeRole,
+          client_scope: clientId,
+          client_name: clientName,
+          access_boundary: isClientScope
+            ? `CLIENT_SELF_ONLY: Only discuss care, vitals, schedule, and rights for ${clientId} (${clientName}). Do NOT disclose other clients, agency roster, staff notes, or billing/CRM details.`
+            : 'STAFF_ACTIVE_CLIENT',
+        },
+      });
+      setLastNurseUtterance(reply);
+    } catch (error) {
+      setLastNurseUtterance(
+        `I could not reach the live Nurse Rachel agent: ${
+          error instanceof Error ? error.message : 'unknown error'
+        }`
+      );
+    } finally {
+      setIsSending(false);
+    }
   };
 
   return (
-    <footer className="w-full bg-slate-900/95 border-t border-slate-800 p-4 backdrop-blur-md">
-      <div className="max-w-4xl mx-auto space-y-3">
-        {/* Nurse Rachel Speech Bubble */}
-        <div className="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 flex items-start gap-3.5 shadow-md">
-          <div className="p-2 rounded-xl bg-teal-500/10 text-teal-400 border border-teal-500/20 shrink-0">
-            <Sparkles className="w-5 h-5" />
+    <section className="w-full bg-white border border-[#EAECF0] rounded-xl p-4 sm:p-5">
+      <div className="space-y-3">
+        {/* Nurse Rachel Clinical Response Callout */}
+        <div className="bg-[#F9FAFB] border border-[#EAECF0] rounded-xl px-4 py-3 flex items-start gap-3">
+          <div className="w-8 h-8 rounded-lg bg-[#EFF8FF] text-[#1570EF] border border-[#D1E9FF] flex items-center justify-center shrink-0 mt-0.5">
+            <Sparkles className="w-4 h-4" />
           </div>
-          <div className="text-sm flex-1">
-            <div className="flex items-center justify-between mb-1">
-              <span className="font-bold text-teal-300">Nurse Rachel (AI Sentinel & Regulatory RAG)</span>
+          <div className="text-sm flex-1 min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-0.5">
+              <span className="font-semibold text-xs text-[#1570EF]">
+                Nurse Rachel · Live Clinical Agent
+              </span>
               {statutoryCitation && (
-                <span className="flex items-center gap-1 rounded-full bg-teal-500/10 px-2 py-0.5 text-[10px] font-mono text-teal-400 border border-teal-500/20">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#EFF8FF] px-2.5 py-0.5 text-[11px] font-mono text-[#175CD3] border border-[#B2DDFF]">
                   <Scale className="h-3 w-3" /> {statutoryCitation.code}
                 </span>
               )}
             </div>
-            <p className="text-slate-200 leading-relaxed">{lastNurseUtterance}</p>
+            <p className="text-[#475467] text-xs sm:text-[13px] leading-relaxed whitespace-pre-wrap">
+              {lastNurseUtterance}
+            </p>
             {statutoryCitation && (
-              <div className="mt-2 rounded-xl bg-slate-900/80 border border-teal-500/30 p-2 text-xs text-teal-200 font-mono">
-                <strong>Statutory Mandate:</strong> {statutoryCitation.rule}
+              <div className="mt-2 rounded-lg bg-[#EFF8FF] border border-[#B2DDFF] px-3 py-2 text-xs text-[#194185]">
+                <strong className="font-semibold">Statutory Mandate:</strong> {statutoryCitation.rule}
               </div>
             )}
           </div>
         </div>
 
         {/* Input Bar */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <button
             type="button"
+            disabled={isSending}
             onClick={toggleVoice}
-            className={`p-3.5 rounded-xl font-bold flex items-center justify-center transition-all shadow-md ${
+            className={`h-10 w-10 rounded-lg font-medium flex items-center justify-center transition-colors shrink-0 disabled:opacity-50 ${
               isListening
-                ? 'bg-rose-600 text-white animate-pulse'
-                : 'bg-teal-600 hover:bg-teal-500 text-white'
+                ? 'bg-[#D92D20] hover:bg-[#B42318] text-white'
+                : 'bg-[#1570EF] hover:bg-[#2E90FA] text-white'
             }`}
             title="Toggle Voice Input"
+            aria-label="Toggle Voice Input"
           >
-            {isListening ? <MicOff className="w-6 h-6" /> : <Mic className="w-6 h-6" />}
+            {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
           </button>
 
           <input
             type="text"
             value={inputValue}
+            disabled={isSending}
             placeholder={
-              isListening
+              isSending
+                ? 'Waiting for Nurse Rachel…'
+                : isListening
                 ? 'Listening...'
-                : 'Ask Nurse Rachel (e.g. "What are the Cures Act EVV requirements?", vitals, symptoms)...'
+                : 'Ask Nurse Rachel (e.g. "Audit DHS 105.17 supervisory visits", EVV, care plan)...'
             }
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === 'Enter') handleSend(inputValue);
+              if (e.key === 'Enter') void handleSend(inputValue);
             }}
-            className="flex-1 bg-slate-950 border border-slate-700/80 rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-teal-500 transition-colors"
+            className="flex-1 h-10 bg-white border border-[#D0D5DD] rounded-lg px-3.5 text-sm text-[#101828] placeholder-[#667085] focus:outline-none focus:border-[#84CAFF] focus:ring-4 focus:ring-[#D1E9FF] transition-shadow disabled:opacity-60"
           />
 
           <button
             type="button"
-            onClick={() => handleSend(inputValue)}
-            className="p-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-teal-400 border border-slate-700 flex items-center justify-center transition-colors"
+            disabled={isSending || !inputValue.trim()}
+            onClick={() => void handleSend(inputValue)}
+            className="h-10 px-4 rounded-lg bg-[#1570EF] hover:bg-[#2E90FA] disabled:opacity-50 text-white text-sm font-medium flex items-center justify-center gap-1.5 transition-colors shrink-0"
             title="Send Message"
           >
-            <Send className="w-5 h-5" />
+            <Send className="w-4 h-4" />
+            <span className="hidden sm:inline">{isSending ? 'Thinking…' : 'Send'}</span>
           </button>
 
           {onOpenRegulatoryRAG && (
             <button
               type="button"
               onClick={onOpenRegulatoryRAG}
-              className="p-3.5 rounded-xl bg-teal-950/60 hover:bg-teal-900/60 text-teal-300 border border-teal-500/40 flex items-center justify-center transition-colors"
+              className="h-10 px-3.5 rounded-lg bg-white hover:bg-[#F9FAFB] text-[#344054] border border-[#D0D5DD] text-sm font-medium flex items-center justify-center gap-1.5 transition-colors shrink-0"
               title="Open Regulatory RAG Knowledge Base"
             >
-              <BookOpen className="w-5 h-5" />
+              <BookOpen className="w-4 h-4 text-[#1570EF]" />
+              <span className="hidden md:inline">RAG Library</span>
             </button>
           )}
         </div>
       </div>
-    </footer>
+    </section>
   );
 };

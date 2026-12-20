@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Rubik:wght@500;600&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "border-strong": "#CBD5E1", "surface-container-lowest": "#ffffff", "on-surface-variant": "#414754", "secondary-fixed": "#d6e3ff", "surface-dim": "#cbdbf5", "surface-muted": "#F1F5F9", "on-secondary": "#ffffff", "on-primary-container": "#fefcff", "inverse-primary": "#abc7ff", "surface-tint": "#005cbb", "badge-blue-bg": "#E8F2FD", "on-primary": "#ffffff", "background": "#f8f9ff", "tertiary": "#006947", "on-primary-fixed": "#001b3f", "on-primary-fixed-variant": "#00458f", "outline-variant": "#c1c6d7", "tertiary-fixed-dim": "#4edea3", "primary-fixed": "#d7e3ff", "on-tertiary": "#ffffff", "outline": "#717786", "primary": "#005ab6", "sidebar-navy": "#1E293B", "surface-bright": "#f8f9ff", "status-success": "#10B981", "badge-teal-bg": "#E6FBF5", "surface": "#f8f9ff", "on-tertiary-fixed-variant": "#005236", "on-error": "#ffffff", "surface-slate": "#F8FAFC", "on-surface": "#0b1c30", "status-info": "#0080FF", "surface-container-highest": "#d3e4fe", "on-tertiary-container": "#f5fff6", "on-error-container": "#93000a", "primary-container": "#0072e4", "status-alert": "#EF4444", "on-background": "#0b1c30", "surface-container": "#e5eeff", "border-subtle": "#E2E8F0", "secondary-container": "#a9c7ff", "surface-container-low": "#eff4ff", "surface-variant": "#d3e4fe", "badge-red-bg": "#FEE2E2", "status-warning": "#F59E0B", "tertiary-container": "#00855b", "surface-clinical": "#FFFFFF", "on-secondary-container": "#345383", "secondary": "#405f90", "error": "#ba1a1a", "primary-fixed-dim": "#abc7ff", "error-container": "#ffdad6", "on-secondary-fixed": "#001b3d", "on-secondary-fixed-variant": "#274777", "inverse-on-surface": "#eaf1ff", "surface-container-high": "#dce9ff", "badge-amber-bg": "#FEF3C7", "tertiary-fixed": "#6ffbbe", "inverse-surface": "#213145", "on-tertiary-fixed": "#002113", "secondary-fixed-dim": "#a9c7ff", "sidebar-surface": "#0F172A" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-md": "1rem", "space-xs": "0.25rem", "space-2xl": "3rem", "space-xl": "2rem", "gutter": "1rem", "space-sm": "0.5rem", "margin-md": "1.5rem", "margin": "1rem", "margin-lg": "2rem", "space-lg": "1.5rem", "gutter-md": "1.5rem" }, "fontFamily": { "metric-display": [ "Rubik" ], "table-data": [ "Inter" ], "headline-lg": [ "Rubik" ], "title-md": [ "Inter" ], "headline-lg-mobile": [ "Rubik" ], "title-sm": [ "Inter" ], "label-sm": [ "Inter" ], "body-lg": [ "Inter" ], "headline-xl": [ "Rubik" ], "body-md": [ "Inter" ], "metric-display-sm": [ "Rubik" ], "headline-md": [ "Rubik" ], "headline-xl-mobile": [ "Rubik" ], "label-md": [ "Inter" ] }, "fontSize": { "metric-display": [ "36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" } ], "table-data": [ "13px", { "lineHeight": "18px", "fontWeight": "400" } ], "headline-lg": [ "24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" } ], "title-md": [ "16px", { "lineHeight": "24px", "fontWeight": "600" } ], "headline-lg-mobile": [ "20px", { "lineHeight": "28px", "fontWeight": "600" } ], "title-sm": [ "14px", { "lineHeight": "20px", "fontWeight": "600" } ], "label-sm": [ "11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" } ], "body-lg": [ "15px", { "lineHeight": "22px", "fontWeight": "400" } ], "headline-xl": [ "32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" } ], "body-md": [ "13px", { "lineHeight": "20px", "fontWeight": "400" } ], "metric-display-sm": [ "28px", { "lineHeight": "34px", "fontWeight": "600" } ], "headline-md": [ "18px", { "lineHeight": "24px", "fontWeight": "500" } ], "headline-xl-mobile": [ "26px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" } ], "label-md": [ "12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" } ] } } } };</script></head><body class="bg-background font-body-md text-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-sidebar-surface z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)] select-none"><div class="flex flex-col h-[calc(100%-80px)]"><div class="p-space-md border-b border-sidebar-navy/60"><div class="flex items-center gap-space-sm mb-space-xs"><div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[20px]">neurology</span></div><div><div class="flex items-center gap-1.5"><span class="font-headline-md text-headline-md tracking-tight text-white font-bold">CareOS</span><span class="font-label-sm text-label-sm uppercase px-1.5 py-0.5 rounded bg-primary text-on-primary font-semibold">Agency</span></div><p class="font-label-sm text-label-sm text-slate-400 truncate">Enterprise Behavioral Health</p></div></div><div class="mt-space-sm p-space-sm rounded-lg bg-sidebar-navy text-left flex items-center justify-between gap-space-xs"><div class="min-w-0 flex-1"><div class="flex items-center gap-1.5 text-slate-200"><span class="material-symbols-outlined text-[15px] text-primary-fixed">apartment</span><span class="font-title-sm text-title-sm font-semibold truncate text-white">Arriaga Care Partners</span></div><p class="font-label-sm text-label-sm text-slate-400 truncate mt-0.5">Miami • FL AHCA #29999482</p></div><span class="material-symbols-outlined text-slate-400 text-[18px]">unfold_more</span></div></div><div class="flex-1 overflow-y-auto px-space-sm py-space-sm space-y-space-md"><div class="space-y-1"><div class="px-space-sm py-1 font-label-sm text-label-sm font-semibold text-slate-400 tracking-wider uppercase">Operations</div><nav class="space-y-0.5" data-active-classes="bg-primary text-on-primary font-semibold shadow-sm"><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-slate-300 font-title-sm text-title-sm hover:bg-sidebar-navy hover:text-white transition-colors" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[18px]">space_dashboard</span><span class="truncate">Dashboard</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-slate-300 font-title-sm text-title-sm hover:bg-sidebar-navy hover:text-white transition-colors" data-path="shift-dispatch-schedule" href="#"><span class="material-symbols-outlined text-[18px]">calendar_clock</span><span class="truncate">Shift Dispatch &amp; Schedule</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-slate-300 font-title-sm text-title-sm hover:bg-sidebar-navy hover:text-white transition-colors" data-path="client-dossiers" href="#"><span class="material-symbols-outlined text-[18px]">folder_shared</span><span class="truncate">Client Dossiers</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-slate-300 font-title-sm text-title-sm hover:bg-sidebar-navy hover:text-white transition-colors" data-path="caregiver-staff-directory" href="#"><span class="material-symbols-outlined text-[18px]">badge</span><span class="truncate">Caregiver &amp; Staff Directory</span></a></nav></div><div class="space-y-1"><div class="px-space-sm py-1 font-label-sm text-label-sm font-semibold text-slate-400 tracking-wider uppercase">Clinical Governance</div><nav class="space-y-0.5" data-active-classes="bg-primary text-on-primary font-semibold shadow-sm"><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-slate-300 font-title-sm text-title-sm hover:bg-sidebar-navy hover:text-white transition-colors" data-path="protocols-care-libraries" href="#"><span class="material-symbols-outlined text-[18px]">clinical_notes</span><span class="truncate">Protocols &amp; Care Libraries</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-slate-300 font-title-sm text-title-sm hover:bg-sidebar-navy hover:text-white transition-colors" data-path="assessments-evals" href="#"><span class="material-symbols-outlined text-[18px]">assignment</span><span class="truncate">Assessments &amp; Evals</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-slate-300 font-title-sm text-title-sm hover:bg-sidebar-navy hover:text-white transition-colors" data-path="qa-audit-forms" href="#"><span class="material-symbols-outlined text-[18px]">verified</span><span class="truncate">QA &amp; Audit Forms</span></a></nav></div><div class="space-y-1"><div class="px-space-sm py-1 font-label-sm text-label-sm font-semibold text-slate-400 tracking-wider uppercase">Revenue Cycle &amp; Billing</div><nav class="space-y-0.5" data-active-classes="bg-primary text-on-primary font-semibold shadow-sm"><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-slate-300 font-title-sm text-title-sm hover:bg-sidebar-navy hover:text-white transition-colors" data-path="billing-evv-claims" href="#"><span class="material-symbols-outlined text-[18px]">receipt_long</span><span class="truncate">Billing &amp; EVV Claims</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-slate-300 font-title-sm text-title-sm hover:bg-sidebar-navy hover:text-white transition-colors" data-path="claims-edi-batches" href="#"><span class="material-symbols-outlined text-[18px]">sync_alt</span><span class="truncate">Claims EDI Batches</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-slate-300 font-title-sm text-title-sm hover:bg-sidebar-navy hover:text-white transition-colors" data-path="financial-analytics" href="#"><span class="material-symbols-outlined text-[18px]">monitoring</span><span class="truncate">Financial Analytics</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-slate-300 font-title-sm text-title-sm hover:bg-sidebar-navy hover:text-white transition-colors" data-path="270-271-eligibility" href="#"><span class="material-symbols-outlined text-[18px]">fact_check</span><span class="truncate">270/271 Eligibility</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-slate-300 font-title-sm text-title-sm hover:bg-sidebar-navy hover:text-white transition-colors" data-path="billing-pos-settings" href="#"><span class="material-symbols-outlined text-[18px]">tune</span><span class="truncate">Billing &amp; POS Settings</span></a></nav></div><div class="space-y-1"><div class="px-space-sm py-1 font-label-sm text-label-sm font-semibold text-slate-400 tracking-wider uppercase">Governance &amp; Settings</div><nav class="space-y-0.5" data-active-classes="bg-primary text-on-primary font-semibold shadow-sm"><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-slate-300 font-title-sm text-title-sm hover:bg-sidebar-navy hover:text-white transition-colors" data-path="agency-settings" href="#"><span class="material-symbols-outlined text-[18px]">settings</span><span class="truncate">Agency Settings</span></a></nav></div></div></div><div class="h-20 border-t border-sidebar-navy/60 px-space-md flex items-center justify-between bg-sidebar-surface/90"><div class="flex items-center gap-space-sm min-w-0"><div class="relative"><div class="w-9 h-9 rounded-full bg-secondary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-secondary text-[20px]">clinical_notes</span></div><span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-status-success ring-2 ring-sidebar-surface"></span></div><div class="min-w-0"><div class="font-title-sm text-title-sm text-white font-semibold truncate">Dr. Elena Rostova</div><div class="font-label-sm text-label-sm text-slate-400 truncate">BCBA-D • Clinical Ops Dir</div></div></div><button aria-label="Profile context menu" class="text-slate-400 hover:text-white transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">more_vert</span></button></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface-clinical/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-space-md"><div class="flex items-center gap-space-md flex-1 max-w-xl"><div class="relative w-full"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span><input class="w-full pl-9 pr-20 py-2 bg-surface-slate rounded-lg text-on-surface font-body-md text-body-md border border-border-subtle focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary" placeholder="Search client, MRN, staff, claims, HCPCS codes..." type="text"/><div class="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm"><kbd>Cmd</kbd><span>+</span><kbd>K</kbd></div></div></div><div class="flex items-center gap-space-sm"><div class="flex items-center gap-1.5 px-space-sm py-1 rounded-full bg-badge-teal-bg text-tertiary font-label-md text-label-md font-semibold"><span class="w-2 h-2 rounded-full bg-status-success"></span><span>EVV Aggregator Synced</span></div><div class="hidden xl:flex items-center gap-1.5 px-space-sm py-1 rounded-full bg-badge-blue-bg text-primary font-label-md text-label-md font-semibold"><span class="material-symbols-outlined text-[16px]">verified_user</span><span>FL AHCA 59A-8 &amp; 59G</span></div><button aria-label="Notifications" class="relative p-2 rounded-lg text-on-surface-variant hover:bg-surface-muted transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-status-alert"></span></button><button class="flex items-center gap-1.5 px-space-md py-2 bg-primary text-on-primary rounded-lg font-title-sm text-title-sm font-semibold hover:bg-primary-container transition-colors shadow-sm" type="button"><span class="material-symbols-outlined text-[18px]">add</span><span>New Assessment / Battery</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="relative pt-16 bg-surface min-h-screen"><div class="flex flex-col w-full pb-16">
+<!-- Top Context & Compliance Banner -->
+<section class="px-space-md lg:px-margin-lg pt-4 pb-2">
+<div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+<!-- Breadcrumb Navigation -->
+<nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-on-surface-variant font-label-md text-label-md">
+<span class="hover:text-primary cursor-pointer transition-colors">Clinical Governance</span>
+<span class="material-symbols-outlined text-[14px] text-outline">chevron_right</span>
+<span class="hover:text-primary cursor-pointer transition-colors">Assessments &amp; Reassessments</span>
+<span class="material-symbols-outlined text-[14px] text-outline">chevron_right</span>
+<span class="text-on-surface font-semibold">Clinical Evals Hub</span>
+</nav>
+<!-- Compliance & Regulatory Indicators -->
+<div class="flex flex-wrap items-center gap-2">
+<div class="flex items-center gap-1.5 px-2.5 py-1 rounded bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold shadow-sm">
+<span class="material-symbols-outlined text-[15px] text-tertiary">gavel</span>
+<span>FL AHCA Rule 59G-4.089 &amp; BACB Concordant</span>
+</div>
+<div class="flex items-center gap-1.5 px-2.5 py-1 rounded bg-badge-blue-bg text-primary font-label-sm text-label-sm font-semibold shadow-sm">
+<span class="material-symbols-outlined text-[15px] text-primary">sync_saved_locally</span>
+<span>6-Month Re-eval Tracking (Availity EDI 278 Link)</span>
+</div>
+</div>
+</div>
+<!-- Title and Subtitle with Action Toolbar -->
+<div class="mt-4 flex flex-col xl:flex-row xl:items-end xl:justify-between gap-4">
+<div class="max-w-4xl">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[24px]">assignment_turned_in</span>
+</div>
+<div>
+<h1 class="font-headline-xl text-headline-xl text-on-surface tracking-tight font-bold">Assessments &amp; Clinical Evals Hub</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1 leading-relaxed">
+              Centralized lifecycle tracking for Initial Diagnostic Assessments (CPT 97151), 6-Month Re-evaluations, Standardized Clinical Batteries (VB-MAPP, Vineland-3, ABLLS-R, AFLS), Caregiver Participation Directives, and Attending MD Form 3008 Sign-Offs.
+            </p>
+</div>
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="flex flex-wrap items-center gap-2.5 self-start xl:self-auto shrink-0">
+<button class="flex items-center gap-1.5 px-3.5 py-2 bg-surface-clinical rounded-lg text-on-surface font-title-sm text-title-sm font-medium shadow-sm hover:bg-surface-slate transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">picture_as_pdf</span>
+<span>Export Surveyor Summary</span>
+</button>
+<button class="flex items-center gap-1.5 px-3.5 py-2 bg-surface-clinical rounded-lg text-on-surface font-title-sm text-title-sm font-medium shadow-sm hover:bg-surface-slate transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">schema</span>
+<span>Battery Templates &amp; Rubrics</span>
+</button>
+<button class="flex items-center gap-1.5 px-4 py-2 bg-primary text-on-primary rounded-lg font-title-sm text-title-sm font-semibold shadow hover:bg-primary-container transition-all" type="button">
+<span class="material-symbols-outlined text-[18px]">add_circle</span>
+<span>New Assessment / Re-eval Encounter</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Section 2: Executive KPI Metrics Grid -->
+<section class="px-space-md lg:px-margin-lg mt-5">
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+<!-- Card 1: Active Assessment Pipeline -->
+<div class="bg-surface-clinical p-4 rounded-xl shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div class="w-11 h-11 rounded-full bg-badge-blue-bg flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[22px]">pending_actions</span>
+</div>
+<span class="flex items-center gap-0.5 px-2 py-0.5 rounded font-label-sm text-label-sm font-semibold bg-badge-teal-bg text-tertiary">
+<span class="material-symbols-outlined text-[13px]">trending_up</span>
+            +4 this month
+          </span>
+</div>
+<div class="mt-3">
+<div class="flex items-baseline gap-2">
+<span class="font-metric-display text-metric-display text-on-surface">28</span>
+<span class="font-label-md text-label-md text-on-surface-variant">Active Pipeline</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-1">12 Initial (CPT 97151) • 16 6-Mo Re-evals</p>
+</div>
+<div class="mt-3 pt-2.5 bg-surface-slate -mx-4 -mb-4 px-4 py-2 rounded-b-xl flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Pacing Schedule</span>
+<div class="flex items-center gap-1.5">
+<div class="w-16 h-1.5 bg-border-subtle rounded-full overflow-hidden">
+<div class="h-full bg-status-success rounded-full" style="width: 92%"></div>
+</div>
+<span class="font-label-sm text-label-sm font-semibold text-tertiary">92%</span>
+</div>
+</div>
+</div>
+<!-- Card 2: Statutory Recert Cutoff -->
+<div class="bg-surface-clinical p-4 rounded-xl shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div class="w-11 h-11 rounded-full bg-badge-amber-bg flex items-center justify-center text-status-warning">
+<span class="material-symbols-outlined text-[22px]">alarm</span>
+</div>
+<span class="px-2 py-0.5 rounded font-label-sm text-label-sm font-bold bg-badge-red-bg text-error uppercase tracking-wider">Urgent Action</span>
+</div>
+<div class="mt-3">
+<div class="flex items-baseline gap-2">
+<span class="font-metric-display text-metric-display text-error">5</span>
+<span class="font-label-md text-label-md text-error font-semibold">Critical (&lt;14 Days)</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-1">Statutory Recert Cutoff (&lt;30 Days)</p>
+</div>
+<div class="mt-3 pt-2 bg-surface-slate -mx-4 -mb-4 px-4 py-2 rounded-b-xl">
+<div class="flex items-center gap-1 text-on-error-container">
+<span class="material-symbols-outlined text-[14px] text-error shrink-0">emergency_home</span>
+<span class="font-label-sm text-label-sm text-on-surface truncate">AHCA 10D: MD &amp; BCBA packet staging required</span>
+</div>
+</div>
+</div>
+<!-- Card 3: Caregiver Interview Concordance -->
+<div class="bg-surface-clinical p-4 rounded-xl shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div class="w-11 h-11 rounded-full bg-badge-teal-bg flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined text-[22px]">groups</span>
+</div>
+<span class="px-2 py-0.5 rounded font-label-sm text-label-sm font-bold bg-badge-teal-bg text-tertiary">Optimal</span>
+</div>
+<div class="mt-3">
+<div class="flex items-baseline gap-2">
+<span class="font-metric-display text-metric-display text-on-surface">96.4%</span>
+<span class="font-label-md text-label-md text-tertiary font-semibold">Concordance</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-1">27 of 28 Signed &amp; Guardian Attested</p>
+</div>
+<div class="mt-3 pt-2 bg-surface-slate -mx-4 -mb-4 px-4 py-2 rounded-b-xl flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">FL Rule 59G Mandate</span>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">1 Missing Direct</span>
+</div>
+</div>
+<!-- Card 4: Battery Distribution & Turnaround -->
+<div class="bg-surface-clinical p-4 rounded-xl shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div class="w-11 h-11 rounded-full bg-secondary-fixed flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[22px]">speed</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">SLA Target: 10d</span>
+</div>
+<div class="mt-3">
+<div class="flex items-baseline gap-2">
+<span class="font-metric-display text-metric-display text-on-surface">8.4</span>
+<span class="font-label-md text-label-md text-on-surface-variant">Days Avg Turnaround</span>
+</div>
+<div class="flex items-center gap-1 mt-2">
+<div class="h-2 rounded-l bg-primary" style="width: 42%" title="VB-MAPP (42%)"></div>
+<div class="h-2 bg-secondary" style="width: 28%" title="Vineland-3 (28%)"></div>
+<div class="h-2 bg-tertiary" style="width: 18%" title="ABLLS-R (18%)"></div>
+<div class="h-2 rounded-r bg-status-warning" style="width: 12%" title="AFLS / Functional (12%)"></div>
+</div>
+</div>
+<div class="mt-3 pt-2 bg-surface-slate -mx-4 -mb-4 px-4 py-2 rounded-b-xl flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span>VB-M 42%</span>
+<span>VIN 28%</span>
+<span>ABL 18%</span>
+<span>AFL 12%</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 3: Imminent Expiration Priority Action Banner -->
+<section class="px-space-md lg:px-margin-lg mt-5">
+<div class="rounded-xl bg-badge-red-bg/70 p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+<div class="flex items-start sm:items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-badge-red-bg flex items-center justify-center text-error shrink-0">
+<span class="material-symbols-outlined text-[22px]">notification_important</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm font-bold text-on-error-container">Imminent Authorization Renewal Milestones</span>
+<span class="px-2 py-0.5 rounded bg-error text-on-error font-label-sm text-label-sm font-semibold uppercase">2 Due This Week</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">
+            Failure to submit completed battery scoring matrices &amp; signed Form 3008 within statutory windows triggers payer claims suspension.
+          </p>
+</div>
+</div>
+<div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+<!-- Item 1 -->
+<div class="bg-surface-clinical px-3.5 py-2.5 rounded-lg shadow-sm flex items-center justify-between gap-3">
+<div class="min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-title-sm text-title-sm font-bold text-on-surface truncate">Arthur Pendelton</span>
+<span class="px-1.5 py-0.2 rounded bg-badge-red-bg text-error font-label-sm text-label-sm font-bold">4 Days Left</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant truncate">Vineland-3 &amp; Form 3008 Re-cert</p>
+</div>
+<button class="shrink-0 px-2.5 py-1.5 bg-primary text-on-primary rounded font-label-md text-label-md font-semibold hover:bg-primary-container transition-colors flex items-center gap-1" onclick="document.getElementById('slideover-drawer').classList.remove('translate-x-full')" type="button">
+<span>Workspace</span>
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</button>
+</div>
+<!-- Item 2 -->
+<div class="bg-surface-clinical px-3.5 py-2.5 rounded-lg shadow-sm flex items-center justify-between gap-3">
+<div class="min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-title-sm text-title-sm font-bold text-on-surface truncate">Kassandra Thorne</span>
+<span class="px-1.5 py-0.2 rounded bg-badge-red-bg text-error font-label-sm text-label-sm font-bold">7 Days Left</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant truncate">VB-MAPP Milestone 2 &amp; Attestation</p>
+</div>
+<button class="shrink-0 px-2.5 py-1.5 bg-surface-slate text-on-surface font-label-md text-label-md font-semibold hover:bg-surface-muted rounded transition-colors flex items-center gap-1" type="button">
+<span>Review</span>
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 4: Filters, Status Tabs & Search Toolbar -->
+<section class="px-space-md lg:px-margin-lg mt-6">
+<div class="bg-surface-clinical rounded-t-xl p-4 shadow-sm flex flex-col gap-4">
+<!-- Status Tabs -->
+<div class="flex items-center gap-1 overflow-x-auto pb-1 text-on-surface">
+<button class="px-3.5 py-2 rounded-lg bg-primary text-on-primary font-title-sm text-title-sm font-semibold shrink-0 shadow-sm flex items-center gap-2" type="button">
+<span>All Active Evals</span>
+<span class="px-1.5 py-0.2 rounded-full bg-surface-clinical/20 text-on-primary font-label-sm text-label-sm">28</span>
+</button>
+<button class="px-3.5 py-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-slate font-title-sm text-title-sm font-medium shrink-0 flex items-center gap-2 transition-colors" type="button">
+<span>In Progress Scoring</span>
+<span class="px-1.5 py-0.2 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">14</span>
+</button>
+<button class="px-3.5 py-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-slate font-title-sm text-title-sm font-medium shrink-0 flex items-center gap-2 transition-colors" type="button">
+<span>Pending BCBA Sign-off</span>
+<span class="px-1.5 py-0.2 rounded-full bg-badge-amber-bg text-status-warning font-label-sm text-label-sm font-bold">6</span>
+</button>
+<button class="px-3.5 py-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-slate font-title-sm text-title-sm font-medium shrink-0 flex items-center gap-2 transition-colors" type="button">
+<span>Expiring &lt;30 Days</span>
+<span class="px-1.5 py-0.2 rounded-full bg-badge-red-bg text-error font-label-sm text-label-sm font-bold">5</span>
+</button>
+<button class="px-3.5 py-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-slate font-title-sm text-title-sm font-medium shrink-0 flex items-center gap-2 transition-colors" type="button">
+<span>Completed &amp; Cleared</span>
+<span class="px-1.5 py-0.2 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">94</span>
+</button>
+</div>
+<!-- Controls Row: Search + Filters + Toggle -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-3 bg-surface-slate/40 -mx-4 -mb-4 px-4 py-3 rounded-b-xl">
+<div class="relative flex-1 max-w-md">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span>
+<input class="w-full pl-9 pr-4 py-2 bg-surface-clinical rounded-lg text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/20" placeholder="Search client name, Medicaid ID, clinician, evaluator, or battery..." type="text"/>
+</div>
+<div class="flex flex-wrap items-center gap-2">
+<!-- Battery Type Dropdown -->
+<div class="relative">
+<select aria-label="Filter by battery type" class="appearance-none bg-surface-clinical pl-3 pr-8 py-2 rounded-lg text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer">
+<option>All Batteries (VB-MAPP, Vineland-3, ABLLS-R, AFLS)</option>
+<option>VB-MAPP Milestone &amp; Barrier</option>
+<option>Vineland-3 Comprehensive</option>
+<option>ABLLS-R Skill Acquisition</option>
+<option>AFLS Functional Living</option>
+<option>QABF / FAST Functional</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-outline text-[18px] pointer-events-none">expand_more</span>
+</div>
+<!-- Payer Filter -->
+<div class="relative">
+<select aria-label="Filter by payer" class="appearance-none bg-surface-clinical pl-3 pr-8 py-2 rounded-lg text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer">
+<option>All Payers (Sunshine, Humana, Simply, APD)</option>
+<option>Sunshine Health LTC</option>
+<option>Humana Healthy Horizons MMA</option>
+<option>Simply Healthcare</option>
+<option>FL APD iBudget Waiver</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-outline text-[18px] pointer-events-none">expand_more</span>
+</div>
+<!-- Lead Clinician Dropdown -->
+<div class="relative">
+<select aria-label="Filter by lead clinician" class="appearance-none bg-surface-clinical pl-3 pr-8 py-2 rounded-lg text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer">
+<option>All Evaluators</option>
+<option>Dr. Elena Rostova, BCBA-D</option>
+<option>Miriam Ortiz, BCBA</option>
+<option>Dr. Marcus Chen, MD</option>
+<option>Sarah Jenkins, BSN RN</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-outline text-[18px] pointer-events-none">expand_more</span>
+</div>
+<!-- View Toggle -->
+<div class="flex items-center bg-surface-container-high rounded-lg p-0.5">
+<button aria-label="Table view" class="p-1.5 rounded-md bg-surface-clinical text-primary shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">table_rows</span>
+</button>
+<button aria-label="Grid view" class="p-1.5 rounded-md text-on-surface-variant hover:text-on-surface" type="button">
+<span class="material-symbols-outlined text-[18px]">grid_view</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Section 5: Comprehensive Active Evaluations Ledger -->
+<div class="bg-surface-clinical shadow-sm overflow-hidden mt-1">
+<div class="overflow-x-auto">
+<table class="w-full text-left font-table-data text-table-data">
+<thead class="bg-surface-slate text-on-surface-variant uppercase font-label-sm text-label-sm tracking-wider">
+<tr>
+<th class="py-3 px-4" scope="col">Client Dossier &amp; Payer</th>
+<th class="py-3 px-4" scope="col">Eval Protocol / CPT</th>
+<th class="py-3 px-4" scope="col">Clinical Battery &amp; Scores</th>
+<th class="py-3 px-4" scope="col">Direct Obs &amp; Interviews</th>
+<th class="py-3 px-4" scope="col">Deadline &amp; Urgency</th>
+<th class="py-3 px-4" scope="col">Supervising Evaluator</th>
+<th class="py-3 px-4 text-right" scope="col">Workflow Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y-0">
+<!-- Row 1: Arthur Pendelton (Highlighted Urgent) -->
+<tr class="hover:bg-surface-slate/80 transition-colors bg-badge-red-bg/15 group cursor-pointer" onclick="document.getElementById('slideover-drawer').classList.remove('translate-x-full')">
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-title-sm shrink-0">
+                    AP
+                  </div>
+<div class="min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-title-sm text-title-sm font-bold text-on-surface truncate">Arthur Pendelton</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">(84yo M)</span>
+</div>
+<div class="flex items-center gap-1.5 text-on-surface-variant mt-0.5">
+<span class="font-label-sm text-label-sm font-mono text-primary font-semibold">#FL-MED-449102</span>
+<span class="w-1 h-1 rounded-full bg-outline"></span>
+<span class="font-label-sm text-label-sm truncate">Sunshine LTC</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="font-body-md text-body-md font-semibold text-on-surface">6-Mo Functional Re-eval</div>
+<div class="flex items-center gap-1.5 mt-0.5">
+<span class="px-1.5 py-0.2 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-semibold">CPT 97151</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">8 Units Auth</span>
+</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-2">
+<span class="px-2 py-0.5 rounded bg-badge-blue-bg text-primary font-label-sm text-label-sm font-bold">Vineland-3</span>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">Adaptive SS: 68</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-1">Comm &amp; Daily Living Subscales</p>
+</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-status-success">verified</span>
+<span class="font-label-sm text-label-sm text-on-surface">Ashly Smith (Caregiver)</span>
+</div>
+<div class="flex items-center gap-2 mt-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Obs: 10/12h Logged</span>
+<div class="w-12 h-1 bg-border-subtle rounded-full overflow-hidden">
+<div class="h-full bg-primary" style="width: 83%"></div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-badge-red-bg text-error font-label-sm text-label-sm font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-error animate-pulse"></span>
+<span>4 Days Left (Nov 18)</span>
+</div>
+<div class="font-label-sm text-label-sm text-error mt-0.5 font-medium">Form 3008 Pending MD</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-bold text-[10px]">
+                    MO
+                  </div>
+<div>
+<div class="font-body-md text-body-md text-on-surface font-medium truncate">Miriam Ortiz</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">Lead BCBA</div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="flex items-center justify-end gap-1.5">
+<button class="px-2.5 py-1 rounded bg-primary text-on-primary font-label-md text-label-md font-semibold hover:bg-primary-container shadow-xs transition-colors" type="button">
+                    Scoring Matrix
+                  </button>
+<button class="px-2 py-1 rounded bg-surface-clinical text-on-surface-variant hover:text-on-surface hover:bg-surface-slate font-label-md text-label-md shadow-xs" type="button">
+                    Form 3008
+                  </button>
+<button aria-label="More actions for Arthur Pendelton" class="p-1 text-outline hover:text-on-surface rounded" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 2: Amelia Rampling -->
+<tr class="hover:bg-surface-slate/80 transition-colors">
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-secondary-fixed text-secondary flex items-center justify-center font-bold text-title-sm shrink-0">
+                    AR
+                  </div>
+<div class="min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-title-sm text-title-sm font-bold text-on-surface truncate">Amelia Rampling</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">(8yo F)</span>
+</div>
+<div class="flex items-center gap-1.5 text-on-surface-variant mt-0.5">
+<span class="font-label-sm text-label-sm font-mono text-primary font-semibold">#FL-MED-449104</span>
+<span class="w-1 h-1 rounded-full bg-outline"></span>
+<span class="font-label-sm text-label-sm truncate">APD iBudget</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="font-body-md text-body-md font-semibold text-on-surface">Milestone &amp; Barrier Re-eval</div>
+<div class="flex items-center gap-1.5 mt-0.5">
+<span class="px-1.5 py-0.2 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-semibold">CPT 97151</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">16 Units Auth</span>
+</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-2">
+<span class="px-2 py-0.5 rounded bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-bold">VB-MAPP Level 2</span>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">128 / 170 Mastered</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-1">Barriers Assessment: Score 24</p>
+</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-status-success">check_circle</span>
+<span class="font-label-sm text-label-sm text-on-surface">Guardian Interview Done</span>
+</div>
+<div class="flex items-center gap-2 mt-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Obs: 16/16h Complete</span>
+<span class="material-symbols-outlined text-[14px] text-status-success">done_all</span>
+</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-badge-amber-bg text-status-warning font-label-sm text-label-sm font-bold">
+<span>18 Days Left (Dec 02)</span>
+</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">Ready for BCBA Review</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-[10px]">
+                    ER
+                  </div>
+<div>
+<div class="font-body-md text-body-md text-on-surface font-medium truncate">Dr. Elena Rostova</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">BCBA-D Clinical Dir</div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="flex items-center justify-end gap-1.5">
+<button class="px-2.5 py-1 rounded bg-surface-slate text-on-surface font-label-md text-label-md font-semibold hover:bg-surface-muted transition-colors" type="button">
+                    Inspect Graphs
+                  </button>
+<button class="px-2.5 py-1 rounded bg-tertiary text-on-tertiary font-label-md text-label-md font-semibold hover:bg-tertiary-container transition-colors shadow-xs" type="button">
+                    BCBA Sign-off
+                  </button>
+<button aria-label="More actions for Amelia Rampling" class="p-1 text-outline hover:text-on-surface rounded" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 3: Kassandra Thorne -->
+<tr class="hover:bg-surface-slate/80 transition-colors bg-badge-red-bg/5">
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-badge-amber-bg text-status-warning flex items-center justify-center font-bold text-title-sm shrink-0">
+                    KT
+                  </div>
+<div class="min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-title-sm text-title-sm font-bold text-on-surface truncate">Kassandra Thorne</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">(6yo F)</span>
+</div>
+<div class="flex items-center gap-1.5 text-on-surface-variant mt-0.5">
+<span class="font-label-sm text-label-sm font-mono text-primary font-semibold">#FL-MED-883190</span>
+<span class="w-1 h-1 rounded-full bg-outline"></span>
+<span class="font-label-sm text-label-sm truncate">Humana MMA</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="font-body-md text-body-md font-semibold text-on-surface">Sensory &amp; Receptive Protocol</div>
+<div class="flex items-center gap-1.5 mt-0.5">
+<span class="px-1.5 py-0.2 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-semibold">CPT 97151</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">12 Units Auth</span>
+</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-2">
+<span class="px-2 py-0.5 rounded bg-badge-blue-bg text-primary font-label-sm text-label-sm font-bold">ABLLS-R</span>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">18 Domains Tracked</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-1">Receptive &amp; Motor Imitation Grid</p>
+</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-1.5 text-error">
+<span class="material-symbols-outlined text-[16px]">error</span>
+<span class="font-label-sm text-label-sm font-bold">Parent Sign-off Missing</span>
+</div>
+<div class="flex items-center gap-2 mt-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Obs: 12/12h Complete</span>
+</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-badge-red-bg text-error font-label-sm text-label-sm font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+<span>7 Days Left (Nov 21)</span>
+</div>
+<div class="font-label-sm text-label-sm text-error mt-0.5 font-medium">Compliance Alert</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-bold text-[10px]">
+                    MO
+                  </div>
+<div>
+<div class="font-body-md text-body-md text-on-surface font-medium truncate">Miriam Ortiz</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">Lead BCBA</div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="flex items-center justify-end gap-1.5">
+<button class="px-2.5 py-1 rounded bg-error text-on-error font-label-md text-label-md font-semibold hover:bg-error-container hover:text-on-error-container transition-colors shadow-xs" type="button">
+                    Resend Parent Link
+                  </button>
+<button class="px-2 py-1 rounded bg-surface-clinical text-on-surface-variant hover:text-on-surface hover:bg-surface-slate font-label-md text-label-md shadow-xs" type="button">
+                    Open Report
+                  </button>
+<button aria-label="More actions for Kassandra Thorne" class="p-1 text-outline hover:text-on-surface rounded" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 4: Domenic F. Rossi -->
+<tr class="hover:bg-surface-slate/80 transition-colors">
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-surface-muted text-on-surface-variant flex items-center justify-center font-bold text-title-sm shrink-0">
+                    DR
+                  </div>
+<div class="min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-title-sm text-title-sm font-bold text-on-surface truncate">Domenic F. Rossi</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">(69yo M)</span>
+</div>
+<div class="flex items-center gap-1.5 text-on-surface-variant mt-0.5">
+<span class="font-label-sm text-label-sm font-mono text-primary font-semibold">#FL-MED-318491</span>
+<span class="w-1 h-1 rounded-full bg-outline"></span>
+<span class="font-label-sm text-label-sm truncate">Sunshine LTC</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="font-body-md text-body-md font-semibold text-on-surface">Semi-Annual ADL Evaluation</div>
+<div class="flex items-center gap-1.5 mt-0.5">
+<span class="px-1.5 py-0.2 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-semibold">CPT 97151</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">10 Units Auth</span>
+</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-2">
+<span class="px-2 py-0.5 rounded bg-badge-blue-bg text-primary font-label-sm text-label-sm font-bold">Vineland-3</span>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">Adaptive SS: 72</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-1">Motor &amp; Daily Living Baseline Met</p>
+</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-status-success">verified</span>
+<span class="font-label-sm text-label-sm text-on-surface">Spouse Survey Attested</span>
+</div>
+<div class="flex items-center gap-2 mt-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Obs: 10/10h Complete</span>
+<span class="material-symbols-outlined text-[14px] text-status-success">done</span>
+</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-bold">
+<span>24 Days Left (Dec 08)</span>
+</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">In Review Window</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold text-[10px]">
+                    SJ
+                  </div>
+<div>
+<div class="font-body-md text-body-md text-on-surface font-medium truncate">Sarah Jenkins</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">BSN, RN Clinical Nurse</div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="flex items-center justify-end gap-1.5">
+<button class="px-2.5 py-1 rounded bg-surface-slate text-on-surface font-label-md text-label-md font-semibold hover:bg-surface-muted transition-colors" type="button">
+                    Review Notes
+                  </button>
+<button aria-label="More actions for Domenic F. Rossi" class="p-1 text-outline hover:text-on-surface rounded" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 5: Eleanor Vance -->
+<tr class="hover:bg-surface-slate/80 transition-colors">
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-badge-blue-bg text-primary flex items-center justify-center font-bold text-title-sm shrink-0">
+                    EV
+                  </div>
+<div class="min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-title-sm text-title-sm font-bold text-on-surface truncate">Eleanor Vance</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">(88yo F)</span>
+</div>
+<div class="flex items-center gap-1.5 text-on-surface-variant mt-0.5">
+<span class="font-label-sm text-label-sm font-mono text-primary font-semibold">#FL-MED-7721A</span>
+<span class="w-1 h-1 rounded-full bg-outline"></span>
+<span class="font-label-sm text-label-sm truncate">Sunshine LTC</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="font-body-md text-body-md font-semibold text-on-surface">AHCA Form 3008 Comprehensive</div>
+<div class="flex items-center gap-1.5 mt-0.5">
+<span class="px-1.5 py-0.2 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-semibold">CPT 97151</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">8 Units Auth</span>
+</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-2">
+<span class="px-2 py-0.5 rounded bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-bold">AFLS Protocol</span>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">Community &amp; Home</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-1">Mobility &amp; Self-Care Subscales</p>
+</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-status-success">verified</span>
+<span class="font-label-sm text-label-sm text-on-surface">POA Direct Interview</span>
+</div>
+<div class="flex items-center gap-2 mt-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Obs: 6/8h Logged</span>
+<div class="w-12 h-1 bg-border-subtle rounded-full overflow-hidden">
+<div class="h-full bg-primary" style="width: 75%"></div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-bold">
+<span>32 Days Left (Dec 16)</span>
+</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">Pacing Normal</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-surface-container-high text-on-surface flex items-center justify-center font-bold text-[10px]">
+                    MC
+                  </div>
+<div>
+<div class="font-body-md text-body-md text-on-surface font-medium truncate">Dr. Marcus Chen</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">Attending MD</div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="flex items-center justify-end gap-1.5">
+<button class="px-2.5 py-1 rounded bg-primary text-on-primary font-label-md text-label-md font-semibold hover:bg-primary-container shadow-xs transition-colors" type="button">
+                    E-Sign Packet
+                  </button>
+<button aria-label="More actions for Eleanor Vance" class="p-1 text-outline hover:text-on-surface rounded" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 6: Adrian Ruiz -->
+<tr class="hover:bg-surface-slate/80 transition-colors">
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-secondary-fixed text-secondary flex items-center justify-center font-bold text-title-sm shrink-0">
+                    AR
+                  </div>
+<div class="min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-title-sm text-title-sm font-bold text-on-surface truncate">Adrian Ruiz</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">(8yo M)</span>
+</div>
+<div class="flex items-center gap-1.5 text-on-surface-variant mt-0.5">
+<span class="font-label-sm text-label-sm font-mono text-primary font-semibold">#FL-MED-449102</span>
+<span class="w-1 h-1 rounded-full bg-outline"></span>
+<span class="font-label-sm text-label-sm truncate">FL Medicaid MMA</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="font-body-md text-body-md font-semibold text-on-surface">Replacement Behavior Reassessment</div>
+<div class="flex items-center gap-1.5 mt-0.5">
+<span class="px-1.5 py-0.2 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-semibold">CPT 97151</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">14 Units Auth</span>
+</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-2">
+<span class="px-2 py-0.5 rounded bg-badge-amber-bg text-status-warning font-label-sm text-label-sm font-bold">QABF / FAST</span>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">Escape &amp; Tangible</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-1">Functional Hypotheses Verified</p>
+</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-status-success">verified</span>
+<span class="font-label-sm text-label-sm text-on-surface">Caregiver Signed &amp; Met</span>
+</div>
+<div class="flex items-center gap-2 mt-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Obs: 14/14h Complete</span>
+<span class="material-symbols-outlined text-[14px] text-status-success">done_all</span>
+</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-bold">
+<span>52 Days Left (Jan 05)</span>
+</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">Baseline Phase Active</div>
+</td>
+<td class="py-3.5 px-4">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-bold text-[10px]">
+                    DP
+                  </div>
+<div>
+<div class="font-body-md text-body-md text-on-surface font-medium truncate">David Pfeffer</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">RBT / Supervised</div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="flex items-center justify-end gap-1.5">
+<button class="px-2.5 py-1 rounded bg-surface-slate text-on-surface font-label-md text-label-md font-semibold hover:bg-surface-muted transition-colors" type="button">
+                    View Protocol
+                  </button>
+<button aria-label="More actions for Adrian Ruiz" class="p-1 text-outline hover:text-on-surface rounded" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Table Pagination Bar -->
+<div class="bg-surface-slate/60 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-on-surface-variant font-body-md text-body-md">
+<div class="flex items-center gap-3">
+<span class="font-label-md text-label-md">Showing <span class="font-semibold text-on-surface">1 - 6</span> of <span class="font-semibold text-on-surface">28</span> active evaluations</span>
+<div class="flex items-center gap-1.5 text-label-sm font-label-sm">
+<span>Rows:</span>
+<select aria-label="Rows per page" class="bg-surface-clinical px-2 py-0.5 rounded shadow-xs focus:outline-none text-on-surface">
+<option>10</option>
+<option>25</option>
+<option>50</option>
+</select>
+</div>
+</div>
+<div class="flex items-center gap-1">
+<button aria-label="Previous page" class="p-1 rounded text-outline hover:text-on-surface disabled:opacity-30" disabled="" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<button class="px-2.5 py-1 rounded bg-primary text-on-primary font-semibold text-label-sm font-label-sm" type="button">1</button>
+<button class="px-2.5 py-1 rounded bg-surface-clinical text-on-surface hover:bg-surface-muted text-label-sm font-label-sm" type="button">2</button>
+<button class="px-2.5 py-1 rounded bg-surface-clinical text-on-surface hover:bg-surface-muted text-label-sm font-label-sm" type="button">3</button>
+<span class="px-1 text-outline">...</span>
+<button class="px-2.5 py-1 rounded bg-surface-clinical text-on-surface hover:bg-surface-muted text-label-sm font-label-sm" type="button">5</button>
+<button aria-label="Next page" class="p-1 rounded text-outline hover:text-on-surface" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 6: Standardized Battery Matrix Visual & Distribution Bento -->
+<section class="px-space-md lg:px-margin-lg mt-6">
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+<!-- Bento 1: Standardized Battery Overview -->
+<div class="bg-surface-clinical p-5 rounded-xl shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">psychology</span>
+<h2 class="font-title-md text-title-md text-on-surface font-bold">Standardized Diagnostic Batteries</h2>
+</div>
+<span class="px-2 py-0.5 rounded bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">Active Protocols</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Concordance with DSM-5-TR, AHCA 59G, and Florida Medicaid SMMC Behavioral Guidelines.</p>
+<div class="space-y-3 mt-4">
+<div class="p-2.5 bg-surface-slate rounded-lg flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded bg-primary/10 text-primary flex items-center justify-center font-bold text-label-sm">VB</div>
+<div>
+<div class="font-title-sm text-title-sm font-semibold text-on-surface">VB-MAPP Full Battery</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">Milestone, Barrier, &amp; Transition Assessment</div>
+</div>
+</div>
+<span class="font-label-md text-label-md font-bold text-primary">12 Active</span>
+</div>
+<div class="p-2.5 bg-surface-slate rounded-lg flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded bg-secondary-fixed text-secondary flex items-center justify-center font-bold text-label-sm">V3</div>
+<div>
+<div class="font-title-sm text-title-sm font-semibold text-on-surface">Vineland-3 Comprehensive</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">Adaptive Behavior Scales (Survey &amp; Interview)</div>
+</div>
+</div>
+<span class="font-label-md text-label-md font-bold text-secondary">8 Active</span>
+</div>
+<div class="p-2.5 bg-surface-slate rounded-lg flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded bg-badge-teal-bg text-tertiary flex items-center justify-center font-bold text-label-sm">AB</div>
+<div>
+<div class="font-title-sm text-title-sm font-semibold text-on-surface">ABLLS-R Skills Tracking</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">Assessment of Basic Language &amp; Learning</div>
+</div>
+</div>
+<span class="font-label-md text-label-md font-bold text-tertiary">5 Active</span>
+</div>
+</div>
+</div>
+<button class="mt-4 w-full py-2 bg-surface-slate hover:bg-surface-muted text-on-surface font-title-sm text-title-sm font-semibold rounded-lg transition-colors flex items-center justify-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[16px]">add_box</span>
+<span>Deploy New Battery Protocol</span>
+</button>
+</div>
+<!-- Bento 2: Direct Observation & EVV Cross-Check -->
+<div class="bg-surface-clinical p-5 rounded-xl shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">timer</span>
+<h2 class="font-title-md text-title-md text-on-surface font-bold">CPT 97151 Unit Consumption</h2>
+</div>
+<span class="px-2 py-0.5 rounded bg-badge-blue-bg text-primary font-label-sm text-label-sm font-semibold">EVV Reconciled</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Live direct observation timesheet synchronization against AHCA prior-auth limits.</p>
+<!-- SVG Donut Chart for Assessment Hours Reconciled -->
+<div class="flex items-center justify-center gap-6 mt-4">
+<div class="relative w-32 h-32 flex items-center justify-center">
+<svg class="w-full h-full transform -rotate-90" viewbox="0 0 100 100">
+<circle class="text-surface-container-high" cx="50" cy="50" fill="transparent" r="40" stroke="currentColor" stroke-width="12"></circle>
+<!-- 97151 Direct (68%) -->
+<circle class="text-primary" cx="50" cy="50" fill="transparent" r="40" stroke="currentColor" stroke-dasharray="251.2" stroke-dashoffset="80.38" stroke-width="12"></circle>
+<!-- Protocol Scoring (22%) -->
+<circle class="text-tertiary" cx="50" cy="50" fill="transparent" r="40" stroke="currentColor" stroke-dasharray="251.2" stroke-dashoffset="195.93" stroke-width="12"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+<span class="font-metric-display-sm text-metric-display-sm text-on-surface font-bold leading-none">342</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">Units / Mo</span>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-sm bg-primary shrink-0"></span>
+<div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">Direct Face-to-Face</div>
+<div class="font-title-sm text-title-sm font-bold text-on-surface">232 Units (68%)</div>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-sm bg-tertiary shrink-0"></span>
+<div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">Report &amp; Protocol Scoring</div>
+<div class="font-title-sm text-title-sm font-bold text-on-surface">75 Units (22%)</div>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-sm bg-surface-container-high shrink-0"></span>
+<div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">Remaining Capacity</div>
+<div class="font-title-sm text-title-sm font-bold text-on-surface">35 Units (10%)</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-4 p-2.5 bg-surface-slate rounded-lg flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span>Median Assessment Direct: 12.8 hrs</span>
+<span class="font-semibold text-tertiary">Zero Unbilled EVV Gap</span>
+</div>
+</div>
+<!-- Bento 3: Surveyor Binder & Compliance Engine -->
+<div class="bg-surface-clinical p-5 rounded-xl shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">fact_check</span>
+<h2 class="font-title-md text-title-md text-on-surface font-bold">Surveyor Audit Readiness</h2>
+</div>
+<span class="px-2 py-0.5 rounded bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-bold">100% Concordance</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Direct export packet for AHCA, Medicaid EQRO, &amp; CARF surveyors.</p>
+<div class="mt-4 space-y-2.5">
+<div class="flex items-center justify-between p-2 rounded bg-surface-slate">
+<span class="font-label-md text-label-md text-on-surface">Form 3008 Attending MD Packets</span>
+<span class="font-label-sm text-label-sm font-bold text-status-success">100% Up to Date</span>
+</div>
+<div class="flex items-center justify-between p-2 rounded bg-surface-slate">
+<span class="font-label-md text-label-md text-on-surface">BCBA-D Co-Signatures Timestamped</span>
+<span class="font-label-sm text-label-sm font-bold text-status-success">SHA-256 Validated</span>
+</div>
+<div class="flex items-center justify-between p-2 rounded bg-surface-slate">
+<span class="font-label-md text-label-md text-on-surface">Guardian Direct Participation Attestations</span>
+<span class="font-label-sm text-label-sm font-bold text-status-warning">1 Pending Resend</span>
+</div>
+</div>
+</div>
+<div class="mt-4 flex items-center gap-2">
+<button class="flex-1 py-2 bg-primary text-on-primary font-title-sm text-title-sm font-semibold rounded-lg hover:bg-primary-container transition-colors shadow-sm flex items-center justify-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[16px]">download</span>
+<span>Download Surveyor Binder</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 7: Statutory Compliance Footer -->
+<footer class="px-space-md lg:px-margin-lg mt-8">
+<div class="rounded-xl bg-surface-slate p-5 shadow-sm text-on-surface-variant">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">verified_user</span>
+<span class="font-title-sm text-title-sm font-bold text-on-surface">Florida AHCA Statutory Assessment Attestation (Rule 59G-4.089 &amp; BACB Guidelines)</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm font-mono bg-surface-clinical px-2 py-1 rounded shadow-xs text-on-surface">Audit Hash: #AHCA-EVAL-89021F</span>
+<span class="px-2 py-0.5 rounded bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-bold">Cryptographic SHA-256 Sealed</span>
+</div>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-2 leading-relaxed">
+        Florida Medicaid SMMC and Commercial ABA mandates that all comprehensive behavioral reassessments be conducted face-to-face with the client and include documented caregiver participation. Direct observation protocols must be cryptographically timestamped and electronically co-signed by a Florida-licensed BCBA-D or BCBA. All data syncs automatically via the Availity 278 Prior Authorization Gateway.
+      </p>
+<div class="mt-3 pt-3 flex flex-wrap items-center justify-between gap-3">
+<div class="flex items-center gap-4 text-primary font-label-md text-label-md font-semibold">
+<a class="hover:underline flex items-center gap-1" href="#">
+<span>View State Assessment Audit Trail</span>
+<span class="material-symbols-outlined text-[14px]">open_in_new</span>
+</a>
+<a class="hover:underline flex items-center gap-1" href="#">
+<span>Export Surveyor Binder</span>
+<span class="material-symbols-outlined text-[14px]">arrow_outward</span>
+</a>
+<a class="hover:underline" href="#">Florida AHCA 59A-8 &amp; 59G Reference Manual</a>
+</div>
+<div class="font-label-sm text-label-sm text-outline">
+          CareOS Agency Enterprise • Clinical Governance Engine v4.19
+        </div>
+</div>
+</div>
+</footer>
+<!-- Section 8: Interactive Slide-out / Side Inspection Drawer for Selected Assessment (Arthur Pendelton) -->
+<div class="fixed inset-y-0 right-0 w-full max-w-xl bg-surface-clinical shadow-2xl z-50 transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col justify-between overflow-hidden" id="slideover-drawer">
+<!-- Drawer Header -->
+<div class="p-5 bg-surface-slate flex items-start justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-title-md">
+          AP
+        </div>
+<div>
+<div class="flex items-center gap-2">
+<h2 class="font-headline-md text-headline-md font-bold text-on-surface">Arthur Pendelton</h2>
+<span class="px-2 py-0.5 rounded bg-badge-red-bg text-error font-label-sm text-label-sm font-bold">4 Days Left</span>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant font-label-sm text-label-sm mt-0.5">
+<span class="font-mono text-primary font-semibold">#FL-MED-449102</span>
+<span>•</span>
+<span>84yo Male</span>
+<span>•</span>
+<span>Sunshine Health LTC</span>
+</div>
+</div>
+</div>
+<button aria-label="Close drawer" class="p-1.5 rounded-lg text-outline hover:text-on-surface hover:bg-surface-muted transition-colors" onclick="document.getElementById('slideover-drawer').classList.add('translate-x-full')" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- Drawer Content (Scrollable) -->
+<div class="flex-1 overflow-y-auto p-5 space-y-5">
+<!-- Protocol Header Banner -->
+<div class="bg-badge-blue-bg/40 p-4 rounded-xl flex items-center justify-between">
+<div>
+<div class="font-title-sm text-title-sm font-bold text-on-surface">Vineland-3 Comprehensive Assessment</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">Semi-Annual Re-eval • Form 3008 Link Active</div>
+</div>
+<span class="px-2.5 py-1 rounded bg-primary text-on-primary font-label-sm text-label-sm font-semibold">In Progress</span>
+</div>
+<!-- Battery Progress Subscales -->
+<div>
+<div class="flex items-center justify-between mb-2">
+<span class="font-title-sm text-title-sm font-bold text-on-surface">Battery Domain Progress</span>
+<span class="font-label-sm text-label-sm text-tertiary font-bold">3 of 4 Domains Completed</span>
+</div>
+<div class="space-y-3 bg-surface-slate p-3.5 rounded-xl">
+<!-- Communication -->
+<div>
+<div class="flex justify-between font-label-sm text-label-sm mb-1">
+<span class="text-on-surface font-semibold">Communication Domain (Receptive / Expressive)</span>
+<span class="text-primary font-bold">92% Completed</span>
+</div>
+<div class="h-2 w-full bg-border-subtle rounded-full overflow-hidden">
+<div class="h-full bg-primary rounded-full" style="width: 92%"></div>
+</div>
+<div class="flex justify-between font-label-sm text-label-sm text-on-surface-variant mt-0.5">
+<span>Standard Score: 64 (Low)</span>
+<span>Percentile: 1st %ile</span>
+</div>
+</div>
+<!-- Daily Living Skills -->
+<div>
+<div class="flex justify-between font-label-sm text-label-sm mb-1">
+<span class="text-on-surface font-semibold">Daily Living Skills (Personal, Domestic, Community)</span>
+<span class="text-primary font-bold">78% Completed</span>
+</div>
+<div class="h-2 w-full bg-border-subtle rounded-full overflow-hidden">
+<div class="h-full bg-primary rounded-full" style="width: 78%"></div>
+</div>
+<div class="flex justify-between font-label-sm text-label-sm text-on-surface-variant mt-0.5">
+<span>Standard Score: 71 (Moderately Low)</span>
+<span>Percentile: 3rd %ile</span>
+</div>
+</div>
+<!-- Socialization -->
+<div>
+<div class="flex justify-between font-label-sm text-label-sm mb-1">
+<span class="text-on-surface font-semibold">Socialization (Interpersonal &amp; Coping)</span>
+<span class="text-status-warning font-bold">64% In Progress</span>
+</div>
+<div class="h-2 w-full bg-border-subtle rounded-full overflow-hidden">
+<div class="h-full bg-status-warning rounded-full" style="width: 64%"></div>
+</div>
+<div class="flex justify-between font-label-sm text-label-sm text-on-surface-variant mt-0.5">
+<span>Standard Score: 68 (Low)</span>
+<span>Pending Direct Probe</span>
+</div>
+</div>
+<!-- Motor Skills -->
+<div>
+<div class="flex justify-between font-label-sm text-label-sm mb-1">
+<span class="text-on-surface font-semibold">Motor Skills (Gross &amp; Fine Motor)</span>
+<span class="text-tertiary font-bold">88% Completed</span>
+</div>
+<div class="h-2 w-full bg-border-subtle rounded-full overflow-hidden">
+<div class="h-full bg-tertiary rounded-full" style="width: 88%"></div>
+</div>
+<div class="flex justify-between font-label-sm text-label-sm text-on-surface-variant mt-0.5">
+<span>Standard Score: 69 (Low)</span>
+<span>Parkinson's Tremor Impairment</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Domain Subscales Visualizer with Percentile Curve SVG -->
+<div>
+<div class="flex items-center justify-between mb-2">
+<span class="font-title-sm text-title-sm font-bold text-on-surface">Standard Score Curve vs Age Norms</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Age Bracket: 80 - 85 Years</span>
+</div>
+<div class="bg-surface-slate p-3 rounded-xl flex flex-col items-center">
+<svg class="w-full h-24 text-primary" viewbox="0 0 300 80">
+<!-- Normal Bell Curve -->
+<path class="text-outline-variant" d="M 10 75 Q 75 75 110 50 Q 150 5 190 50 Q 225 75 290 75" fill="none" stroke="currentColor" stroke-width="2"></path>
+<!-- Shaded Low Adaptive Region -->
+<path class="text-error/20" d="M 10 75 Q 75 75 110 50 L 110 75 Z" fill="currentColor"></path>
+<!-- Current Client Score Marker (SS: 68) -->
+<line class="text-error" stroke="currentColor" stroke-dasharray="3 3" stroke-width="2" x1="85" x2="85" y1="10" y2="75"></line>
+<circle class="text-error" cx="85" cy="58" fill="currentColor" r="4"></circle>
+<!-- Legend / Labels -->
+<text class="text-error font-bold font-label-sm text-[10px]" fill="currentColor" text-anchor="middle" x="85" y="12">Arthur: SS 68</text>
+<text class="text-outline font-label-sm text-[9px]" fill="currentColor" text-anchor="middle" x="150" y="75">Mean (100)</text>
+<text class="text-outline font-label-sm text-[9px]" fill="currentColor" text-anchor="middle" x="250" y="75">+1 SD (115)</text>
+<text class="text-outline font-label-sm text-[9px]" fill="currentColor" text-anchor="middle" x="50" y="75">-2 SD (70)</text>
+</svg>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-2 text-center">
+            Overall Adaptive Behavior Composite: <span class="font-bold text-on-surface">68</span> (&gt;2 Standard Deviations below normative population baseline).
+          </p>
+</div>
+</div>
+<!-- Attesting Clinicians & Signatures -->
+<div>
+<span class="font-title-sm text-title-sm font-bold text-on-surface">Attesting Signatures &amp; Approvals</span>
+<div class="mt-2 space-y-2">
+<div class="flex items-center justify-between p-2.5 bg-surface-slate rounded-lg">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-status-success">verified</span>
+<div>
+<div class="font-label-md text-label-md font-semibold text-on-surface">Dr. Elena Rostova, BCBA-D</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">Clinical Director • Signed Nov 12, 2024</div>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-bold">Approved</span>
+</div>
+<div class="flex items-center justify-between p-2.5 bg-surface-slate rounded-lg">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-status-warning">pending</span>
+<div>
+<div class="font-label-md text-label-md font-semibold text-on-surface">Dr. Marcus Chen, MD</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">Attending Physician • Form 3008 Sign-off</div>
+</div>
+</div>
+<button class="px-2 py-1 rounded bg-primary text-on-primary font-label-sm text-label-sm font-semibold hover:bg-primary-container" type="button">
+              Resend Ping
+            </button>
+</div>
+</div>
+</div>
+</div>
+<!-- Drawer Footer Actions -->
+<div class="p-4 bg-surface-slate flex flex-col gap-2">
+<div class="flex items-center gap-2">
+<button class="flex-1 py-2.5 bg-primary text-on-primary font-title-sm text-title-sm font-semibold rounded-lg hover:bg-primary-container transition-colors shadow-sm flex items-center justify-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[18px]">calculate</span>
+<span>Score Test Protocol</span>
+</button>
+<button class="flex-1 py-2.5 bg-surface-clinical text-on-surface font-title-sm text-title-sm font-semibold rounded-lg hover:bg-surface-muted transition-colors shadow-sm flex items-center justify-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[18px]">description</span>
+<span>Generate AHCA 3008</span>
+</button>
+</div>
+<button class="w-full py-2 text-primary font-label-md text-label-md font-semibold hover:underline flex items-center justify-center gap-1" type="button">
+<span class="material-symbols-outlined text-[16px]">file_download</span>
+<span>Download Comprehensive Evaluation PDF Bundle</span>
+</button>
+</div>
+</div>
+</div>
+<script>
+  // Simple micro-interactions for slideover drawer toggling
+  document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+      const drawer = document.getElementById('slideover-drawer');
+      if (drawer) {
+        drawer.classList.add('translate-x-full');
+      }
+    }
+  });
+</script></main></div></body></html>

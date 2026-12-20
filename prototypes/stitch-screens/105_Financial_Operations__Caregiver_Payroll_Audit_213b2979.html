@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Rubik:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={"darkMode":"class","theme":{"extend":{"colors":{"tertiary-fixed-dim":"#4edea3","inverse-on-surface":"#eaf1ff","inverse-primary":"#abc7ff","secondary-fixed-dim":"#a9c7ff","on-secondary-container":"#345383","secondary":"#405f90","surface-bright":"#f8f9ff","outline-variant":"#c1c6d7","badge-red-bg":"#FEE2E2","surface-clinical":"#FFFFFF","surface-variant":"#d3e4fe","outline":"#717786","on-secondary":"#ffffff","on-tertiary-fixed-variant":"#005236","on-secondary-fixed-variant":"#274777","secondary-fixed":"#d6e3ff","on-error-container":"#93000a","surface-muted":"#F1F5F9","primary":"#005ab6","status-info":"#0080FF","primary-container":"#0072e4","inverse-surface":"#213145","on-surface":"#0b1c30","on-secondary-fixed":"#001b3d","on-primary-fixed":"#001b3f","surface-container-highest":"#d3e4fe","surface-slate":"#F8FAFC","on-tertiary-container":"#f5fff6","border-subtle":"#E2E8F0","secondary-container":"#a9c7ff","on-background":"#0b1c30","sidebar-navy":"#1E293B","on-surface-variant":"#414754","surface-container-lowest":"#ffffff","primary-fixed-dim":"#abc7ff","on-tertiary-fixed":"#002113","badge-amber-bg":"#FEF3C7","on-primary-fixed-variant":"#00458f","surface-container":"#e5eeff","background":"#f8f9ff","surface-container-low":"#eff4ff","badge-blue-bg":"#E8F2FD","surface-container-high":"#dce9ff","status-alert":"#EF4444","error-container":"#ffdad6","status-success":"#10B981","tertiary-container":"#00855b","surface-dim":"#cbdbf5","status-warning":"#F59E0B","tertiary-fixed":"#6ffbbe","error":"#ba1a1a","surface":"#f8f9ff","surface-tint":"#005cbb","border-strong":"#CBD5E1","sidebar-surface":"#0F172A","badge-teal-bg":"#E6FBF5","on-primary-container":"#fefcff","tertiary":"#006947","primary-fixed":"#d7e3ff","on-primary":"#ffffff","on-tertiary":"#ffffff","on-error":"#ffffff"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-xl":"2rem","space-md":"1rem","space-xs":"0.25rem","space-2xl":"3rem","gutter":"1rem","gutter-md":"1.5rem","margin-lg":"2rem","space-sm":"0.5rem","margin-md":"1.5rem","margin":"1rem","space-lg":"1.5rem"},"fontFamily":{"title-sm":["Inter"],"title-md":["Inter"],"label-md":["Inter"],"headline-lg-mobile":["Rubik"],"headline-lg":["Rubik"],"headline-md":["Rubik"],"metric-display":["Rubik"],"table-data":["Inter"],"headline-xl-mobile":["Rubik"],"metric-display-sm":["Rubik"],"body-lg":["Inter"],"body-md":["Inter"],"label-sm":["Inter"],"headline-xl":["Rubik"]},"fontSize":{"title-sm":["14px",{"lineHeight":"20px","fontWeight":"600"}],"title-md":["16px",{"lineHeight":"24px","fontWeight":"600"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"500"}],"headline-lg-mobile":["20px",{"lineHeight":"28px","fontWeight":"600"}],"headline-lg":["24px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-md":["18px",{"lineHeight":"24px","fontWeight":"500"}],"metric-display":["36px",{"lineHeight":"44px","letterSpacing":"-0.02em","fontWeight":"600"}],"table-data":["13px",{"lineHeight":"18px","fontWeight":"400"}],"headline-xl-mobile":["26px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"600"}],"metric-display-sm":["28px",{"lineHeight":"34px","fontWeight":"600"}],"body-lg":["15px",{"lineHeight":"22px","fontWeight":"400"}],"body-md":["13px",{"lineHeight":"20px","fontWeight":"400"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"600"}],"headline-xl":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"600"}]}}}}</script></head><body class="bg-surface-slate font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-64 bg-sidebar-navy z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.06)]"><div class="flex flex-col flex-1 min-h-0"><div class="p-space-md flex flex-col gap-space-xs bg-sidebar-surface"><div class="flex items-center gap-space-sm"><img alt="Personal Care Agency OS Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBkMNORoXwcF51SJifr6EQWa7kccqTMT5P6qX6FZ-7UdZk--ZRubgDJVtyIX6MX2oSMLlii1f1xhexASvnixxk77ieMGnCTKdutXAISDaHJO6ntV8I9Xhtm1UZ0XUryGMUdhnKFxXZd4O8GalKuKarSjllK0BS8ytXIwFtJq11kxSRzBz40hH0SBcpEZUHJxK8n9boOMYusm8mEDyDFVcm28gu3L2-AqJNcrDF_gw"/><div class="flex flex-col min-w-0"><span class="font-headline-md text-headline-md text-surface tracking-tight truncate">CareOS</span><span class="font-label-sm text-label-sm text-outline-variant uppercase tracking-wider">Agency Edition</span></div></div><div class="mt-space-xs flex items-center justify-between px-space-sm py-1.5 rounded-lg bg-sidebar-navy text-surface-bright cursor-pointer hover:bg-opacity-80 transition-colors"><div class="flex items-center gap-1.5 min-w-0"><span class="material-symbols-outlined text-status-info text-sm flex-shrink-0">corporate_fare</span><span class="font-label-md text-label-md truncate text-surface-bright">Arriaga Care Partners - Miami North</span></div><span class="material-symbols-outlined text-outline-variant text-base flex-shrink-0">unfold_more</span></div></div><nav class="flex-1 overflow-y-auto px-space-sm py-space-md space-y-1" data-active-classes="bg-primary text-on-primary font-semibold shadow-sm"><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-surface hover:text-surface transition-colors" data-path="dashboard" href="#"><span class="font-body-md text-body-md truncate">Dashboard</span><span class="px-1.5 py-0.5 rounded-full bg-status-alert text-surface-clinical font-label-sm text-label-sm font-semibold">3 Alerts</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-surface hover:text-surface transition-colors" data-path="shift-dispatch-schedule" href="#"><span class="font-body-md text-body-md truncate">Shift Dispatch &amp; Schedule</span><span class="px-1.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label-sm text-label-sm font-medium">18 Visits</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-surface hover:text-surface transition-colors" data-path="client-dossiers" href="#"><span class="font-body-md text-body-md truncate">Client Dossiers</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-surface hover:text-surface transition-colors" data-path="caregiver-staff" href="#"><span class="font-body-md text-body-md truncate">Caregiver &amp; Staff</span><span class="px-1.5 py-0.5 rounded-full bg-badge-amber-bg text-on-surface font-label-sm text-label-sm font-semibold">2 Expiring</span></a><div class="pt-space-xs pb-1 px-space-sm"><span class="font-label-sm text-label-sm text-outline tracking-wider uppercase font-semibold">Revenue Cycle &amp; Billing</span></div><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-surface hover:text-surface transition-colors" data-path="billing-evv-claims" href="#"><span class="font-body-md text-body-md truncate">Billing &amp; EVV Claims</span><span class="px-1.5 py-0.5 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">$42.8k</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-surface hover:text-surface transition-colors" data-path="payroll" href="#"><span class="font-body-md text-body-md truncate">Payroll &amp; Hours Reconciliation</span><span class="px-1.5 py-0.5 rounded-full bg-surface-muted text-on-surface-variant font-label-sm text-label-sm font-semibold">Unsettled</span></a><div class="pt-space-xs pb-1 px-space-sm"><span class="font-label-sm text-label-sm text-outline tracking-wider uppercase font-semibold">Governance</span></div><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-surface hover:text-surface transition-colors" data-path="quality-assurance-forms" href="#"><span class="font-body-md text-body-md truncate">Quality Assurance &amp; Forms</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-outline-variant hover:bg-sidebar-surface hover:text-surface transition-colors" data-path="agency-settings" href="#"><span class="font-body-md text-body-md truncate">Agency Settings</span></a></nav></div><div class="p-space-sm bg-sidebar-surface m-space-xs rounded-xl"><div class="flex items-center gap-space-sm"><div class="relative flex-shrink-0"><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-2 ring-border-strong" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAI7752mD9dagj5zGDSy5ET5r-RZoohAolkSO0kvWaOEWy5bvBzhs7ZkqXUGsUBjhOvY7K3BVtDPHZeKXhtretoOKxtRjZeoU_WEi27coqD98Q_6eQHxA9fCkj_uhEsMPpRi0TQFATvKYRY8eeV-uLPZ4JrJ8-s1L9jYhS7antJrKcNnCC39Vjl9LSOIqtkG36LgOJuJJQTaf2yUctblhpg1E4Dj1IRQm0CNI4h2A"/><span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-status-success ring-2 ring-sidebar-surface"></span></div><div class="flex flex-col min-w-0 flex-1"><div class="flex items-center justify-between"><span class="font-title-sm text-title-sm text-surface truncate">Dr. Elena Rostova</span></div><span class="font-label-sm text-label-sm text-outline-variant truncate">Clinical Operations Director</span><div class="mt-1 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-status-success animate-pulse"></span><span class="font-label-sm text-label-sm text-status-success">Online / On Call</span></div></div></div></div></aside><div class="pl-64 flex flex-col min-h-screen"><header class="fixed top-0 left-64 right-0 h-14 bg-surface-clinical/95 backdrop-blur-xl z-40 flex items-center justify-between px-gutter-md shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-space-md flex-1 max-w-xl"><div class="relative w-full flex items-center"><span class="material-symbols-outlined absolute left-3 text-outline text-lg pointer-events-none">search</span><input class="w-full h-9 pl-9 pr-4 rounded-lg bg-surface-muted text-on-surface font-body-md text-body-md placeholder:text-outline focus:outline-none focus:bg-surface-clinical focus:ring-2 focus:ring-primary/25 transition-all" placeholder="Search clients, caregivers, authorizations, or NPI... [Cmd+K]" type="text"/></div></div><div class="flex items-center gap-space-md"><div class="hidden md:flex items-center gap-2 px-space-sm py-1 rounded-full bg-badge-teal-bg text-tertiary"><span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-status-success opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-status-success"></span></span><span class="font-label-sm text-label-sm font-medium">EVV Aggregator: Synced 2m ago</span></div><div class="hidden lg:flex items-center gap-1.5 px-space-sm py-1 rounded-full bg-badge-blue-bg text-primary"><span class="material-symbols-outlined text-sm">verified_user</span><span class="font-label-sm text-label-sm font-medium">AHCA Certified</span></div><button class="inline-flex items-center gap-1.5 px-space-md py-1.5 rounded-lg bg-status-info text-on-primary font-title-sm text-title-sm hover:bg-primary transition-colors shadow-sm" type="button"><span class="material-symbols-outlined text-base">add</span><span>New Dispatch</span></button><div class="relative cursor-pointer p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-muted transition-colors"><span class="material-symbols-outlined text-xl">notifications</span><span class="absolute top-1 right-1 w-4 h-4 rounded-full bg-status-alert text-surface-clinical font-label-sm text-label-sm flex items-center justify-center font-bold">5</span></div><div class="h-6 w-px bg-border-subtle"></div><div class="flex items-center gap-space-sm pl-space-xs"><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-1 ring-border-strong" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAI7752mD9dagj5zGDSy5ET5r-RZoohAolkSO0kvWaOEWy5bvBzhs7ZkqXUGsUBjhOvY7K3BVtDPHZeKXhtretoOKxtRjZeoU_WEi27coqD98Q_6eQHxA9fCkj_uhEsMPpRi0TQFATvKYRY8eeV-uLPZ4JrJ8-s1L9jYhS7antJrKcNnCC39Vjl9LSOIqtkG36LgOJuJJQTaf2yUctblhpg1E4Dj1IRQm0CNI4h2A"/></div></div></header><main class="w-full pt-14 px-gutter-md pb-space-2xl bg-surface-slate flex-1"><div class="flex flex-col w-full">
+<!-- Top Utility Navigation / Breadcrumb Strip -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-xs py-space-sm mb-space-xs">
+<div class="flex items-center gap-2 text-outline text-label-md">
+<span class="hover:text-primary transition-colors cursor-pointer">Operations &amp; Revenue Cycle</span>
+<span class="material-symbols-outlined text-xs">chevron_right</span>
+<span class="hover:text-primary transition-colors cursor-pointer">Payroll &amp; Financial Operations</span>
+<span class="material-symbols-outlined text-xs">chevron_right</span>
+<span class="text-on-surface font-semibold">Pay Period Audit (Current: May 01 – May 14, 2025)</span>
+</div>
+<div class="flex items-center gap-2 text-label-sm">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-badge-teal-bg text-tertiary">
+<span class="w-1.5 h-1.5 rounded-full bg-status-success animate-pulse"></span>
+        FL AHCA Rule 59A-8 Compliant
+      </span>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-muted text-on-surface-variant">
+<span class="material-symbols-outlined text-xs">schedule</span>
+        ACH Cutoff: Fri 4:00 PM EST (22h left)
+      </span>
+</div>
+</div>
+<!-- Header & Top Audit Control Deck -->
+<div class="flex flex-col xl:flex-row xl:items-end justify-between gap-space-md pb-space-lg mb-space-md">
+<div class="flex flex-col max-w-3xl">
+<h1 class="font-headline-xl text-headline-xl text-on-surface tracking-tight">
+        Financial Operations &amp; Caregiver Payroll Audit
+      </h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">
+        Real-time payroll reconciliation, EVV-verified hours, statutory Florida AHCA Rule 59A-8 compliance, overtime gating, and one-tap batch direct deposit approvals.
+      </p>
+</div>
+<!-- Quick Action Ribbon -->
+<div class="flex flex-wrap items-center gap-space-sm">
+<div class="relative">
+<button class="inline-flex items-center justify-between gap-2 h-10 px-3.5 rounded-lg bg-surface-clinical text-on-surface font-title-sm text-title-sm shadow-sm hover:bg-surface-muted transition-colors" id="payPeriodBtn" type="button">
+<span class="material-symbols-outlined text-primary text-base">calendar_month</span>
+<span>May 01 – May 14, 2025</span>
+<span class="text-label-sm font-semibold text-tertiary bg-badge-teal-bg px-1.5 py-0.5 rounded">Active Bi-Weekly</span>
+<span class="material-symbols-outlined text-outline text-base">arrow_drop_down</span>
+</button>
+</div>
+<button class="inline-flex items-center gap-1.5 h-10 px-3.5 rounded-lg bg-surface-clinical text-on-surface font-title-sm text-title-sm shadow-sm hover:bg-surface-muted transition-colors" type="button">
+<span class="material-symbols-outlined text-secondary text-base">download</span>
+<span>Export NACHA / CSV</span>
+</button>
+<button class="inline-flex items-center gap-1.5 h-10 px-3.5 rounded-lg bg-badge-blue-bg text-primary font-title-sm text-title-sm hover:bg-surface-variant transition-colors" id="auditTelemetryBtn" type="button">
+<span class="material-symbols-outlined text-base">verified</span>
+<span>Run EVV Telemetry Audit</span>
+</button>
+<button class="inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-status-info text-on-primary font-title-sm text-title-sm shadow-md hover:bg-primary transition-all active:scale-[0.98]" id="stageAchTopBtn" type="button">
+<span class="material-symbols-outlined text-base">account_balance</span>
+<span>Batch Approve &amp; Stage ACH ($148,420.00)</span>
+<span class="material-symbols-outlined text-base">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- Executive Summary Metric Deck -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-md mb-space-xl">
+<!-- Card 1: Total Payroll Hours -->
+<div class="p-space-md rounded-xl bg-surface-clinical shadow-sm flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-xs">
+<div class="w-11 h-11 rounded-lg bg-badge-blue-bg flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-xl">acute</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Gross Work Hours</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold">Total Payroll Hours</span>
+</div>
+</div>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-xs">trending_up</span>+2.4%
+        </span>
+</div>
+<div class="mt-space-md">
+<div class="flex items-baseline gap-2">
+<span class="font-metric-display text-metric-display text-on-surface">3,120.0</span>
+<span class="font-title-sm text-title-sm text-on-surface-variant font-medium">hrs</span>
+</div>
+<!-- Inline Micro Bar -->
+<div class="w-full bg-surface-muted h-2 rounded-full mt-2 overflow-hidden flex">
+<div class="bg-primary h-full" style="width: 95.2%" title="Regular Hours: 2,971.5h"></div>
+<div class="bg-status-warning h-full" style="width: 4.8%" title="Overtime: 148.5h"></div>
+</div>
+<div class="mt-2.5 flex flex-col gap-1 text-label-md text-on-surface-variant">
+<div class="flex justify-between items-center">
+<span>Regular: <strong class="text-on-surface font-medium">2,971.5 hrs</strong></span>
+<span class="text-tertiary font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-xs">pin_drop</span> 98.4% EVV Match
+            </span>
+</div>
+<div class="flex justify-between items-center">
+<span>Overtime: <strong class="text-on-surface font-medium">148.5 hrs</strong></span>
+<span class="px-1.5 py-0.2 rounded bg-badge-amber-bg text-on-surface text-label-sm font-medium">Under 5% AHCA Cap</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 2: Gross Pay Reconciliation -->
+<div class="p-space-md rounded-xl bg-surface-clinical shadow-sm flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-xs">
+<div class="w-11 h-11 rounded-lg bg-badge-teal-bg flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined text-xl">payments</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Cycle Cost Basis</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold">Total Gross Payroll</span>
+</div>
+</div>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-muted text-on-surface-variant font-label-sm text-label-sm font-medium">
+          76 Staff
+        </span>
+</div>
+<div class="mt-space-md">
+<div class="flex items-baseline gap-1">
+<span class="font-metric-display text-metric-display text-on-surface">$148,420.00</span>
+</div>
+<div class="w-full bg-surface-muted h-2 rounded-full mt-2 overflow-hidden flex">
+<div class="bg-tertiary h-full" style="width: 79.8%" title="Direct Care"></div>
+<div class="bg-primary h-full" style="width: 16.0%" title="Clinical Supervision"></div>
+<div class="bg-secondary-container h-full" style="width: 4.2%" title="Mileage &amp; Stipends"></div>
+</div>
+<div class="mt-2.5 flex flex-col gap-1 text-label-md text-on-surface-variant">
+<div class="flex justify-between items-center">
+<span>Direct Care:</span>
+<strong class="text-on-surface font-medium">$118,450.00</strong>
+</div>
+<div class="flex justify-between items-center">
+<span>Clinical Superv. (BCBA/RN):</span>
+<strong class="text-on-surface font-medium">$23,733.00</strong>
+</div>
+<div class="flex justify-between items-center">
+<span>Travel &amp; Mileage:</span>
+<strong class="text-on-surface font-medium">$6,237.00</strong>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 3: Tax Withholdings -->
+<div class="p-space-md rounded-xl bg-surface-clinical shadow-sm flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-xs">
+<div class="w-11 h-11 rounded-lg bg-surface-muted flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-xl">account_balance_wallet</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Statutory Deductions</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold">Tax Withholdings</span>
+</div>
+</div>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-badge-blue-bg text-primary font-label-sm text-label-sm font-semibold">
+          20.0% Eff. Rate
+        </span>
+</div>
+<div class="mt-space-md">
+<div class="flex items-baseline gap-1">
+<span class="font-metric-display text-metric-display text-on-surface">$29,684.00</span>
+</div>
+<div class="w-full bg-surface-muted h-2 rounded-full mt-2 overflow-hidden flex">
+<div class="bg-secondary h-full" style="width: 62.5%" title="Federal W-2"></div>
+<div class="bg-outline h-full" style="width: 37.5%" title="FICA / Medicare"></div>
+</div>
+<div class="mt-2.5 flex flex-col gap-1 text-label-md text-on-surface-variant">
+<div class="flex justify-between items-center">
+<span>Federal W-2 Withholding:</span>
+<strong class="text-on-surface font-medium">$18,550.00</strong>
+</div>
+<div class="flex justify-between items-center">
+<span>FICA &amp; Medicare:</span>
+<strong class="text-on-surface font-medium">$11,134.00</strong>
+</div>
+<div class="flex justify-between items-center">
+<span>FL SUTA Unemployment:</span>
+<span class="text-tertiary font-medium">Employer Funded (0.10%)</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 4: Net Disbursement & ACH Staging -->
+<div class="p-space-md rounded-xl bg-surface-clinical shadow-sm flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-xs">
+<div class="w-11 h-11 rounded-lg bg-badge-teal-bg flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined text-xl">send_money</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Direct Disbursement</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold">Net Payout Ready</span>
+</div>
+</div>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-xs">done_all</span> 100% Routed
+        </span>
+</div>
+<div class="mt-space-md">
+<div class="flex items-baseline gap-1">
+<span class="font-metric-display text-metric-display text-tertiary font-bold">$118,736.00</span>
+</div>
+<div class="w-full bg-surface-muted h-2 rounded-full mt-2 overflow-hidden">
+<div class="bg-tertiary h-full rounded-full" style="width: 89.4%" title="89.4% Currently Approved"></div>
+</div>
+<div class="mt-2.5 flex flex-col gap-1 text-label-md text-on-surface-variant">
+<div class="flex justify-between items-center">
+<span>Direct Deposit Status:</span>
+<strong class="text-on-surface font-medium">76 / 76 Verified Routing</strong>
+</div>
+<div class="flex justify-between items-center">
+<span>NACHA Batch Format:</span>
+<span class="font-table-data text-table-data text-primary font-mono font-medium">PPD Standard SEC</span>
+</div>
+<div class="flex justify-between items-center">
+<span>Settlement Target:</span>
+<strong class="text-on-surface font-medium">Mon May 19, 2025</strong>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Operational Filter, Search, and Bulk Command Rail -->
+<div class="flex flex-col gap-space-sm mb-space-md">
+<!-- Filter Pills & Search Line -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-sm">
+<!-- Cohort Segment Pills -->
+<div class="flex items-center gap-1.5 overflow-x-auto pb-1 max-w-full">
+<button class="px-3 py-1.5 rounded-full bg-sidebar-navy text-on-primary font-label-md text-label-md whitespace-nowrap shadow-sm" type="button">
+          All Caregivers (76)
+        </button>
+<button class="px-3 py-1.5 rounded-full bg-surface-clinical text-on-surface hover:bg-surface-muted font-label-md text-label-md whitespace-nowrap transition-colors flex items-center gap-1.5 shadow-sm" type="button">
+<span class="w-2 h-2 rounded-full bg-status-success"></span>
+          Clean &amp; Audited (68)
+        </button>
+<button class="px-3 py-1.5 rounded-full bg-surface-clinical text-on-surface hover:bg-surface-muted font-label-md text-label-md whitespace-nowrap transition-colors flex items-center gap-1.5 shadow-sm" type="button">
+<span class="w-2 h-2 rounded-full bg-status-warning"></span>
+          Overtime Flagged (5)
+        </button>
+<button class="px-3 py-1.5 rounded-full bg-surface-clinical text-on-surface hover:bg-surface-muted font-label-md text-label-md whitespace-nowrap transition-colors flex items-center gap-1.5 shadow-sm" type="button">
+<span class="w-2 h-2 rounded-full bg-status-alert"></span>
+          Missing Approval (3)
+        </button>
+<span class="h-4 w-px bg-border-strong mx-1"></span>
+<button class="px-3 py-1.5 rounded-full bg-surface-clinical text-on-surface-variant hover:bg-surface-muted font-label-md text-label-md whitespace-nowrap transition-colors shadow-sm" type="button">
+          W-2 Employees (64)
+        </button>
+<button class="px-3 py-1.5 rounded-full bg-surface-clinical text-on-surface-variant hover:bg-surface-muted font-label-md text-label-md whitespace-nowrap transition-colors shadow-sm" type="button">
+          1099 Contractors (12)
+        </button>
+</div>
+<!-- Search & Sort Controls -->
+<div class="flex items-center gap-space-sm flex-shrink-0">
+<div class="relative w-64 md:w-80">
+<span class="material-symbols-outlined absolute left-3 top-2.5 text-outline text-lg pointer-events-none">search</span>
+<input class="w-full h-10 pl-9 pr-3 rounded-lg bg-surface-clinical text-on-surface font-body-md text-body-md placeholder:text-outline shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/25 transition-all" placeholder="Search name, staff ID, role, or NPI..." type="text"/>
+</div>
+<select class="h-10 px-3 rounded-lg bg-surface-clinical text-on-surface font-label-md text-label-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/25 cursor-pointer">
+<option>Sort: Total Pay (Descending)</option>
+<option>Sort: Overtime Hours (High to Low)</option>
+<option>Sort: Caregiver Last Name (A-Z)</option>
+<option>Sort: Branch / Hub</option>
+</select>
+</div>
+</div>
+<!-- Active Selection & Batch Review Bar -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm px-space-md py-2.5 bg-secondary-fixed/50 rounded-xl">
+<div class="flex items-center gap-space-md">
+<label class="flex items-center gap-2 cursor-pointer select-none">
+<input checked="" class="w-4 h-4 rounded text-primary focus:ring-primary/25 cursor-pointer" id="selectAllCheckbox" type="checkbox"/>
+<span class="font-title-sm text-title-sm text-on-secondary-fixed">
+            Select All Clean &amp; Audited (68 Timecards)
+          </span>
+</label>
+<span class="hidden md:inline text-label-md text-on-secondary-fixed-variant">
+          Total Selected Value: <strong class="text-on-secondary-fixed font-semibold">$128,495.20</strong>
+</span>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="text-label-sm text-on-secondary-fixed-variant hidden xl:inline">
+          Automatic GPS tolerance ±150ft verified
+        </span>
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-on-primary font-title-sm text-title-sm shadow-sm hover:bg-primary-container transition-colors" type="button">
+<span class="material-symbols-outlined text-sm">task_alt</span>
+<span>Bulk Approve 68 Clean Cards</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Detailed Caregiver Payroll Ledger Table -->
+<div class="w-full bg-surface-clinical rounded-xl shadow-sm overflow-hidden mb-space-xl">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-slate text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider">
+<th class="py-3.5 pl-4 pr-2 w-10">
+<input checked="" class="w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer" type="checkbox"/>
+</th>
+<th class="py-3.5 px-3">Caregiver &amp; Discipline</th>
+<th class="py-3.5 px-3">Hourly Rate &amp; Tier</th>
+<th class="py-3.5 px-3">Regular Hours</th>
+<th class="py-3.5 px-3">Overtime Hours</th>
+<th class="py-3.5 px-3">Mileage Reimb.</th>
+<th class="py-3.5 px-3">Gross Pay</th>
+<th class="py-3.5 px-3">Est. Withholdings</th>
+<th class="py-3.5 px-3">Net Payout</th>
+<th class="py-3.5 pr-4 pl-3 text-right">Payroll Approval</th>
+</tr>
+</thead>
+<tbody class="divide-y-0 text-on-surface">
+<!-- Row 1: Camila Rodriguez (Clean Approved) -->
+<tr class="hover:bg-surface-slate/80 transition-colors group">
+<td class="py-3.5 pl-4 pr-2">
+<input checked="" class="w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer" type="checkbox"/>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-secondary-container flex items-center justify-center font-title-sm text-title-sm text-on-secondary-container font-semibold">
+                  CR
+                </div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-title-sm text-title-sm text-on-surface truncate">Camila Rodriguez</span>
+<span class="px-1.5 py-0.2 rounded bg-badge-blue-bg text-primary font-label-sm text-label-sm font-semibold">CNA</span>
+</div>
+<span class="text-label-sm text-on-surface-variant">ID: #8821 • Miami South Hub</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex flex-col">
+<span class="font-table-data text-table-data text-on-surface font-semibold">$24.00 / hr</span>
+<span class="text-label-sm text-outline">OT: $36.00 • W-2 Employee</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-table-data text-table-data font-semibold text-on-surface">80.0 hrs</span>
+<span class="px-1.5 py-0.2 rounded bg-badge-teal-bg text-tertiary font-label-sm text-label-sm">100% EVV</span>
+</div>
+<span class="text-label-sm text-outline">Sched: 80.0h (0.0h var)</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-muted text-on-surface-variant font-label-md text-label-md">
+                0.0 hrs
+              </span>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex flex-col">
+<span class="font-table-data text-table-data font-semibold text-on-surface">$79.06</span>
+<span class="text-label-sm text-outline">118 mi @ $0.67/mi</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<span class="font-table-data text-table-data font-semibold text-on-surface">$1,999.06</span>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex flex-col">
+<span class="font-table-data text-table-data text-on-surface-variant font-medium">-$399.81</span>
+<span class="text-label-sm text-outline">Fed &amp; FICA (20%)</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<span class="font-title-sm text-title-sm text-tertiary font-bold">$1,599.25</span>
+</td>
+<td class="py-3.5 pr-4 pl-3 text-right">
+<div class="inline-flex items-center justify-end gap-2">
+<span class="inline-flex items-center gap-1 px-2 py-1 rounded bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-xs">check_circle</span> Approved
+                </span>
+<!-- Approved Toggle Component -->
+<button class="w-10 h-6 bg-status-success rounded-full p-0.5 transition-colors focus:outline-none cursor-pointer flex items-center justify-end" type="button">
+<span class="w-5 h-5 bg-surface-clinical rounded-full shadow-sm block"></span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 2: Manuel Delgado (Overtime Flagged - Pending Action) -->
+<tr class="bg-badge-amber-bg/25 hover:bg-badge-amber-bg/40 transition-colors group">
+<td class="py-3.5 pl-4 pr-2">
+<input class="w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer" type="checkbox"/>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-badge-amber-bg flex items-center justify-center font-title-sm text-title-sm text-status-warning font-semibold">
+                  MD
+                </div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-title-sm text-title-sm text-on-surface truncate">Manuel Delgado</span>
+<span class="px-1.5 py-0.2 rounded bg-badge-blue-bg text-primary font-label-sm text-label-sm font-semibold">CNA</span>
+</div>
+<span class="text-label-sm text-on-surface-variant">ID: #4811 • Miami North Hub</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex flex-col">
+<span class="font-table-data text-table-data text-on-surface font-semibold">$23.50 / hr</span>
+<span class="text-label-sm text-outline">OT: $35.25 • W-2 Employee</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-table-data text-table-data font-semibold text-on-surface">80.0 hrs</span>
+<span class="px-1.5 py-0.2 rounded bg-badge-teal-bg text-tertiary font-label-sm text-label-sm">EVV Valid</span>
+</div>
+<span class="text-label-sm text-outline">Sched: 80.0h</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex flex-col">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-badge-amber-bg text-on-surface font-label-sm text-label-sm font-bold w-fit">
+<span class="material-symbols-outlined text-xs text-status-warning">warning</span> +8.5 hrs ($299.63)
+                </span>
+<span class="text-label-sm text-status-warning font-medium mt-0.5">Emergency Coverage #C-109</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex flex-col">
+<span class="font-table-data text-table-data font-semibold text-on-surface">$62.98</span>
+<span class="text-label-sm text-outline">94 mi @ $0.67/mi</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<span class="font-table-data text-table-data font-semibold text-on-surface">$2,242.61</span>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex flex-col">
+<span class="font-table-data text-table-data text-on-surface-variant font-medium">-$448.52</span>
+<span class="text-label-sm text-outline">Fed &amp; FICA (20%)</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<span class="font-title-sm text-title-sm text-tertiary font-bold">$1,794.09</span>
+</td>
+<td class="py-3.5 pr-4 pl-3 text-right">
+<div class="inline-flex items-center justify-end gap-2">
+<button class="px-2.5 py-1 rounded-lg bg-surface-clinical text-primary hover:bg-badge-blue-bg font-label-sm text-label-sm font-semibold transition-colors shadow-sm" type="button">
+                  Review OT
+                </button>
+<!-- Pending Toggle Component -->
+<button class="w-10 h-6 bg-border-strong rounded-full p-0.5 transition-colors focus:outline-none cursor-pointer flex items-center justify-start" type="button">
+<span class="w-5 h-5 bg-surface-clinical rounded-full shadow-sm block"></span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 3: Carla Jenkins (Approved) -->
+<tr class="hover:bg-surface-slate/80 transition-colors group">
+<td class="py-3.5 pl-4 pr-2">
+<input checked="" class="w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer" type="checkbox"/>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-secondary-container flex items-center justify-center font-title-sm text-title-sm text-on-secondary-container font-semibold">
+                  CJ
+                </div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-title-sm text-title-sm text-on-surface truncate">Carla Jenkins</span>
+<span class="px-1.5 py-0.2 rounded bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">LPN</span>
+</div>
+<span class="text-label-sm text-on-surface-variant">ID: #9403 • Miami South Hub</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex flex-col">
+<span class="font-table-data text-table-data text-on-surface font-semibold">$38.00 / hr</span>
+<span class="text-label-sm text-outline">OT: $57.00 • W-2 Clinical</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-table-data text-table-data font-semibold text-on-surface">72.0 hrs</span>
+<span class="px-1.5 py-0.2 rounded bg-badge-teal-bg text-tertiary font-label-sm text-label-sm">Verified</span>
+</div>
+<span class="text-label-sm text-outline">Part-Time Track</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-muted text-on-surface-variant font-label-md text-label-md">
+                0.0 hrs
+              </span>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex flex-col">
+<span class="font-table-data text-table-data font-semibold text-on-surface">$140.70</span>
+<span class="text-label-sm text-outline">210 mi (Tri-County)</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<span class="font-table-data text-table-data font-semibold text-on-surface">$2,876.70</span>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex flex-col">
+<span class="font-table-data text-table-data text-on-surface-variant font-medium">-$575.34</span>
+<span class="text-label-sm text-outline">Standard Withholding</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<span class="font-title-sm text-title-sm text-tertiary font-bold">$2,301.36</span>
+</td>
+<td class="py-3.5 pr-4 pl-3 text-right">
+<div class="inline-flex items-center justify-end gap-2">
+<span class="inline-flex items-center gap-1 px-2 py-1 rounded bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-xs">check_circle</span> Approved
+                </span>
+<button class="w-10 h-6 bg-status-success rounded-full p-0.5 transition-colors focus:outline-none cursor-pointer flex items-center justify-end" type="button">
+<span class="w-5 h-5 bg-surface-clinical rounded-full shadow-sm block"></span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 4: Mercedes Valdes (Approved) -->
+<tr class="hover:bg-surface-slate/80 transition-colors group">
+<td class="py-3.5 pl-4 pr-2">
+<input checked="" class="w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer" type="checkbox"/>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-secondary-container flex items-center justify-center font-title-sm text-title-sm text-on-secondary-container font-semibold">
+                  MV
+                </div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-title-sm text-title-sm text-on-surface truncate">Mercedes Valdes</span>
+<span class="px-1.5 py-0.2 rounded bg-badge-blue-bg text-primary font-label-sm text-label-sm font-semibold">CNA</span>
+</div>
+<span class="text-label-sm text-on-surface-variant">ID: #9410 • Coral Gables Hub</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex flex-col">
+<span class="font-table-data text-table-data text-on-surface font-semibold">$25.00 / hr</span>
+<span class="text-label-sm text-outline">OT: $37.50 • W-2 Employee</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-table-data text-table-data font-semibold text-on-surface">80.0 hrs</span>
+<span class="px-1.5 py-0.2 rounded bg-badge-teal-bg text-tertiary font-label-sm text-label-sm">100% EVV</span>
+</div>
+<span class="text-label-sm text-outline">10 Shift Cycles</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-muted text-on-surface-variant font-label-md text-label-md">
+                0.0 hrs
+              </span>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex flex-col">
+<span class="font-table-data text-table-data font-semibold text-on-surface">$110.55</span>
+<span class="text-label-sm text-outline">165 mi @ $0.67/mi</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<span class="font-table-data text-table-data font-semibold text-on-surface">$2,110.55</span>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex flex-col">
+<span class="font-table-data text-table-data text-on-surface-variant font-medium">-$422.11</span>
+<span class="text-label-sm text-outline">Standard Withholding</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<span class="font-title-sm text-title-sm text-tertiary font-bold">$1,688.44</span>
+</td>
+<td class="py-3.5 pr-4 pl-3 text-right">
+<div class="inline-flex items-center justify-end gap-2">
+<span class="inline-flex items-center gap-1 px-2 py-1 rounded bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-xs">check_circle</span> Approved
+                </span>
+<button class="w-10 h-6 bg-status-success rounded-full p-0.5 transition-colors focus:outline-none cursor-pointer flex items-center justify-end" type="button">
+<span class="w-5 h-5 bg-surface-clinical rounded-full shadow-sm block"></span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 5: Danielle Brooks (Approved with Verified OT) -->
+<tr class="hover:bg-surface-slate/80 transition-colors group">
+<td class="py-3.5 pl-4 pr-2">
+<input checked="" class="w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer" type="checkbox"/>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-secondary-container flex items-center justify-center font-title-sm text-title-sm text-on-secondary-container font-semibold">
+                  DB
+                </div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-title-sm text-title-sm text-on-surface truncate">Danielle Brooks</span>
+<span class="px-1.5 py-0.2 rounded bg-badge-blue-bg text-primary font-label-sm text-label-sm font-semibold">RBT</span>
+</div>
+<span class="text-label-sm text-on-surface-variant">ID: #2204 • Kendall Hub</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex flex-col">
+<span class="font-table-data text-table-data text-on-surface font-semibold">$28.00 / hr</span>
+<span class="text-label-sm text-outline">OT: $42.00 • W-2 Behavioral</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-table-data text-table-data font-semibold text-on-surface">76.0 hrs</span>
+<span class="px-1.5 py-0.2 rounded bg-badge-teal-bg text-tertiary font-label-sm text-label-sm">BACB 5% Met</span>
+</div>
+<span class="text-label-sm text-outline">Clinical Supervised</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex flex-col">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold w-fit">
+                  +5.0 hrs ($210.00)
+                </span>
+<span class="text-label-sm text-outline">Auth by Dr. Rostova</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex flex-col">
+<span class="font-table-data text-table-data font-semibold text-on-surface">$54.94</span>
+<span class="text-label-sm text-outline">82 mi @ $0.67/mi</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<span class="font-table-data text-table-data font-semibold text-on-surface">$2,392.94</span>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex flex-col">
+<span class="font-table-data text-table-data text-on-surface-variant font-medium">-$478.59</span>
+<span class="text-label-sm text-outline">Standard Withholding</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<span class="font-title-sm text-title-sm text-tertiary font-bold">$1,914.35</span>
+</td>
+<td class="py-3.5 pr-4 pl-3 text-right">
+<div class="inline-flex items-center justify-end gap-2">
+<span class="inline-flex items-center gap-1 px-2 py-1 rounded bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-xs">check_circle</span> Approved
+                </span>
+<button class="w-10 h-6 bg-status-success rounded-full p-0.5 transition-colors focus:outline-none cursor-pointer flex items-center justify-end" type="button">
+<span class="w-5 h-5 bg-surface-clinical rounded-full shadow-sm block"></span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 6: Devon Brooks, MS, BCBA (1099 Contractor, Exempt) -->
+<tr class="hover:bg-surface-slate/80 transition-colors group">
+<td class="py-3.5 pl-4 pr-2">
+<input checked="" class="w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer" type="checkbox"/>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-surface-muted flex items-center justify-center font-title-sm text-title-sm text-primary font-semibold">
+                  DB
+                </div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-title-sm text-title-sm text-on-surface truncate">Devon Brooks, MS, BCBA</span>
+<span class="px-1.5 py-0.2 rounded bg-sidebar-navy text-on-primary font-label-sm text-label-sm font-semibold">1099</span>
+</div>
+<span class="text-label-sm text-on-surface-variant">ID: #5088 • Regional Lead</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex flex-col">
+<span class="font-table-data text-table-data text-on-surface font-semibold">$85.00 / hr</span>
+<span class="text-label-sm text-outline">Consultant • 1099-NEC</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-table-data text-table-data font-semibold text-on-surface">42.0 hrs</span>
+<span class="px-1.5 py-0.2 rounded bg-badge-teal-bg text-tertiary font-label-sm text-label-sm">Supervision Plan</span>
+</div>
+<span class="text-label-sm text-outline">Billing Code 97155</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-muted text-on-surface-variant font-label-sm text-label-sm">
+                Exempt
+              </span>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex flex-col">
+<span class="font-table-data text-table-data font-semibold text-on-surface">$40.20</span>
+<span class="text-label-sm text-outline">60 mi @ $0.67/mi</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<span class="font-table-data text-table-data font-semibold text-on-surface">$3,610.20</span>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex flex-col">
+<span class="font-table-data text-table-data text-outline font-medium">$0.00</span>
+<span class="text-label-sm text-outline">1099 Self-Employment</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<span class="font-title-sm text-title-sm text-tertiary font-bold">$3,610.20</span>
+</td>
+<td class="py-3.5 pr-4 pl-3 text-right">
+<div class="inline-flex items-center justify-end gap-2">
+<span class="inline-flex items-center gap-1 px-2 py-1 rounded bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-xs">check_circle</span> Approved
+                </span>
+<button class="w-10 h-6 bg-status-success rounded-full p-0.5 transition-colors focus:outline-none cursor-pointer flex items-center justify-end" type="button">
+<span class="w-5 h-5 bg-surface-clinical rounded-full shadow-sm block"></span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 7: David Pfeffer (Approved) -->
+<tr class="hover:bg-surface-slate/80 transition-colors group">
+<td class="py-3.5 pl-4 pr-2">
+<input checked="" class="w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer" type="checkbox"/>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-secondary-container flex items-center justify-center font-title-sm text-title-sm text-on-secondary-container font-semibold">
+                  DP
+                </div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-title-sm text-title-sm text-on-surface truncate">David Pfeffer</span>
+<span class="px-1.5 py-0.2 rounded bg-badge-blue-bg text-primary font-label-sm text-label-sm font-semibold">RBT</span>
+</div>
+<span class="text-label-sm text-on-surface-variant">ID: #9410 • Sunset Hub</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex flex-col">
+<span class="font-table-data text-table-data text-on-surface font-semibold">$27.00 / hr</span>
+<span class="text-label-sm text-outline">OT: $40.50 • W-2 Behavioral</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-table-data text-table-data font-semibold text-on-surface">78.0 hrs</span>
+<span class="px-1.5 py-0.2 rounded bg-badge-teal-bg text-tertiary font-label-sm text-label-sm">Verified</span>
+</div>
+<span class="text-label-sm text-outline">Direct 1:1 In-Home</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-muted text-on-surface-variant font-label-md text-label-md">
+                0.0 hrs
+              </span>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex flex-col">
+<span class="font-table-data text-table-data font-semibold text-on-surface">$30.15</span>
+<span class="text-label-sm text-outline">45 mi @ $0.67/mi</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<span class="font-table-data text-table-data font-semibold text-on-surface">$2,136.15</span>
+</td>
+<td class="py-3.5 px-3">
+<div class="flex flex-col">
+<span class="font-table-data text-table-data text-on-surface-variant font-medium">-$427.23</span>
+<span class="text-label-sm text-outline">Standard Withholding</span>
+</div>
+</td>
+<td class="py-3.5 px-3">
+<span class="font-title-sm text-title-sm text-tertiary font-bold">$1,708.92</span>
+</td>
+<td class="py-3.5 pr-4 pl-3 text-right">
+<div class="inline-flex items-center justify-end gap-2">
+<span class="inline-flex items-center gap-1 px-2 py-1 rounded bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-xs">check_circle</span> Approved
+                </span>
+<button class="w-10 h-6 bg-status-success rounded-full p-0.5 transition-colors focus:outline-none cursor-pointer flex items-center justify-end" type="button">
+<span class="w-5 h-5 bg-surface-clinical rounded-full shadow-sm block"></span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Table Pagination & Ledger Meta Footer -->
+<div class="px-space-md py-3 bg-surface-slate flex flex-col sm:flex-row items-center justify-between gap-space-sm text-on-surface-variant text-label-md">
+<div class="flex items-center gap-2">
+<span>Showing <strong>1 to 7</strong> of 76 Caregivers</span>
+<span class="text-outline">•</span>
+<span>68 Approved (89.5%)</span>
+<span class="text-outline">•</span>
+<span class="text-status-warning font-medium">5 Pending Review</span>
+</div>
+<div class="flex items-center gap-1">
+<button class="px-2.5 py-1 rounded bg-surface-clinical text-outline cursor-not-allowed shadow-sm font-title-sm text-label-sm" disabled="" type="button">Previous</button>
+<button class="px-2.5 py-1 rounded bg-primary text-on-primary font-title-sm text-label-sm shadow-sm" type="button">1</button>
+<button class="px-2.5 py-1 rounded bg-surface-clinical text-on-surface hover:bg-surface-muted font-title-sm text-label-sm shadow-sm" type="button">2</button>
+<button class="px-2.5 py-1 rounded bg-surface-clinical text-on-surface hover:bg-surface-muted font-title-sm text-label-sm shadow-sm" type="button">3</button>
+<button class="px-2.5 py-1 rounded bg-surface-clinical text-on-surface hover:bg-surface-muted font-title-sm text-label-sm shadow-sm" type="button">Next</button>
+</div>
+</div>
+</div>
+<!-- Bottom Attestation, FLSA Rule Compliance & Final ACH Execution Bar -->
+<div class="rounded-xl bg-surface-clinical p-space-md shadow-md flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+<div class="flex items-start gap-3 max-w-3xl">
+<div class="w-10 h-10 rounded-lg bg-badge-teal-bg flex items-center justify-center text-tertiary flex-shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-2xl">policy</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface">Statutory Payroll &amp; AHCA Attestation</span>
+<span class="px-2 py-0.2 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold">Rule 59A-8 Cryptographically Verified</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">
+          Florida AHCA Rule 59A-8 &amp; Fair Labor Standards Act (FLSA) Verified: All 3,120.0 hours cross-referenced with EVV GPS geofence timestamps and electronic signatures. Zero unverified manual time overrides detected for this cycle.
+        </p>
+</div>
+</div>
+<!-- Right Bottom Execution Actions -->
+<div class="flex flex-wrap items-center gap-space-sm flex-shrink-0">
+<button class="h-10 px-4 rounded-lg bg-surface-muted text-on-surface font-title-sm text-title-sm hover:bg-surface-slate transition-colors" type="button">
+        Save Audit Draft
+      </button>
+<button class="h-10 px-4 rounded-lg bg-surface-clinical text-on-surface font-title-sm text-title-sm hover:bg-surface-muted transition-colors shadow-sm" type="button">
+        Export NACHA Direct Deposit File
+      </button>
+<button class="h-10 px-5 rounded-lg bg-tertiary text-on-tertiary font-title-sm text-title-sm shadow-md hover:bg-tertiary-container transition-all flex items-center gap-2 active:scale-[0.98]" id="finalAchExecuteBtn" type="button">
+<span class="material-symbols-outlined text-base">check_circle</span>
+<span>Execute ACH Batch Payout ($148,420.00)</span>
+</button>
+</div>
+</div>
+</div>
+<script>
+  // Simple micro-interactions for payroll audit toggles
+  document.addEventListener('DOMContentLoaded', () => {
+    // Select all check synchronization
+    const selectAll = document.getElementById('selectAllCheckbox');
+    if (selectAll) {
+      selectAll.addEventListener('change', (e) => {
+        const checkboxes = document.querySelectorAll('tbody input[type="checkbox"]');
+        checkboxes.forEach(cb => cb.checked = e.target.checked);
+      });
+    }
+
+    // Interactive switch toggling
+    const toggleButtons = document.querySelectorAll('tbody button.rounded-full');
+    toggleButtons.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const isApproved = btn.classList.contains('bg-status-success');
+        if (isApproved) {
+          btn.classList.remove('bg-status-success', 'justify-end');
+          btn.classList.add('bg-border-strong', 'justify-start');
+        } else {
+          btn.classList.remove('bg-border-strong', 'justify-start');
+          btn.classList.add('bg-status-success', 'justify-end');
+        }
+      });
+    });
+
+    // Run Telemetry simulation
+    const telemetryBtn = document.getElementById('auditTelemetryBtn');
+    if (telemetryBtn) {
+      telemetryBtn.addEventListener('click', () => {
+        const origText = telemetryBtn.innerHTML;
+        telemetryBtn.innerHTML = '<span class="material-symbols-outlined text-base animate-spin">sync</span><span>Validating 3,120 Hours...</span>';
+        setTimeout(() => {
+          telemetryBtn.innerHTML = '<span class="material-symbols-outlined text-base text-status-success">done_all</span><span class="text-status-success">All EVV Telemetry Synchronized</span>';
+          setTimeout(() => {
+            telemetryBtn.innerHTML = origText;
+          }, 3500);
+        }, 1200);
+      });
+    }
+
+    // ACH Execution Confirmation Feedback
+    const execBtns = [document.getElementById('stageAchTopBtn'), document.getElementById('finalAchExecuteBtn')];
+    execBtns.forEach(btn => {
+      if (btn) {
+        btn.addEventListener('click', () => {
+          const original = btn.innerHTML;
+          btn.innerHTML = '<span class="material-symbols-outlined text-base animate-spin">sync</span><span>Staging NACHA Batch to Federal Reserve...</span>';
+          setTimeout(() => {
+            btn.innerHTML = '<span class="material-symbols-outlined text-base">done_all</span><span>ACH Batch Staged Successfully ($148,420.00)</span>';
+            btn.classList.remove('bg-tertiary', 'bg-status-info');
+            btn.classList.add('bg-status-success');
+          }, 1500);
+        });
+      }
+    });
+  });
+</script></main></div></body></html>

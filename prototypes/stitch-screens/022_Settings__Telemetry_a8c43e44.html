@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Rubik:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "secondary-container": "#a9c7ff", "tertiary-fixed": "#6ffbbe", "error-container": "#ffdad6", "secondary": "#405f90", "on-surface-variant": "#414754", "badge-red-bg": "#FEE2E2", "outline-variant": "#c1c6d7", "primary-fixed": "#d7e3ff", "on-primary-fixed": "#001b3f", "on-tertiary-fixed": "#002113", "inverse-on-surface": "#eaf1ff", "on-error": "#ffffff", "surface-bright": "#f8f9ff", "on-secondary-container": "#345383", "on-surface": "#0b1c30", "surface-container-low": "#eff4ff", "background": "#f8f9ff", "on-error-container": "#93000a", "on-primary-fixed-variant": "#00458f", "surface-container-high": "#dce9ff", "on-tertiary": "#ffffff", "badge-amber-bg": "#FEF3C7", "sidebar-surface": "#0F172A", "secondary-fixed-dim": "#a9c7ff", "primary-container": "#0072e4", "surface-tint": "#005cbb", "on-secondary-fixed-variant": "#274777", "surface-dim": "#cbdbf5", "inverse-surface": "#213145", "surface-container-highest": "#d3e4fe", "surface-variant": "#d3e4fe", "surface-container": "#e5eeff", "status-warning": "#F59E0B", "on-secondary-fixed": "#001b3d", "status-alert": "#EF4444", "outline": "#717786", "error": "#ba1a1a", "surface-slate": "#F8FAFC", "badge-teal-bg": "#E6FBF5", "surface-muted": "#F1F5F9", "surface-clinical": "#FFFFFF", "on-secondary": "#ffffff", "on-primary-container": "#fefcff", "on-primary": "#ffffff", "status-success": "#10B981", "surface-container-lowest": "#ffffff", "surface": "#f8f9ff", "on-tertiary-fixed-variant": "#005236", "primary-fixed-dim": "#abc7ff", "status-info": "#0080FF", "tertiary-fixed-dim": "#4edea3", "on-tertiary-container": "#f5fff6", "secondary-fixed": "#d6e3ff", "border-strong": "#CBD5E1", "border-subtle": "#E2E8F0", "badge-blue-bg": "#E8F2FD", "on-background": "#0b1c30", "primary": "#005ab6", "tertiary": "#006947", "tertiary-container": "#00855b", "sidebar-navy": "#1E293B", "inverse-primary": "#abc7ff" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "margin": "1rem", "space-lg": "1.5rem", "space-xl": "2rem", "gutter": "1rem", "margin-md": "1.5rem", "gutter-md": "1.5rem", "space-sm": "0.5rem", "space-md": "1rem", "margin-lg": "2rem", "space-2xl": "3rem", "space-xs": "0.25rem" }, "fontFamily": { "headline-xl": ["Rubik"], "headline-lg-mobile": ["Rubik"], "label-md": ["Inter"], "table-data": ["Inter"], "headline-lg": ["Rubik"], "headline-md": ["Rubik"], "body-md": ["Inter"], "label-sm": ["Inter"], "title-md": ["Inter"], "metric-display": ["Rubik"], "metric-display-sm": ["Rubik"], "headline-xl-mobile": ["Rubik"], "title-sm": ["Inter"], "body-lg": ["Inter"] } } } };</script></head><body class="bg-background font-body-md text-body-md text-on-surface antialiased overflow-x-hidden">
+<!-- Sidebar -->
+<aside class="fixed left-0 top-0 h-full w-72 bg-[#0b1329] z-50 flex flex-col text-slate-300 shadow-2xl border-r border-slate-800/80">
+<div class="h-16 px-4 flex items-center justify-between border-b border-slate-800/80 shrink-0 bg-[#070d1e]">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-700 to-sky-500 flex items-center justify-center text-white shadow-lg shadow-blue-500/25 ring-1 ring-white/20">
+<span class="material-symbols-outlined text-[20px]">vital_signs</span>
+</div>
+<div>
+<div class="flex items-center gap-1.5">
+<span class="font-headline-md text-headline-md tracking-tight text-white font-bold">CareOS</span>
+<span class="text-[10px] px-1.5 py-0.5 rounded font-mono font-bold bg-blue-500/20 text-blue-400 border border-blue-400/30 uppercase tracking-wider">AGENCY</span>
+</div>
+<span class="text-[11px] text-slate-400 font-medium block -mt-0.5">Enterprise Behavioral Platform</span>
+</div>
+</div>
+<button class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">dock_to_right</span>
+</button>
+</div>
+<div class="p-3 shrink-0">
+<div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between hover:border-slate-700 transition-colors cursor-pointer group">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-8 h-8 rounded-lg bg-blue-950 border border-blue-800/60 flex items-center justify-center text-blue-400 shrink-0">
+<span class="material-symbols-outlined text-[18px]">local_hospital</span>
+</div>
+<div class="min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="text-xs font-semibold text-white truncate block">Arriaga Care Partners</span>
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+</div>
+<span class="text-[11px] text-slate-400 truncate block">Miami • FL AHCA #29999482</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-[16px] text-slate-400 group-hover:text-white transition-colors shrink-0">unfold_more</span>
+</div>
+</div>
+<div class="flex-1 overflow-y-auto px-3 py-1 space-y-6">
+<div>
+<span class="px-2 text-[10px] font-bold tracking-wider uppercase text-slate-400 font-mono block mb-1.5">Operations &amp; Care</span>
+<nav class="space-y-0.5">
+<a class="flex items-center justify-between px-2.5 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors group" href="#">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[18px] text-slate-400 group-hover:text-blue-400 transition-colors">grid_view</span>
+<span class="text-sm font-medium">Dashboard</span>
+</div>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">3 Alerts</span>
+</a>
+<a class="flex items-center justify-between px-2.5 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors group" href="#">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[18px] text-slate-400 group-hover:text-blue-400 transition-colors">calendar_clock</span>
+<span class="text-sm font-medium">Shift Dispatch &amp; Schedule</span>
+</div>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30">18 Visits</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors group" href="#">
+<span class="material-symbols-outlined text-[18px] text-slate-400 group-hover:text-blue-400 transition-colors">clinical_notes</span>
+<span class="text-sm font-medium">Client Dossiers</span>
+</a>
+<a class="flex items-center justify-between px-2.5 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors group" href="#">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[18px] text-slate-400 group-hover:text-blue-400 transition-colors">badge</span>
+<span class="text-sm font-medium">Caregiver &amp; Staff</span>
+</div>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">2 Expiring</span>
+</a>
+</nav>
+</div>
+<div>
+<span class="px-2 text-[10px] font-bold tracking-wider uppercase text-blue-400 font-mono block mb-1.5">Revenue Cycle &amp; Integrity</span>
+<nav class="space-y-0.5">
+<a class="flex items-center justify-between px-2.5 py-2 rounded-lg bg-blue-600 text-white font-semibold shadow-md shadow-blue-900/50 group" href="#">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[18px] text-white">bar_chart</span>
+<span class="text-sm">Financial Analytics</span>
+</div>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-white/20 text-white">Variant A</span>
+</a>
+<a class="flex items-center justify-between px-2.5 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors group" href="#">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[18px] text-slate-400 group-hover:text-blue-400 transition-colors">payments</span>
+<span class="text-sm font-medium">Billing &amp; EVV Claims</span>
+</div>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">$42.8k</span>
+</a>
+<a class="flex items-center justify-between px-2.5 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors group" href="#">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[18px] text-slate-400 group-hover:text-blue-400 transition-colors">assignment_turned_in</span>
+<span class="text-sm font-medium">Prior Authorizations</span>
+</div>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">4 Renewals</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors group" href="#">
+<span class="material-symbols-outlined text-[18px] text-slate-400 group-hover:text-blue-400 transition-colors">dataset</span>
+<span class="text-sm font-medium">Claims EDI Batches</span>
+</a>
+</nav>
+</div>
+<div>
+<span class="px-2 text-[10px] font-bold tracking-wider uppercase text-slate-400 font-mono block mb-1.5">Governance</span>
+<nav class="space-y-0.5">
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors group" href="#">
+<span class="material-symbols-outlined text-[18px] text-slate-400 group-hover:text-blue-400 transition-colors">verified</span>
+<span class="text-sm font-medium">Quality Assurance &amp; Forms</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors group" href="#">
+<span class="material-symbols-outlined text-[18px] text-slate-400 group-hover:text-blue-400 transition-colors">settings</span>
+<span class="text-sm font-medium">Agency Settings</span>
+</a>
+</nav>
+</div>
+</div>
+<div class="p-3 border-t border-slate-800 bg-[#070d1e] shrink-0">
+<div class="p-2 rounded-xl bg-slate-900/80 border border-slate-800/90 flex items-center justify-between hover:border-slate-700 transition-colors cursor-pointer group">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="relative">
+<div class="w-9 h-9 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center font-bold text-white text-xs ring-2 ring-blue-500/30">ER</div>
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#070d1e]"></span>
+</div>
+<div class="min-w-0">
+<div class="flex items-center gap-1">
+<span class="text-xs font-semibold text-white truncate block">Dr. Elena Rostova</span>
+<span class="text-[9px] px-1 py-0.2 rounded font-mono font-bold bg-blue-500/20 text-blue-300">BCBA-D</span>
+</div>
+<span class="text-[11px] text-slate-400 truncate block">Clinical Ops Dir • On Call</span>
+</div>
+</div>
+<button class="text-slate-400 group-hover:text-white transition-colors p-1" type="button">
+<span class="material-symbols-outlined text-[16px]">more_vert</span>
+</button>
+</div>
+</div>
+</aside>
+<!-- Main Wrapper -->
+<div class="pl-72">
+<!-- Top Header Bar -->
+<header class="fixed top-0 left-72 right-0 h-16 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-[0_1px_4px_rgba(0,0,0,0.03)] z-40 px-6 flex items-center justify-between gap-4">
+<div class="flex items-center gap-4 flex-1 min-w-0">
+<div class="relative flex-1 max-w-lg">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-[19px]">search</span>
+<input class="w-full pl-10 pr-12 py-2 text-sm rounded-xl bg-slate-100/80 text-slate-800 placeholder-slate-400 border border-slate-200/60 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:bg-white transition-all" placeholder="Search clients, CPT codes, 835 ERA trace, or claim ICN..." type="text"/>
+<kbd class="absolute right-3 top-1/2 -translate-y-1/2 px-1.5 py-0.5 text-[10px] font-mono text-slate-400 bg-white border border-slate-200 rounded shadow-xs">⌘K</kbd>
+</div>
+<div class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 text-xs font-medium border border-slate-200/60 shrink-0">
+<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+<span>ERA 835 Aggregator: <strong class="text-slate-900 font-semibold">Live Audited</strong></span>
+</div>
+<div class="hidden 2xl:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 text-xs font-semibold border border-blue-100 shrink-0">
+<span class="material-symbols-outlined text-[15px]">verified_user</span>
+<span>CARC / RARC Audit Engine v4.2</span>
+</div>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<button class="px-3.5 py-2 bg-blue-600 text-white rounded-xl text-xs font-semibold hover:bg-blue-700 transition-colors flex items-center gap-1.5 shadow-sm shadow-blue-600/30" type="button">
+<span class="material-symbols-outlined text-[16px]">sync</span>
+<span>Run Remittance Audit</span>
+</button>
+<button aria-label="Notifications" class="relative w-9 h-9 rounded-xl flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors border border-slate-200/70" type="button">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-rose-500 text-white font-bold text-[10px] flex items-center justify-center ring-2 ring-white">5</span>
+</button>
+<div class="h-6 w-px bg-slate-200 mx-0.5"></div>
+<div class="flex items-center gap-2.5 pl-1 cursor-pointer group">
+<div class="w-9 h-9 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white text-xs font-bold ring-2 ring-blue-100 shadow-sm">ER</div>
+<div class="hidden md:block text-left leading-tight">
+<div class="flex items-center gap-1.5">
+<span class="text-xs font-semibold text-slate-900 group-hover:text-blue-600 transition-colors">Dr. Elena Rostova</span>
+<span class="text-[9px] px-1 py-0.2 rounded font-mono font-bold bg-slate-100 text-slate-700 border border-slate-200">BCBA-D</span>
+</div>
+<span class="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+<span>Clinical Dir • On Call</span>
+</span>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Page Content Behind Drawer -->
+<main class="relative w-full pt-16 bg-background min-h-screen"><div class="flex flex-col w-full">
+<!-- Top Command & Telemetry Breadcrumb Bar -->
+<div class="px-6 py-5 bg-surface-container-lowest shadow-sm flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+<div class="flex flex-col gap-1 min-w-0">
+<div class="flex items-center gap-2 font-label-sm text-label-sm text-outline uppercase tracking-wider">
+<span>System Config</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-primary font-semibold">Settings &amp; Telemetry</span>
+</div>
+<div class="flex flex-wrap items-center gap-3">
+<h1 class="font-headline-lg text-headline-lg text-on-surface font-semibold tracking-tight">System Telemetry &amp; Compliance Engine</h1>
+<div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-badge-teal-bg text-tertiary font-label-sm text-label-sm">
+<span class="w-2 h-2 rounded-full bg-status-success"></span>
+<span>Node FL-04 Synchronized</span>
+</div>
+</div>
+<div class="flex flex-wrap items-center gap-4 text-outline font-label-sm text-label-sm mt-0.5">
+<span class="flex items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-tertiary">cable</span>
+          HHAeExchange EVV Socket: <strong class="text-on-surface">Connected (18ms)</strong>
+</span>
+<span class="text-outline-variant">•</span>
+<span class="flex items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-primary">hub</span>
+          AHCA Node FL-04: <strong class="text-on-surface">In Sync</strong>
+</span>
+<span class="text-outline-variant">•</span>
+<span class="flex items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-secondary">encrypted</span>
+          AVASC 270/278 Gateway: <strong class="text-on-surface">Live (Mutual TLS)</strong>
+</span>
+</div>
+</div>
+<!-- Global Telemetry Action Controls -->
+<div class="flex flex-wrap items-center gap-2.5 shrink-0">
+<button class="px-3.5 py-2 rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md hover:bg-surface-container transition-colors flex items-center gap-2 shadow-xs" type="button">
+<span class="material-symbols-outlined text-[17px] text-secondary">download</span>
+<span>Export Diagnostics (HAR)</span>
+</button>
+<button class="px-3.5 py-2 rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md hover:bg-surface-container transition-colors flex items-center gap-2 shadow-xs" id="pingTestBtn" type="button">
+<span class="material-symbols-outlined text-[17px] text-primary">sensors</span>
+<span>Run Clearinghouse Ping</span>
+</button>
+<button class="px-4 py-2 rounded-lg bg-primary text-on-primary font-title-sm text-title-sm hover:bg-surface-tint active:bg-primary-container transition-colors flex items-center gap-2 shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+<span>Save System Changes</span>
+</button>
+</div>
+</div>
+<!-- Telemetry Diagnostic Metrics Bar -->
+<div class="px-6 py-6 bg-surface grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+<!-- KPI 1 -->
+<div class="p-4 rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between relative overflow-hidden group">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-3">
+<div class="w-11 h-11 rounded-full bg-badge-teal-bg flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined text-[24px]">network_check</span>
+</div>
+<div>
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider block">Telemetry Health</span>
+<span class="font-label-sm text-label-sm text-tertiary font-semibold flex items-center gap-1 mt-0.5">
+<span class="w-1.5 h-1.5 rounded-full bg-status-success"></span>
+              All 8 Gateways Active
+            </span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-low text-on-surface font-label-sm text-label-sm">SLA &lt;45ms</span>
+</div>
+<div class="mt-4 flex items-baseline justify-between">
+<span class="font-metric-display text-metric-display text-on-surface font-semibold tracking-tight">99.98%</span>
+<span class="font-label-sm text-label-sm text-outline">0 dropped sockets / 24h</span>
+</div>
+<!-- Mini inline sparkline -->
+<div class="w-full h-1.5 bg-surface-container rounded-full overflow-hidden mt-3">
+<div class="h-full bg-status-success rounded-full" style="width: 99.8%"></div>
+</div>
+</div>
+<!-- KPI 2 -->
+<div class="p-4 rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between relative overflow-hidden group">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-3">
+<div class="w-11 h-11 rounded-full bg-badge-blue-bg flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[24px]">speed</span>
+</div>
+<div>
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider block">EVV Aggregator Pacing</span>
+<span class="font-label-sm text-label-sm text-primary font-semibold flex items-center gap-1 mt-0.5">
+<span class="w-1.5 h-1.5 rounded-full bg-status-info"></span>
+              FL AHCA • Sandata Direct
+            </span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-low text-on-surface font-label-sm text-label-sm">Real-time</span>
+</div>
+<div class="mt-4 flex items-baseline justify-between">
+<div class="flex items-baseline gap-1.5">
+<span class="font-metric-display text-metric-display text-on-surface font-semibold tracking-tight">18</span>
+<span class="font-headline-md text-headline-md text-outline">ms</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">42 active GPS streams</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container rounded-full overflow-hidden mt-3">
+<div class="h-full bg-primary rounded-full" style="width: 88%"></div>
+</div>
+</div>
+<!-- KPI 3 -->
+<div class="p-4 rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between relative overflow-hidden group">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-3">
+<div class="w-11 h-11 rounded-full bg-badge-teal-bg flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined text-[24px]">vital_signs</span>
+</div>
+<div>
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider block">EDI Clearinghouse Sync</span>
+<span class="font-label-sm text-label-sm text-tertiary font-semibold flex items-center gap-1 mt-0.5">
+<span class="w-1.5 h-1.5 rounded-full bg-status-success"></span>
+              Availity • Change Direct
+            </span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-low text-on-surface font-label-sm text-label-sm">Clean 270/278</span>
+</div>
+<div class="mt-4 flex items-baseline justify-between">
+<span class="font-metric-display text-metric-display text-on-surface font-semibold tracking-tight">100%</span>
+<span class="font-label-sm text-label-sm text-outline">Zero 999 syntax faults</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container rounded-full overflow-hidden mt-3">
+<div class="h-full bg-status-success rounded-full" style="width: 100%"></div>
+</div>
+</div>
+<!-- KPI 4 -->
+<div class="p-4 rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between relative overflow-hidden group">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-3">
+<div class="w-11 h-11 rounded-full bg-badge-amber-bg flex items-center justify-center text-status-warning">
+<span class="material-symbols-outlined text-[24px]">key_visualizer</span>
+</div>
+<div>
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider block">Cryptographic Seal</span>
+<span class="font-label-sm text-label-sm text-secondary font-semibold flex items-center gap-1 mt-0.5">
+<span class="w-1.5 h-1.5 rounded-full bg-status-success"></span>
+              FIDO2 Tier-4 Guard
+            </span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-badge-amber-bg text-on-surface font-label-sm text-label-sm font-semibold">HMAC-256</span>
+</div>
+<div class="mt-4 flex items-baseline justify-between">
+<div class="flex items-baseline gap-1.5">
+<span class="font-metric-display text-metric-display text-on-surface font-semibold tracking-tight">0</span>
+<span class="font-headline-md text-headline-md text-status-success font-semibold">Anomalies</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">WORM Ledger verified</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container rounded-full overflow-hidden mt-3">
+<div class="h-full bg-status-warning rounded-full" style="width: 95%"></div>
+</div>
+</div>
+</div>
+<!-- Sub-Navigation Horizon -->
+<div class="px-6 bg-surface-container-lowest border-b-0 shadow-xs flex items-center justify-between">
+<div class="flex items-center gap-1 overflow-x-auto">
+<button class="px-4 py-3.5 font-title-sm text-title-sm text-primary border-b-2 border-primary font-semibold flex items-center gap-2 whitespace-nowrap bg-surface-container-low/40 rounded-t-lg" type="button">
+<span class="material-symbols-outlined text-[19px]">sensors</span>
+<span>System &amp; API Telemetry</span>
+<span class="px-1.5 py-0.2 rounded-full bg-primary text-on-primary font-label-sm text-label-sm">Active</span>
+</button>
+<button class="px-4 py-3.5 font-title-sm text-title-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low/60 rounded-t-lg transition-colors flex items-center gap-2 whitespace-nowrap" type="button">
+<span class="material-symbols-outlined text-[19px]">domain</span>
+<span>Agency &amp; State Licensing</span>
+</button>
+<button class="px-4 py-3.5 font-title-sm text-title-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low/60 rounded-t-lg transition-colors flex items-center gap-2 whitespace-nowrap" type="button">
+<span class="material-symbols-outlined text-[19px]">share_location</span>
+<span>EVV &amp; Geofence Guardrails</span>
+<span class="px-1.5 py-0.2 rounded-full bg-badge-amber-bg text-on-surface font-label-sm text-label-sm">AHCA Strict</span>
+</button>
+<button class="px-4 py-3.5 font-title-sm text-title-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low/60 rounded-t-lg transition-colors flex items-center gap-2 whitespace-nowrap" type="button">
+<span class="material-symbols-outlined text-[19px]">shield_person</span>
+<span>RBAC &amp; Clinical Permissions</span>
+</button>
+<button class="px-4 py-3.5 font-title-sm text-title-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low/60 rounded-t-lg transition-colors flex items-center gap-2 whitespace-nowrap" type="button">
+<span class="material-symbols-outlined text-[19px]">cable</span>
+<span>Integration Gateways (EDI/EHR)</span>
+</button>
+</div>
+<div class="hidden lg:flex items-center gap-2 text-outline font-label-sm text-label-sm py-2">
+<span class="material-symbols-outlined text-[16px] text-tertiary">cloud_done</span>
+<span>Cluster Node: us-east-fl-prod03</span>
+</div>
+</div>
+<!-- Primary Dynamic Content Area: 12-Column Grid -->
+<div class="px-6 py-6 bg-surface grid grid-cols-1 xl:grid-cols-12 gap-6">
+<!-- Column 1 (Left 7 Cols): Live Telemetry Pipeline & Active Handshakes -->
+<div class="xl:col-span-7 flex flex-col gap-6">
+<!-- Live Gateway Matrix Card -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm p-5 flex flex-col gap-4">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">router</span>
+</div>
+<div>
+<h2 class="font-title-md text-title-md text-on-surface font-semibold">Active Transmission Nodes &amp; Aggregators</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Continuous bidirectional polling for claims, electronic visit verification, and prior auth</p>
+</div>
+</div>
+<button class="p-1.5 rounded-lg text-outline hover:text-on-surface hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">more_vert</span>
+</button>
+</div>
+<!-- Node Status Grid / List -->
+<div class="flex flex-col gap-3">
+<!-- Gateway 1: Florida AHCA EVV -->
+<div class="p-3.5 rounded-xl bg-surface-container-low flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-surface-container transition-colors">
+<div class="flex items-start gap-3 min-w-0">
+<div class="w-2.5 h-2.5 rounded-full bg-status-success mt-1.5 shrink-0 animate-pulse"></div>
+<div class="min-w-0">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">FL AHCA EVV Aggregator</span>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-badge-teal-bg text-tertiary font-semibold">HHAeExchange / Sandata</span>
+<span class="font-label-sm text-label-sm text-outline">v2.1 REST/mTLS</span>
+</div>
+<div class="flex items-center gap-3 text-on-surface-variant font-label-sm text-label-sm mt-1">
+<span>Latency: <strong class="text-on-surface">14ms</strong></span>
+<span class="text-outline-variant">•</span>
+<span>Last Polled: <strong class="text-on-surface">8s ago</strong></span>
+<span class="text-outline-variant">•</span>
+<span>Concordance: <strong class="text-tertiary font-semibold">99.98%</strong></span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<span class="px-2.5 py-1 rounded-md bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">done_all</span> Active
+              </span>
+<button class="px-2.5 py-1 rounded-md bg-surface-container-lowest text-on-surface hover:bg-surface-bright font-label-sm text-label-sm font-medium transition-colors" type="button">
+                Ping
+              </button>
+</div>
+</div>
+<!-- Gateway 2: Availity EDI -->
+<div class="p-3.5 rounded-xl bg-surface-container-low flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-surface-container transition-colors">
+<div class="flex items-start gap-3 min-w-0">
+<div class="w-2.5 h-2.5 rounded-full bg-status-success mt-1.5 shrink-0"></div>
+<div class="min-w-0">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">Availity EDI Gateway 270/271 &amp; 278</span>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-badge-blue-bg text-primary font-semibold">Direct Clearinghouse</span>
+<span class="font-label-sm text-label-sm text-outline">X12 005010X279A1</span>
+</div>
+<div class="flex items-center gap-3 text-on-surface-variant font-label-sm text-label-sm mt-1">
+<span>First-Pass Clean: <strong class="text-on-surface">99.4%</strong></span>
+<span class="text-outline-variant">•</span>
+<span>Queue: <strong class="text-on-surface">0 Pending</strong></span>
+<span class="text-outline-variant">•</span>
+<span>Auto-Retry: <strong class="text-primary font-semibold">HTTP 429 Guard</strong></span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<span class="px-2.5 py-1 rounded-md bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">done_all</span> Active
+              </span>
+<button class="px-2.5 py-1 rounded-md bg-surface-container-lowest text-on-surface hover:bg-surface-bright font-label-sm text-label-sm font-medium transition-colors" type="button">
+                Resync
+              </button>
+</div>
+</div>
+<!-- Gateway 3: Change Healthcare 837P / 835 Remittance -->
+<div class="p-3.5 rounded-xl bg-surface-container-low flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-surface-container transition-colors">
+<div class="flex items-start gap-3 min-w-0">
+<div class="w-2.5 h-2.5 rounded-full bg-status-success mt-1.5 shrink-0"></div>
+<div class="min-w-0">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">Optum / Change 837P Claims Batcher</span>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-badge-blue-bg text-secondary font-semibold">SFTP PGP Enforced</span>
+<span class="font-label-sm text-label-sm text-outline">ANSI X12 5010</span>
+</div>
+<div class="flex items-center gap-3 text-on-surface-variant font-label-sm text-label-sm mt-1">
+<span>Batch Schedule: <strong class="text-on-surface">14m 20s remaining</strong></span>
+<span class="text-outline-variant">•</span>
+<span>Staged Claims: <strong class="text-on-surface">$42,890.50 (18 claims)</strong></span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<span class="px-2.5 py-1 rounded-md bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">done_all</span> Active
+              </span>
+<button class="px-2.5 py-1 rounded-md bg-surface-container-lowest text-on-surface hover:bg-surface-bright font-label-sm text-label-sm font-medium transition-colors" type="button">
+                Audit
+              </button>
+</div>
+</div>
+<!-- Gateway 4: Field MDM Geofence Daemon -->
+<div class="p-3.5 rounded-xl bg-surface-container-low flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-surface-container transition-colors">
+<div class="flex items-start gap-3 min-w-0">
+<div class="w-2.5 h-2.5 rounded-full bg-status-info mt-1.5 shrink-0"></div>
+<div class="min-w-0">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">Mobile MDM &amp; Geofence Daemon</span>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-container text-on-surface font-semibold">CareOS Field v5.2</span>
+<span class="font-label-sm text-label-sm text-outline">iOS / Android WebCrypto</span>
+</div>
+<div class="flex items-center gap-3 text-on-surface-variant font-label-sm text-label-sm mt-1">
+<span>Connected Field Units: <strong class="text-on-surface">76 tablets/phones</strong></span>
+<span class="text-outline-variant">•</span>
+<span>Jailbreak/Root Check: <strong class="text-tertiary font-semibold">0 Compromised</strong></span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<span class="px-2.5 py-1 rounded-md bg-badge-teal-bg text-tertiary font-label-sm text-label-sm font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">format_image_left</span> Secure
+              </span>
+<button class="px-2.5 py-1 rounded-md bg-surface-container-lowest text-on-surface hover:bg-surface-bright font-label-sm text-label-sm font-medium transition-colors" type="button">
+                Sync
+              </button>
+</div>
+</div>
+</div>
+</div>
+<!-- Real-Time Console & Rolling HTTP/WebSocket Telemetry Terminal -->
+<div class="bg-sidebar-surface rounded-xl shadow-lg p-5 flex flex-col gap-3 text-inverse-on-surface">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<div class="flex items-center gap-2">
+<div class="w-3 h-3 rounded-full bg-status-alert"></div>
+<div class="w-3 h-3 rounded-full bg-status-warning"></div>
+<div class="w-3 h-3 rounded-full bg-status-success"></div>
+<span class="font-mono text-label-sm text-label-sm text-outline-variant ml-2">careos-telemetry-daemon --tail -f</span>
+</div>
+<!-- Terminal Filter Buttons -->
+<div class="flex items-center gap-1.5 font-label-sm text-label-sm">
+<button class="px-2 py-1 rounded bg-slate-800 text-slate-200 hover:bg-slate-700" type="button">All (840/m)</button>
+<button class="px-2 py-1 rounded bg-blue-900/60 text-blue-300 font-semibold" type="button">EVV GPS</button>
+<button class="px-2 py-1 rounded bg-slate-800 text-slate-300 hover:bg-slate-700" type="button">EDI 278</button>
+<button class="px-2 py-1 rounded bg-slate-800 text-slate-300 hover:bg-slate-700" type="button">Zero Faults</button>
+</div>
+</div>
+<!-- Terminal Output Stream -->
+<div class="h-64 overflow-y-auto font-mono text-[12px] leading-relaxed space-y-1.5 p-3 rounded-lg bg-black/40 text-slate-300 scroll-smooth" id="terminalStream">
+<div class="flex items-start gap-2">
+<span class="text-slate-500">11:04:12.890</span>
+<span class="text-emerald-400 font-semibold">[200 OK]</span>
+<span class="text-sky-300">POST /api/v2/evv/ahca/florida/punch-in</span>
+<span class="text-slate-400">auth_token: valid (Clinician: RBT-7492, Geofence Delta: 4.2m)</span>
+</div>
+<div class="flex items-start gap-2">
+<span class="text-slate-500">11:04:14.102</span>
+<span class="text-emerald-400 font-semibold">[201 CREATED]</span>
+<span class="text-sky-300">PUT /api/v1/clinical/sessions/99364/telemetry</span>
+<span class="text-slate-400">CPT: 97153 (Adaptive Behavior Treatment) Units: 8</span>
+</div>
+<div class="flex items-start gap-2">
+<span class="text-slate-500">11:04:18.441</span>
+<span class="text-blue-400 font-semibold">[SOCKET PING]</span>
+<span class="text-slate-300">wss://hha-florida.aggregatordb.state.fl.us/evv-feed</span>
+<span class="text-emerald-400">RTT: 18ms • Payload ACK: #889312</span>
+</div>
+<div class="flex items-start gap-2">
+<span class="text-slate-500">11:04:22.019</span>
+<span class="text-emerald-400 font-semibold">[200 OK]</span>
+<span class="text-amber-300">GET /edi/availity/realtime-eligibility/270</span>
+<span class="text-slate-400">Client: Mateo Delgado • FL Medicaid MMA #77491 • Active Coverage Confirmed</span>
+</div>
+<div class="flex items-start gap-2">
+<span class="text-slate-500">11:04:29.387</span>
+<span class="text-emerald-400 font-semibold">[200 OK]</span>
+<span class="text-sky-300">POST /api/v2/evv/ahca/florida/punch-out</span>
+<span class="text-slate-400">auth_token: valid (Clinician: RBT-8812, Geofence Delta: 8.1m)</span>
+</div>
+<div class="flex items-start gap-2">
+<span class="text-slate-500">11:04:31.905</span>
+<span class="text-emerald-400 font-semibold">[CRYPTO SIGN]</span>
+<span class="text-indigo-300">WORM SHA-256 Ledger Block #992812 Commit</span>
+<span class="text-slate-400">Hash: d89a4fc37b12e09a4731... (Audit-ready)</span>
+</div>
+<div class="flex items-start gap-2 animate-pulse">
+<span class="text-slate-500">11:04:35.002</span>
+<span class="text-emerald-400 font-semibold">[200 OK]</span>
+<span class="text-sky-300">HEARTBEAT /healthz</span>
+<span class="text-slate-400">Gateway Node FL-04 responsive. Mem: 22.4%, CPU: 8.1%</span>
+</div>
+</div>
+<div class="flex items-center justify-between font-label-sm text-label-sm text-slate-400 px-1 pt-1">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+<span>Live audit recording enabled (Immutable AHCA Storage)</span>
+</div>
+<button class="text-slate-300 hover:text-white flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[14px]">cleaning_services</span>
+<span>Clear Buffer</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Column 2 (Right 5 Cols): Regulatory Enforcement & Rule Guardrails -->
+<div class="xl:col-span-5 flex flex-col gap-6">
+<!-- Card: EVV Telemetry & Geofence Guardrails -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm p-5 flex flex-col gap-5">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-badge-blue-bg flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">pin_drop</span>
+</div>
+<div>
+<h2 class="font-title-md text-title-md text-on-surface font-semibold">EVV Geofence Parameters</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Florida AHCA Rule 59G-1.070 Compliance Engine</p>
+</div>
+</div>
+<!-- Slider / Config 1: Geofence Strict Radius -->
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<label class="font-title-sm text-title-sm text-on-surface">Strict Geofence Radius</label>
+<span class="font-mono text-label-md text-label-md px-2 py-0.5 rounded bg-primary text-on-primary font-bold">500 FT</span>
+</div>
+<input class="w-full accent-primary bg-surface-container h-2 rounded-lg cursor-pointer" max="2500" min="100" step="50" type="range" value="500"/>
+<div class="flex justify-between font-label-sm text-label-sm text-outline">
+<span>100 ft (Clinic only)</span>
+<span class="text-primary font-semibold">500 ft (AHCA Mandate)</span>
+<span>2,500 ft (Rural Allowance)</span>
+</div>
+</div>
+<!-- Slider / Config 2: Maximum Driving Buffer -->
+<div class="flex flex-col gap-2 pt-2">
+<div class="flex items-center justify-between">
+<label class="font-title-sm text-title-sm text-on-surface">Maximum Consecutive Driving Buffer</label>
+<span class="font-mono text-label-md text-label-md px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-semibold">45 MIN</span>
+</div>
+<input class="w-full accent-primary bg-surface-container h-2 rounded-lg cursor-pointer" max="90" min="15" step="5" type="range" value="45"/>
+<span class="font-label-sm text-label-sm text-outline">Auto-detect transit duration between client home sessions without manual RBT override.</span>
+</div>
+<!-- Toggles Section -->
+<div class="flex flex-col gap-3 pt-2">
+<!-- Toggle 1: Telephony Fallback -->
+<div class="flex items-center justify-between p-3 rounded-lg bg-surface-container-low">
+<div class="flex flex-col pr-3">
+<span class="font-title-sm text-title-sm text-on-surface">Cell Tower / IVR Telephony Fallback</span>
+<span class="font-body-md text-body-md text-on-surface-variant">Permit toll-free voice punch-in during rural network dead zones</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer shrink-0">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-border-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+<!-- Toggle 2: Biometric Punch-In -->
+<div class="flex items-center justify-between p-3 rounded-lg bg-surface-container-low">
+<div class="flex flex-col pr-3">
+<span class="font-title-sm text-title-sm text-on-surface">Biometric FaceID / TouchID Hard-Gate</span>
+<span class="font-body-md text-body-md text-on-surface-variant">Enforce hardware biometric authentication prior to timestamp lock</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer shrink-0">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-border-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+</div>
+</div>
+<!-- Card: Clinical Governance & Supervisory Rules -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm p-5 flex flex-col gap-4">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-badge-teal-bg flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined text-[20px]">gavel</span>
+</div>
+<div>
+<h2 class="font-title-md text-title-md text-on-surface font-semibold">Clinical Supervision Governance</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Automated validation rules before EDI 837P compile</p>
+</div>
+</div>
+<div class="flex flex-col gap-3">
+<!-- Rule 1: 5% BCBA supervision requirement -->
+<div class="p-3 rounded-lg bg-surface-container-low flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-on-surface">5.0% BCBA Monthly Supervision Floor</span>
+<span class="font-body-md text-body-md text-on-surface-variant">Hard-locks 837P claim generation if RBT supervision is below 5.0%</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer shrink-0">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-border-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+<!-- Rule 2: Note Similarity / Plagiarism Floor -->
+<div class="p-3 rounded-lg bg-surface-container-low flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-on-surface">AI Note Similarity / Plagiarism Threshold</span>
+<span class="font-mono text-label-sm text-label-sm px-2 py-0.5 rounded bg-badge-amber-bg text-on-surface font-bold">Max 70% Overlap</span>
+</div>
+<span class="font-body-md text-body-md text-on-surface-variant">Flags duplicate progress note narratives across consecutive sessions to avoid CMS audits.</span>
+</div>
+<!-- Rule 3: 24h Critical Incident Escalation -->
+<div class="p-3 rounded-lg bg-surface-container-low flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-on-surface">24-Hour Critical Incident Escalation Daemon</span>
+<span class="font-body-md text-body-md text-on-surface-variant">Instant SMS/Push dispatch to Clinical Director &amp; DON upon incident logged</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer shrink-0">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-border-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+</div>
+</div>
+<!-- Card: Cryptographic Audit Ledger & Compliance Seal -->
+<div class="bg-gradient-to-br from-surface-container-low to-surface-container rounded-xl shadow-sm p-5 flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">verified_user</span>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">AHCA Regulatory Audit Ledger</span>
+</div>
+<span class="font-mono text-label-sm text-label-sm text-outline">BLOCK #992812</span>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container-lowest flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Current State Snapshot SHA-256 Hash</span>
+<div class="flex items-center justify-between">
+<code class="font-mono text-label-sm text-label-sm text-primary select-all truncate">sha256:d89a4fc37b12e09a4731fe82c0041a87b1c3e41b9</code>
+<button class="text-outline hover:text-on-surface ml-2" type="button">
+<span class="material-symbols-outlined text-[16px]">content_copy</span>
+</button>
+</div>
+</div>
+<button class="w-full py-2.5 rounded-lg bg-surface-container-lowest text-primary font-title-sm text-title-sm hover:bg-surface-bright transition-colors flex items-center justify-center gap-2 shadow-xs" type="button">
+<span class="material-symbols-outlined text-[18px]">picture_as_pdf</span>
+<span>Download Certified AHCA Audit Package (PDF)</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Real-time Scripting for interactive ping simulation -->
+<script>
+    const pingBtn = document.getElementById('pingTestBtn');
+    const terminal = document.getElementById('terminalStream');
+
+    if (pingBtn && terminal) {
+      pingBtn.addEventListener('click', () => {
+        const timestamp = new Date().toTimeString().split(' ')[0] + '.' + Math.floor(Math.random() * 900 + 100);
+        const logEntry = document.createElement('div');
+        logEntry.className = 'flex items-start gap-2 bg-blue-950/40 p-1 rounded border-l-2 border-primary';
+        logEntry.innerHTML = `
+          <span class="text-slate-400 font-mono text-[11px]">${timestamp}</span>
+          <span class="text-emerald-400 font-bold font-mono text-[11px]">[200 PING OK]</span>
+          <span class="text-sky-200 font-mono text-[11px]">Availity 270 / Change Health Remittance Gateway round-trip: 12ms</span>
+          <span class="text-emerald-400 font-mono text-[11px] ml-auto">VERIFIED</span>
+        `;
+        terminal.appendChild(logEntry);
+        terminal.scrollTop = terminal.scrollHeight;
+        
+        // Show brief visual feedback on button
+        const originalText = pingBtn.innerHTML;
+        pingBtn.innerHTML = '<span class="material-symbols-outlined text-[17px] text-emerald-500">check_circle</span><span class="text-emerald-600 font-semibold">Ping Passed (12ms)</span>';
+        setTimeout(() => {
+          pingBtn.innerHTML = originalText;
+        }, 2500);
+      });
+    }
+  </script>
+</div></main>
+</div>
+<script>
+  const overlay = document.getElementById('clientDrawerOverlay');
+  const panel = document.getElementById('clientDrawerPanel');
+
+  function closeDrawer() {
+    if (overlay) {
+      overlay.classList.add('hidden');
+    }
+  }
+
+  function openDrawer() {
+    if (overlay) {
+      overlay.classList.remove('hidden');
+    }
+  }
+
+  if (overlay) {
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) {
+        closeDrawer();
+      }
+    });
+  }
+</script>
+</body></html>

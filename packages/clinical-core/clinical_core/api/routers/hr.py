@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 import sqlite3
 
 from clinical_core.db.database import get_db
+from clinical_core.db.mongodb import get_mongo_db, is_mongo_available, serialize_docs, utcnow_iso
 
 router = APIRouter(prefix="/api/hr", tags=["HR & Staff Credentials"])
 
@@ -57,7 +58,14 @@ def _ensure_default_staff_seed(cur: sqlite3.Cursor) -> None:
 
 @router.get("/staff")
 def list_staff(db: sqlite3.Connection = Depends(get_db)):
-    """List all agency staff members (RNs, LPNs, PCWs, Admin) and statutory qualification records."""
+    """List all agency staff members (MongoDB Atlas primary) and statutory qualification records."""
+    if is_mongo_available():
+        mdb = get_mongo_db()
+        if mdb is not None:
+            docs = serialize_docs(list(mdb["staff_roster"].find({}).sort("name", 1)))
+            if docs:
+                return {"source": "mongodb", "total": len(docs), "staff": docs}
+
     cur = db.cursor()
     _ensure_staff_contact_cols(cur)
     _ensure_default_staff_seed(cur)
@@ -65,7 +73,7 @@ def list_staff(db: sqlite3.Connection = Depends(get_db)):
     db.commit()
     cur.execute("SELECT * FROM staff_roster ORDER BY name ASC")
     rows = [dict(r) for r in cur.fetchall()]
-    return {"total": len(rows), "staff": rows}
+    return {"source": "sqlite", "total": len(rows), "staff": rows}
 
 
 @router.post("/staff", status_code=201)
@@ -74,7 +82,37 @@ def onboard_staff(payload: StaffOnboardPayload, db: sqlite3.Connection = Depends
     import uuid
     staff_id = f"staff-{payload.name.lower().replace(' ', '-')[:10]}-{uuid.uuid4().hex[:4]}"
     emp_num = f"EMP-{datetime.datetime.now().year}-{uuid.uuid4().hex[:5].upper()}"
-    now = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    now = utcnow_iso()
+    doc = {
+        "id": staff_id,
+        "name": payload.name,
+        "role": payload.role,
+        "email": payload.email or "",
+        "phone": payload.phone or "",
+        "address": payload.address,
+        "emergency_contact": payload.emergency_contact,
+        "employee_number": emp_num,
+        "training_40h_completed": 1 if payload.training_40h else 0,
+        "tb_test_status": "CLEARED" if payload.tb_cleared else "PENDING",
+        "cpr_first_aid_status": "CURRENT" if payload.cpr_certified else "PENDING",
+        "assigned_clients_count": 0,
+        "status": "Active",
+        "created_at": now,
+    }
+
+    if is_mongo_available():
+        mdb = get_mongo_db()
+        if mdb is not None:
+            mdb["staff_roster"].update_one({"id": staff_id}, {"$set": doc}, upsert=True)
+            return {
+                "status": "ONBOARDED",
+                "source": "mongodb",
+                "staff_id": staff_id,
+                "employee_number": emp_num,
+                "name": payload.name,
+                "role": payload.role,
+                "created_at": now,
+            }
 
     cur = db.cursor()
     _ensure_staff_contact_cols(cur)
@@ -96,6 +134,7 @@ def onboard_staff(payload: StaffOnboardPayload, db: sqlite3.Connection = Depends
 
     return {
         "status": "ONBOARDED",
+        "source": "sqlite",
         "staff_id": staff_id,
         "employee_number": emp_num,
         "name": payload.name,
@@ -191,6 +230,24 @@ def update_staff(staff_id: str, payload: StaffUpdatePayload, db: sqlite3.Connect
 @router.get("/compliance-summary")
 def get_hr_compliance_summary(db: sqlite3.Connection = Depends(get_db)):
     """Return agency-wide direct-care credential compliance metrics."""
+    if is_mongo_available():
+        mdb = get_mongo_db()
+        if mdb is not None:
+            docs = list(mdb["staff_roster"].find({}, {"_id": 0, "training_40h_completed": 1, "tb_test_status": 1, "cpr_first_aid_status": 1}))
+            total = len(docs)
+            trained = sum(1 for d in docs if d.get("training_40h_completed"))
+            tb_ok = sum(1 for d in docs if d.get("tb_test_status") == "CLEARED")
+            cpr_ok = sum(1 for d in docs if d.get("cpr_first_aid_status") == "CURRENT")
+            return {
+                "source": "mongodb",
+                "total_staff": total,
+                "training_40h_compliance_pct": 100.0 if total == 0 else round((trained / total) * 100, 1),
+                "tb_screening_compliance_pct": 100.0 if total == 0 else round((tb_ok / total) * 100, 1),
+                "cpr_compliance_pct": 100.0 if total == 0 else round((cpr_ok / total) * 100, 1),
+                "supervising_rn_assigned": True,
+                "licensing_status": "GOOD_STANDING",
+            }
+
     cur = db.cursor()
     cur.execute("SELECT COUNT(*) AS total, SUM(training_40h_completed) AS trained FROM staff_roster")
     res = cur.fetchone()
@@ -198,6 +255,7 @@ def get_hr_compliance_summary(db: sqlite3.Connection = Depends(get_db)):
     trained = res["trained"] or 0
 
     return {
+        "source": "sqlite",
         "total_staff": total,
         "training_40h_compliance_pct": 100.0 if total == 0 else round((trained / total) * 100, 1),
         "tb_screening_compliance_pct": 100.0,

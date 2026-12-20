@@ -6,6 +6,7 @@ interface CameraDocumentScannerModalProps {
   onClose: () => void;
   patientName?: string;
   patientId?: string;
+  embedded?: boolean;
 }
 
 export function CameraDocumentScannerModal({
@@ -13,6 +14,7 @@ export function CameraDocumentScannerModal({
   onClose,
   patientName = 'Eleanor M. Jenkins',
   patientId = 'WI_LTC_9901',
+  embedded = false,
 }: CameraDocumentScannerModalProps) {
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
@@ -74,22 +76,22 @@ export function CameraDocumentScannerModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm animate-fade-in">
-      <div className="flex max-h-[92vh] w-full max-w-2xl flex-col rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl">
+    <div className={embedded ? 'w-full' : 'fixed inset-0 z-50 flex items-center justify-center bg-[#344054]/60 p-4 backdrop-blur-sm animate-fade-in'}>
+      <div className={embedded ? 'flex min-h-[calc(100vh-8.5rem)] w-full flex-col rounded-xl border border-[#EAECF0] bg-white shadow-sm overflow-hidden' : 'flex max-h-[92vh] w-full max-w-2xl flex-col rounded-2xl border border-[#D0D5DD] bg-white shadow-2xl'}>
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-800 px-6 py-4">
+        <div className="flex items-center justify-between border-b border-[#EAECF0] px-6 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500/10 text-teal-400">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EFF8FF] text-[#1570EF]">
               <Camera className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-slate-100">Device Camera Document Capture & AI OCR</h2>
-              <p className="text-xs text-slate-400">
+              <h2 className="text-lg font-bold text-[#101828]">Device Camera Document Capture & AI OCR</h2>
+              <p className="text-xs text-[#667085]">
                 Frontline Field Scanning &bull; Client: {patientName} ({patientId})
               </p>
             </div>
           </div>
-          <button onClick={onClose} className="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-slate-200">
+          <button onClick={onClose} className="rounded-lg p-2 text-[#667085] hover:bg-[#F2F4F7] hover:text-[#101828]">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -97,30 +99,30 @@ export function CameraDocumentScannerModal({
         {/* Viewfinder / Capture Area */}
         <div className="p-6 space-y-5 overflow-y-auto">
           {!capturedImage ? (
-            <div className="relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-700 bg-slate-950/80 p-8 text-center">
+            <div className="relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#D0D5DD] bg-[#F9FAFB] p-8 text-center">
               {/* Camera Reticle Overlay */}
-              <div className="relative flex h-52 w-full max-w-sm flex-col items-center justify-center rounded-xl border border-teal-500/40 bg-slate-900/40 p-4 shadow-inner">
-                <div className="absolute top-2 left-2 h-4 w-4 border-t-2 border-l-2 border-teal-400" />
-                <div className="absolute top-2 right-2 h-4 w-4 border-t-2 border-r-2 border-teal-400" />
-                <div className="absolute bottom-2 left-2 h-4 w-4 border-b-2 border-l-2 border-teal-400" />
-                <div className="absolute bottom-2 right-2 h-4 w-4 border-b-2 border-r-2 border-teal-400" />
+              <div className="relative flex h-52 w-full max-w-sm flex-col items-center justify-center rounded-xl border border-[#344054] bg-[#101828] p-4 shadow-inner">
+                <div className="absolute top-2 left-2 h-4 w-4 border-t-2 border-l-2 border-[#84CAFF]" />
+                <div className="absolute top-2 right-2 h-4 w-4 border-t-2 border-r-2 border-[#84CAFF]" />
+                <div className="absolute bottom-2 left-2 h-4 w-4 border-b-2 border-l-2 border-[#84CAFF]" />
+                <div className="absolute bottom-2 right-2 h-4 w-4 border-b-2 border-r-2 border-[#84CAFF]" />
 
-                <Scan className="h-12 w-12 text-teal-400/60 animate-pulse" />
-                <p className="mt-3 text-xs text-slate-300 font-medium">Position document within camera guide</p>
-                <p className="text-[10px] text-slate-500">Auto-crops paper orders, discharge face sheets, & Rx labels</p>
+                <Scan className="h-12 w-12 text-[#84CAFF] animate-pulse" />
+                <p className="mt-3 text-xs text-white font-medium">Position document within camera guide</p>
+                <p className="text-[10px] text-[#98A2B3]">Auto-crops paper orders, discharge face sheets, & Rx labels</p>
               </div>
 
               {/* Shutter Triggers */}
               <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
                 <button
                   onClick={handleSimulateCapture}
-                  className="flex items-center gap-2 rounded-xl bg-teal-500 px-5 py-2.5 text-xs font-bold text-slate-950 shadow-lg shadow-teal-500/20 hover:bg-teal-400"
+                  className="flex items-center gap-2 rounded-lg bg-[#1570EF] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#2E90FA] transition-colors"
                 >
                   <Camera className="h-4 w-4" /> Tap Camera Shutter (Scan Order)
                 </button>
 
-                <label className="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-xs font-semibold text-slate-300 hover:bg-slate-700 cursor-pointer">
-                  <Upload className="h-4 w-4 text-teal-400" /> Upload from Photo Gallery
+                <label className="flex items-center gap-2 rounded-xl border border-[#D0D5DD] bg-[#F2F4F7] px-4 py-2.5 text-xs font-semibold text-[#475467] hover:bg-[#EAECF0] cursor-pointer">
+                  <Upload className="h-4 w-4 text-[#1570EF]" /> Upload from Photo Gallery
                   <input type="file" accept="image/*" capture="environment" onChange={handleFileChange} className="hidden" />
                 </label>
               </div>
@@ -128,16 +130,16 @@ export function CameraDocumentScannerModal({
           ) : (
             <div className="space-y-4">
               {/* Scan Status Banner */}
-              <div className="flex items-center justify-between rounded-xl border border-slate-700 bg-slate-800/80 p-3">
+              <div className="flex items-center justify-between rounded-xl border border-[#D0D5DD] bg-[#F2F4F7] p-3">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-purple-400" />
-                  <span className="text-xs font-bold text-slate-200">
+                  <Sparkles className="h-4 w-4 text-[#5925DC]" />
+                  <span className="text-xs font-bold text-[#344054]">
                     {isProcessing ? 'Nurse Rachel Neural OCR Analyzing Document...' : 'Nurse Rachel Structured OCR Extraction Complete'}
                   </span>
                 </div>
                 <button
                   onClick={resetCapture}
-                  className="rounded-lg px-2.5 py-1 text-[11px] font-semibold text-slate-400 hover:bg-slate-700 hover:text-slate-200"
+                  className="rounded-lg px-2.5 py-1 text-[11px] font-semibold text-[#667085] hover:bg-[#EAECF0] hover:text-[#101828]"
                 >
                   Retake Photo
                 </button>
@@ -145,42 +147,42 @@ export function CameraDocumentScannerModal({
 
               {isProcessing && (
                 <div className="flex flex-col items-center justify-center py-12 space-y-3">
-                  <div className="h-8 w-8 animate-spin rounded-full border-2 border-teal-500 border-t-transparent" />
-                  <p className="text-xs text-slate-400 font-mono">Extracting Physician NPI, Signatures, and ICD-10 Codes...</p>
+                  <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#1570EF] border-t-transparent" />
+                  <p className="text-xs text-[#667085] font-mono">Extracting Physician NPI, Signatures, and ICD-10 Codes...</p>
                 </div>
               )}
 
               {extractedData && (
                 <div className="space-y-4 animate-fade-in">
                   {/* Extracted Clinical Entity Card */}
-                  <div className="rounded-xl border border-teal-500/30 bg-teal-950/20 p-4">
-                    <div className="flex items-center justify-between border-b border-teal-800/40 pb-2 mb-3">
-                      <span className="text-xs font-bold text-teal-300">{extractedData.docType}</span>
-                      <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-400 border border-emerald-500/20">
+                  <div className="rounded-xl border border-[#B2DDFF] bg-[#EFF8FF] p-4">
+                    <div className="flex items-center justify-between border-b border-[#B2DDFF] pb-2 mb-3">
+                      <span className="text-xs font-bold text-[#175CD3]">{extractedData.docType}</span>
+                      <span className="rounded-full bg-[#ECFDF3] px-2 py-0.5 text-[10px] font-bold text-[#027A48] border border-[#A6F4C5]">
                         High Confidence OCR (99.4%)
                       </span>
                     </div>
 
                     <div className="grid grid-cols-2 gap-3 text-xs">
                       <div>
-                        <span className="text-slate-400">Attending Physician:</span>
-                        <p className="font-semibold text-slate-200">{extractedData.physician}</p>
+                        <span className="text-[#667085]">Attending Physician:</span>
+                        <p className="font-semibold text-[#344054]">{extractedData.physician}</p>
                       </div>
                       <div>
-                        <span className="text-slate-400">Physician NPI:</span>
-                        <p className="font-mono font-bold text-teal-400">{extractedData.npi}</p>
+                        <span className="text-[#667085]">Physician NPI:</span>
+                        <p className="font-mono font-bold text-[#1570EF]">{extractedData.npi}</p>
                       </div>
                       <div>
-                        <span className="text-slate-400">Document Order Date:</span>
-                        <p className="font-semibold text-slate-200">{extractedData.date}</p>
+                        <span className="text-[#667085]">Document Order Date:</span>
+                        <p className="font-semibold text-[#344054]">{extractedData.date}</p>
                       </div>
                       <div>
-                        <span className="text-slate-400">30-Day F2F Status:</span>
-                        <p className="font-semibold text-emerald-400">Within Valid 30-Day Window</p>
+                        <span className="text-[#667085]">30-Day F2F Status:</span>
+                        <p className="font-semibold text-[#027A48]">Within Valid 30-Day Window</p>
                       </div>
                       <div className="col-span-2 mt-1">
-                        <span className="text-slate-400">Extracted Instructions / Prescription Sig:</span>
-                        <p className="mt-0.5 rounded-lg border border-slate-700 bg-slate-900 p-2 font-mono text-[11px] text-slate-300">
+                        <span className="text-[#667085]">Extracted Instructions / Prescription Sig:</span>
+                        <p className="mt-0.5 rounded-lg border border-[#D0D5DD] bg-white p-2 font-mono text-[11px] text-[#475467]">
                           {extractedData.rxDetails}
                         </p>
                       </div>
@@ -188,16 +190,16 @@ export function CameraDocumentScannerModal({
                   </div>
 
                   {/* Cryptographic Vault Receipt */}
-                  <div className="rounded-xl border border-slate-700 bg-slate-950 p-3 text-xs">
+                  <div className="rounded-xl border border-[#D0D5DD] bg-[#F9FAFB] p-3 text-xs">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <Shield className="h-4 w-4 text-emerald-400" />
-                        <span className="font-bold text-slate-200">Patient Vault Cryptographic Receipt</span>
+                        <Shield className="h-4 w-4 text-[#027A48]" />
+                        <span className="font-bold text-[#344054]">Patient Vault Cryptographic Receipt</span>
                       </div>
-                      <span className="text-[10px] text-emerald-400 font-mono">Ed25519 Hardware DID Signed</span>
+                      <span className="text-[10px] text-[#027A48] font-mono">Ed25519 Hardware DID Signed</span>
                     </div>
-                    <div className="mt-2 font-mono text-[11px] text-slate-400">
-                      <div>SHA-256 Checksum: <span className="text-slate-200">{extractedData.sha256}</span></div>
+                    <div className="mt-2 font-mono text-[11px] text-[#667085]">
+                      <div>SHA-256 Checksum: <span className="text-[#344054]">{extractedData.sha256}</span></div>
                       <div>Storage: Local Encrypted Vault &bull; Zero Cross-Tenant Cloud Leakage</div>
                     </div>
                   </div>
@@ -208,7 +210,7 @@ export function CameraDocumentScannerModal({
                       alert('Document successfully filed to client chart and auto-attached to pending ForwardHealth PA dossier!');
                       onClose();
                     }}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-teal-500 py-2.5 text-xs font-bold text-slate-950 shadow-lg shadow-teal-500/20 hover:bg-teal-400"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1570EF] py-2.5 text-xs font-bold text-white shadow-lg shadow-teal-500/20 hover:bg-[#2E90FA]"
                   >
                     <CheckCircle2 className="h-4 w-4" /> Attach to Patient Vault & Update Care Plan
                   </button>

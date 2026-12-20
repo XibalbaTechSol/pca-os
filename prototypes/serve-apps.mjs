@@ -49,6 +49,9 @@ const ROUTE_MAP = {
   "/rn": "rn-mobile.html",
   "/pcw": "pcw-mobile.html",
   "/client": "client-mobile.html",
+  "/mobile": "mobile-companion.html",
+  "/app": "mobile-companion.html",
+  "/companion": "mobile-companion.html",
   "/hub": "index.html",
 };
 
@@ -84,6 +87,47 @@ function proxyToBackend(req, res) {
   req.pipe(proxyReq);
 }
 
+/** Proxy /agent-api/* requests to the live Nurse Rachel Agent Engine stack (Port 3002) */
+function proxyToAgentEngine(req, res) {
+  const targetRaw = process.env.AGENT_STACK_URL || "http://127.0.0.1:3002";
+  const target = new URL(targetRaw);
+  const rewrittenPath = req.url.replace(/^\/agent-api/, "") || "/";
+  const options = {
+    hostname: target.hostname,
+    port: target.port || (target.protocol === "https:" ? 443 : 80),
+    path: rewrittenPath,
+    method: req.method,
+    timeout: 360000,
+    headers: {
+      ...req.headers,
+      host: target.host,
+    },
+  };
+
+  const proxyReq = http.request(options, (agentRes) => {
+    res.writeHead(agentRes.statusCode, agentRes.headers);
+    agentRes.pipe(res);
+  });
+
+  proxyReq.on("timeout", () => {
+    proxyReq.destroy(new Error("Agent Engine proxy timeout after 360s"));
+  });
+
+  proxyReq.on("error", (err) => {
+    if (!res.headersSent) {
+      res.writeHead(503, { "Content-Type": "application/json; charset=utf-8" });
+      res.end(JSON.stringify({
+        error: "Agent Engine unavailable",
+        detail: err.message,
+        target: targetRaw,
+        offline: true,
+      }));
+    }
+  });
+
+  req.pipe(proxyReq);
+}
+
 function createServerForApp({ port, defaultFile, title }) {
   const server = http.createServer((req, res) => {
     // Add CORS headers for inter-port communication if needed
@@ -101,6 +145,12 @@ function createServerForApp({ port, defaultFile, title }) {
       const parsedUrl = new URL(req.url, `http://localhost:${port}`);
       let reqPath = decodeURIComponent(parsedUrl.pathname);
 
+      // Proxy Agent Engine requests directly to Nurse Rachel Agent stack (:3002)
+      if (reqPath.startsWith("/agent-api/")) {
+        proxyToAgentEngine(req, res);
+        return;
+      }
+
       // Proxy API requests directly to modular FastAPI backend daemon
       if (reqPath.startsWith("/api/")) {
         proxyToBackend(req, res);
@@ -109,6 +159,11 @@ function createServerForApp({ port, defaultFile, title }) {
 
       // Check clean unified routes first (e.g. /agency -> desktop-os.html)
       const cleanPath = reqPath.replace(/\/+$/, "");
+      if (cleanPath === "/nurse-rachel") {
+        res.writeHead(302, { Location: "/agency?module=nurse-rachel-ai" });
+        res.end();
+        return;
+      }
       if (ROUTE_MAP[cleanPath]) {
         reqPath = `/${ROUTE_MAP[cleanPath]}`;
       } else if (reqPath === "/" || reqPath === "") {

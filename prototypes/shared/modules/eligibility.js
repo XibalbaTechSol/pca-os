@@ -42,7 +42,7 @@ export default {
   shortLabel: "Real-time X12 270/271 Medicaid eligibility verification",
   icon: "shield",
   badge: "270/271",
-  category: "Operations & Compliance",
+  category: "Billing & EVV",
 
   render(container, ctx = {}) {
     const self = this;
@@ -101,7 +101,7 @@ export default {
 
       container.innerHTML = `
         <div style="display:flex;flex-direction:column;gap:16px;width:100%;max-width:1200px;margin:0 auto">
-          <nord-card padding="m" style="border:1px solid #cbd5e1;border-top:4px solid #5e81ac">
+          <nord-card padding="m" style="border:1px solid #cbd5e1;border-top:4px solid #1570EF">
             <div class="row between" style="align-items:flex-start;flex-wrap:wrap;gap:10px">
               <div>
                 <h2 style="margin:0 0 4px">Eligibility</h2>
@@ -132,7 +132,7 @@ export default {
                   </div>
                   <div class="row" style="gap:6px;align-items:center;flex-wrap:wrap">
                     <span style="display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:.7rem;font-weight:700;background:${tone.bg};color:${tone.fg}">${tone.label}</span>
-                    <button type="button" class="nr-elig-run" data-id="${r.id}" ${ns.checking[r.id] ? "disabled" : ""} style="padding:6px 12px;background:#5e81ac;color:#fff;border:none;border-radius:6px;font-size:.76rem;font-weight:700;cursor:pointer">
+                    <button type="button" class="nr-elig-run" data-id="${r.id}" ${ns.checking[r.id] ? "disabled" : ""} style="padding:6px 12px;background:#1570EF;color:#fff;border:none;border-radius:6px;font-size:.76rem;font-weight:700;cursor:pointer">
                       ${ns.checking[r.id] ? "Checking…" : "Run Eligibility Check"}
                     </button>
                     <button type="button" class="nr-elig-x12" data-id="${r.id}" style="padding:6px 10px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;font-size:.76rem;cursor:pointer">${ns.expanded[r.id] ? "Hide" : "View"} X12 271</button>

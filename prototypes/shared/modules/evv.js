@@ -4,16 +4,18 @@
 
 import { icon } from "../icons.js";
 import { getOSState, updateOSState, SANDATA_PAINPOINTS } from "../os-state.js";
+import { apiClient, getActiveClientScope, showToast } from "../api-client.js";
 
-function showEvvToast(msg) {
-  const existing = document.querySelector("#nr-evv-toast");
-  if (existing) existing.remove();
-  const toast = document.createElement("div");
-  toast.id = "nr-evv-toast";
-  toast.style.cssText = "position:fixed;bottom:24px;right:24px;background:#0f172a;color:#fff;padding:12px 20px;border-radius:8px;font-size:0.8rem;box-shadow:0 10px 25px rgba(0,0,0,0.25);z-index:99999;border-left:4px solid #10b981;display:flex;align-items:center;gap:10px";
-  toast.innerHTML = `<span>✓</span> <span>${msg}</span>`;
-  document.body.appendChild(toast);
-  setTimeout(() => { if (toast.parentNode) toast.remove(); }, 3500);
+let _evvHydrated = false;
+let _evvSource = "local";
+const EVV_SCOPE_MAP = {
+  WI_LTC_9901: "c-ellie",
+  WI_LTC_9902: "c-arthur",
+  WI_LTC_9903: "c-maria",
+};
+
+function showEvvToast(msg, type = "success") {
+  showToast(msg, type);
 }
 
 export default {
@@ -23,7 +25,7 @@ export default {
   shortLabel: "Alt-EVV v3.4, 64-ft geofencing & ADL verification",
   icon: "pin",
   badge: "Sandata",
-  category: "Operations & Compliance",
+  category: "Billing & EVV",
   render(container, ctx = {}) {
     let s = getOSState();
     if (!s.evvState) {
@@ -39,30 +41,76 @@ export default {
       };
     }
 
+    // Hydrate live EVV shifts from MongoDB Atlas once per session
+    if (!_evvHydrated) {
+      _evvHydrated = true;
+      apiClient.evv.listShifts().then((shifts) => {
+        if (Array.isArray(shifts) && shifts.length) {
+          _evvSource = "MongoDB Atlas";
+          updateOSState((draft) => {
+            draft.evvState = draft.evvState || { activeTab: "shifts", visits: [], exceptions: [], reconciliationLog: [] };
+            const existingIds = new Set((draft.evvState.visits || []).map((v) => v.id));
+            shifts.forEach((sh) => {
+              const sid = sh.shift_id || sh.id;
+              if (!existingIds.has(sid) && !existingIds.has(sh.id)) {
+                draft.evvState.visits.unshift({
+                  id: sid,
+                  pcwName: sh.caregiver_name || "Caregiver",
+                  clientName: sh.client_name || sh.client_id || "Client",
+                  clientId: sh.client_id || "",
+                  mid: sh.client_id || "",
+                  address: sh.address || "Verified Home Anchor",
+                  scheduledHours: sh.start_time ? new Date(sh.start_time).toLocaleString() : "Scheduled",
+                  clockIn: sh.start_time ? new Date(sh.start_time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "—",
+                  clockOut: sh.end_time ? new Date(sh.end_time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "In Progress",
+                  rawGpsDistance: sh.distance_ft != null ? `${Math.round(sh.distance_ft)} ft` : "Unverified",
+                  calibratedDistance: sh.geofence_status || "Pending",
+                  jitterCorrected: sh.geofence_status === "IN_GEOFENCE",
+                  status: sh.status === "COMPLETED" ? "Verified" : sh.status || "Active",
+                  statusVariant: sh.status === "COMPLETED" || sh.geofence_status === "IN_GEOFENCE" ? "success" : "warning",
+                  sandataStatus: sh.sandata_sync_status || "PENDING_SYNC",
+                  confirmationToken: sid,
+                  adlsCompleted: Array.isArray(sh.adls_completed) ? sh.adls_completed.join(", ") : "",
+                  telemetrySource: "MongoDB Atlas · EVV API",
+                });
+              }
+            });
+          });
+          if (container.isConnected) this.render(container, ctx);
+        }
+      }).catch(() => {});
+    }
+
     const evv = s.evvState;
     const activeTab = evv.activeTab || "shifts";
-    const visits = evv.visits || [];
+    const activeScope = getActiveClientScope();
+    const scopedClientId = EVV_SCOPE_MAP[activeScope] || activeScope;
+    const allVisits = evv.visits || [];
+    const visits = scopedClientId && scopedClientId !== "ALL"
+      ? allVisits.filter((v) => !v.clientId || v.clientId === scopedClientId)
+      : allVisits;
     const exceptions = evv.exceptions || [];
     const unresolvedCount = exceptions.filter(e => e.status !== "Resolved & Synced").length;
 
     container.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:14px;width:100%">
         <!-- TOP STATUS & METRICS BANNER -->
-        <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
+        <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0)">
           <div class="row between" style="flex-wrap:wrap;gap:12px">
             <div>
               <span class="badge-ai">${icon("pin")} Wisconsin Electronic Visit Verification (EVV)</span>
-              <h2 style="margin:4px 0 2px;font-size:1.25rem;color:var(--nord0,#2e3440)">
+              <h2 style="margin:4px 0 2px;font-size:1.25rem;color:var(--nord0,#101828)">
                 Sandata Alt-EVV v3.4 mTLS Direct Integration · Real-Time Telemetry &amp; Exception Reconciliation
               </h2>
-              <p class="muted" style="margin:0;font-size:.78rem;color:var(--nord3,#4c566a)">
+              <p class="muted" style="margin:0;font-size:.78rem;color:var(--nord3,#667085)">
                 Sub-second Sandata mTLS sync, 64-ft GPS geofencing radius validation, automated Kalman jitter suppression &amp; 0% exception reconciliation per Wis. Admin. Code § DHS 105.17.
               </p>
             </div>
             <div class="row" style="gap:8px;flex-wrap:wrap">
               <nord-badge variant="success">Sandata v3.4 mTLS Active (${evv.mtlsLatencyMs || 138}ms)</nord-badge>
-              <button id="btn-evv-ping" style="padding:6px 14px;background:var(--nord10,#5e81ac);color:#fff;border:none;border-radius:6px;font-size:.76rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px">
-                ${icon("refresh")}&nbsp;Ping Sandata Alt-EVV
+              <nord-badge variant="${_evvSource === "MongoDB Atlas" ? "success" : "neutral"}">${_evvSource}</nord-badge>
+              <button id="btn-evv-ping" style="padding:6px 14px;background:#1570EF;color:#fff;border:none;border-radius:6px;font-size:.76rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px">
+                ${icon("refresh")}&nbsp;Sync Sandata Alt-EVV
               </button>
               <button id="btn-evv-gear-config" title="Configure Sandata EVV & GPS Geofence Settings" style="padding:6px 10px;background:#f8fafc;color:#1e293b;border:1px solid #cbd5e1;border-radius:6px;font-size:.76rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px">
                 ${icon("settings")}&nbsp;EVV Config
@@ -71,7 +119,7 @@ export default {
           </div>
 
           <!-- SUB-NAVIGATION TABS -->
-          <div class="row" style="gap:6px;margin-top:14px;border-bottom:1px solid var(--nord4,#d8dee9);padding-bottom:10px;flex-wrap:wrap">
+          <div class="row" style="gap:6px;margin-top:14px;border-bottom:1px solid var(--nord4,#EAECF0);padding-bottom:10px;flex-wrap:wrap">
             <button
               class="nr-tab-btn ${activeTab === "shifts" ? "active" : ""}"
               data-evv-tab="shifts"
@@ -103,31 +151,31 @@ export default {
           </div>
 
           <!-- RADAR METRIC STRIP -->
-          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:10px;margin-top:14px;padding:12px;background:var(--nord6,#eceff4);border-radius:6px;border:1px solid var(--nord5,#e5e9f0);font-size:.75rem">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:10px;margin-top:14px;padding:12px;background:var(--nord6,#F9FAFB);border-radius:6px;border:1px solid var(--nord5,#EAECF0);font-size:.75rem">
             <div>
-              <span style="font-size:.66rem;font-weight:700;color:var(--nord3,#4c566a);text-transform:uppercase">Geofence Compliance</span>
+              <span style="font-size:.66rem;font-weight:700;color:var(--nord3,#667085);text-transform:uppercase">Geofence Compliance</span>
               <div class="tnum" style="font-size:1.1rem;font-weight:700;color:var(--nord14,#4c7a34)">100.0% In-Bounds</div>
             </div>
             <div>
-              <span style="font-size:.66rem;font-weight:700;color:var(--nord3,#4c566a);text-transform:uppercase">Active Caregivers on Shift</span>
-              <div class="tnum" style="font-size:1.1rem;font-weight:700;color:var(--nord10,#5e81ac)">2 Caregivers Active</div>
+              <span style="font-size:.66rem;font-weight:700;color:var(--nord3,#667085);text-transform:uppercase">Active Caregivers on Shift</span>
+              <div class="tnum" style="font-size:1.1rem;font-weight:700;color:var(--nord10,#1570EF)">2 Caregivers Active</div>
             </div>
             <div>
-              <span style="font-size:.66rem;font-weight:700;color:var(--nord3,#4c566a);text-transform:uppercase">Exceptions Queue</span>
-              <div class="tnum" style="font-size:1.1rem;font-weight:700;color:${unresolvedCount > 0 ? "var(--nord11,#bf616a)" : "var(--nord14,#4c7a34)"}">
+              <span style="font-size:.66rem;font-weight:700;color:var(--nord3,#667085);text-transform:uppercase">Exceptions Queue</span>
+              <div class="tnum" style="font-size:1.1rem;font-weight:700;color:${unresolvedCount > 0 ? "var(--nord11,#B42318)" : "var(--nord14,#4c7a34)"}">
                 ${unresolvedCount} Pending (${unresolvedCount === 0 ? "0% Exception Rate" : "Sweep Ready"})
               </div>
             </div>
             <div>
-              <span style="font-size:.66rem;font-weight:700;color:var(--nord3,#4c566a);text-transform:uppercase">Geofence Radius Standard</span>
-              <div class="tnum" style="font-size:1.1rem;font-weight:700;color:var(--nord0,#2e3440)">64 ft (BLE Beacon Fusion)</div>
+              <span style="font-size:.66rem;font-weight:700;color:var(--nord3,#667085);text-transform:uppercase">Geofence Radius Standard</span>
+              <div class="tnum" style="font-size:1.1rem;font-weight:700;color:var(--nord0,#101828)">64 ft (BLE Beacon Fusion)</div>
             </div>
           </div>
         </nord-card>
 
         <!-- SUB-TAB 1: ACTIVE SHIFTS & LIVE TELEMETRY -->
         ${activeTab === "shifts" ? `
-          <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
+          <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0)">
             <div class="row between" style="margin-bottom:12px;flex-wrap:wrap;gap:8px">
               <div>
                 <span class="badge-ai">${icon("pin")} Active Caregiver Visits &amp; GPS Telemetry (${visits.length} Shifts)</span>
@@ -143,21 +191,21 @@ export default {
             <div style="overflow-x:auto">
               <table style="width:100%;border-collapse:collapse;font-size:.76rem">
                 <thead>
-                  <tr style="background:var(--nord6,#eceff4);text-align:left;border-bottom:1px solid var(--nord4,#d8dee9)">
-                    <th style="padding:8px 10px;color:var(--nord1,#3b4252)">Caregiver &amp; Client</th>
-                    <th style="padding:8px 10px;color:var(--nord1,#3b4252)">Location &amp; Geofence Distance</th>
-                    <th style="padding:8px 10px;color:var(--nord1,#3b4252)">Shift Schedule</th>
-                    <th style="padding:8px 10px;color:var(--nord1,#3b4252)">Clock In / Out</th>
-                    <th style="padding:8px 10px;color:var(--nord1,#3b4252)">ADL Tasks Completed</th>
-                    <th style="padding:8px 10px;color:var(--nord1,#3b4252)">Sandata Aggregator Status</th>
+                  <tr style="background:var(--nord6,#F9FAFB);text-align:left;border-bottom:1px solid var(--nord4,#EAECF0)">
+                    <th style="padding:8px 10px;color:var(--nord1,#344054)">Caregiver &amp; Client</th>
+                    <th style="padding:8px 10px;color:var(--nord1,#344054)">Location &amp; Geofence Distance</th>
+                    <th style="padding:8px 10px;color:var(--nord1,#344054)">Shift Schedule</th>
+                    <th style="padding:8px 10px;color:var(--nord1,#344054)">Clock In / Out</th>
+                    <th style="padding:8px 10px;color:var(--nord1,#344054)">ADL Tasks Completed</th>
+                    <th style="padding:8px 10px;color:var(--nord1,#344054)">Sandata Aggregator Status</th>
                   </tr>
                 </thead>
                 <tbody>
                   ${visits.map((v) => `
-                    <tr style="border-bottom:1px solid var(--nord5,#e5e9f0)">
+                    <tr style="border-bottom:1px solid var(--nord5,#EAECF0)">
                       <td style="padding:9px 10px">
-                        <strong style="color:var(--nord0,#2e3440)">${v.pcwName}</strong>
-                        <div style="color:var(--nord10,#5e81ac);font-weight:600">Client: ${v.clientName}</div>
+                        <strong style="color:var(--nord0,#101828)">${v.pcwName}</strong>
+                        <div style="color:var(--nord10,#1570EF);font-weight:600">Client: ${v.clientName}</div>
                         <span class="chip" style="font-size:.66rem">MID ${v.mid}</span>
                       </td>
                       <td style="padding:9px 10px">
@@ -192,7 +240,7 @@ export default {
 
         <!-- SUB-TAB 2: AUTOMATED EXCEPTION RECONCILIATION -->
         ${activeTab === "exceptions" ? `
-          <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
+          <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0)">
             <div class="row between" style="margin-bottom:14px;flex-wrap:wrap;gap:10px">
               <div>
                 <span class="badge-ai">${icon("alert")}&nbsp;Automated EVV Exception Sweep &amp; Zero-Exception Reconciliation</span>
@@ -226,7 +274,7 @@ export default {
                     ${ex.description}
                   </p>
                   <div style="background:#fff;border:1px solid #e2e8f0;border-radius:5px;padding:8px;font-size:.72rem;margin-bottom:10px">
-                    <strong style="color:var(--nord10,#5e81ac)">Resolution Pathway:</strong> ${ex.suggestedResolution}
+                    <strong style="color:var(--nord10,#1570EF)">Resolution Pathway:</strong> ${ex.suggestedResolution}
                   </div>
                   ${ex.status !== "Resolved & Synced" ? `
                     <div class="row" style="gap:6px">
@@ -244,7 +292,7 @@ export default {
             </div>
 
             <!-- RECONCILIATION AUDIT LOG -->
-            <div style="border-top:1px solid var(--nord4,#d8dee9);padding-top:12px">
+            <div style="border-top:1px solid var(--nord4,#EAECF0);padding-top:12px">
               <strong style="font-size:.8rem;color:#0f172a;display:block;margin-bottom:8px">
                 Exception Sweep Audit Trail (Wis. Admin. Code § DHS 105.17)
               </strong>
@@ -278,7 +326,7 @@ export default {
 
         <!-- SUB-TAB 3: GEOFENCE RADAR & KALMAN JITTER ENGINE -->
         ${activeTab === "radar" ? `
-          <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
+          <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0)">
             <div class="row between" style="margin-bottom:12px">
               <div>
                 <span class="badge-ai">${icon("sparkles")}&nbsp;High-Rise &amp; Rural GPS Multipath Jitter Suppression Engine</span>
@@ -300,12 +348,12 @@ export default {
                   <!-- Outer 100ft range ring -->
                   <circle cx="120" cy="120" r="100" fill="none" stroke="#334155" stroke-dasharray="4 4" stroke-width="1" />
                   <!-- 64ft Geofence boundary -->
-                  <circle cx="120" cy="120" r="64" fill="rgba(94,129,172,0.15)" stroke="#5e81ac" stroke-width="2" />
+                  <circle cx="120" cy="120" r="64" fill="rgba(94,129,172,0.15)" stroke="#1570EF" stroke-width="2" />
                   <!-- 30ft inner ring -->
                   <circle cx="120" cy="120" r="30" fill="none" stroke="#475569" stroke-width="1" />
                   <!-- Center Residence Anchor -->
-                  <circle cx="120" cy="120" r="6" fill="#a3be8c" />
-                  <text x="120" y="140" text-anchor="middle" fill="#a3be8c" font-size="10" font-weight="700">Client Residence (0 ft)</text>
+                  <circle cx="120" cy="120" r="6" fill="#027A48" />
+                  <text x="120" y="140" text-anchor="middle" fill="#027A48" font-size="10" font-weight="700">Client Residence (0 ft)</text>
 
                   <!-- Raw Drifted Phone GPS (82 ft outside - Orange Blinking) -->
                   <circle cx="180" cy="70" r="5" fill="#d08770" />
@@ -314,10 +362,10 @@ export default {
                   <line x1="180" y1="70" x2="140" y2="105" stroke="#d08770" stroke-dasharray="2 2" stroke-width="1.5" />
 
                   <!-- Calibrated Kalman Filtered Point (31 ft inside - Green) -->
-                  <circle cx="140" cy="105" r="7" fill="#88c0d0" stroke="#fff" stroke-width="1.5" />
-                  <text x="140" y="95" text-anchor="middle" fill="#88c0d0" font-size="10" font-weight="700">Calibrated (31 ft)</text>
+                  <circle cx="140" cy="105" r="7" fill="#2E90FA" stroke="#fff" stroke-width="1.5" />
+                  <text x="140" y="95" text-anchor="middle" fill="#2E90FA" font-size="10" font-weight="700">Calibrated (31 ft)</text>
                 </svg>
-                <div style="font-size:.72rem;color:#88c0d0;margin-top:10px">
+                <div style="font-size:.72rem;color:#2E90FA;margin-top:10px">
                   ✓ Caregiver inside validated 64-ft radius via In-Home BLE Beacon &amp; Wi-Fi BSSID
                 </div>
               </div>
@@ -362,7 +410,7 @@ export default {
 
         <!-- SUB-TAB 4: SANDATA ALT-EVV v3.4 mTLS HUB -->
         ${activeTab === "mtls" ? `
-          <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
+          <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0)">
             <div class="row between" style="margin-bottom:12px">
               <div>
                 <span class="badge-ai">${icon("shield")}&nbsp;Wisconsin Sandata Alt-EVV v3.4 Direct Aggregator Gateway</span>
@@ -424,20 +472,20 @@ export default {
         ` : ""}
 
         <!-- SANDATA PAINPOINTS MATRIX -->
-        <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#d8dee9)">
+        <nord-card padding="m" style="background:#ffffff;border:1px solid var(--nord4,#EAECF0)">
           <div class="row between" style="margin-bottom:12px">
             <span class="badge-ai">${icon("spark")} Sandata Mobile Connect (SMC) Painpoint Solutions Matrix</span>
             <nord-badge variant="success">Alt-EVV v3.4 Certified</nord-badge>
           </div>
           <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(320px, 1fr));gap:10px">
             ${(SANDATA_PAINPOINTS || []).map((p) => `
-              <div style="padding:12px;border:1px solid var(--nord4,#d8dee9);border-radius:6px;background:var(--nord6,#eceff4);font-size:.76rem">
+              <div style="padding:12px;border:1px solid var(--nord4,#EAECF0);border-radius:6px;background:var(--nord6,#F9FAFB);font-size:.76rem">
                 <div class="row between" style="margin-bottom:6px">
-                  <strong style="color:var(--nord10,#5e81ac)">${p.painpoint}</strong>
+                  <strong style="color:var(--nord10,#1570EF)">${p.painpoint}</strong>
                   <nord-badge variant="success">${p.metric}</nord-badge>
                 </div>
-                <div class="muted" style="margin-bottom:6px;color:var(--nord3,#4c566a)"><strong>Legacy Sandata Issue:</strong> ${p.sandataIssue}</div>
-                <div style="color:var(--nord0,#2e3440)"><strong>Nurse Rachel Solution:</strong> ${p.ourSolution}</div>
+                <div class="muted" style="margin-bottom:6px;color:var(--nord3,#667085)"><strong>Legacy Sandata Issue:</strong> ${p.sandataIssue}</div>
+                <div style="color:var(--nord0,#101828)"><strong>Nurse Rachel Solution:</strong> ${p.ourSolution}</div>
               </div>
             `).join("")}
           </div>
@@ -461,21 +509,33 @@ export default {
       };
     });
 
-    // Ping Sandata
+    // Sync Sandata via real backend API
     const pingBtn = container.querySelector("#btn-evv-ping");
     if (pingBtn) {
-      pingBtn.onclick = () => {
-        const ms = Math.floor(130 + Math.random() * 25);
+      pingBtn.onclick = async () => {
+        const t0 = performance.now();
+        const res = await apiClient.evv.syncSandata();
+        const ms = Math.max(1, Math.round(performance.now() - t0));
         updateOSState((st) => {
           if (!st.evvState) st.evvState = {};
           st.evvState.mtlsLatencyMs = ms;
         }, {
           app: "Agency OS",
-          tool: "ping_sandata_alt_evv",
-          status: "PERMITTED",
-          detail: `Sandata Alt-EVV v3.4 mTLS handshake verified in ${ms}ms (HTTP 200 OK · Cert SHA-256 Valid).`,
+          tool: "sync_sandata_alt_evv",
+          status: res?.status === "OK" ? "PERMITTED" : "INFO",
+          detail: `Sandata Alt-EVV sync returned ${res?.status || "OFFLINE"} (${ms}ms).`,
         });
-        showEvvToast(`Sandata Alt-EVV Echo: Gateway wi-alt-evv.sandata.com:443 Active (${ms}ms latency · 0 Errors)`);
+        if (res) {
+          if (res.status === "NOT_CONFIGURED") {
+            showEvvToast(`Sandata credentials not configured (${res.shifts_pending || 0} completed shifts ready to transmit).`, "warning");
+          } else if (res.status === "NOTHING_TO_SYNC") {
+            showEvvToast(`EVV API reachable (${ms}ms) — 0 pending completed shifts to transmit.`, "info");
+          } else {
+            showEvvToast(`Sandata sync status: ${res.status} (${ms}ms).`, res.status === "OK" ? "success" : "warning");
+          }
+        } else {
+          showEvvToast("EVV API unreachable — showing cached local shifts.", "warning");
+        }
         this.render(container, ctx);
       };
     }

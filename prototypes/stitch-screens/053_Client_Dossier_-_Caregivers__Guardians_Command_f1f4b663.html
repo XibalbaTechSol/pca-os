@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Rubik:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "sidebar-surface": "#0F172A", "surface-container-lowest": "#ffffff", "tertiary-fixed": "#6ffbbe", "surface": "#f8f9ff", "on-secondary-container": "#345383", "surface-container": "#e5eeff", "outline": "#717786", "primary": "#005ab6", "on-secondary-fixed": "#001b3d", "secondary-container": "#a9c7ff", "inverse-surface": "#213145", "sidebar-navy": "#1E293B", "on-secondary": "#ffffff", "on-primary": "#ffffff", "tertiary-fixed-dim": "#4edea3", "on-surface": "#0b1c30", "on-tertiary-fixed": "#002113", "outline-variant": "#c1c6d7", "border-strong": "#CBD5E1", "on-surface-variant": "#414754", "secondary": "#405f90", "error": "#ba1a1a", "on-error": "#ffffff", "tertiary-container": "#00855b", "on-error-container": "#93000a", "on-tertiary": "#ffffff", "primary-container": "#0072e4", "secondary-fixed-dim": "#a9c7ff", "primary-fixed": "#d7e3ff", "inverse-primary": "#abc7ff", "surface-container-low": "#eff4ff", "surface-tint": "#005cbb", "secondary-fixed": "#d6e3ff", "border-subtle": "#E2E8F0", "on-primary-fixed-variant": "#00458f", "primary-fixed-dim": "#abc7ff", "badge-amber-bg": "#FEF3C7", "status-success": "#10B981", "surface-muted": "#F1F5F9", "badge-teal-bg": "#E6FBF5", "status-info": "#0080FF", "on-tertiary-fixed-variant": "#005236", "surface-container-highest": "#d3e4fe", "surface-container-high": "#dce9ff", "on-secondary-fixed-variant": "#274777", "status-warning": "#F59E0B", "badge-red-bg": "#FEE2E2", "error-container": "#ffdad6", "on-background": "#0b1c30", "surface-dim": "#cbdbf5", "status-alert": "#EF4444", "inverse-on-surface": "#eaf1ff", "on-primary-fixed": "#001b3f", "surface-bright": "#f8f9ff", "on-primary-container": "#fefcff", "surface-slate": "#F8FAFC", "tertiary": "#006947", "surface-variant": "#d3e4fe", "background": "#f8f9ff", "badge-blue-bg": "#E8F2FD", "surface-clinical": "#FFFFFF", "on-tertiary-container": "#f5fff6" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "margin-lg": "2rem", "space-sm": "0.5rem", "gutter": "1rem", "space-2xl": "3rem", "space-xs": "0.25rem", "gutter-md": "1.5rem", "space-md": "1rem", "margin": "1rem", "space-lg": "1.5rem", "margin-md": "1.5rem", "space-xl": "2rem" }, "fontFamily": { "headline-lg-mobile": ["Rubik"], "headline-xl-mobile": ["Rubik"], "metric-display-sm": ["Rubik"], "headline-md": ["Rubik"], "metric-display": ["Rubik"], "label-sm": ["Inter"], "table-data": ["Inter"], "title-md": ["Inter"], "label-md": ["Inter"], "body-lg": ["Inter"], "title-sm": ["Inter"], "headline-xl": ["Rubik"], "body-md": ["Inter"], "headline-lg": ["Rubik"] }, "fontSize": { "headline-lg-mobile": ["20px", { "lineHeight": "28px", "fontWeight": "600" }], "headline-xl-mobile": ["26px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "metric-display-sm": ["28px", { "lineHeight": "34px", "fontWeight": "600" }], "headline-md": ["18px", { "lineHeight": "24px", "fontWeight": "500" }], "metric-display": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }], "table-data": ["13px", { "lineHeight": "18px", "fontWeight": "400" }], "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }], "body-lg": ["15px", { "lineHeight": "22px", "fontWeight": "400" }], "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }], "headline-xl": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "body-md": ["13px", { "lineHeight": "20px", "fontWeight": "400" }], "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }] } } } }</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-sidebar-surface z-50 flex flex-col justify-between text-slate-300 shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col flex-1 overflow-y-auto"><div class="px-space-md py-space-md border-b border-slate-800/80"><div class="flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded-lg bg-status-info flex items-center justify-center text-on-primary font-headline-md text-headline-md">C</div><span class="font-headline-md text-headline-md tracking-tight font-bold text-white">CareOS</span></div><span class="px-space-xs py-0.5 rounded text-[10px] font-bold tracking-wider uppercase bg-primary-container/20 text-secondary-fixed border border-primary-container/40">AGENCY</span></div><div class="mt-space-md bg-sidebar-navy/60 rounded-lg p-space-sm border border-slate-700/50"><div class="flex items-center justify-between"><div class="flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-status-success"></span><span class="text-xs font-semibold text-white truncate max-w-[170px]">Arriaga Care Partners - Miami</span></div><span class="material-symbols-outlined text-slate-400 text-[18px]">unfold_more</span></div><div class="mt-1 flex items-center justify-between text-[11px] text-slate-400"><span class="font-label-sm">AHCA #29999482</span><span>Miami South HQ</span></div></div></div><nav class="flex-1 px-space-sm py-space-md space-y-space-md" data-active-classes="bg-status-info text-white font-semibold shadow-sm"><div class="space-y-1"><div class="px-space-sm text-[10px] font-bold uppercase tracking-wider text-slate-500">Operations &amp; Care</div><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-all" data-path="dashboard" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">dashboard</span><span class="text-body-md">Dashboard</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-all" data-path="shift-dispatch" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">schedule</span><span class="text-body-md">Shift Dispatch</span></div><span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-primary-container text-white">18 Visits</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-all" data-path="client-dossiers" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">badge</span><span class="text-body-md">Client Dossiers</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-all" data-path="caregiver-directory" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">group</span><span class="text-body-md">Caregiver &amp; Staff</span></div><span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/20 text-amber-300">2 Expiring</span></a></div><div class="space-y-1"><div class="px-space-sm text-[10px] font-bold uppercase tracking-wider text-slate-500">Clinical Governance</div><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-all" data-path="protocols-libraries" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">menu_book</span><span class="text-body-md">Protocols &amp; Libraries</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-all" data-path="assessments-evaluations" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">clinical_notes</span><span class="text-body-md">Assessments &amp; Evals</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-all" data-path="qa-audit-forms" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">verified</span><span class="text-body-md">QA &amp; Audit Forms</span></div></a></div><div class="space-y-1"><div class="px-space-sm text-[10px] font-bold uppercase tracking-wider text-slate-500">Revenue Cycle &amp; Billing</div><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-all" data-path="billing-evv-claims" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">receipt_long</span><span class="text-body-md">Billing &amp; EVV</span></div><span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/20 text-emerald-300">$42.8k</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-all" data-path="claims-edi-batches" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">inventory_2</span><span class="text-body-md">Claims EDI Batches</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-all" data-path="financial-analytics" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">trending_up</span><span class="text-body-md">Financial Analytics</span></div></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-all" data-path="eligibility" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">fact_check</span><span class="text-body-md">270/271 Eligibility</span></div></a></div><div class="space-y-1"><div class="px-space-sm text-[10px] font-bold uppercase tracking-wider text-slate-500">System Config</div><a class="flex items-center justify-between px-space-sm py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-all" data-path="agency-settings" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">tune</span><span class="text-body-md">Settings &amp; Telemetry</span></div></a></div></nav></div><div class="p-space-sm bg-slate-900 border-t border-slate-800"><div class="p-space-sm rounded-lg bg-sidebar-navy/40 flex items-center gap-space-sm mb-2"><div class="relative"><div class="w-9 h-9 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-status-success ring-2 ring-sidebar-surface"></span></div><div class="flex-1 min-w-0"><p class="text-xs font-semibold text-white truncate">Dr. Elena Rostova</p><p class="text-[11px] text-slate-400 truncate">Clinical Director • On Call</p></div></div><div class="flex items-center justify-between px-space-xs text-[10px] text-slate-500"><span class="font-label-sm">EVV: FL-04 • SYNC 100%</span><span>v4.18.2 Prod</span></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-14 bg-surface-clinical/90 backdrop-blur-md z-40 border-b border-border-subtle"><div class="h-14 w-full px-gutter-md flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-md flex-1 max-w-2xl"><div class="relative flex-1"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">search</span><input class="w-full pl-9 pr-3 py-1.5 text-body-md bg-surface-slate rounded-lg border border-border-strong text-on-surface placeholder-slate-400 focus:outline-none focus:border-status-info focus:ring-1 focus:ring-status-info" placeholder="[Cmd+K] Search clients, targets, behaviors, compliance..." type="text"/></div><div class="hidden xl:flex items-center gap-space-xs"><div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-badge-teal-bg text-tertiary text-label-sm font-label-sm"><span class="w-2 h-2 rounded-full bg-status-success"></span><span>EVV Aggregator: Synced 2m ago</span></div><div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-badge-blue-bg text-primary text-label-sm font-label-sm"><span class="material-symbols-outlined text-[14px]">verified_user</span><span>FL AHCA 59A-8 Compliant</span></div></div></div><div class="flex items-center gap-space-md"><button class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-status-info hover:bg-primary-container text-white rounded-lg text-title-sm font-title-sm shadow-sm transition-colors" type="button"><span class="material-symbols-outlined text-[18px]">add</span><span>New Document / Upload</span></button><button class="relative p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-slate transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-1 right-1 w-4 h-4 rounded-full bg-status-alert text-white text-[10px] font-bold flex items-center justify-center">5</span></button><div class="flex items-center gap-2 pl-space-xs border-l border-border-subtle"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="hidden sm:block text-left"><div class="text-xs font-semibold text-on-surface leading-tight">Dr. Elena Rostova, BCBA-D</div><div class="text-[11px] text-on-surface-variant leading-tight">Clinical Director • On Call</div></div></div></div></div></header><main class="relative pt-14 bg-surface min-h-screen"><div class="flex flex-col w-full">
+<!-- Client Dossier Master Masthead (Amelia Rampling) -->
+<div class="w-full bg-surface-clinical px-gutter-md py-space-md shadow-sm">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+<!-- Left: Identity & Clinical Acuity -->
+<div class="flex items-start gap-space-md min-w-0">
+<div class="relative shrink-0">
+<div class="w-14 h-14 rounded-xl bg-gradient-to-br from-primary to-primary-container flex items-center justify-center text-white font-headline-lg shadow-md">
+            AR
+          </div>
+<span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-status-success ring-2 ring-white flex items-center justify-center" title="Active Client State">
+<span class="material-symbols-outlined text-[10px] text-white">check</span>
+</span>
+</div>
+<div class="min-w-0">
+<div class="flex flex-wrap items-center gap-space-xs">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Amelia Rampling</h1>
+<span class="px-2 py-0.5 rounded text-label-sm font-label-sm uppercase bg-badge-red-bg text-error font-bold">Acuity L3 High</span>
+<span class="px-2 py-0.5 rounded text-label-sm font-label-sm uppercase bg-primary-fixed text-on-primary-fixed font-semibold">Case #4446</span>
+<span class="px-2 py-0.5 rounded text-label-sm font-label-sm bg-surface-muted text-on-surface-variant font-medium">8yo • Female</span>
+</div>
+<div class="mt-1 flex flex-wrap items-center gap-x-space-md gap-y-1 text-label-md font-label-md text-on-surface-variant">
+<div class="flex items-center gap-1">
+<span class="text-outline">Medicaid:</span>
+<span class="font-semibold text-on-surface">#FL-MED-449102</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="text-outline">DOB:</span>
+<span>04/28/2016</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="text-outline">Dx:</span>
+<span class="font-medium text-on-surface">F84.0 Autism Spectrum Disorder</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="text-outline">Payer:</span>
+<span class="text-status-info font-medium">Sunshine Health LTC / iBudget</span>
+<span class="text-[11px] text-outline">(#AUTH-99210-FL)</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Right: Clinical Lead & Auth Meter -->
+<div class="flex flex-wrap items-center gap-space-lg lg:self-center bg-surface-slate px-space-md py-space-sm rounded-xl">
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-full bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed font-title-sm font-bold">
+            MO
+          </div>
+<div class="text-left">
+<div class="text-label-sm font-label-sm text-outline uppercase tracking-wider">Lead BCBA</div>
+<div class="text-title-sm font-title-sm text-on-surface">Miriam Ortiz, BCBA</div>
+<div class="text-[10px] text-on-surface-variant font-label-sm">Cert #1-19-38291</div>
+</div>
+</div>
+<div class="h-8 w-px bg-surface-container"></div>
+<div>
+<div class="flex items-center justify-between text-label-sm font-label-sm mb-1 gap-space-md">
+<span class="text-outline">Auth: Thru Nov 2025</span>
+<span class="font-semibold text-status-success">60 Units / Wk</span>
+</div>
+<div class="w-36 h-2 bg-surface-muted rounded-full overflow-hidden">
+<div class="h-full bg-status-success rounded-full" style="width: 82%;"></div>
+</div>
+<div class="mt-1 flex items-center justify-between text-[10px] text-on-surface-variant">
+<span>AHCA Recert in 34d</span>
+<span class="text-status-info font-medium">82% Utilized</span>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<button class="p-2 rounded-lg bg-surface-clinical text-on-surface-variant hover:text-status-info hover:bg-white shadow-sm transition-all" title="Print Master Dossier">
+<span class="material-symbols-outlined text-[20px]">print</span>
+</button>
+<button class="p-2 rounded-lg bg-surface-clinical text-on-surface-variant hover:text-status-info hover:bg-white shadow-sm transition-all" title="Dossier Settings &amp; Overrides">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Client Sub-Navigation Tabs Bar -->
+<div class="mt-space-md -mb-space-md flex items-center gap-space-xs overflow-x-auto scrollbar-none">
+<a class="px-space-md py-2.5 text-label-md font-label-md text-on-surface-variant hover:text-on-surface border-b-2 border-transparent transition-colors flex items-center gap-1.5 whitespace-nowrap" href="#">
+<span class="material-symbols-outlined text-[18px]">info</span>
+<span>Info</span>
+</a>
+<!-- ACTIVE TAB -->
+<a class="px-space-md py-2.5 text-label-md font-label-md text-status-info font-semibold border-b-2 border-status-info bg-badge-blue-bg/40 rounded-t-lg transition-colors flex items-center gap-1.5 whitespace-nowrap" href="#">
+<span class="material-symbols-outlined text-[18px]">family_restroom</span>
+<span>Caregivers &amp; Guardians</span>
+<span class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-status-info text-white">4</span>
+</a>
+<a class="px-space-md py-2.5 text-label-md font-label-md text-on-surface-variant hover:text-on-surface border-b-2 border-transparent transition-colors flex items-center gap-1.5 whitespace-nowrap" href="#">
+<span class="material-symbols-outlined text-[18px]">folder</span>
+<span>Documents</span>
+<span class="px-1.5 py-0.2 rounded-full text-[10px] font-semibold bg-surface-muted text-on-surface-variant">38</span>
+</a>
+<a class="px-space-md py-2.5 text-label-md font-label-md text-on-surface-variant hover:text-on-surface border-b-2 border-transparent transition-colors flex items-center gap-1.5 whitespace-nowrap" href="#">
+<span class="material-symbols-outlined text-[18px]">medical_services</span>
+<span>Providers</span>
+</a>
+<a class="px-space-md py-2.5 text-label-md font-label-md text-on-surface-variant hover:text-on-surface border-b-2 border-transparent transition-colors flex items-center gap-1.5 whitespace-nowrap" href="#">
+<span class="material-symbols-outlined text-[18px]">analytics</span>
+<span>Skills &amp; Behaviors</span>
+<span class="px-1.5 py-0.2 rounded-full text-[10px] font-semibold bg-surface-muted text-on-surface-variant">24 Targets</span>
+</a>
+<a class="px-space-md py-2.5 text-label-md font-label-md text-on-surface-variant hover:text-on-surface border-b-2 border-transparent transition-colors flex items-center gap-1.5 whitespace-nowrap" href="#">
+<span class="material-symbols-outlined text-[18px]">healing</span>
+<span>Interventions</span>
+</a>
+<a class="px-space-md py-2.5 text-label-md font-label-md text-on-surface-variant hover:text-on-surface border-b-2 border-transparent transition-colors flex items-center gap-1.5 whitespace-nowrap" href="#">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+<span>Competencies</span>
+<span class="px-1.5 py-0.2 rounded-full text-[10px] font-semibold bg-surface-muted text-on-surface-variant">13</span>
+</a>
+</div>
+</div>
+<!-- Main Canvas Container -->
+<div class="px-gutter-md py-space-lg space-y-space-lg">
+<!-- Secondary Command Bar: Breadcrumb, Filters & Quick Actions -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-xs text-label-md font-label-md text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-outline">corporate_fare</span>
+<span class="text-on-surface">Arriaga Care Partners Miami</span>
+<span class="text-outline">/</span>
+<span>Clients</span>
+<span class="text-outline">/</span>
+<span>Amelia Rampling</span>
+<span class="text-outline">/</span>
+<span class="text-status-info font-semibold">Caregivers &amp; Guardians Hub</span>
+</div>
+<div class="flex flex-wrap items-center gap-space-sm">
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-clinical text-on-surface border-none shadow-sm text-title-sm font-title-sm hover:bg-surface-slate transition-all">
+<span class="material-symbols-outlined text-[18px] text-outline">history</span>
+<span>Access Audit Trail</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-clinical text-on-surface border-none shadow-sm text-title-sm font-title-sm hover:bg-surface-slate transition-all">
+<span class="material-symbols-outlined text-[18px] text-outline">key</span>
+<span>Regenerate Portal Invites</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-status-info text-white shadow-sm text-title-sm font-title-sm hover:bg-primary-container transition-all">
+<span class="material-symbols-outlined text-[18px]">person_add</span>
+<span>+ Add Caregiver / Guardian</span>
+</button>
+</div>
+</div>
+<!-- 1. Executive Telemetry & Metric Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-space-md">
+<!-- Metric 1: Legal Guardians -->
+<div class="bg-surface-clinical rounded-xl p-space-md shadow-sm flex flex-col justify-between relative overflow-hidden group hover:shadow-md transition-shadow">
+<div class="flex items-start justify-between">
+<div class="w-11 h-11 rounded-lg bg-badge-blue-bg text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[24px]">gavel</span>
+</div>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-badge-teal-bg text-tertiary">
+<span class="w-1.5 h-1.5 rounded-full bg-status-success"></span>
+            FL §765 Concordant
+          </span>
+</div>
+<div class="mt-space-md">
+<div class="font-metric-display text-metric-display text-on-surface">2 Legal Proxies</div>
+<div class="mt-0.5 text-body-md font-body-md text-on-surface-variant font-medium">Ashly Smith (DPOA) &amp; Marcus Rampling</div>
+<div class="mt-1 text-[11px] text-outline">Court-appointed surrogate documents confirmed valid</div>
+</div>
+</div>
+<!-- Metric 2: Assigned Field Clinicians -->
+<div class="bg-surface-clinical rounded-xl p-space-md shadow-sm flex flex-col justify-between relative overflow-hidden group hover:shadow-md transition-shadow">
+<div class="flex items-start justify-between">
+<div class="w-11 h-11 rounded-lg bg-badge-teal-bg text-tertiary flex items-center justify-center">
+<span class="material-symbols-outlined text-[24px]">badge</span>
+</div>
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-surface-muted text-on-surface-variant">
+            46.0 hrs/wk Cap
+          </span>
+</div>
+<div class="mt-space-md">
+<div class="font-metric-display text-metric-display text-on-surface">3 Field Staff</div>
+<div class="mt-0.5 text-body-md font-body-md text-on-surface-variant font-medium">1 Primary RBT • 1 Relief RBT • 1 BCBA</div>
+<div class="mt-1 text-[11px] text-status-success flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">check_circle</span>
+<span>100% Staffing Coverage Achieved</span>
+</div>
+</div>
+</div>
+<!-- Metric 3: Caregiver Training Score -->
+<div class="bg-surface-clinical rounded-xl p-space-md shadow-sm flex flex-col justify-between relative overflow-hidden group hover:shadow-md transition-shadow">
+<div class="flex items-start justify-between">
+<div class="w-11 h-11 rounded-lg bg-badge-amber-bg text-status-warning flex items-center justify-center">
+<span class="material-symbols-outlined text-[24px]">school</span>
+</div>
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-badge-amber-bg text-status-warning">
+            CPT 97156
+          </span>
+</div>
+<div class="mt-space-md">
+<div class="font-metric-display text-metric-display text-on-surface">85% Mastery</div>
+<div class="mt-0.5 text-body-md font-body-md text-on-surface-variant font-medium">Parent Protocol Competency</div>
+<div class="mt-1 text-[11px] text-outline">4 of 5 family guidance modules verified • Re-eval in 12d</div>
+</div>
+</div>
+<!-- Metric 4: EVV Attestation -->
+<div class="bg-surface-clinical rounded-xl p-space-md shadow-sm flex flex-col justify-between relative overflow-hidden group hover:shadow-md transition-shadow">
+<div class="flex items-start justify-between">
+<div class="w-11 h-11 rounded-lg bg-surface-container text-on-secondary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-[24px]">fingerprint</span>
+</div>
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-badge-teal-bg text-tertiary">
+            0 Missing Notes
+          </span>
+</div>
+<div class="mt-space-md">
+<div class="font-metric-display text-metric-display text-on-surface">99.1% Sign-off</div>
+<div class="mt-0.5 text-body-md font-body-md text-on-surface-variant font-medium">Guardian EVV Attestation</div>
+<div class="mt-1 text-[11px] text-outline">Digital signatures submitted via Family Portal app</div>
+</div>
+</div>
+</div>
+<!-- 2. Dual Section Split: Legal Guardians (Section A) & Assigned Field Staff (Section B) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+<!-- SECTION A: Legal Guardians & Family Proxies (5 Cols) -->
+<div class="lg:col-span-5 space-y-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[22px] text-primary">family_restroom</span>
+<h2 class="font-headline-md text-headline-md text-on-surface">Legal Guardians &amp; Proxies</h2>
+</div>
+<span class="text-label-sm font-label-sm text-outline">FL AHCA Rule 59G-1.070</span>
+</div>
+<!-- Guardian Card 1: Ashly Smith (Primary) -->
+<div class="bg-surface-clinical rounded-xl p-space-md shadow-sm hover:shadow-md transition-all relative overflow-hidden">
+<div class="absolute top-0 left-0 bottom-0 w-1.5 bg-status-info"></div>
+<div class="pl-space-xs">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-12 h-12 rounded-xl bg-badge-blue-bg text-primary flex items-center justify-center font-headline-md text-headline-md font-bold">
+                  AS
+                </div>
+<div>
+<div class="flex items-center gap-1.5">
+<span class="font-title-md text-title-md text-on-surface font-semibold">Ashly Smith</span>
+<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-status-info text-white uppercase">Primary DPOA</span>
+</div>
+<div class="text-body-md font-body-md text-on-surface-variant">Mother &amp; Healthcare Surrogate</div>
+</div>
+</div>
+<div class="flex items-center gap-1">
+<button class="p-1.5 rounded-lg text-outline hover:text-status-info hover:bg-surface-slate transition-colors" title="Download DPOA Packet">
+<span class="material-symbols-outlined text-[18px]">download_for_offline</span>
+</button>
+<button class="p-1.5 rounded-lg text-outline hover:text-status-info hover:bg-surface-slate transition-colors" title="Guardian Options">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</div>
+<!-- Contact & Authority Grid -->
+<div class="mt-space-md grid grid-cols-2 gap-space-sm p-space-sm bg-surface-slate rounded-lg text-label-md font-label-md">
+<div>
+<span class="text-outline text-[11px] block">Direct Phone</span>
+<span class="font-semibold text-on-surface flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[14px] text-status-success">phone</span>
+                  (305) 555-0192
+                </span>
+</div>
+<div>
+<span class="text-outline text-[11px] block">Secure Email</span>
+<span class="font-medium text-on-surface truncate block mt-0.5" title="ashly.smith@familymail.com">
+                  ashly.smith@familymail.com
+                </span>
+</div>
+<div class="col-span-2 pt-1 border-t border-surface-container">
+<span class="text-outline text-[11px] block">Statutory Legal Instrument</span>
+<span class="text-on-surface text-[12px] flex items-center justify-between mt-0.5">
+<span class="font-semibold">Healthcare Surrogate &amp; IEP Signatory</span>
+<span class="text-[11px] text-status-info">#DPOA-2021-99 (Verified)</span>
+</span>
+</div>
+</div>
+<!-- Permissions & Communication Channels -->
+<div class="mt-space-md space-y-2">
+<div class="text-label-sm font-label-sm uppercase tracking-wider text-outline">Access Channels &amp; Real-time Feeds</div>
+<div class="flex flex-wrap gap-1.5">
+<span class="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold bg-badge-teal-bg text-tertiary">
+<span class="w-1.5 h-1.5 rounded-full bg-status-success"></span>
+                  Client Portal Active
+                </span>
+<span class="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold bg-surface-slate text-on-surface">
+<span class="material-symbols-outlined text-[13px] text-outline">sms</span>
+                  Daily SMS Care Notes
+                </span>
+<span class="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold bg-surface-slate text-on-surface">
+<span class="material-symbols-outlined text-[13px] text-outline">draw</span>
+                  EVV Sign-off Enabled
+                </span>
+</div>
+</div>
+<!-- Coaching Engagement Summary -->
+<div class="mt-space-md p-space-sm bg-badge-teal-bg/30 rounded-lg flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary text-[20px]">psychology</span>
+<div>
+<div class="text-title-sm font-title-sm text-tertiary leading-tight">12.5 hrs Family Guidance MTD</div>
+<div class="text-[11px] text-on-surface-variant">Active participant in Manding &amp; FCT Coaching</div>
+</div>
+</div>
+<span class="text-label-sm font-label-sm font-bold text-tertiary bg-white px-2 py-1 rounded shadow-xs">97156 Billable</span>
+</div>
+<!-- Action Strip -->
+<div class="mt-space-md pt-space-sm border-t border-surface-container flex items-center gap-2">
+<button class="flex-1 py-1.5 px-3 rounded-lg bg-surface-slate text-on-surface font-title-sm text-title-sm hover:bg-surface-container transition-colors inline-flex items-center justify-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">chat</span>
+<span>Send SMS</span>
+</button>
+<button class="flex-1 py-1.5 px-3 rounded-lg bg-surface-slate text-on-surface font-title-sm text-title-sm hover:bg-surface-container transition-colors inline-flex items-center justify-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">call</span>
+<span>Call Phone</span>
+</button>
+<button class="py-1.5 px-3 rounded-lg bg-primary-fixed text-on-primary-fixed font-title-sm text-title-sm hover:bg-secondary-fixed transition-colors inline-flex items-center justify-center" title="Edit Legal Privileges">
+<span class="material-symbols-outlined text-[16px]">rule</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Guardian Card 2: Marcus Rampling (Secondary) -->
+<div class="bg-surface-clinical rounded-xl p-space-md shadow-sm hover:shadow-md transition-all relative overflow-hidden">
+<div class="absolute top-0 left-0 bottom-0 w-1.5 bg-outline-variant"></div>
+<div class="pl-space-xs">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-12 h-12 rounded-xl bg-surface-muted text-on-surface-variant flex items-center justify-center font-headline-md text-headline-md font-bold">
+                  MR
+                </div>
+<div>
+<div class="flex items-center gap-1.5">
+<span class="font-title-md text-title-md text-on-surface font-semibold">Marcus Rampling</span>
+<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-surface-muted text-on-surface-variant uppercase">Secondary Proxy</span>
+</div>
+<div class="text-body-md font-body-md text-on-surface-variant">Father • Tier 2 Emergency Escort</div>
+</div>
+</div>
+<div class="flex items-center gap-1">
+<button class="p-1.5 rounded-lg text-outline hover:text-status-info hover:bg-surface-slate transition-colors" title="Guardian Options">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</div>
+<!-- Contact & Authority Grid -->
+<div class="mt-space-md grid grid-cols-2 gap-space-sm p-space-sm bg-surface-slate rounded-lg text-label-md font-label-md">
+<div>
+<span class="text-outline text-[11px] block">Direct Phone</span>
+<span class="font-semibold text-on-surface flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[14px] text-outline">phone</span>
+                  (305) 555-0844
+                </span>
+</div>
+<div>
+<span class="text-outline text-[11px] block">Work / Corporate</span>
+<span class="font-medium text-on-surface truncate block mt-0.5">marcus.r@logisticsfl.com</span>
+</div>
+<div class="col-span-2 pt-1 border-t border-surface-container">
+<span class="text-outline text-[11px] block">Legal Scope &amp; Consent</span>
+<span class="text-on-surface text-[12px] flex items-center justify-between mt-0.5">
+<span>General Medical Release on File</span>
+<span class="text-[11px] text-status-success font-semibold">Consent Signed 01/2024</span>
+</span>
+</div>
+</div>
+<!-- Quick permissions badges -->
+<div class="mt-space-md flex flex-wrap gap-1.5">
+<span class="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium bg-surface-slate text-on-surface-variant">
+<span class="material-symbols-outlined text-[13px] text-outline">visibility</span>
+                View-Only Portal
+              </span>
+<span class="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium bg-surface-slate text-on-surface-variant">
+<span class="material-symbols-outlined text-[13px] text-outline">emergency</span>
+                Escort Priority #2
+              </span>
+<span class="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium bg-badge-teal-bg text-tertiary">
+<span class="material-symbols-outlined text-[13px]">id_card</span>
+                Government ID Cleared
+              </span>
+</div>
+<!-- Action Strip -->
+<div class="mt-space-md pt-space-sm border-t border-surface-container flex items-center gap-2">
+<button class="flex-1 py-1.5 px-3 rounded-lg bg-surface-slate text-on-surface font-title-sm text-title-sm hover:bg-surface-container transition-colors inline-flex items-center justify-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-outline">chat</span>
+<span>Send SMS</span>
+</button>
+<button class="flex-1 py-1.5 px-3 rounded-lg bg-surface-slate text-on-surface font-title-sm text-title-sm hover:bg-surface-container transition-colors inline-flex items-center justify-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-outline">call</span>
+<span>Call Phone</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- SECTION B: Assigned Field Clinicians & Care Staff (7 Cols) -->
+<div class="lg:col-span-7 space-y-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[22px] text-status-info">diversity_1</span>
+<h2 class="font-headline-md text-headline-md text-on-surface">Assigned Caregiver &amp; Clinical Staff</h2>
+</div>
+<span class="text-label-sm font-label-sm text-on-surface-variant">BACB Rule 5.0 Concordant</span>
+</div>
+<!-- Filter bar for Caregivers -->
+<div class="flex items-center justify-between p-1 bg-surface-slate rounded-lg">
+<div class="flex items-center gap-1 text-label-md font-label-md">
+<button class="px-3 py-1.5 rounded-md bg-white font-semibold text-on-surface shadow-xs">
+              All Active Staff (3)
+            </button>
+<button class="px-3 py-1.5 rounded-md text-on-surface-variant hover:text-on-surface transition-colors">
+              Direct RBTs (2)
+            </button>
+<button class="px-3 py-1.5 rounded-md text-on-surface-variant hover:text-on-surface transition-colors">
+              Supervisor BCBA (1)
+            </button>
+</div>
+<span class="text-[11px] text-outline pr-2 hidden sm:inline">Allocated: 46.0 / 60.0 hrs</span>
+</div>
+<!-- Clinician 1: David Pfeffer (Primary RBT) -->
+<div class="bg-surface-clinical rounded-xl p-space-md shadow-sm hover:shadow-md transition-all">
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-space-md">
+<div class="flex items-start gap-space-md">
+<div class="relative shrink-0">
+<div class="w-12 h-12 rounded-xl bg-badge-teal-bg text-tertiary flex items-center justify-center font-headline-md text-headline-md font-bold">
+                  DP
+                </div>
+<span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-status-success ring-2 ring-white" title="Active on Case"></span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h3 class="font-title-md text-title-md text-on-surface font-semibold">David Pfeffer, RBT</h3>
+<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-badge-blue-bg text-primary">PRIMARY 1:1</span>
+</div>
+<div class="text-label-md font-label-md text-on-surface-variant mt-0.5">
+                  BACB ID: #RBT-21-99841 • AHCA Level 2 Cleared
+                </div>
+<div class="text-[12px] text-outline mt-1">
+                  CPR/BLS: <span class="text-on-surface font-medium">Valid thru Oct 2026</span> • TB Cleared
+                </div>
+</div>
+</div>
+<!-- Hours & EVV Fidelity Pill -->
+<div class="sm:text-right shrink-0 bg-surface-slate sm:bg-transparent p-space-sm sm:p-0 rounded-lg">
+<div class="font-headline-md text-headline-md text-status-info font-bold">30.0 hrs/wk</div>
+<div class="text-[11px] text-status-success font-semibold flex items-center sm:justify-end gap-1 mt-0.5">
+<span class="w-2 h-2 rounded-full bg-status-success"></span>
+<span>EVV Geofence: 100% Attested</span>
+</div>
+<div class="text-[11px] text-outline mt-0.5">Home (POS 12) &amp; School (POS 03)</div>
+</div>
+</div>
+<!-- Supervision Meter & Upcoming Visit Strip -->
+<div class="mt-space-md grid grid-cols-1 md:grid-cols-2 gap-space-sm p-space-sm bg-surface-slate rounded-lg text-label-md font-label-md">
+<div>
+<div class="flex items-center justify-between text-label-sm font-label-sm mb-1">
+<span class="text-outline">BACB Supervision Fidelity</span>
+<span class="text-status-success font-bold">5.8% (Req: 5.0%)</span>
+</div>
+<div class="w-full h-1.5 bg-surface-muted rounded-full overflow-hidden">
+<div class="h-full bg-status-success rounded-full" style="width: 100%;"></div>
+</div>
+<div class="text-[10px] text-on-surface-variant mt-1">Supervised by Miriam Ortiz, BCBA</div>
+</div>
+<div class="flex items-center justify-between border-t md:border-t-0 md:border-l border-surface-container pt-2 md:pt-0 md:pl-space-sm">
+<div>
+<span class="text-outline text-[11px] block">Next Encounter</span>
+<span class="text-on-surface font-semibold text-title-sm block mt-0.5">Tomorrow, 08:30 - 11:30 AM</span>
+<span class="text-[11px] text-on-surface-variant">POS 12 • Standard 1:1 Direct (97153)</span>
+</div>
+<button class="px-2.5 py-1.5 rounded-lg bg-surface-clinical text-primary hover:bg-badge-blue-bg font-label-md font-label-md shadow-xs transition-colors">
+                View Shift
+              </button>
+</div>
+</div>
+<!-- Bottom Micro-actions -->
+<div class="mt-space-md flex items-center justify-between text-label-md font-label-md">
+<span class="text-outline text-[11px]">Primary responder for Manding protocol</span>
+<div class="flex items-center gap-2">
+<button class="px-2.5 py-1 rounded bg-surface-slate hover:bg-surface-container text-on-surface transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-outline">swap_horiz</span>
+<span>Swap Caregiver</span>
+</button>
+<button class="px-2.5 py-1 rounded bg-surface-slate hover:bg-surface-container text-on-surface transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-primary">chat</span>
+<span>Direct SMS</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Clinician 2: Danielle Brooks (Relief RBT) -->
+<div class="bg-surface-clinical rounded-xl p-space-md shadow-sm hover:shadow-md transition-all">
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-space-md">
+<div class="flex items-start gap-space-md">
+<div class="relative shrink-0">
+<div class="w-12 h-12 rounded-xl bg-surface-muted text-on-surface-variant flex items-center justify-center font-headline-md text-headline-md font-bold">
+                  DB
+                </div>
+<span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-status-success ring-2 ring-white"></span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h3 class="font-title-md text-title-md text-on-surface font-semibold">Danielle Brooks, RBT</h3>
+<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-surface-muted text-on-surface-variant">RELIEF &amp; ESCORT</span>
+</div>
+<div class="text-label-md font-label-md text-on-surface-variant mt-0.5">
+                  BACB ID: #RBT-904112 • Crisis Physical De-escalation Certified
+                </div>
+<div class="text-[12px] text-outline mt-1">
+                  Specialization: <span class="text-on-surface font-medium">Severe SIB Redirection &amp; Elopement Anchoring</span>
+</div>
+</div>
+</div>
+<!-- Hours Pill -->
+<div class="sm:text-right shrink-0 bg-surface-slate sm:bg-transparent p-space-sm sm:p-0 rounded-lg">
+<div class="font-headline-md text-headline-md text-on-surface font-bold">10.0 hrs/wk</div>
+<div class="text-[11px] text-outline mt-0.5">Weekend &amp; Community Pacing</div>
+<div class="text-[11px] text-status-success font-medium">100% Notes on-time MTD</div>
+</div>
+</div>
+<div class="mt-space-md flex items-center justify-between text-label-md font-label-md pt-2 border-t border-surface-container">
+<span class="text-[11px] text-outline">Assigned for Saturday Community Integration</span>
+<div class="flex items-center gap-2">
+<button class="px-2.5 py-1 rounded bg-surface-slate hover:bg-surface-container text-on-surface transition-colors">
+                View Availability
+              </button>
+<button class="px-2.5 py-1 rounded bg-surface-slate hover:bg-surface-container text-on-surface transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-primary">chat</span>
+<span>Direct SMS</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Clinician 3: Miriam Ortiz (Lead BCBA) -->
+<div class="bg-surface-clinical rounded-xl p-space-md shadow-sm hover:shadow-md transition-all">
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-space-md">
+<div class="flex items-start gap-space-md">
+<div class="relative shrink-0">
+<div class="w-12 h-12 rounded-xl bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center font-headline-md text-headline-md font-bold">
+                  MO
+                </div>
+<span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-status-info ring-2 ring-white" title="Clinical Supervisor"></span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h3 class="font-title-md text-title-md text-on-surface font-semibold">Miriam Ortiz, M.S., BCBA</h3>
+<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-primary-fixed text-on-primary-fixed uppercase">Clinical Supervisor</span>
+</div>
+<div class="text-label-md font-label-md text-on-surface-variant mt-0.5">
+                  BACB #1-19-38291 • NPI: #1982847102 • Florida Licensed
+                </div>
+<div class="text-[12px] text-outline mt-1">
+                  Protocols: <span class="text-on-surface font-medium">CPT 97155 (Mod) &amp; CPT 97156 (Family Guidance)</span>
+</div>
+</div>
+</div>
+<!-- Hours Pill -->
+<div class="sm:text-right shrink-0 bg-surface-slate sm:bg-transparent p-space-sm sm:p-0 rounded-lg">
+<div class="font-headline-md text-headline-md text-primary font-bold">6.0 hrs/wk</div>
+<div class="text-[11px] text-status-info font-medium mt-0.5">Next Clinical Re-eval: in 34d</div>
+<div class="text-[11px] text-outline">12 Active Behavioral Targets</div>
+</div>
+</div>
+<div class="mt-space-md flex items-center justify-between text-label-md font-label-md pt-2 border-t border-surface-container">
+<span class="text-[11px] text-outline">Author of Current Behavior Intervention Plan (BIP v4.2)</span>
+<div class="flex items-center gap-2">
+<button class="px-2.5 py-1 rounded bg-surface-slate hover:bg-surface-container text-on-surface transition-colors">
+                View BCBA Schedule
+              </button>
+<button class="px-2.5 py-1 rounded bg-badge-blue-bg text-primary font-semibold hover:bg-secondary-fixed transition-colors">
+                Launch Virtual Supervision
+              </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- 3. Caregiver Training & Family Guidance Protocol Matrix (CPT 97156) -->
+<div class="bg-surface-clinical rounded-xl p-space-lg shadow-sm">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md pb-space-md border-b border-surface-container">
+<div>
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[24px] text-tertiary">assignment_turned_in</span>
+<h2 class="font-headline-md text-headline-md text-on-surface">Caregiver Training &amp; Family Coaching Matrix</h2>
+<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-badge-teal-bg text-tertiary">CPT 97156 Concordant</span>
+</div>
+<p class="mt-1 text-body-md font-body-md text-on-surface-variant">
+            Family coaching data tracked under Florida Medicaid iBudget ABA service specifications. Coached by Lead BCBA Miriam Ortiz.
+          </p>
+</div>
+<div class="flex flex-wrap items-center gap-2">
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-slate text-on-surface text-title-sm font-title-sm hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px] text-outline">print</span>
+<span>Print Training Matrix (PDF)</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-tertiary text-white text-title-sm font-title-sm hover:bg-tertiary-container shadow-xs transition-colors">
+<span class="material-symbols-outlined text-[18px]">add_task</span>
+<span>+ Log Coaching Session (97156)</span>
+</button>
+</div>
+</div>
+<!-- Training Modular Cards Grid -->
+<div class="mt-space-md grid grid-cols-1 md:grid-cols-3 gap-space-md">
+<!-- Target 1: Manding & NET -->
+<div class="bg-surface-slate rounded-xl p-space-md flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-2">
+<span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-badge-teal-bg text-tertiary">100% Mastered</span>
+<span class="text-label-sm font-label-sm text-outline">3/3 Trials Met</span>
+</div>
+<h4 class="font-title-md text-title-md text-on-surface font-semibold">Manding &amp; Natural Environment Teaching</h4>
+<p class="mt-1 text-body-md font-body-md text-on-surface-variant line-clamp-2">
+              Parent Ashly prompted 20+ communicative verbal mands during mealtime using picture exchange &amp; vocal approximations.
+            </p>
+</div>
+<div class="mt-space-md pt-space-sm border-t border-surface-container">
+<div class="flex items-center justify-between text-label-sm font-label-sm text-on-surface-variant">
+<span>Coached: Ashly Smith</span>
+<span class="text-status-success font-semibold">Verified Oct 28</span>
+</div>
+<div class="w-full h-1.5 bg-surface-muted rounded-full mt-1.5 overflow-hidden">
+<div class="h-full bg-status-success rounded-full" style="width: 100%;"></div>
+</div>
+</div>
+</div>
+<!-- Target 2: Token Economy & Differential Reinforcement -->
+<div class="bg-surface-slate rounded-xl p-space-md flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-2">
+<span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-badge-amber-bg text-status-warning">75% Partial Mastery</span>
+<span class="text-label-sm font-label-sm text-outline">Review Nov 18</span>
+</div>
+<h4 class="font-title-md text-title-md text-on-surface font-semibold">Token Economy &amp; Backup Reinforcers</h4>
+<p class="mt-1 text-body-md font-body-md text-on-surface-variant line-clamp-2">
+              Establishing a 5-token schedule for task completion. Guardian currently requires verbal prompting on reinforcement delivery latency.
+            </p>
+</div>
+<div class="mt-space-md pt-space-sm border-t border-surface-container">
+<div class="flex items-center justify-between text-label-sm font-label-sm text-on-surface-variant">
+<span>Coached: Ashly &amp; Marcus</span>
+<span class="text-status-warning font-semibold">In Progress</span>
+</div>
+<div class="w-full h-1.5 bg-surface-muted rounded-full mt-1.5 overflow-hidden">
+<div class="h-full bg-status-warning rounded-full" style="width: 75%;"></div>
+</div>
+</div>
+</div>
+<!-- Target 3: Elopement Prevention & Door Anchor Protocol -->
+<div class="bg-surface-slate rounded-xl p-space-md flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-2">
+<span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-badge-teal-bg text-tertiary">100% Implemented</span>
+<span class="text-label-sm font-label-sm text-outline">Safety Protocol</span>
+</div>
+<h4 class="font-title-md text-title-md text-on-surface font-semibold">Elopement Anchor &amp; Perimeter Defense</h4>
+<p class="mt-1 text-body-md font-body-md text-on-surface-variant line-clamp-2">
+              Physical boundary chimes activated at client residence. Guardian demonstrated emergency block and body positioning procedure.
+            </p>
+</div>
+<div class="mt-space-md pt-space-sm border-t border-surface-container">
+<div class="flex items-center justify-between text-label-sm font-label-sm text-on-surface-variant">
+<span>Home POS 12 Certified</span>
+<span class="text-status-success font-semibold">Audit Passed</span>
+</div>
+<div class="w-full h-1.5 bg-surface-muted rounded-full mt-1.5 overflow-hidden">
+<div class="h-full bg-status-success rounded-full" style="width: 100%;"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- 4. Emergency Escort Cascade & Perimeter Protection System -->
+<div class="bg-surface-clinical rounded-xl p-space-lg shadow-sm">
+<div class="flex items-center justify-between mb-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[24px] text-error">notification_important</span>
+<div>
+<h3 class="font-headline-md text-headline-md text-on-surface">Emergency Contact &amp; Escort Cascade Protocol</h3>
+<span class="text-label-sm font-label-sm text-outline">Florida AHCA Rule 59A-8.0095 &amp; Chapter 65G Mandatory Sequence</span>
+</div>
+</div>
+<span class="px-2.5 py-1 rounded-full text-label-sm font-label-sm bg-badge-red-bg text-error font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">fmd_bad</span>
+          High Elopement Precaution
+        </span>
+</div>
+<!-- Cascade Flow Steps -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-space-md relative">
+<!-- Step 1 -->
+<div class="p-space-md rounded-xl bg-surface-slate relative overflow-hidden">
+<div class="flex items-center justify-between mb-1">
+<span class="text-label-sm font-label-sm font-bold text-status-info uppercase tracking-wider">Priority 1 (Immediate)</span>
+<span class="w-6 h-6 rounded-full bg-badge-blue-bg text-primary flex items-center justify-center text-[12px] font-bold">1</span>
+</div>
+<div class="font-title-md text-title-md text-on-surface font-semibold">Ashly Smith</div>
+<div class="text-[12px] text-on-surface-variant">Mother / Primary Legal Guardian</div>
+<div class="mt-2 text-label-md font-label-md font-semibold text-primary flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">call</span>
+            (305) 555-0192
+          </div>
+<div class="mt-1 text-[11px] text-outline">Direct ring with simultaneous dispatch notification</div>
+</div>
+<!-- Step 2 -->
+<div class="p-space-md rounded-xl bg-surface-slate relative overflow-hidden">
+<div class="flex items-center justify-between mb-1">
+<span class="text-label-sm font-label-sm font-bold text-outline uppercase tracking-wider">Priority 2 (+3 mins)</span>
+<span class="w-6 h-6 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center text-[12px] font-bold">2</span>
+</div>
+<div class="font-title-md text-title-md text-on-surface font-semibold">Marcus Rampling</div>
+<div class="text-[12px] text-on-surface-variant">Father / Secondary Escort</div>
+<div class="mt-2 text-label-md font-label-md font-semibold text-on-surface flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-outline">call</span>
+            (305) 555-0844
+          </div>
+<div class="mt-1 text-[11px] text-outline">Automatic failover if Priority 1 unanswered</div>
+</div>
+<!-- Step 3 -->
+<div class="p-space-md rounded-xl bg-surface-slate relative overflow-hidden">
+<div class="flex items-center justify-between mb-1">
+<span class="text-label-sm font-label-sm font-bold text-outline uppercase tracking-wider">Priority 3 (+5 mins)</span>
+<span class="w-6 h-6 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center text-[12px] font-bold">3</span>
+</div>
+<div class="font-title-md text-title-md text-on-surface font-semibold">Dr. Elena Rostova</div>
+<div class="text-[12px] text-on-surface-variant">Clinical Director • On Call</div>
+<div class="mt-2 text-label-md font-label-md font-semibold text-on-surface flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-outline">emergency_home</span>
+            (305) 555-0100 (Ext 9)
+          </div>
+<div class="mt-1 text-[11px] text-outline">Executive clinical incident supervisor dispatch</div>
+</div>
+<!-- Step 4 -->
+<div class="p-space-md rounded-xl bg-badge-red-bg/40 relative overflow-hidden">
+<div class="flex items-center justify-between mb-1">
+<span class="text-label-sm font-label-sm font-bold text-error uppercase tracking-wider">Priority 4 (Escalate)</span>
+<span class="w-6 h-6 rounded-full bg-badge-red-bg text-error flex items-center justify-center text-[12px] font-bold">4</span>
+</div>
+<div class="font-title-md text-title-md text-error font-semibold">Emergency 911 / EMS</div>
+<div class="text-[12px] text-on-surface-variant">Baptist Hospital South Miami</div>
+<div class="mt-2 text-label-md font-label-md font-semibold text-error flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">local_hospital</span>
+            Dial 911 Direct
+          </div>
+<div class="mt-1 text-[11px] text-outline">Client dossier transmitted via secure tele-link</div>
+</div>
+</div>
+<!-- Geofence Security Note Banner -->
+<div class="mt-space-md p-space-sm bg-surface-slate rounded-lg flex items-center justify-between text-label-md font-label-md">
+<div class="flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px] text-primary">satellite_alt</span>
+<span><strong>Autonomous Geofence Perimeter:</strong> Active radius of 500ft configured around client residence (POS 12). Breach triggers automated SMS broadcast to Ashly Smith and assigned RBT David Pfeffer.</span>
+</div>
+<button class="text-status-info hover:underline font-semibold whitespace-nowrap ml-space-md">Configure Radius</button>
+</div>
+</div>
+<!-- 5. Regulatory Attestation & Cryptographic Audit Footer -->
+<div class="bg-surface-slate rounded-xl p-space-md flex flex-col md:flex-row md:items-center justify-between gap-space-md text-label-md font-label-md text-on-surface-variant">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[24px] text-status-success">verified_user</span>
+<div>
+<div class="font-semibold text-on-surface">Florida AHCA Rule 59G-4.089 &amp; 42 CFR § 440.130(d) Attested</div>
+<div class="text-[11px] text-outline">
+            All caregiver proxy instruments, training hours, and EVV attestations are sealed with SHA-256 cryptographic compliance stamp.
+          </div>
+</div>
+</div>
+<div class="flex items-center gap-space-md shrink-0">
+<div class="text-right">
+<div class="font-mono text-[11px] text-on-surface-variant">Hash: sha256:7c92b...e41b</div>
+<div class="text-[10px] text-status-success font-semibold">AHCA Auditor Safe Mode Verified</div>
+</div>
+<button class="px-3 py-1.5 rounded-lg bg-surface-clinical text-on-surface text-title-sm font-title-sm hover:bg-white shadow-xs transition-colors">
+          View Raw Ledger
+        </button>
+</div>
+</div>
+</div>
+</div></main></div></body></html>
