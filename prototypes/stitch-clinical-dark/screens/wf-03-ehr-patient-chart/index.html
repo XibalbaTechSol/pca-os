@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Clinical EHR Chart — Arthur Kowalski | Personal Care Agency OS</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary-container": "#8e9db2",
+            "tertiary-fixed": "#d4e4fa",
+            "primary-fixed": "#c4e7ff",
+            "surface-variant": "#32353a",
+            "surface-container-high": "#272a2f",
+            "on-secondary-fixed": "#00201c",
+            "tertiary": "#b9c8de",
+            "inverse-on-surface": "#2e3135",
+            "surface-container-low": "#191c20",
+            "on-error": "#690005",
+            "on-tertiary-fixed": "#0d1c2d",
+            "tertiary-fixed-dim": "#b9c8de",
+            "on-surface": "#e1e2e8",
+            "secondary-fixed-dim": "#4fdbc8",
+            "on-error-container": "#ffdad6",
+            "on-tertiary-container": "#263446",
+            "surface-tint": "#7bd0ff",
+            "primary-fixed-dim": "#7bd0ff",
+            "on-primary-fixed": "#001e2c",
+            "background": "#111418",
+            "on-secondary-container": "#003f38",
+            "on-secondary-fixed-variant": "#005048",
+            "on-primary-container": "#00374d",
+            "surface-container-highest": "#32353a",
+            "on-tertiary": "#233143",
+            "error-container": "#93000a",
+            "primary-container": "#00a7e0",
+            "on-primary-fixed-variant": "#004c69",
+            "on-primary": "#00354a",
+            "outline": "#88929b",
+            "surface-container": "#1d2024",
+            "on-background": "#e1e2e8",
+            "surface-dim": "#111418",
+            "secondary-fixed": "#71f8e4",
+            "primary": "#7bd0ff",
+            "surface-container-lowest": "#0b0e12",
+            "surface": "#111418",
+            "surface-bright": "#36393e",
+            "on-surface-variant": "#bec8d2",
+            "inverse-primary": "#00668a",
+            "error": "#ffb4ab",
+            "on-tertiary-fixed-variant": "#39485a",
+            "outline-variant": "#3e4850",
+            "secondary-container": "#04b4a2",
+            "inverse-surface": "#e1e2e8",
+            "on-secondary": "#003731",
+            "secondary": "#4fdbc8"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "IBM Plex Sans"
+            ],
+            "display": [
+              "IBM Plex Sans"
+            ],
+            "body": [
+              "Inter"
+            ],
+            "label": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    .w-62 { width: 248px; }
+    .left-62 { left: 248px; }
+    .ml-62 { margin-left: 248px; }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+      font-size: 18px;
+      line-height: 1;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+<!-- Fixed 248px Left Navigation Rail -->
+<aside class="fixed top-0 left-0 h-screen w-62 flex flex-col justify-between z-40 bg-surface-container-low dark:bg-surface-container-low border-r border-outline-variant dark:border-outline-variant rounded-none shadow-none">
+<div class="flex flex-col overflow-y-auto">
+<!-- Brand Header -->
+<div class="h-14 px-4 flex items-center gap-3 border-b border-outline-variant shrink-0">
+<div class="w-7 h-7 bg-primary/15 border border-primary flex items-center justify-center shrink-0 rounded-none">
+<div class="w-2.5 h-2.5 bg-primary rounded-none"></div>
+</div>
+<div class="min-w-0">
+<div class="font-headline font-semibold text-sm text-on-surface dark:text-on-surface tracking-tight truncate">Personal Care Agency OS</div>
+<div class="font-label text-[10px] text-on-surface-variant tabular-nums truncate">WI-PCA-44910 · Port 7001</div>
+</div>
+</div>
+<!-- Navigation Categories -->
+<nav class="py-3 flex flex-col gap-4">
+<!-- CLINICAL & CARE -->
+<div>
+<div class="px-4 pb-1.5 font-label text-[10px] font-medium tracking-[0.08em] text-outline uppercase">CLINICAL &amp; CARE</div>
+<ul class="flex flex-col">
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0" data-icon="assignment_ind">assignment_ind</span>
+<span class="truncate">Referrals &amp; Prior Auth</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0" data-icon="groups">groups</span>
+<span class="truncate">Client Roster</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] bg-surface-container-high border-l-2 border-primary text-on-surface dark:text-on-surface font-medium transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0 text-primary" data-icon="medical_services">medical_services</span>
+<span class="truncate">Care Plans &amp; e-MAR</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0" data-icon="schedule">schedule</span>
+<span class="truncate">EVV &amp; Scheduling</span>
+</a>
+</li>
+</ul>
+</div>
+<!-- COMMUNICATIONS -->
+<div>
+<div class="px-4 pb-1.5 font-label text-[10px] font-medium tracking-[0.08em] text-outline uppercase">COMMUNICATIONS</div>
+<ul class="flex flex-col">
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0" data-icon="chat">chat</span>
+<span class="truncate">Secure Messaging</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0" data-icon="fax">fax</span>
+<span class="truncate">Fax &amp; Documents</span>
+</a>
+</li>
+</ul>
+</div>
+<!-- OPERATIONS & COMPLIANCE -->
+<div>
+<div class="px-4 pb-1.5 font-label text-[10px] font-medium tracking-[0.08em] text-outline uppercase">OPERATIONS &amp; COMPLIANCE</div>
+<ul class="flex flex-col">
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0" data-icon="verified_user">verified_user</span>
+<span class="truncate">Compliance &amp; DHS 105.17</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0" data-icon="receipt_long">receipt_long</span>
+<span class="truncate">Billing &amp; X12 EDI</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined shrink-0" data-icon="security">security</span>
+<span class="truncate">Audit &amp; Hermes Log</span>
+</a>
+</li>
+</ul>
+</div>
+</nav>
+</div>
+<!-- Bottom Pinned Dock -->
+<div class="border-t border-outline-variant bg-surface-container-low">
+<button class="w-full px-4 py-2.5 flex items-center justify-between text-left border-b border-outline-variant hover:bg-surface-container-high transition-colors duration-150" type="button">
+<span class="font-label text-[11px] text-primary truncate">Switch App · Agency Desktop :7001</span>
+<span class="material-symbols-outlined text-primary text-sm" data-icon="swap_horiz">swap_horiz</span>
+</button>
+<div class="px-4 py-2.5 flex items-center gap-2.5">
+<span class="material-symbols-outlined text-secondary shrink-0" data-icon="account_circle">account_circle</span>
+<span class="text-[12px] text-on-surface-variant truncate">Patricia Nolan, RN, BSN · Supervising RN</span>
+</div>
+</div>
+</aside>
+<!-- Fixed 56px Clinical Header Bar -->
+<header class="fixed top-0 left-62 right-0 h-14 flex items-center justify-between px-6 z-30 bg-surface-container-low dark:bg-surface-container-low border-b border-outline-variant dark:border-outline-variant rounded-none shadow-none">
+<div class="flex items-center gap-3 min-w-0">
+<span class="material-symbols-outlined text-primary shrink-0" data-icon="clinical_notes">clinical_notes</span>
+<div class="flex items-baseline gap-2.5 min-w-0">
+<h1 class="font-headline font-semibold text-base text-on-surface dark:text-on-surface tracking-tight truncate">Clinical EHR Chart — Patient Detail</h1>
+<span class="text-outline text-xs hidden sm:inline">/</span>
+<span class="font-body text-xs text-on-surface-variant truncate hidden sm:inline">Lakeshore Health Services · WI-PCA-44910</span>
+</div>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<div class="px-2.5 py-1 border border-secondary bg-secondary/10 text-secondary font-label text-[11px] font-medium tabular-nums rounded-none flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 bg-secondary inline-block rounded-none"></span>
+<span>Hermes-HIPAA · AIS 0.98 (GREEN)</span>
+</div>
+<button aria-label="Settings" class="p-1.5 border border-outline-variant bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150 rounded-none" type="button">
+<span class="material-symbols-outlined block" data-icon="settings">settings</span>
+</button>
+</div>
+</header>
+<!-- Main Workspace -->
+<main class="ml-62 pt-14 min-h-screen bg-surface-container-lowest">
+<div class="p-5 flex flex-col gap-4 max-w-[1600px]">
+<!-- Top Sharp Clinical Patient Banner -->
+<section class="bg-surface-container border border-outline-variant border-l-2 border-l-primary rounded-none p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+<div class="flex flex-col gap-2 min-w-0">
+<div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+<h2 class="font-headline font-semibold text-lg text-on-surface tracking-tight">Arthur Kowalski</h2>
+<span class="text-outline-variant">|</span>
+<span class="font-label text-xs text-on-surface-variant tabular-nums">DOB 1954-04-12 (72M)</span>
+<span class="text-outline-variant">|</span>
+<span class="font-label text-xs text-primary tabular-nums">MID 4490112940</span>
+<span class="text-outline-variant">|</span>
+<span class="font-body text-xs text-on-surface font-medium">G20 Parkinson's Disease</span>
+</div>
+<div class="flex flex-wrap items-center gap-2">
+<span class="px-2 py-0.5 border border-secondary/50 bg-secondary/10 text-secondary font-label text-[11px] tabular-nums rounded-none">40h/wk PA Active</span>
+<span class="px-2 py-0.5 border border-error/60 bg-error-container/40 text-error font-label text-[11px] font-medium tabular-nums rounded-none">Day 59 / 60 RN Clock (AMBER)</span>
+<span class="px-2 py-0.5 border border-outline-variant bg-surface-container-high text-on-surface-variant font-label text-[11px] tabular-nums rounded-none">Supervising RN: P. Nolan</span>
+</div>
+</div>
+<!-- Sharp Action Bar -->
+<div class="flex flex-wrap items-center gap-2 shrink-0">
+<button class="px-3 py-1.5 bg-surface-container-high border border-outline-variant text-on-surface hover:border-primary hover:text-primary font-body text-xs font-medium flex items-center gap-1.5 transition-colors duration-150 rounded-none" type="button">
+<span class="material-symbols-outlined text-sm" data-icon="description">description</span>
+<span>Autofill Official Forms</span>
+</button>
+<button class="px-3 py-1.5 bg-primary/15 border border-primary text-primary hover:bg-primary/25 font-body text-xs font-medium flex items-center gap-1.5 transition-colors duration-150 rounded-none" type="button">
+<span class="material-symbols-outlined text-sm" data-icon="videocam">videocam</span>
+<span>Start Telehealth</span>
+</button>
+<button class="px-3 py-1.5 bg-surface-container-high border border-outline-variant text-on-surface hover:border-secondary hover:text-secondary font-body text-xs font-medium flex items-center gap-1.5 transition-colors duration-150 rounded-none" type="button">
+<span class="material-symbols-outlined text-sm" data-icon="send">send</span>
+<span>Dispatch ROI</span>
+</button>
+</div>
+</section>
+<!-- Sharp Horizontal Chart Tabs -->
+<div class="border-b border-outline-variant flex items-center gap-1 overflow-x-auto" role="tablist">
+<button aria-selected="true" class="chart-tab px-4 py-2.5 text-xs font-medium border-b-2 border-primary text-primary bg-surface-container-low whitespace-nowrap transition-colors duration-150 rounded-none" role="tab" type="button">
+          Overview &amp; Vitals
+        </button>
+<button aria-selected="false" class="chart-tab px-4 py-2.5 text-xs font-medium border-b-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low whitespace-nowrap transition-colors duration-150 rounded-none" role="tab" type="button">
+          ICD-10 Problems
+        </button>
+<button aria-selected="false" class="chart-tab px-4 py-2.5 text-xs font-medium border-b-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low whitespace-nowrap flex items-center gap-1.5 transition-colors duration-150 rounded-none" role="tab" type="button">
+<span>e-MAR Medications (1 Alert)</span>
+<span class="w-1.5 h-1.5 bg-error inline-block rounded-none"></span>
+</button>
+<button aria-selected="false" class="chart-tab px-4 py-2.5 text-xs font-medium border-b-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low whitespace-nowrap transition-colors duration-150 rounded-none" role="tab" type="button">
+          Wound Care
+        </button>
+<button aria-selected="false" class="chart-tab px-4 py-2.5 text-xs font-medium border-b-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low whitespace-nowrap transition-colors duration-150 rounded-none" role="tab" type="button">
+          EVV Shift Logs
+        </button>
+<button aria-selected="false" class="chart-tab px-4 py-2.5 text-xs font-medium border-b-2 border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low whitespace-nowrap transition-colors duration-150 rounded-none" role="tab" type="button">
+          Vault PDFs
+        </button>
+</div>
+<!-- 2x2 Dense Surgical Clinical Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+<!-- 1) Vitals Telemetry Panel -->
+<section class="bg-surface-container border border-outline-variant rounded-none flex flex-col">
+<div class="px-4 py-2.5 border-b border-outline-variant flex items-center justify-between bg-surface-container-low">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-base" data-icon="monitor_heart">monitor_heart</span>
+<h3 class="font-headline font-semibold text-xs tracking-tight text-on-surface uppercase">Vitals Telemetry</h3>
+</div>
+<span class="font-label text-[11px] text-secondary tabular-nums">SYNC · 2026-12-18 08:42 CST</span>
+</div>
+<div class="p-4 flex flex-col gap-4">
+<!-- Latest Tabular Mono Readings -->
+<div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+<div class="p-2.5 bg-surface-container-low border border-outline-variant rounded-none">
+<div class="font-label text-[10px] text-on-surface-variant uppercase">BP</div>
+<div class="font-label text-sm font-semibold text-on-surface tabular-nums mt-0.5">128/78</div>
+<div class="font-label text-[10px] text-outline">mmHg</div>
+</div>
+<div class="p-2.5 bg-surface-container-low border border-outline-variant rounded-none">
+<div class="font-label text-[10px] text-on-surface-variant uppercase">HR</div>
+<div class="font-label text-sm font-semibold text-primary tabular-nums mt-0.5">72</div>
+<div class="font-label text-[10px] text-outline">bpm</div>
+</div>
+<div class="p-2.5 bg-surface-container-low border border-outline-variant rounded-none">
+<div class="font-label text-[10px] text-on-surface-variant uppercase">SpO2</div>
+<div class="font-label text-sm font-semibold text-secondary tabular-nums mt-0.5">97%</div>
+<div class="font-label text-[10px] text-outline">Room Air</div>
+</div>
+<div class="p-2.5 bg-surface-container-low border border-outline-variant rounded-none">
+<div class="font-label text-[10px] text-on-surface-variant uppercase">Temp</div>
+<div class="font-label text-sm font-semibold text-on-surface tabular-nums mt-0.5">98.4°F</div>
+<div class="font-label text-[10px] text-outline">Oral</div>
+</div>
+<div class="p-2.5 bg-surface-container-low border border-outline-variant rounded-none">
+<div class="font-label text-[10px] text-on-surface-variant uppercase">Weight</div>
+<div class="font-label text-sm font-semibold text-on-surface tabular-nums mt-0.5">174</div>
+<div class="font-label text-[10px] text-outline">lbs</div>
+</div>
+</div>
+<!-- Sharp Dark Sparkline / Trend Chart -->
+<div class="bg-surface-container-lowest border border-outline-variant p-3 rounded-none">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label text-[10px] text-on-surface-variant uppercase">14-Day Systolic BP &amp; HR Trend</span>
+<div class="flex items-center gap-3 font-label text-[10px]">
+<span class="text-primary flex items-center gap-1"><span class="w-2 h-0.5 bg-primary inline-block"></span>SYS (128)</span>
+<span class="text-secondary flex items-center gap-1"><span class="w-2 h-0.5 bg-secondary inline-block"></span>HR (72)</span>
+</div>
+</div>
+<svg aria-label="Vitals 14-day trend" class="w-full h-18 overflow-visible" viewbox="0 0 400 72">
+<line class="stroke-outline-variant" stroke-dasharray="2,2" stroke-width="0.5" x1="0" x2="400" y1="18" y2="18"></line>
+<line class="stroke-outline-variant" stroke-dasharray="2,2" stroke-width="0.5" x1="0" x2="400" y1="36" y2="36"></line>
+<line class="stroke-outline-variant" stroke-dasharray="2,2" stroke-width="0.5" x1="0" x2="400" y1="54" y2="54"></line>
+<polyline class="stroke-primary" fill="none" points="0,24 30,22 60,26 90,20 120,25 150,21 180,19 210,23 240,20 270,22 300,18 330,21 360,20 400,19" stroke-width="1.5"></polyline>
+<polyline class="stroke-secondary" fill="none" points="0,48 30,46 60,50 90,45 120,47 150,44 180,46 210,43 240,45 270,42 300,44 330,41 360,43 400,42" stroke-width="1.5"></polyline>
+</svg>
+</div>
+</div>
+</section>
+<!-- 2) Active ICD-10 Problem List Table -->
+<section class="bg-surface-container border border-outline-variant rounded-none flex flex-col">
+<div class="px-4 py-2.5 border-b border-outline-variant flex items-center justify-between bg-surface-container-low">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-base" data-icon="diagnosis">diagnosis</span>
+<h3 class="font-headline font-semibold text-xs tracking-tight text-on-surface uppercase">Active ICD-10 Problem List</h3>
+</div>
+<span class="font-label text-[11px] text-on-surface-variant tabular-nums">5 Active Diagnoses</span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant bg-surface-container-low font-label text-[10px] text-on-surface-variant uppercase">
+<th class="py-2 px-4 font-medium">ICD-10</th>
+<th class="py-2 px-4 font-medium">Clinical Description</th>
+<th class="py-2 px-4 font-medium text-right">Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-[13px]">
+<tr class="hover:bg-surface-container-high transition-colors duration-150">
+<td class="py-2.5 px-4 font-label text-xs text-primary font-medium tabular-nums">G20</td>
+<td class="py-2.5 px-4 text-on-surface">Parkinson's Disease — Primary</td>
+<td class="py-2.5 px-4 text-right">
+<span class="px-1.5 py-0.5 border border-primary/50 bg-primary/10 text-primary font-label text-[10px] rounded-none">PRIMARY</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-high transition-colors duration-150">
+<td class="py-2.5 px-4 font-label text-xs text-on-surface-variant tabular-nums">I48.91</td>
+<td class="py-2.5 px-4 text-on-surface">Atrial Fibrillation</td>
+<td class="py-2.5 px-4 text-right">
+<span class="px-1.5 py-0.5 border border-outline-variant bg-surface-container-low text-on-surface-variant font-label text-[10px] rounded-none">CHRONIC</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-high transition-colors duration-150">
+<td class="py-2.5 px-4 font-label text-xs text-on-surface-variant tabular-nums">M19.90</td>
+<td class="py-2.5 px-4 text-on-surface">Osteoarthritis</td>
+<td class="py-2.5 px-4 text-right">
+<span class="px-1.5 py-0.5 border border-outline-variant bg-surface-container-low text-on-surface-variant font-label text-[10px] rounded-none">CHRONIC</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-high transition-colors duration-150">
+<td class="py-2.5 px-4 font-label text-xs text-error tabular-nums">L89.152</td>
+<td class="py-2.5 px-4 text-on-surface">Stage 2 Sacral Pressure Injury</td>
+<td class="py-2.5 px-4 text-right">
+<span class="px-1.5 py-0.5 border border-error/60 bg-error-container/30 text-error font-label text-[10px] rounded-none">RN ONLY</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-high transition-colors duration-150">
+<td class="py-2.5 px-4 font-label text-xs text-on-surface-variant tabular-nums">Z79.01</td>
+<td class="py-2.5 px-4 text-on-surface">Long-term Anticoagulant Use</td>
+<td class="py-2.5 px-4 text-right">
+<span class="px-1.5 py-0.5 border border-outline-variant bg-surface-container-low text-on-surface-variant font-label text-[10px] rounded-none">MONITORED</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- 3) High-Risk e-MAR Medication Reconciliation Panel -->
+<section class="bg-surface-container border border-outline-variant rounded-none flex flex-col">
+<div class="px-4 py-2.5 border-b border-outline-variant flex items-center justify-between bg-surface-container-low">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-error text-base" data-icon="medication">medication</span>
+<h3 class="font-headline font-semibold text-xs tracking-tight text-on-surface uppercase">High-Risk e-MAR Medication Reconciliation</h3>
+</div>
+<span class="font-label text-[11px] text-error tabular-nums">1 BLACK-BOX ALERT</span>
+</div>
+<!-- Sharp Crimson Black-Box Bleeding Alert Banner -->
+<div class="mx-4 mt-3 px-3 py-2 bg-error-container border border-error text-on-error-container flex items-center justify-between gap-2 rounded-none">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-error text-base shrink-0" data-icon="warning">warning</span>
+<span class="font-label text-[11px] font-semibold tracking-tight">BLACK-BOX BLEEDING ALERT — Eliquis (Apixaban) 5mg BID · Fall &amp; GI Bleed Precautions Active</span>
+</div>
+</div>
+<div class="overflow-x-auto mt-2">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant bg-surface-container-low font-label text-[10px] text-on-surface-variant uppercase">
+<th class="py-2 px-4 font-medium">Medication &amp; Regimen</th>
+<th class="py-2 px-4 font-medium">Last Administered</th>
+<th class="py-2 px-4 font-medium text-right">e-MAR Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-[13px]">
+<tr class="bg-error-container/20 hover:bg-error-container/30 transition-colors duration-150">
+<td class="py-2.5 px-4">
+<div class="font-medium text-on-surface">Eliquis (Apixaban) 5mg BID</div>
+<div class="font-label text-[10px] text-error">High-Risk Anticoagulant · PO</div>
+</td>
+<td class="py-2.5 px-4 font-label text-xs text-on-surface-variant tabular-nums">2026-12-18 08:00</td>
+<td class="py-2.5 px-4 text-right">
+<span class="px-1.5 py-0.5 border border-error bg-error-container text-on-error-container font-label text-[10px] rounded-none">HIGH-RISK</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-high transition-colors duration-150">
+<td class="py-2.5 px-4">
+<div class="font-medium text-on-surface">Carbidopa-Levodopa 25-100mg TID</div>
+<div class="font-label text-[10px] text-on-surface-variant">Parkinson's · PO</div>
+</td>
+<td class="py-2.5 px-4 font-label text-xs text-on-surface-variant tabular-nums">2026-12-18 08:00</td>
+<td class="py-2.5 px-4 text-right">
+<span class="px-1.5 py-0.5 border border-secondary/50 bg-secondary/10 text-secondary font-label text-[10px] rounded-none">GIVEN</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-high transition-colors duration-150">
+<td class="py-2.5 px-4">
+<div class="font-medium text-on-surface">Lisinopril 10mg QD</div>
+<div class="font-label text-[10px] text-on-surface-variant">Antihypertensive · PO</div>
+</td>
+<td class="py-2.5 px-4 font-label text-xs text-on-surface-variant tabular-nums">2026-12-18 08:00</td>
+<td class="py-2.5 px-4 text-right">
+<span class="px-1.5 py-0.5 border border-secondary/50 bg-secondary/10 text-secondary font-label text-[10px] rounded-none">GIVEN</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- 4) Stage 2 Sacral Wound Care Log -->
+<section class="bg-surface-container border border-outline-variant rounded-none flex flex-col">
+<div class="px-4 py-2.5 border-b border-outline-variant flex items-center justify-between bg-surface-container-low">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-base" data-icon="healing">healing</span>
+<h3 class="font-headline font-semibold text-xs tracking-tight text-on-surface uppercase">Stage 2 Sacral Wound Care Log</h3>
+</div>
+<span class="font-label text-[11px] text-on-surface-variant tabular-nums">ICD-10: L89.152</span>
+</div>
+<div class="p-4 flex flex-col gap-3">
+<!-- Delegation Revoked Warning -->
+<div class="px-3 py-2 bg-error-container/30 border border-error/60 text-error flex items-center justify-between gap-2 rounded-none">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-sm shrink-0" data-icon="gpp_maybe">gpp_maybe</span>
+<span class="font-label text-[11px] font-medium">PCW dressing delegation REVOKED — RN Only per DHS 105.17</span>
+</div>
+</div>
+<!-- Compact Progression Readout -->
+<div class="grid grid-cols-3 gap-2">
+<div class="p-3 bg-surface-container-low border border-outline-variant rounded-none">
+<div class="font-label text-[10px] text-on-surface-variant uppercase">Dimensions</div>
+<div class="font-label text-sm font-semibold text-on-surface tabular-nums mt-1">2.4 x 1.8 cm</div>
+</div>
+<div class="p-3 bg-surface-container-low border border-outline-variant rounded-none">
+<div class="font-label text-[10px] text-on-surface-variant uppercase">Granulation</div>
+<div class="font-label text-sm font-semibold text-secondary tabular-nums mt-1">80%</div>
+</div>
+<div class="p-3 bg-surface-container-low border border-outline-variant rounded-none">
+<div class="font-label text-[10px] text-on-surface-variant uppercase">Last Assessed</div>
+<div class="font-label text-sm font-semibold text-on-surface tabular-nums mt-1">2026-12-18</div>
+</div>
+</div>
+<!-- Clinical Note Summary -->
+<div class="p-3 bg-surface-container-lowest border border-outline-variant text-xs text-on-surface-variant leading-relaxed rounded-none">
+<span class="font-label text-[10px] text-primary uppercase block mb-1">RN Assessment Note · Patricia Nolan, RN, BSN</span>
+              Clean wound bed with 80% beefy red granulation tissue, minimal serous exudate, peri-wound skin intact. Hydrocolloid dressing applied per order. Next RN reassessment scheduled within 48 hours.
+            </div>
+</div>
+</section>
+</div>
+</div>
+</main>
+<script>
+    document.querySelectorAll('.chart-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.chart-tab').forEach(t => {
+          t.setAttribute('aria-selected', 'false');
+          t.classList.remove('border-primary', 'text-primary', 'bg-surface-container-low');
+          t.classList.add('border-transparent', 'text-on-surface-variant');
+        });
+        tab.setAttribute('aria-selected', 'true');
+        tab.classList.remove('border-transparent', 'text-on-surface-variant');
+        tab.classList.add('border-primary', 'text-primary', 'bg-surface-container-low');
+      });
+    });
+  </script>
+  <script type="module" src="../../runtime/mongo-bridge.js"></script>
+</body></html>

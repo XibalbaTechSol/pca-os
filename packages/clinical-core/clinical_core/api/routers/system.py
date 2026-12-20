@@ -12,7 +12,7 @@ import sqlite3
 
 from pathlib import Path
 from clinical_core.db.database import get_db, DEFAULT_DB_PATH
-from clinical_core.db.mongodb import get_mongo_db, is_mongo_available, mongo_health, utcnow_iso
+from clinical_core.db.mongodb import get_mongo_db, is_mongo_available, mongo_health, serialize_docs, utcnow_iso
 
 router = APIRouter(prefix="/api/system", tags=["System & Telemetry"])
 
@@ -170,3 +170,64 @@ def backup_database():
         "file_size_bytes": file_size,
         "created_at": datetime.datetime.now(datetime.timezone.utc).isoformat()
     }
+
+
+@router.get("/mongo-status")
+def get_mongo_status():
+    """Live MongoDB target, connectivity, and per-collection document counts."""
+    mh = mongo_health()
+    if not mh.get("connected"):
+        return {
+            "ok": False,
+            "target": "atlas",
+            "database": mh.get("database"),
+            "total_documents": 0,
+            "counts": {},
+            "connected": False,
+            "reason": mh.get("reason") or mh.get("error") or "MongoDB unavailable",
+            "timestamp": utcnow_iso(),
+        }
+    counts = mh.get("collections") or {}
+    return {
+        "ok": True,
+        "target": "atlas",
+        "database": mh.get("database"),
+        "cluster": mh.get("cluster"),
+        "server_version": mh.get("server_version"),
+        "total_documents": sum(int(v) for v in counts.values()),
+        "counts": counts,
+        "agents_count": mh.get("agents_count", 0),
+        "agent_memories_count": mh.get("agent_memories_count", 0),
+        "connected": True,
+        "timestamp": utcnow_iso(),
+    }
+
+
+@router.get("/ui-screens")
+def list_ui_screens(kind: Optional[str] = None, group: Optional[str] = None):
+    """List the Stitch Clinical Dark UI screens and their MongoDB collection bindings."""
+    db = get_mongo_db()
+    if db is not None:
+        try:
+            query: Dict[str, Any] = {}
+            if kind:
+                query["kind"] = kind
+            if group:
+                query["group"] = group
+            docs = serialize_docs(list(db["ui_screens"].find(query).sort("order", 1)))
+            if docs:
+                return {"total": len(docs), "source": "mongodb", "screens": docs}
+        except Exception:
+            pass
+
+    manifest_path = Path(__file__).resolve().parents[5] / "prototypes" / "stitch-clinical-dark" / "manifest.json"
+    if manifest_path.is_file():
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        screens = manifest.get("screens", []) if isinstance(manifest, dict) else manifest
+        if kind:
+            screens = [s for s in screens if s.get("kind") == kind]
+        if group:
+            screens = [s for s in screens if s.get("group") == group]
+        return {"total": len(screens), "source": "manifest", "screens": screens}
+
+    return {"total": 0, "source": "none", "screens": []}

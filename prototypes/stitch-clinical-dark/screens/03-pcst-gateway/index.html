@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Wisconsin PCST Gateway — Personal Care Agency OS</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-variant": "#32353a",
+            "tertiary-fixed": "#d4e4fa",
+            "surface-tint": "#7bd0ff",
+            "secondary-fixed": "#71f8e4",
+            "inverse-primary": "#00668a",
+            "tertiary-fixed-dim": "#b9c8de",
+            "background": "#111418",
+            "primary": "#7bd0ff",
+            "surface-bright": "#36393e",
+            "outline-variant": "#3e4850",
+            "on-primary-fixed": "#001e2c",
+            "inverse-surface": "#e1e2e8",
+            "primary-container": "#00a7e0",
+            "surface-container-high": "#272a2f",
+            "surface-container-lowest": "#0b0e12",
+            "on-secondary": "#003731",
+            "on-tertiary": "#233143",
+            "outline": "#88929b",
+            "on-primary-container": "#00374d",
+            "on-primary": "#00354a",
+            "on-secondary-fixed": "#00201c",
+            "surface-container": "#1d2024",
+            "surface-container-low": "#191c20",
+            "on-surface": "#e1e2e8",
+            "error": "#ffb4ab",
+            "primary-fixed": "#c4e7ff",
+            "on-secondary-fixed-variant": "#005048",
+            "on-secondary-container": "#003f38",
+            "surface": "#111418",
+            "tertiary": "#b9c8de",
+            "on-primary-fixed-variant": "#004c69",
+            "tertiary-container": "#8e9db2",
+            "on-surface-variant": "#bec8d2",
+            "secondary-container": "#04b4a2",
+            "on-tertiary-fixed": "#0d1c2d",
+            "on-tertiary-container": "#263446",
+            "inverse-on-surface": "#2e3135",
+            "secondary-fixed-dim": "#4fdbc8",
+            "surface-dim": "#111418",
+            "on-background": "#e1e2e8",
+            "error-container": "#93000a",
+            "surface-container-highest": "#32353a",
+            "primary-fixed-dim": "#7bd0ff",
+            "on-tertiary-fixed-variant": "#39485a",
+            "on-error-container": "#ffdad6",
+            "secondary": "#4fdbc8",
+            "on-error": "#690005"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "IBM Plex Sans"
+            ],
+            "display": [
+              "IBM Plex Sans"
+            ],
+            "body": [
+              "Inter"
+            ],
+            "label": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+      font-size: 18px;
+      line-height: 1;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0e12;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3e4850;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #88929b;
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+<!-- Fixed 248px Left Navigation Rail -->
+<aside class="fixed top-0 left-0 h-screen w-62 bg-surface-container-low border-r border-outline-variant flex flex-col justify-between z-40 rounded-none shadow-none">
+<!-- Brand Header -->
+<div>
+<div class="h-14 px-4 border-b border-outline-variant flex items-center gap-3">
+<div aria-label="Personal Care Agency OS geometric square mark" class="w-7 h-7 bg-primary flex items-center justify-center rounded-none shrink-0">
+<div class="w-3 h-3 border-2 border-on-primary rounded-none"></div>
+</div>
+<div class="min-w-0">
+<div class="font-headline font-semibold text-sm text-on-surface tracking-tight truncate">Personal Care Agency OS</div>
+<div class="font-label text-[10px] text-on-surface-variant tabular-nums truncate">WI-PCA-44910 · Port 7001</div>
+</div>
+</div>
+<!-- Navigation Categories -->
+<nav class="py-3 overflow-y-auto max-h-[calc(100vh-180px)]">
+<div class="px-4 pt-1 pb-1.5 font-label text-[10px] tracking-[0.08em] text-outline uppercase">CLINICAL &amp; CARE</div>
+<ul class="space-y-0.5">
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">assignment_ind</span>
+<span class="truncate">Referrals &amp; Prior Auth</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 pl-6 pr-4 py-1.5 text-xs border-l-2 border-primary bg-surface-container-high text-on-surface font-medium transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-primary" style="font-size: 16px;">fact_check</span>
+<span class="truncate">Wisconsin PCST Gateway</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">groups</span>
+<span class="truncate">Client Roster</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">medical_services</span>
+<span class="truncate">Care Plans &amp; e-MAR</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">schedule</span>
+<span class="truncate">EVV &amp; Scheduling</span>
+</a>
+</li>
+</ul>
+<div class="px-4 pt-4 pb-1.5 font-label text-[10px] tracking-[0.08em] text-outline uppercase">COMMUNICATIONS</div>
+<ul class="space-y-0.5">
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">chat</span>
+<span class="truncate">Secure Messaging</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">fax</span>
+<span class="truncate">Fax &amp; Documents</span>
+</a>
+</li>
+</ul>
+<div class="px-4 pt-4 pb-1.5 font-label text-[10px] tracking-[0.08em] text-outline uppercase">OPERATIONS &amp; COMPLIANCE</div>
+<ul class="space-y-0.5">
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">verified_user</span>
+<span class="truncate">Compliance &amp; DHS 105.17</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">receipt_long</span>
+<span class="truncate">Billing &amp; X12 EDI</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">security</span>
+<span class="truncate">Audit &amp; Hermes Log</span>
+</a>
+</li>
+</ul>
+</nav>
+</div>
+<!-- Bottom Pinned Dock -->
+<div class="border-t border-outline-variant bg-surface-container-low">
+<div class="px-4 py-2 border-b border-outline-variant">
+<button class="w-full flex items-center justify-between px-2.5 py-1.5 bg-surface-container border border-outline-variant text-xs font-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150 rounded-none" type="button">
+<span class="truncate">Switch App · Agency Desktop :7001</span>
+<span class="material-symbols-outlined text-primary" style="font-size: 15px;">swap_horiz</span>
+</button>
+</div>
+<div class="px-4 py-2.5 flex items-center gap-2.5">
+<span class="material-symbols-outlined text-secondary">account_circle</span>
+<span class="text-xs text-on-surface truncate">Patricia Nolan, RN, BSN · Supervising RN</span>
+</div>
+</div>
+</aside>
+<!-- Fixed 56px Top Clinical Header Bar -->
+<header class="fixed top-0 left-62 right-0 h-14 bg-surface-container-low border-b border-outline-variant flex items-center justify-between px-6 z-30 rounded-none shadow-none">
+<div class="flex items-center gap-3 min-w-0">
+<span class="material-symbols-outlined text-primary">fact_check</span>
+<div class="flex items-baseline gap-2.5 min-w-0">
+<h1 class="font-headline font-semibold text-base text-on-surface tracking-tight truncate">Wisconsin PCST Gateway</h1>
+<span class="text-xs text-on-surface-variant font-label truncate">Lakeshore Health Services · WI-PCA-44910</span>
+</div>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<div class="px-2.5 py-1 border border-secondary bg-surface-container-lowest text-secondary font-label text-xs tabular-nums rounded-none flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 bg-secondary inline-block"></span>
+<span>Hermes-HIPAA · AIS 0.98 (GREEN)</span>
+</div>
+<button aria-label="Settings" class="p-1.5 border border-outline-variant bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150 rounded-none" type="button">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</div>
+</header>
+<!-- Main Clinical Workspace -->
+<main class="ml-62 pt-14 min-h-screen bg-surface-container-lowest">
+<div class="p-5 space-y-4 max-w-[1600px]">
+<!-- 1. Top Status Strip -->
+<section class="bg-surface-container border border-outline-variant p-3.5 rounded-none flex flex-wrap items-center justify-between gap-4">
+<div class="flex flex-wrap items-center gap-6">
+<!-- ForwardHealth Interchange Bridge -->
+<div class="flex items-center gap-2.5">
+<span class="w-2 h-2 bg-secondary inline-block shrink-0"></span>
+<div>
+<div class="font-label text-[10px] uppercase tracking-wider text-outline">ForwardHealth Interchange Playwright Bridge</div>
+<div class="font-label text-xs text-secondary font-medium tabular-nums">CONNECTED · mTLS 1.3 · 38ms</div>
+</div>
+</div>
+<div class="h-7 w-px bg-outline-variant hidden sm:block"></div>
+<!-- Active Member -->
+<div>
+<div class="font-label text-[10px] uppercase tracking-wider text-outline">Active Member</div>
+<div class="font-body text-xs text-on-surface font-medium">Arthur Kowalski · <span class="font-label tabular-nums text-primary">MID 4490112940</span></div>
+</div>
+<div class="h-7 w-px bg-outline-variant hidden sm:block"></div>
+<!-- Screening RN -->
+<div>
+<div class="font-label text-[10px] uppercase tracking-wider text-outline">Screening RN</div>
+<div class="font-body text-xs text-on-surface">Patricia Nolan, RN <span class="font-label tabular-nums text-on-surface-variant">(#94812-30)</span></div>
+</div>
+<div class="h-7 w-px bg-outline-variant hidden lg:block"></div>
+<!-- Last Sync -->
+<div>
+<div class="font-label text-[10px] uppercase tracking-wider text-outline">Last Sync</div>
+<div class="font-label text-xs text-on-surface-variant tabular-nums">2025-02-24 14:32:08 CST</div>
+</div>
+</div>
+<!-- Primary CTA -->
+<button class="px-4 py-2 bg-primary text-on-primary font-headline font-semibold text-xs tracking-tight hover:bg-primary-fixed transition-colors duration-150 rounded-none flex items-center gap-2 shrink-0" id="generate-pcst-btn" type="button">
+<span class="material-symbols-outlined" style="font-size: 16px;">send</span>
+<span>Generate &amp; Transfer PCST</span>
+</button>
+</section>
+<!-- 2. Upper Compact Card: Inter-Agency Transfer Queue -->
+<section class="bg-surface-container border border-outline-variant rounded-none">
+<div class="px-4 py-2.5 border-b border-outline-variant flex items-center justify-between bg-surface-container-low">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary" style="font-size: 17px;">swap_driving_apps_wheel</span>
+<h2 class="font-headline font-semibold text-sm text-on-surface tracking-tight">Inter-Agency Transfer Queue <span class="font-label text-xs font-normal text-on-surface-variant">(Wis. Admin. Code § DHS 105.17)</span></h2>
+</div>
+<span class="font-label text-[11px] text-outline tabular-nums">3 RECORDS</span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant bg-surface-container-low/60 font-label text-[11px] uppercase tracking-wider text-outline">
+<th class="py-2 px-4 font-medium">Member Name</th>
+<th class="py-2 px-4 font-medium">Prior Agency NPI</th>
+<th class="py-2 px-4 font-medium">Effective Date</th>
+<th class="py-2 px-4 font-medium text-right">Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-[13px]">
+<tr class="hover:bg-surface-container-high transition-colors duration-150">
+<td class="py-2 px-4 font-medium text-on-surface">Arthur Kowalski <span class="font-label text-xs text-outline ml-1.5 tabular-nums">MID 4490112940</span></td>
+<td class="py-2 px-4 font-label text-xs text-on-surface-variant tabular-nums">1841293045 · Badgerland Home Care</td>
+<td class="py-2 px-4 font-label text-xs text-on-surface-variant tabular-nums">2025-03-01</td>
+<td class="py-2 px-4 text-right">
+<span class="inline-block px-2 py-0.5 border border-primary/50 bg-surface-container-lowest text-primary font-label text-[11px] rounded-none">PENDING TRANSFER</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-high transition-colors duration-150">
+<td class="py-2 px-4 font-medium text-on-surface">Evelyn Lindqvist <span class="font-label text-xs text-outline ml-1.5 tabular-nums">MID 4490188211</span></td>
+<td class="py-2 px-4 font-label text-xs text-on-surface-variant tabular-nums">1922401189 · Northwoods PCA</td>
+<td class="py-2 px-4 font-label text-xs text-on-surface-variant tabular-nums">2025-02-18</td>
+<td class="py-2 px-4 text-right">
+<span class="inline-block px-2 py-0.5 border border-secondary bg-surface-container-lowest text-secondary font-label text-[11px] rounded-none">VERIFIED · DHS 105.17</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-high transition-colors duration-150">
+<td class="py-2 px-4 font-medium text-on-surface">Raymond Delgado <span class="font-label text-xs text-outline ml-1.5 tabular-nums">MID 4490076512</span></td>
+<td class="py-2 px-4 font-label text-xs text-on-surface-variant tabular-nums">1760339821 · Milwaukee Care Partners</td>
+<td class="py-2 px-4 font-label text-xs text-on-surface-variant tabular-nums">2025-02-10</td>
+<td class="py-2 px-4 text-right">
+<span class="inline-block px-2 py-0.5 border border-outline-variant bg-surface-container-lowest text-on-surface-variant font-label text-[11px] rounded-none">COMPLETED</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- 3. Main Precision ADL/MOT Scoring Matrix Table (0-3 scale) -->
+<section class="bg-surface-container border border-outline-variant rounded-none">
+<div class="px-4 py-2.5 border-b border-outline-variant flex flex-wrap items-center justify-between gap-2 bg-surface-container-low">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary" style="font-size: 17px;">grid_on</span>
+<h2 class="font-headline font-semibold text-sm text-on-surface tracking-tight">Wisconsin PCST F-11133 · ADL / MOT Scoring Matrix</h2>
+</div>
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums">
+            1 Unit = 15 min (HCPCS T1019) · Interactive 0–3 Scale
+          </div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse" id="pcst-matrix-table">
+<thead>
+<tr class="border-b border-outline-variant bg-surface-container-low/60 font-label text-[11px] uppercase tracking-wider text-outline">
+<th class="py-2.5 px-4 font-medium">Activity Category</th>
+<th class="py-2.5 px-4 font-medium">Score (0–3)</th>
+<th class="py-2.5 px-4 font-medium text-right">Frequency/Week</th>
+<th class="py-2.5 px-4 font-medium text-right">State Formula Min/Visit</th>
+<th class="py-2.5 px-4 font-medium text-right">Weekly Minutes</th>
+<th class="py-2.5 px-4 font-medium text-right">Weekly T1019 Units</th>
+<th class="py-2.5 px-4 font-medium">Clinical Rationale</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-[13px]" id="pcst-matrix-body">
+<!-- Rows populated by JS for clean interactivity -->
+</tbody>
+<tfoot>
+<tr class="border-t-2 border-outline-variant bg-surface-container-low font-label text-xs">
+<td class="py-3 px-4 font-semibold text-on-surface uppercase tracking-wider" colspan="4">
+                  Total Authorized Weekly Allocation (F-11133)
+                </td>
+<td class="py-3 px-4 text-right font-semibold text-primary tabular-nums" id="total-minutes-cell">1,650 min/wk</td>
+<td class="py-3 px-4 text-right font-semibold text-secondary tabular-nums" id="total-units-cell">110 Units</td>
+<td class="py-3 px-4 text-right font-semibold text-on-surface tabular-nums" id="total-hours-cell">27.50 hrs/wk</td>
+</tr>
+</tfoot>
+</table>
+</div>
+</section>
+</div>
+</main>
+<!-- Transfer Confirmation Toast -->
+<div class="fixed bottom-5 right-5 z-50 hidden bg-surface-container-high border border-secondary px-4 py-3 rounded-none flex items-center gap-3" id="pcst-toast">
+<span class="w-2 h-2 bg-secondary inline-block shrink-0"></span>
+<div class="text-xs">
+<div class="font-headline font-semibold text-on-surface">PCST F-11133 Queued for ForwardHealth Interchange</div>
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums" id="toast-summary">Arthur Kowalski · 1,650 min/wk · 110 T1019 Units · mTLS 1.3</div>
+</div>
+<button class="text-on-surface-variant hover:text-on-surface ml-2" onclick="document.getElementById('pcst-toast').classList.add('hidden')" type="button">
+<span class="material-symbols-outlined" style="font-size: 16px;">close</span>
+</button>
+</div>
+<script>
+    const adlRows = [
+      {
+        id: 'bathing',
+        category: 'Bathing',
+        score: 3,
+        freq: 7,
+        minPerScore: [0, 15, 25, 35],
+        rationale: 'Total physical assist required; severe bilateral lower-extremity weakness & fall risk.'
+      },
+      {
+        id: 'grooming',
+        category: 'Grooming',
+        score: 2,
+        freq: 7,
+        minPerScore: [0, 10, 15, 25],
+        rationale: 'Hands-on cueing and physical setup for oral hygiene, shaving, and hair care.'
+      },
+      {
+        id: 'dressing',
+        category: 'Dressing Upper/Lower',
+        score: 2,
+        freq: 14,
+        minPerScore: [0, 10, 15, 20],
+        rationale: 'Moderate assist AM/PM for compression stockings, fasteners, and lower-body garments.'
+      },
+      {
+        id: 'eating',
+        category: 'Eating',
+        score: 1,
+        freq: 21,
+        minPerScore: [0, 10, 20, 30],
+        rationale: 'Supervision & setup (cutting food, opening containers) due to mild fine-motor tremor.'
+      },
+      {
+        id: 'toileting',
+        category: 'Toileting',
+        score: 2,
+        freq: 28,
+        minPerScore: [0, 5, 10, 15],
+        rationale: 'Physical assist with transfers on/off commode and perineal hygiene.'
+      },
+      {
+        id: 'mobility',
+        category: 'Mobility',
+        score: 3,
+        freq: 14,
+        minPerScore: [0, 5, 10, 15],
+        rationale: 'Two-person / gait-belt standby assist for ambulation >15 ft within residence.'
+      },
+      {
+        id: 'transferring',
+        category: 'Transferring',
+        score: 3,
+        freq: 14,
+        minPerScore: [0, 5, 10, 15],
+        rationale: 'Maximal assist bed-to-wheelchair and chair-to-stand using mechanical/gait-belt protocol.'
+      },
+      {
+        id: 'behaviors',
+        category: 'Behaviors Medical Condition Bonus (+3.0 hrs)',
+        isBonus: true,
+        active: true,
+        bonusMinutes: 180,
+        rationale: 'Verified cognitive/behavioral supervision & wandering mitigation (+180 min/wk).'
+      }
+    ];
+
+    function renderMatrix() {
+      const tbody = document.getElementById('pcst-matrix-body');
+      tbody.innerHTML = '';
+
+      let totalMinutes = 0;
+
+      adlRows.forEach((row, idx) => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-surface-container-high transition-colors duration-150';
+
+        if (row.isBonus) {
+          const mins = row.active ? row.bonusMinutes : 0;
+          const units = Math.round(mins / 15);
+          totalMinutes += mins;
+
+          tr.innerHTML = `
+            <td class="py-2.5 px-4 font-medium text-on-surface">${row.category}</td>
+            <td class="py-2.5 px-4">
+              <button type="button" onclick="toggleBonus(${idx})" class="px-2.5 py-1 font-label text-xs border rounded-none transition-colors duration-150 ${row.active ? 'bg-secondary text-on-secondary border-secondary font-semibold' : 'bg-surface-container-lowest text-on-surface-variant border-outline-variant hover:border-outline'}">
+                ${row.active ? 'ACTIVE (+3.0 HRS)' : 'INACTIVE (0.0 HRS)'}
+              </button>
+            </td>
+            <td class="py-2.5 px-4 text-right font-label text-xs text-outline tabular-nums">—</td>
+            <td class="py-2.5 px-4 text-right font-label text-xs text-outline tabular-nums">—</td>
+            <td class="py-2.5 px-4 text-right font-label text-xs text-on-surface tabular-nums">${mins}</td>
+            <td class="py-2.5 px-4 text-right font-label text-xs text-primary tabular-nums">${units}</td>
+            <td class="py-2.5 px-4 text-xs text-on-surface-variant">${row.rationale}</td>
+          `;
+        } else {
+          const minVisit = row.minPerScore[row.score];
+          const weeklyMins = minVisit * row.freq;
+          const weeklyUnits = Math.round(weeklyMins / 15);
+          totalMinutes += weeklyMins;
+
+          const scoreButtons = [0, 1, 2, 3].map(s => {
+            const active = row.score === s;
+            return `<button type="button" onclick="setScore(${idx}, ${s})" class="w-7 h-7 font-label text-xs border rounded-none transition-colors duration-150 ${active ? 'bg-primary text-on-primary border-primary font-semibold' : 'bg-surface-container-lowest text-on-surface-variant border-outline-variant hover:bg-surface-container-highest hover:text-on-surface'}">${s}</button>`;
+          }).join('');
+
+          tr.innerHTML = `
+            <td class="py-2.5 px-4 font-medium text-on-surface">${row.category}</td>
+            <td class="py-2.5 px-4">
+              <div class="inline-flex items-center gap-1">${scoreButtons}</div>
+            </td>
+            <td class="py-2.5 px-4 text-right font-label text-xs text-on-surface-variant tabular-nums">${row.freq}x</td>
+            <td class="py-2.5 px-4 text-right font-label text-xs text-on-surface-variant tabular-nums">${minVisit} min</td>
+            <td class="py-2.5 px-4 text-right font-label text-xs text-on-surface tabular-nums">${weeklyMins}</td>
+            <td class="py-2.5 px-4 text-right font-label text-xs text-primary tabular-nums">${weeklyUnits}</td>
+            <td class="py-2.5 px-4 text-xs text-on-surface-variant">${row.rationale}</td>
+          `;
+        }
+
+        tbody.appendChild(tr);
+      });
+
+      const totalHours = (totalMinutes / 60).toFixed(2);
+      const totalUnits = Math.round(totalMinutes / 15);
+
+      document.getElementById('total-minutes-cell').textContent = `${totalMinutes.toLocaleString()} min/wk`;
+      document.getElementById('total-units-cell').textContent = `${totalUnits} Units`;
+      document.getElementById('total-hours-cell').textContent = `${totalHours} hrs/wk`;
+      document.getElementById('toast-summary').textContent = `Arthur Kowalski · ${totalMinutes.toLocaleString()} min/wk · ${totalUnits} T1019 Units · mTLS 1.3`;
+    }
+
+    window.setScore = function(idx, score) {
+      adlRows[idx].score = score;
+      renderMatrix();
+    };
+
+    window.toggleBonus = function(idx) {
+      adlRows[idx].active = !adlRows[idx].active;
+      renderMatrix();
+    };
+
+    document.getElementById('generate-pcst-btn').addEventListener('click', () => {
+      const toast = document.getElementById('pcst-toast');
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 4500);
+    });
+
+    renderMatrix();
+  </script>
+  <script type="module" src="../../runtime/mongo-bridge.js"></script>
+</body></html>

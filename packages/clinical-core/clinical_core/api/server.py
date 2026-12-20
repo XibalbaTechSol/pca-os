@@ -13,7 +13,7 @@ import uuid
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 import uvicorn
 
@@ -103,6 +103,8 @@ app.add_middleware(
 
 PUBLIC_API_PATHS = (
     "/api/health",
+    "/api/system/ui-screens",
+    "/api/system/mongo-status",
     "/api/auth/logout",
     "/api/auth/providers",
     "/api/auth/contact",
@@ -273,6 +275,26 @@ def api_health():
     }
 
 
+# Serve the Stitch Clinical Dark UI suite (static prototypes) alongside the API.
+_PROTOTYPES_DIR = pathlib.Path(__file__).resolve().parents[4] / "prototypes"
+_CLINICAL_DARK_DIR = _PROTOTYPES_DIR / "stitch-clinical-dark"
+
+
+@app.get("/dark", include_in_schema=False)
+@app.get("/clinical-dark", include_in_schema=False)
+def clinical_dark_redirect(request: Request):
+    qs = f"?{request.url.query}" if request.url.query else ""
+    return RedirectResponse(url=f"/stitch-clinical-dark/{qs}", status_code=302)
+
+
+if _CLINICAL_DARK_DIR.is_dir():
+    app.mount(
+        "/stitch-clinical-dark",
+        StaticFiles(directory=str(_CLINICAL_DARK_DIR), html=True),
+        name="stitch-clinical-dark",
+    )
+
+
 # Serve compiled Vite SPA when PCA_SERVE_SPA=true (production single-container mode)
 _spa_dir = pathlib.Path(
     os.environ.get(
@@ -294,8 +316,10 @@ if os.environ.get("PCA_SERVE_SPA", "false").lower() == "true" and _spa_dir.is_di
 
 
 def main():
-    port = int(os.environ.get("NURSE_RACHEL_API_PORT", 7005))
-    host = os.environ.get("NURSE_RACHEL_API_HOST", "127.0.0.1")
+    render_port = os.environ.get("PORT")
+    port = int(render_port or os.environ.get("NURSE_RACHEL_API_PORT", 7005))
+    default_host = "0.0.0.0" if render_port else "127.0.0.1"
+    host = os.environ.get("NURSE_RACHEL_API_HOST", default_host)
     print(f"Starting Personal Care Agency OS Backend Server on http://{host}:{port}...")
     uvicorn.run("clinical_core.api.server:app", host=host, port=port, reload=False)
 

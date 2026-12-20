@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Billing &amp; Claims — Personal Care Agency OS</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-highest": "#32353a",
+            "secondary": "#4fdbc8",
+            "primary-fixed-dim": "#7bd0ff",
+            "secondary-fixed": "#71f8e4",
+            "surface-dim": "#111418",
+            "tertiary": "#b9c8de",
+            "tertiary-container": "#8e9db2",
+            "primary-fixed": "#c4e7ff",
+            "secondary-fixed-dim": "#4fdbc8",
+            "on-primary-fixed": "#001e2c",
+            "on-surface-variant": "#bec8d2",
+            "on-surface": "#e1e2e8",
+            "surface-bright": "#36393e",
+            "on-tertiary": "#233143",
+            "tertiary-fixed-dim": "#b9c8de",
+            "on-secondary-fixed-variant": "#005048",
+            "error-container": "#93000a",
+            "surface-container-low": "#191c20",
+            "surface-variant": "#32353a",
+            "surface-tint": "#7bd0ff",
+            "on-secondary-container": "#003f38",
+            "primary": "#7bd0ff",
+            "on-secondary": "#003731",
+            "on-tertiary-fixed": "#0d1c2d",
+            "surface": "#111418",
+            "on-primary-fixed-variant": "#004c69",
+            "error": "#ffb4ab",
+            "outline": "#88929b",
+            "outline-variant": "#3e4850",
+            "surface-container": "#1d2024",
+            "secondary-container": "#04b4a2",
+            "inverse-surface": "#e1e2e8",
+            "background": "#111418",
+            "on-tertiary-fixed-variant": "#39485a",
+            "surface-container-high": "#272a2f",
+            "primary-container": "#00a7e0",
+            "surface-container-lowest": "#0b0e12",
+            "on-primary-container": "#00374d",
+            "inverse-on-surface": "#2e3135",
+            "inverse-primary": "#00668a",
+            "on-primary": "#00354a",
+            "on-secondary-fixed": "#00201c",
+            "on-error-container": "#ffdad6",
+            "tertiary-fixed": "#d4e4fa",
+            "on-tertiary-container": "#263446",
+            "on-error": "#690005",
+            "on-background": "#e1e2e8"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": ["IBM Plex Sans"],
+            "display": ["IBM Plex Sans"],
+            "body": ["Inter"],
+            "label": ["JetBrains Mono"]
+          },
+          "fontSize": {}
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+      font-size: 18px;
+      line-height: 1;
+      vertical-align: middle;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0e12;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3e4850;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #88929b;
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body antialiased selection:bg-primary/20 selection:text-primary">
+<!-- Fixed 248px Left Navigation Rail -->
+<aside class="fixed top-0 left-0 h-screen w-[248px] bg-surface-container-low border-r border-outline-variant flex flex-col justify-between z-40 rounded-none shadow-none">
+<div class="flex flex-col min-h-0 flex-1">
+<!-- Brand Header -->
+<div class="h-14 px-4 border-b border-outline-variant flex items-center gap-3 shrink-0">
+<div class="w-7 h-7 bg-surface-container-high border border-primary/60 flex items-center justify-center shrink-0 rounded-none">
+<div class="w-2.5 h-2.5 bg-primary rounded-none"></div>
+</div>
+<div class="min-w-0">
+<div class="font-headline font-semibold text-sm text-on-surface tracking-tight truncate">Personal Care Agency OS</div>
+<div class="font-label text-[11px] text-outline tabular-nums truncate">WI-PCA-44910 · Port 7001</div>
+</div>
+</div>
+<!-- Navigation Categories -->
+<nav class="flex-1 overflow-y-auto py-3 space-y-4">
+<!-- Category 1: CLINICAL & CARE -->
+<div>
+<div class="px-4 pb-1.5 font-label text-[10px] tracking-[0.08em] text-outline uppercase">CLINICAL &amp; CARE</div>
+<ul class="space-y-0.5">
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">assignment_ind</span>
+<span class="truncate">Referrals &amp; Prior Auth</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">groups</span>
+<span class="truncate">Client Roster</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">medical_services</span>
+<span class="truncate">Care Plans &amp; e-MAR</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">schedule</span>
+<span class="truncate">EVV &amp; Scheduling</span>
+</a>
+</li>
+</ul>
+</div>
+<!-- Category 2: COMMUNICATIONS -->
+<div>
+<div class="px-4 pb-1.5 font-label text-[10px] tracking-[0.08em] text-outline uppercase">COMMUNICATIONS</div>
+<ul class="space-y-0.5">
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">chat</span>
+<span class="truncate">Secure Messaging</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">fax</span>
+<span class="truncate">Fax &amp; Documents</span>
+</a>
+</li>
+</ul>
+</div>
+<!-- Category 3: OPERATIONS & COMPLIANCE -->
+<div>
+<div class="px-4 pb-1.5 font-label text-[10px] tracking-[0.08em] text-outline uppercase">OPERATIONS &amp; COMPLIANCE</div>
+<ul class="space-y-0.5">
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">verified_user</span>
+<span class="truncate">Compliance &amp; DHS 105.17</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] bg-surface-container-high border-l-2 border-primary text-on-surface font-medium transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-primary">receipt_long</span>
+<span class="truncate">Billing &amp; X12 EDI</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">security</span>
+<span class="truncate">Audit &amp; Hermes Log</span>
+</a>
+</li>
+</ul>
+</div>
+</nav>
+</div>
+<!-- Bottom Pinned Dock -->
+<div class="border-t border-outline-variant bg-surface-container-low shrink-0">
+<button class="w-full px-4 py-2.5 border-b border-outline-variant flex items-center justify-between text-xs text-primary hover:bg-surface-container-high transition-colors duration-150" type="button">
+<span class="font-label truncate">Switch App · Agency Desktop :7001</span>
+<span class="material-symbols-outlined text-primary">swap_horiz</span>
+</button>
+<div class="px-4 py-3 flex items-center gap-2.5">
+<span class="material-symbols-outlined text-secondary">account_circle</span>
+<div class="min-w-0">
+<div class="text-xs font-medium text-on-surface truncate">Patricia Nolan, RN, BSN</div>
+<div class="text-[11px] text-outline truncate">Supervising RN</div>
+</div>
+</div>
+</div>
+</aside>
+<!-- Fixed 56px Top Clinical Header Bar -->
+<header class="fixed top-0 left-[248px] right-0 h-14 bg-surface-container-low border-b border-outline-variant flex items-center justify-between px-6 z-30 rounded-none shadow-none">
+<div class="flex items-center gap-3 min-w-0">
+<span class="material-symbols-outlined text-primary">receipt_long</span>
+<div class="flex items-baseline gap-3 min-w-0">
+<h1 class="font-headline font-semibold text-base text-on-surface tracking-tight truncate">Billing &amp; Claims</h1>
+<span class="font-label text-xs text-outline hidden sm:inline truncate">Lakeshore Health Services · WI-PCA-44910</span>
+</div>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<div class="px-2.5 py-1 border border-secondary/70 bg-surface-container text-secondary font-label text-xs tabular-nums rounded-none flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 bg-secondary inline-block rounded-none"></span>
+<span>Hermes-HIPAA · AIS 0.98 (GREEN)</span>
+</div>
+<button aria-label="Settings" class="p-1.5 border border-outline-variant bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150 rounded-none" type="button">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</div>
+</header>
+<!-- Main Workspace Canvas -->
+<main class="ml-[248px] pt-14 min-h-screen flex flex-col">
+<div class="p-6 space-y-5 flex-1">
+<!-- Section Header -->
+<div class="flex items-center justify-between border-b border-outline-variant pb-3">
+<div>
+<div class="font-label text-[10px] tracking-[0.08em] text-primary uppercase">TITLE XIX MEDICAID REVENUE CYCLE · X12 837P COMMAND CENTER</div>
+<h2 class="font-headline font-semibold text-lg text-on-surface tracking-tight mt-0.5">Claims Scrubber &amp; Electronic Batch Submission</h2>
+</div>
+<div class="font-label text-xs text-outline tabular-nums">
+          CLEARINGHOUSE: <span class="text-on-surface">CLAIM.MD (WI-MMIS)</span>
+</div>
+</div>
+<!-- 1. Top 4-KPI Sharp Strip -->
+<section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+<!-- KPI 1 -->
+<div class="bg-surface-container border border-outline-variant p-4 rounded-none">
+<div class="font-label text-[11px] text-outline uppercase tracking-wider">Ready to Bill</div>
+<div class="font-label text-2xl font-semibold text-on-surface tabular-nums mt-1.5">$48,920.00</div>
+<div class="font-label text-[11px] text-on-surface-variant mt-1">184 Clean Encounters · T1019</div>
+</div>
+<!-- KPI 2 -->
+<div class="bg-surface-container border border-outline-variant p-4 rounded-none">
+<div class="font-label text-[11px] text-outline uppercase tracking-wider">Clean Claim Rate</div>
+<div class="font-label text-2xl font-semibold text-secondary tabular-nums mt-1.5">97.4%</div>
+<div class="font-label text-[11px] text-secondary/80 mt-1">First-Pass MMIS Acceptance</div>
+</div>
+<!-- KPI 3 (Crimson Alert Border) -->
+<div class="bg-surface-container border border-error/80 p-4 rounded-none">
+<div class="flex items-center justify-between">
+<span class="font-label text-[11px] text-error uppercase tracking-wider">Day-61 Recoupment Hold</span>
+<span class="material-symbols-outlined text-error">warning</span>
+</div>
+<div class="font-label text-2xl font-semibold text-error tabular-nums mt-1.5">$2,856.00</div>
+<div class="font-label text-[11px] text-error/80 mt-1">1 Claim Locked · DHS 105.17</div>
+</div>
+<!-- KPI 4 (Emerald / Teal Verified) -->
+<div class="bg-surface-container border border-outline-variant p-4 rounded-none">
+<div class="font-label text-[11px] text-outline uppercase tracking-wider">999 MMIS Accepted</div>
+<div class="font-label text-2xl font-semibold text-secondary tabular-nums mt-1.5">142 / 142</div>
+<div class="font-label text-[11px] text-on-surface-variant mt-1">Zero 277CA Rejections</div>
+</div>
+</section>
+<!-- 2. Pre-Flight Scrubber Gates Strip -->
+<section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+<div class="bg-surface-container-low border border-outline-variant px-3.5 py-2.5 flex items-center justify-between rounded-none">
+<span class="text-xs text-on-surface-variant font-medium">Sandata EVV Keys</span>
+<span class="font-label text-xs font-semibold text-secondary px-1.5 py-0.5 border border-secondary/40 bg-secondary/10 rounded-none">PASS</span>
+</div>
+<div class="bg-surface-container-low border border-outline-variant px-3.5 py-2.5 flex items-center justify-between rounded-none">
+<span class="text-xs text-on-surface-variant font-medium">Active PA Units</span>
+<span class="font-label text-xs font-semibold text-secondary px-1.5 py-0.5 border border-secondary/40 bg-secondary/10 rounded-none">PASS</span>
+</div>
+<div class="bg-surface-container-low border border-error/60 px-3.5 py-2.5 flex items-center justify-between rounded-none">
+<span class="text-xs text-on-surface font-medium">60-Day RN Clock</span>
+<span class="font-label text-xs font-semibold text-error px-1.5 py-0.5 border border-error/50 bg-error-container/40 rounded-none">1 HOLD</span>
+</div>
+<div class="bg-surface-container-low border border-outline-variant px-3.5 py-2.5 flex items-center justify-between rounded-none">
+<span class="text-xs text-on-surface-variant font-medium">NPI / Taxonomy</span>
+<span class="font-label text-xs font-semibold text-secondary px-1.5 py-0.5 border border-secondary/40 bg-secondary/10 rounded-none">PASS</span>
+</div>
+</section>
+<!-- 3. Toolbar -->
+<section class="bg-surface-container border border-outline-variant p-3 flex flex-wrap items-center justify-between gap-3 rounded-none">
+<div class="flex flex-wrap items-center gap-3">
+<!-- Payer Filter -->
+<div class="flex items-center gap-2">
+<label class="font-label text-[11px] text-outline uppercase" for="payer-filter">Payer</label>
+<select class="bg-surface-container-lowest border border-outline-variant text-on-surface text-xs font-body px-3 py-1.5 rounded-none focus:border-primary focus:ring-0" id="payer-filter">
+<option value="ALL">All Payers (6)</option>
+<option value="ForwardHealth FFS">ForwardHealth FFS</option>
+<option value="My Choice WI">My Choice WI</option>
+<option value="Inclusa">Inclusa</option>
+<option value="Lakeland Care">Lakeland Care</option>
+<option value="iCare SNP">iCare SNP</option>
+</select>
+</div>
+<!-- DOS Date Range Picker -->
+<div class="flex items-center gap-2">
+<span class="font-label text-[11px] text-outline uppercase">DOS Range</span>
+<div class="flex items-center bg-surface-container-lowest border border-outline-variant px-2.5 py-1.5 gap-2 rounded-none">
+<span class="material-symbols-outlined text-outline text-[16px]">calendar_today</span>
+<span class="font-label text-xs text-on-surface tabular-nums">2026-12-01 — 2026-12-19</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-2.5">
+<button class="px-3.5 py-1.5 bg-surface-container-high border border-outline-variant text-on-surface text-xs font-medium hover:bg-surface-bright hover:border-outline transition-colors duration-150 rounded-none flex items-center gap-1.5" id="inspect-edi-btn" type="button">
+<span class="material-symbols-outlined text-[16px]">code</span>
+<span>Inspect Raw EDI</span>
+</button>
+<button class="px-4 py-1.5 bg-primary text-on-primary text-xs font-semibold hover:bg-primary-fixed transition-colors duration-150 rounded-none flex items-center gap-1.5" id="generate-batch-btn" type="button">
+<span class="material-symbols-outlined text-[16px]">bolt</span>
+<span>Generate 837P Batch ($48,920)</span>
+</button>
+</div>
+</section>
+<!-- 4. Dense Claims Ledger Table -->
+<section class="bg-surface-container border border-outline-variant overflow-x-auto rounded-none">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant font-label text-[11px] text-outline uppercase tracking-wider">
+<th class="py-2.5 px-3.5 font-medium">Claim ID</th>
+<th class="py-2.5 px-3.5 font-medium">Client</th>
+<th class="py-2.5 px-3.5 font-medium">Payer</th>
+<th class="py-2.5 px-3.5 font-medium">DOS</th>
+<th class="py-2.5 px-3.5 font-medium">HCPCS</th>
+<th class="py-2.5 px-3.5 font-medium text-right">Units</th>
+<th class="py-2.5 px-3.5 font-medium">EVV Match Key</th>
+<th class="py-2.5 px-3.5 font-medium text-right">Amount</th>
+<th class="py-2.5 px-3.5 font-medium">Scrubber Status</th>
+<th class="py-2.5 px-3.5 font-medium text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-[13px]" id="claims-tbody">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-container-high transition-colors duration-100" data-payer="ForwardHealth FFS">
+<td class="py-2.5 px-3.5 font-label text-xs text-primary tabular-nums">CLM-2026-8841</td>
+<td class="py-2.5 px-3.5 text-on-surface font-medium">Eleanor Jenkins</td>
+<td class="py-2.5 px-3.5 text-on-surface-variant">ForwardHealth FFS</td>
+<td class="py-2.5 px-3.5 font-label text-xs text-on-surface-variant tabular-nums">2026-12-18</td>
+<td class="py-2.5 px-3.5 font-label text-xs text-on-surface tabular-nums">T1019</td>
+<td class="py-2.5 px-3.5 font-label text-xs text-on-surface text-right tabular-nums">16</td>
+<td class="py-2.5 px-3.5 font-label text-xs text-outline tabular-nums">EVV_99401A</td>
+<td class="py-2.5 px-3.5 font-label text-xs text-on-surface text-right tabular-nums">$93.44</td>
+<td class="py-2.5 px-3.5">
+<span class="font-label text-[11px] font-medium text-primary px-1.5 py-0.5 border border-primary/40 bg-primary/10 rounded-none">READY</span>
+</td>
+<td class="py-2.5 px-3.5 text-right">
+<button class="font-label text-[11px] text-on-surface-variant hover:text-primary px-2 py-0.5 border border-outline-variant hover:border-primary/60 rounded-none" type="button">837P</button>
+</td>
+</tr>
+<!-- Row 2 (Crimson Row Highlight: HOLD: DAY-61) -->
+<tr class="bg-error-container/25 hover:bg-error-container/35 border-l-2 border-error transition-colors duration-100" data-payer="ForwardHealth FFS">
+<td class="py-2.5 px-3.5 font-label text-xs text-error tabular-nums font-medium">CLM-2026-8842</td>
+<td class="py-2.5 px-3.5 text-on-surface font-medium">Arthur Kowalski</td>
+<td class="py-2.5 px-3.5 text-on-surface-variant">ForwardHealth FFS</td>
+<td class="py-2.5 px-3.5 font-label text-xs text-on-surface-variant tabular-nums">2026-12-19</td>
+<td class="py-2.5 px-3.5 font-label text-xs text-on-surface tabular-nums">T1019</td>
+<td class="py-2.5 px-3.5 font-label text-xs text-on-surface text-right tabular-nums">24</td>
+<td class="py-2.5 px-3.5 font-label text-xs text-outline tabular-nums">EVV_99418B</td>
+<td class="py-2.5 px-3.5 font-label text-xs text-error font-semibold text-right tabular-nums">$2,856.00</td>
+<td class="py-2.5 px-3.5">
+<span class="font-label text-[11px] font-semibold text-error px-1.5 py-0.5 border border-error/60 bg-error-container/50 rounded-none">HOLD: DAY-61</span>
+</td>
+<td class="py-2.5 px-3.5 text-right">
+<button class="font-label text-[11px] text-error hover:bg-error-container/40 px-2 py-0.5 border border-error/50 rounded-none" type="button">RESOLVE</button>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-container-high transition-colors duration-100" data-payer="My Choice WI">
+<td class="py-2.5 px-3.5 font-label text-xs text-primary tabular-nums">CLM-2026-8843</td>
+<td class="py-2.5 px-3.5 text-on-surface font-medium">Marcus Delgado</td>
+<td class="py-2.5 px-3.5 text-on-surface-variant">My Choice WI</td>
+<td class="py-2.5 px-3.5 font-label text-xs text-on-surface-variant tabular-nums">2026-12-17</td>
+<td class="py-2.5 px-3.5 font-label text-xs text-on-surface tabular-nums">T1019</td>
+<td class="py-2.5 px-3.5 font-label text-xs text-on-surface text-right tabular-nums">20</td>
+<td class="py-2.5 px-3.5 font-label text-xs text-outline tabular-nums">EVV_99382C</td>
+<td class="py-2.5 px-3.5 font-label text-xs text-on-surface text-right tabular-nums">$123.00</td>
+<td class="py-2.5 px-3.5">
+<span class="font-label text-[11px] font-medium text-primary px-1.5 py-0.5 border border-primary/40 bg-primary/10 rounded-none">READY</span>
+</td>
+<td class="py-2.5 px-3.5 text-right">
+<button class="font-label text-[11px] text-on-surface-variant hover:text-primary px-2 py-0.5 border border-outline-variant hover:border-primary/60 rounded-none" type="button">837P</button>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="hover:bg-surface-container-high transition-colors duration-100" data-payer="Inclusa">
+<td class="py-2.5 px-3.5 font-label text-xs text-primary tabular-nums">CLM-2026-8844</td>
+<td class="py-2.5 px-3.5 text-on-surface font-medium">Evelyn Brooks</td>
+<td class="py-2.5 px-3.5 text-on-surface-variant">Inclusa</td>
+<td class="py-2.5 px-3.5 font-label text-xs text-on-surface-variant tabular-nums">2026-12-16</td>
+<td class="py-2.5 px-3.5 font-label text-xs text-on-surface tabular-nums">T1019</td>
+<td class="py-2.5 px-3.5 font-label text-xs text-on-surface text-right tabular-nums">12</td>
+<td class="py-2.5 px-3.5 font-label text-xs text-outline tabular-nums">EVV_99364D</td>
+<td class="py-2.5 px-3.5 font-label text-xs text-on-surface text-right tabular-nums">$72.96</td>
+<td class="py-2.5 px-3.5">
+<span class="font-label text-[11px] font-medium text-secondary px-1.5 py-0.5 border border-secondary/40 bg-secondary/10 rounded-none">999 ACCEPTED</span>
+</td>
+<td class="py-2.5 px-3.5 text-right">
+<button class="font-label text-[11px] text-on-surface-variant hover:text-primary px-2 py-0.5 border border-outline-variant hover:border-primary/60 rounded-none" type="button">999 ACK</button>
+</td>
+</tr>
+<!-- Row 5 -->
+<tr class="hover:bg-surface-container-high transition-colors duration-100" data-payer="Lakeland Care">
+<td class="py-2.5 px-3.5 font-label text-xs text-primary tabular-nums">CLM-2026-8845</td>
+<td class="py-2.5 px-3.5 text-on-surface font-medium">Walter Novak</td>
+<td class="py-2.5 px-3.5 text-on-surface-variant">Lakeland Care</td>
+<td class="py-2.5 px-3.5 font-label text-xs text-on-surface-variant tabular-nums">2026-12-15</td>
+<td class="py-2.5 px-3.5 font-label text-xs text-on-surface tabular-nums">T1019</td>
+<td class="py-2.5 px-3.5 font-label text-xs text-on-surface text-right tabular-nums">18</td>
+<td class="py-2.5 px-3.5 font-label text-xs text-outline tabular-nums">EVV_99351E</td>
+<td class="py-2.5 px-3.5 font-label text-xs text-on-surface text-right tabular-nums">$107.10</td>
+<td class="py-2.5 px-3.5">
+<span class="font-label text-[11px] font-medium text-secondary px-1.5 py-0.5 border border-secondary/40 bg-secondary/10 rounded-none">999 ACCEPTED</span>
+</td>
+<td class="py-2.5 px-3.5 text-right">
+<button class="font-label text-[11px] text-on-surface-variant hover:text-primary px-2 py-0.5 border border-outline-variant hover:border-primary/60 rounded-none" type="button">999 ACK</button>
+</td>
+</tr>
+<!-- Row 6 -->
+<tr class="hover:bg-surface-container-high transition-colors duration-100" data-payer="iCare SNP">
+<td class="py-2.5 px-3.5 font-label text-xs text-primary tabular-nums">CLM-2026-8846</td>
+<td class="py-2.5 px-3.5 text-on-surface font-medium">Gloria Sanchez</td>
+<td class="py-2.5 px-3.5 text-on-surface-variant">iCare SNP</td>
+<td class="py-2.5 px-3.5 font-label text-xs text-on-surface-variant tabular-nums">2026-12-15</td>
+<td class="py-2.5 px-3.5 font-label text-xs text-on-surface tabular-nums">T1019</td>
+<td class="py-2.5 px-3.5 font-label text-xs text-on-surface text-right tabular-nums">14</td>
+<td class="py-2.5 px-3.5 font-label text-xs text-outline tabular-nums">EVV_99340F</td>
+<td class="py-2.5 px-3.5 font-label text-xs text-on-surface text-right tabular-nums">$87.50</td>
+<td class="py-2.5 px-3.5">
+<span class="font-label text-[11px] font-medium text-on-surface-variant px-1.5 py-0.5 border border-outline-variant bg-surface-container-high rounded-none">PAID</span>
+</td>
+<td class="py-2.5 px-3.5 text-right">
+<button class="font-label text-[11px] text-on-surface-variant hover:text-primary px-2 py-0.5 border border-outline-variant hover:border-primary/60 rounded-none" type="button">835 ERA</button>
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<!-- 5. Compact Batch Summary Footer -->
+<footer class="bg-surface-container-low border border-outline-variant px-4 py-3 flex flex-wrap items-center justify-between gap-4 rounded-none">
+<div class="flex flex-wrap items-center gap-6 font-label text-xs tabular-nums">
+<div>
+<span class="text-outline">BATCH ID:</span>
+<span class="text-on-surface ml-1">837P-WI-20261219-01</span>
+</div>
+<div>
+<span class="text-outline">EXCLUDED HOLDS:</span>
+<span class="text-error ml-1">1 ($2,856.00)</span>
+</div>
+<div>
+<span class="text-outline">NET TRANSMITTABLE:</span>
+<span class="text-secondary font-semibold ml-1">$48,920.00</span>
+</div>
+</div>
+<button class="px-4 py-2 bg-secondary text-on-secondary text-xs font-semibold hover:bg-secondary-fixed transition-colors duration-150 rounded-none flex items-center gap-2" id="submit-claimmd-btn" type="button">
+<span class="material-symbols-outlined text-[16px]">send</span>
+<span>Submit Batch to Claim.MD</span>
+</button>
+</footer>
+</div>
+</main>
+<!-- Raw EDI 837P Inspector Modal -->
+<div class="fixed inset-0 bg-surface-container-lowest/80 z-50 hidden items-center justify-center p-4" id="edi-modal">
+<div class="bg-surface-container border border-outline-variant w-full max-w-2xl rounded-none">
+<div class="px-4 py-3 border-b border-outline-variant flex items-center justify-between bg-surface-container-low">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">code</span>
+<span class="font-headline font-semibold text-sm text-on-surface">X12 837P Raw Segment Inspector · 005010X222A1</span>
+</div>
+<button class="text-outline hover:text-on-surface p-1" id="close-edi-modal" type="button">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<pre class="p-4 font-label text-xs text-on-surface-variant bg-surface-container-lowest overflow-x-auto leading-relaxed tabular-nums">ISA*00*          *00*          *ZZ*WIPCA44910     *ZZ*CLAIMMD        *261219*1430*^*00501*000008841*0*P*:~
+GS*HC*WIPCA44910*CLAIMMD*20261219*1430*8841*X*005010X222A1~
+ST*837*0001*005010X222A1~
+BHT*0019*00*837P-WI-20261219*20261219*1430*CH~
+NM1*85*2*LAKESHORE HEALTH SERVICES*****XX*1497283910~
+CLM*CLM-2026-8841*93.44***12:B:1*Y*A*Y*Y~
+REF*D9*EVV_99401A~
+SV1*HC:T1019*93.44*UN*16***1~
+SE*9*0001~</pre>
+</div>
+</div>
+<!-- Toast Notification -->
+<div class="fixed bottom-5 right-5 bg-surface-container-high border border-primary text-on-surface px-4 py-2.5 font-label text-xs hidden z-50 rounded-none" id="action-toast">
+<span id="toast-message">Action completed.</span>
+</div>
+<script>
+    const payerFilter = document.getElementById('payer-filter');
+    const tbody = document.getElementById('claims-tbody');
+    const rows = Array.from(tbody.querySelectorAll('tr'));
+
+    payerFilter.addEventListener('change', (e) => {
+      const selected = e.target.value;
+      rows.forEach((row) => {
+        if (selected === 'ALL' || row.dataset.payer === selected) {
+          row.classList.remove('hidden');
+        } else {
+          row.classList.add('hidden');
+        }
+      });
+    });
+
+    const ediModal = document.getElementById('edi-modal');
+    const inspectBtn = document.getElementById('inspect-edi-btn');
+    const closeEdiBtn = document.getElementById('close-edi-modal');
+
+    inspectBtn.addEventListener('click', () => {
+      ediModal.classList.remove('hidden');
+      ediModal.classList.add('flex');
+    });
+
+    closeEdiBtn.addEventListener('click', () => {
+      ediModal.classList.add('hidden');
+      ediModal.classList.remove('flex');
+    });
+
+    const toast = document.getElementById('action-toast');
+    const toastMsg = document.getElementById('toast-message');
+    let toastTimer;
+
+    function showToast(message) {
+      toastMsg.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3000);
+    }
+
+    document.getElementById('generate-batch-btn').addEventListener('click', () => {
+      showToast('837P Batch 837P-WI-20261219-01 generated ($48,920.00).');
+    });
+
+    document.getElementById('submit-claimmd-btn').addEventListener('click', () => {
+      showToast('Batch transmitted to Claim.MD · Awaiting 999 MMIS ACK.');
+    });
+  </script>
+  <script type="module" src="../../runtime/mongo-bridge.js"></script>
+</body></html>

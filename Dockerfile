@@ -30,6 +30,7 @@ COPY pyproject.toml uv.lock ./
 COPY packages/clinical-core ./packages/clinical-core
 COPY docs/forwardhealth-forms ./docs/forwardhealth-forms
 COPY prototypes/forms ./prototypes/forms
+COPY prototypes/stitch-clinical-dark ./prototypes/stitch-clinical-dark
 COPY --from=frontend-builder /build/apps/agency-os/dist ./apps/agency-os/dist
 
 RUN uv pip install --system --no-cache -e ./packages/clinical-core fastapi uvicorn pydantic reportlab pypdf python-multipart httpx cryptography pillow

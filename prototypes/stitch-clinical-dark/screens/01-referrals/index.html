@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Personal Care Agency OS — Referrals &amp; Prior Auth</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface": "#e1e2e8",
+            "on-tertiary-fixed": "#0d1c2d",
+            "inverse-primary": "#00668a",
+            "tertiary-fixed": "#d4e4fa",
+            "on-primary-container": "#00374d",
+            "outline": "#88929b",
+            "secondary-fixed": "#71f8e4",
+            "on-secondary-fixed-variant": "#005048",
+            "primary": "#7bd0ff",
+            "secondary": "#4fdbc8",
+            "surface-container-low": "#191c20",
+            "surface-container-high": "#272a2f",
+            "on-secondary-fixed": "#00201c",
+            "surface-tint": "#7bd0ff",
+            "inverse-surface": "#e1e2e8",
+            "on-tertiary-container": "#263446",
+            "on-primary": "#00354a",
+            "on-secondary": "#003731",
+            "outline-variant": "#3e4850",
+            "on-primary-fixed-variant": "#004c69",
+            "on-error": "#690005",
+            "surface-container-highest": "#32353a",
+            "on-error-container": "#ffdad6",
+            "secondary-container": "#04b4a2",
+            "primary-fixed": "#c4e7ff",
+            "on-background": "#e1e2e8",
+            "primary-fixed-dim": "#7bd0ff",
+            "on-secondary-container": "#003f38",
+            "surface-container": "#1d2024",
+            "surface-variant": "#32353a",
+            "tertiary-fixed-dim": "#b9c8de",
+            "on-tertiary": "#233143",
+            "on-primary-fixed": "#001e2c",
+            "error": "#ffb4ab",
+            "surface-container-lowest": "#0b0e12",
+            "surface": "#111418",
+            "primary-container": "#00a7e0",
+            "inverse-on-surface": "#2e3135",
+            "background": "#111418",
+            "surface-dim": "#111418",
+            "surface-bright": "#36393e",
+            "secondary-fixed-dim": "#4fdbc8",
+            "on-surface-variant": "#bec8d2",
+            "on-tertiary-fixed-variant": "#39485a",
+            "error-container": "#93000a",
+            "tertiary-container": "#8e9db2",
+            "tertiary": "#b9c8de"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "IBM Plex Sans"
+            ],
+            "display": [
+              "IBM Plex Sans"
+            ],
+            "body": [
+              "Inter"
+            ],
+            "label": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 18px;
+      line-height: 1;
+      vertical-align: middle;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Custom thin clinical scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0e12;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #272a2f;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3e4850;
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+<!-- Fixed 248px Left Navigation Rail -->
+<aside class="fixed top-0 left-0 h-screen w-[248px] bg-surface-container-low border-r border-outline-variant flex flex-col justify-between z-40 rounded-none shadow-none">
+<!-- Top Brand + Navigation -->
+<div class="flex flex-col min-h-0 flex-1 overflow-y-auto">
+<!-- Brand Header -->
+<div class="h-14 px-4 border-b border-outline-variant flex items-center gap-3 shrink-0">
+<div aria-label="Personal Care Agency OS geometric square mark" class="w-7 h-7 bg-primary/15 border border-primary flex items-center justify-center shrink-0 rounded-none">
+<div class="w-3 h-3 bg-primary"></div>
+</div>
+<div class="min-w-0">
+<div class="font-headline font-semibold text-sm text-on-surface tracking-tight truncate">Personal Care Agency OS</div>
+<div class="font-label text-[10px] text-on-surface-variant tabular-nums truncate">WI-PCA-44910 · Port 7001</div>
+</div>
+</div>
+<!-- Navigation Categories -->
+<nav class="py-3 flex flex-col gap-4">
+<!-- Category: CLINICAL & CARE -->
+<div>
+<div class="px-4 pb-1.5 font-label text-[10px] tracking-[0.08em] text-outline uppercase">CLINICAL &amp; CARE</div>
+<ul class="flex flex-col">
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] border-l-2 border-primary bg-surface-container-high text-on-surface font-medium transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-primary" data-icon="assignment_ind">assignment_ind</span>
+<span class="truncate">Referrals &amp; Prior Auth</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] border-l-2 border-transparent text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="groups">groups</span>
+<span class="truncate">Client Roster</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] border-l-2 border-transparent text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="medical_services">medical_services</span>
+<span class="truncate">Care Plans &amp; e-MAR</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] border-l-2 border-transparent text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="schedule">schedule</span>
+<span class="truncate">EVV &amp; Scheduling</span>
+</a>
+</li>
+</ul>
+</div>
+<!-- Category: COMMUNICATIONS -->
+<div>
+<div class="px-4 pb-1.5 font-label text-[10px] tracking-[0.08em] text-outline uppercase">COMMUNICATIONS</div>
+<ul class="flex flex-col">
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] border-l-2 border-transparent text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="chat">chat</span>
+<span class="truncate">Secure Messaging</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] border-l-2 border-transparent text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="fax">fax</span>
+<span class="truncate">Fax &amp; Documents</span>
+</a>
+</li>
+</ul>
+</div>
+<!-- Category: OPERATIONS & COMPLIANCE -->
+<div>
+<div class="px-4 pb-1.5 font-label text-[10px] tracking-[0.08em] text-outline uppercase">OPERATIONS &amp; COMPLIANCE</div>
+<ul class="flex flex-col">
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] border-l-2 border-transparent text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="verified_user">verified_user</span>
+<span class="truncate">Compliance &amp; DHS 105.17</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] border-l-2 border-transparent text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="receipt_long">receipt_long</span>
+<span class="truncate">Billing &amp; X12 EDI</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] border-l-2 border-transparent text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="security">security</span>
+<span class="truncate">Audit &amp; Hermes Log</span>
+</a>
+</li>
+</ul>
+</div>
+</nav>
+</div>
+<!-- Bottom Pinned Dock -->
+<div class="border-t border-outline-variant bg-surface-container-low shrink-0">
+<button class="w-full px-4 py-2 border-b border-outline-variant flex items-center justify-between text-xs text-primary hover:bg-surface-container-high transition-colors duration-150 rounded-none" type="button">
+<span class="font-label truncate">Switch App · Agency Desktop :7001</span>
+<span class="material-symbols-outlined text-sm" data-icon="open_in_new">open_in_new</span>
+</button>
+<div class="px-4 py-2.5 flex items-center gap-2.5">
+<span class="material-symbols-outlined text-secondary" data-icon="account_circle">account_circle</span>
+<div class="min-w-0">
+<div class="text-xs font-medium text-on-surface truncate">Patricia Nolan, RN, BSN · Supervising RN</div>
+</div>
+</div>
+</div>
+</aside>
+<!-- Fixed 56px Clinical Header Bar -->
+<header class="fixed top-0 left-[248px] right-0 h-14 bg-surface-container-low border-b border-outline-variant flex items-center justify-between px-6 z-30 rounded-none shadow-none">
+<div class="flex items-center gap-3 min-w-0">
+<span class="material-symbols-outlined text-primary" data-icon="assignment_ind">assignment_ind</span>
+<div class="flex items-baseline gap-3 min-w-0">
+<h1 class="font-headline font-semibold text-base text-on-surface tracking-tight truncate">Referrals &amp; Prior Auth</h1>
+<span class="font-label text-xs text-on-surface-variant hidden sm:inline truncate">Lakeshore Health Services · WI-PCA-44910</span>
+</div>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<div class="px-2.5 py-1 border border-secondary bg-secondary/10 text-secondary font-label text-xs tabular-nums rounded-none flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 bg-secondary inline-block"></span>
+<span>Hermes-HIPAA · AIS 0.98 (GREEN)</span>
+</div>
+<button aria-label="Settings" class="p-1.5 border border-outline-variant bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150 rounded-none" type="button">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+</div>
+</header>
+<!-- Main Workspace -->
+<main class="ml-[248px] pt-14 min-h-screen bg-surface-container-lowest flex flex-col">
+<div class="p-5 flex flex-col gap-4 flex-1 min-w-0">
+<!-- 1. Top 4-KPI Sharp Metrics Strip -->
+<section aria-label="Referral Key Performance Indicators" class="grid grid-cols-4 gap-3">
+<div class="bg-surface-container border border-outline-variant p-3.5 rounded-none flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label text-[11px] uppercase tracking-wider text-on-surface-variant">Active Referrals</span>
+<span class="material-symbols-outlined text-primary text-base" data-icon="assignment_ind">assignment_ind</span>
+</div>
+<div class="mt-2 flex items-baseline justify-between">
+<span class="font-label text-2xl font-semibold text-on-surface tabular-nums">24</span>
+<span class="font-label text-[11px] text-secondary tabular-nums">+3 this wk</span>
+</div>
+</div>
+<div class="bg-surface-container border border-outline-variant p-3.5 rounded-none flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label text-[11px] uppercase tracking-wider text-on-surface-variant">Pending 270/271</span>
+<span class="material-symbols-outlined text-primary text-base" data-icon="sync">sync</span>
+</div>
+<div class="mt-2 flex items-baseline justify-between">
+<span class="font-label text-2xl font-semibold text-on-surface tabular-nums">6</span>
+<span class="font-label text-[11px] text-on-surface-variant tabular-nums">ForwardHealth EDI</span>
+</div>
+</div>
+<div class="bg-surface-container border border-outline-variant p-3.5 rounded-none flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label text-[11px] uppercase tracking-wider text-on-surface-variant">MD F2F Clock &lt;30d</span>
+<span class="material-symbols-outlined text-error text-base" data-icon="timer">timer</span>
+</div>
+<div class="mt-2 flex items-baseline justify-between">
+<span class="font-label text-2xl font-semibold text-error tabular-nums">4</span>
+<span class="font-label text-[11px] text-error tabular-nums">1 at Day 59/60</span>
+</div>
+</div>
+<div class="bg-surface-container border border-outline-variant p-3.5 rounded-none flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label text-[11px] uppercase tracking-wider text-on-surface-variant">PA Approvals This Month</span>
+<span class="material-symbols-outlined text-secondary text-base" data-icon="verified">verified</span>
+</div>
+<div class="mt-2 flex items-baseline justify-between">
+<span class="font-label text-2xl font-semibold text-secondary tabular-nums">18</span>
+<span class="font-label text-[11px] text-on-surface-variant tabular-nums">94.7% 1st-pass</span>
+</div>
+</div>
+</section>
+<!-- 2. Action Toolbar -->
+<section class="bg-surface-container border border-outline-variant p-2.5 rounded-none flex flex-wrap items-center justify-between gap-3">
+<div class="flex flex-wrap items-center gap-2.5">
+<button class="px-3 py-1.5 bg-primary text-on-primary font-headline font-semibold text-xs tracking-tight hover:bg-primary-fixed transition-colors duration-150 rounded-none flex items-center gap-1.5" id="new-referral-btn" type="button">
+<span>+ New Client Referral</span>
+</button>
+<div class="h-5 w-px bg-outline-variant hidden sm:block"></div>
+<label class="flex items-center gap-1.5 text-xs text-on-surface-variant">
+<span class="font-label text-[11px]">Payer:</span>
+<select class="bg-surface-container-low border border-outline-variant text-on-surface text-xs py-1 pl-2 pr-7 rounded-none focus:border-primary focus:ring-0" id="filter-payer">
+<option value="ALL">All Payers</option>
+<option value="ForwardHealth FFS">ForwardHealth FFS</option>
+<option value="My Choice WI">My Choice WI</option>
+<option value="Inclusa">Inclusa</option>
+<option value="Lakeland Care">Lakeland Care</option>
+</select>
+</label>
+<label class="flex items-center gap-1.5 text-xs text-on-surface-variant">
+<span class="font-label text-[11px]">RN Case Manager:</span>
+<select class="bg-surface-container-low border border-outline-variant text-on-surface text-xs py-1 pl-2 pr-7 rounded-none focus:border-primary focus:ring-0" id="filter-rn">
+<option value="ALL">All RNs</option>
+<option value="PN">Patricia Nolan, RN (PN)</option>
+<option value="MK">Marcus Klein, RN (MK)</option>
+<option value="SL">Sarah Lindqvist, RN (SL)</option>
+</select>
+</label>
+<label class="flex items-center gap-1.5 text-xs text-on-surface-variant">
+<span class="font-label text-[11px]">Stage:</span>
+<select class="bg-surface-container-low border border-outline-variant text-on-surface text-xs py-1 pl-2 pr-7 rounded-none focus:border-primary focus:ring-0" id="filter-stage">
+<option value="ALL">All 6 Stages</option>
+<option value="1">1. Referral Intake</option>
+<option value="2">2. ForwardHealth 270/271</option>
+<option value="3">3. Initial RN Assessment</option>
+<option value="4">4. 30d MD F2F &amp; ROI</option>
+<option value="5">5. PA Compilation</option>
+<option value="6">6. PA Approved &amp; Launched</option>
+</select>
+</label>
+</div>
+<div class="relative min-w-[240px]">
+<span class="material-symbols-outlined text-on-surface-variant absolute left-2.5 top-1/2 -translate-y-1/2 text-base" data-icon="search">search</span>
+<input class="w-full bg-surface-container-low border border-outline-variant text-on-surface placeholder-outline text-xs py-1.5 pl-8 pr-3 rounded-none focus:border-primary focus:ring-0 font-body" id="search-input" placeholder="Search client, MID, ICD-10..." type="text"/>
+</div>
+</section>
+<!-- 3. Crisp 6-Column Horizontal Clinical Kanban Board -->
+<section aria-label="6-Stage Prior Authorization Kanban" class="flex-1 overflow-x-auto pb-2">
+<div class="grid grid-cols-6 gap-2.5 min-w-[1380px] items-start">
+<!-- Column 1: Referral Intake (5) -->
+<div class="kanban-col bg-surface-container-low border border-outline-variant rounded-none flex flex-col" data-stage="1">
+<div class="px-3 py-2.5 border-b border-outline-variant bg-surface-container flex items-center justify-between">
+<span class="font-headline font-semibold text-xs text-on-surface tracking-tight">Referral Intake</span>
+<span class="font-label text-[11px] px-1.5 py-0.5 bg-surface-container-high border border-outline-variant text-primary tabular-nums rounded-none">5</span>
+</div>
+<div class="p-2 flex flex-col gap-2">
+<!-- Card: Marcus Delgado -->
+<article class="kanban-card bg-surface-container border border-outline-variant hover:border-primary p-2.5 rounded-none flex flex-col gap-2 transition-colors duration-150" data-payer="Inclusa" data-rn="PN" data-search="Marcus Delgado Inclusa ADT-A03 4490221840">
+<div class="flex items-start justify-between gap-2">
+<div class="font-headline font-semibold text-[13px] text-on-surface leading-tight">Marcus Delgado</div>
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-primary text-primary bg-primary/10 rounded-none shrink-0">Inclusa</span>
+</div>
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums">MID 4490221840 · I50.9 CHF</div>
+<div class="flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-secondary text-secondary bg-secondary/10 rounded-none">ADT-A03 Discharge</span>
+<span class="font-label text-[11px] text-on-surface-variant tabular-nums">18.0 hrs/wk</span>
+</div>
+<div class="pt-1.5 border-t border-outline-variant flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 bg-surface-container-high text-on-surface-variant rounded-none">RN: PN</span>
+<a class="font-label text-[11px] text-primary hover:underline" href="#">Run 270/271 →</a>
+</div>
+</article>
+<!-- Card: Lucille Kowalczyk -->
+<article class="kanban-card bg-surface-container border border-outline-variant hover:border-primary p-2.5 rounded-none flex flex-col gap-2 transition-colors duration-150" data-payer="ForwardHealth FFS" data-rn="MK" data-search="Lucille Kowalczyk ForwardHealth FFS 4490310912">
+<div class="flex items-start justify-between gap-2">
+<div class="font-headline font-semibold text-[13px] text-on-surface leading-tight">Lucille Kowalczyk</div>
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-outline text-on-surface-variant bg-surface-container-high rounded-none shrink-0">ForwardHealth FFS</span>
+</div>
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums">MID 4490310912 · M17.11</div>
+<div class="flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-outline-variant text-on-surface-variant rounded-none">Fax Intake #8841</span>
+<span class="font-label text-[11px] text-on-surface-variant tabular-nums">14.5 hrs/wk</span>
+</div>
+<div class="pt-1.5 border-t border-outline-variant flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 bg-surface-container-high text-on-surface-variant rounded-none">RN: MK</span>
+<a class="font-label text-[11px] text-primary hover:underline" href="#">Verify MID →</a>
+</div>
+</article>
+<!-- Card: Harold Lindholm -->
+<article class="kanban-card bg-surface-container border border-outline-variant hover:border-primary p-2.5 rounded-none flex flex-col gap-2 transition-colors duration-150" data-payer="My Choice WI" data-rn="SL" data-search="Harold Lindholm My Choice WI 4490418201">
+<div class="flex items-start justify-between gap-2">
+<div class="font-headline font-semibold text-[13px] text-on-surface leading-tight">Harold Lindholm</div>
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-tertiary text-tertiary bg-tertiary/10 rounded-none shrink-0">My Choice WI</span>
+</div>
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums">MID 4490418201 · G30.9</div>
+<div class="flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-outline-variant text-on-surface-variant rounded-none">Hospital Referral</span>
+<span class="font-label text-[11px] text-on-surface-variant tabular-nums">21.0 hrs/wk</span>
+</div>
+<div class="pt-1.5 border-t border-outline-variant flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 bg-surface-container-high text-on-surface-variant rounded-none">RN: SL</span>
+<a class="font-label text-[11px] text-primary hover:underline" href="#">Assign RN →</a>
+</div>
+</article>
+<!-- Card: Bernice Zielinski -->
+<article class="kanban-card bg-surface-container border border-outline-variant hover:border-primary p-2.5 rounded-none flex flex-col gap-2 transition-colors duration-150" data-payer="Lakeland Care" data-rn="PN" data-search="Bernice Zielinski Lakeland Care 4490551029">
+<div class="flex items-start justify-between gap-2">
+<div class="font-headline font-semibold text-[13px] text-on-surface leading-tight">Bernice Zielinski</div>
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-secondary text-secondary bg-secondary/10 rounded-none shrink-0">Lakeland Care</span>
+</div>
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums">MID 4490551029 · E11.9</div>
+<div class="flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-outline-variant text-on-surface-variant rounded-none">MCO Portal</span>
+<span class="font-label text-[11px] text-on-surface-variant tabular-nums">12.0 hrs/wk</span>
+</div>
+<div class="pt-1.5 border-t border-outline-variant flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 bg-surface-container-high text-on-surface-variant rounded-none">RN: PN</span>
+<a class="font-label text-[11px] text-primary hover:underline" href="#">Run 270/271 →</a>
+</div>
+</article>
+<!-- Card: Raymond Okafor -->
+<article class="kanban-card bg-surface-container border border-outline-variant hover:border-primary p-2.5 rounded-none flex flex-col gap-2 transition-colors duration-150" data-payer="ForwardHealth FFS" data-rn="MK" data-search="Raymond Okafor ForwardHealth FFS 4490619044">
+<div class="flex items-start justify-between gap-2">
+<div class="font-headline font-semibold text-[13px] text-on-surface leading-tight">Raymond Okafor</div>
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-outline text-on-surface-variant bg-surface-container-high rounded-none shrink-0">ForwardHealth FFS</span>
+</div>
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums">MID 4490619044 · J44.9 COPD</div>
+<div class="flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-outline-variant text-on-surface-variant rounded-none">Phone Intake</span>
+<span class="font-label text-[11px] text-on-surface-variant tabular-nums">16.0 hrs/wk</span>
+</div>
+<div class="pt-1.5 border-t border-outline-variant flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 bg-surface-container-high text-on-surface-variant rounded-none">RN: MK</span>
+<a class="font-label text-[11px] text-primary hover:underline" href="#">Verify MID →</a>
+</div>
+</article>
+</div>
+</div>
+<!-- Column 2: ForwardHealth 270/271 (4) -->
+<div class="kanban-col bg-surface-container-low border border-outline-variant rounded-none flex flex-col" data-stage="2">
+<div class="px-3 py-2.5 border-b border-outline-variant bg-surface-container flex items-center justify-between">
+<span class="font-headline font-semibold text-xs text-on-surface tracking-tight">ForwardHealth 270/271</span>
+<span class="font-label text-[11px] px-1.5 py-0.5 bg-surface-container-high border border-outline-variant text-primary tabular-nums rounded-none">4</span>
+</div>
+<div class="p-2 flex flex-col gap-2">
+<!-- Card: Eleanor Jenkins -->
+<article class="kanban-card bg-surface-container border border-outline-variant hover:border-primary p-2.5 rounded-none flex flex-col gap-2 transition-colors duration-150" data-payer="ForwardHealth FFS" data-rn="PN" data-search="Eleanor Jenkins ForwardHealth FFS 4490182731 Cleared">
+<div class="flex items-start justify-between gap-2">
+<div class="font-headline font-semibold text-[13px] text-on-surface leading-tight">Eleanor Jenkins</div>
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-outline text-on-surface-variant bg-surface-container-high rounded-none shrink-0">ForwardHealth FFS</span>
+</div>
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums">MID 4490182731 · T1019</div>
+<div class="flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-secondary text-secondary bg-secondary/10 rounded-none">Cleared</span>
+<span class="font-label text-[11px] text-on-surface-variant tabular-nums">22.0 hrs/wk</span>
+</div>
+<div class="pt-1.5 border-t border-outline-variant flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 bg-surface-container-high text-on-surface-variant rounded-none">RN: PN</span>
+<a class="font-label text-[11px] text-primary hover:underline" href="#">Schedule RN →</a>
+</div>
+</article>
+<!-- Card: Clarence Mueller -->
+<article class="kanban-card bg-surface-container border border-outline-variant hover:border-primary p-2.5 rounded-none flex flex-col gap-2 transition-colors duration-150" data-payer="ForwardHealth FFS" data-rn="SL" data-search="Clarence Mueller ForwardHealth FFS 4490723410">
+<div class="flex items-start justify-between gap-2">
+<div class="font-headline font-semibold text-[13px] text-on-surface leading-tight">Clarence Mueller</div>
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-outline text-on-surface-variant bg-surface-container-high rounded-none shrink-0">ForwardHealth FFS</span>
+</div>
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums">MID 4490723410 · I63.9</div>
+<div class="flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-primary text-primary bg-primary/10 rounded-none">271 Queued</span>
+<span class="font-label text-[11px] text-on-surface-variant tabular-nums">24.0 hrs/wk</span>
+</div>
+<div class="pt-1.5 border-t border-outline-variant flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 bg-surface-container-high text-on-surface-variant rounded-none">RN: SL</span>
+<a class="font-label text-[11px] text-primary hover:underline" href="#">Check 271 →</a>
+</div>
+</article>
+<!-- Card: Dorothy Vang -->
+<article class="kanban-card bg-surface-container border border-outline-variant hover:border-primary p-2.5 rounded-none flex flex-col gap-2 transition-colors duration-150" data-payer="Inclusa" data-rn="MK" data-search="Dorothy Vang Inclusa 4490811205">
+<div class="flex items-start justify-between gap-2">
+<div class="font-headline font-semibold text-[13px] text-on-surface leading-tight">Dorothy Vang</div>
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-primary text-primary bg-primary/10 rounded-none shrink-0">Inclusa</span>
+</div>
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums">MID 4490811205 · M81.0</div>
+<div class="flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-secondary text-secondary bg-secondary/10 rounded-none">Eligible · T1019</span>
+<span class="font-label text-[11px] text-on-surface-variant tabular-nums">15.0 hrs/wk</span>
+</div>
+<div class="pt-1.5 border-t border-outline-variant flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 bg-surface-container-high text-on-surface-variant rounded-none">RN: MK</span>
+<a class="font-label text-[11px] text-primary hover:underline" href="#">Schedule RN →</a>
+</div>
+</article>
+<!-- Card: Vernon Schultz -->
+<article class="kanban-card bg-surface-container border border-outline-variant hover:border-primary p-2.5 rounded-none flex flex-col gap-2 transition-colors duration-150" data-payer="My Choice WI" data-rn="PN" data-search="Vernon Schultz My Choice WI 4490934128">
+<div class="flex items-start justify-between gap-2">
+<div class="font-headline font-semibold text-[13px] text-on-surface leading-tight">Vernon Schultz</div>
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-tertiary text-tertiary bg-tertiary/10 rounded-none shrink-0">My Choice WI</span>
+</div>
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums">MID 4490934128 · N18.4</div>
+<div class="flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-primary text-primary bg-primary/10 rounded-none">271 Pending</span>
+<span class="font-label text-[11px] text-on-surface-variant tabular-nums">19.5 hrs/wk</span>
+</div>
+<div class="pt-1.5 border-t border-outline-variant flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 bg-surface-container-high text-on-surface-variant rounded-none">RN: PN</span>
+<a class="font-label text-[11px] text-primary hover:underline" href="#">Retry 270 →</a>
+</div>
+</article>
+</div>
+</div>
+<!-- Column 3: Initial RN Assessment (4) -->
+<div class="kanban-col bg-surface-container-low border border-outline-variant rounded-none flex flex-col" data-stage="3">
+<div class="px-3 py-2.5 border-b border-outline-variant bg-surface-container flex items-center justify-between">
+<span class="font-headline font-semibold text-xs text-on-surface tracking-tight">Initial RN Assessment</span>
+<span class="font-label text-[11px] px-1.5 py-0.5 bg-surface-container-high border border-outline-variant text-primary tabular-nums rounded-none">4</span>
+</div>
+<div class="p-2 flex flex-col gap-2">
+<!-- Card: Shirley Lewandowski -->
+<article class="kanban-card bg-surface-container border border-outline-variant hover:border-primary p-2.5 rounded-none flex flex-col gap-2 transition-colors duration-150" data-payer="ForwardHealth FFS" data-rn="PN" data-search="Shirley Lewandowski ForwardHealth FFS 4490148820">
+<div class="flex items-start justify-between gap-2">
+<div class="font-headline font-semibold text-[13px] text-on-surface leading-tight">Shirley Lewandowski</div>
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-outline text-on-surface-variant bg-surface-container-high rounded-none shrink-0">ForwardHealth FFS</span>
+</div>
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums">MID 4490148820 · G35 MS</div>
+<div class="flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-primary text-primary bg-primary/10 rounded-none">Home Visit 10:30</span>
+<span class="font-label text-[11px] text-on-surface-variant tabular-nums">28.0 hrs/wk</span>
+</div>
+<div class="pt-1.5 border-t border-outline-variant flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 bg-surface-container-high text-on-surface-variant rounded-none">RN: PN</span>
+<a class="font-label text-[11px] text-primary hover:underline" href="#">Open PCST →</a>
+</div>
+</article>
+<!-- Card: Kenneth Krueger -->
+<article class="kanban-card bg-surface-container border border-outline-variant hover:border-primary p-2.5 rounded-none flex flex-col gap-2 transition-colors duration-150" data-payer="Lakeland Care" data-rn="MK" data-search="Kenneth Krueger Lakeland Care 4490339104">
+<div class="flex items-start justify-between gap-2">
+<div class="font-headline font-semibold text-[13px] text-on-surface leading-tight">Kenneth Krueger</div>
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-secondary text-secondary bg-secondary/10 rounded-none shrink-0">Lakeland Care</span>
+</div>
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums">MID 4490339104 · I25.10</div>
+<div class="flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-outline-variant text-on-surface-variant rounded-none">ADL Scoring</span>
+<span class="font-label text-[11px] text-on-surface-variant tabular-nums">17.5 hrs/wk</span>
+</div>
+<div class="pt-1.5 border-t border-outline-variant flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 bg-surface-container-high text-on-surface-variant rounded-none">RN: MK</span>
+<a class="font-label text-[11px] text-primary hover:underline" href="#">Complete POC →</a>
+</div>
+</article>
+<!-- Card: Beatrice Olson -->
+<article class="kanban-card bg-surface-container border border-outline-variant hover:border-primary p-2.5 rounded-none flex flex-col gap-2 transition-colors duration-150" data-payer="Inclusa" data-rn="SL" data-search="Beatrice Olson Inclusa 4490482199">
+<div class="flex items-start justify-between gap-2">
+<div class="font-headline font-semibold text-[13px] text-on-surface leading-tight">Beatrice Olson</div>
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-primary text-primary bg-primary/10 rounded-none shrink-0">Inclusa</span>
+</div>
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums">MID 4490482199 · F03.90</div>
+<div class="flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-outline-variant text-on-surface-variant rounded-none">RN Drafted</span>
+<span class="font-label text-[11px] text-on-surface-variant tabular-nums">20.0 hrs/wk</span>
+</div>
+<div class="pt-1.5 border-t border-outline-variant flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 bg-surface-container-high text-on-surface-variant rounded-none">RN: SL</span>
+<a class="font-label text-[11px] text-primary hover:underline" href="#">Sign POC →</a>
+</div>
+</article>
+<!-- Card: Gerald Piotrowski -->
+<article class="kanban-card bg-surface-container border border-outline-variant hover:border-primary p-2.5 rounded-none flex flex-col gap-2 transition-colors duration-150" data-payer="My Choice WI" data-rn="PN" data-search="Gerald Piotrowski My Choice WI 4490591022">
+<div class="flex items-start justify-between gap-2">
+<div class="font-headline font-semibold text-[13px] text-on-surface leading-tight">Gerald Piotrowski</div>
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-tertiary text-tertiary bg-tertiary/10 rounded-none shrink-0">My Choice WI</span>
+</div>
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums">MID 4490591022 · M54.5</div>
+<div class="flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-outline-variant text-on-surface-variant rounded-none">Scheduled Thu</span>
+<span class="font-label text-[11px] text-on-surface-variant tabular-nums">14.0 hrs/wk</span>
+</div>
+<div class="pt-1.5 border-t border-outline-variant flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 bg-surface-container-high text-on-surface-variant rounded-none">RN: PN</span>
+<a class="font-label text-[11px] text-primary hover:underline" href="#">View Intake →</a>
+</div>
+</article>
+</div>
+</div>
+<!-- Column 4: 30d MD F2F & ROI (5) -->
+<div class="kanban-col bg-surface-container-low border border-outline-variant rounded-none flex flex-col" data-stage="4">
+<div class="px-3 py-2.5 border-b border-outline-variant bg-surface-container flex items-center justify-between">
+<span class="font-headline font-semibold text-xs text-on-surface tracking-tight">30d MD F2F &amp; ROI</span>
+<span class="font-label text-[11px] px-1.5 py-0.5 bg-surface-container-high border border-outline-variant text-error tabular-nums rounded-none">5</span>
+</div>
+<div class="p-2 flex flex-col gap-2">
+<!-- Card: Arthur Kowalski -->
+<article class="kanban-card bg-surface-container border border-error hover:border-primary p-2.5 rounded-none flex flex-col gap-2 transition-colors duration-150" data-payer="ForwardHealth FFS" data-rn="PN" data-search="Arthur Kowalski 4490112940 G20 Parkinson 27.5 110 u Day 59/60">
+<div class="flex items-start justify-between gap-2">
+<div class="font-headline font-semibold text-[13px] text-on-surface leading-tight">Arthur Kowalski</div>
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-outline text-on-surface-variant bg-surface-container-high rounded-none shrink-0">ForwardHealth FFS</span>
+</div>
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums">MID 4490112940 · G20 Parkinson's</div>
+<div class="flex items-center justify-between gap-1">
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-error text-error bg-error-container/30 tabular-nums rounded-none">Day 59/60 AMBER</span>
+<span class="font-label text-[11px] text-on-surface tabular-nums">27.5 hrs/wk · 110 u</span>
+</div>
+<div class="pt-1.5 border-t border-outline-variant flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 bg-surface-container-high text-on-surface-variant rounded-none">RN: PN</span>
+<a class="font-label text-[11px] text-error hover:underline" href="#">Escalate MD Fax →</a>
+</div>
+</article>
+<!-- Card: Evelyn Brooks -->
+<article class="kanban-card bg-surface-container border border-outline-variant hover:border-primary p-2.5 rounded-none flex flex-col gap-2 transition-colors duration-150" data-payer="My Choice WI" data-rn="SL" data-search="Evelyn Brooks My Choice WI F2F due in 6d 4490291044">
+<div class="flex items-start justify-between gap-2">
+<div class="font-headline font-semibold text-[13px] text-on-surface leading-tight">Evelyn Brooks</div>
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-tertiary text-tertiary bg-tertiary/10 rounded-none shrink-0">My Choice WI</span>
+</div>
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums">MID 4490291044 · I10 HTN</div>
+<div class="flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-error text-error bg-error-container/20 tabular-nums rounded-none">F2F due in 6d</span>
+<span class="font-label text-[11px] text-on-surface-variant tabular-nums">16.5 hrs/wk</span>
+</div>
+<div class="pt-1.5 border-t border-outline-variant flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 bg-surface-container-high text-on-surface-variant rounded-none">RN: SL</span>
+<a class="font-label text-[11px] text-primary hover:underline" href="#">Resend ROI →</a>
+</div>
+</article>
+<!-- Card: Donald Kaczmarek -->
+<article class="kanban-card bg-surface-container border border-outline-variant hover:border-primary p-2.5 rounded-none flex flex-col gap-2 transition-colors duration-150" data-payer="Inclusa" data-rn="MK" data-search="Donald Kaczmarek Inclusa 4490661209">
+<div class="flex items-start justify-between gap-2">
+<div class="font-headline font-semibold text-[13px] text-on-surface leading-tight">Donald Kaczmarek</div>
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-primary text-primary bg-primary/10 rounded-none shrink-0">Inclusa</span>
+</div>
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums">MID 4490661209 · E11.65</div>
+<div class="flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-outline-variant text-on-surface-variant tabular-nums rounded-none">F2F due in 14d</span>
+<span class="font-label text-[11px] text-on-surface-variant tabular-nums">18.0 hrs/wk</span>
+</div>
+<div class="pt-1.5 border-t border-outline-variant flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 bg-surface-container-high text-on-surface-variant rounded-none">RN: MK</span>
+<a class="font-label text-[11px] text-primary hover:underline" href="#">Track Fax →</a>
+</div>
+</article>
+<!-- Card: Marian Sobczak -->
+<article class="kanban-card bg-surface-container border border-outline-variant hover:border-primary p-2.5 rounded-none flex flex-col gap-2 transition-colors duration-150" data-payer="Lakeland Care" data-rn="PN" data-search="Marian Sobczak Lakeland Care 4490774102">
+<div class="flex items-start justify-between gap-2">
+<div class="font-headline font-semibold text-[13px] text-on-surface leading-tight">Marian Sobczak</div>
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-secondary text-secondary bg-secondary/10 rounded-none shrink-0">Lakeland Care</span>
+</div>
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums">MID 4490774102 · M16.11</div>
+<div class="flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-outline-variant text-on-surface-variant tabular-nums rounded-none">ROI Signed</span>
+<span class="font-label text-[11px] text-on-surface-variant tabular-nums">13.5 hrs/wk</span>
+</div>
+<div class="pt-1.5 border-t border-outline-variant flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 bg-surface-container-high text-on-surface-variant rounded-none">RN: PN</span>
+<a class="font-label text-[11px] text-primary hover:underline" href="#">Attach MD Order →</a>
+</div>
+</article>
+<!-- Card: Eugene Halvorsen -->
+<article class="kanban-card bg-surface-container border border-outline-variant hover:border-primary p-2.5 rounded-none flex flex-col gap-2 transition-colors duration-150" data-payer="ForwardHealth FFS" data-rn="SL" data-search="Eugene Halvorsen ForwardHealth FFS 4490882311">
+<div class="flex items-start justify-between gap-2">
+<div class="font-headline font-semibold text-[13px] text-on-surface leading-tight">Eugene Halvorsen</div>
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-outline text-on-surface-variant bg-surface-container-high rounded-none shrink-0">ForwardHealth FFS</span>
+</div>
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums">MID 4490882311 · G47.33</div>
+<div class="flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-outline-variant text-on-surface-variant tabular-nums rounded-none">F2F due in 19d</span>
+<span class="font-label text-[11px] text-on-surface-variant tabular-nums">20.0 hrs/wk</span>
+</div>
+<div class="pt-1.5 border-t border-outline-variant flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 bg-surface-container-high text-on-surface-variant rounded-none">RN: SL</span>
+<a class="font-label text-[11px] text-primary hover:underline" href="#">Log MD Call →</a>
+</div>
+</article>
+</div>
+</div>
+<!-- Column 5: PA Compilation (3) -->
+<div class="kanban-col bg-surface-container-low border border-outline-variant rounded-none flex flex-col" data-stage="5">
+<div class="px-3 py-2.5 border-b border-outline-variant bg-surface-container flex items-center justify-between">
+<span class="font-headline font-semibold text-xs text-on-surface tracking-tight">PA Compilation</span>
+<span class="font-label text-[11px] px-1.5 py-0.5 bg-surface-container-high border border-outline-variant text-primary tabular-nums rounded-none">3</span>
+</div>
+<div class="p-2 flex flex-col gap-2">
+<!-- Card: Lorraine Jankowski -->
+<article class="kanban-card bg-surface-container border border-outline-variant hover:border-primary p-2.5 rounded-none flex flex-col gap-2 transition-colors duration-150" data-payer="ForwardHealth FFS" data-rn="PN" data-search="Lorraine Jankowski ForwardHealth FFS 4490195521">
+<div class="flex items-start justify-between gap-2">
+<div class="font-headline font-semibold text-[13px] text-on-surface leading-tight">Lorraine Jankowski</div>
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-outline text-on-surface-variant bg-surface-container-high rounded-none shrink-0">ForwardHealth FFS</span>
+</div>
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums">MID 4490195521 · T1019</div>
+<div class="flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-primary text-primary bg-primary/10 rounded-none">PA-RF Ready</span>
+<span class="font-label text-[11px] text-on-surface-variant tabular-nums">25.0 hrs/wk</span>
+</div>
+<div class="pt-1.5 border-t border-outline-variant flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 bg-surface-container-high text-on-surface-variant rounded-none">RN: PN</span>
+<a class="font-label text-[11px] text-primary hover:underline" href="#">Submit 278 →</a>
+</div>
+</article>
+<!-- Card: Melvin Zimmerman -->
+<article class="kanban-card bg-surface-container border border-outline-variant hover:border-primary p-2.5 rounded-none flex flex-col gap-2 transition-colors duration-150" data-payer="Inclusa" data-rn="MK" data-search="Melvin Zimmerman Inclusa 4490301188">
+<div class="flex items-start justify-between gap-2">
+<div class="font-headline font-semibold text-[13px] text-on-surface leading-tight">Melvin Zimmerman</div>
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-primary text-primary bg-primary/10 rounded-none shrink-0">Inclusa</span>
+</div>
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums">MID 4490301188 · I48.91</div>
+<div class="flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-outline-variant text-on-surface-variant rounded-none">DHS 105.17 QA</span>
+<span class="font-label text-[11px] text-on-surface-variant tabular-nums">19.0 hrs/wk</span>
+</div>
+<div class="pt-1.5 border-t border-outline-variant flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 bg-surface-container-high text-on-surface-variant rounded-none">RN: MK</span>
+<a class="font-label text-[11px] text-primary hover:underline" href="#">Review Packet →</a>
+</div>
+</article>
+<!-- Card: Pauline Wachowiak -->
+<article class="kanban-card bg-surface-container border border-outline-variant hover:border-primary p-2.5 rounded-none flex flex-col gap-2 transition-colors duration-150" data-payer="My Choice WI" data-rn="SL" data-search="Pauline Wachowiak My Choice WI 4490449012">
+<div class="flex items-start justify-between gap-2">
+<div class="font-headline font-semibold text-[13px] text-on-surface leading-tight">Pauline Wachowiak</div>
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-tertiary text-tertiary bg-tertiary/10 rounded-none shrink-0">My Choice WI</span>
+</div>
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums">MID 4490449012 · M19.90</div>
+<div class="flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-outline-variant text-on-surface-variant rounded-none">Ed25519 Pending</span>
+<span class="font-label text-[11px] text-on-surface-variant tabular-nums">15.5 hrs/wk</span>
+</div>
+<div class="pt-1.5 border-t border-outline-variant flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 bg-surface-container-high text-on-surface-variant rounded-none">RN: SL</span>
+<a class="font-label text-[11px] text-primary hover:underline" href="#">Sign &amp; Send →</a>
+</div>
+</article>
+</div>
+</div>
+<!-- Column 6: PA Approved & Launched (3) -->
+<div class="kanban-col bg-surface-container-low border border-outline-variant rounded-none flex flex-col" data-stage="6">
+<div class="px-3 py-2.5 border-b border-outline-variant bg-surface-container flex items-center justify-between">
+<span class="font-headline font-semibold text-xs text-on-surface tracking-tight">PA Approved &amp; Launched</span>
+<span class="font-label text-[11px] px-1.5 py-0.5 bg-surface-container-high border border-outline-variant text-secondary tabular-nums rounded-none">3</span>
+</div>
+<div class="p-2 flex flex-col gap-2">
+<!-- Card: Walter Novak -->
+<article class="kanban-card bg-surface-container border border-outline-variant hover:border-secondary p-2.5 rounded-none flex flex-col gap-2 transition-colors duration-150" data-payer="Lakeland Care" data-rn="PN" data-search="Walter Novak Lakeland Care PA Approved SMS sent 4490104481">
+<div class="flex items-start justify-between gap-2">
+<div class="font-headline font-semibold text-[13px] text-on-surface leading-tight">Walter Novak</div>
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-secondary text-secondary bg-secondary/10 rounded-none shrink-0">Lakeland Care</span>
+</div>
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums">MID 4490104481 · PA #994120</div>
+<div class="flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-secondary text-secondary bg-secondary/10 rounded-none">PA Approved SMS sent</span>
+<span class="font-label text-[11px] text-on-surface-variant tabular-nums">22.5 hrs/wk</span>
+</div>
+<div class="pt-1.5 border-t border-outline-variant flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 bg-surface-container-high text-on-surface-variant rounded-none">RN: PN</span>
+<a class="font-label text-[11px] text-secondary hover:underline" href="#">Open EVV →</a>
+</div>
+</article>
+<!-- Card: Franceska Zielke -->
+<article class="kanban-card bg-surface-container border border-outline-variant hover:border-secondary p-2.5 rounded-none flex flex-col gap-2 transition-colors duration-150" data-payer="ForwardHealth FFS" data-rn="MK" data-search="Franceska Zielke ForwardHealth FFS 4490229100">
+<div class="flex items-start justify-between gap-2">
+<div class="font-headline font-semibold text-[13px] text-on-surface leading-tight">Franceska Zielke</div>
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-outline text-on-surface-variant bg-surface-container-high rounded-none shrink-0">ForwardHealth FFS</span>
+</div>
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums">MID 4490229100 · PA #994088</div>
+<div class="flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-secondary text-secondary bg-secondary/10 rounded-none">EVV Active</span>
+<span class="font-label text-[11px] text-on-surface-variant tabular-nums">26.0 hrs/wk</span>
+</div>
+<div class="pt-1.5 border-t border-outline-variant flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 bg-surface-container-high text-on-surface-variant rounded-none">RN: MK</span>
+<a class="font-label text-[11px] text-secondary hover:underline" href="#">View Roster →</a>
+</div>
+</article>
+<!-- Card: Jerome Bielinski -->
+<article class="kanban-card bg-surface-container border border-outline-variant hover:border-secondary p-2.5 rounded-none flex flex-col gap-2 transition-colors duration-150" data-payer="Inclusa" data-rn="SL" data-search="Jerome Bielinski Inclusa 4490381920">
+<div class="flex items-start justify-between gap-2">
+<div class="font-headline font-semibold text-[13px] text-on-surface leading-tight">Jerome Bielinski</div>
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-primary text-primary bg-primary/10 rounded-none shrink-0">Inclusa</span>
+</div>
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums">MID 4490381920 · PA #994051</div>
+<div class="flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 border border-secondary text-secondary bg-secondary/10 rounded-none">Caregiver Assigned</span>
+<span class="font-label text-[11px] text-on-surface-variant tabular-nums">18.5 hrs/wk</span>
+</div>
+<div class="pt-1.5 border-t border-outline-variant flex items-center justify-between">
+<span class="font-label text-[10px] px-1.5 py-0.5 bg-surface-container-high text-on-surface-variant rounded-none">RN: SL</span>
+<a class="font-label text-[11px] text-secondary hover:underline" href="#">Open EVV →</a>
+</div>
+</article>
+</div>
+</div>
+</div>
+</section>
+</div>
+</main>
+<script>
+    (function () {
+      const payerFilter = document.getElementById('filter-payer');
+      const rnFilter = document.getElementById('filter-rn');
+      const stageFilter = document.getElementById('filter-stage');
+      const searchInput = document.getElementById('search-input');
+      const columns = document.querySelectorAll('.kanban-col');
+      const cards = document.querySelectorAll('.kanban-card');
+
+      function applyFilters() {
+        const payer = payerFilter.value;
+        const rn = rnFilter.value;
+        const stage = stageFilter.value;
+        const query = searchInput.value.trim().toLowerCase();
+
+        columns.forEach((col) => {
+          const colStage = col.getAttribute('data-stage');
+          if (stage === 'ALL' || stage === colStage) {
+            col.style.display = 'flex';
+          } else {
+            col.style.display = 'none';
+          }
+        });
+
+        cards.forEach((card) => {
+          const cardPayer = card.getAttribute('data-payer');
+          const cardRn = card.getAttribute('data-rn');
+          const cardSearch = (card.getAttribute('data-search') || '').toLowerCase();
+
+          const matchPayer = payer === 'ALL' || cardPayer === payer;
+          const matchRn = rn === 'ALL' || cardRn === rn;
+          const matchQuery = !query || cardSearch.includes(query);
+
+          card.style.display = (matchPayer && matchRn && matchQuery) ? 'flex' : 'none';
+        });
+      }
+
+      payerFilter.addEventListener('change', applyFilters);
+      rnFilter.addEventListener('change', applyFilters);
+      stageFilter.addEventListener('change', applyFilters);
+      searchInput.addEventListener('input', applyFilters);
+    })();
+  </script>
+  <script type="module" src="../../runtime/mongo-bridge.js"></script>
+</body></html>

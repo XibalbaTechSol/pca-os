@@ -1,0 +1,952 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Personal Care Agency OS — Clinical Obsidian UI Gallery (Stitch)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23080B0F' stroke='%2338BDF8' stroke-width='2'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='14' font-weight='700' fill='%2338BDF8' text-anchor='middle'%3ERX%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #080B0F;
+      --chrome: #0D1117;
+      --surface: #121821;
+      --hover: #161E29;
+      --border: #1E293B;
+      --primary: #38BDF8;
+      --teal: #14B8A6;
+      --emerald: #10B981;
+      --amber: #F59E0B;
+      --crimson: #EF4444;
+      --text: #F1F5F9;
+      --text-sec: #94A3B8;
+      --text-muted: #64748B;
+      --radius: 0px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      border-radius: var(--radius);
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      background: var(--canvas);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 13px;
+      line-height: 1.4;
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    /* Left Navigation Rail */
+    .rail {
+      width: 268px;
+      flex: 0 0 268px;
+      background: var(--chrome);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .rail-brand {
+      height: 56px;
+      padding: 0 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 26px;
+      height: 26px;
+      background: var(--surface);
+      border: 1px solid var(--primary);
+      display: grid;
+      place-items: center;
+      color: var(--primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text);
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .rail-search {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .rail-search input {
+      width: 100%;
+      height: 30px;
+      padding: 0 8px;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      outline: none;
+    }
+
+    .rail-search input:focus {
+      border-color: var(--primary);
+    }
+
+    .rail-search input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .rail-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px 0 12px;
+    }
+
+    .rail-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .rail-scroll::-webkit-scrollbar-track {
+      background: var(--chrome);
+    }
+    .rail-scroll::-webkit-scrollbar-thumb {
+      background: var(--border);
+    }
+
+    .cat-group {
+      margin-bottom: 4px;
+    }
+
+    .cat-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px 5px;
+      background: transparent;
+      border: 0;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .cat-header:hover {
+      color: var(--text-sec);
+    }
+
+    .cat-count {
+      border: 1px solid var(--border);
+      padding: 0 4px;
+      font-size: 9px;
+      color: var(--text-sec);
+    }
+
+    .cat-items {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cat-group.collapsed .cat-items {
+      display: none;
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 12px 6px 14px;
+      background: transparent;
+      border: 0;
+      border-left: 2px solid transparent;
+      color: var(--text-sec);
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.1s ease, color 0.1s ease;
+    }
+
+    .nav-item:hover {
+      background: var(--hover);
+      color: var(--text);
+    }
+
+    .nav-item.active {
+      background: var(--hover);
+      border-left-color: var(--primary);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .nav-item-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .nav-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      font-weight: 500;
+      padding: 1px 4px;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      flex-shrink: 0;
+      text-transform: uppercase;
+    }
+
+    .nav-item.active .nav-badge {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .nav-badge.wf {
+      border-color: rgba(20, 184, 166, 0.4);
+      color: var(--teal);
+    }
+
+    .rail-footer {
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+      background: var(--chrome);
+    }
+
+    .user-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .user-avatar {
+      width: 28px;
+      height: 28px;
+      background: var(--surface);
+      border: 1px solid var(--teal);
+      color: var(--teal);
+      display: grid;
+      place-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .user-name {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .user-role {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      color: var(--text-muted);
+    }
+
+    /* Main Stage */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .topbar {
+      height: 56px;
+      background: var(--chrome);
+      border-bottom: 1px solid var(--border);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .top-kind {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 6px;
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .top-kind.workflow {
+      border-color: var(--teal);
+      color: var(--teal);
+    }
+
+    .top-titles {
+      min-width: 0;
+    }
+
+    .top-title {
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      background: var(--canvas);
+    }
+
+    .seg-btn {
+      height: 30px;
+      padding: 0 10px;
+      background: transparent;
+      border: 0;
+      border-right: 1px solid var(--border);
+      color: var(--text-sec);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .seg-btn:last-child {
+      border-right: 0;
+    }
+
+    .seg-btn:hover {
+      background: var(--hover);
+      color: var(--text);
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: inset 0 -2px 0 var(--primary);
+    }
+
+    .btn {
+      height: 30px;
+      padding: 0 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-status {
+      border-color: rgba(16, 185, 129, 0.5);
+      color: var(--emerald);
+      cursor: default;
+    }
+
+    .btn-status:hover {
+      border-color: rgba(16, 185, 129, 0.5);
+      color: var(--emerald);
+    }
+
+    /* Viewport */
+    .stage {
+      flex: 1;
+      background: var(--canvas);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .frame-wrap {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      overflow: auto;
+    }
+
+    iframe#previewFrame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: var(--canvas);
+      display: block;
+    }
+
+    #previewImgWrap {
+      display: none;
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      padding: 16px;
+      background: var(--canvas);
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    #previewImg {
+      max-width: 100%;
+      height: auto;
+      border: 1px solid var(--border);
+      display: block;
+    }
+
+    /* Grid View */
+    #gridView {
+      display: none;
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px;
+      background: var(--canvas);
+    }
+
+    .grid-section-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--primary);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+      margin: 0 0 12px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .grid-section-title.wf {
+      color: var(--teal);
+      margin-top: 24px;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 12px;
+    }
+
+    .screen-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: border-color 0.12s ease;
+    }
+
+    .screen-card:hover {
+      border-color: var(--primary);
+    }
+
+    .screen-card img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      object-position: top center;
+      border-bottom: 1px solid var(--border);
+      display: block;
+      background: var(--canvas);
+    }
+
+    .card-meta {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .card-meta-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .card-sub {
+      font-size: 11.5px;
+      color: var(--text-sec);
+    }
+
+    .card-slug {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .statusbar {
+      height: 28px;
+      background: var(--chrome);
+      border-top: 1px solid var(--border);
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .statusbar a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .statusbar a:hover {
+      text-decoration: underline;
+    }
+
+    .k {
+      color: var(--text-sec);
+      border: 1px solid var(--border);
+      padding: 0 4px;
+      margin: 0 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="rail">
+      <div class="rail-brand">
+        <div class="brand-mark">RX</div>
+        <div>
+          <div class="brand-title">Personal Care Agency OS</div>
+          <div class="brand-sub">STITCH · CLINICAL OBSIDIAN</div>
+        </div>
+      </div>
+
+      <div class="rail-search">
+        <input id="searchInput" type="text" placeholder="Filter 35 screens..." autocomplete="off" />
+      </div>
+
+      <div class="rail-scroll" id="navTree"></div>
+
+      <div class="rail-footer">
+        <div class="user-box">
+          <div class="user-avatar">PN</div>
+          <div style="min-width:0">
+            <div class="user-name">Patricia Nolan, RN</div>
+            <div class="user-role">WI-PCA-44910 · :7001</div>
+          </div>
+        </div>
+        <button class="btn" id="btnAllGrid" title="Gallery overview of all 35 screens">Grid</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="top-left">
+          <span class="top-kind" id="topKind">NAV PAGE</span>
+          <div class="top-titles">
+            <div class="top-title" id="topTitle">Loading...</div>
+            <div class="top-sub" id="topSub"></div>
+          </div>
+        </div>
+
+        <div class="top-right">
+          <div class="seg-group" role="group" aria-label="View mode">
+            <button class="seg-btn active" data-mode="html">Live HTML</button>
+            <button class="seg-btn" data-mode="png">Screenshot</button>
+            <button class="seg-btn" data-mode="grid">All 35</button>
+          </div>
+          <button class="btn" id="btnPrev" title="Previous (ArrowUp)">Prev</button>
+          <button class="btn" id="btnNext" title="Next (ArrowDown)">Next</button>
+          <a class="btn" id="btnOpenRaw" href="#" target="_blank" rel="noopener">Open Fullscreen ↗</a>
+          <button type="button" class="btn btn-status" id="mongoBadge" title="Click to refresh MongoDB connection telemetry" style="cursor:pointer">MONGODB · CONNECTING</button>
+        </div>
+      </header>
+
+      <section class="stage">
+        <div class="frame-wrap" id="htmlWrap">
+          <iframe id="previewFrame" title="Stitch Screen Preview"></iframe>
+        </div>
+        <div id="previewImgWrap">
+          <img id="previewImg" alt="Stitch Screen Screenshot" />
+        </div>
+        <div id="gridView"></div>
+      </section>
+
+      <footer class="statusbar">
+        <span id="statusLeft">25 Nav Bar Pages + 10 Dedicated Workflows · Sharp 0px–2px Geometry</span>
+        <span>
+          <span class="k">↑</span><span class="k">↓</span> Navigate ·
+          <a id="stitchLink" href="https://stitch.withgoogle.com/projects/3113191548718958868" target="_blank" rel="noopener">Open in Stitch ↗</a>
+        </span>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    const BASE = location.pathname.includes("/stitch-clinical-dark") ? "." : "/stitch-clinical-dark";
+    let manifest = null;
+    let mongoStatus = null;
+    let currentIndex = 0;
+    let viewMode = "html"; // "html" | "png" | "grid"
+    let searchTerm = "";
+
+    const CAT_ORDER = [
+      "Clinical & Care",
+      "Communications",
+      "Operations & Compliance",
+      "Dedicated Workflows"
+    ];
+
+    async function refreshMongoStatus() {
+      const badge = document.getElementById("mongoBadge");
+      try {
+        const res = await fetch("/api/system/mongo-status");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        mongoStatus = await res.json();
+        if (badge) {
+          badge.textContent = mongoStatus.ok
+            ? `MONGO ${mongoStatus.target.toUpperCase()} · ${mongoStatus.total_documents} DOCS`
+            : "MONGO OFFLINE";
+          badge.style.borderColor = mongoStatus.ok ? "rgba(16, 185, 129, 0.55)" : "rgba(239, 68, 68, 0.65)";
+          badge.style.color = mongoStatus.ok ? "var(--emerald)" : "var(--crimson)";
+        }
+        updateStatusBar();
+      } catch {
+        mongoStatus = null;
+        if (badge) {
+          badge.textContent = "API OFFLINE · STATIC";
+          badge.style.borderColor = "rgba(245, 158, 11, 0.55)";
+          badge.style.color = "var(--amber)";
+        }
+      }
+    }
+
+    function updateStatusBar() {
+      const s = manifest?.screens?.[currentIndex];
+      if (!s) return;
+      const col = s.primaryCollection || s.collection || s.mongo_collection || "";
+      const colCount = (mongoStatus?.counts && col) ? mongoStatus.counts[col] : null;
+      const countText = colCount != null ? ` · ${col}: ${colCount} docs` : (col ? ` · ${col}` : "");
+      document.getElementById("statusLeft").textContent =
+        `[${currentIndex + 1}/${manifest.screens.length}] ${s.slug}${countText} · ${s.width || 2560}×${s.height || 2048}`;
+    }
+
+    async function boot() {
+      try {
+        const apiRes = await fetch("/api/system/ui-screens");
+        if (!apiRes.ok) throw new Error("API unavailable");
+        const apiData = await apiRes.json();
+        if (!apiData.screens?.length) throw new Error("Empty ui_screens");
+        manifest = {
+          projectUrl: "https://stitch.withgoogle.com/projects/3113191548718958868",
+          screens: apiData.screens.map(s => ({
+            ...s,
+            moduleId: s.moduleId || s.module_id,
+            screenId: s.screenId || s.screen_id,
+            primaryCollection: s.primaryCollection || s.collection || s.mongo_collection,
+            collection: s.primaryCollection || s.collection || s.mongo_collection,
+            width: s.width || 2560,
+            height: s.height || 2048,
+          })),
+        };
+      } catch {
+        const res = await fetch(`${BASE}/manifest.json`);
+        manifest = await res.json();
+      }
+      document.getElementById("stitchLink").href = manifest.projectUrl;
+
+      const params = new URLSearchParams(location.search);
+      const slug = params.get("screen");
+      const mode = params.get("mode");
+      if (mode === "html" || mode === "png" || mode === "grid") viewMode = mode;
+      if (slug) {
+        const idx = manifest.screens.findIndex(s => s.slug === slug);
+        if (idx >= 0) currentIndex = idx;
+      }
+
+      renderNav();
+      renderGrid();
+      applyMode();
+      showScreen(currentIndex, false);
+      refreshMongoStatus();
+    }
+
+    function filteredScreens() {
+      if (!searchTerm) return manifest.screens;
+      const q = searchTerm.toLowerCase();
+      return manifest.screens.filter(s =>
+        s.title.toLowerCase().includes(q) ||
+        s.slug.toLowerCase().includes(q) ||
+        s.subtitle.toLowerCase().includes(q) ||
+        s.category.toLowerCase().includes(q)
+      );
+    }
+
+    function renderNav() {
+      const host = document.getElementById("navTree");
+      const items = filteredScreens();
+      const currentSlug = manifest.screens[currentIndex]?.slug;
+      let html = "";
+
+      for (const cat of CAT_ORDER) {
+        const list = items.filter(s => s.category === cat);
+        if (!list.length) continue;
+        html += `<div class="cat-group">
+          <button type="button" class="cat-header" data-cat="${cat}">
+            <span>${cat}</span>
+            <span class="cat-count">${list.length}</span>
+          </button>
+          <div class="cat-items">
+            ${list.map(s => {
+              const globalIdx = manifest.screens.indexOf(s);
+              const active = s.slug === currentSlug ? "active" : "";
+              const badgeCls = s.kind === "workflow" ? "nav-badge wf" : "nav-badge";
+              return `<button type="button" class="nav-item ${active}" data-idx="${globalIdx}" title="${s.subtitle}">
+                <span class="nav-item-label">${s.title}</span>
+                <span class="${badgeCls}">${s.badge}</span>
+              </button>`;
+            }).join("")}
+          </div>
+        </div>`;
+      }
+
+      host.innerHTML = html || `<div style="padding:16px;color:var(--text-muted);font-family:'JetBrains Mono',monospace;font-size:11px">No matching screens</div>`;
+
+      host.querySelectorAll(".cat-header").forEach(btn => {
+        btn.onclick = () => btn.parentElement.classList.toggle("collapsed");
+      });
+      host.querySelectorAll(".nav-item").forEach(btn => {
+        btn.onclick = () => {
+          const idx = Number(btn.dataset.idx);
+          if (viewMode === "grid") viewMode = "html";
+          showScreen(idx, true);
+        };
+      });
+    }
+
+    function renderGrid() {
+      const host = document.getElementById("gridView");
+      let html = "";
+      for (const cat of CAT_ORDER) {
+        const list = manifest.screens.filter(s => s.category === cat);
+        if (!list.length) continue;
+        const wfCls = cat === "Dedicated Workflows" ? "wf" : "";
+        html += `<h2 class="grid-section-title ${wfCls}"><span>${cat}</span><span>${list.length} screens</span></h2>
+        <div class="card-grid">
+          ${list.map(s => {
+            const globalIdx = manifest.screens.indexOf(s);
+            return `<div class="screen-card" data-idx="${globalIdx}">
+              <img src="${BASE}/screens/${s.slug}/screenshot.png" alt="${s.title}" loading="lazy" />
+              <div class="card-meta">
+                <div class="card-meta-top">
+                  <span class="card-title">${s.title}</span>
+                  <span class="nav-badge ${s.kind === "workflow" ? "wf" : ""}">${s.badge}</span>
+                </div>
+                <span class="card-sub">${s.subtitle}</span>
+                <span class="card-slug">${s.slug} · ${s.width}×${s.height}</span>
+              </div>
+            </div>`;
+          }).join("")}
+        </div>`;
+      }
+      host.innerHTML = html;
+      host.querySelectorAll(".screen-card").forEach(card => {
+        card.onclick = () => {
+          viewMode = "html";
+          showScreen(Number(card.dataset.idx), true);
+        };
+      });
+    }
+
+    function showScreen(idx, pushUrl = true) {
+      currentIndex = (idx + manifest.screens.length) % manifest.screens.length;
+      const s = manifest.screens[currentIndex];
+      const kindEl = document.getElementById("topKind");
+      kindEl.textContent = s.kind === "workflow" ? "WORKFLOW" : "NAV PAGE";
+      kindEl.className = s.kind === "workflow" ? "top-kind workflow" : "top-kind";
+      document.getElementById("topTitle").textContent = s.title;
+      document.getElementById("topSub").textContent = `${s.category} · ${s.slug} · ${s.subtitle}`;
+      updateStatusBar();
+
+      const htmlPath = `${BASE}/screens/${s.slug}/index.html`;
+      const pngPath = `${BASE}/screens/${s.slug}/screenshot.png`;
+      document.getElementById("previewFrame").src = htmlPath;
+      document.getElementById("previewImg").src = pngPath;
+      document.getElementById("btnOpenRaw").href = viewMode === "png" ? pngPath : htmlPath;
+
+      applyMode();
+      renderNav();
+
+      const activeBtn = document.querySelector(".nav-item.active");
+      if (activeBtn) activeBtn.scrollIntoView({ block: "nearest" });
+
+      if (pushUrl) {
+        const u = new URL(location);
+        u.searchParams.set("screen", s.slug);
+        u.searchParams.set("mode", viewMode);
+        history.replaceState(null, "", u.toString());
+      }
+    }
+
+    function applyMode() {
+      const htmlWrap = document.getElementById("htmlWrap");
+      const imgWrap = document.getElementById("previewImgWrap");
+      const gridView = document.getElementById("gridView");
+      htmlWrap.style.display = viewMode === "html" ? "flex" : "none";
+      imgWrap.style.display = viewMode === "png" ? "flex" : "none";
+      gridView.style.display = viewMode === "grid" ? "block" : "none";
+
+      document.querySelectorAll(".seg-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.mode === viewMode);
+      });
+
+      const s = manifest?.screens[currentIndex];
+      if (s) {
+        document.getElementById("btnOpenRaw").href =
+          viewMode === "png" ? `${BASE}/screens/${s.slug}/screenshot.png` : `${BASE}/screens/${s.slug}/index.html`;
+      }
+    }
+
+    document.querySelectorAll(".seg-btn").forEach(btn => {
+      btn.onclick = () => {
+        viewMode = btn.dataset.mode;
+        applyMode();
+        const u = new URL(location);
+        u.searchParams.set("mode", viewMode);
+        history.replaceState(null, "", u.toString());
+      };
+    });
+
+    document.getElementById("btnAllGrid").onclick = () => {
+      viewMode = viewMode === "grid" ? "html" : "grid";
+      applyMode();
+    };
+
+    document.getElementById("btnPrev").onclick = () => showScreen(currentIndex - 1);
+    document.getElementById("btnNext").onclick = () => showScreen(currentIndex + 1);
+
+    document.getElementById("searchInput").addEventListener("input", e => {
+      searchTerm = e.target.value.trim();
+      renderNav();
+    });
+
+    window.addEventListener("keydown", e => {
+      if (document.activeElement.tagName === "INPUT") return;
+      if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+        e.preventDefault();
+        showScreen(currentIndex + 1);
+      } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+        e.preventDefault();
+        showScreen(currentIndex - 1);
+      }
+    });
+
+    document.getElementById("mongoBadge").addEventListener("click", () => refreshMongoStatus());
+
+    window.addEventListener("message", e => {
+      if (e.data?.type === "pca-nav" && e.data.slug && manifest?.screens) {
+        const idx = manifest.screens.findIndex(s => s.slug === e.data.slug);
+        if (idx >= 0) {
+          viewMode = "html";
+          showScreen(idx, true);
+        }
+      } else if (e.data?.type === "pca-open-app" && e.data.url) {
+        window.location.href = e.data.url;
+      }
+    });
+
+    boot();
+  </script>
+</body>
+</html>
