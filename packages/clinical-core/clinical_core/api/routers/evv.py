@@ -1,13 +1,14 @@
 """Electronic Visit Verification (EVV) & Sandata Alt-EVV Router."""
 
-import json
 import datetime
 from typing import Any, Dict, List, Optional
+
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
-import sqlite3
+from pymongo import DESCENDING
+from pymongo.database import Database
 
-from clinical_core.db.database import get_db
+from clinical_core.db.database import clean_docs, get_db, maybe_parse_json
 from clinical_core.integrations import census_geocoder, sandata_client
 
 router = APIRouter(prefix="/api/evv", tags=["Electronic Visit Verification (EVV)"])
@@ -39,74 +40,64 @@ class ReconcilePayload(BaseModel):
 
 
 @router.get("/shifts")
-def list_evv_shifts(client_id: Optional[str] = None, caregiver_id: Optional[str] = None, db: sqlite3.Connection = Depends(get_db)):
+def list_evv_shifts(client_id: Optional[str] = None, caregiver_id: Optional[str] = None, db: Database = Depends(get_db)):
     """List all EVV shift logs including live radar and historical visits."""
-    cur = db.cursor()
-    query = "SELECT * FROM evv_shifts WHERE 1=1"
-    params = []
+    query: Dict[str, Any] = {}
     if client_id:
-        query += " AND client_id = ?"
-        params.append(client_id)
+        query["client_id"] = client_id
     if caregiver_id:
-        query += " AND caregiver_id = ?"
-        params.append(caregiver_id)
-    query += " ORDER BY start_time DESC"
-    cur.execute(query, tuple(params))
-    rows = []
-    for r in cur.fetchall():
-        d = dict(r)
-        d["adls_completed"] = json.loads(d["adls_completed_json"]) if d.get("adls_completed_json") else []
-        rows.append(d)
+        query["caregiver_id"] = caregiver_id
+    rows = clean_docs(db["evv_shifts"].find(query).sort("start_time", DESCENDING))
+    for d in rows:
+        d["adls_completed"] = maybe_parse_json(d.get("adls_completed", d.get("adls_completed_json")), [])
     return {"total": len(rows), "shifts": rows}
 
 
 @router.post("/clock-in", status_code=201)
-def clock_in(payload: ClockInPayload, db: sqlite3.Connection = Depends(get_db)):
-    """Capture start of care with GPS coordinates and real client geofence validation.
-
-    Previously this hardcoded distance_ft = 64.0 regardless of the actual
-    clock-in GPS coordinates -- every clock-in was "within geofence" no
-    matter where the caregiver actually was. It now geocodes the client's
-    real stored address (Census Bureau API, see census_geocoder.py) and
-    computes the real great-circle distance to the reported GPS via the
-    Haversine formula.
-    """
-    cur = db.cursor()
-    cur.execute("SELECT name, address FROM clients WHERE id = ?", (payload.client_id,))
-    client = cur.fetchone()
+def clock_in(payload: ClockInPayload, db: Database = Depends(get_db)):
+    """Capture start of care with GPS coordinates and real client geofence validation."""
+    client = db["clients"].find_one({"id": payload.client_id}, {"_id": 0, "name": 1, "address": 1})
     if not client:
         raise HTTPException(status_code=404, detail="Client not found")
 
     now = datetime.datetime.now(datetime.timezone.utc).isoformat()
     shift_pk = f"shift-{datetime.datetime.now().strftime('%M%S%f')[:8]}"
-    shift_id = f"SH-2026-{datetime.datetime.now().strftime('%M%S')}"
+    shift_id = f"SH-2026-{datetime.datetime.now().strftime('%M%S%f')[:6]}"
 
-    geocode = census_geocoder.geocode_full_address(client["address"]) if client["address"] else {"status": "NO_ADDRESS"}
+    geocode = census_geocoder.geocode_full_address(client["address"]) if client.get("address") else {"status": "NO_ADDRESS"}
     if geocode.get("status") == "MATCHED":
         distance_ft = census_geocoder.haversine_distance_ft(
             geocode["latitude"], geocode["longitude"], payload.lat, payload.lng
         )
         geofence_status = "IN_GEOFENCE" if distance_ft <= GEOFENCE_THRESHOLD_FT else "OUT_OF_GEOFENCE"
     else:
-        # Honest fallback: can't validate geofence without a real client coordinate.
-        # Previously this case didn't exist at all -- every clock-in silently
-        # "passed" geofencing regardless of whether validation was even possible.
         distance_ft = None
         geofence_status = f"UNVERIFIABLE ({geocode.get('status', 'GEOCODE_FAILED')}: no client coordinate to check against)"
 
-    cur.execute("""
-        INSERT INTO evv_shifts
-        (id, shift_id, client_id, client_name, caregiver_id, caregiver_name,
-         service_code, start_time, clock_in_lat, clock_in_lng, distance_ft,
-         geofence_status, status, sandata_sync_status, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    """, (
-        shift_pk, shift_id, payload.client_id, client["name"],
-        payload.caregiver_id, payload.caregiver_name, payload.service_code,
-        now, payload.lat, payload.lng, distance_ft, geofence_status,
-        "ACTIVE", "PENDING_CLOCKOUT", now
-    ))
-    db.commit()
+    db["evv_shifts"].insert_one({
+        "id": shift_pk,
+        "shift_id": shift_id,
+        "client_id": payload.client_id,
+        "client_name": client["name"],
+        "caregiver_id": payload.caregiver_id,
+        "caregiver_name": payload.caregiver_name,
+        "service_code": payload.service_code,
+        "start_time": now,
+        "end_time": None,
+        "duration_minutes": None,
+        "units": None,
+        "clock_in_lat": payload.lat,
+        "clock_in_lng": payload.lng,
+        "clock_out_lat": None,
+        "clock_out_lng": None,
+        "distance_ft": distance_ft,
+        "geofence_status": geofence_status,
+        "adls_completed": [],
+        "status": "ACTIVE",
+        "sandata_sync_status": "PENDING_CLOCKOUT",
+        "claim_id": None,
+        "created_at": now,
+    })
 
     return {
         "status": "CLOCKED_IN",
@@ -115,37 +106,37 @@ def clock_in(payload: ClockInPayload, db: sqlite3.Connection = Depends(get_db)):
         "caregiver_name": payload.caregiver_name,
         "distance_ft": distance_ft,
         "geofence_status": geofence_status,
-        "start_time": now
+        "start_time": now,
     }
 
 
 @router.post("/clock-out")
-def clock_out(payload: ClockOutPayload, db: sqlite3.Connection = Depends(get_db)):
+def clock_out(payload: ClockOutPayload, db: Database = Depends(get_db)):
     """Capture end of care, ADL tasks, and calculate 8-minute rounding units."""
-    cur = db.cursor()
-    cur.execute("SELECT * FROM evv_shifts WHERE id = ? OR shift_id = ?", (payload.shift_id, payload.shift_id))
-    shift = cur.fetchone()
+    shift = db["evv_shifts"].find_one({"$or": [{"id": payload.shift_id}, {"shift_id": payload.shift_id}]})
     if not shift:
         raise HTTPException(status_code=404, detail="Shift not found")
 
     now = datetime.datetime.now(datetime.timezone.utc).isoformat()
-    # Compute duration
     start_dt = datetime.datetime.fromisoformat(shift["start_time"].replace("Z", "+00:00"))
     now_dt = datetime.datetime.now(datetime.timezone.utc)
     duration_minutes = max(15, int((now_dt - start_dt).total_seconds() / 60))
-    # Federal 8-minute rule for T1019 units
     units = max(1, round(duration_minutes / 15))
 
-    cur.execute("""
-        UPDATE evv_shifts
-        SET end_time = ?, duration_minutes = ?, units = ?, clock_out_lat = ?, clock_out_lng = ?,
-            adls_completed_json = ?, notes = ?, status = 'COMPLETED', sandata_sync_status = 'PENDING_SYNC'
-        WHERE id = ?
-    """, (
-        now, duration_minutes, units, payload.lat, payload.lng,
-        json.dumps(payload.adls_completed), payload.notes, shift["id"]
-    ))
-    db.commit()
+    db["evv_shifts"].update_one(
+        {"id": shift["id"]},
+        {"$set": {
+            "end_time": now,
+            "duration_minutes": duration_minutes,
+            "units": units,
+            "clock_out_lat": payload.lat,
+            "clock_out_lng": payload.lng,
+            "adls_completed": payload.adls_completed,
+            "notes": payload.notes,
+            "status": "COMPLETED",
+            "sandata_sync_status": "PENDING_SYNC",
+        }},
+    )
 
     return {
         "status": "CLOCKED_OUT",
@@ -153,32 +144,41 @@ def clock_out(payload: ClockOutPayload, db: sqlite3.Connection = Depends(get_db)
         "duration_minutes": duration_minutes,
         "units_billed": units,
         "adls_recorded": payload.adls_completed,
-        # Previously hardcoded "SYNCED" here, before any transmission to Sandata
-        # was ever attempted. Real sync now happens via POST /api/evv/sandata-sync.
         "sandata_sync_status": "PENDING_SYNC",
-        "end_time": now
+        "end_time": now,
+    }
+
+
+@router.post("/reconcile")
+def reconcile_shift(payload: ReconcilePayload, db: Database = Depends(get_db)):
+    """Record a CMS Reason Code exception reconciliation on an EVV shift."""
+    now = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    res = db["evv_shifts"].update_one(
+        {"$or": [{"id": payload.shift_id}, {"shift_id": payload.shift_id}]},
+        {"$set": {
+            "reason_code": payload.reason_code,
+            "reconciliation_notes": payload.justification,
+            "reconciled_at": now,
+            "geofence_status": f"RECONCILED ({payload.reason_code})",
+        }},
+    )
+    if res.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Shift not found")
+    return {
+        "status": "RECONCILED",
+        "shift_id": payload.shift_id,
+        "reason_code": payload.reason_code,
+        "reconciled_at": now,
     }
 
 
 @router.post("/sandata-sync")
-def sync_sandata(db: sqlite3.Connection = Depends(get_db)):
-    """Transmit completed, not-yet-synced EVV shifts to the real Sandata Alt-EVV
-    aggregator (clinical_core.integrations.sandata_client).
-
-    Previously this counted completed shifts and returned a fabricated
-    "SUCCESS"/"acknowledged": True with a fake transaction ID -- no HTTP
-    request was ever made. It now builds a real Visit JSON per shift (per
-    the WI DHS Alt-EVV v2.6 spec) and POSTs it. Without real Sandata
-    credentials (a pilot agency must sponsor certification first -- see the
-    matrix doc), this honestly reports NOT_CONFIGURED rather than a fake
-    acknowledgment.
-    """
-    cur = db.cursor()
-    cur.execute("""
-        SELECT * FROM evv_shifts
-        WHERE status = 'COMPLETED' AND (sandata_sync_status != 'SYNCED' OR sandata_sync_status IS NULL)
-    """)
-    pending_shifts = [dict(r) for r in cur.fetchall()]
+def sync_sandata(db: Database = Depends(get_db)):
+    """Transmit completed, not-yet-synced EVV shifts to Sandata Alt-EVV."""
+    pending_shifts = list(db["evv_shifts"].find({
+        "status": "COMPLETED",
+        "sandata_sync_status": {"$ne": "SYNCED"},
+    }))
 
     if not pending_shifts:
         return {"status": "NOTHING_TO_SYNC", "shifts_pending": 0}
@@ -186,21 +186,21 @@ def sync_sandata(db: sqlite3.Connection = Depends(get_db)):
     visit_records = []
     for i, shift in enumerate(pending_shifts, start=1):
         visit_records.append(sandata_client.build_visit_record(
-            provider_id="1942008811",  # matches AGENCY_NPI used in referrals.py
+            provider_id="1942008811",
             visit_other_id=shift["shift_id"],
             sequence_id=i,
             employee_identifier=shift["caregiver_id"],
             client_id=shift["client_id"],
-            procedure_code=shift["service_code"] or "T1019",
+            procedure_code=shift.get("service_code") or "T1019",
             visit_time_zone="US/Central",
             payer_id="WIFFS",
             payer_program="FFS",
-            call_in_datetime=shift["start_time"],
-            call_out_datetime=shift["end_time"],
-            call_in_lat=shift["clock_in_lat"],
-            call_in_lng=shift["clock_in_lng"],
-            call_out_lat=shift["clock_out_lat"],
-            call_out_lng=shift["clock_out_lng"],
+            call_in_datetime=shift.get("start_time"),
+            call_out_datetime=shift.get("end_time"),
+            call_in_lat=shift.get("clock_in_lat"),
+            call_in_lng=shift.get("clock_in_lng"),
+            call_out_lat=shift.get("clock_out_lat"),
+            call_out_lng=shift.get("clock_out_lng"),
         ))
 
     result = sandata_client.submit_visits(visit_records)
@@ -209,9 +209,8 @@ def sync_sandata(db: sqlite3.Connection = Depends(get_db)):
         return {**result, "shifts_pending": len(pending_shifts)}
 
     new_status = "SYNC_SUBMITTED" if result["status"] == "OK" else "SYNC_FAILED"
-    for shift in pending_shifts:
-        cur.execute("UPDATE evv_shifts SET sandata_sync_status = ? WHERE id = ?", (new_status, shift["id"]))
-    db.commit()
+    shift_ids = [s["id"] for s in pending_shifts]
+    db["evv_shifts"].update_many({"id": {"$in": shift_ids}}, {"$set": {"sandata_sync_status": new_status}})
 
     return {
         "status": result["status"],
@@ -221,12 +220,11 @@ def sync_sandata(db: sqlite3.Connection = Depends(get_db)):
                 "it does not yet confirm each visit passed validation. Poll GET "
                 "/api/evv/sandata-status/{uuid} for real acceptance/rejection per record."
                 if result["status"] == "OK" else result.get("detail"),
-        "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat()
+        "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
     }
 
 
 @router.get("/sandata-status/{uuid}")
 def get_sandata_status(uuid: str):
-    """Real per-record acceptance/rejection status for a previously submitted
-    visit batch, via Sandata's GET .../visits/rest/api/v1.1/status endpoint."""
+    """Real per-record acceptance/rejection status for a previously submitted visit batch."""
     return sandata_client.check_status("visits", uuid)

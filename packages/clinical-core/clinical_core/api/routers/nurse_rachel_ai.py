@@ -4,13 +4,14 @@ currently viewing as context so the same endpoint serves both surfaces.
 """
 
 import datetime
-import sqlite3
-from typing import Any, Dict, List, Optional
+from typing import Optional
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
+from pymongo import DESCENDING
+from pymongo.database import Database
 
-from clinical_core.db.database import get_db
+from clinical_core.db.database import clean_docs, get_db
 from clinical_core.integrations import hermes_agent
 
 router = APIRouter(prefix="/api/nurse-rachel", tags=["Nurse Rachel AI"])
@@ -19,32 +20,28 @@ router = APIRouter(prefix="/api/nurse-rachel", tags=["Nurse Rachel AI"])
 class ChatPayload(BaseModel):
     message: str = Field(..., min_length=1)
     module_context: Optional[str] = Field(
-        None, description="Free-text description of what the user is currently viewing, "
-                           "passed by the floating avatar or chat module."
+        None,
+        description="Free-text description of what the user is currently viewing, "
+                    "passed by the floating avatar or chat module.",
     )
     session_id: Optional[str] = None
 
 
 @router.post("/chat")
-def chat(payload: ChatPayload, db: sqlite3.Connection = Depends(get_db)):
+def chat(payload: ChatPayload, db: Database = Depends(get_db)):
     """Real chat turn through the local Hermes agent (tool-access restricted
-    -- see hermes_agent.py for the safety boundary this depends on).
-    NOT_CONFIGURED/ERROR/TIMEOUT are real, honest outcomes, not failures to
-    paper over with a canned response."""
+    -- see hermes_agent.py for the safety boundary this depends on)."""
     result = hermes_agent.ask(payload.message, payload.module_context)
 
-    cur = db.cursor()
-    cur.execute(
-        "INSERT INTO nurse_rachel_chat_log (id, session_id, module_context, user_message, status, reply, created_at) "
-        "VALUES (?, ?, ?, ?, ?, ?, ?)",
-        (
-            f"chat-{datetime.datetime.now().strftime('%Y%m%d%H%M%S%f')}",
-            payload.session_id, payload.module_context, payload.message,
-            result["status"], result.get("reply"),
-            datetime.datetime.now(datetime.timezone.utc).isoformat(),
-        ),
-    )
-    db.commit()
+    db["nurse_rachel_chat_log"].insert_one({
+        "id": f"chat-{datetime.datetime.now().strftime('%Y%m%d%H%M%S%f')}",
+        "session_id": payload.session_id,
+        "module_context": payload.module_context,
+        "user_message": payload.message,
+        "status": result["status"],
+        "reply": result.get("reply"),
+        "created_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+    })
     return result
 
 
@@ -57,11 +54,12 @@ def status():
 
 
 @router.get("/history")
-def history(session_id: Optional[str] = None, limit: int = 50, db: sqlite3.Connection = Depends(get_db)):
-    cur = db.cursor()
-    if session_id:
-        cur.execute("SELECT * FROM nurse_rachel_chat_log WHERE session_id = ? ORDER BY created_at DESC LIMIT ?",
-                    (session_id, limit))
-    else:
-        cur.execute("SELECT * FROM nurse_rachel_chat_log ORDER BY created_at DESC LIMIT ?", (limit,))
-    return {"messages": [dict(r) for r in cur.fetchall()]}
+def history(session_id: Optional[str] = None, limit: int = 50, db: Database = Depends(get_db)):
+    query = {"session_id": session_id} if session_id else {}
+    rows = clean_docs(
+        db["nurse_rachel_chat_log"]
+        .find(query)
+        .sort("created_at", DESCENDING)
+        .limit(limit)
+    )
+    return {"messages": rows}

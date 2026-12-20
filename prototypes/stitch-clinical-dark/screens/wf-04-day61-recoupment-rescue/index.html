@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Day-61 Recoupment Lockout Rescue · Personal Care Agency OS</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary-container": "#00a7e0",
+            "surface-dim": "#111418",
+            "secondary": "#4fdbc8",
+            "surface-container-high": "#272a2f",
+            "on-error-container": "#ffdad6",
+            "primary-fixed-dim": "#7bd0ff",
+            "inverse-on-surface": "#2e3135",
+            "surface-container": "#1d2024",
+            "on-primary-fixed": "#001e2c",
+            "tertiary-fixed-dim": "#b9c8de",
+            "surface-container-lowest": "#0b0e12",
+            "error-container": "#93000a",
+            "on-surface": "#e1e2e8",
+            "on-surface-variant": "#bec8d2",
+            "tertiary-fixed": "#d4e4fa",
+            "on-tertiary": "#233143",
+            "primary": "#7bd0ff",
+            "surface-variant": "#32353a",
+            "background": "#111418",
+            "on-tertiary-fixed-variant": "#39485a",
+            "secondary-fixed-dim": "#4fdbc8",
+            "inverse-primary": "#00668a",
+            "on-secondary-container": "#003f38",
+            "on-primary-fixed-variant": "#004c69",
+            "surface": "#111418",
+            "outline": "#88929b",
+            "on-secondary-fixed": "#00201c",
+            "surface-bright": "#36393e",
+            "on-secondary": "#003731",
+            "error": "#ffb4ab",
+            "secondary-fixed": "#71f8e4",
+            "on-tertiary-fixed": "#0d1c2d",
+            "secondary-container": "#04b4a2",
+            "on-tertiary-container": "#263446",
+            "surface-container-low": "#191c20",
+            "tertiary-container": "#8e9db2",
+            "on-background": "#e1e2e8",
+            "primary-fixed": "#c4e7ff",
+            "on-error": "#690005",
+            "outline-variant": "#3e4850",
+            "surface-container-highest": "#32353a",
+            "on-primary": "#00354a",
+            "tertiary": "#b9c8de",
+            "surface-tint": "#7bd0ff",
+            "on-secondary-fixed-variant": "#005048",
+            "on-primary-container": "#00374d",
+            "inverse-surface": "#e1e2e8"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "IBM Plex Sans"
+            ],
+            "display": [
+              "IBM Plex Sans"
+            ],
+            "body": [
+              "Inter"
+            ],
+            "label": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+      font-size: 18px;
+      line-height: 1;
+      user-select: none;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+<!-- SideNavBar (Fixed 256px Left Navigation Rail) -->
+<aside class="fixed top-0 left-0 h-screen w-64 flex flex-col justify-between z-40 bg-surface-container-low border-r border-outline-variant rounded-none shadow-none">
+<div class="flex flex-col flex-1 overflow-y-auto">
+<!-- Brand Header -->
+<div class="h-14 px-4 flex items-center gap-3 border-b border-outline-variant shrink-0">
+<div aria-label="Personal Care Agency OS geometric square mark" class="w-7 h-7 bg-primary-container/20 border border-primary flex items-center justify-center shrink-0 rounded-none">
+<div class="w-3 h-3 bg-primary rounded-none"></div>
+</div>
+<div class="min-w-0">
+<div class="font-headline font-semibold text-sm text-on-surface tracking-tight truncate">Personal Care Agency OS</div>
+<div class="font-label text-[10px] text-on-surface-variant tabular-nums truncate">WI-PCA-44910 · Port 7001</div>
+</div>
+</div>
+<!-- Navigation Categories -->
+<nav class="py-3 flex-1 space-y-4">
+<!-- Category 1 -->
+<div>
+<div class="px-4 pb-1.5 font-label text-[10px] font-medium tracking-widest uppercase text-outline">CLINICAL &amp; CARE</div>
+<ul class="space-y-0.5">
+<li>
+<a class="flex items-center gap-3 px-4 py-2 text-xs text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="assignment_ind">assignment_ind</span>
+<span class="truncate">Referrals &amp; Prior Auth</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-2 text-xs text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="groups">groups</span>
+<span class="truncate">Client Roster</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-2 text-xs text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="medical_services">medical_services</span>
+<span class="truncate">Care Plans &amp; e-MAR</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-2 text-xs text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="schedule">schedule</span>
+<span class="truncate">EVV &amp; Scheduling</span>
+</a>
+</li>
+</ul>
+</div>
+<!-- Category 2 -->
+<div>
+<div class="px-4 pb-1.5 font-label text-[10px] font-medium tracking-widest uppercase text-outline">COMMUNICATIONS</div>
+<ul class="space-y-0.5">
+<li>
+<a class="flex items-center gap-3 px-4 py-2 text-xs text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="chat">chat</span>
+<span class="truncate">Secure Messaging</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-2 text-xs text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="fax">fax</span>
+<span class="truncate">Fax &amp; Documents</span>
+</a>
+</li>
+</ul>
+</div>
+<!-- Category 3 -->
+<div>
+<div class="px-4 pb-1.5 font-label text-[10px] font-medium tracking-widest uppercase text-outline">OPERATIONS &amp; COMPLIANCE</div>
+<ul class="space-y-0.5">
+<li>
+<a class="flex items-center gap-3 px-4 py-2 text-xs text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="verified_user">verified_user</span>
+<span class="truncate">Compliance &amp; DHS 105.17</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-2 text-xs border-l-2 border-primary bg-surface-container-high text-on-surface font-medium transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-primary" data-icon="receipt_long">receipt_long</span>
+<span class="truncate">Billing &amp; X12 EDI</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-2 text-xs text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="security">security</span>
+<span class="truncate">Audit &amp; Hermes Log</span>
+</a>
+</li>
+</ul>
+</div>
+</nav>
+</div>
+<!-- Bottom Pinned Dock -->
+<div class="border-t border-outline-variant bg-surface-container-low shrink-0">
+<button class="w-full px-4 py-2.5 flex items-center justify-between text-xs font-label text-primary hover:bg-surface-container-high transition-colors duration-150 border-b border-outline-variant" type="button">
+<span class="truncate">Switch App · Agency Desktop :7001</span>
+<span class="material-symbols-outlined text-sm" data-icon="open_in_new">open_in_new</span>
+</button>
+<div class="px-4 py-3 flex items-center gap-2.5 text-xs text-on-surface-variant hover:bg-surface-container-high transition-colors duration-150 cursor-pointer">
+<span class="material-symbols-outlined text-secondary" data-icon="account_circle">account_circle</span>
+<span class="truncate font-medium text-on-surface">Patricia Nolan, RN, BSN · Supervising RN</span>
+</div>
+</div>
+</aside>
+<!-- TopNavBar (Fixed 56px Clinical Header Bar) -->
+<header class="fixed top-0 left-64 right-0 h-14 flex items-center justify-between px-6 z-30 bg-surface-container-low border-b border-outline-variant rounded-none shadow-none">
+<div class="flex items-center gap-3 min-w-0">
+<span class="material-symbols-outlined text-error" data-icon="gpp_maybe">gpp_maybe</span>
+<div class="flex items-baseline gap-3 min-w-0">
+<h1 class="font-headline font-semibold text-base text-on-surface tracking-tight truncate">Day-61 Recoupment Lockout Rescue</h1>
+<span class="text-xs text-on-surface-variant font-label hidden sm:inline truncate">Lakeshore Health Services · WI-PCA-44910</span>
+</div>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<div class="px-2.5 py-1 border border-secondary bg-secondary/10 text-secondary font-label text-xs tabular-nums rounded-none flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 bg-secondary inline-block rounded-none"></span>
+<span>Hermes-HIPAA · AIS 0.98 (GREEN)</span>
+</div>
+<button aria-label="Settings" class="p-1.5 border border-outline-variant bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150 rounded-none" type="button">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+</div>
+</header>
+<!-- Main Workspace Canvas -->
+<main class="ml-64 pt-14 min-h-screen bg-surface-container-lowest">
+<div class="p-6 space-y-5 max-w-[1600px] mx-auto">
+<!-- Top Sharp Crimson/Amber Alert Header Bar -->
+<section class="bg-error-container/25 border border-error/60 border-l-4 border-l-error px-5 py-3.5 rounded-none flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+<div class="flex items-start sm:items-center gap-3">
+<span class="material-symbols-outlined text-error shrink-0 mt-0.5 sm:mt-0" data-icon="warning">warning</span>
+<div class="font-label text-xs sm:text-sm font-semibold text-on-error-container tracking-tight">
+            PA-RF EXPIRING IN 18H 42M · $2,856.00 TITLE XIX AT RISK · DHS 105.17 INTERLOCK ACTIVE
+          </div>
+</div>
+<div class="flex flex-wrap items-center gap-3 shrink-0">
+<div class="px-3 py-1 bg-surface-container-lowest border border-outline-variant font-label text-xs text-on-surface tabular-nums rounded-none">
+            Arthur Kowalski · MID 4490112940
+          </div>
+<div class="px-3 py-1 bg-error-container/60 border border-error text-on-error-container font-label text-sm font-semibold tabular-nums rounded-none flex items-center gap-2">
+<span class="material-symbols-outlined text-sm text-error" data-icon="timer">timer</span>
+<span id="countdown-clock">18:42:09</span>
+</div>
+</div>
+</section>
+<!-- 2-Column Split Remediation Workflow (55% Left / 45% Right) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+<!-- Left Column: 3-Step Rescue Checklist (55% -> 7 cols) -->
+<section class="lg:col-span-7 space-y-3">
+<div class="flex items-center justify-between border-b border-outline-variant pb-2">
+<h2 class="font-headline font-semibold text-sm text-on-surface tracking-tight uppercase">3-Step Compliance Rescue Checklist</h2>
+<span class="font-label text-xs text-on-surface-variant tabular-nums">INTERVENTION ID: RES-2026-061</span>
+</div>
+<!-- Step 1: Completed / Held Safely -->
+<div class="bg-surface-container border border-outline-variant p-4 rounded-none">
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+<div class="flex items-start gap-3">
+<div class="w-7 h-7 bg-secondary/15 border border-secondary text-secondary font-label text-xs font-semibold flex items-center justify-center shrink-0 rounded-none">
+                  01
+                </div>
+<div>
+<h3 class="font-headline font-semibold text-sm text-on-surface">Hold Unbillable T1019 Claim (CLM-2026-8842)</h3>
+<p class="text-xs text-on-surface-variant mt-1 leading-relaxed">
+                    Automated X12 837P submission suspended prior to ForwardHealth clearinghouse batch. Prevents automatic Day-61 Title XIX recoupment flag.
+                  </p>
+</div>
+</div>
+<div class="shrink-0">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-secondary/10 border border-secondary text-secondary font-label text-[11px] font-medium tabular-nums rounded-none">
+<span class="material-symbols-outlined text-sm" data-icon="check_circle">check_circle</span>
+                  HELD SAFELY · $0 RECOUPED
+                </span>
+</div>
+</div>
+</div>
+<!-- Step 2: Active Step (Cyan Border) -->
+<div class="bg-surface-container border border-primary border-l-2 p-4 rounded-none">
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+<div class="flex items-start gap-3">
+<div class="w-7 h-7 bg-primary/15 border border-primary text-primary font-label text-xs font-semibold flex items-center justify-center shrink-0 rounded-none">
+                  02
+                </div>
+<div class="space-y-2">
+<div class="flex items-center gap-2">
+<h3 class="font-headline font-semibold text-sm text-on-surface">Dispatch Emergency Telehealth RN Co-Visit</h3>
+<span class="px-1.5 py-0.5 bg-primary/15 border border-primary text-primary font-label text-[10px] font-medium rounded-none">ACTIVE STEP</span>
+</div>
+<p class="text-xs text-on-surface-variant leading-relaxed">
+                    Assign <span class="text-on-surface font-medium">Patricia Nolan, RN</span> to route intercept slot (<span class="font-label text-on-surface">Today 1:00 PM CST</span>) for synchronous supervisory assessment with PCW on-site.
+                  </p>
+<div class="pt-1 flex flex-wrap items-center gap-3">
+<button class="px-3.5 py-2 bg-primary-container text-on-primary-container hover:bg-primary font-headline font-semibold text-xs tracking-tight transition-colors duration-150 rounded-none flex items-center gap-2" id="btn-launch-televisit" type="button">
+<span class="material-symbols-outlined text-sm" data-icon="video_call">video_call</span>
+<span>Launch Emergency Tele-Visit</span>
+</button>
+<span class="font-label text-[11px] text-on-surface-variant tabular-nums" id="televisit-status">
+                      Slot: 13:00 CST · Intercept Ready
+                    </span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Step 3: Pending Ed25519 Signature -->
+<div class="bg-surface-container border border-outline-variant p-4 rounded-none">
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+<div class="flex items-start gap-3">
+<div class="w-7 h-7 bg-surface-container-high border border-outline-variant text-on-surface-variant font-label text-xs font-semibold flex items-center justify-center shrink-0 rounded-none">
+                  03
+                </div>
+<div class="space-y-2">
+<h3 class="font-headline font-semibold text-sm text-on-surface">Transmit Expedited F-11018 Addendum to ForwardHealth</h3>
+<p class="text-xs text-on-surface-variant leading-relaxed">
+                    Pre-populated with updated PCST justification and supervisory co-visit attestation. Ready for cryptographic <span class="font-label text-on-surface">Ed25519 RN signature</span> upon Step 02 completion.
+                  </p>
+<div class="flex items-center gap-3 pt-1">
+<span class="px-2 py-0.5 bg-surface-container-lowest border border-outline-variant font-label text-[11px] text-on-surface-variant tabular-nums rounded-none">
+                      FORM: F-11018-ADD · PCST-V4
+                    </span>
+<span class="px-2 py-0.5 bg-surface-container-lowest border border-outline-variant font-label text-[11px] text-on-surface-variant tabular-nums rounded-none">
+                      SIG: PENDING RN KEY
+                    </span>
+</div>
+</div>
+</div>
+<div class="shrink-0">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-surface-container-high border border-outline-variant text-on-surface-variant font-label text-[11px] font-medium rounded-none">
+<span class="material-symbols-outlined text-sm" data-icon="lock_clock">lock_clock</span>
+                  AWAITING STEP 02
+                </span>
+</div>
+</div>
+</div>
+</section>
+<!-- Right Column: Live Claims-at-Risk Ledger & Authorization Panel (45% -> 5 cols) -->
+<section class="lg:col-span-5 bg-surface-container border border-outline-variant rounded-none flex flex-col">
+<div class="px-4 py-3 border-b border-outline-variant flex items-center justify-between bg-surface-container-low">
+<h2 class="font-headline font-semibold text-sm text-on-surface tracking-tight uppercase">Live Claims-at-Risk Ledger</h2>
+<span class="font-label text-xs text-error tabular-nums">3 AFFECTED CLAIMS</span>
+</div>
+<!-- Claims Table -->
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant bg-surface-container-lowest font-label text-[11px] text-on-surface-variant uppercase">
+<th class="py-2.5 px-4 font-medium">Claim / Shift ID</th>
+<th class="py-2.5 px-4 font-medium">Status</th>
+<th class="py-2.5 px-4 font-medium text-right">Exposure</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-xs">
+<tr class="hover:bg-surface-container-high transition-colors duration-150">
+<td class="py-3 px-4 font-label text-on-surface font-medium">CLM-2026-8842</td>
+<td class="py-3 px-4">
+<span class="px-1.5 py-0.5 bg-secondary/10 border border-secondary text-secondary font-label text-[10px] rounded-none">HELD</span>
+</td>
+<td class="py-3 px-4 font-label text-on-surface text-right tabular-nums">$2,856.00</td>
+</tr>
+<tr class="hover:bg-surface-container-high transition-colors duration-150">
+<td class="py-3 px-4 font-label text-on-surface font-medium">12/19 Shift</td>
+<td class="py-3 px-4">
+<span class="px-1.5 py-0.5 bg-error-container/40 border border-error text-error font-label text-[10px] rounded-none">LOCKOUT RISK</span>
+</td>
+<td class="py-3 px-4 font-label text-on-surface text-right tabular-nums">$233.60</td>
+</tr>
+<tr class="hover:bg-surface-container-high transition-colors duration-150">
+<td class="py-3 px-4 font-label text-on-surface font-medium">12/20 Active Shift</td>
+<td class="py-3 px-4">
+<span class="px-1.5 py-0.5 bg-error-container/40 border border-error text-error font-label text-[10px] rounded-none">IN-PROGRESS</span>
+</td>
+<td class="py-3 px-4 font-label text-on-surface text-right tabular-nums">$186.88</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Total Exposure Readout -->
+<div class="px-4 py-3.5 bg-surface-container-lowest border-t border-b border-outline-variant flex items-center justify-between">
+<span class="font-label text-xs text-on-surface-variant uppercase">Total Title XIX Exposure</span>
+<span class="font-label text-lg font-semibold text-error tabular-nums">$3,276.48</span>
+</div>
+<!-- DHS 105.17 Legal Citation Box -->
+<div class="p-4 space-y-3">
+<div class="bg-surface-container-low border border-outline-variant border-l-2 border-l-primary p-3 rounded-none">
+<div class="flex items-center gap-2 font-label text-[11px] font-semibold text-primary uppercase mb-1">
+<span class="material-symbols-outlined text-sm" data-icon="gavel">gavel</span>
+<span>Wis. Admin. Code § DHS 105.17(3)(b)</span>
+</div>
+<p class="text-xs text-on-surface-variant leading-relaxed">
+                Supervising RN must conduct an on-site or synchronous telehealth supervisory visit at least once every 60 days. Billing T1019 personal care services beyond Day 60 without documented RN oversight triggers mandatory Title XIX recoupment.
+              </p>
+</div>
+<!-- Primary Action Button -->
+<button class="w-full py-2.5 px-4 bg-primary-container text-on-primary-container hover:bg-primary font-headline font-semibold text-xs tracking-tight transition-colors duration-150 rounded-none flex items-center justify-center gap-2" id="btn-authorize-waiver" type="button">
+<span class="material-symbols-outlined text-sm" data-icon="verified_user">verified_user</span>
+<span>Authorize Emergency Waiver &amp; Intercept Route</span>
+</button>
+</div>
+</section>
+</div>
+</div>
+</main>
+<script>
+    // Live tabular countdown clock
+    (function () {
+      const clockEl = document.getElementById('countdown-clock');
+      if (!clockEl) return;
+      let totalSeconds = 18 * 3600 + 42 * 60 + 9;
+      setInterval(() => {
+        if (totalSeconds > 0) totalSeconds--;
+        const h = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+        const m = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+        const s = String(totalSeconds % 60).padStart(2, '0');
+        clockEl.textContent = `${h}:${m}:${s}`;
+      }, 1000);
+    })();
+
+    // Interactive Step 02 & Waiver Authorization feedback
+    document.getElementById('btn-launch-televisit')?.addEventListener('click', function () {
+      const statusEl = document.getElementById('televisit-status');
+      if (statusEl) {
+        statusEl.textContent = 'Session Active · Encrypted WebRTC Connected';
+        statusEl.classList.remove('text-on-surface-variant');
+        statusEl.classList.add('text-secondary');
+      }
+    });
+
+    document.getElementById('btn-authorize-waiver')?.addEventListener('click', function () {
+      this.innerHTML = '<span class="material-symbols-outlined text-sm">check_circle</span><span>Emergency Waiver Authorized · Route Intercepted</span>';
+      this.classList.remove('bg-primary-container', 'text-on-primary-container', 'hover:bg-primary');
+      this.classList.add('bg-secondary', 'text-on-secondary');
+    });
+  </script>
+  <script type="module" src="../../runtime/mongo-bridge.js"></script>
+</body></html>

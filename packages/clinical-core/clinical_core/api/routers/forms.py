@@ -1,20 +1,24 @@
 """Official State and Federal Forms Manager Router."""
 
+import datetime
+import hashlib
 import json
 import uuid
-import hashlib
-import datetime
-from typing import Any, Dict, List, Optional
 from pathlib import Path
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
-from pydantic import BaseModel, Field
-import sqlite3
+from typing import Any, Dict, Optional
 
-from clinical_core.db.database import get_db
-from clinical_core.models import FillablePDFFormType, ESignatureRecord
+from fastapi import APIRouter, Depends, HTTPException, Response
+from pydantic import BaseModel
+from pymongo import DESCENDING
+from pymongo.database import Database
+
+from clinical_core.db.database import clean_docs, get_db, maybe_parse_json
+from clinical_core.models import ESignatureRecord, FillablePDFFormType
 from clinical_core.pdf_engine import PDFFormBuilder
 
-FORMS_DIR = Path("/home/xibalba/Projects/personal-care-agency-os/prototypes/forms")
+_LOCAL_FORMS_DIR = Path(__file__).resolve().parents[5] / "prototypes" / "forms"
+_FALLBACK_FORMS_DIR = Path("/home/xibalba/Projects/personal-care-agency-os/prototypes/forms")
+FORMS_DIR = _LOCAL_FORMS_DIR if _LOCAL_FORMS_DIR.exists() else _FALLBACK_FORMS_DIR
 
 FORM_FILE_MAP = {
     "F-11018": "f11018_pa_rf.pdf",
@@ -58,7 +62,7 @@ OFFICIAL_CATALOG = [
         "isFillable": True,
         "revisionDate": "05/2024",
         "sha256Seal": "0x11018b8f74a12ec8",
-        "description": "Mandatory primary Prior Authorization request form required for all Title XIX Personal Care claims submitted to ForwardHealth."
+        "description": "Mandatory primary Prior Authorization request form required for all Title XIX Personal Care claims submitted to ForwardHealth.",
     },
     {
         "id": "F-11133",
@@ -73,7 +77,7 @@ OFFICIAL_CATALOG = [
         "isFillable": True,
         "revisionDate": "08/2023",
         "sha256Seal": "0x11133f9e990c441b",
-        "description": "Official statutory assessment tool used by supervising Registered Nurses to calculate authorized weekly personal care hours and 15-minute T1019 units."
+        "description": "Official statutory assessment tool used by supervising Registered Nurses to calculate authorized weekly personal care hours and 15-minute T1019 units.",
     },
     {
         "id": "F-11136",
@@ -88,7 +92,7 @@ OFFICIAL_CATALOG = [
         "isFillable": True,
         "revisionDate": "01/2022",
         "sha256Seal": "0x11136a7d21ef8841",
-        "description": "Breaks down specific ADL task schedules (morning hygiene, transfers, dressing) and daily minutes performed by Personal Care Workers."
+        "description": "Breaks down specific ADL task schedules (morning hygiene, transfers, dressing) and daily minutes performed by Personal Care Workers.",
     },
     {
         "id": "CMS-485",
@@ -103,7 +107,7 @@ OFFICIAL_CATALOG = [
         "isFillable": True,
         "revisionDate": "02/2020",
         "sha256Seal": "0x485f81e01a08332a",
-        "description": "Federal 60-day home health and personal care certification detailing clinical diagnoses, discipline orders, safety precautions, and physician face-to-face attestation."
+        "description": "Federal 60-day home health and personal care certification detailing clinical diagnoses, discipline orders, safety precautions, and physician face-to-face attestation.",
     },
     {
         "id": "F-11049",
@@ -118,7 +122,7 @@ OFFICIAL_CATALOG = [
         "isFillable": True,
         "revisionDate": "11/2022",
         "sha256Seal": "0x11049c3a44d1883c",
-        "description": "Mandatory member disclosure outlining patient rights, grievance mechanisms, EVV data collection consent, and personal care service agreements."
+        "description": "Mandatory member disclosure outlining patient rights, grievance mechanisms, EVV data collection consent, and personal care service agreements.",
     },
     {
         "id": "F-82009",
@@ -133,7 +137,7 @@ OFFICIAL_CATALOG = [
         "isFillable": True,
         "revisionDate": "06/2023",
         "sha256Seal": "0x82009f4b912c44aa",
-        "description": "Wisconsin-specific compliant HIPAA Release of Information authorizing inter-provider records exchange between hospitals, clinics, and personal care agencies."
+        "description": "Wisconsin-specific compliant HIPAA Release of Information authorizing inter-provider records exchange between hospitals, clinics, and personal care agencies.",
     },
     {
         "id": "F-00180",
@@ -148,8 +152,8 @@ OFFICIAL_CATALOG = [
         "isFillable": True,
         "revisionDate": "04/2022",
         "sha256Seal": "0x00180e9a55f27711",
-        "description": "Mandatory statutory background check disclosure required for every caregiver, PCW, and direct-care worker before client placement."
-    }
+        "description": "Mandatory statutory background check disclosure required for every caregiver, PCW, and direct-care worker before client placement.",
+    },
 ]
 
 
@@ -166,29 +170,29 @@ def get_forms_catalog():
 
 
 @router.get("")
-def list_managed_forms(client_id: Optional[str] = None, db: sqlite3.Connection = Depends(get_db)):
+def list_managed_forms(client_id: Optional[str] = None, db: Database = Depends(get_db)):
     """List all rendered, sealed, or pending forms in the agency vault."""
-    cur = db.cursor()
-    if client_id:
-        cur.execute("SELECT * FROM forms WHERE client_id = ? ORDER BY created_at DESC", (client_id,))
-    else:
-        cur.execute("SELECT * FROM forms ORDER BY created_at DESC")
-    forms = [dict(r) for r in cur.fetchall()]
+    query = {"client_id": client_id} if client_id else {}
+    forms = clean_docs(db["forms"].find(query).sort("created_at", DESCENDING))
+    for f in forms:
+        f["data"] = maybe_parse_json(f.get("data", f.get("data_json")), {})
     return {"total": len(forms), "forms": forms}
 
 
 @router.post("/autofill")
-def autofill_form(payload: AutofillRequestPayload, db: sqlite3.Connection = Depends(get_db)):
+def autofill_form(payload: AutofillRequestPayload, db: Database = Depends(get_db)):
     """Auto-populate an official form with EHR and CRM client data."""
-    cur = db.cursor()
-    cur.execute("SELECT * FROM clients WHERE id = ?", (payload.client_id,))
-    client = cur.fetchone()
+    client = db["clients"].find_one({"id": payload.client_id})
     if not client:
         raise HTTPException(status_code=404, detail="Client not found")
 
-    catalog_entry = next((f for f in OFFICIAL_CATALOG if f["id"] == payload.form_id or f["formNumber"] == payload.form_id), None)
+    catalog_entry = next(
+        (f for f in OFFICIAL_CATALOG if f["id"] == payload.form_id or f["formNumber"] == payload.form_id),
+        None,
+    )
     title = catalog_entry["title"] if catalog_entry else f"Form {payload.form_id}"
     authority = catalog_entry["authority"] if catalog_entry else "Wisconsin DHS"
+    category = catalog_entry.get("category", "Clinical") if catalog_entry else "Clinical"
 
     now = datetime.datetime.now(datetime.timezone.utc).isoformat()
     record_id = f"form-{payload.form_id.lower().replace('-', '_')}-{uuid.uuid4().hex[:8]}"
@@ -202,25 +206,33 @@ def autofill_form(payload: AutofillRequestPayload, db: sqlite3.Connection = Depe
         "billing_provider": "Nurse Rachel Personal Care LLC (NPI 1928374650)",
         "authorized_units": 160,
         "weekly_hours": 40.0,
-        "date_prepared": datetime.date.today().isoformat()
+        "date_prepared": datetime.date.today().isoformat(),
     }
     if payload.custom_overrides:
         fields.update(payload.custom_overrides)
 
     sha256 = "0x" + hashlib.sha256(json.dumps(fields, sort_keys=True).encode("utf-8")).hexdigest()[:20]
 
-    cur.execute("""
-        INSERT OR REPLACE INTO forms
-        (id, form_number, title, authority, category, client_id, client_name,
-         status, file_path, data_json, sha256_seal, signed_by, signed_at, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    """, (
-        record_id, payload.form_id, title, authority,
-        catalog_entry.get("category", "Clinical"), payload.client_id, client["name"],
-        "Autofilled", f"/forms/generated/{record_id}.pdf", json.dumps(fields),
-        sha256, "Patricia Nolan, RN", now, now
-    ))
-    db.commit()
+    db["forms"].replace_one(
+        {"id": record_id},
+        {
+            "id": record_id,
+            "form_number": payload.form_id,
+            "title": title,
+            "authority": authority,
+            "category": category,
+            "client_id": payload.client_id,
+            "client_name": client["name"],
+            "status": "Autofilled",
+            "file_path": f"/forms/generated/{record_id}.pdf",
+            "data": fields,
+            "sha256_seal": sha256,
+            "signed_by": "Patricia Nolan, RN",
+            "signed_at": now,
+            "created_at": now,
+        },
+        upsert=True,
+    )
 
     return {
         "status": "SUCCESS",
@@ -230,13 +242,13 @@ def autofill_form(payload: AutofillRequestPayload, db: sqlite3.Connection = Depe
         "client_name": client["name"],
         "fields_populated_count": len(fields),
         "sha256_seal": sha256,
-        "created_at": now
+        "created_at": now,
     }
 
 
 @router.post("/batch-generate")
-def batch_generate_forms(client_id: str = "c-arthur", db: sqlite3.Connection = Depends(get_db)):
-    """Generate all 5 core admission and prior auth forms in a single transaction."""
+def batch_generate_forms(client_id: str = "c-arthur", db: Database = Depends(get_db)):
+    """Generate all 5 core admission and prior auth forms in a single batch."""
     core_forms = ["F-11018", "F-11133", "F-11136", "CMS-485", "F-11049"]
     generated = []
     for f_id in core_forms:
@@ -246,7 +258,7 @@ def batch_generate_forms(client_id: str = "c-arthur", db: sqlite3.Connection = D
         "status": "SUCCESS",
         "client_id": client_id,
         "forms_generated_count": len(generated),
-        "forms": generated
+        "forms": generated,
     }
 
 
@@ -269,18 +281,17 @@ def get_template_pdf(form_number: str):
         headers={
             "Content-Disposition": f"inline; filename={filename}",
             "Content-Type": "application/pdf",
-        }
+        },
     )
 
 
 def _build_official_payload(
     form_type: FillablePDFFormType,
-    client: sqlite3.Row,
+    client: Dict[str, Any],
     signer_name: str,
-    agency_profile: Optional[Dict[str, Any]] = None
+    agency_profile: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
-    """Map EHR database fields to exact official State/Federal AcroForm field trees,
-    autopopulating from the Agency Profile."""
+    """Map EHR database fields to exact official State/Federal AcroForm field trees."""
     c_name = client["name"]
     c_mid = client["medicaid_id"]
     c_dob = client["dob"]
@@ -288,14 +299,12 @@ def _build_official_payload(
     c_phys = client["physician"]
     today_str = datetime.date.today().isoformat()
 
-    # Agency profile resolution (autopopulated from Agency Profile Settings)
     ap = agency_profile or {}
     a_name = ap.get("name") or ap.get("legalName") or "Lakeshore Health Services LLC"
     a_npi = ap.get("npi") or "1942008811"
     a_med_no = ap.get("medicaidProviderNo") or ap.get("medicaid_provider_no") or "1000849100"
     a_addr = ap.get("address") or "789 N Water St, Suite 400\nMilwaukee, WI 53202-4821"
     a_phone = ap.get("phone") or "(414) 555-0140"
-    a_fax = ap.get("fax") or "(414) 555-0180"
 
     if form_type == FillablePDFFormType.WI_PARF_F11018:
         return PDFFormBuilder.build_f11018_parf_fields(
@@ -304,7 +313,7 @@ def _build_official_payload(
             physician={"name": c_phys, "npi": "1487293012"},
             service_line={"hcpcs": "T1019", "mod1": "U1", "units": "160", "charge": 4992.00},
             diagnoses=[{"code": "M19.90", "desc": "Generalized Osteoarthritis"}],
-            start_date="2026-11-01"
+            start_date="2026-11-01",
         )
     elif form_type == FillablePDFFormType.CMS_485_PLAN_OF_CARE:
         return {
@@ -407,13 +416,10 @@ def render_live_pdf(
     agency_address: Optional[str] = None,
     agency_phone: Optional[str] = None,
     agency_fax: Optional[str] = None,
-    db: sqlite3.Connection = Depends(get_db)
+    db: Database = Depends(get_db),
 ):
-    """Dynamically render an official filled, signed, and cryptographically sealed PDF from official State/Federal templates,
-    autopopulating from the configured Agency Profile and Client EHR."""
-    cur = db.cursor()
-    cur.execute("SELECT * FROM clients WHERE id = ?", (client_id,))
-    client = cur.fetchone()
+    """Dynamically render an official filled, signed, and cryptographically sealed PDF."""
+    client = db["clients"].find_one({"id": client_id})
     if not client:
         raise HTTPException(status_code=404, detail="Client not found")
 
@@ -427,7 +433,7 @@ def render_live_pdf(
             signed_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),
             signature_data="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxwYXRoIGQ9Ik0xMCAxMCBDIDIwIDIwLCA0MCAyMCwgNTAgMTAgWiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJibHVlIi8+PC9zdmc+",
             ip_address="127.0.0.1",
-            did_fingerprint="did:xibalba:52f9ea21305aac4fd7ecdc32a14a861"
+            did_fingerprint="did:xibalba:52f9ea21305aac4fd7ecdc32a14a861",
         )
 
     agency_profile = {
@@ -439,7 +445,6 @@ def render_live_pdf(
         "fax": agency_fax,
     }
 
-    # First attempt: Fill the authentic official state/federal AcroForm template
     try:
         official_fields = _build_official_payload(form_type, client, signer_name, agency_profile)
         pdf_bytes = PDFFormBuilder.fill_official_state_acroform(form_type, official_fields, sig_record)
@@ -453,10 +458,9 @@ def render_live_pdf(
                 "X-SHA256-Seal": sha_seal,
                 "X-Official-Template": "TRUE",
                 "X-Agency-Name": agency_name or "Lakeshore Health Services LLC",
-            }
+            },
         )
     except Exception:
-        # Fallback to generated canvas
         fields = {
             "member_name": client["name"],
             "patient_name": client["name"],
@@ -474,7 +478,7 @@ def render_live_pdf(
             form_type=form_type,
             patient_id=client_id,
             agency_id="AGY-NURSERACHEL-WI",
-            initial_fields=fields
+            initial_fields=fields,
         )
         if signed and sig_record:
             doc, pdf_bytes = PDFFormBuilder.apply_signature_and_seal(doc=doc, signature=sig_record)
@@ -487,26 +491,21 @@ def render_live_pdf(
             headers={
                 "Content-Disposition": f"inline; filename={form_id}_{client['name'].replace(' ', '_')}.pdf",
                 "Content-Type": "application/pdf",
-                "X-SHA256-Seal": doc.sha256_seal or "UNSIGNED"
-            }
+                "X-SHA256-Seal": doc.sha256_seal or "UNSIGNED",
+            },
         )
 
 
 @router.get("/{form_id}/pdf")
-def get_form_pdf(form_id: str, db: sqlite3.Connection = Depends(get_db)):
+def get_form_pdf(form_id: str, db: Database = Depends(get_db)):
     """Retrieve rendered PDF for an existing form record or template."""
-    cur = db.cursor()
-    cur.execute("SELECT * FROM forms WHERE id = ?", (form_id,))
-    form_row = cur.fetchone()
+    form_row = db["forms"].find_one({"id": form_id})
     if form_row:
-        client_id = form_row["client_id"] or "c-arthur"
+        client_id = form_row.get("client_id") or "c-arthur"
         form_number = form_row["form_number"]
         return render_live_pdf(form_id=form_number, client_id=client_id, signed=True, db=db)
 
-    # Check if form_id matches catalog template
     if form_id.upper() in FORM_FILE_MAP:
         return get_template_pdf(form_id.upper())
 
-    # Fallback to Arthur live render
     return render_live_pdf(form_id="F-11018", client_id="c-arthur", signed=True, db=db)
-

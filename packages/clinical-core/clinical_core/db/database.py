@@ -1,444 +1,233 @@
-"""Database connection, schema migration, and repository layer for Nurse Rachel.
+"""MongoDB connection, indexing, telemetry, and repository helpers for Personal Care Agency OS.
 
-Uses SQLite with WAL mode, foreign keys, and JSON serialization.
-Stores database by default in /home/xibalba/Projects/personal-care-agency-os/data/clinical_core.db
-(or a test path configured via environment variable NURSE_RACHEL_DB_PATH).
+Supports MongoDB Atlas (via ``MONGODB_URI``) and seamlessly falls back to the
+local Docker MongoDB instance when ``MONGODB_URI`` is unset:
+    mongodb://127.0.0.1:43485/pca_os?directConnection=true
 """
 
-import os
-import json
-import sqlite3
+from __future__ import annotations
+
 import datetime
-from pathlib import Path
-from typing import Any, Dict, List, Optional
+import json
+import os
+from typing import Any, Dict, Iterable, List, Optional
+from urllib.parse import urlparse
 
-DEFAULT_DB_PATH = os.environ.get(
-    "NURSE_RACHEL_DB_PATH",
-    "/home/xibalba/Projects/personal-care-agency-os/data/clinical_core.db"
-)
+from pymongo import ASCENDING, DESCENDING, MongoClient
+from pymongo.database import Database
 
-SCHEMA_SQL = """
-PRAGMA journal_mode = WAL;
-PRAGMA synchronous = NORMAL;
-PRAGMA foreign_keys = ON;
+DEFAULT_LOCAL_MONGO_URI = "mongodb://127.0.0.1:43485/pca_os?directConnection=true"
+DEFAULT_DB_NAME = "pca_os"
+DEFAULT_DB_PATH = DEFAULT_LOCAL_MONGO_URI  # Back-compat export
 
-CREATE TABLE IF NOT EXISTS clients (
-    id TEXT PRIMARY KEY,
-    name TEXT NOT NULL,
-    dob TEXT,
-    medicaid_id TEXT,
-    phone TEXT,
-    address TEXT,
-    emergency_contact TEXT,
-    physician TEXT,
-    payer_id TEXT,
-    payer_name TEXT,
-    assigned_pcw TEXT,
-    assigned_rn TEXT,
-    status TEXT DEFAULT 'Active',
-    program TEXT,
-    referral_source TEXT,
-    f2f_date TEXT,
-    f2f_status TEXT,
-    diagnoses_json TEXT DEFAULT '[]',
-    medications_json TEXT DEFAULT '[]',
-    vitals_json TEXT DEFAULT '{}',
-    notes TEXT,
-    created_at TEXT NOT NULL,
-    updated_at TEXT NOT NULL
-);
+ALL_COLLECTIONS: List[str] = [
+    "clients",
+    "referrals",
+    "care_plans",
+    "pcst_screens",
+    "forms",
+    "evv_shifts",
+    "claims",
+    "vault_documents",
+    "roi_esign_requests",
+    "contacts",
+    "communications",
+    "background_clearances",
+    "staff_roster",
+    "governance_audits",
+    "audit_logs",
+    "payer_contracts",
+    "exclusion_entries",
+    "exclusion_sync_log",
+    "exclusion_screens",
+    "nurse_rachel_chat_log",
+    "license_verifications",
+    "agency_settings",
+    "ui_screens",
+]
 
-CREATE TABLE IF NOT EXISTS referrals (
-    id TEXT PRIMARY KEY,
-    client_id TEXT,
-    name TEXT NOT NULL,
-    dob TEXT,
-    medicaid_id TEXT,
-    phone TEXT,
-    referral_source TEXT,
-    stage TEXT DEFAULT 'referral',
-    insurance_271_status TEXT,
-    initial_assessment_date TEXT,
-    f2f_status TEXT,
-    roi_status TEXT,
-    pa_number TEXT,
-    weekly_hours REAL DEFAULT 0.0,
-    weekly_units INTEGER DEFAULT 0,
-    assigned_pcw TEXT,
-    assigned_rn TEXT,
-    created_at TEXT NOT NULL,
-    updated_at TEXT NOT NULL
-);
+_CLIENTS: Dict[str, MongoClient] = {}
 
-CREATE TABLE IF NOT EXISTS care_plans (
-    id TEXT PRIMARY KEY,
-    client_id TEXT NOT NULL,
-    client_name TEXT NOT NULL,
-    weekly_hours REAL NOT NULL,
-    weekly_units INTEGER NOT NULL,
-    t1019_hourly_rate REAL DEFAULT 23.36,
-    adls_json TEXT DEFAULT '[]',
-    mots_json TEXT DEFAULT '[]',
-    supervising_rn TEXT,
-    justification_narrative TEXT,
-    effective_date TEXT,
-    status TEXT DEFAULT 'Active',
-    created_at TEXT NOT NULL
-);
 
-CREATE TABLE IF NOT EXISTS pcst_screens (
-    id TEXT PRIMARY KEY,
-    client_id TEXT NOT NULL,
-    client_name TEXT NOT NULL,
-    screener_name TEXT NOT NULL,
-    screen_date TEXT NOT NULL,
-    answers_json TEXT DEFAULT '{}',
-    bathing_score INTEGER DEFAULT 0,
-    dressing_score INTEGER DEFAULT 0,
-    toileting_score INTEGER DEFAULT 0,
-    mobility_score INTEGER DEFAULT 0,
-    transfer_score INTEGER DEFAULT 0,
-    eating_score INTEGER DEFAULT 0,
-    mots_hours REAL DEFAULT 0.0,
-    total_weekly_hours REAL DEFAULT 0.0,
-    total_weekly_units INTEGER DEFAULT 0,
-    status TEXT DEFAULT 'Submitted',
-    sha256_seal TEXT,
-    created_at TEXT NOT NULL
-);
+def get_mongo_uri(override: Optional[str] = None) -> str:
+    """Resolve the active MongoDB URI (Atlas or local Docker fallback)."""
+    return (
+        override
+        or os.environ.get("MONGODB_URI")
+        or os.environ.get("NURSE_RACHEL_MONGO_URI")
+        or DEFAULT_LOCAL_MONGO_URI
+    )
 
-CREATE TABLE IF NOT EXISTS forms (
-    id TEXT PRIMARY KEY,
-    form_number TEXT NOT NULL,
-    title TEXT NOT NULL,
-    authority TEXT,
-    category TEXT,
-    client_id TEXT,
-    client_name TEXT,
-    status TEXT DEFAULT 'Draft',
-    file_path TEXT,
-    data_json TEXT DEFAULT '{}',
-    sha256_seal TEXT,
-    signed_by TEXT,
-    signed_at TEXT,
-    created_at TEXT NOT NULL
-);
 
-CREATE TABLE IF NOT EXISTS evv_shifts (
-    id TEXT PRIMARY KEY,
-    shift_id TEXT,
-    client_id TEXT NOT NULL,
-    client_name TEXT NOT NULL,
-    caregiver_id TEXT NOT NULL,
-    caregiver_name TEXT NOT NULL,
-    service_code TEXT DEFAULT 'T1019',
-    start_time TEXT NOT NULL,
-    end_time TEXT,
-    duration_minutes INTEGER DEFAULT 0,
-    units INTEGER DEFAULT 0,
-    clock_in_lat REAL,
-    clock_in_lng REAL,
-    clock_out_lat REAL,
-    clock_out_lng REAL,
-    distance_ft REAL DEFAULT 0.0,
-    geofence_status TEXT DEFAULT 'IN_GEOFENCE',
-    status TEXT DEFAULT 'COMPLETED',
-    reason_code TEXT,
-    notes TEXT,
-    adls_completed_json TEXT DEFAULT '[]',
-    sandata_sync_status TEXT DEFAULT 'SYNCED',
-    created_at TEXT NOT NULL
-);
+def get_db_name(override: Optional[str] = None) -> str:
+    """Resolve the active MongoDB database name."""
+    if override and not override.endswith(".db") and "/" not in override and override != ":memory:":
+        return override
+    return os.environ.get("MONGODB_DB_NAME") or DEFAULT_DB_NAME
 
-CREATE TABLE IF NOT EXISTS claims (
-    id TEXT PRIMARY KEY,
-    claim_number TEXT NOT NULL UNIQUE,
-    client_id TEXT NOT NULL,
-    client_name TEXT NOT NULL,
-    payer_id TEXT NOT NULL,
-    payer_name TEXT,
-    service_code TEXT DEFAULT 'T1019',
-    service_date TEXT NOT NULL,
-    units INTEGER NOT NULL,
-    rate REAL NOT NULL,
-    billed_amount REAL NOT NULL,
-    status TEXT DEFAULT 'SUBMITTED',
-    scrub_status TEXT DEFAULT 'PASSED',
-    scrub_errors_json TEXT DEFAULT '[]',
-    edi_837p TEXT,
-    paid_amount REAL DEFAULT 0.0,
-    check_number TEXT,
-    created_at TEXT NOT NULL
-);
 
-CREATE TABLE IF NOT EXISTS vault_documents (
-    id TEXT PRIMARY KEY,
-    client_id TEXT NOT NULL,
-    client_name TEXT NOT NULL,
-    name TEXT NOT NULL,
-    doc_type TEXT NOT NULL,
-    source TEXT,
-    file_hash TEXT NOT NULL,
-    file_size INTEGER DEFAULT 0,
-    mime_type TEXT DEFAULT 'application/pdf',
-    metadata_json TEXT DEFAULT '{}',
-    file_data_base64 TEXT,
-    created_at TEXT NOT NULL
-);
+def get_mongo_client(uri: Optional[str] = None) -> MongoClient:
+    """Return a cached PyMongo client for the given URI."""
+    target_uri = get_mongo_uri(uri)
+    client = _CLIENTS.get(target_uri)
+    if client is None:
+        client = MongoClient(
+            target_uri,
+            serverSelectionTimeoutMS=5000,
+            connectTimeoutMS=5000,
+            socketTimeoutMS=15000,
+        )
+        _CLIENTS[target_uri] = client
+    return client
 
-CREATE TABLE IF NOT EXISTS roi_esign_requests (
-    id TEXT PRIMARY KEY,
-    client_id TEXT NOT NULL,
-    client_name TEXT NOT NULL,
-    recipient_name TEXT NOT NULL,
-    recipient_email TEXT,
-    recipient_phone TEXT,
-    role TEXT,
-    form_type TEXT NOT NULL,
-    status TEXT DEFAULT 'PENDING',
-    token TEXT NOT NULL UNIQUE,
-    signed_at TEXT,
-    signature_svg TEXT,
-    ip_address TEXT,
-    created_at TEXT NOT NULL
-);
 
-CREATE TABLE IF NOT EXISTS contacts (
-    id TEXT PRIMARY KEY,
-    name TEXT NOT NULL,
-    category TEXT NOT NULL,
-    role TEXT,
-    organization TEXT,
-    phone TEXT,
-    fax TEXT,
-    email TEXT,
-    address TEXT,
-    notes TEXT,
-    created_at TEXT NOT NULL
-);
+def get_database(db_name: Optional[str] = None, uri: Optional[str] = None) -> Database:
+    """Return the configured PyMongo Database instance."""
+    client = get_mongo_client(uri)
+    return client[get_db_name(db_name)]
 
-CREATE TABLE IF NOT EXISTS communications (
-    id TEXT PRIMARY KEY,
-    channel TEXT NOT NULL,
-    direction TEXT NOT NULL,
-    client_id TEXT,
-    client_name TEXT,
-    sender TEXT NOT NULL,
-    recipient TEXT NOT NULL,
-    subject TEXT,
-    body TEXT NOT NULL,
-    metadata_json TEXT DEFAULT '{}',
-    status TEXT DEFAULT 'DELIVERED',
-    created_at TEXT NOT NULL
-);
 
-CREATE TABLE IF NOT EXISTS background_clearances (
-    id TEXT PRIMARY KEY,
-    staff_id TEXT NOT NULL,
-    name TEXT NOT NULL,
-    role TEXT NOT NULL,
-    bid_date TEXT,
-    doj_status TEXT DEFAULT 'CLEARED',
-    oig_status TEXT DEFAULT 'CLEARED',
-    sam_status TEXT DEFAULT 'CLEARED',
-    caregiver_registry_status TEXT DEFAULT 'CLEARED',
-    overall_status TEXT DEFAULT 'CLEARED',
-    cleared_date TEXT,
-    notes TEXT,
-    created_at TEXT NOT NULL
-);
+def get_connection(db_name: Optional[str] = None) -> Database:
+    """Compatibility alias returning the active PyMongo Database."""
+    return get_database(db_name=db_name)
 
-CREATE TABLE IF NOT EXISTS staff_roster (
-    id TEXT PRIMARY KEY,
-    name TEXT NOT NULL,
-    role TEXT NOT NULL,
-    email TEXT,
-    phone TEXT,
-    training_40h_completed INTEGER DEFAULT 1,
-    tb_test_status TEXT DEFAULT 'CLEARED',
-    cpr_first_aid_status TEXT DEFAULT 'CURRENT',
-    assigned_clients_count INTEGER DEFAULT 0,
-    status TEXT DEFAULT 'Active',
-    created_at TEXT NOT NULL
-);
 
-CREATE TABLE IF NOT EXISTS governance_audits (
-    id TEXT PRIMARY KEY,
-    audit_type TEXT NOT NULL,
-    title TEXT NOT NULL,
-    statutory_citation TEXT,
-    status TEXT DEFAULT 'COMPLIANT',
-    score REAL DEFAULT 100.0,
-    findings_json TEXT DEFAULT '[]',
-    packet_hash TEXT,
-    generated_at TEXT NOT NULL
-);
+def clean_doc(doc: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    """Strip MongoDB's internal ``_id`` field and normalize JSON-friendly values."""
+    if doc is None:
+        return None
+    out: Dict[str, Any] = {}
+    for k, v in doc.items():
+        if k == "_id":
+            continue
+        if isinstance(v, datetime.datetime):
+            out[k] = v.isoformat()
+        else:
+            out[k] = v
+    return out
 
-CREATE TABLE IF NOT EXISTS audit_logs (
-    id TEXT PRIMARY KEY,
-    timestamp TEXT NOT NULL,
-    actor TEXT NOT NULL,
-    action TEXT NOT NULL,
-    resource_type TEXT NOT NULL,
-    resource_id TEXT,
-    details_json TEXT DEFAULT '{}',
-    ip_address TEXT
-);
 
-CREATE TABLE IF NOT EXISTS payer_contracts (
-    id TEXT PRIMARY KEY,
-    code TEXT NOT NULL UNIQUE,
-    name TEXT NOT NULL,
-    type TEXT NOT NULL,
-    contract_number TEXT,
-    effective_dates TEXT,
-    t1019_rate TEXT,
-    hourly_rate REAL DEFAULT 23.36,
-    unit_rate REAL DEFAULT 5.84,
-    clearinghouse TEXT,
-    payer_id TEXT,
-    pa_form_required TEXT,
-    status TEXT DEFAULT 'Active In-Network',
-    managed_care INTEGER DEFAULT 0,
-    contacts_json TEXT DEFAULT '{}'
-);
+def clean_docs(docs: Iterable[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Strip ``_id`` from an iterable/cursor of MongoDB documents."""
+    return [cleaned for d in docs if (cleaned := clean_doc(d)) is not None]
 
-CREATE TABLE IF NOT EXISTS exclusion_entries (
-    id TEXT PRIMARY KEY,
-    source TEXT NOT NULL,
-    last_name TEXT,
-    first_name TEXT,
-    mid_name TEXT,
-    business_name TEXT,
-    npi TEXT,
-    upin TEXT,
-    dob TEXT,
-    exclusion_type TEXT,
-    exclusion_date TEXT,
-    reinstated_date TEXT,
-    general_desc TEXT,
-    specialty TEXT,
-    address TEXT,
-    city TEXT,
-    state TEXT,
-    zip TEXT,
-    raw_json TEXT,
-    synced_at TEXT NOT NULL
-);
-CREATE INDEX IF NOT EXISTS idx_exclusion_entries_name ON exclusion_entries (last_name, first_name);
-CREATE INDEX IF NOT EXISTS idx_exclusion_entries_npi ON exclusion_entries (npi);
 
-CREATE TABLE IF NOT EXISTS exclusion_sync_log (
-    id TEXT PRIMARY KEY,
-    source TEXT NOT NULL,
-    status TEXT NOT NULL,
-    record_count INTEGER DEFAULT 0,
-    error_detail TEXT,
-    started_at TEXT NOT NULL,
-    completed_at TEXT
-);
-
-CREATE TABLE IF NOT EXISTS exclusion_screens (
-    id TEXT PRIMARY KEY,
-    staff_name TEXT NOT NULL,
-    first_name TEXT,
-    last_name TEXT,
-    dob TEXT,
-    leie_status TEXT NOT NULL,
-    leie_match_count INTEGER DEFAULT 0,
-    leie_matches_json TEXT DEFAULT '[]',
-    sam_status TEXT NOT NULL,
-    sam_matches_json TEXT DEFAULT '[]',
-    overall_status TEXT NOT NULL,
-    screened_at TEXT NOT NULL
-);
-
-CREATE TABLE IF NOT EXISTS nurse_rachel_chat_log (
-    id TEXT PRIMARY KEY,
-    session_id TEXT,
-    module_context TEXT,
-    user_message TEXT NOT NULL,
-    status TEXT NOT NULL,
-    reply TEXT,
-    created_at TEXT NOT NULL
-);
-CREATE INDEX IF NOT EXISTS idx_nurse_rachel_chat_session ON nurse_rachel_chat_log (session_id);
-
-CREATE TABLE IF NOT EXISTS license_verifications (
-    id TEXT PRIMARY KEY,
-    staff_id TEXT,
-    staff_name TEXT NOT NULL,
-    license_type TEXT NOT NULL,
-    license_number TEXT,
-    license_state TEXT DEFAULT 'WI',
-    verification_source TEXT NOT NULL,
-    verified_by TEXT,
-    status TEXT NOT NULL,
-    expiration_date TEXT,
-    source_url TEXT,
-    notes TEXT,
-    verified_at TEXT NOT NULL,
-    created_at TEXT NOT NULL
-);
-CREATE INDEX IF NOT EXISTS idx_license_verifications_staff ON license_verifications (staff_id);
-"""
-
-def get_connection(db_path: Optional[str] = None) -> sqlite3.Connection:
-    """Return a configured SQLite connection with row factory and WAL mode."""
-    target_path = db_path or os.environ.get("NURSE_RACHEL_DB_PATH", DEFAULT_DB_PATH)
-    if target_path != ":memory:":
-        parent = Path(target_path).parent
-        parent.mkdir(parents=True, exist_ok=True)
-    
-    conn = sqlite3.connect(target_path, check_same_thread=False)
-    conn.row_factory = sqlite3.Row
-    return conn
-
-def init_db(db_path: Optional[str] = None) -> sqlite3.Connection:
-    """Initialize database schemas and seed initial data if empty."""
-    conn = get_connection(db_path)
-    with conn:
-        conn.executescript(SCHEMA_SQL)
-
-    # Lightweight migration: links a completed EVV shift to the claim it was
-    # billed on, so a claim's units can be verified against real worked time
-    # instead of accepted as freeform manual entry. CREATE TABLE IF NOT
-    # EXISTS above doesn't add columns to an already-existing evv_shifts
-    # table, so this runs idempotently on every startup.
-    try:
-        conn.execute("ALTER TABLE evv_shifts ADD COLUMN claim_id TEXT")
-        conn.commit()
-    except sqlite3.OperationalError:
-        pass  # column already exists
-
-    # Raw X12/XML visibility: the real X12 271 response text from Claim.MD
-    # (referrals) and the real X12 837P acknowledgment XML (claims) weren't
-    # persisted anywhere -- callers only ever saw a parsed summary string.
-    for table, column in [
-        ("referrals", "x12_271_raw"),
-        ("claims", "claim_md_raw_response"),
-        ("claims", "claim_md_status"),
-    ]:
+def maybe_parse_json(value: Any, default: Any = None) -> Any:
+    """Handle both native MongoDB lists/dicts and legacy ``*_json`` strings."""
+    if value is None:
+        return default
+    if isinstance(value, (list, dict)):
+        return value
+    if isinstance(value, str):
         try:
-            conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} TEXT")
-            conn.commit()
-        except sqlite3.OperationalError:
-            pass  # column already exists
+            return json.loads(value)
+        except Exception:
+            return default
+    return default
 
-    # Check if clients table is empty, if so, seed
-    cur = conn.cursor()
-    cur.execute("SELECT COUNT(*) AS count FROM clients")
-    row = cur.fetchone()
-    if row["count"] == 0:
-        from clinical_core.db.seed_data import seed_default_data
-        seed_default_data(conn)
-        
-    return conn
+
+def ensure_indexes(db: Database) -> None:
+    """Idempotently create unique and query indexes across all collections."""
+    unique_id_collections = [
+        "clients",
+        "referrals",
+        "care_plans",
+        "pcst_screens",
+        "forms",
+        "evv_shifts",
+        "claims",
+        "vault_documents",
+        "roi_esign_requests",
+        "contacts",
+        "communications",
+        "background_clearances",
+        "staff_roster",
+        "governance_audits",
+        "audit_logs",
+        "payer_contracts",
+        "exclusion_entries",
+        "exclusion_sync_log",
+        "exclusion_screens",
+        "nurse_rachel_chat_log",
+        "license_verifications",
+        "agency_settings",
+    ]
+    for col in unique_id_collections:
+        db[col].create_index([("id", ASCENDING)], unique=True, name=f"uq_{col}_id")
+
+    db["ui_screens"].create_index([("slug", ASCENDING)], unique=True, name="uq_ui_screens_slug")
+    db["claims"].create_index([("claim_number", ASCENDING)], unique=True, name="uq_claims_claim_number")
+    db["roi_esign_requests"].create_index([("token", ASCENDING)], unique=True, name="uq_roi_token")
+    db["payer_contracts"].create_index([("code", ASCENDING)], unique=True, name="uq_payer_code")
+
+    db["referrals"].create_index([("stage", ASCENDING), ("created_at", DESCENDING)], name="idx_referrals_stage_created")
+    db["evv_shifts"].create_index([("client_id", ASCENDING), ("start_time", DESCENDING)], name="idx_evv_client_start")
+    db["vault_documents"].create_index([("client_id", ASCENDING), ("created_at", DESCENDING)], name="idx_vault_client_created")
+    db["communications"].create_index([("channel", ASCENDING), ("created_at", DESCENDING)], name="idx_comms_channel_created")
+    db["exclusion_entries"].create_index([("last_name", ASCENDING), ("first_name", ASCENDING)], name="idx_excl_name")
+    db["exclusion_entries"].create_index([("npi", ASCENDING)], name="idx_excl_npi")
+    db["nurse_rachel_chat_log"].create_index([("session_id", ASCENDING), ("created_at", ASCENDING)], name="idx_chat_session")
+    db["license_verifications"].create_index([("staff_id", ASCENDING), ("verified_at", DESCENDING)], name="idx_licensure_staff")
+
+
+def init_db(db_name: Optional[str] = None) -> Database:
+    """Initialize MongoDB collections, indexes, and idempotent baseline seed data."""
+    db = get_database(db_name=db_name)
+    ensure_indexes(db)
+
+    from clinical_core.db.seed_data import seed_agency_settings, seed_default_data, seed_ui_screens
+
+    if db["clients"].count_documents({}) == 0:
+        seed_default_data(db)
+    if db["agency_settings"].count_documents({}) == 0:
+        seed_agency_settings(db)
+    if db["ui_screens"].count_documents({}) == 0:
+        seed_ui_screens(db)
+
+    return db
+
 
 def get_db():
-    """FastAPI dependency yielding database connection."""
-    conn = get_connection()
+    """FastAPI dependency yielding the active PyMongo Database."""
+    yield get_database()
+
+
+def get_mongo_metadata(db: Optional[Database] = None) -> Dict[str, Any]:
+    """Ping MongoDB and return sanitized connection info plus collection counts."""
+    target_db = db if db is not None else get_database()
+    uri = get_mongo_uri()
+    parsed = urlparse(uri)
+    host_only = parsed.hostname or "127.0.0.1"
+    if parsed.port:
+        host_display = f"{host_only}:{parsed.port}"
+    else:
+        host_display = host_only
+
+    target_type = "atlas" if (uri.startswith("mongodb+srv://") or ".mongodb.net" in host_only) else "local"
+
+    ping_ok = False
+    error_detail: Optional[str] = None
     try:
-        yield conn
-    finally:
-        conn.close()
+        target_db.command("ping")
+        ping_ok = True
+    except Exception as exc:
+        error_detail = str(exc)
+
+    counts: Dict[str, int] = {}
+    if ping_ok:
+        for col in ALL_COLLECTIONS:
+            counts[col] = target_db[col].count_documents({})
+
+    return {
+        "ok": ping_ok,
+        "engine": "MongoDB",
+        "target": target_type,
+        "host": host_display,
+        "database": target_db.name,
+        "collections_expected": len(ALL_COLLECTIONS),
+        "collections_populated": sum(1 for v in counts.values() if v > 0),
+        "total_documents": sum(counts.values()),
+        "counts": counts,
+        "error": error_detail,
+        "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+    }

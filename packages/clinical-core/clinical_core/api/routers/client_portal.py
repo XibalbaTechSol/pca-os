@@ -1,13 +1,13 @@
 """Client & Family Care Portal Backend Router."""
 
-import json
 import datetime
-from typing import Any, Dict, List, Optional
-from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
-import sqlite3
 
-from clinical_core.db.database import get_db
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
+from pymongo import DESCENDING
+from pymongo.database import Database
+
+from clinical_core.db.database import clean_doc, clean_docs, get_db, maybe_parse_json
 
 router = APIRouter(prefix="/api/client", tags=["Client & Family Care Portal"])
 
@@ -27,74 +27,78 @@ class SignConsentPayload(BaseModel):
 
 
 @router.get("/portal-view/{client_id}")
-def get_portal_view(client_id: str, db: sqlite3.Connection = Depends(get_db)):
+def get_portal_view(client_id: str, db: Database = Depends(get_db)):
     """Retrieve personalized patient dashboard for client and family care portal."""
-    cur = db.cursor()
-    cur.execute("SELECT * FROM clients WHERE id = ?", (client_id,))
-    client = cur.fetchone()
+    client = db["clients"].find_one({"id": client_id})
     if not client:
         raise HTTPException(status_code=404, detail="Client not found")
 
-    data = dict(client)
-    data["vitals"] = json.loads(data["vitals_json"]) if data.get("vitals_json") else {}
-    data["medications"] = json.loads(data["medications_json"]) if data.get("medications_json") else []
+    data = clean_doc(client)
+    data["vitals"] = maybe_parse_json(data.get("vitals", data.get("vitals_json")), {})
+    data["medications"] = maybe_parse_json(data.get("medications", data.get("medications_json")), [])
 
-    # Get recent visits
-    cur.execute("SELECT * FROM evv_shifts WHERE client_id = ? ORDER BY start_time DESC LIMIT 5", (client_id,))
-    data["recent_visits"] = [dict(r) for r in cur.fetchall()]
-
+    data["recent_visits"] = clean_docs(
+        db["evv_shifts"]
+        .find({"client_id": client_id})
+        .sort("start_time", DESCENDING)
+        .limit(5)
+    )
     return data
 
 
 @router.post("/message-care-team", status_code=201)
-def message_care_team(payload: MessageCareTeamPayload, db: sqlite3.Connection = Depends(get_db)):
+def message_care_team(payload: MessageCareTeamPayload, db: Database = Depends(get_db)):
     """Send an in-app inquiry or message to supervising nurse and care coordinator."""
     now = datetime.datetime.now(datetime.timezone.utc).isoformat()
     msg_id = f"msg-portal-{datetime.datetime.now().strftime('%M%S%f')[:8]}"
 
-    cur = db.cursor()
-    cur.execute("""
-        INSERT INTO communications
-        (id, channel, direction, client_id, client_name, sender, recipient, subject, body, metadata_json, status, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    """, (
-        msg_id, "messaging", "INBOUND", payload.client_id, "Arthur Kowalski",
-        payload.sender_name, "Patricia Nolan, RN", payload.subject, payload.message_text,
-        json.dumps({"source": "Client Portal Mobile App"}), "DELIVERED", now
-    ))
-    db.commit()
+    db["communications"].insert_one({
+        "id": msg_id,
+        "channel": "messaging",
+        "direction": "INBOUND",
+        "client_id": payload.client_id,
+        "client_name": "Arthur Kowalski",
+        "sender": payload.sender_name,
+        "recipient": "Patricia Nolan, RN",
+        "subject": payload.subject,
+        "body": payload.message_text,
+        "metadata": {"source": "Client Portal Mobile App"},
+        "status": "DELIVERED",
+        "created_at": now,
+    })
 
     return {
         "status": "SENT",
         "message_id": msg_id,
         "recipient": "Patricia Nolan, RN (Supervising Nurse)",
-        "sent_at": now
+        "sent_at": now,
     }
 
 
 @router.post("/sign-consent")
-def sign_client_consent(payload: SignConsentPayload, db: sqlite3.Connection = Depends(get_db)):
+def sign_client_consent(payload: SignConsentPayload, db: Database = Depends(get_db)):
     """E-sign Wisconsin Client Rights & Personal Care Agreement (F-11049)."""
     now = datetime.datetime.now(datetime.timezone.utc).isoformat()
-    doc_id = f"vault-consent-{datetime.datetime.now().strftime('%M%S')}"
+    doc_id = f"vault-consent-{datetime.datetime.now().strftime('%M%S%f')[:8]}"
 
-    cur = db.cursor()
-    cur.execute("""
-        INSERT INTO vault_documents
-        (id, client_id, client_name, name, doc_type, source, file_hash, file_size, mime_type, metadata_json, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    """, (
-        doc_id, payload.client_id, payload.signer_name,
-        "WI_Client_Rights_EVV_Consent_Signed.pdf", "Client Rights & Consent (F-11049)",
-        f"In-App E-Sign ({payload.signer_name})", "sha256:consent88419920", 38000,
-        "application/pdf", json.dumps({"signed_by": payload.signer_name, "signed_at": now}), now
-    ))
-    db.commit()
+    db["vault_documents"].insert_one({
+        "id": doc_id,
+        "client_id": payload.client_id,
+        "client_name": payload.signer_name,
+        "name": "WI_Client_Rights_EVV_Consent_Signed.pdf",
+        "doc_type": "Client Rights & Consent (F-11049)",
+        "source": f"In-App E-Sign ({payload.signer_name})",
+        "file_hash": "sha256:consent88419920",
+        "file_size": 38000,
+        "mime_type": "application/pdf",
+        "metadata": {"signed_by": payload.signer_name, "signed_at": now},
+        "created_at": now,
+    })
 
     return {
         "status": "SIGNED_AND_SEALED",
         "document_id": doc_id,
         "client_id": payload.client_id,
         "signer": payload.signer_name,
-        "timestamp": now
+        "timestamp": now,
     }

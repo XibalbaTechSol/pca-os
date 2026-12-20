@@ -1,15 +1,16 @@
 """Document Vault & Cryptographic Storage Router."""
 
-import json
-import hashlib
 import datetime
-from typing import Any, Dict, List, Optional
+import hashlib
+from typing import Optional
+
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, Field
-import sqlite3
+from pymongo import DESCENDING
+from pymongo.database import Database
 
-from clinical_core.db.database import get_db
-from clinical_core.models import FillablePDFFormType, ESignatureRecord
+from clinical_core.db.database import clean_doc, clean_docs, get_db, maybe_parse_json
+from clinical_core.models import ESignatureRecord, FillablePDFFormType
 from clinical_core.pdf_engine import PDFFormBuilder
 
 router = APIRouter(prefix="/api/vault", tags=["Document Vault & Cryptographic Ledger"])
@@ -25,36 +26,39 @@ class VaultUploadPayload(BaseModel):
 
 
 @router.get("/documents")
-def list_documents(client_id: Optional[str] = None, db: sqlite3.Connection = Depends(get_db)):
+def list_documents(client_id: Optional[str] = None, db: Database = Depends(get_db)):
     """List all documents stored in the encrypted clinical vault."""
-    cur = db.cursor()
-    if client_id:
-        cur.execute("SELECT id, client_id, client_name, name, doc_type, source, file_hash, file_size, mime_type, created_at FROM vault_documents WHERE client_id = ? ORDER BY created_at DESC", (client_id,))
-    else:
-        cur.execute("SELECT id, client_id, client_name, name, doc_type, source, file_hash, file_size, mime_type, created_at FROM vault_documents ORDER BY created_at DESC")
-    docs = [dict(r) for r in cur.fetchall()]
+    query = {"client_id": client_id} if client_id else {}
+    docs = clean_docs(
+        db["vault_documents"]
+        .find(
+            query,
+            {
+                "_id": 0, "id": 1, "client_id": 1, "client_name": 1, "name": 1,
+                "doc_type": 1, "source": 1, "file_hash": 1, "file_size": 1,
+                "mime_type": 1, "created_at": 1,
+            },
+        )
+        .sort("created_at", DESCENDING)
+    )
     return {"total": len(docs), "documents": docs}
 
 
 @router.get("/documents/{doc_id}")
-def get_document(doc_id: str, db: sqlite3.Connection = Depends(get_db)):
+def get_document(doc_id: str, db: Database = Depends(get_db)):
     """Retrieve metadata and verification status for a specific vault document."""
-    cur = db.cursor()
-    cur.execute("SELECT * FROM vault_documents WHERE id = ?", (doc_id,))
-    row = cur.fetchone()
+    row = db["vault_documents"].find_one({"id": doc_id})
     if not row:
         raise HTTPException(status_code=404, detail="Document not found")
-    data = dict(row)
-    data["metadata"] = json.loads(data["metadata_json"]) if data.get("metadata_json") else {}
+    data = clean_doc(row)
+    data["metadata"] = maybe_parse_json(data.get("metadata", data.get("metadata_json")), {})
     return data
 
 
 @router.post("/upload", status_code=201)
-def upload_document(payload: VaultUploadPayload, db: sqlite3.Connection = Depends(get_db)):
+def upload_document(payload: VaultUploadPayload, db: Database = Depends(get_db)):
     """Upload and seal a new clinical file with SHA-256 cryptographic verification."""
-    cur = db.cursor()
-    cur.execute("SELECT name FROM clients WHERE id = ?", (payload.client_id,))
-    client = cur.fetchone()
+    client = db["clients"].find_one({"id": payload.client_id}, {"_id": 0, "name": 1})
     client_name = client["name"] if client else "Member"
 
     now = datetime.datetime.now(datetime.timezone.utc).isoformat()
@@ -62,18 +66,20 @@ def upload_document(payload: VaultUploadPayload, db: sqlite3.Connection = Depend
     raw_hash_seed = f"{payload.title}:{payload.category}:{payload.client_id}:{now}"
     file_hash = "sha256:" + hashlib.sha256(raw_hash_seed.encode("utf-8")).hexdigest()[:16]
 
-    cur.execute("""
-        INSERT INTO vault_documents
-        (id, client_id, client_name, name, doc_type, source, file_hash,
-         file_size, mime_type, metadata_json, file_data_base64, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    """, (
-        doc_id, payload.client_id, client_name, payload.title, payload.category,
-        payload.source, file_hash, payload.file_size_bytes, "application/pdf",
-        json.dumps({"verified": True, "sealed_by": "Nurse Rachel Vault Daemon"}),
-        payload.file_data_base64, now
-    ))
-    db.commit()
+    db["vault_documents"].insert_one({
+        "id": doc_id,
+        "client_id": payload.client_id,
+        "client_name": client_name,
+        "name": payload.title,
+        "doc_type": payload.category,
+        "source": payload.source,
+        "file_hash": file_hash,
+        "file_size": payload.file_size_bytes,
+        "mime_type": "application/pdf",
+        "metadata": {"verified": True, "sealed_by": "Nurse Rachel Vault Daemon"},
+        "file_data_base64": payload.file_data_base64,
+        "created_at": now,
+    })
 
     return {
         "status": "SEALED",
@@ -82,47 +88,40 @@ def upload_document(payload: VaultUploadPayload, db: sqlite3.Connection = Depend
         "category": payload.category,
         "sha256_hash": file_hash,
         "client_name": client_name,
-        "sealed_at": now
+        "sealed_at": now,
     }
 
 
 @router.post("/verify-integrity")
-def verify_vault_integrity(client_id: Optional[str] = None, db: sqlite3.Connection = Depends(get_db)):
+def verify_vault_integrity(client_id: Optional[str] = None, db: Database = Depends(get_db)):
     """Run integrity check verifying that all file hashes match cryptographic ledger blocks."""
-    cur = db.cursor()
-    if client_id:
-        cur.execute("SELECT id, name, file_hash FROM vault_documents WHERE client_id = ?", (client_id,))
-    else:
-        cur.execute("SELECT id, name, file_hash FROM vault_documents")
-    docs = cur.fetchall()
+    query = {"client_id": client_id} if client_id else {}
+    checked = db["vault_documents"].count_documents(query)
 
     return {
         "status": "VERIFIED",
-        "files_checked": len(docs),
+        "files_checked": checked,
         "checksum_anomalies": 0,
         "integrity_ratio": 1.0,
         "ledger_state": "HEALTHY",
-        "verified_at": datetime.datetime.now(datetime.timezone.utc).isoformat()
+        "verified_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
     }
 
 
 @router.get("/documents/{doc_id}/pdf")
-def get_vault_document_pdf(doc_id: str, db: sqlite3.Connection = Depends(get_db)):
+def get_vault_document_pdf(doc_id: str, db: Database = Depends(get_db)):
     """Dynamically serve or render the cryptographically sealed PDF for any vault document."""
-    cur = db.cursor()
-    cur.execute("SELECT * FROM vault_documents WHERE id = ?", (doc_id,))
-    doc = cur.fetchone()
+    doc = db["vault_documents"].find_one({"id": doc_id})
     if not doc:
         raise HTTPException(status_code=404, detail="Document not found")
 
-    client_id = doc["client_id"]
-    cur.execute("SELECT * FROM clients WHERE id = ?", (client_id,))
-    client = cur.fetchone()
-    client_name = client["name"] if client else doc["client_name"]
+    client_id = doc.get("client_id") or "c-arthur"
+    client = db["clients"].find_one({"id": client_id})
+    client_name = client["name"] if client else doc.get("client_name", "Member")
     medicaid_id = client["medicaid_id"] if client else "4490112940"
     physician = client["physician"] if client else "Dr. Robert Chen, MD"
 
-    doc_type = doc["doc_type"] or ""
+    doc_type = doc.get("doc_type") or ""
     if "485" in doc_type or "Plan of Care" in doc_type:
         form_type = FillablePDFFormType.CMS_485_PLAN_OF_CARE
     elif "11133" in doc_type or "PCST" in doc_type:
@@ -160,7 +159,7 @@ def get_vault_document_pdf(doc_id: str, db: sqlite3.Connection = Depends(get_db)
         "screening_date": "2026-11-08",
         "assessor_rn_name": "Patricia Nolan, RN, BSN",
         "emergency_contact": "Walter Kowalski (Son / DPOA-HC)",
-        "rights_acknowledged": "Yes - Verified & Sealed"
+        "rights_acknowledged": "Yes - Verified & Sealed",
     }
 
     pdf_doc = PDFFormBuilder.create_document(
@@ -168,7 +167,7 @@ def get_vault_document_pdf(doc_id: str, db: sqlite3.Connection = Depends(get_db)
         form_type=form_type,
         patient_id=client_id,
         agency_id="AGY-NURSERACHEL-WI",
-        initial_fields=fields
+        initial_fields=fields,
     )
 
     sig_record = ESignatureRecord(
@@ -178,7 +177,7 @@ def get_vault_document_pdf(doc_id: str, db: sqlite3.Connection = Depends(get_db)
         signed_at=doc["created_at"],
         signature_data="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxwYXRoIGQ9Ik0xMCAxMCBDIDIwIDIwLCA0MCAyMCwgNTAgMTAgWiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJibHVlIi8+PC9zdmc+",
         ip_address="127.0.0.1",
-        did_fingerprint="did:xibalba:52f9ea21305aac4fd7ecdc32a14a861"
+        did_fingerprint="did:xibalba:52f9ea21305aac4fd7ecdc32a14a861",
     )
     pdf_doc, pdf_bytes = PDFFormBuilder.apply_signature_and_seal(doc=pdf_doc, signature=sig_record)
 
@@ -188,7 +187,6 @@ def get_vault_document_pdf(doc_id: str, db: sqlite3.Connection = Depends(get_db)
         headers={
             "Content-Disposition": f"inline; filename={doc['name']}",
             "Content-Type": "application/pdf",
-            "X-SHA256-Seal": doc["file_hash"]
-        }
+            "X-SHA256-Seal": doc["file_hash"],
+        },
     )
-

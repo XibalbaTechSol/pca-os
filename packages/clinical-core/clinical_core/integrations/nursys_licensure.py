@@ -16,16 +16,20 @@ elsewhere in this codebase (the NPI synthesized-fallback bug). Instead it:
 2. Points to Nursys QuickConfirm (https://www.nursys.com/), NCSBN's free
    public single-license lookup web page -- no login, no API, but a real
    verification path a human can use today.
-3. Tracks manually-performed verifications in the database, so "has this
+3. Tracks manually-performed verifications in MongoDB, so "has this
    RN's license been checked, by whom, and when" is answerable even before
    any API integration exists.
 """
 
 import os
-import sqlite3
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
+
+from pymongo import DESCENDING
+from pymongo.database import Database
+
+from clinical_core.db.database import clean_doc, clean_docs
 
 NURSYS_QUICKCONFIRM_URL = "https://www.nursys.com/"
 NURSYS_E_NOTIFY_CONTACT_PHONE = "312-525-3780"
@@ -58,13 +62,16 @@ def e_notify_api_status() -> Dict[str, Any]:
                 "Does not return full license discipline/violation history",
             ],
         }
-    return {"status": "CONFIGURED", "detail": "NURSYS_E_NOTIFY_USERNAME is set, but no API "
-            "client is implemented against it -- the endpoint spec was never published by NCSBN. "
-            "Contact NCSBN for integration documentation before building against real credentials."}
+    return {
+        "status": "CONFIGURED",
+        "detail": "NURSYS_E_NOTIFY_USERNAME is set, but no API "
+                  "client is implemented against it -- the endpoint spec was never published by NCSBN. "
+                  "Contact NCSBN for integration documentation before building against real credentials.",
+    }
 
 
 def record_manual_verification(
-    db: sqlite3.Connection,
+    db: Database,
     staff_name: str,
     license_type: str,
     license_number: Optional[str],
@@ -78,36 +85,40 @@ def record_manual_verification(
     """Record a human-performed verification (e.g. via Nursys QuickConfirm or a state board site)."""
     vid = str(uuid.uuid4())
     now = _now()
-    cur = db.cursor()
-    cur.execute(
-        """
-        INSERT INTO license_verifications
-        (id, staff_id, staff_name, license_type, license_number, license_state,
-         verification_source, verified_by, status, expiration_date, source_url, notes, verified_at, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, 'MANUAL_QUICKCONFIRM_OR_STATE_BOARD', ?, ?, ?, ?, ?, ?, ?)
-        """,
-        (vid, staff_id, staff_name, license_type, license_number, license_state,
-         verified_by, status, expiration_date, NURSYS_QUICKCONFIRM_URL, notes, now, now),
-    )
-    db.commit()
+    db["license_verifications"].insert_one({
+        "id": vid,
+        "staff_id": staff_id,
+        "staff_name": staff_name,
+        "license_type": license_type,
+        "license_number": license_number,
+        "license_state": license_state,
+        "verification_source": "MANUAL_QUICKCONFIRM_OR_STATE_BOARD",
+        "verified_by": verified_by,
+        "status": status,
+        "expiration_date": expiration_date,
+        "source_url": NURSYS_QUICKCONFIRM_URL,
+        "notes": notes,
+        "verified_at": now,
+        "created_at": now,
+    })
     return {"verification_id": vid, "staff_name": staff_name, "status": status, "verified_at": now}
 
 
-def get_latest_verification(db: sqlite3.Connection, staff_id: str) -> Dict[str, Any]:
-    cur = db.cursor()
-    cur.execute(
-        "SELECT * FROM license_verifications WHERE staff_id = ? ORDER BY verified_at DESC LIMIT 1",
-        (staff_id,),
+def get_latest_verification(db: Database, staff_id: str) -> Dict[str, Any]:
+    row = db["license_verifications"].find_one(
+        {"staff_id": staff_id},
+        sort=[("verified_at", DESCENDING)],
     )
-    row = cur.fetchone()
     if not row:
-        return {"staff_id": staff_id, "status": "NEVER_VERIFIED",
-                "note": "No verification on record. Use Nursys QuickConfirm and POST the result "
-                        "to /api/licensure/verify."}
-    return dict(row)
+        return {
+            "staff_id": staff_id,
+            "status": "NEVER_VERIFIED",
+            "note": "No verification on record. Use Nursys QuickConfirm and POST the result "
+                    "to /api/licensure/verify.",
+        }
+    return clean_doc(row) or {}
 
 
-def list_verifications(db: sqlite3.Connection) -> List[Dict[str, Any]]:
-    cur = db.cursor()
-    cur.execute("SELECT * FROM license_verifications ORDER BY verified_at DESC")
-    return [dict(r) for r in cur.fetchall()]
+def list_verifications(db: Database) -> List[Dict[str, Any]]:
+    cursor = db["license_verifications"].find({}).sort("verified_at", DESCENDING)
+    return clean_docs(cursor)

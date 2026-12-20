@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ROI &amp; E-Signatures — Personal Care Agency OS</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary": "#00354a",
+            "surface-tint": "#7bd0ff",
+            "on-primary-fixed": "#001e2c",
+            "surface-container-low": "#191c20",
+            "on-primary-fixed-variant": "#004c69",
+            "on-tertiary": "#233143",
+            "error": "#ffb4ab",
+            "error-container": "#93000a",
+            "inverse-surface": "#e1e2e8",
+            "secondary-fixed-dim": "#4fdbc8",
+            "primary-container": "#00a7e0",
+            "on-error": "#690005",
+            "on-secondary-container": "#003f38",
+            "on-error-container": "#ffdad6",
+            "surface-container-high": "#272a2f",
+            "surface-dim": "#111418",
+            "on-tertiary-container": "#263446",
+            "on-primary-container": "#00374d",
+            "surface-bright": "#36393e",
+            "primary-fixed": "#c4e7ff",
+            "surface-container": "#1d2024",
+            "tertiary-fixed-dim": "#b9c8de",
+            "background": "#111418",
+            "on-secondary-fixed": "#00201c",
+            "tertiary-container": "#8e9db2",
+            "primary-fixed-dim": "#7bd0ff",
+            "surface-container-highest": "#32353a",
+            "surface-variant": "#32353a",
+            "secondary-container": "#04b4a2",
+            "on-background": "#e1e2e8",
+            "surface-container-lowest": "#0b0e12",
+            "on-tertiary-fixed-variant": "#39485a",
+            "outline-variant": "#3e4850",
+            "inverse-primary": "#00668a",
+            "tertiary": "#b9c8de",
+            "on-tertiary-fixed": "#0d1c2d",
+            "tertiary-fixed": "#d4e4fa",
+            "on-secondary": "#003731",
+            "on-secondary-fixed-variant": "#005048",
+            "on-surface": "#e1e2e8",
+            "primary": "#7bd0ff",
+            "surface": "#111418",
+            "on-surface-variant": "#bec8d2",
+            "secondary": "#4fdbc8",
+            "secondary-fixed": "#71f8e4",
+            "outline": "#88929b",
+            "inverse-on-surface": "#2e3135"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "IBM Plex Sans"
+            ],
+            "display": [
+              "IBM Plex Sans"
+            ],
+            "body": [
+              "Inter"
+            ],
+            "label": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 18px;
+      line-height: 1;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #111418;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3e4850;
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body text-[13px] leading-[1.4] antialiased selection:bg-primary selection:text-on-primary">
+<!-- SideNavBar -->
+<aside class="fixed top-0 left-0 h-screen flex flex-col justify-between z-40 bg-surface-container-low dark:bg-surface-container-low border-r border-outline-variant dark:border-outline-variant rounded-none shadow-none" style="width: 248px;">
+<div class="flex flex-col flex-1 overflow-y-auto">
+<!-- Brand Header -->
+<div class="h-14 px-4 flex items-center gap-3 border-b border-outline-variant shrink-0">
+<div class="w-7 h-7 bg-primary/15 border border-primary flex items-center justify-center shrink-0 rounded-none">
+<div class="w-2.5 h-2.5 bg-primary rounded-none"></div>
+</div>
+<div class="min-w-0">
+<div class="font-headline font-semibold text-sm text-on-surface dark:text-on-surface tracking-tight truncate">Personal Care Agency OS</div>
+<div class="font-label text-[11px] text-on-surface-variant tabular-nums truncate">WI-PCA-44910 · Port 7001</div>
+</div>
+</div>
+<!-- Navigation Categories -->
+<nav class="py-3 flex flex-col gap-4">
+<!-- CLINICAL & CARE -->
+<div>
+<div class="px-4 pb-1.5 font-label text-[10px] tracking-[0.08em] text-outline uppercase">CLINICAL &amp; CARE</div>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="assignment_ind">assignment_ind</span>
+<span class="truncate">Referrals &amp; Prior Auth</span>
+</a>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="groups">groups</span>
+<span class="truncate">Client Roster</span>
+</a>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="medical_services">medical_services</span>
+<span class="truncate">Care Plans &amp; e-MAR</span>
+</a>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="schedule">schedule</span>
+<span class="truncate">EVV &amp; Scheduling</span>
+</a>
+</div>
+<!-- COMMUNICATIONS -->
+<div>
+<div class="px-4 pb-1.5 font-label text-[10px] tracking-[0.08em] text-outline uppercase">COMMUNICATIONS</div>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="chat">chat</span>
+<span class="truncate">Secure Messaging</span>
+</a>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] bg-surface-container-high border-l-2 border-primary text-on-surface dark:text-on-surface font-medium transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-primary" data-icon="fax">fax</span>
+<span class="truncate">Fax &amp; Documents</span>
+</a>
+</div>
+<!-- OPERATIONS & COMPLIANCE -->
+<div>
+<div class="px-4 pb-1.5 font-label text-[10px] tracking-[0.08em] text-outline uppercase">OPERATIONS &amp; COMPLIANCE</div>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="verified_user">verified_user</span>
+<span class="truncate">Compliance &amp; DHS 105.17</span>
+</a>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="receipt_long">receipt_long</span>
+<span class="truncate">Billing &amp; X12 EDI</span>
+</a>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="security">security</span>
+<span class="truncate">Audit &amp; Hermes Log</span>
+</a>
+</div>
+</nav>
+</div>
+<!-- Bottom Pinned Dock -->
+<div class="border-t border-outline-variant bg-surface-container-low shrink-0">
+<button class="w-full px-4 py-2.5 flex items-center justify-between text-xs font-label text-primary hover:bg-surface-container-high transition-colors duration-150 border-b border-outline-variant rounded-none" type="button">
+<span class="truncate">Switch App · Agency Desktop :7001</span>
+<span class="material-symbols-outlined text-primary" data-icon="swap_horiz" style="font-size: 16px;">swap_horiz</span>
+</button>
+<div class="px-4 py-3 flex items-center gap-2.5 text-on-surface-variant">
+<span class="material-symbols-outlined text-secondary shrink-0" data-icon="account_circle">account_circle</span>
+<span class="text-xs text-on-surface truncate">Patricia Nolan, RN, BSN · Supervising RN</span>
+</div>
+</div>
+</aside>
+<!-- TopNavBar -->
+<header class="fixed top-0 right-0 h-14 flex items-center justify-between px-6 z-30 bg-surface-container-low dark:bg-surface-container-low border-b border-outline-variant dark:border-outline-variant rounded-none shadow-none" style="left: 248px;">
+<div class="flex items-center gap-3 min-w-0">
+<span class="material-symbols-outlined text-primary" data-icon="draw">draw</span>
+<div class="flex items-baseline gap-3 min-w-0">
+<h1 class="font-headline font-semibold text-base text-on-surface dark:text-on-surface tracking-tight truncate">ROI &amp; E-Signatures</h1>
+<span class="text-xs text-on-surface-variant font-label truncate hidden sm:inline">Lakeshore Health Services · WI-PCA-44910</span>
+</div>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<div class="px-2.5 py-1 border border-secondary/70 bg-secondary/10 text-secondary font-label text-xs tabular-nums rounded-none">
+        Hermes-HIPAA · AIS 0.98 (GREEN)
+      </div>
+<button aria-label="Settings" class="p-1.5 border border-outline-variant bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150 rounded-none flex items-center justify-center" type="button">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+</div>
+</header>
+<!-- Main Workstation Canvas -->
+<main class="min-h-screen bg-surface-container-lowest" style="margin-left: 248px; padding-top: 56px;">
+<div class="p-5 flex flex-col gap-4 max-w-[1600px]">
+<!-- Sub-header Strip -->
+<div class="flex items-center justify-between border-b border-outline-variant pb-3">
+<div class="flex items-center gap-2">
+<span class="font-label text-[11px] uppercase tracking-[0.06em] text-primary">HIPAA 45 CFR § 164.508</span>
+<span class="text-outline-variant">|</span>
+<span class="text-xs text-on-surface-variant">ROI &amp; E-Signature Workstation · Ed25519 Cryptographic Seal</span>
+</div>
+<div class="font-label text-[11px] text-outline tabular-nums">
+          NODE: WI-PCA-44910 · SYNC: LIVE
+        </div>
+</div>
+<!-- Top 4-KPI Sharp Strip -->
+<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+<div class="bg-surface-container border border-outline-variant p-3.5 rounded-none flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="text-xs text-on-surface-variant font-medium">Pending Signatures</span>
+<span class="material-symbols-outlined text-primary" data-icon="pending_actions" style="font-size: 16px;">pending_actions</span>
+</div>
+<div class="mt-2 flex items-baseline justify-between">
+<span class="font-label text-2xl font-semibold text-on-surface tabular-nums" id="kpi-pending">9</span>
+<span class="font-label text-[11px] text-primary">ACTIVE QUEUE</span>
+</div>
+</div>
+<div class="bg-surface-container border border-outline-variant p-3.5 rounded-none flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="text-xs text-on-surface-variant font-medium">Awaiting Clinic ROI</span>
+<span class="material-symbols-outlined text-tertiary" data-icon="local_hospital" style="font-size: 16px;">local_hospital</span>
+</div>
+<div class="mt-2 flex items-baseline justify-between">
+<span class="font-label text-2xl font-semibold text-on-surface tabular-nums">4</span>
+<span class="font-label text-[11px] text-on-surface-variant">HIM / MD</span>
+</div>
+</div>
+<div class="bg-surface-container border border-outline-variant p-3.5 rounded-none flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="text-xs text-on-surface-variant font-medium">Signed &amp; Vaulted</span>
+<span class="material-symbols-outlined text-secondary" data-icon="verified" style="font-size: 16px;">verified</span>
+</div>
+<div class="mt-2 flex items-baseline justify-between">
+<span class="font-label text-2xl font-semibold text-secondary tabular-nums">128</span>
+<span class="font-label text-[11px] text-secondary">ED25519 SEALED</span>
+</div>
+</div>
+<div class="bg-surface-container border border-outline-variant p-3.5 rounded-none flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="text-xs text-on-surface-variant font-medium">Avg Turnaround</span>
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="timer" style="font-size: 16px;">timer</span>
+</div>
+<div class="mt-2 flex items-baseline justify-between">
+<span class="font-label text-2xl font-semibold text-on-surface tabular-nums">4.2h</span>
+<span class="font-label text-[11px] text-on-surface-variant">LAST 30 DAYS</span>
+</div>
+</div>
+</section>
+<!-- 2-Column Split Workspace (38% Left / 62% Right) -->
+<section class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+<!-- Left Dispatch Form Panel (38% -> ~5 cols on 12-col grid, or custom lg flex) -->
+<div class="xl:col-span-5 bg-surface-container border border-outline-variant rounded-none">
+<div class="px-4 py-3 border-b border-outline-variant flex items-center justify-between bg-surface-container-low">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary" data-icon="send" style="font-size: 17px;">send</span>
+<h2 class="font-headline font-semibold text-sm text-on-surface tracking-tight">Dispatch New ROI / E-Sign Request</h2>
+</div>
+<span class="font-label text-[10px] text-outline uppercase">45 CFR § 164.508</span>
+</div>
+<form class="p-4 flex flex-col gap-4" id="dispatch-form">
+<!-- Client Dropdown -->
+<div class="flex flex-col gap-1.5">
+<label class="text-xs font-medium text-on-surface-variant" for="client-select">Client</label>
+<select class="w-full bg-surface-container-lowest border border-outline-variant text-on-surface text-xs font-label px-3 py-2 rounded-none focus:border-primary focus:ring-0" id="client-select">
+<option value="Arthur Kowalski · MID 4490112940">Arthur Kowalski · MID 4490112940</option>
+<option value="Margaret Lindqvist · MID 4490883102">Margaret Lindqvist · MID 4490883102</option>
+<option value="Robert Alvarez · MID 4490319477">Robert Alvarez · MID 4490319477</option>
+</select>
+</div>
+<!-- Document Packet Checkboxes -->
+<div class="flex flex-col gap-2">
+<span class="text-xs font-medium text-on-surface-variant">Document Packet</span>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+<label class="flex items-center gap-2.5 p-2.5 bg-surface-container-lowest border border-outline-variant hover:border-primary/60 cursor-pointer rounded-none">
+<input checked="" class="w-3.5 h-3.5 bg-surface-container border-outline text-primary focus:ring-0 rounded-none" name="doc" type="checkbox" value="F-82009"/>
+<span class="text-xs text-on-surface font-medium">F-82009 HIPAA ROI</span>
+</label>
+<label class="flex items-center gap-2.5 p-2.5 bg-surface-container-lowest border border-outline-variant hover:border-primary/60 cursor-pointer rounded-none">
+<input class="w-3.5 h-3.5 bg-surface-container border-outline text-primary focus:ring-0 rounded-none" name="doc" type="checkbox" value="CMS-485"/>
+<span class="text-xs text-on-surface font-medium">CMS-485 Plan of Care</span>
+</label>
+<label class="flex items-center gap-2.5 p-2.5 bg-surface-container-lowest border border-outline-variant hover:border-primary/60 cursor-pointer rounded-none">
+<input class="w-3.5 h-3.5 bg-surface-container border-outline text-primary focus:ring-0 rounded-none" name="doc" type="checkbox" value="F-11018"/>
+<span class="text-xs text-on-surface font-medium">F-11018 PA/RF</span>
+</label>
+<label class="flex items-center gap-2.5 p-2.5 bg-surface-container-lowest border border-outline-variant hover:border-primary/60 cursor-pointer rounded-none">
+<input class="w-3.5 h-3.5 bg-surface-container border-outline text-primary focus:ring-0 rounded-none" name="doc" type="checkbox" value="F-11049"/>
+<span class="text-xs text-on-surface font-medium">F-11049 Client Rights</span>
+</label>
+</div>
+</div>
+<!-- Recipient Name / Org Input -->
+<div class="flex flex-col gap-1.5">
+<label class="text-xs font-medium text-on-surface-variant" for="recipient-input">Recipient Name / Org</label>
+<input class="w-full bg-surface-container-lowest border border-outline-variant text-on-surface text-xs px-3 py-2 rounded-none focus:border-primary focus:ring-0" id="recipient-input" type="text" value="Froedtert Health / Dr. Robert Chen, MD"/>
+</div>
+<!-- Delivery Channel Sharp Toggle Buttons -->
+<div class="flex flex-col gap-1.5">
+<span class="text-xs font-medium text-on-surface-variant">Delivery Channel</span>
+<div class="grid grid-cols-3 gap-2" id="channel-group">
+<button class="channel-btn px-2.5 py-2 text-xs font-medium border border-primary bg-primary/15 text-primary rounded-none transition-colors duration-150" data-channel="SMS" type="button">
+                  SMS Magic Link
+                </button>
+<button class="channel-btn px-2.5 py-2 text-xs font-medium border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface rounded-none transition-colors duration-150" data-channel="Email Magic Link" type="button">
+                  HIPAA Email
+                </button>
+<button class="channel-btn px-2.5 py-2 text-xs font-medium border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface rounded-none transition-colors duration-150" data-channel="eFax" type="button">
+                  SRFax eFax
+                </button>
+</div>
+</div>
+<!-- Expiration Window Select -->
+<div class="flex flex-col gap-1.5">
+<label class="text-xs font-medium text-on-surface-variant" for="expiration-select">Expiration Window</label>
+<select class="w-full bg-surface-container-lowest border border-outline-variant text-on-surface text-xs font-label px-3 py-2 rounded-none focus:border-primary focus:ring-0" id="expiration-select">
+<option selected="" value="72h 00m left">72 Hours</option>
+<option value="48h 00m left">48 Hours</option>
+<option value="24h 00m left">24 Hours</option>
+<option value="168h 00m left">7 Days</option>
+</select>
+</div>
+<!-- Primary Action Button -->
+<button class="mt-1 w-full py-2.5 px-4 bg-primary text-on-primary font-headline font-semibold text-xs tracking-tight hover:bg-primary-fixed transition-colors duration-150 rounded-none flex items-center justify-center gap-2" type="submit">
+<span class="material-symbols-outlined" data-icon="lock_open" style="font-size: 16px;">lock_open</span>
+<span>Dispatch Request &amp; Track</span>
+</button>
+</form>
+</div>
+<!-- Right Live Signature Status Table (62% -> 7 cols) -->
+<div class="xl:col-span-7 bg-surface-container border border-outline-variant rounded-none overflow-hidden">
+<div class="px-4 py-3 border-b border-outline-variant flex items-center justify-between bg-surface-container-low">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary" data-icon="fact_check" style="font-size: 17px;">fact_check</span>
+<h2 class="font-headline font-semibold text-sm text-on-surface tracking-tight">Live Signature Status</h2>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-label text-[11px] text-secondary tabular-nums">AUTO-REFRESH: 15s</span>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant bg-surface-container-lowest text-[11px] font-label uppercase text-on-surface-variant">
+<th class="py-2.5 px-3 font-medium">Recipient</th>
+<th class="py-2.5 px-3 font-medium">Document</th>
+<th class="py-2.5 px-3 font-medium">Channel</th>
+<th class="py-2.5 px-3 font-medium">Expiration Timer</th>
+<th class="py-2.5 px-3 font-medium">Seal Status</th>
+<th class="py-2.5 px-3 font-medium text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-xs" id="status-table-body">
+<tr class="hover:bg-surface-container-high transition-colors duration-150">
+<td class="py-2.5 px-3 font-medium text-on-surface">Froedtert Health HIM Dept</td>
+<td class="py-2.5 px-3 font-label text-on-surface-variant">F-82009</td>
+<td class="py-2.5 px-3 text-on-surface-variant">eFax</td>
+<td class="py-2.5 px-3 font-label text-on-surface tabular-nums">18h 14m left</td>
+<td class="py-2.5 px-3">
+<span class="inline-block px-2 py-0.5 border border-primary/60 bg-primary/10 text-primary font-label text-[10px] rounded-none">AWAITING SIGN</span>
+</td>
+<td class="py-2.5 px-3 text-right">
+<button class="resend-btn px-2 py-1 border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:border-primary hover:text-primary font-label text-[11px] rounded-none transition-colors duration-150" type="button">Resend</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-high transition-colors duration-150">
+<td class="py-2.5 px-3 font-medium text-on-surface">Dr. Robert Chen MD</td>
+<td class="py-2.5 px-3 font-label text-on-surface-variant">CMS-485</td>
+<td class="py-2.5 px-3 text-on-surface-variant">Email Magic Link</td>
+<td class="py-2.5 px-3 font-label text-on-surface tabular-nums">41h 08m left</td>
+<td class="py-2.5 px-3">
+<span class="inline-block px-2 py-0.5 border border-tertiary/60 bg-tertiary/10 text-tertiary font-label text-[10px] rounded-none">OPENED</span>
+</td>
+<td class="py-2.5 px-3 text-right">
+<button class="resend-btn px-2 py-1 border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:border-primary hover:text-primary font-label text-[11px] rounded-none transition-colors duration-150" type="button">Resend</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-high transition-colors duration-150">
+<td class="py-2.5 px-3 font-medium text-on-surface">Arthur Kowalski</td>
+<td class="py-2.5 px-3 font-label text-on-surface-variant">F-11018</td>
+<td class="py-2.5 px-3 text-on-surface-variant">SMS</td>
+<td class="py-2.5 px-3 font-label text-on-surface-variant tabular-nums">00h 00m (Sealed)</td>
+<td class="py-2.5 px-3">
+<span class="inline-block px-2 py-0.5 border border-secondary/70 bg-secondary/10 text-secondary font-label text-[10px] rounded-none">SIGNED &amp; VAULTED</span>
+</td>
+<td class="py-2.5 px-3 text-right">
+<button class="px-2 py-1 border border-secondary/50 bg-secondary/10 text-secondary hover:bg-secondary/20 font-label text-[11px] rounded-none transition-colors duration-150" type="button">View Signed PDF</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-high transition-colors duration-150">
+<td class="py-2.5 px-3 font-medium text-on-surface">Sarah Jenkins DPOA-HC</td>
+<td class="py-2.5 px-3 font-label text-on-surface-variant">F-11049</td>
+<td class="py-2.5 px-3 text-on-surface-variant">SMS</td>
+<td class="py-2.5 px-3 font-label text-on-surface-variant tabular-nums">00h 00m (Sealed)</td>
+<td class="py-2.5 px-3">
+<span class="inline-block px-2 py-0.5 border border-secondary/70 bg-secondary/10 text-secondary font-label text-[10px] rounded-none">SIGNED</span>
+</td>
+<td class="py-2.5 px-3 text-right">
+<button class="px-2 py-1 border border-secondary/50 bg-secondary/10 text-secondary hover:bg-secondary/20 font-label text-[11px] rounded-none transition-colors duration-150" type="button">View Signed PDF</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-high transition-colors duration-150">
+<td class="py-2.5 px-3 font-medium text-on-surface">Ascension Columbia St. Mary's</td>
+<td class="py-2.5 px-3 font-label text-on-surface-variant">F-82009</td>
+<td class="py-2.5 px-3 text-on-surface-variant">eFax</td>
+<td class="py-2.5 px-3 font-label text-on-surface tabular-nums">64h 52m left</td>
+<td class="py-2.5 px-3">
+<span class="inline-block px-2 py-0.5 border border-primary/60 bg-primary/10 text-primary font-label text-[10px] rounded-none">AWAITING SIGN</span>
+</td>
+<td class="py-2.5 px-3 text-right">
+<button class="resend-btn px-2 py-1 border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:border-primary hover:text-primary font-label text-[11px] rounded-none transition-colors duration-150" type="button">Resend</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-high transition-colors duration-150">
+<td class="py-2.5 px-3 font-medium text-on-surface">Milwaukee County DHS</td>
+<td class="py-2.5 px-3 font-label text-on-surface-variant">F-82009</td>
+<td class="py-2.5 px-3 text-on-surface-variant">eFax</td>
+<td class="py-2.5 px-3 font-label text-error tabular-nums">EXPIRED</td>
+<td class="py-2.5 px-3">
+<span class="inline-block px-2 py-0.5 border border-error/70 bg-error-container/30 text-error font-label text-[10px] rounded-none">EXPIRED</span>
+</td>
+<td class="py-2.5 px-3 text-right">
+<button class="resend-btn px-2 py-1 border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:border-primary hover:text-primary font-label text-[11px] rounded-none transition-colors duration-150" type="button">Resend</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+</div>
+</main>
+<script>
+    (function () {
+      let selectedChannel = "SMS";
+      const channelBtns = document.querySelectorAll(".channel-btn");
+
+      channelBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedChannel = btn.getAttribute("data-channel");
+          channelBtns.forEach((b) => {
+            b.className = "channel-btn px-2.5 py-2 text-xs font-medium border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface rounded-none transition-colors duration-150";
+          });
+          btn.className = "channel-btn px-2.5 py-2 text-xs font-medium border border-primary bg-primary/15 text-primary rounded-none transition-colors duration-150";
+        });
+      });
+
+      const form = document.getElementById("dispatch-form");
+      const tbody = document.getElementById("status-table-body");
+      const kpiPending = document.getElementById("kpi-pending");
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const recipient = document.getElementById("recipient-input").value.trim() || "Unspecified Recipient";
+        const expiration = document.getElementById("expiration-select").value;
+        const checkedDocs = Array.from(document.querySelectorAll('input[name="doc"]:checked')).map((el) => el.value);
+        const docLabel = checkedDocs.length > 0 ? checkedDocs[0] : "F-82009";
+
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-surface-container-high transition-colors duration-150 bg-primary/5";
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 font-medium text-on-surface">${recipient}</td>
+          <td class="py-2.5 px-3 font-label text-on-surface-variant">${docLabel}</td>
+          <td class="py-2.5 px-3 text-on-surface-variant">${selectedChannel}</td>
+          <td class="py-2.5 px-3 font-label text-on-surface tabular-nums">${expiration}</td>
+          <td class="py-2.5 px-3">
+            <span class="inline-block px-2 py-0.5 border border-primary/60 bg-primary/10 text-primary font-label text-[10px] rounded-none">AWAITING SIGN</span>
+          </td>
+          <td class="py-2.5 px-3 text-right">
+            <button type="button" class="resend-btn px-2 py-1 border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:border-primary hover:text-primary font-label text-[11px] rounded-none transition-colors duration-150">Resend</button>
+          </td>
+        `;
+        tbody.prepend(tr);
+
+        const current = parseInt(kpiPending.textContent, 10) || 9;
+        kpiPending.textContent = current + 1;
+      });
+
+      tbody.addEventListener("click", (e) => {
+        if (e.target.classList.contains("resend-btn")) {
+          const btn = e.target;
+          btn.textContent = "Sent";
+          btn.classList.add("border-secondary", "text-secondary");
+          setTimeout(() => {
+            btn.textContent = "Resend";
+            btn.classList.remove("border-secondary", "text-secondary");
+          }, 1500);
+        }
+      });
+    })();
+  </script>
+  <script type="module" src="../../runtime/mongo-bridge.js"></script>
+</body></html>

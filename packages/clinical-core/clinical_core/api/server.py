@@ -1,16 +1,17 @@
 """Personal Care Agency OS Modular Backend API Server.
 
-Serves all 24 clinical, administrative, and field modules via FastAPI.
+Serves all 24 clinical, administrative, and field modules via FastAPI backed by MongoDB.
 Runs on Port 7005 (proxied by prototypes/serve-apps.mjs).
 """
 
 import os
 from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 
-from clinical_core.db.database import init_db
+from clinical_core.db.database import get_database, init_db
 from clinical_core.api.routers import (
     referrals,
     care_maximizer,
@@ -42,22 +43,20 @@ from clinical_core.api.routers import (
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup: ensure DB and default seed data are ready
+    # Startup: ensure MongoDB collections, indexes, and baseline seed data are ready
     init_db()
     yield
-    # Shutdown logic if needed
 
 
 app = FastAPI(
     title="Personal Care Agency OS — Modular Clinical & Administrative API",
-    description="Unified backend services powering Desktop OS, RN Field Companion, PCW Field Portal, and Client Portal.",
+    description="Unified MongoDB-backed services powering Desktop OS, Clinical Dark UI, RN Field Companion, PCW Field Portal, and Client Portal.",
     version="4.2.0",
     lifespan=lifespan,
     docs_url="/docs",
     redoc_url="/redoc",
 )
 
-# Enable CORS for cross-port communication from 7000, 7001, 7002, 7003, 7004
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -66,7 +65,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Mount all 24 modular routers
 app.include_router(referrals.router)
 app.include_router(care_maximizer.router)
 app.include_router(pcst.router)
@@ -97,11 +95,14 @@ app.include_router(nurse_rachel_ai.router)
 @app.get("/api/health")
 def api_health():
     """Root API health check."""
+    db = get_database()
     return {
         "status": "HEALTHY",
         "service": "Personal Care Agency OS Backend API",
+        "database": "MongoDB",
+        "db_name": db.name,
         "port": 7005,
-        "modules_active": 24
+        "modules_active": 24,
     }
 
 

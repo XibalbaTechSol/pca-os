@@ -13,28 +13,24 @@ docs/superpowers/specs/2026-11-09-external-api-access-matrix.md):
   a "cleared" result -- the prior background-check mock in this codebase
   always returned "CLEARED" regardless of input, which is unsafe for
   anything feeding a hiring decision.
-
-Known caveat found during implementation: in this development environment,
-oig.hhs.gov's TLS certificate chain fails verification (missing intermediate
-certificate) even though other .hhs.gov hosts like npiregistry.cms.hhs.gov
-verify cleanly. This module does NOT disable certificate verification to
-work around that -- whoever deploys this should confirm the chain verifies
-in their own environment (it may be a sandbox-specific CA bundle gap, or a
-genuine server misconfiguration affecting everyone) before relying on
-unattended LEIE syncs.
 """
 
 import csv
 import io
 import json
 import os
-import sqlite3
+import re
 import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
+
+from pymongo import DESCENDING
+from pymongo.database import Database
+
+from clinical_core.db.database import clean_doc, clean_docs
 
 LEIE_CSV_URL = "https://oig.hhs.gov/exclusions/downloadables/UPDATED.csv"
 SAM_EXCLUSIONS_API_URL = "https://api.sam.gov/entity-information/v3/exclusions"
@@ -54,22 +50,23 @@ def _get(row: Dict[str, str], *candidates: str) -> str:
     return ""
 
 
-def sync_leie(db: sqlite3.Connection, timeout: float = 60.0) -> Dict[str, Any]:
-    """Download the public OIG LEIE CSV and upsert it into the local cache.
+def sync_leie(db: Database, timeout: float = 60.0) -> Dict[str, Any]:
+    """Download the public OIG LEIE CSV and upsert it into MongoDB.
 
     Returns a status dict rather than raising, so API callers always get a
-    clear, honest result even when the download fails (e.g. the TLS chain
-    issue noted above, or no network access in a given environment).
+    clear, honest result even when the download fails.
     """
     sync_id = str(uuid.uuid4())
     started = _now()
-    cur = db.cursor()
-    cur.execute(
-        "INSERT INTO exclusion_sync_log (id, source, status, record_count, error_detail, started_at) "
-        "VALUES (?, 'OIG_LEIE', 'RUNNING', 0, NULL, ?)",
-        (sync_id, started),
-    )
-    db.commit()
+    db["exclusion_sync_log"].insert_one({
+        "id": sync_id,
+        "source": "OIG_LEIE",
+        "status": "RUNNING",
+        "record_count": 0,
+        "error_detail": None,
+        "started_at": started,
+        "completed_at": None,
+    })
 
     try:
         req = urllib.request.Request(
@@ -78,98 +75,91 @@ def sync_leie(db: sqlite3.Connection, timeout: float = 60.0) -> Dict[str, Any]:
         )
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             raw = resp.read().decode("utf-8-sig", errors="replace")
-    except Exception as exc:  # noqa: BLE001 -- deliberately broad: any failure must be reported, not crash the API
+    except Exception as exc:  # noqa: BLE001 -- report any failure honestly
         detail = f"{type(exc).__name__}: {exc}"
-        cur.execute(
-            "UPDATE exclusion_sync_log SET status='FAILED', error_detail=?, completed_at=? WHERE id=?",
-            (detail, _now(), sync_id),
+        db["exclusion_sync_log"].update_one(
+            {"id": sync_id},
+            {"$set": {"status": "FAILED", "error_detail": detail, "completed_at": _now()}},
         )
-        db.commit()
         return {"status": "FAILED", "sync_id": sync_id, "error": detail}
 
     reader = csv.DictReader(io.StringIO(raw))
     count = 0
-    cur.execute("DELETE FROM exclusion_entries WHERE source = 'OIG_LEIE'")
+    batch: List[Dict[str, Any]] = []
+    batch_size = 1000
+    now = _now()
+
+    db["exclusion_entries"].delete_many({"source": "OIG_LEIE"})
     for row in reader:
         last = _get(row, "LASTNAME", "LAST NAME")
         first = _get(row, "FIRSTNAME", "FIRST NAME")
         business = _get(row, "BUSNAME", "BUSINESS NAME")
         if not last and not business:
-            continue  # skip rows that match neither a person nor a business name
-        cur.execute(
-            """
-            INSERT INTO exclusion_entries
-            (id, source, last_name, first_name, mid_name, business_name, npi, upin, dob,
-             exclusion_type, exclusion_date, reinstated_date, general_desc, specialty,
-             address, city, state, zip, raw_json, synced_at)
-            VALUES (?, 'OIG_LEIE', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            (
-                str(uuid.uuid4()),
-                last, first,
-                _get(row, "MIDNAME", "MIDDLE NAME"),
-                business,
-                _get(row, "NPI"),
-                _get(row, "UPIN"),
-                _get(row, "DOB"),
-                _get(row, "EXCLTYPE", "EXCLUSION TYPE"),
-                _get(row, "EXCLDATE", "EXCLUSION DATE"),
-                _get(row, "REINDATE", "REINSTATE DATE"),
-                _get(row, "GENERAL"),
-                _get(row, "SPECIALTY"),
-                _get(row, "ADDRESS"),
-                _get(row, "CITY"),
-                _get(row, "STATE"),
-                _get(row, "ZIP"),
-                json.dumps(row),
-                _now(),
-            ),
-        )
+            continue
+        batch.append({
+            "id": str(uuid.uuid4()),
+            "source": "OIG_LEIE",
+            "last_name": last,
+            "first_name": first,
+            "mid_name": _get(row, "MIDNAME", "MIDDLE NAME"),
+            "business_name": business,
+            "npi": _get(row, "NPI"),
+            "upin": _get(row, "UPIN"),
+            "dob": _get(row, "DOB"),
+            "exclusion_type": _get(row, "EXCLTYPE", "EXCLUSION TYPE"),
+            "exclusion_date": _get(row, "EXCLDATE", "EXCLUSION DATE"),
+            "reinstated_date": _get(row, "REINDATE", "REINSTATE DATE"),
+            "general_desc": _get(row, "GENERAL"),
+            "specialty": _get(row, "SPECIALTY"),
+            "address": _get(row, "ADDRESS"),
+            "city": _get(row, "CITY"),
+            "state": _get(row, "STATE"),
+            "zip": _get(row, "ZIP"),
+            "raw": row,
+            "synced_at": now,
+        })
         count += 1
+        if len(batch) >= batch_size:
+            db["exclusion_entries"].insert_many(batch, ordered=False)
+            batch.clear()
 
-    cur.execute(
-        "UPDATE exclusion_sync_log SET status='COMPLETE', record_count=?, completed_at=? WHERE id=?",
-        (count, _now(), sync_id),
+    if batch:
+        db["exclusion_entries"].insert_many(batch, ordered=False)
+
+    db["exclusion_sync_log"].update_one(
+        {"id": sync_id},
+        {"$set": {"status": "COMPLETE", "record_count": count, "completed_at": _now()}},
     )
-    db.commit()
     return {"status": "COMPLETE", "sync_id": sync_id, "record_count": count}
 
 
 def search_leie(
-    db: sqlite3.Connection,
+    db: Database,
     last_name: str,
     first_name: Optional[str] = None,
     npi: Optional[str] = None,
 ) -> List[Dict[str, Any]]:
-    """Search the locally cached LEIE snapshot. Returns an empty list if never synced --
-    callers should check /api/exclusions/leie/status before treating an empty result as clean."""
-    cur = db.cursor()
+    """Search the locally cached LEIE snapshot in MongoDB."""
+    query: Dict[str, Any] = {"source": "OIG_LEIE"}
     if npi:
-        cur.execute("SELECT * FROM exclusion_entries WHERE source='OIG_LEIE' AND npi = ?", (npi,))
+        query["npi"] = npi
     elif first_name:
-        cur.execute(
-            "SELECT * FROM exclusion_entries WHERE source='OIG_LEIE' AND last_name LIKE ? AND first_name LIKE ?",
-            (f"%{last_name}%", f"%{first_name}%"),
-        )
+        query["last_name"] = {"$regex": re.escape(last_name), "$options": "i"}
+        query["first_name"] = {"$regex": re.escape(first_name), "$options": "i"}
     else:
-        cur.execute(
-            "SELECT * FROM exclusion_entries WHERE source='OIG_LEIE' AND last_name LIKE ?",
-            (f"%{last_name}%",),
-        )
-    return [dict(r) for r in cur.fetchall()]
+        query["last_name"] = {"$regex": re.escape(last_name), "$options": "i"}
+    return clean_docs(db["exclusion_entries"].find(query))
 
 
-def leie_cache_status(db: sqlite3.Connection) -> Dict[str, Any]:
-    cur = db.cursor()
-    cur.execute("SELECT COUNT(*) AS c FROM exclusion_entries WHERE source='OIG_LEIE'")
-    cached = cur.fetchone()["c"]
-    cur.execute(
-        "SELECT * FROM exclusion_sync_log WHERE source='OIG_LEIE' ORDER BY started_at DESC LIMIT 1"
+def leie_cache_status(db: Database) -> Dict[str, Any]:
+    cached = db["exclusion_entries"].count_documents({"source": "OIG_LEIE"})
+    last = db["exclusion_sync_log"].find_one(
+        {"source": "OIG_LEIE"},
+        sort=[("started_at", DESCENDING)],
     )
-    last = cur.fetchone()
     return {
         "cached_record_count": cached,
-        "last_sync": dict(last) if last else None,
+        "last_sync": clean_doc(last) if last else None,
         "ready": cached > 0,
     }
 
@@ -201,7 +191,7 @@ def search_sam_gov(name: str, api_key: Optional[str] = None) -> Dict[str, Any]:
 
 
 def screen_individual(
-    db: sqlite3.Connection,
+    db: Database,
     first_name: str,
     last_name: str,
     dob: Optional[str] = None,
@@ -223,34 +213,37 @@ def screen_individual(
 
     if leie_status == "POTENTIAL_MATCH" or sam_status == "POTENTIAL_MATCH":
         overall = "REVIEW_REQUIRED"
-    elif leie_status == "STALE_CACHE" or sam_status == "NOT_CONFIGURED" or sam_status == "ERROR":
+    elif leie_status == "STALE_CACHE" or sam_status in ("NOT_CONFIGURED", "ERROR"):
         overall = "INCOMPLETE"
     else:
         overall = "CLEAR"
 
     screen_id = str(uuid.uuid4())
     now = _now()
-    cur = db.cursor()
-    cur.execute(
-        """
-        INSERT INTO exclusion_screens
-        (id, staff_name, first_name, last_name, dob, leie_status, leie_match_count,
-         leie_matches_json, sam_status, sam_matches_json, overall_status, screened_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """,
-        (
-            screen_id, f"{first_name} {last_name}", first_name, last_name, dob,
-            leie_status, len(leie_matches), json.dumps(leie_matches),
-            sam_status, json.dumps(sam_matches), overall, now,
-        ),
-    )
-    db.commit()
+    db["exclusion_screens"].insert_one({
+        "id": screen_id,
+        "staff_name": f"{first_name} {last_name}",
+        "first_name": first_name,
+        "last_name": last_name,
+        "dob": dob,
+        "leie_status": leie_status,
+        "leie_match_count": len(leie_matches),
+        "leie_matches": leie_matches,
+        "sam_status": sam_status,
+        "sam_matches": sam_matches,
+        "overall_status": overall,
+        "screened_at": now,
+    })
 
     return {
         "screen_id": screen_id,
         "staff_name": f"{first_name} {last_name}",
-        "leie": {"status": leie_status, "match_count": len(leie_matches), "matches": leie_matches,
-                 "cache_info": cache},
+        "leie": {
+            "status": leie_status,
+            "match_count": len(leie_matches),
+            "matches": leie_matches,
+            "cache_info": cache,
+        },
         "sam_gov": {"status": sam_status, "matches": sam_matches, "detail": sam_result.get("detail")},
         "overall_status": overall,
         "screened_at": now,

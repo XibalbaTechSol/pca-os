@@ -50,6 +50,8 @@ const ROUTE_MAP = {
   "/pcw": "pcw-mobile.html",
   "/client": "client-mobile.html",
   "/hub": "index.html",
+  "/dark": "stitch-clinical-dark/index.html",
+  "/clinical-dark": "stitch-clinical-dark/index.html",
 };
 
 /** Proxy /api/* requests to FastAPI modular backend daemon (Port 7005) */
@@ -207,10 +209,10 @@ export async function startAllServers() {
   console.log("---------------------------------------------------------------");
   if (isSinglePort) {
     console.log("Unified Personal Care Agency OS Server ready on http://127.0.0.1:7000/ !");
-    console.log("Routes: /hub, /agency, /rn, /pcw, /client");
+    console.log("Routes: /hub, /agency, /dark, /clinical-dark, /rn, /pcw, /client");
   } else {
     console.log("All 5 Personal Care Agency OS application servers are active and ready!");
-    console.log("Unified routes also available on http://127.0.0.1:7000/: /hub, /agency, /rn, /pcw, /client");
+    console.log("Unified routes also available on http://127.0.0.1:7000/: /hub, /agency, /dark, /clinical-dark, /rn, /pcw, /client");
   }
   return servers;
 }

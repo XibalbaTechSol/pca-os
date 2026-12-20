@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>NPI Registry — Personal Care Agency OS</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-tint": "#7bd0ff",
+            "surface-variant": "#32353a",
+            "on-tertiary": "#233143",
+            "on-tertiary-fixed-variant": "#39485a",
+            "tertiary-fixed-dim": "#b9c8de",
+            "outline-variant": "#3e4850",
+            "on-surface": "#e1e2e8",
+            "secondary": "#4fdbc8",
+            "surface-bright": "#36393e",
+            "on-primary": "#00354a",
+            "on-surface-variant": "#bec8d2",
+            "error-container": "#93000a",
+            "on-tertiary-fixed": "#0d1c2d",
+            "on-secondary": "#003731",
+            "inverse-surface": "#e1e2e8",
+            "secondary-fixed-dim": "#4fdbc8",
+            "on-error": "#690005",
+            "primary-fixed-dim": "#7bd0ff",
+            "surface-container-low": "#191c20",
+            "on-primary-fixed": "#001e2c",
+            "surface-container-lowest": "#0b0e12",
+            "primary": "#7bd0ff",
+            "primary-fixed": "#c4e7ff",
+            "secondary-container": "#04b4a2",
+            "on-secondary-container": "#003f38",
+            "surface-container-highest": "#32353a",
+            "on-background": "#e1e2e8",
+            "primary-container": "#00a7e0",
+            "background": "#111418",
+            "on-secondary-fixed-variant": "#005048",
+            "inverse-on-surface": "#2e3135",
+            "surface-container": "#1d2024",
+            "surface-dim": "#111418",
+            "secondary-fixed": "#71f8e4",
+            "on-primary-fixed-variant": "#004c69",
+            "on-secondary-fixed": "#00201c",
+            "surface-container-high": "#272a2f",
+            "outline": "#88929b",
+            "inverse-primary": "#00668a",
+            "tertiary-fixed": "#d4e4fa",
+            "error": "#ffb4ab",
+            "tertiary": "#b9c8de",
+            "on-primary-container": "#00374d",
+            "on-tertiary-container": "#263446",
+            "surface": "#111418",
+            "on-error-container": "#ffdad6",
+            "tertiary-container": "#8e9db2"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "IBM Plex Sans"
+            ],
+            "display": [
+              "IBM Plex Sans"
+            ],
+            "body": [
+              "Inter"
+            ],
+            "label": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+      font-size: 18px;
+      line-height: 1;
+      vertical-align: middle;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .w-62 {
+      width: 248px;
+    }
+    .left-62 {
+      left: 248px;
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+<!-- Fixed 248px Left Navigation Rail -->
+<aside class="fixed top-0 left-0 h-screen w-62 flex flex-col justify-between z-40 bg-surface-container-low dark:bg-surface-container-low border-r border-outline-variant dark:border-outline-variant rounded-none shadow-none">
+<div class="flex flex-col overflow-y-auto">
+<!-- Brand Header -->
+<div class="h-14 px-4 flex items-center gap-3 border-b border-outline-variant shrink-0">
+<div class="w-7 h-7 bg-primary/10 border border-primary flex items-center justify-center shrink-0 rounded-none">
+<div class="w-2.5 h-2.5 bg-primary rounded-none"></div>
+</div>
+<div class="min-w-0">
+<div class="font-headline font-semibold text-sm text-on-surface dark:text-on-surface tracking-tight truncate">Personal Care Agency OS</div>
+<div class="font-label text-[10px] text-outline tabular-nums truncate">WI-PCA-44910 · Port 7001</div>
+</div>
+</div>
+<!-- Navigation Categories -->
+<nav class="py-3 flex flex-col gap-4">
+<!-- CLINICAL & CARE -->
+<div>
+<div class="px-4 pb-1.5 font-label text-[10px] tracking-[0.08em] text-outline uppercase">CLINICAL &amp; CARE</div>
+<ul class="flex flex-col">
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-xs text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">assignment_ind</span>
+<span class="truncate">Referrals &amp; Prior Auth</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-xs text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">groups</span>
+<span class="truncate">Client Roster</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-xs text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">medical_services</span>
+<span class="truncate">Care Plans &amp; e-MAR</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-xs text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">schedule</span>
+<span class="truncate">EVV &amp; Scheduling</span>
+</a>
+</li>
+</ul>
+</div>
+<!-- COMMUNICATIONS -->
+<div>
+<div class="px-4 pb-1.5 font-label text-[10px] tracking-[0.08em] text-outline uppercase">COMMUNICATIONS</div>
+<ul class="flex flex-col">
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-xs text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">chat</span>
+<span class="truncate">Secure Messaging</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-xs text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">fax</span>
+<span class="truncate">Fax &amp; Documents</span>
+</a>
+</li>
+</ul>
+</div>
+<!-- OPERATIONS & COMPLIANCE -->
+<div>
+<div class="px-4 pb-1.5 font-label text-[10px] tracking-[0.08em] text-outline uppercase">OPERATIONS &amp; COMPLIANCE</div>
+<ul class="flex flex-col">
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-xs bg-surface-container-high border-l-2 border-primary text-on-surface dark:text-on-surface font-medium transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-primary dark:text-primary">badge</span>
+<span class="truncate">NPI Registry</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-xs text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">verified_user</span>
+<span class="truncate">Compliance &amp; DHS 105.17</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-xs text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">receipt_long</span>
+<span class="truncate">Billing &amp; X12 EDI</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-2.5 px-4 py-2 text-xs text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">security</span>
+<span class="truncate">Audit &amp; Hermes Log</span>
+</a>
+</li>
+</ul>
+</div>
+</nav>
+</div>
+<!-- Bottom Pinned Dock -->
+<div class="border-t border-outline-variant bg-surface-container-low">
+<button class="w-full px-4 py-2.5 flex items-center justify-between text-xs font-label text-primary hover:bg-surface-container-high transition-colors duration-150 border-b border-outline-variant" type="button">
+<span class="truncate">Switch App · Agency Desktop :7001</span>
+<span class="material-symbols-outlined text-primary">open_in_new</span>
+</button>
+<div class="px-4 py-3 flex items-center gap-2.5">
+<span class="material-symbols-outlined text-secondary">account_circle</span>
+<div class="min-w-0">
+<div class="text-xs font-medium text-on-surface truncate">Patricia Nolan, RN, BSN · Supervising RN</div>
+</div>
+</div>
+</div>
+</aside>
+<!-- Fixed 56px Clinical Header Bar -->
+<header class="fixed top-0 left-62 right-0 h-14 flex items-center justify-between px-6 z-30 bg-surface-container-low dark:bg-surface-container-low border-b border-outline-variant dark:border-outline-variant rounded-none shadow-none">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary">badge</span>
+<div class="flex items-baseline gap-3">
+<h1 class="font-headline font-semibold text-base text-on-surface dark:text-on-surface tracking-tight">NPI Registry</h1>
+<span class="text-xs text-outline font-label tabular-nums">Lakeshore Health Services · WI-PCA-44910</span>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<div class="px-2.5 py-1 border border-secondary text-secondary bg-secondary/10 font-label text-xs tabular-nums rounded-none">
+        Hermes-HIPAA · AIS 0.98 (GREEN)
+      </div>
+<button aria-label="Settings" class="p-1.5 border border-outline-variant text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-150 rounded-none" type="button">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</div>
+</header>
+<!-- Main Content: CMS NPPES National Provider Identifier Lookup & Auto-Fill Console -->
+<main class="ml-62 pt-14 min-h-screen bg-surface-container-lowest">
+<div class="p-6 max-w-[1440px] mx-auto flex flex-col gap-5">
+<!-- 1. Top Sharp Search Bar Card ('CMS NPPES Registry Live Lookup') -->
+<section class="bg-surface-container border border-outline-variant p-5 rounded-none">
+<div class="flex items-center justify-between mb-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">travel_explore</span>
+<h2 class="font-headline font-semibold text-sm text-on-surface tracking-tight">CMS NPPES Registry Live Lookup</h2>
+</div>
+<span class="font-label text-[11px] text-outline tabular-nums">ENDPOINT: npiregistry.cms.hhs.gov/api/?version=2.1</span>
+</div>
+<form class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end" id="nppes-search-form">
+<div class="md:col-span-4">
+<label class="block font-label text-[11px] text-on-surface-variant mb-1.5" for="npi-query">10-Digit NPI / Provider Name</label>
+<input class="w-full h-9 px-3 bg-surface-container-lowest border border-outline-variant text-xs text-on-surface placeholder-outline font-body focus:outline-none focus:border-primary rounded-none" id="npi-query" placeholder="e.g. 1942008811 or Heritage Health" type="text"/>
+</div>
+<div class="md:col-span-3">
+<label class="block font-label text-[11px] text-on-surface-variant mb-1.5" for="taxonomy-query">Taxonomy Code / Specialty</label>
+<input class="w-full h-9 px-3 bg-surface-container-lowest border border-outline-variant text-xs text-on-surface placeholder-outline font-body focus:outline-none focus:border-primary rounded-none" id="taxonomy-query" placeholder="e.g. 253Z00000X or Internal Medicine" type="text"/>
+</div>
+<div class="md:col-span-1">
+<label class="block font-label text-[11px] text-on-surface-variant mb-1.5" for="state-query">State (WI)</label>
+<input class="w-full h-9 px-3 bg-surface-container-lowest border border-outline-variant text-xs text-on-surface font-label tabular-nums focus:outline-none focus:border-primary rounded-none" id="state-query" type="text" value="WI"/>
+</div>
+<div class="md:col-span-2">
+<label class="block font-label text-[11px] text-on-surface-variant mb-1.5" for="city-query">City (Milwaukee)</label>
+<input class="w-full h-9 px-3 bg-surface-container-lowest border border-outline-variant text-xs text-on-surface font-body focus:outline-none focus:border-primary rounded-none" id="city-query" type="text" value="Milwaukee"/>
+</div>
+<div class="md:col-span-2">
+<button class="w-full h-9 px-4 bg-primary text-on-primary font-headline font-semibold text-xs tracking-tight hover:bg-primary-fixed transition-colors duration-150 flex items-center justify-center gap-2 rounded-none" type="submit">
+<span class="material-symbols-outlined text-on-primary">search</span>
+<span>Query Live NPPES</span>
+</button>
+</div>
+</form>
+</section>
+<!-- 2. Quick Verified Summary Strip -->
+<section class="bg-surface-container border border-outline-variant px-5 py-2.5 flex flex-wrap items-center justify-between gap-4 rounded-none">
+<div class="flex flex-wrap items-center gap-6">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 bg-secondary inline-block rounded-none"></span>
+<span class="font-label text-xs text-secondary tabular-nums">NPPES v2.1 API: CONNECTED</span>
+</div>
+<div class="h-3.5 w-px bg-outline-variant"></div>
+<div class="font-label text-xs text-on-surface tabular-nums">
+            Cached Wisconsin Providers: <span class="text-primary font-medium">42</span>
+</div>
+<div class="h-3.5 w-px bg-outline-variant"></div>
+<div class="font-label text-xs text-on-surface-variant tabular-nums">
+            Last Refresh: 2026-12-20 06:40 CST
+          </div>
+</div>
+<div class="font-label text-[11px] text-outline tabular-nums">
+          Showing 5 verified Milwaukee County records
+        </div>
+</section>
+<!-- 3. Dense Verified Provider Results Table -->
+<section class="bg-surface-container border border-outline-variant rounded-none overflow-hidden">
+<div class="px-5 py-3 border-b border-outline-variant flex items-center justify-between bg-surface-container-low">
+<h3 class="font-headline font-semibold text-xs uppercase tracking-[0.06em] text-on-surface-variant">Verified NPPES Provider Directory</h3>
+<span class="font-label text-[11px] text-outline tabular-nums">AUTO-FILL TARGET: AGENCY PROFILE / EHR / CMS-1500</span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant bg-surface-container-low font-label text-[11px] text-outline uppercase tracking-[0.05em]">
+<th class="py-2.5 px-4 font-medium">Entity Type</th>
+<th class="py-2.5 px-4 font-medium">NPI</th>
+<th class="py-2.5 px-4 font-medium">Provider Name</th>
+<th class="py-2.5 px-4 font-medium">Taxonomy Code &amp; Description</th>
+<th class="py-2.5 px-4 font-medium">Practice Address</th>
+<th class="py-2.5 px-4 font-medium">Status</th>
+<th class="py-2.5 px-4 font-medium text-right">1-Click Auto-Fill Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-[13px]" id="npi-results-body">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-container-high transition-colors duration-150">
+<td class="py-3 px-4 whitespace-nowrap">
+<span class="px-2 py-0.5 border border-primary/50 text-primary bg-primary/10 font-label text-[11px] tabular-nums rounded-none">TYPE 2 ORG</span>
+</td>
+<td class="py-3 px-4 whitespace-nowrap font-label text-sm font-semibold text-on-surface tabular-nums">1942008811</td>
+<td class="py-3 px-4 font-medium text-on-surface">Heritage Health Services LLC</td>
+<td class="py-3 px-4">
+<span class="font-label text-xs text-primary tabular-nums">253Z00000X</span>
+<span class="text-on-surface-variant text-xs ml-1.5">In-Home Supportive Care</span>
+</td>
+<td class="py-3 px-4 text-on-surface-variant text-xs">789 N Water St, Milwaukee, WI 53202</td>
+<td class="py-3 px-4 whitespace-nowrap">
+<span class="px-2 py-0.5 border border-secondary/60 text-secondary bg-secondary/10 font-label text-[11px] tabular-nums rounded-none">ACTIVE</span>
+</td>
+<td class="py-3 px-4 whitespace-nowrap text-right">
+<div class="inline-flex items-center gap-1.5">
+<button class="px-2.5 py-1 border border-primary/60 text-primary hover:bg-primary hover:text-on-primary font-label text-[11px] transition-colors duration-150 rounded-none" onclick="triggerAction('1942008811', 'Populate Agency Profile')" type="button">Populate Agency Profile</button>
+<button class="px-2.5 py-1 border border-outline-variant text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface font-label text-[11px] transition-colors duration-150 rounded-none" onclick="triggerAction('1942008811', 'Link to EHR')" type="button">Link to EHR</button>
+<button class="px-2.5 py-1 border border-outline-variant text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface font-label text-[11px] transition-colors duration-150 rounded-none" onclick="triggerAction('1942008811', 'Fill Form PDF')" type="button">Fill Form PDF</button>
+</div>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface-container-high transition-colors duration-150">
+<td class="py-3 px-4 whitespace-nowrap">
+<span class="px-2 py-0.5 border border-outline-variant text-on-surface-variant bg-surface-container-low font-label text-[11px] tabular-nums rounded-none">TYPE 1 IND</span>
+</td>
+<td class="py-3 px-4 whitespace-nowrap font-label text-sm font-semibold text-on-surface tabular-nums">1497820194</td>
+<td class="py-3 px-4 font-medium text-on-surface">Dr. Robert Chen, MD</td>
+<td class="py-3 px-4">
+<span class="font-label text-xs text-primary tabular-nums">207R00000X</span>
+<span class="text-on-surface-variant text-xs ml-1.5">Internal Medicine</span>
+</td>
+<td class="py-3 px-4 text-on-surface-variant text-xs">9200 W Wisconsin Ave, Milwaukee, WI 53226</td>
+<td class="py-3 px-4 whitespace-nowrap">
+<span class="px-2 py-0.5 border border-secondary/60 text-secondary bg-secondary/10 font-label text-[11px] tabular-nums rounded-none">ACTIVE</span>
+</td>
+<td class="py-3 px-4 whitespace-nowrap text-right">
+<div class="inline-flex items-center gap-1.5">
+<button class="px-2.5 py-1 border border-primary/60 text-primary hover:bg-primary hover:text-on-primary font-label text-[11px] transition-colors duration-150 rounded-none" onclick="triggerAction('1497820194', 'Populate Agency Profile')" type="button">Populate Agency Profile</button>
+<button class="px-2.5 py-1 border border-outline-variant text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface font-label text-[11px] transition-colors duration-150 rounded-none" onclick="triggerAction('1497820194', 'Link to EHR')" type="button">Link to EHR</button>
+<button class="px-2.5 py-1 border border-outline-variant text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface font-label text-[11px] transition-colors duration-150 rounded-none" onclick="triggerAction('1497820194', 'Fill Form PDF')" type="button">Fill Form PDF</button>
+</div>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-container-high transition-colors duration-150">
+<td class="py-3 px-4 whitespace-nowrap">
+<span class="px-2 py-0.5 border border-outline-variant text-on-surface-variant bg-surface-container-low font-label text-[11px] tabular-nums rounded-none">TYPE 1 IND</span>
+</td>
+<td class="py-3 px-4 whitespace-nowrap font-label text-sm font-semibold text-on-surface tabular-nums">1841290441</td>
+<td class="py-3 px-4 font-medium text-on-surface">Patricia Nolan, RN, BSN</td>
+<td class="py-3 px-4">
+<span class="font-label text-xs text-primary tabular-nums">163W00000X</span>
+<span class="text-on-surface-variant text-xs ml-1.5">Registered Nurse</span>
+</td>
+<td class="py-3 px-4 text-on-surface-variant text-xs">789 N Water St, Milwaukee, WI 53202</td>
+<td class="py-3 px-4 whitespace-nowrap">
+<span class="px-2 py-0.5 border border-secondary/60 text-secondary bg-secondary/10 font-label text-[11px] tabular-nums rounded-none">ACTIVE</span>
+</td>
+<td class="py-3 px-4 whitespace-nowrap text-right">
+<div class="inline-flex items-center gap-1.5">
+<button class="px-2.5 py-1 border border-primary/60 text-primary hover:bg-primary hover:text-on-primary font-label text-[11px] transition-colors duration-150 rounded-none" onclick="triggerAction('1841290441', 'Populate Agency Profile')" type="button">Populate Agency Profile</button>
+<button class="px-2.5 py-1 border border-outline-variant text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface font-label text-[11px] transition-colors duration-150 rounded-none" onclick="triggerAction('1841290441', 'Link to EHR')" type="button">Link to EHR</button>
+<button class="px-2.5 py-1 border border-outline-variant text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface font-label text-[11px] transition-colors duration-150 rounded-none" onclick="triggerAction('1841290441', 'Fill Form PDF')" type="button">Fill Form PDF</button>
+</div>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="hover:bg-surface-container-high transition-colors duration-150">
+<td class="py-3 px-4 whitespace-nowrap">
+<span class="px-2 py-0.5 border border-outline-variant text-on-surface-variant bg-surface-container-low font-label text-[11px] tabular-nums rounded-none">TYPE 1 IND</span>
+</td>
+<td class="py-3 px-4 whitespace-nowrap font-label text-sm font-semibold text-on-surface tabular-nums">1829044120</td>
+<td class="py-3 px-4 font-medium text-on-surface">Dr. Angela Torres, MD</td>
+<td class="py-3 px-4">
+<span class="font-label text-xs text-primary tabular-nums">207Q00000X</span>
+<span class="text-on-surface-variant text-xs ml-1.5">Family Medicine</span>
+</td>
+<td class="py-3 px-4 text-on-surface-variant text-xs">2900 W Oklahoma Ave, Milwaukee, WI 53215</td>
+<td class="py-3 px-4 whitespace-nowrap">
+<span class="px-2 py-0.5 border border-secondary/60 text-secondary bg-secondary/10 font-label text-[11px] tabular-nums rounded-none">ACTIVE</span>
+</td>
+<td class="py-3 px-4 whitespace-nowrap text-right">
+<div class="inline-flex items-center gap-1.5">
+<button class="px-2.5 py-1 border border-primary/60 text-primary hover:bg-primary hover:text-on-primary font-label text-[11px] transition-colors duration-150 rounded-none" onclick="triggerAction('1829044120', 'Populate Agency Profile')" type="button">Populate Agency Profile</button>
+<button class="px-2.5 py-1 border border-outline-variant text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface font-label text-[11px] transition-colors duration-150 rounded-none" onclick="triggerAction('1829044120', 'Link to EHR')" type="button">Link to EHR</button>
+<button class="px-2.5 py-1 border border-outline-variant text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface font-label text-[11px] transition-colors duration-150 rounded-none" onclick="triggerAction('1829044120', 'Fill Form PDF')" type="button">Fill Form PDF</button>
+</div>
+</td>
+</tr>
+<!-- Row 5 -->
+<tr class="hover:bg-surface-container-high transition-colors duration-150">
+<td class="py-3 px-4 whitespace-nowrap">
+<span class="px-2 py-0.5 border border-primary/50 text-primary bg-primary/10 font-label text-[11px] tabular-nums rounded-none">TYPE 2 ORG</span>
+</td>
+<td class="py-3 px-4 whitespace-nowrap font-label text-sm font-semibold text-on-surface tabular-nums">1043211087</td>
+<td class="py-3 px-4 font-medium text-on-surface">Froedtert Memorial Lutheran Hospital</td>
+<td class="py-3 px-4">
+<span class="font-label text-xs text-primary tabular-nums">282N00000X</span>
+<span class="text-on-surface-variant text-xs ml-1.5">General Acute Care Hospital</span>
+</td>
+<td class="py-3 px-4 text-on-surface-variant text-xs">Milwaukee, WI 53226</td>
+<td class="py-3 px-4 whitespace-nowrap">
+<span class="px-2 py-0.5 border border-secondary/60 text-secondary bg-secondary/10 font-label text-[11px] tabular-nums rounded-none">ACTIVE</span>
+</td>
+<td class="py-3 px-4 whitespace-nowrap text-right">
+<div class="inline-flex items-center gap-1.5">
+<button class="px-2.5 py-1 border border-primary/60 text-primary hover:bg-primary hover:text-on-primary font-label text-[11px] transition-colors duration-150 rounded-none" onclick="triggerAction('1043211087', 'Populate Agency Profile')" type="button">Populate Agency Profile</button>
+<button class="px-2.5 py-1 border border-outline-variant text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface font-label text-[11px] transition-colors duration-150 rounded-none" onclick="triggerAction('1043211087', 'Link to EHR')" type="button">Link to EHR</button>
+<button class="px-2.5 py-1 border border-outline-variant text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface font-label text-[11px] transition-colors duration-150 rounded-none" onclick="triggerAction('1043211087', 'Fill Form PDF')" type="button">Fill Form PDF</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</div>
+</main>
+<!-- Clinical Telemetry Toast -->
+<div class="hidden fixed bottom-5 right-5 z-50 bg-surface-container border border-secondary px-4 py-2.5 flex items-center gap-3 rounded-none" id="telemetry-toast">
+<span class="material-symbols-outlined text-secondary">check_circle</span>
+<span class="font-label text-xs text-on-surface tabular-nums" id="telemetry-toast-text"></span>
+</div>
+<script>
+    function showToast(message) {
+      const toast = document.getElementById('telemetry-toast');
+      const text = document.getElementById('telemetry-toast-text');
+      text.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3200);
+    }
+
+    function triggerAction(npi, actionName) {
+      showToast(`NPPES ${npi} -> ${actionName} executed`);
+    }
+
+    document.getElementById('nppes-search-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const q = document.getElementById('npi-query').value.trim().toLowerCase();
+      const tax = document.getElementById('taxonomy-query').value.trim().toLowerCase();
+      const rows = document.querySelectorAll('#npi-results-body tr');
+      let visibleCount = 0;
+
+      rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        const matchQ = !q || text.includes(q);
+        const matchTax = !tax || text.includes(tax);
+        if (matchQ && matchTax) {
+          row.classList.remove('hidden');
+          visibleCount++;
+        } else {
+          row.classList.add('hidden');
+        }
+      });
+
+      showToast(`CMS NPPES v2.1 Query: ${visibleCount} verified record(s) matched`);
+    });
+  </script>
+  <script type="module" src="../../runtime/mongo-bridge.js"></script>
+</body></html>

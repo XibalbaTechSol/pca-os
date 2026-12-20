@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Personal Care Agency OS — Enterprise SSO &amp; Clinical Role Gateway</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface": "#111418",
+            "on-primary-container": "#00374d",
+            "inverse-primary": "#00668a",
+            "on-primary": "#00354a",
+            "primary": "#7bd0ff",
+            "on-primary-fixed-variant": "#004c69",
+            "tertiary-container": "#8e9db2",
+            "error-container": "#93000a",
+            "outline-variant": "#3e4850",
+            "tertiary-fixed-dim": "#b9c8de",
+            "inverse-on-surface": "#2e3135",
+            "surface-bright": "#36393e",
+            "on-secondary-container": "#003f38",
+            "tertiary-fixed": "#d4e4fa",
+            "error": "#ffb4ab",
+            "on-tertiary": "#233143",
+            "on-secondary-fixed": "#00201c",
+            "on-secondary": "#003731",
+            "outline": "#88929b",
+            "secondary-container": "#04b4a2",
+            "on-surface-variant": "#bec8d2",
+            "on-error": "#690005",
+            "tertiary": "#b9c8de",
+            "secondary-fixed-dim": "#4fdbc8",
+            "on-secondary-fixed-variant": "#005048",
+            "on-tertiary-container": "#263446",
+            "surface-container-highest": "#32353a",
+            "primary-fixed-dim": "#7bd0ff",
+            "surface-container-high": "#272a2f",
+            "surface-variant": "#32353a",
+            "on-tertiary-fixed": "#0d1c2d",
+            "primary-container": "#00a7e0",
+            "surface-dim": "#111418",
+            "surface-container-lowest": "#0b0e12",
+            "on-surface": "#e1e2e8",
+            "surface-container": "#1d2024",
+            "on-error-container": "#ffdad6",
+            "on-tertiary-fixed-variant": "#39485a",
+            "on-background": "#e1e2e8",
+            "inverse-surface": "#e1e2e8",
+            "on-primary-fixed": "#001e2c",
+            "surface-tint": "#7bd0ff",
+            "background": "#111418",
+            "primary-fixed": "#c4e7ff",
+            "surface-container-low": "#191c20",
+            "secondary": "#4fdbc8",
+            "secondary-fixed": "#71f8e4"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "IBM Plex Sans"
+            ],
+            "display": [
+              "IBM Plex Sans"
+            ],
+            "body": [
+              "Inter"
+            ],
+            "label": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    .architectural-grid {
+      background-image:
+        linear-gradient(to right, rgba(62, 72, 80, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(62, 72, 80, 0.16) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body antialiased min-h-screen flex flex-col justify-between architectural-grid selection:bg-primary selection:text-on-primary">
+<main class="flex-1 flex items-center justify-center px-4 py-8">
+<section class="w-full max-w-[520px] bg-surface-container-low border border-outline-variant border-t-2 border-t-primary rounded-none">
+<!-- Brand Header -->
+<div class="px-6 pt-6 pb-5 border-b border-outline-variant">
+<div class="flex items-center gap-3.5">
+<div class="w-10 h-10 bg-surface-container border border-outline-variant flex items-center justify-center shrink-0 rounded-none">
+<span class="material-symbols-outlined text-primary text-[22px]" data-icon="health_and_safety">health_and_safety</span>
+</div>
+<div class="min-w-0">
+<h1 class="font-headline font-semibold text-lg text-on-surface tracking-tight leading-tight">
+              Personal Care Agency OS
+            </h1>
+<p class="font-label text-xs text-on-surface-variant tracking-tight mt-0.5 tabular-nums">
+              Wisconsin Title XIX &amp; Alt-EVV Portal · WI-PCA-44910
+            </p>
+</div>
+</div>
+<!-- Compact Security Telemetry Row -->
+<div class="mt-4 pt-3 border-t border-outline-variant/60 flex flex-wrap items-center gap-x-3 gap-y-1.5 font-label text-[11px] text-secondary tabular-nums">
+<span class="inline-flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 bg-secondary inline-block rounded-none"></span>
+            HIPAA 45 CFR § 164.312(d)
+          </span>
+<span class="text-outline-variant">|</span>
+<span>Ed25519 Hardware DID</span>
+<span class="text-outline-variant">|</span>
+<span>mTLS 1.3</span>
+</div>
+</div>
+<!-- Primary & Secondary Authentication Actions -->
+<div class="px-6 py-5 space-y-2.5">
+<button class="w-full h-10 px-4 bg-primary text-on-primary hover:bg-primary-fixed font-headline font-semibold text-[13px] tracking-tight flex items-center justify-center gap-2.5 rounded-none transition-colors duration-150 focus:outline-none focus:ring-1 focus:ring-primary" id="sso-btn" type="button">
+<svg aria-hidden="true" class="w-4 h-4 shrink-0" viewbox="0 0 24 24">
+<path d="M21.805 10.023h-9.765v3.954h5.617c-.242 1.273-.969 2.352-2.062 3.078v2.559h3.336c1.953-1.797 3.078-4.445 3.078-7.594 0-.672-.062-1.32-.204-1.997z" fill="currentColor"></path>
+<path d="M12.04 22c2.789 0 5.125-.922 6.836-2.492l-3.336-2.559c-.922.617-2.102.984-3.5.984-2.695 0-4.977-1.82-5.797-4.266H2.797v2.641C4.5 19.688 8.008 22 12.04 22z" fill="currentColor"></path>
+<path d="M6.243 13.667a5.984 5.984 0 0 1 0-3.334V7.692H2.797a9.997 9.997 0 0 0 0 8.616l3.446-2.641z" fill="currentColor"></path>
+<path d="M12.04 6.067c1.516 0 2.875.523 3.945 1.547l2.961-2.961C17.157 2.984 14.821 2 12.04 2 8.008 2 4.5 4.312 2.797 7.692l3.446 2.641c.82-2.446 3.102-4.266 5.797-4.266z" fill="currentColor"></path>
+</svg>
+<span>Sign in with Google Workspace SSO (@lakeshorehealth.org)</span>
+</button>
+<button class="w-full h-9 px-4 bg-surface-container border border-outline-variant hover:bg-surface-container-high hover:border-outline text-on-surface font-body font-medium text-[13px] flex items-center justify-center gap-2 rounded-none transition-colors duration-150 focus:outline-none focus:ring-1 focus:ring-primary" id="passkey-btn" type="button">
+<span class="material-symbols-outlined text-[17px] text-primary" data-icon="key">key</span>
+<span>Unlock with Hardware Passkey / Smart Card</span>
+</button>
+<!-- Status Feedback Banner (Hidden by default) -->
+<div class="hidden px-3 py-2 bg-surface-container border border-secondary text-secondary font-label text-[11px] flex items-center justify-between rounded-none" id="auth-status">
+<span id="auth-status-text">Initializing mTLS 1.3 handshake...</span>
+<span class="text-on-surface-variant">TLS_AES_256_GCM</span>
+</div>
+</div>
+<!-- Hairline Divider -->
+<div class="px-6 flex items-center gap-3">
+<div class="h-px flex-1 bg-outline-variant"></div>
+<span class="font-label text-[10px] tracking-[0.08em] text-outline uppercase whitespace-nowrap">
+          OR SELECT VERIFIED CLINICAL DEMO ROLE
+        </span>
+<div class="h-px flex-1 bg-outline-variant"></div>
+</div>
+<!-- 4 Structured Sharp-Corner Persona Selector Rows -->
+<div class="px-6 py-4 space-y-2">
+<!-- Row 1: Patricia Nolan -->
+<button class="persona-row w-full text-left px-3.5 py-2.5 bg-surface-container border border-outline-variant hover:bg-surface-container-high hover:border-primary flex items-center justify-between gap-3 rounded-none transition-colors duration-150 group" data-port=":7002 RN" data-role="Patricia Nolan, RN, BSN" type="button">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-8 h-8 bg-surface-container-lowest border border-outline-variant flex items-center justify-center shrink-0 font-label text-xs font-semibold text-primary rounded-none">
+              PN
+            </div>
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-headline font-semibold text-[13px] text-on-surface truncate">Patricia Nolan, RN, BSN</span>
+<span class="font-body text-[11px] text-on-surface-variant truncate hidden sm:inline">· Supervising RN Case Manager</span>
+</div>
+<div class="font-body text-[11px] text-on-surface-variant sm:hidden truncate">Supervising RN Case Manager</div>
+<div class="font-label text-[11px] text-outline tabular-nums mt-0.5 truncate">
+                WI RN #94812 · NPI 1841290441
+              </div>
+</div>
+</div>
+<span class="font-label text-[11px] text-primary group-hover:translate-x-0.5 transition-transform duration-150 shrink-0">
+            Sign In →
+          </span>
+</button>
+<!-- Row 2: Leon Portis -->
+<button class="persona-row w-full text-left px-3.5 py-2.5 bg-surface-container border border-outline-variant hover:bg-surface-container-high hover:border-primary flex items-center justify-between gap-3 rounded-none transition-colors duration-150 group" data-port=":7003 PCW" data-role="Leon Portis" type="button">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-8 h-8 bg-surface-container-lowest border border-outline-variant flex items-center justify-center shrink-0 font-label text-xs font-semibold text-secondary rounded-none">
+              LP
+            </div>
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-headline font-semibold text-[13px] text-on-surface truncate">Leon Portis</span>
+<span class="font-body text-[11px] text-on-surface-variant truncate hidden sm:inline">· Certified Personal Care Worker (PCW)</span>
+</div>
+<div class="font-body text-[11px] text-on-surface-variant sm:hidden truncate">Certified Personal Care Worker (PCW)</div>
+<div class="font-label text-[11px] text-outline tabular-nums mt-0.5 truncate">
+                WI PCW #5502 · 8-Min EVV
+              </div>
+</div>
+</div>
+<span class="font-label text-[11px] text-primary group-hover:translate-x-0.5 transition-transform duration-150 shrink-0">
+            Sign In →
+          </span>
+</button>
+<!-- Row 3: Arthur Kowalski -->
+<button class="persona-row w-full text-left px-3.5 py-2.5 bg-surface-container border border-outline-variant hover:bg-surface-container-high hover:border-primary flex items-center justify-between gap-3 rounded-none transition-colors duration-150 group" data-port=":7004 Client" data-role="Arthur Kowalski" type="button">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-8 h-8 bg-surface-container-lowest border border-outline-variant flex items-center justify-center shrink-0 font-label text-xs font-semibold text-tertiary rounded-none">
+              AK
+            </div>
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-headline font-semibold text-[13px] text-on-surface truncate">Arthur Kowalski</span>
+<span class="font-body text-[11px] text-on-surface-variant truncate hidden sm:inline">· Client &amp; Family Representative</span>
+</div>
+<div class="font-body text-[11px] text-on-surface-variant sm:hidden truncate">Client &amp; Family Representative</div>
+<div class="font-label text-[11px] text-outline tabular-nums mt-0.5 truncate">
+                MID #4490112940 · CMS-485 Signer
+              </div>
+</div>
+</div>
+<span class="font-label text-[11px] text-primary group-hover:translate-x-0.5 transition-transform duration-150 shrink-0">
+            Sign In →
+          </span>
+</button>
+<!-- Row 4: Rachel Admin -->
+<button class="persona-row w-full text-left px-3.5 py-2.5 bg-surface-container border border-outline-variant hover:bg-surface-container-high hover:border-primary flex items-center justify-between gap-3 rounded-none transition-colors duration-150 group" data-port=":7001 Desktop" data-role="Rachel Admin" type="button">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-8 h-8 bg-surface-container-lowest border border-outline-variant flex items-center justify-center shrink-0 font-label text-xs font-semibold text-primary rounded-none">
+              RA
+            </div>
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-headline font-semibold text-[13px] text-on-surface truncate">Rachel Admin</span>
+<span class="font-body text-[11px] text-on-surface-variant truncate hidden sm:inline">· Title XIX Billing &amp; Claims Specialist</span>
+</div>
+<div class="font-body text-[11px] text-on-surface-variant sm:hidden truncate">Title XIX Billing &amp; Claims Specialist</div>
+<div class="font-label text-[11px] text-outline tabular-nums mt-0.5 truncate">
+                837P / 999 MMIS Lead
+              </div>
+</div>
+</div>
+<span class="font-label text-[11px] text-primary group-hover:translate-x-0.5 transition-transform duration-150 shrink-0">
+            Sign In →
+          </span>
+</button>
+</div>
+<!-- Footer Inside Card -->
+<div class="px-6 py-3 bg-surface-container border-t border-outline-variant">
+<p class="font-label text-[11px] text-outline text-center leading-relaxed">
+          Protected by Ed25519 Keystore &amp; Behavioral Commitment Chain · Lakeshore Health Services LLC
+        </p>
+</div>
+</section>
+</main>
+<!-- Bottom-Edge Subtle Viewport Footer Bar -->
+<footer class="w-full px-6 py-2.5 border-t border-outline-variant/60 bg-surface-container-lowest/90 flex items-center justify-center">
+<p class="font-label text-[11px] text-outline tabular-nums text-center">
+      Personal Care Agency OS · Ports :7001 Desktop | :7002 RN | :7003 PCW | :7004 Client
+    </p>
+</footer>
+<script>
+    (function () {
+      const statusBox = document.getElementById('auth-status');
+      const statusText = document.getElementById('auth-status-text');
+      const ssoBtn = document.getElementById('sso-btn');
+      const passkeyBtn = document.getElementById('passkey-btn');
+      const personaRows = document.querySelectorAll('.persona-row');
+
+      function showStatus(message) {
+        statusText.textContent = message;
+        statusBox.classList.remove('hidden');
+      }
+
+      ssoBtn.addEventListener('click', function () {
+        showStatus('Redirecting to @lakeshorehealth.org OIDC...');
+      });
+
+      passkeyBtn.addEventListener('click', function () {
+        showStatus('Awaiting FIDO2 / PIV smart card signature...');
+      });
+
+      personaRows.forEach(function (row) {
+        row.addEventListener('click', function () {
+          const role = row.getAttribute('data-role');
+          const port = row.getAttribute('data-port');
+          showStatus('Verifying Ed25519 DID for ' + role + ' (' + port + ')...');
+        });
+      });
+    })();
+  </script>
+  <script type="module" src="../../runtime/mongo-bridge.js"></script>
+</body></html>

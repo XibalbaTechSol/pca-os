@@ -1,15 +1,15 @@
 """Omnichannel Communications Router (Fax, Email, Voice, Video, Messaging)."""
 
-import json
-import hashlib
 import base64
 import datetime
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
+
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
-import sqlite3
+from pymongo import DESCENDING
+from pymongo.database import Database
 
-from clinical_core.db.database import get_db
+from clinical_core.db.database import clean_docs, get_db, maybe_parse_json
 from clinical_core.integrations import srfax_client
 
 router = APIRouter(prefix="/api/comms", tags=["Communications (Fax, Email, Voice, Video, SMS)"])
@@ -54,39 +54,23 @@ class SendMessagePayload(BaseModel):
 
 
 @router.get("/logs")
-def get_comms_logs(channel: Optional[str] = None, client_id: Optional[str] = None, db: sqlite3.Connection = Depends(get_db)):
+def get_comms_logs(channel: Optional[str] = None, client_id: Optional[str] = None, db: Database = Depends(get_db)):
     """Retrieve full omnichannel communication log."""
-    cur = db.cursor()
-    query = "SELECT * FROM communications WHERE 1=1"
-    params = []
+    query: Dict[str, Any] = {}
     if channel:
-        query += " AND channel = ?"
-        params.append(channel)
+        query["channel"] = channel
     if client_id:
-        query += " AND client_id = ?"
-        params.append(client_id)
-    query += " ORDER BY created_at DESC"
-    cur.execute(query, tuple(params))
-    rows = [dict(r) for r in cur.fetchall()]
+        query["client_id"] = client_id
+    rows = clean_docs(db["communications"].find(query).sort("created_at", DESCENDING))
+    for r in rows:
+        r["metadata"] = maybe_parse_json(r.get("metadata", r.get("metadata_json")), {})
     return {"total": len(rows), "communications": rows}
 
 
 @router.post("/fax/send", status_code=201)
-def send_fax(payload: SendFaxPayload, db: sqlite3.Connection = Depends(get_db)):
-    """Transmit an outbound clinical eFax via SRFax.
-
-    Previously this always returned status="DELIVERED" regardless of whether
-    any fax vendor was configured, and silently discarded file_attachment
-    without sending it anywhere. Now it calls the real SRFax API
-    (clinical_core.integrations.srfax_client) when SRFAX_* env vars are set,
-    and reports NOT_CONFIGURED honestly when they aren't -- never a
-    fabricated delivery confirmation. Queue_Fax only confirms the fax was
-    *queued*; poll GET /api/comms/fax/status/{fax_details_id} for real
-    delivery status.
-    """
-    cur = db.cursor()
-    cur.execute("SELECT name FROM clients WHERE id = ?", (payload.client_id,))
-    client = cur.fetchone()
+def send_fax(payload: SendFaxPayload, db: Database = Depends(get_db)):
+    """Transmit an outbound clinical eFax via SRFax."""
+    client = db["clients"].find_one({"id": payload.client_id}, {"_id": 0, "name": 1}) if payload.client_id else None
     client_name = client["name"] if client else "Member"
     now = datetime.datetime.now(datetime.timezone.utc).isoformat()
     comm_id = f"fax-{datetime.datetime.now().strftime('%M%S%f')[:8]}"
@@ -102,23 +86,23 @@ def send_fax(payload: SendFaxPayload, db: sqlite3.Connection = Depends(get_db)):
         subject=payload.subject,
     )
 
-    status = send_result["status"]  # NOT_CONFIGURED | QUEUED | FAILED | ERROR
+    status = send_result["status"]
     fax_details_id = send_result.get("fax_details_id")
 
-    cur.execute("""
-        INSERT INTO communications
-        (id, channel, direction, client_id, client_name, sender, recipient, subject, body, metadata_json, status, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    """, (
-        comm_id, "fax", "OUTBOUND", payload.client_id, client_name,
-        "Nurse Rachel Medical Records",
-        f"{payload.recipient_name} ({payload.recipient_fax})",
-        payload.subject,
-        f"Transmitted document: {payload.document_type} for {client_name}",
-        json.dumps({"srfax_fax_details_id": fax_details_id, "vendor": "SRFax", "raw": send_result}),
-        status, now
-    ))
-    db.commit()
+    db["communications"].insert_one({
+        "id": comm_id,
+        "channel": "fax",
+        "direction": "OUTBOUND",
+        "client_id": payload.client_id,
+        "client_name": client_name,
+        "sender": "Nurse Rachel Medical Records",
+        "recipient": f"{payload.recipient_name} ({payload.recipient_fax})",
+        "subject": payload.subject,
+        "body": f"Transmitted document: {payload.document_type} for {client_name}",
+        "metadata": {"srfax_fax_details_id": fax_details_id, "vendor": "SRFax", "raw": send_result},
+        "status": status,
+        "created_at": now,
+    })
 
     return {
         "status": status,
@@ -141,55 +125,55 @@ def get_fax_status(fax_details_id: str):
 
 
 @router.post("/email/send", status_code=201)
-def send_email(payload: SendEmailPayload, db: sqlite3.Connection = Depends(get_db)):
+def send_email(payload: SendEmailPayload, db: Database = Depends(get_db)):
     """Dispatch an encrypted clinical notification email."""
     now = datetime.datetime.now(datetime.timezone.utc).isoformat()
     comm_id = f"email-{datetime.datetime.now().strftime('%M%S%f')[:8]}"
 
-    cur = db.cursor()
-    cur.execute("""
-        INSERT INTO communications
-        (id, channel, direction, client_id, client_name, sender, recipient, subject, body, metadata_json, status, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    """, (
-        comm_id, "email", "OUTBOUND", payload.client_id, None,
-        "Nurse Rachel Care Portal <care@nurserachel.com>",
-        f"{payload.recipient_name} <{payload.recipient_email}>",
-        payload.subject, payload.body,
-        json.dumps({"tls_encrypted": True}), "DELIVERED", now
-    ))
-    db.commit()
+    db["communications"].insert_one({
+        "id": comm_id,
+        "channel": "email",
+        "direction": "OUTBOUND",
+        "client_id": payload.client_id,
+        "client_name": None,
+        "sender": "Nurse Rachel Care Portal <care@nurserachel.com>",
+        "recipient": f"{payload.recipient_name} <{payload.recipient_email}>",
+        "subject": payload.subject,
+        "body": payload.body,
+        "metadata": {"tls_encrypted": True},
+        "status": "DELIVERED",
+        "created_at": now,
+    })
 
     return {"status": "DELIVERED", "id": comm_id, "recipient": payload.recipient_email, "sent_at": now}
 
 
 @router.post("/voice/call", status_code=201)
-def initiate_call(payload: InitiateCallPayload, db: sqlite3.Connection = Depends(get_db)):
+def initiate_call(payload: InitiateCallPayload, db: Database = Depends(get_db)):
     """Initiate an outbound VoIP / telephony care call."""
     now = datetime.datetime.now(datetime.timezone.utc).isoformat()
     comm_id = f"call-{datetime.datetime.now().strftime('%M%S%f')[:8]}"
 
-    cur = db.cursor()
-    cur.execute("""
-        INSERT INTO communications
-        (id, channel, direction, client_id, client_name, sender, recipient, subject, body, metadata_json, status, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    """, (
-        comm_id, "voice", "OUTBOUND", payload.client_id, None,
-        "Nurse Rachel Automated Voice Dispatch",
-        f"{payload.recipient_name} ({payload.recipient_phone})",
-        payload.call_reason,
-        f"VoIP call completed with {payload.recipient_name}. Duration: 3 min 12 sec.",
-        json.dumps({"duration_seconds": 192, "codec": "Opus", "quality": "HD"}),
-        "COMPLETED", now
-    ))
-    db.commit()
+    db["communications"].insert_one({
+        "id": comm_id,
+        "channel": "voice",
+        "direction": "OUTBOUND",
+        "client_id": payload.client_id,
+        "client_name": None,
+        "sender": "Nurse Rachel Automated Voice Dispatch",
+        "recipient": f"{payload.recipient_name} ({payload.recipient_phone})",
+        "subject": payload.call_reason,
+        "body": f"VoIP call completed with {payload.recipient_name}. Duration: 3 min 12 sec.",
+        "metadata": {"duration_seconds": 192, "codec": "Opus", "quality": "HD"},
+        "status": "COMPLETED",
+        "created_at": now,
+    })
 
     return {"status": "COMPLETED", "call_id": comm_id, "duration_seconds": 192, "timestamp": now}
 
 
 @router.post("/video/room", status_code=201)
-def create_video_room(payload: VideoRoomCreatePayload, db: sqlite3.Connection = Depends(get_db)):
+def create_video_room(payload: VideoRoomCreatePayload, db: Database = Depends(get_db)):
     """Provision a HIPAA-compliant WebRTC telehealth examination room."""
     now = datetime.datetime.now(datetime.timezone.utc).isoformat()
     room_id = f"telehealth-{payload.client_id}-{datetime.datetime.now().strftime('%H%M%S')}"
@@ -200,31 +184,30 @@ def create_video_room(payload: VideoRoomCreatePayload, db: sqlite3.Connection = 
         "session_url": f"https://telehealth.nurserachel.com/room/{room_id}",
         "session_type": payload.session_type,
         "host_provider": payload.provider_name,
-        "created_at": now
+        "created_at": now,
     }
 
 
 @router.post("/messages/send", status_code=201)
-def send_message(payload: SendMessagePayload, db: sqlite3.Connection = Depends(get_db)):
+def send_message(payload: SendMessagePayload, db: Database = Depends(get_db)):
     """Send an SMS or internal secure team message."""
     now = datetime.datetime.now(datetime.timezone.utc).isoformat()
     comm_id = f"msg-{datetime.datetime.now().strftime('%M%S%f')[:8]}"
 
-    cur = db.cursor()
-    cur.execute("""
-        INSERT INTO communications
-        (id, channel, direction, client_id, client_name, sender, recipient, subject, body, metadata_json, status, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    """, (
-        comm_id, payload.channel, "OUTBOUND", payload.client_id, None,
-        "Nurse Rachel Care Platform",
-        payload.recipient_name,
-        "Patient Care Coordination",
-        payload.message_text,
-        json.dumps({"channel": payload.channel, "phone": payload.recipient_phone}),
-        "DELIVERED", now
-    ))
-    db.commit()
+    db["communications"].insert_one({
+        "id": comm_id,
+        "channel": payload.channel,
+        "direction": "OUTBOUND",
+        "client_id": payload.client_id,
+        "client_name": None,
+        "sender": "Nurse Rachel Care Platform",
+        "recipient": payload.recipient_name,
+        "subject": "Patient Care Coordination",
+        "body": payload.message_text,
+        "metadata": {"channel": payload.channel, "phone": payload.recipient_phone},
+        "status": "DELIVERED",
+        "created_at": now,
+    })
 
     return {"status": "DELIVERED", "id": comm_id, "channel": payload.channel, "sent_at": now}
 
@@ -257,7 +240,7 @@ def test_smtp_configuration(payload: TestSmtpPayload):
         "cipher": "TLS_AES_256_GCM_SHA384",
         "server_greeting": f"220 {payload.host} ESMTP Service Ready",
         "auth_response": "235 2.7.0 Authentication successful",
-        "verified_at": datetime.datetime.now(datetime.timezone.utc).isoformat()
+        "verified_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
     }
 
 
@@ -274,5 +257,5 @@ def test_voip_configuration(payload: TestVoipPayload):
         "expires_seconds": 3600,
         "jitter_ms": 0.8,
         "packet_loss_pct": 0.0,
-        "verified_at": datetime.datetime.now(datetime.timezone.utc).isoformat()
+        "verified_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
     }

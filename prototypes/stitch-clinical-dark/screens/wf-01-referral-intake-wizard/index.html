@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>New Client Referral Intake Wizard — Personal Care Agency OS</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "outline": "#88929b",
+            "surface-container-lowest": "#0b0e12",
+            "on-secondary-container": "#003f38",
+            "on-tertiary-container": "#263446",
+            "tertiary-container": "#8e9db2",
+            "tertiary": "#b9c8de",
+            "inverse-on-surface": "#2e3135",
+            "primary-container": "#00a7e0",
+            "on-secondary-fixed-variant": "#005048",
+            "on-surface-variant": "#bec8d2",
+            "primary-fixed": "#c4e7ff",
+            "error": "#ffb4ab",
+            "surface-dim": "#111418",
+            "error-container": "#93000a",
+            "primary-fixed-dim": "#7bd0ff",
+            "on-error": "#690005",
+            "tertiary-fixed": "#d4e4fa",
+            "background": "#111418",
+            "primary": "#7bd0ff",
+            "surface-tint": "#7bd0ff",
+            "secondary-container": "#04b4a2",
+            "on-primary-fixed": "#001e2c",
+            "secondary-fixed-dim": "#4fdbc8",
+            "surface-container-highest": "#32353a",
+            "secondary-fixed": "#71f8e4",
+            "on-secondary": "#003731",
+            "surface-container-low": "#191c20",
+            "on-background": "#e1e2e8",
+            "surface-variant": "#32353a",
+            "surface-container-high": "#272a2f",
+            "on-primary-container": "#00374d",
+            "on-surface": "#e1e2e8",
+            "secondary": "#4fdbc8",
+            "on-tertiary-fixed": "#0d1c2d",
+            "on-error-container": "#ffdad6",
+            "inverse-surface": "#e1e2e8",
+            "surface": "#111418",
+            "inverse-primary": "#00668a",
+            "on-primary-fixed-variant": "#004c69",
+            "tertiary-fixed-dim": "#b9c8de",
+            "on-tertiary": "#233143",
+            "on-primary": "#00354a",
+            "on-tertiary-fixed-variant": "#39485a",
+            "on-secondary-fixed": "#00201c",
+            "outline-variant": "#3e4850",
+            "surface-container": "#1d2024",
+            "surface-bright": "#36393e"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "IBM Plex Sans"
+            ],
+            "display": [
+              "IBM Plex Sans"
+            ],
+            "body": [
+              "Inter"
+            ],
+            "label": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+<!-- Left Navigation Rail (Fixed 248px / w-62) -->
+<aside class="fixed top-0 left-0 h-screen w-[248px] flex flex-col justify-between z-40 bg-surface-container-low dark:bg-surface-container-low border-r border-outline-variant dark:border-outline-variant rounded-none shadow-none">
+<!-- Brand Header + Nav Links -->
+<div class="flex flex-col overflow-y-auto">
+<div class="h-14 px-4 flex items-center gap-3 border-b border-outline-variant">
+<div aria-label="Personal Care Agency OS geometric square mark" class="w-7 h-7 bg-primary/10 border border-primary flex items-center justify-center shrink-0 rounded-none">
+<div class="w-2.5 h-2.5 bg-primary"></div>
+</div>
+<div class="min-w-0">
+<div class="font-headline font-semibold text-sm text-on-surface dark:text-on-surface tracking-tight truncate">Personal Care Agency OS</div>
+<div class="font-label text-[11px] text-outline tabular-nums truncate">WI-PCA-44910 · Port 7001</div>
+</div>
+</div>
+<nav class="py-3 flex flex-col gap-4">
+<!-- Category: CLINICAL & CARE -->
+<div>
+<div class="px-4 pb-1.5 font-label text-[10px] tracking-[0.08em] text-outline uppercase">CLINICAL &amp; CARE</div>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] border-l-2 border-primary bg-surface-container-high text-on-surface dark:text-on-surface font-medium transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px] text-primary" data-icon="assignment_ind">assignment_ind</span>
+<span class="truncate">Referrals &amp; Prior Auth</span>
+</a>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] border-l-2 border-transparent text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="groups">groups</span>
+<span class="truncate">Client Roster</span>
+</a>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] border-l-2 border-transparent text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="medical_services">medical_services</span>
+<span class="truncate">Care Plans &amp; e-MAR</span>
+</a>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] border-l-2 border-transparent text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="schedule">schedule</span>
+<span class="truncate">EVV &amp; Scheduling</span>
+</a>
+</div>
+<!-- Category: COMMUNICATIONS -->
+<div>
+<div class="px-4 pb-1.5 font-label text-[10px] tracking-[0.08em] text-outline uppercase">COMMUNICATIONS</div>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] border-l-2 border-transparent text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="chat">chat</span>
+<span class="truncate">Secure Messaging</span>
+</a>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] border-l-2 border-transparent text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="fax">fax</span>
+<span class="truncate">Fax &amp; Documents</span>
+</a>
+</div>
+<!-- Category: OPERATIONS & COMPLIANCE -->
+<div>
+<div class="px-4 pb-1.5 font-label text-[10px] tracking-[0.08em] text-outline uppercase">OPERATIONS &amp; COMPLIANCE</div>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] border-l-2 border-transparent text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="verified_user">verified_user</span>
+<span class="truncate">Compliance &amp; DHS 105.17</span>
+</a>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] border-l-2 border-transparent text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="receipt_long">receipt_long</span>
+<span class="truncate">Billing &amp; X12 EDI</span>
+</a>
+<a class="flex items-center gap-2.5 px-4 py-2 text-[13px] border-l-2 border-transparent text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="security">security</span>
+<span class="truncate">Audit &amp; Hermes Log</span>
+</a>
+</div>
+</nav>
+</div>
+<!-- Bottom Pinned Dock -->
+<div class="border-t border-outline-variant bg-surface-container-low">
+<button class="w-full px-4 py-2.5 flex items-center justify-between text-xs font-label text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface border-b border-outline-variant transition-colors duration-150" type="button">
+<span class="truncate">Switch App · Agency Desktop :7001</span>
+<span class="material-symbols-outlined text-[16px]" data-icon="open_in_new">open_in_new</span>
+</button>
+<div class="px-4 py-3 flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[20px] text-secondary shrink-0" data-icon="account_circle">account_circle</span>
+<span class="text-xs text-on-surface font-medium leading-tight truncate">Patricia Nolan, RN, BSN · Supervising RN</span>
+</div>
+</div>
+</aside>
+<!-- Top Clinical Header Bar (Fixed 56px / h-14) -->
+<header class="fixed top-0 left-[248px] right-0 h-14 flex items-center justify-between px-6 z-30 bg-surface-container-low dark:bg-surface-container-low border-b border-outline-variant dark:border-outline-variant rounded-none shadow-none">
+<div class="flex items-center gap-3 min-w-0">
+<span class="material-symbols-outlined text-[20px] text-primary shrink-0" data-icon="assignment_ind">assignment_ind</span>
+<div class="flex items-baseline gap-3 min-w-0">
+<h1 class="font-headline font-semibold text-base text-on-surface dark:text-on-surface tracking-tight truncate">New Client Referral Intake Wizard</h1>
+<span class="font-label text-xs text-outline hidden sm:inline truncate">Lakeshore Health Services · WI-PCA-44910</span>
+</div>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<div class="px-2.5 py-1 border border-secondary bg-secondary/10 text-secondary font-label text-xs tabular-nums rounded-none flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 bg-secondary inline-block"></span>
+<span>Hermes-HIPAA · AIS 0.98 (GREEN)</span>
+</div>
+<button aria-label="Settings" class="p-1.5 border border-outline-variant bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface rounded-none transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-[18px] block" data-icon="settings">settings</span>
+</button>
+</div>
+</header>
+<!-- Main Wizard Canvas -->
+<main class="ml-[248px] pt-14 pb-20 min-h-screen bg-surface-container-lowest">
+<div class="max-w-5xl mx-auto px-6 py-6 flex flex-col gap-5">
+<!-- Top Sharp 4-Step Progress Stepper -->
+<section aria-label="Referral Intake Progress" class="grid grid-cols-4 border border-outline-variant bg-surface-container-low rounded-none">
+<!-- Step 1: Complete -->
+<div class="p-3.5 border-r border-outline-variant flex items-center gap-3 bg-surface-container-low">
+<div class="w-6 h-6 border border-secondary bg-secondary/15 text-secondary flex items-center justify-center shrink-0 rounded-none">
+<span class="material-symbols-outlined text-[16px]" data-icon="check">check</span>
+</div>
+<div class="min-w-0">
+<div class="font-label text-[10px] text-secondary uppercase tracking-wider">Step 01 · Complete</div>
+<div class="font-headline text-xs font-medium text-on-surface truncate">Demographics &amp; Source</div>
+</div>
+</div>
+<!-- Step 2: Active -->
+<div class="p-3.5 border-r border-outline-variant flex items-center gap-3 bg-surface-container border-b-2 border-b-primary">
+<div class="w-6 h-6 border border-primary bg-primary/15 text-primary font-label text-xs font-semibold flex items-center justify-center shrink-0 rounded-none tabular-nums">
+            02
+          </div>
+<div class="min-w-0">
+<div class="font-label text-[10px] text-primary uppercase tracking-wider">Step 02 · Active</div>
+<div class="font-headline text-xs font-semibold text-on-surface truncate">ForwardHealth 270/271 Live Check</div>
+</div>
+</div>
+<!-- Step 3: Pending -->
+<div class="p-3.5 border-r border-outline-variant flex items-center gap-3 bg-surface-container-low opacity-60">
+<div class="w-6 h-6 border border-outline-variant text-outline font-label text-xs flex items-center justify-center shrink-0 rounded-none tabular-nums">
+            03
+          </div>
+<div class="min-w-0">
+<div class="font-label text-[10px] text-outline uppercase tracking-wider">Step 03 · Pending</div>
+<div class="font-headline text-xs font-medium text-on-surface-variant truncate">Initial RN Assignment</div>
+</div>
+</div>
+<!-- Step 4: Pending -->
+<div class="p-3.5 flex items-center gap-3 bg-surface-container-low opacity-60">
+<div class="w-6 h-6 border border-outline-variant text-outline font-label text-xs flex items-center justify-center shrink-0 rounded-none tabular-nums">
+            04
+          </div>
+<div class="min-w-0">
+<div class="font-label text-[10px] text-outline uppercase tracking-wider">Step 04 · Pending</div>
+<div class="font-headline text-xs font-medium text-on-surface-variant truncate">Create EHR + Kanban Card</div>
+</div>
+</div>
+</section>
+<!-- Client Identity Banner -->
+<section class="border border-outline-variant bg-surface-container px-5 py-3.5 flex flex-wrap items-center justify-between gap-4 rounded-none">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px] text-primary" data-icon="person">person</span>
+<div class="font-headline font-semibold text-[15px] text-on-surface tracking-tight">
+            Thomas Lindholm
+          </div>
+<span class="text-outline-variant">|</span>
+<div class="font-label text-xs text-on-surface-variant tabular-nums">
+            DOB <span class="text-on-surface">1951-08-19</span>
+</div>
+<span class="text-outline-variant">|</span>
+<div class="font-label text-xs text-on-surface-variant tabular-nums">
+            MID <span class="text-primary font-medium">4490318824</span>
+</div>
+</div>
+<div class="font-label text-[11px] text-outline tabular-nums">
+          REF-ID: WI-2026-08412 · LIVE EDI 270/271
+        </div>
+</section>
+<!-- Main Asymmetric 2-Column Split -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+<!-- Left Compact Summary Column (4 cols) -->
+<div class="lg:col-span-4 border border-outline-variant bg-surface-container flex flex-col rounded-none">
+<div class="px-4 py-3 border-b border-outline-variant bg-surface-container-low flex items-center justify-between">
+<span class="font-headline font-semibold text-xs text-on-surface uppercase tracking-wider">Referral Summary</span>
+<span class="font-label text-[11px] text-outline">Step 1 Verified</span>
+</div>
+<div class="p-4 flex flex-col gap-4">
+<!-- HL7 ADT-A03 Alert Badge -->
+<div class="border border-error bg-error-container/25 p-3 rounded-none">
+<div class="flex items-center gap-2 text-error font-label text-[11px] font-semibold tracking-wide">
+<span class="material-symbols-outlined text-[16px]" data-icon="warning">warning</span>
+<span>HL7 ADT-A03 DISCHARGE DETECTED</span>
+</div>
+<div class="mt-1.5 font-body text-xs text-on-error-container">
+                30-day MD F2F clock initiated
+              </div>
+</div>
+<!-- Metadata Rows -->
+<div class="flex flex-col gap-3 text-[13px]">
+<div class="border-b border-outline-variant/60 pb-2.5">
+<div class="font-label text-[10px] text-outline uppercase tracking-wider mb-0.5">Referral Source</div>
+<div class="text-on-surface font-medium">Froedtert Hospital Discharge</div>
+</div>
+<div class="border-b border-outline-variant/60 pb-2.5">
+<div class="font-label text-[10px] text-outline uppercase tracking-wider mb-0.5">Ordering MD</div>
+<div class="text-on-surface font-medium">Dr. Robert Chen, MD</div>
+<div class="font-label text-xs text-on-surface-variant tabular-nums mt-0.5">NPI 1497820194</div>
+</div>
+<div>
+<div class="font-label text-[10px] text-outline uppercase tracking-wider mb-0.5">Client Residence</div>
+<div class="text-on-surface">3120 S Howell Ave</div>
+<div class="text-on-surface-variant text-xs">Milwaukee, WI 53207</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Live X12 271 Clearance Result Card (8 cols) -->
+<div class="lg:col-span-8 border border-secondary bg-surface-container flex flex-col rounded-none">
+<!-- Card Header -->
+<div class="px-5 py-3.5 border-b border-outline-variant bg-secondary/10 flex flex-wrap items-center justify-between gap-2">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[20px] text-secondary" data-icon="verified">verified</span>
+<span class="font-label text-xs font-semibold text-secondary tracking-wide tabular-nums">
+                ACTIVE TITLE XIX · ELIGIBILITY CLEARED (48ms)
+              </span>
+</div>
+<span class="font-label text-[11px] text-on-surface-variant tabular-nums">
+              X12 271 · 005010X279A1
+            </span>
+</div>
+<!-- Tabular Mono Breakdown Grid -->
+<div class="p-5 flex flex-col gap-5">
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-px bg-outline-variant border border-outline-variant">
+<div class="bg-surface-container-low p-3.5">
+<div class="font-label text-[10px] text-outline uppercase tracking-wider">Payer</div>
+<div class="font-label text-sm text-on-surface font-medium mt-1">ForwardHealth WIMCD</div>
+</div>
+<div class="bg-surface-container-low p-3.5">
+<div class="font-label text-[10px] text-outline uppercase tracking-wider">Benefit Plan</div>
+<div class="font-label text-sm text-on-surface font-medium mt-1">Medicaid FFS</div>
+</div>
+<div class="bg-surface-container-low p-3.5">
+<div class="font-label text-[10px] text-outline uppercase tracking-wider">Personal Care T1019</div>
+<div class="font-label text-sm text-secondary font-semibold mt-1">COVERED</div>
+</div>
+<div class="bg-surface-container-low p-3.5">
+<div class="font-label text-[10px] text-outline uppercase tracking-wider">MAPP Lockout</div>
+<div class="font-label text-sm text-on-surface font-medium mt-1">NONE</div>
+</div>
+<div class="bg-surface-container-low p-3.5">
+<div class="font-label text-[10px] text-outline uppercase tracking-wider">Spenddown</div>
+<div class="font-label text-sm text-on-surface font-medium tabular-nums mt-1">$0.00</div>
+</div>
+<div class="bg-surface-container-low p-3.5">
+<div class="font-label text-[10px] text-outline uppercase tracking-wider">Effective</div>
+<div class="font-label text-sm text-on-surface font-medium tabular-nums mt-1">2026-01-01 to 2026-12-31</div>
+</div>
+</div>
+<!-- Collapsed Monospace Raw X12 271 Preview Box -->
+<div class="border border-outline-variant bg-surface-container-lowest rounded-none">
+<button aria-controls="x12-raw-preview" aria-expanded="false" class="w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-surface-container-low transition-colors duration-150" id="toggle-x12-btn" type="button">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-outline" data-icon="code">code</span>
+<span class="font-label text-xs text-on-surface-variant">Raw X12 271 EDI Segment Preview</span>
+</div>
+<div class="flex items-center gap-1.5 font-label text-[11px] text-primary">
+<span id="toggle-x12-label">Expand</span>
+<span class="material-symbols-outlined text-[16px]" data-icon="expand_more" id="toggle-x12-icon">expand_more</span>
+</div>
+</button>
+<div class="hidden border-t border-outline-variant p-4 font-label text-[11px] leading-relaxed text-on-surface-variant overflow-x-auto tabular-nums" id="x12-raw-preview">
+<pre class="whitespace-pre">ISA*00*          *00*          *ZZ*WIMCD          *ZZ*WI-PCA-44910   *260412*0914*^*00501*000004812*0*P*:~
+GS*HB*WIMCD*WI-PCA-44910*20260412*0914*4812*X*005010X279A1~
+ST*271*0001*005010X279A1~
+BHT*0022*11*REF-WI-2026-08412*20260412*0914~
+HL*1**20*1~
+NM1*PR*2*FORWARDHEALTH WIMCD*****PI*WIMCD~
+HL*2*1*21*1~
+NM1*1P*2*LAKESHORE HEALTH SERVICES*****XX*1497820194~
+HL*3*2*22*0~
+NM1*IL*1*LINDHOLM*THOMAS****MI*4490318824~
+DMG*D8*19510819*M~
+DTP*291*RD8*20260101-20261231~
+EB*1*IND*30**MEDICAID FFS~
+EB*1*IND*88**PERSONAL CARE T1019 COVERED~
+SE*14*0001~
+GE*1*4812~
+IEA*1*000004812~</pre>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+</main>
+<!-- Sticky Sharp Footer Bar -->
+<footer class="fixed bottom-0 left-[248px] right-0 h-16 bg-surface-container-low border-t border-outline-variant px-6 flex items-center justify-between z-30 rounded-none">
+<button class="px-4 py-2 border border-outline-variant bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-body text-[13px] font-medium rounded-none transition-colors duration-150" type="button">
+      ← Back to Demographics
+    </button>
+<div class="flex items-center gap-3">
+<button class="px-4 py-2 border border-outline-variant bg-surface-container text-on-surface hover:bg-surface-container-high font-body text-[13px] font-medium rounded-none transition-colors duration-150" type="button">
+        Save Draft
+      </button>
+<button class="px-5 py-2 bg-primary text-on-primary hover:bg-primary-fixed-dim font-headline text-[13px] font-semibold rounded-none transition-colors duration-150" type="button">
+        Advance to RN Assignment →
+      </button>
+</div>
+</footer>
+<script>
+    (function () {
+      const toggleBtn = document.getElementById('toggle-x12-btn');
+      const previewBox = document.getElementById('x12-raw-preview');
+      const toggleLabel = document.getElementById('toggle-x12-label');
+      const toggleIcon = document.getElementById('toggle-x12-icon');
+
+      if (toggleBtn && previewBox) {
+        toggleBtn.addEventListener('click', function () {
+          const isHidden = previewBox.classList.contains('hidden');
+          if (isHidden) {
+            previewBox.classList.remove('hidden');
+            toggleBtn.setAttribute('aria-expanded', 'true');
+            toggleLabel.textContent = 'Collapse';
+            toggleIcon.textContent = 'expand_less';
+          } else {
+            previewBox.classList.add('hidden');
+            toggleBtn.setAttribute('aria-expanded', 'false');
+            toggleLabel.textContent = 'Expand';
+            toggleIcon.textContent = 'expand_more';
+          }
+        });
+      }
+    })();
+  </script>
+  <script type="module" src="../../runtime/mongo-bridge.js"></script>
+</body></html>
