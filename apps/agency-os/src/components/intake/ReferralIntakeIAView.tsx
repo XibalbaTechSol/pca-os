@@ -14,6 +14,12 @@ import {
   Users,
 } from "lucide-react";
 import React, { useEffect, useState } from "react";
+import IconGrid from "@/components/shared/IconGrid";
+import KanbanBoard, { type KanbanColumn } from "@/components/shared/KanbanBoard";
+import ViewSwitcher from "@/components/shared/ViewSwitcher";
+import { useViewMode } from "@/hooks/useViewMode";
+import { api } from "@/lib/api";
+import { initials } from "@/lib/format";
 import { useAgencyStore } from "@/store/agencyStore";
 
 interface ReferralRow {
@@ -58,9 +64,29 @@ interface HospitalItem {
 
 type WorkflowStage = "referral" | "intake" | "ia";
 
+const REFERRAL_STAGES = [
+  { id: "referral", title: "Referral", accent: "bg-sky-400", badge: "bg-sky-500/15 text-sky-300" },
+  { id: "verify_271", title: "271 Verify", accent: "bg-indigo-400", badge: "bg-indigo-500/15 text-indigo-300" },
+  { id: "rn_assessment", title: "RN Assessment", accent: "bg-violet-400", badge: "bg-violet-500/15 text-violet-300" },
+  { id: "f2f_roi", title: "F2F & ROI", accent: "bg-amber-400", badge: "bg-amber-500/15 text-amber-300" },
+  { id: "pa_compile", title: "PA Compile", accent: "bg-orange-400", badge: "bg-orange-500/15 text-orange-300" },
+  { id: "pa_approved", title: "PA Approved", accent: "bg-emerald-400", badge: "bg-emerald-500/15 text-emerald-300" },
+] as const;
+
+const REFERRAL_STAGE_COLUMNS: KanbanColumn[] = REFERRAL_STAGES.map(
+  ({ id, title, accent }) => ({ id, title, accent }),
+);
+
+const stageLabel = (stage: string | undefined) =>
+  REFERRAL_STAGES.find((s) => s.id === stage)?.title ?? stage ?? "Unassigned";
+
+const stageBadge = (stage: string | undefined) =>
+  REFERRAL_STAGES.find((s) => s.id === stage)?.badge ?? "bg-zinc-800 text-zinc-400";
+
 export default function ReferralIntakeIAView() {
   const { loadDashboard, pushToast, setActiveView } = useAgencyStore();
   const [stageTab, setStageTab] = useState<WorkflowStage>("referral");
+  const [pipelineView, setPipelineView] = useViewMode("referral-pipeline", "list");
   const [referrals, setReferrals] = useState<ReferralRow[]>([]);
   const [selectedRefId, setSelectedRefId] = useState<string>("");
   const [hospitals, setHospitals] = useState<HospitalItem[]>([]);
@@ -279,6 +305,61 @@ export default function ReferralIntakeIAView() {
     }
   };
 
+  const handleStageMove = async (row: ReferralRow, from: string, to: string) => {
+    if (from === to) return;
+    // Optimistic move first so the card lands where it was dropped.
+    setReferrals((prev) =>
+      prev.map((r) => (r.id === row.id ? { ...r, stage: to } : r)),
+    );
+    try {
+      await api.updateReferralStage(row.id, to);
+      pushToast(`${row.name} moved to ${stageLabel(to)}`, "success");
+      await fetchReferrals();
+      void loadDashboard();
+    } catch (err) {
+      setReferrals((prev) =>
+        prev.map((r) => (r.id === row.id ? { ...r, stage: from } : r)),
+      );
+      pushToast(
+        `Could not move ${row.name}: ${err instanceof Error ? err.message : String(err)}`,
+        "error",
+      );
+      throw err;
+    }
+  };
+
+  const renderPipelineCard = (r: ReferralRow) => (
+    <div className="min-w-0 space-y-1">
+      <div className="flex items-start justify-between gap-1.5">
+        <span className="truncate text-[11px] font-semibold text-[#e1e2e8]">{r.name}</span>
+        <span className={`shrink-0 px-1 py-0.5 text-[9px] font-semibold ${stageBadge(r.stage)}`}>
+          {stageLabel(r.stage)}
+        </span>
+      </div>
+      <p className="truncate font-mono text-[10px] text-[#bec8d2]">
+        MID {r.medicaid_id ?? "—"}
+      </p>
+      <p className="truncate text-[10px] text-[#88929b]">
+        {r.referral_source ?? "No referral source"}
+      </p>
+    </div>
+  );
+
+  const renderPipelineIcon = (r: ReferralRow) => (
+    <div className="min-w-0 space-y-1">
+      <div className="flex items-center gap-1.5">
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center border border-[#7bd0ff]/40 bg-[#7bd0ff]/10 text-[9px] font-bold text-[#7bd0ff]">
+          {initials(r.name)}
+        </span>
+        <span className="truncate text-[10px] font-semibold text-[#e1e2e8]">{r.name}</span>
+      </div>
+      <div className={`inline-block px-1 py-0.5 text-[9px] font-semibold ${stageBadge(r.stage)}`}>
+        {stageLabel(r.stage)}
+      </div>
+      <p className="truncate font-mono text-[9px] text-[#88929b]">{r.medicaid_id}</p>
+    </div>
+  );
+
   return (
     <div className="mx-auto max-w-[1480px] space-y-4 p-5 lg:p-6">
       {/* Sub-header strip */}
@@ -444,43 +525,94 @@ export default function ReferralIntakeIAView() {
         })}
       </section>
 
+      {/* Full-width pipeline board: kanban needs room a sidebar cannot give it */}
+      {pipelineView === "kanban" && (
+        <section className="space-y-3 border border-[#3e4850] bg-[#191c20] p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-[#88929b]">
+                Referral Pipeline Board ({referrals.length})
+              </h2>
+              <p className="text-[11px] text-[#bec8d2]">
+                Drag a card between stages to advance the referral · Alt + ←/→ moves a focused card
+              </p>
+            </div>
+            <ViewSwitcher value={pipelineView} onChange={setPipelineView} />
+          </div>
+          <KanbanBoard
+            items={referrals}
+            columns={REFERRAL_STAGE_COLUMNS}
+            getItemId={(r) => r.id}
+            getColumnId={(r) => r.stage}
+            getItemLabel={(r) => r.name}
+            selectedId={activeReferral?.id ?? null}
+            onCardClick={(r) => setSelectedRefId(r.id)}
+            onMove={handleStageMove}
+            renderCard={renderPipelineCard}
+            emptyColumnLabel="No referrals"
+          />
+        </section>
+      )}
+
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Left Pipeline Queue */}
-        <aside className="space-y-2.5 rounded-none border border-[#3e4850] bg-[#1d2024] p-4 lg:col-span-4">
-          <h2 className="font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-[#88929b]">
-            Active Referral Pipeline ({referrals.length})
-          </h2>
-          <div className="max-h-[620px] space-y-2 overflow-y-auto pr-1">
-            {referrals.map((r) => (
-              <button
-                key={r.id}
-                type="button"
-                onClick={() => setSelectedRefId(r.id)}
-                className={`w-full rounded-none p-3 text-left text-xs transition ${
-                  activeReferral?.id === r.id
-                    ? "bg-[#272a2f] text-[#e1e2e8] ring-1 ring-[#7bd0ff]"
-                    : "border border-[#3e4850] bg-[#1d2024] text-[#bec8d2] hover:bg-[#272a2f]"
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-[#e1e2e8]">{r.name}</span>
-                  <span className="rounded-none bg-[#272a2f] px-1.5 py-0.5 font-mono text-[10px] text-[#7bd0ff]">
-                    {r.stage}
-                  </span>
-                </div>
-                <div className="mt-1 font-mono text-[11px] text-[#bec8d2]">
-                  MID: {r.medicaid_id}
-                </div>
-                <div className="mt-0.5 truncate text-[11px] text-[#88929b]">
-                  {r.referral_source}
-                </div>
-              </button>
-            ))}
-          </div>
-        </aside>
+        {pipelineView !== "kanban" && (
+          <aside className="space-y-2.5 border border-[#3e4850] bg-[#1d2024] p-4 lg:col-span-4">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-[#88929b]">
+                Active Referral Pipeline ({referrals.length})
+              </h2>
+              <ViewSwitcher value={pipelineView} onChange={setPipelineView} />
+            </div>
+            {pipelineView === "list" ? (
+              <div className="max-h-[620px] space-y-2 overflow-y-auto pr-1">
+                {referrals.map((r) => (
+                  <button
+                    key={r.id}
+                    type="button"
+                    onClick={() => setSelectedRefId(r.id)}
+                    className={`w-full p-3 text-left text-xs transition ${
+                      activeReferral?.id === r.id
+                        ? "bg-[#272a2f] text-[#e1e2e8] ring-1 ring-[#7bd0ff]"
+                        : "border border-[#3e4850] bg-[#1d2024] text-[#bec8d2] hover:bg-[#272a2f]"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-[#e1e2e8]">{r.name}</span>
+                      <span className="bg-[#272a2f] px-1.5 py-0.5 font-mono text-[10px] text-[#7bd0ff]">
+                        {stageLabel(r.stage)}
+                      </span>
+                    </div>
+                    <div className="mt-1 font-mono text-[11px] text-[#bec8d2]">
+                      MID: {r.medicaid_id}
+                    </div>
+                    <div className="mt-0.5 truncate text-[11px] text-[#88929b]">
+                      {r.referral_source}
+                    </div>
+                  </button>
+                ))}
+                {referrals.length === 0 && (
+                  <p className="px-1 py-6 text-center text-[11px] text-[#88929b]">
+                    No referrals in the pipeline yet.
+                  </p>
+                )}
+              </div>
+            ) : (
+              <IconGrid
+                items={referrals}
+                getItemId={(r) => r.id}
+                renderItem={renderPipelineIcon}
+                onItemClick={(r) => setSelectedRefId(r.id)}
+                selectedId={activeReferral?.id ?? null}
+                emptyLabel="No referrals in the pipeline yet"
+                className="max-h-[620px] overflow-y-auto pr-1"
+              />
+            )}
+          </aside>
+        )}
 
         {/* Main Active Stage Surface */}
-        <div className="lg:col-span-8">
+        <div className={pipelineView === "kanban" ? "lg:col-span-12" : "lg:col-span-8"}>
           {/* STAGE 1: NEW REFERRAL + AUTO CONTACT CREATION */}
           {stageTab === "referral" && (
             <div className="space-y-4">

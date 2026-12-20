@@ -19,8 +19,12 @@ import {
 } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import AddressAutocompleteInput from "@/components/shared/AddressAutocompleteInput";
+import IconGrid from "@/components/shared/IconGrid";
+import ViewSwitcher from "@/components/shared/ViewSwitcher";
+import { useViewMode } from "@/hooks/useViewMode";
 import { useVoiceDictation } from "@/hooks/useVoiceDictation";
 import { api } from "@/lib/api";
+import { initials } from "@/lib/format";
 import { useAgencyStore } from "@/store/agencyStore";
 
 const CATEGORIES = ["All", "Physician", "Payer", "Hospital", "Regulatory", "Caregiver"];
@@ -49,6 +53,10 @@ export default function ContactsPageView() {
   const [categoryFilter, setCategoryFilter] = useState("All");
   const [labelFilter, setLabelFilter] = useState("");
   const [search, setSearch] = useState("");
+  const [directoryView, setDirectoryView] = useViewMode("contacts-directory", "list", [
+    "list",
+    "icons",
+  ]);
   const [selectedId, setSelectedId] = useState<string | null>(selectedContactId);
   const [loading, setLoading] = useState(false);
   const [showNewModal, setShowNewModal] = useState(false);
@@ -314,10 +322,18 @@ export default function ContactsPageView() {
             <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#88929b]">
               Contacts
             </span>
-            <span className="border border-[#3e4850] bg-[#272a2f] px-1.5 py-0.5 font-mono text-[10px] text-[#bec8d2] tabular-nums">
-              {visible.length}
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="border border-[#3e4850] bg-[#272a2f] px-1.5 py-0.5 font-mono text-[10px] text-[#bec8d2] tabular-nums">
+                {visible.length}
+              </span>
+              <ViewSwitcher
+                value={directoryView}
+                onChange={setDirectoryView}
+                modes={["list", "icons"]}
+              />
+            </div>
           </div>
+          {directoryView === "list" ? (
           <div className="max-h-[620px] divide-y divide-[#3e4850] overflow-y-auto">
             {visible.map((c) => {
               const isSel = selected?.id === c.id;
@@ -362,6 +378,46 @@ export default function ContactsPageView() {
               );
             })}
           </div>
+          ) : (
+            <IconGrid
+              items={visible}
+              getItemId={(c) => c.id}
+              selectedId={selected?.id ?? null}
+              onItemClick={(c) => setSelectedId(c.id)}
+              emptyLabel="No contacts match the current filters"
+              className="max-h-[620px] overflow-y-auto p-2"
+              renderItem={(c) => (
+                <div className="min-w-0 space-y-1">
+                  <div className="flex items-center gap-1.5">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center border border-[#7bd0ff]/40 bg-[#7bd0ff]/10 font-mono text-[9px] font-bold text-[#7bd0ff]">
+                      {initials(c.name)}
+                    </span>
+                    <span className="truncate text-[10px] font-medium text-[#e1e2e8]">
+                      {c.name}
+                    </span>
+                  </div>
+                  <p className="truncate text-[9px] text-[#88929b]">
+                    {c.organization ?? "Independent"}
+                  </p>
+                  <div className="flex flex-wrap gap-1">
+                    <span className="border border-[#3e4850] bg-[#272a2f] px-1 py-0.5 font-mono text-[8px] text-[#88929b]">
+                      {c.category}
+                    </span>
+                    {(c.labels ?? []).slice(0, 2).map((l: any) => (
+                      <span
+                        key={l.label}
+                        className={`px-1 py-0.5 font-mono text-[8px] font-semibold ${
+                          LABEL_COLORS[l.color] ?? LABEL_COLORS.cyan
+                        }`}
+                      >
+                        #{l.label}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            />
+          )}
         </section>
 
         {/* Right 360° Contact Detail View */}
