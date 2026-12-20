@@ -1341,6 +1341,14 @@ def generate_ui_for_intent(
             for s in screens[:6]
         ] or [{"time": "Ready", "title": "No PCST F-11133 screens generated yet", "actor": "RN Assessment Engine", "status": "neutral"}]
 
+        seal_label = _esc(
+            f"Seal: {latest.get('sha256_seal')}"
+            if latest
+            else "Compute weekly T1019 units and seal assessment."
+        )
+        client_label = _esc(
+            f"PCST Functional ADL Breakdown — {latest['client_name'] if latest else cname}"
+        )
         dsl = "\n".join([
             'root = Stack([krow, wf, barCard, tl], "column", "m")',
             'krow = Stack([k1, k2, k3, k4], "row", "m")',
@@ -1349,12 +1357,12 @@ def generate_ui_for_intent(
             f'k3 = NumberTicker({hrs}, "Latest Weekly Hours", "hrs/wk", "", {_esc(cname.split()[0])}, "info")',
             f'k4 = NumberTicker({units}, "Authorized T1019 Units", "units/wk", "", "15-min", "success")',
             f's1 = StepsItem({"[DONE] " if latest else "[NEXT] "} + "1. RN Bedside ADL & MOTs Scoring", "Score Bathing, Dressing, Toileting, Mobility, Transfer, Eating + MOTs hours.")',
-            f's2 = StepsItem({"[DONE] " if latest else "[TODO] "} + "2. Generate SHA-256 Sealed F-11133", {_esc(f"Seal: {latest.get("sha256_seal")}" if latest else "Compute weekly T1019 units and seal assessment.")})',
+            f's2 = StepsItem({"[DONE] " if latest else "[TODO] "} + "2. Generate SHA-256 Sealed F-11133", {seal_label})',
             f's3 = StepsItem({"[DONE] " if latest_transferred else "[NEXT] " if latest else "[TODO] "} + "3. Transfer to ForwardHealth Interchange", "Transmit PCST F-11133 via Playwright bridge to Wisconsin ForwardHealth portal.")',
             's4 = StepsItem("[SYNC] 4. Carry Units to Prior Auth & CMS-485", "Feed authorized T1019 units into F-11018 PA/RF and 60-day Plan of Care.")',
             'wf = Steps([s1, s2, s3, s4])',
             'barCard = Card([bh, bc])',
-            f'bh = CardHeader({_esc(f"PCST Functional ADL Breakdown — {latest["client_name"] if latest else cname}")}, "0-4 acuity score per WI DHS F-11133 domain")',
+            f'bh = CardHeader({client_label}, "0-4 acuity score per WI DHS F-11133 domain")',
             f'bc = BarChart(["Bathing", "Dressing", "Toileting", "Mobility", "Transfer", "Eating"], [Series("Acuity Score", {json.dumps(adl_scores)})])',
             f'tl = Timeline({json.dumps(tl_items)}, "PCST F-11133 Generation & Transfer Ledger")',
         ])

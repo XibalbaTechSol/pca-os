@@ -6,7 +6,7 @@ readme = "README.md"
 requires-python = ">=3.12"
 
 dependencies = [
-    "clinical-core",
+    "clinical-core[api]",
     "nurse-rachel-client",
     "nurse-rachel-agency",
 ]

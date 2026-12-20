@@ -1,0 +1,17 @@
+{
+  "agency_id": "WI_AGENCY_MEDICAID_DEFAULT",
+  "agency_name": "Milwaukee Medicaid LTC & Waiver Support",
+  "agency_tier": "medicaid_ltc",
+  "supervisory_window_days": 60,
+  "evv_service_code": "T1019",
+  "features": {
+    "evv_cures_act_tracking": true,
+    "supervisory_rn_clock_dhs_105_17": true,
+    "prior_auth_burn_rate_governor": true,
+    "hands_free_voice_scribe": true,
+    "family_daily_digest": true,
+    "vitals_signs_logging": true,
+    "conversational_ai_chat": true,
+    "emergency_911_modal": true
+  }
+}

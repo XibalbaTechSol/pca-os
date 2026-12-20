@@ -1,0 +1,17 @@
+{
+  "agency_id": "WI_AGENCY_PRIVATE_DUTY_01",
+  "agency_name": "Lakeshore Concierge Private Home Care",
+  "agency_tier": "private_duty",
+  "supervisory_window_days": 90,
+  "evv_service_code": "T1019",
+  "features": {
+    "evv_cures_act_tracking": false,
+    "supervisory_rn_clock_dhs_105_17": false,
+    "prior_auth_burn_rate_governor": false,
+    "hands_free_voice_scribe": true,
+    "family_daily_digest": true,
+    "vitals_signs_logging": true,
+    "conversational_ai_chat": true,
+    "emergency_911_modal": true
+  }
+}

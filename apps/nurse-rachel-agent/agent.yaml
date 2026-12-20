@@ -38,6 +38,43 @@ sandboxes:
             - recall_past_conversations
             - explain_insurance_term
             - get_coverage_options
+            - list_patient_roster
+            - review_pending_triage_alerts
+            - audit_dhs_105_17_compliance
+            - get_burn_rate_analytics
+            - cosign_caregiver_notes
+            - generate_medicaid_adl_summary
+            - generate_supervisory_dossier
+            - record_supply_depletion_alert
+            - export_sandata_alt_evv_visit
+            - log_visit_maintenance
+            - list_pending_485_orders
+            - dispatch_485_order
+            - record_physician_esign
+            - list_available_presets
+            - load_agency_preset
+            - create_referral_intake
+            - perform_pcst_assessment
+            - record_face_to_face_encounter
+            - submit_prior_authorization_package
+            - mark_hospital_admission
+            - resume_after_hospital_discharge
+            - process_client_discharge
+            - process_camera_document_capture
+            - initiate_webrtc_call
+            - complete_webrtc_call
+            - send_encrypted_clinical_message
+            - verify_wisconsin_medicaid_insurance
+            - check_mapp_premium_status
+            - authenticate_agency_user
+            - get_unified_communications_inbox
+            - create_or_update_patient_ehr_chart
+            - append_rn_soap_note
+            - record_ehr_incident_report
+            - manage_referral_crm_lead
+            - match_caregivers_for_client
+            - log_family_crm_communication
+            - get_agency_pipeline_analytics
 version: 0.1.0
 network:
     egress:

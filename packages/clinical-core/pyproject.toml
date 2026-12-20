@@ -6,14 +6,18 @@ build-backend = "setuptools.build_meta"
 name = "clinical-core"
 version = "0.1.0"
 description = "Shared clinical schemas, ADL models, vitals bounds, and triage specifications for Nurse Rachel"
-requires-python = ">=3.12"
+requires-python = ">=3.11"
 dependencies = [
     "pydantic>=2.10.0",
     "pypdf>=7.0.0",
     "reportlab>=5.1.0",
-    # clinical_core.api.server is a FastAPI app; these were previously only
-    # installed ad-hoc by the Dockerfile/CI, which left the declared package
-    # uninstallable on its own (CI collection error on main).
+]
+
+# The HTTP API server (clinical_core.api) and its auth stack are optional:
+# model-only consumers (agents, the memory server) install clinical-core
+# without needing FastAPI, uvicorn, or the Auth0 implementation.
+[project.optional-dependencies]
+api = [
     "fastapi>=0.115.0",
     "uvicorn>=0.32.0",
     # The one shared Auth0 implementation (see [tool.uv.sources] pin below).

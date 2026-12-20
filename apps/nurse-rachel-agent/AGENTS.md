@@ -14,8 +14,12 @@ This is the Nurse Rachel assistant for Personal Care Agency OS (Wisconsin Medica
 | `pyproject.toml` | Python dependencies, including the Agent Engine SDK packages. |
 | `pyrightconfig.json` | Type-checking settings. |
 | `src/agent_nurse_rachel/main.py` | Creates the `App`, registers every tool, holds the system prompt, and builds the LangGraph graph. |
+| `src/agent_nurse_rachel/agency_tools.py` | Agency administration tools (clinical-core backed), merged from the Hermes agency assistant. |
+| `src/agent_nurse_rachel/profiles/` | Agency presets loaded by `list_available_presets` / `load_agency_preset`. |
 | `src/agent_nurse_rachel/llm.py` | LLM provider and model selection. |
 | `src/agent_nurse_rachel/policy_store.py` | MongoDB-backed stores for policies and claims. |
+| `project-config.yaml` | Project-level memory configuration (memory server, Voyage embeddings, extraction). |
+| `Dockerfile.render` | Render deployment image (runner-base + locked agent workspace). |
 | `README.md` | Setup, local development, and deployment walkthrough. |
 
 ## Configuration
