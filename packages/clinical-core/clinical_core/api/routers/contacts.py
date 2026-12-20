@@ -256,11 +256,12 @@ def create_contact(payload: ContactCreatePayload, db: sqlite3.Connection = Depen
         "created_at": now,
     }
 
+    mongo_ok = False
     if is_mongo_available():
         mdb = get_mongo_db()
         if mdb is not None:
             mdb["contacts"].insert_one(dict(doc))
-            return {"status": "SUCCESS", "source": "mongodb", "id": contact_id, "name": payload.name, "created_at": now, "contact": doc}
+            mongo_ok = True
 
     cur = db.cursor()
     cur.execute(
@@ -283,7 +284,14 @@ def create_contact(payload: ContactCreatePayload, db: sqlite3.Connection = Depen
             )
     db.commit()
 
-    return {"status": "SUCCESS", "source": "sqlite", "id": contact_id, "name": payload.name, "created_at": now, "contact": doc}
+    return {
+        "status": "SUCCESS",
+        "source": "mongodb" if mongo_ok else "sqlite",
+        "id": contact_id,
+        "name": payload.name,
+        "created_at": now,
+        "contact": doc,
+    }
 
 
 @router.post("/{contact_id}/labels", status_code=201)
