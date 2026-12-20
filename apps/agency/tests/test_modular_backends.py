@@ -353,3 +353,34 @@ def test_omnichannel_comms_and_field_backends():
     client_res = client.get("/api/client/portal-view/c-arthur")
     assert client_res.status_code == 200
     assert client_res.json()["name"] == "Arthur Kowalski"
+
+
+def test_single_service_ui_routes():
+    """Verify Option A single-service static UI, redirects, favicon, and docs coexist with /api/*."""
+    for path in ("/", "/dark", "/clinical-dark"):
+        res = client.get(path, follow_redirects=False)
+        assert res.status_code == 302
+        assert res.headers["location"] == "/stitch-clinical-dark/"
+
+    qs_res = client.get("/dark?screen=16-billing", follow_redirects=False)
+    assert qs_res.status_code == 302
+    assert qs_res.headers["location"] == "/stitch-clinical-dark/?screen=16-billing"
+
+    gallery_res = client.get("/stitch-clinical-dark/")
+    assert gallery_res.status_code == 200
+    assert "text/html" in gallery_res.headers.get("content-type", "")
+
+    bridge_res = client.get("/stitch-clinical-dark/runtime/mongo-bridge.js")
+    assert bridge_res.status_code == 200
+
+    screen_res = client.get("/stitch-clinical-dark/screens/01-referrals/index.html")
+    assert screen_res.status_code == 200
+
+    fav_res = client.get("/favicon.ico")
+    assert fav_res.status_code == 200
+    assert "svg" in fav_res.headers.get("content-type", "")
+
+    assert client.get("/api/health").status_code == 200
+    assert client.get("/api/system/mongo-status").status_code == 200
+    assert client.get("/docs").status_code == 200
+    assert client.get("/openapi.json").status_code == 200

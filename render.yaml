@@ -1,0 +1,28 @@
+# Render Blueprint — Option A: Single Web Service (UI + FastAPI) + MongoDB Atlas
+# Deploy from GitHub via Render Dashboard -> New -> Blueprint.
+# Set MONGODB_URI (and optional integration keys) in the Render Environment tab.
+# Never commit secrets into this file.
+
+services:
+  - type: web
+    name: personal-care-agency-os
+    runtime: python
+    # Use "starter" for always-on with no sleep; "free" also works for demos (sleeps after 15m idle).
+    plan: starter
+    healthCheckPath: /api/health
+    buildCommand: pip install --upgrade pip uv && uv sync --frozen --no-dev
+    startCommand: uv run uvicorn clinical_core.api.server:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.11"
+      - key: MONGODB_DB_NAME
+        value: pca_os
+      - key: MONGODB_URI
+        sync: false
+      - key: CORS_ALLOW_ORIGINS
+        value: "*"
+      # Optional live external integrations (remain honestly NOT_CONFIGURED when unset)
+      - key: CLAIM_MD_ACCOUNT_KEY
+        sync: false
+      - key: SAM_GOV_API_KEY
+        sync: false
