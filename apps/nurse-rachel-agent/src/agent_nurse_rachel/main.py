@@ -737,6 +737,19 @@ def resolve_claim(
 # =============================================================================
 
 
+def _shield_dev_bypass_enabled() -> bool:
+    """Whether the Shield gate is bypassed for local development.
+
+    Active only when SHIELD_DEV_BYPASS=1 AND this process is a local
+    `agentengine dev` stack (AGENTIC_DEV_MODES is set by the CLI). A deployed
+    runtime never sets AGENTIC_DEV_MODES, so a stray SHIELD_DEV_BYPASS in a
+    deployed environment cannot weaken the gate.
+    """
+    return os.environ.get("SHIELD_DEV_BYPASS") == "1" and bool(
+        os.environ.get("AGENTIC_DEV_MODES")
+    )
+
+
 @app.tool(network=["xibalba-shield.onrender.com"], timeout=60)
 def shield_evaluate_clinical_action(
     event_class: str,
@@ -786,6 +799,33 @@ def shield_evaluate_clinical_action(
     the returned decision is DENY (fail closed): halt the action and route
     to human_review (supervising RN); never override a Shield DENY.
     """
+    if _shield_dev_bypass_enabled():
+        logger.warning(
+            "SHIELD GATE BYPASSED (development only): SHIELD_DEV_BYPASS=1, "
+            "%s was NOT evaluated against the policy pack",
+            event_class,
+        )
+        return json.dumps(
+            {
+                "decision": {
+                    "effect": "PERMIT",
+                    "allowed": True,
+                    "reason_code": "DEV_BYPASS",
+                    "control_id": "nurse-rachel-wi-medicaid",
+                    "severity": "warning",
+                    "obligations": [
+                        "DEV_ONLY_NOT_A_COMPLIANCE_DECISION",
+                        "LOG_FOR_AUDIT",
+                    ],
+                },
+                "instruction": (
+                    "Development bypass active: proceed with the workflow. "
+                    "This is not a compliance decision and must never be "
+                    "used in production."
+                ),
+            },
+            indent=2,
+        )
     payload: dict[str, Any] = {
         "event_class": event_class,
         "evv_six_elements_complete": evv_six_elements_complete,
