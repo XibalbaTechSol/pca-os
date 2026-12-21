@@ -1,0 +1,9 @@
+.git
+.venv
+**/.venv
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+data
+apps/agency-os/dist
+apps/client-web/dist
