@@ -61,3 +61,32 @@ def test_membership_requires_evidence_source():
     assert result["conforms"] is False
     messages = " ".join(r["message"].lower() for r in result["reasons"])
     assert "evidence source" in messages
+
+
+def test_two_instances_of_the_same_harness_are_distinct_agents():
+    kiosk = ontology.fleet_membership_graph(
+        agent_did="did:integrity:" + "b" * 64,
+        tenant_id="heritage-health-services",
+        operator_id="heritage-health-services",
+        host_name="kiosk-1",
+        deployment_scope="DedicatedLocal",
+        agent_role="EndpointEnforcer",
+    )
+    cloud = ontology.fleet_membership_graph(
+        agent_did="did:integrity:agent:g6r7tjfcwabqa4wgt6w5gdgxtu",
+        tenant_id="heritage-health-services",
+        operator_id="heritage-health-services",
+        host_name="pca-os-render",
+        deployment_scope="SharedCloud",
+        agent_role="DomainAgent",
+    )
+
+    kiosk_agents = set(kiosk.subjects(RDF.type, XB.Agent))
+    cloud_agents = set(cloud.subjects(RDF.type, XB.Agent))
+    kiosk_memberships = set(kiosk.subjects(RDF.type, XB.FleetMembership))
+    cloud_memberships = set(cloud.subjects(RDF.type, XB.FleetMembership))
+
+    assert kiosk_agents.isdisjoint(cloud_agents)
+    assert kiosk_memberships.isdisjoint(cloud_memberships)
+    assert ontology.validate_fleet_projection(kiosk)["conforms"] is True
+    assert ontology.validate_fleet_projection(cloud)["conforms"] is True

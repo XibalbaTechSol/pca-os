@@ -158,7 +158,12 @@ def fleet_membership_graph(
     agent_role: str = "DomainAgent",
     synthetic: bool = False,
 ) -> Graph:
-    """Project one pca-os agent into the v0.5 fleet/control vocabulary."""
+    """Project one pca-os agent into the v0.5 fleet/control vocabulary.
+
+    One deployed harness instance is one agent: ``harness`` describes the
+    shared software, while the DID, host, role and deployment scope belong to
+    this instance. Two instances of the same harness are two agents.
+    """
     graph = Graph()
     agent = _iri("agent", agent_did)
     tenant = _iri("tenant", tenant_id)

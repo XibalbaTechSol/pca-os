@@ -203,7 +203,13 @@ def chat(payload: ChatPayload, db: sqlite3.Connection = Depends(get_db)):
 
 @router.get("/fleet")
 def get_fleet_projection():
-    """Project Nurse Rachel into the v0.5 fleet/control ontology and validate it."""
+    """Project this deployed harness instance into the v0.5 fleet/control ontology.
+
+    One deployed harness instance is one agent. The pca-os backend and each
+    kiosk run the same Nurse Rachel harness but are distinct agents with their
+    own DIDs, keys and memberships; this endpoint only projects the instance it
+    runs in and never invents the others.
+    """
     import os
 
     ident = integrity_client.get_agent_identity()
@@ -215,6 +221,7 @@ def get_fleet_projection():
         operator_id=operator_id,
         host_name=os.environ.get("PCA_HOST_NAME", "pca-os-render"),
         deployment_scope=os.environ.get("PCA_AGENT_DEPLOYMENT_SCOPE", "SharedCloud"),
+        agent_role=os.environ.get("PCA_AGENT_ROLE", "DomainAgent"),
     )
     validation = ontology.validate_fleet_projection(graph)
     return {
