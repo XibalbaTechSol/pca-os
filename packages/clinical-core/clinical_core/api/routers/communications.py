@@ -358,6 +358,10 @@ def mark_comm_read(comm_id: str, db: sqlite3.Connection = Depends(get_db)):
 @router.get("/fax/covers")
 def list_fax_covers(db: sqlite3.Connection = Depends(get_db)):
     """List persisted SRFax custom cover pages (seeds official WI HIPAA templates if empty)."""
+    cover_docs = repository.find_docs("fax_cover_pages", sort=[("created_at", -1)])
+    if cover_docs:
+        return {"total": len(cover_docs), "covers": cover_docs}
+
     cur = db.cursor()
     _ensure_comms_tables(cur)
     cur.execute("SELECT * FROM fax_cover_pages ORDER BY created_at DESC")
@@ -401,6 +405,10 @@ def list_fax_covers(db: sqlite3.Connection = Depends(get_db)):
         db.commit()
         cur.execute("SELECT * FROM fax_cover_pages ORDER BY created_at DESC")
         rows = [dict(r) for r in cur.fetchall()]
+    if cover_docs is not None:
+        # Mongo was reachable but had no cover pages yet: mirror the seeded
+        # defaults so the next read is served from MongoDB.
+        repository.upsert_many("fax_cover_pages", rows)
     return {"total": len(rows), "covers": rows}
 
 
@@ -565,15 +573,32 @@ class InterofficeMessagePayload(BaseModel):
 @router.get("/interoffice/rooms")
 def list_interoffice_rooms(db: sqlite3.Connection = Depends(get_db)):
     """List agency team channels and direct message threads backed by staff_roster."""
-    cur = db.cursor()
-    _ensure_comms_tables(cur)
-    db.commit()
-
-    cur.execute(
-        "SELECT room_id, COUNT(*) AS cnt, MAX(created_at) AS last_at, SUM(is_urgent) AS urgent_cnt "
-        "FROM interoffice_messages GROUP BY room_id"
+    stats: Dict[str, Dict[str, Any]] = {}
+    msg_docs = repository.find_docs(
+        "interoffice_messages",
+        projection={"room_id": 1, "created_at": 1, "is_urgent": 1},
     )
-    stats = {r["room_id"]: dict(r) for r in cur.fetchall()}
+    if msg_docs is not None:
+        for d in msg_docs:
+            room_id = d.get("room_id")
+            st = stats.setdefault(
+                room_id,
+                {"room_id": room_id, "cnt": 0, "last_at": None, "urgent_cnt": 0},
+            )
+            st["cnt"] += 1
+            created_at = d.get("created_at") or ""
+            if created_at > (st["last_at"] or ""):
+                st["last_at"] = created_at
+            st["urgent_cnt"] += int(d.get("is_urgent") or 0)
+    else:
+        cur = db.cursor()
+        _ensure_comms_tables(cur)
+        db.commit()
+        cur.execute(
+            "SELECT room_id, COUNT(*) AS cnt, MAX(created_at) AS last_at, SUM(is_urgent) AS urgent_cnt "
+            "FROM interoffice_messages GROUP BY room_id"
+        )
+        stats = {r["room_id"]: dict(r) for r in cur.fetchall()}
 
     channels = []
     for ch in INTEROFFICE_CHANNELS:
@@ -586,8 +611,16 @@ def list_interoffice_rooms(db: sqlite3.Connection = Depends(get_db)):
         })
 
     # Staff directory for 1-on-1 DMs
-    cur.execute("SELECT id, name, role, phone, email, status FROM staff_roster ORDER BY name ASC")
-    staff_rows = [dict(r) for r in cur.fetchall()]
+    staff_rows = repository.find_docs(
+        "staff_roster",
+        sort=[("name", 1)],
+        projection={"id": 1, "name": 1, "role": 1, "phone": 1, "email": 1, "status": 1},
+    )
+    if staff_rows is None:
+        cur = db.cursor()
+        _ensure_comms_tables(cur)
+        cur.execute("SELECT id, name, role, phone, email, status FROM staff_roster ORDER BY name ASC")
+        staff_rows = [dict(r) for r in cur.fetchall()]
     builtin_staff = [
         {"id": "rn-rachel", "name": "Rachel Vance, RN", "role": "RN Supervisor", "status": "ACTIVE"},
         {"id": "admin-ops", "name": "Elena Rostova, Admin", "role": "Operations Director", "status": "ACTIVE"},

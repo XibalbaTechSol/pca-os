@@ -73,34 +73,46 @@ def _hydrate_contacts(cur: sqlite3.Cursor, rows: List[Dict[str, Any]]) -> List[D
     ids = [r["id"] for r in rows]
     placeholders = ",".join("?" for _ in ids)
 
-    cur.execute(
-        f"SELECT * FROM contact_labels WHERE contact_id IN ({placeholders}) ORDER BY label ASC",
-        ids,
+    label_docs = repository.find_docs(
+        "contact_labels", {"contact_id": {"$in": ids}}, sort=[("label", 1)]
     )
+    if label_docs is None:
+        cur.execute(
+            f"SELECT * FROM contact_labels WHERE contact_id IN ({placeholders}) ORDER BY label ASC",
+            ids,
+        )
+        label_docs = [dict(lr) for lr in cur.fetchall()]
     labels_by_id: Dict[str, List[Dict[str, Any]]] = {}
-    for lr in cur.fetchall():
-        d = dict(lr)
+    for d in label_docs:
         labels_by_id.setdefault(d["contact_id"], []).append(
             {"id": d["id"], "label": d["label"], "color": d["color"]}
         )
 
-    cur.execute(
-        f"SELECT * FROM contact_links WHERE contact_id IN ({placeholders}) ORDER BY created_at DESC",
-        ids,
+    link_docs = repository.find_docs(
+        "contact_links", {"contact_id": {"$in": ids}}, sort=[("created_at", -1)]
     )
+    if link_docs is None:
+        cur.execute(
+            f"SELECT * FROM contact_links WHERE contact_id IN ({placeholders}) ORDER BY created_at DESC",
+            ids,
+        )
+        link_docs = [dict(lk) for lk in cur.fetchall()]
     links_by_id: Dict[str, List[Dict[str, Any]]] = {}
-    for lk in cur.fetchall():
-        d = dict(lk)
+    for d in link_docs:
         links_by_id.setdefault(d["contact_id"], []).append(d)
 
-    _ensure_contact_notes_table(cur)
-    cur.execute(
-        f"SELECT * FROM contact_notes WHERE contact_id IN ({placeholders}) ORDER BY pinned DESC, created_at DESC",
-        ids,
+    note_docs = repository.find_docs(
+        "contact_notes", {"contact_id": {"$in": ids}}, sort=[("pinned", -1), ("created_at", -1)]
     )
+    if note_docs is None:
+        _ensure_contact_notes_table(cur)
+        cur.execute(
+            f"SELECT * FROM contact_notes WHERE contact_id IN ({placeholders}) ORDER BY pinned DESC, created_at DESC",
+            ids,
+        )
+        note_docs = [dict(nr) for nr in cur.fetchall()]
     notes_by_id: Dict[str, List[Dict[str, Any]]] = {}
-    for nr in cur.fetchall():
-        d = dict(nr)
+    for d in note_docs:
         notes_by_id.setdefault(d["contact_id"], []).append(d)
 
     for r in rows:
@@ -128,9 +140,11 @@ def suggest_names(
     results: List[Dict[str, Any]] = []
 
     if "client" in allowed:
-        cur.execute("SELECT * FROM clients ORDER BY name ASC")
-        for r in cur.fetchall():
-            d = dict(r)
+        client_docs = repository.find_docs("clients", sort=[("name", 1)])
+        if client_docs is None:
+            cur.execute("SELECT * FROM clients ORDER BY name ASC")
+            client_docs = [dict(r) for r in cur.fetchall()]
+        for d in client_docs:
             if not ql or ql in (d.get("name") or "").lower() or ql in (d.get("medicaid_id") or "").lower():
                 results.append({
                     "entity_type": "client",
@@ -144,9 +158,15 @@ def suggest_names(
                 })
 
     if "staff" in allowed:
-        cur.execute("SELECT id, name, role, phone, email, address FROM staff_roster ORDER BY name ASC")
-        for r in cur.fetchall():
-            d = dict(r)
+        staff_docs = repository.find_docs(
+            "staff_roster",
+            sort=[("name", 1)],
+            projection={"id": 1, "name": 1, "role": 1, "phone": 1, "email": 1, "address": 1},
+        )
+        if staff_docs is None:
+            cur.execute("SELECT id, name, role, phone, email, address FROM staff_roster ORDER BY name ASC")
+            staff_docs = [dict(r) for r in cur.fetchall()]
+        for d in staff_docs:
             if not ql or ql in (d.get("name") or "").lower() or ql in (d.get("role") or "").lower():
                 results.append({
                     "entity_type": "staff",
@@ -160,9 +180,18 @@ def suggest_names(
                 })
 
     if "contact" in allowed:
-        cur.execute("SELECT id, name, category, organization, phone, fax, email, address FROM contacts ORDER BY name ASC")
-        for r in cur.fetchall():
-            d = dict(r)
+        contact_docs = repository.find_docs(
+            "contacts",
+            sort=[("name", 1)],
+            projection={
+                "id": 1, "name": 1, "category": 1, "organization": 1,
+                "phone": 1, "fax": 1, "email": 1, "address": 1,
+            },
+        )
+        if contact_docs is None:
+            cur.execute("SELECT id, name, category, organization, phone, fax, email, address FROM contacts ORDER BY name ASC")
+            contact_docs = [dict(r) for r in cur.fetchall()]
+        for d in contact_docs:
             hay = f"{d.get('name') or ''} {d.get('organization') or ''} {d.get('category') or ''}".lower()
             if not ql or ql in hay:
                 org = d.get("organization") or ""

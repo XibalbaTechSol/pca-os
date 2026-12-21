@@ -367,11 +367,15 @@ def get_staff_onboarding(staff_id: str, db: sqlite3.Connection = Depends(get_db)
     _seed_staff_onboarding(cur, staff_id, staff_dict)
     db.commit()
 
-    cur.execute(
-        "SELECT * FROM pcw_onboarding_items WHERE staff_id = ? ORDER BY rowid ASC",
-        (staff_id,),
+    items = repository.find_docs(
+        "pcw_onboarding_items", {"staff_id": staff_id}, sort=[("_id", 1)]
     )
-    items = [dict(r) for r in cur.fetchall()]
+    if not items:
+        cur.execute(
+            "SELECT * FROM pcw_onboarding_items WHERE staff_id = ? ORDER BY rowid ASC",
+            (staff_id,),
+        )
+        items = [dict(r) for r in cur.fetchall()]
     req_items = [i for i in items if i["required"]]
     done_items = [i for i in req_items if i["status"] in ("VERIFIED", "SIGNED")]
     pct = round((len(done_items) / len(req_items)) * 100) if req_items else 100
