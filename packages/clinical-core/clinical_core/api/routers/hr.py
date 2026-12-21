@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 import sqlite3
 
 from clinical_core.db.database import get_db
+from clinical_core.db import repository
 from clinical_core.db.mongodb import get_mongo_db, is_mongo_available, serialize_docs, utcnow_iso
 
 router = APIRouter(prefix="/api/hr", tags=["HR & Staff Credentials"])
@@ -100,19 +101,9 @@ def onboard_staff(payload: StaffOnboardPayload, db: sqlite3.Connection = Depends
         "created_at": now,
     }
 
+    mongo_ok = False
     if is_mongo_available():
-        mdb = get_mongo_db()
-        if mdb is not None:
-            mdb["staff_roster"].update_one({"id": staff_id}, {"$set": doc}, upsert=True)
-            return {
-                "status": "ONBOARDED",
-                "source": "mongodb",
-                "staff_id": staff_id,
-                "employee_number": emp_num,
-                "name": payload.name,
-                "role": payload.role,
-                "created_at": now,
-            }
+        mongo_ok = repository.upsert_doc("staff_roster", doc)
 
     cur = db.cursor()
     _ensure_staff_contact_cols(cur)
@@ -134,7 +125,7 @@ def onboard_staff(payload: StaffOnboardPayload, db: sqlite3.Connection = Depends
 
     return {
         "status": "ONBOARDED",
-        "source": "sqlite",
+        "source": "mongodb" if mongo_ok else "sqlite",
         "staff_id": staff_id,
         "employee_number": emp_num,
         "name": payload.name,
@@ -156,6 +147,7 @@ def generate_employee_id(staff_id: str, db: sqlite3.Connection = Depends(get_db)
     emp_num = f"EMP-{datetime.datetime.now().year}-{uuid.uuid4().hex[:5].upper()}"
     cur.execute("UPDATE staff_roster SET employee_number = ? WHERE id = ?", (emp_num, staff_id))
     db.commit()
+    repository.sync_row(cur, "staff_roster", staff_id)
     return {"staff_id": staff_id, "name": row["name"], "employee_number": emp_num}
 
 
@@ -224,7 +216,9 @@ def update_staff(staff_id: str, payload: StaffUpdatePayload, db: sqlite3.Connect
     )
     db.commit()
     cur.execute("SELECT * FROM staff_roster WHERE id = ?", (staff_id,))
-    return dict(cur.fetchone())
+    updated = dict(cur.fetchone())
+    repository.sync_row(cur, "staff_roster", staff_id)
+    return updated
 
 
 @router.get("/compliance-summary")
@@ -466,4 +460,7 @@ def sign_staff_onboarding_item(
         "SELECT * FROM pcw_onboarding_items WHERE staff_id = ? AND item_key = ?",
         (staff_id, item_key),
     )
-    return {"status": "UPDATED", "item": dict(cur.fetchone())}
+    item = dict(cur.fetchone())
+    repository.sync_row(cur, "pcw_onboarding_items", f"onb-{staff_id}-{item_key}")
+    repository.sync_row(cur, "staff_roster", staff_id)
+    return {"status": "UPDATED", "item": item}

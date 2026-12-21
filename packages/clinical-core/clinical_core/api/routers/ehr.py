@@ -10,6 +10,8 @@ from pydantic import BaseModel, Field
 import sqlite3
 
 from clinical_core.db.database import get_db
+from clinical_core.db import repository
+from clinical_core.db.repository import MONGO_UNAVAILABLE
 
 router = APIRouter(prefix="/api/ehr", tags=["EHR & Clinical Charting"])
 
@@ -122,12 +124,16 @@ def create_ehr_client(payload: ClientCreateEHRPayload, db: sqlite3.Connection = 
         ),
     )
     if payload.notes:
+        note_id = f"cn-{uuid.uuid4().hex[:8]}"
         cur.execute(
             "INSERT INTO clinical_notes (id, client_id, note_type, author, title, body, created_at) "
             "VALUES (?, ?, 'Intake Clinical Summary', ?, 'Initial Chart Note', ?, ?)",
-            (f"cn-{uuid.uuid4().hex[:8]}", cid, payload.assigned_rn or "Rachel Vance, RN", payload.notes, now),
+            (note_id, cid, payload.assigned_rn or "Rachel Vance, RN", payload.notes, now),
         )
     db.commit()
+    repository.sync_row(cur, "clients", cid)
+    if payload.notes:
+        repository.sync_row(cur, "clinical_notes", note_id)
     return {"status": "SUCCESS", "id": cid, "mrn": mrn, "name": payload.name, "created_at": now}
 
 
@@ -143,6 +149,7 @@ def generate_client_mrn(client_id: str, db: sqlite3.Connection = Depends(get_db)
     now = datetime.datetime.now(datetime.timezone.utc).isoformat()
     cur.execute("UPDATE clients SET mrn = ?, updated_at = ? WHERE id = ?", (mrn, now, client_id))
     db.commit()
+    repository.sync_row(cur, "clients", client_id)
     return {"status": "SUCCESS", "client_id": client_id, "mrn": mrn}
 
 
@@ -188,6 +195,7 @@ def update_ehr_client(client_id: str, payload: ClientUpdateEHRPayload, db: sqlit
         ),
     )
     db.commit()
+    repository.sync_row(cur, "clients", client_id)
     return get_client_chart(client_id, db)
 
 
@@ -200,6 +208,13 @@ def _ensure_note_columns(cur: sqlite3.Cursor) -> None:
 
 @router.get("/{client_id}/notes")
 def list_clinical_notes(client_id: str, db: sqlite3.Connection = Depends(get_db)):
+    docs = repository.find_docs(
+        "clinical_notes",
+        {"client_id": client_id},
+        sort=[("pinned", -1), ("created_at", -1)],
+    )
+    if docs is not None:
+        return {"total": len(docs), "notes": docs}
     cur = db.cursor()
     _ensure_note_columns(cur)
     cur.execute(
@@ -221,6 +236,7 @@ def toggle_clinical_note_pin(client_id: str, note_id: str, db: sqlite3.Connectio
     new_val = 0 if row["pinned"] else 1
     cur.execute("UPDATE clinical_notes SET pinned = ? WHERE id = ?", (new_val, note_id))
     db.commit()
+    repository.sync_row(cur, "clinical_notes", note_id)
     return {"status": "OK", "id": note_id, "pinned": bool(new_val)}
 
 
@@ -229,6 +245,7 @@ def delete_clinical_note(client_id: str, note_id: str, db: sqlite3.Connection = 
     cur = db.cursor()
     cur.execute("DELETE FROM clinical_notes WHERE id = ? AND client_id = ?", (note_id, client_id))
     db.commit()
+    repository.delete_doc("clinical_notes", note_id)
     return {"status": "DELETED", "id": note_id}
 
 
@@ -256,12 +273,23 @@ def add_clinical_note(client_id: str, payload: ClinicalNoteCreatePayload, db: sq
     )
     db.commit()
     cur.execute("SELECT * FROM clinical_notes WHERE id = ?", (nid,))
-    return dict(cur.fetchone())
+    created = dict(cur.fetchone())
+    repository.sync_row(cur, "clinical_notes", nid)
+    return created
 
 
 @router.get("/clients")
 def list_ehr_clients(db: sqlite3.Connection = Depends(get_db)):
     """List all client charts in the EHR."""
+    fields = ["id", "name", "dob", "medicaid_id", "physician", "assigned_pcw", "assigned_rn", "status"]
+    docs = repository.find_docs(
+        "clients",
+        sort=[("name", 1)],
+        projection={f: 1 for f in fields},
+    )
+    if docs is not None:
+        rows = [{f: d.get(f) for f in fields} for d in docs]
+        return {"total": len(rows), "clients": rows}
     cur = db.cursor()
     cur.execute("SELECT id, name, dob, medicaid_id, physician, assigned_pcw, assigned_rn, status FROM clients ORDER BY name ASC")
     rows = [dict(r) for r in cur.fetchall()]
@@ -276,8 +304,10 @@ def similarity_report(threshold: float = 0.82, db: sqlite3.Connection = Depends(
     over actually-persisted notes; an empty result is honest (no notes yet or
     none above threshold), not a sign the check didn't run."""
     cur = db.cursor()
-    cur.execute("SELECT * FROM clinical_notes ORDER BY visit_date ASC")
-    rows = [dict(r) for r in cur.fetchall()]
+    rows = repository.find_docs("clinical_notes", sort=[("visit_date", 1)])
+    if rows is None:
+        cur.execute("SELECT * FROM clinical_notes ORDER BY visit_date ASC")
+        rows = [dict(r) for r in cur.fetchall()]
 
     def note_text(n: Dict[str, Any]) -> str:
         return " ".join([
@@ -316,12 +346,17 @@ def similarity_report(threshold: float = 0.82, db: sqlite3.Connection = Depends(
 def get_client_chart(client_id: str, db: sqlite3.Connection = Depends(get_db)):
     """Retrieve full clinical chart for a patient."""
     cur = db.cursor()
-    cur.execute("SELECT * FROM clients WHERE id = ?", (client_id,))
-    row = cur.fetchone()
-    if not row:
+    chart = repository.find_one("clients", {"id": client_id})
+    if chart is MONGO_UNAVAILABLE:
+        cur.execute("SELECT * FROM clients WHERE id = ?", (client_id,))
+        row = cur.fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="Client chart not found")
+        chart = dict(row)
+    elif chart is None:
         raise HTTPException(status_code=404, detail="Client chart not found")
 
-    chart = dict(row)
+    chart = dict(chart)
     chart["diagnoses"] = json.loads(chart["diagnoses_json"]) if chart.get("diagnoses_json") else []
     chart["medications"] = json.loads(chart["medications_json"]) if chart.get("medications_json") else []
     chart["vitals"] = json.loads(chart["vitals_json"]) if chart.get("vitals_json") else {}
@@ -332,13 +367,31 @@ def get_client_chart(client_id: str, db: sqlite3.Connection = Depends(get_db)):
     )
 
     # Query vault documents
-    cur.execute("SELECT id, name, doc_type, source, file_hash, created_at FROM vault_documents WHERE client_id = ? ORDER BY created_at DESC", (client_id,))
-    chart["savedFiles"] = [dict(r) for r in cur.fetchall()]
+    vault_fields = ["id", "name", "doc_type", "source", "file_hash", "created_at"]
+    saved = repository.find_docs(
+        "vault_documents",
+        {"client_id": client_id},
+        sort=[("created_at", -1)],
+        projection={f: 1 for f in vault_fields},
+    )
+    if saved is None:
+        cur.execute("SELECT id, name, doc_type, source, file_hash, created_at FROM vault_documents WHERE client_id = ? ORDER BY created_at DESC", (client_id,))
+        saved = [dict(r) for r in cur.fetchall()]
+    else:
+        saved = [{f: d.get(f) for f in vault_fields} for d in saved]
+    chart["savedFiles"] = saved
 
     # Query timestamped clinical notes (pinned first, Insightly style)
-    _ensure_note_columns(cur)
-    cur.execute("SELECT * FROM clinical_notes WHERE client_id = ? ORDER BY pinned DESC, created_at DESC", (client_id,))
-    chart["clinicalNotes"] = [dict(r) for r in cur.fetchall()]
+    notes = repository.find_docs(
+        "clinical_notes",
+        {"client_id": client_id},
+        sort=[("pinned", -1), ("created_at", -1)],
+    )
+    if notes is None:
+        _ensure_note_columns(cur)
+        cur.execute("SELECT * FROM clinical_notes WHERE client_id = ? ORDER BY pinned DESC, created_at DESC", (client_id,))
+        notes = [dict(r) for r in cur.fetchall()]
+    chart["clinicalNotes"] = notes
 
     return chart
 
@@ -380,6 +433,7 @@ def log_vitals(client_id: str, payload: VitalsLogPayload, db: sqlite3.Connection
         json.dumps(vitals), "127.0.0.1"
     ))
     db.commit()
+    repository.sync_row(cur, "clients", client_id)
 
     return {"status": "SUCCESS", "client_id": client_id, "vitals": vitals, "updated_at": now}
 
@@ -445,6 +499,7 @@ def record_clinical_variance(client_id: str, payload: ClinicalVariancePayload, d
         json.dumps({"urgency": payload.urgency}), "UNREAD", now
     ))
     db.commit()
+    repository.sync_row(cur, "communications", escalation_id)
 
     return {
         "status": "ESCALATED",
