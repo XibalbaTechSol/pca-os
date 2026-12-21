@@ -26,7 +26,7 @@ from clinical_core.db.mongodb import (
     serialize_docs,
     utcnow_iso,
 )
-from clinical_core.agent import harness, super_cortex
+from clinical_core.agent import harness, ontology, super_cortex
 from clinical_core.integrations import integrity_client
 
 router = APIRouter(prefix="/api/nurse-rachel", tags=["Nurse Rachel AI"])
@@ -199,6 +199,46 @@ def chat(payload: ChatPayload, db: sqlite3.Connection = Depends(get_db)):
     result["mongodb_persisted"] = mongodb_persisted
     result["memories_applied"] = memories_applied
     return result
+
+
+@router.get("/fleet")
+def get_fleet_projection():
+    """Project this deployed harness instance into the v0.5 fleet/control ontology.
+
+    One deployed harness instance is one agent. The pca-os backend and each
+    kiosk run the same Nurse Rachel harness but are distinct agents with their
+    own DIDs, keys and memberships; this endpoint only projects the instance it
+    runs in and never invents the others.
+    """
+    import os
+
+    ident = integrity_client.get_agent_identity()
+    tenant_id = os.environ.get("PCA_TENANT_ID", "heritage-health-services")
+    operator_id = os.environ.get("PCA_OPERATOR_ID", tenant_id)
+    graph = ontology.fleet_membership_graph(
+        agent_did=ident["agent_id"],
+        tenant_id=tenant_id,
+        operator_id=operator_id,
+        subject_id=os.environ.get("PCA_AGENT_SUBJECT_ID", "pca-os-agency-backend"),
+        host_name=os.environ.get("PCA_HOST_NAME", "pca-os-render"),
+        deployment_scope=os.environ.get("PCA_AGENT_DEPLOYMENT_SCOPE", "SharedCloud"),
+        agent_role=os.environ.get("PCA_AGENT_ROLE", "DomainAgent"),
+    )
+    validation = ontology.validate_fleet_projection(graph)
+    return {
+        "status": "OK",
+        "agent": {
+            "did": ident["agent_id"],
+            "did_class": ontology.classify_did(ident["agent_id"]),
+            "display_name": "Nurse Rachel",
+            "subject_id": os.environ.get("PCA_AGENT_SUBJECT_ID", "pca-os-agency-backend"),
+            "key_store": ident.get("key_store"),
+        },
+        "tenant_id": tenant_id,
+        "operator_id": operator_id,
+        "membership_count": 1,
+        "validation": validation,
+    }
 
 
 @router.get("/status")

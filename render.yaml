@@ -49,6 +49,22 @@ services:
         sync: false
       - key: SUPER_CORTEX_API_KEY
         sync: false
+      # v0.6 identity: one deployed harness instance is one agent.
+      - key: PCA_TENANT_ID
+        value: heritage-health-services
+      - key: PCA_OPERATOR_ID
+        value: heritage-health-services
+      - key: PCA_AGENT_SUBJECT_ID
+        value: pca-os-agency-backend
+      - key: PCA_AGENT_DEPLOYMENT_SCOPE
+        value: SharedCloud
+      - key: PCA_AGENT_ROLE
+        value: DomainAgent
+      - key: PCA_HOST_NAME
+        sync: false
+      # Encrypts the agent key material stored in MongoDB (never commit).
+      - key: PCA_AGENT_KEY_SECRET
+        sync: false
       - key: NURSE_RACHEL_DB_PATH
         value: /data/db/clinical_core.db
       - key: PCA_BACKUP_DIR

@@ -58,3 +58,7 @@ node_modules/
 # Keep frontend TypeScript src/lib tracked (root .gitignore ignores Python lib/)
 !apps/agency-os/src/lib/
 !apps/agency-os/src/lib/**
+
+# Vendored, pinned wheels required for Render/CI builds
+!vendor/wheels/
+!vendor/wheels/*.whl

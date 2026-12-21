@@ -81,7 +81,7 @@ def mirror_sqlite_to_mongo(
             keys = _key_columns(conn, table) or _columns(conn, table)
             collection = mdb[table]
 
-            if rows and keys and all(r.get(keys[0]) is not None for r in rows) and len(keys) == 1:
+            if len(keys) == 1:
                 key = keys[0]
                 values = [r[key] for r in rows]
                 collection.delete_many({"_mirror": True, "_mirror_table": table, key: {"$nin": values}})

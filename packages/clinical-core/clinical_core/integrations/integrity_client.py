@@ -8,9 +8,11 @@ Integrity Protocol BCC Middleware (`/v1/bcc/intercept`) before agent actions.
 
 from __future__ import annotations
 
+import base64
 import datetime
 import hashlib
 import json
+import logging
 import os
 import sqlite3
 import threading
@@ -33,9 +35,27 @@ KEY_DIR = Path(os.path.expanduser(os.environ.get("NURSE_RACHEL_DID_DIR", "~/.int
 KEY_PATH = KEY_DIR / "private_key.pem"
 NONCE_PATH = KEY_DIR / "nonce.txt"
 
+IDENTITY_COLLECTION = "agent_identities"
+IDENTITY_DOC_ID = "nurse-rachel"
+KEY_SECRET_ENV = "PCA_AGENT_KEY_SECRET"
+_KEY_AAD = b"pca-os:nurse-rachel:ed25519"
+
 _MULTICODEC_ED25519_PUB = bytes([0xED, 0x01])
 _B58_ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 _LOCK = threading.Lock()
+_identity_cache: Optional[tuple[Ed25519PrivateKey, str, str]] = None
+_mongo_client_override: Optional[Any] = None
+logger = logging.getLogger("clinical_core.integrity")
+
+
+def set_mongo_client_for_testing(client: Optional[Any]) -> None:
+    global _mongo_client_override
+    _mongo_client_override = client
+
+
+def reset_identity_cache_for_testing() -> None:
+    global _identity_cache
+    _identity_cache = None
 
 
 def _b58encode(data: bytes) -> str:
@@ -53,35 +73,156 @@ def _b58encode(data: bytes) -> str:
     return ("1" * pad) + "".join(reversed(chars))
 
 
-def _load_or_create_identity() -> tuple[Ed25519PrivateKey, str, str]:
-    """Load or generate Nurse Rachel's isolated Ed25519 keypair, DID, and multibase pubkey."""
-    KEY_DIR.mkdir(parents=True, exist_ok=True)
-    if KEY_PATH.exists():
-        priv = serialization.load_pem_private_key(KEY_PATH.read_bytes(), password=None)
-        assert isinstance(priv, Ed25519PrivateKey)
-    else:
-        priv = Ed25519PrivateKey.generate()
-        pem = priv.private_bytes(
-            encoding=serialization.Encoding.PEM,
-            format=serialization.PrivateFormat.PKCS8,
-            encryption_algorithm=serialization.NoEncryption(),
-        )
-        KEY_PATH.write_bytes(pem)
-        try:
-            os.chmod(KEY_PATH, 0o600)
-        except OSError:
-            pass
+def _identity_collection():
+    client = _mongo_client_override
+    if client is None:
+        from clinical_core.db.mongodb import get_mongo_client
 
+        client = get_mongo_client()
+    if client is None:
+        return None
+    db = client[os.environ.get("MONGODB_DB_NAME", "pca_os_clinical")]
+    return db[IDENTITY_COLLECTION]
+
+
+def _key_secret() -> Optional[bytes]:
+    raw = os.environ.get(KEY_SECRET_ENV, "").strip()
+    if not raw:
+        return None
+    return hashlib.sha256(raw.encode("utf-8")).digest()
+
+
+def _encrypt_pem(pem: bytes, secret: bytes) -> str:
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+    nonce = os.urandom(12)
+    return base64.b64encode(nonce + AESGCM(secret).encrypt(nonce, pem, _KEY_AAD)).decode("ascii")
+
+
+def _decrypt_pem(token: str, secret: bytes) -> bytes:
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+    raw = base64.b64decode(token)
+    return AESGCM(secret).decrypt(raw[:12], raw[12:], _KEY_AAD)
+
+
+def _pem(priv: Ed25519PrivateKey) -> bytes:
+    return priv.private_bytes(
+        encoding=serialization.Encoding.PEM,
+        format=serialization.PrivateFormat.PKCS8,
+        encryption_algorithm=serialization.NoEncryption(),
+    )
+
+
+def _derive(priv: Ed25519PrivateKey) -> tuple[str, str]:
     raw_pub = priv.public_key().public_bytes(
         encoding=serialization.Encoding.Raw,
         format=serialization.PublicFormat.Raw,
     )
     did = "did:integrity:" + hashlib.sha256(raw_pub).hexdigest()
-    pub_multibase = "z" + _b58encode(_MULTICODEC_ED25519_PUB + raw_pub)
-    return priv, did, pub_multibase
+    return did, "z" + _b58encode(_MULTICODEC_ED25519_PUB + raw_pub)
+
+
+def _store_identity(coll, priv: Ed25519PrivateKey, secret: bytes) -> tuple[Ed25519PrivateKey, str, str]:
+    """Store the key once, then return whichever key actually won the upsert.
+
+    Two instances booting together must converge on one identity, so the
+    authoritative key is always re-read from MongoDB after the write.
+    """
+    did, pub = _derive(priv)
+    now = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    coll.update_one(
+        {"_id": IDENTITY_DOC_ID},
+        {
+            "$setOnInsert": {
+                "private_key_enc": _encrypt_pem(_pem(priv), secret),
+                "enc": "AES-256-GCM",
+                "algorithm": "Ed25519",
+                "did": did,
+                "public_key_multibase": pub,
+                "created_at": now,
+            },
+            "$set": {"updated_at": now},
+        },
+        upsert=True,
+    )
+    doc = coll.find_one({"_id": IDENTITY_DOC_ID}) or {}
+    stored = doc.get("private_key_enc")
+    if stored:
+        loaded = serialization.load_pem_private_key(_decrypt_pem(stored, secret), password=None)
+        assert isinstance(loaded, Ed25519PrivateKey)
+        did, pub = _derive(loaded)
+        return loaded, did, pub
+    return priv, did, pub
+
+
+def _load_or_create_identity() -> tuple[Ed25519PrivateKey, str, str]:
+    """Load Nurse Rachel's Ed25519 key from durable custody, or create it once.
+
+    MongoDB holds the encrypted key material when configured; the local PEM is
+    a kiosk/offline fallback. Production never silently generates an identity
+    that would be lost on the next restart.
+    """
+    global _identity_cache
+    if _identity_cache is not None:
+        return _identity_cache
+
+    with _LOCK:
+        if _identity_cache is not None:
+            return _identity_cache
+        coll = _identity_collection()
+        secret = _key_secret()
+        doc = coll.find_one({"_id": IDENTITY_DOC_ID}) if coll is not None else None
+
+        if doc and doc.get("private_key_enc"):
+            if secret is None:
+                raise RuntimeError(
+                    f"{KEY_SECRET_ENV} is required to decrypt Nurse Rachel's stored agent key"
+                )
+            priv = serialization.load_pem_private_key(
+                _decrypt_pem(doc["private_key_enc"], secret), password=None
+            )
+            assert isinstance(priv, Ed25519PrivateKey)
+        elif KEY_PATH.exists():
+            priv = serialization.load_pem_private_key(KEY_PATH.read_bytes(), password=None)
+            assert isinstance(priv, Ed25519PrivateKey)
+            if coll is not None and secret is not None:
+                priv, _, _ = _store_identity(coll, priv, secret)
+        else:
+            priv = Ed25519PrivateKey.generate()
+            if coll is not None and secret is not None:
+                priv, _, _ = _store_identity(coll, priv, secret)
+            elif os.environ.get("PCA_ENV", "development").lower() == "production":
+                raise RuntimeError(
+                    "Production requires durable agent key custody: set MONGODB_URI and "
+                    f"{KEY_SECRET_ENV}"
+                )
+            else:
+                KEY_DIR.mkdir(parents=True, exist_ok=True)
+                KEY_PATH.write_bytes(_pem(priv))
+                try:
+                    os.chmod(KEY_PATH, 0o600)
+                except OSError:
+                    pass
+
+        did, pub = _derive(priv)
+        _identity_cache = (priv, did, pub)
+        return _identity_cache
 
 
 def _next_nonce() -> int:
+    coll = _identity_collection()
+    if coll is not None:
+        from pymongo import ReturnDocument
+
+        doc = coll.find_one_and_update(
+            {"_id": IDENTITY_DOC_ID},
+            {"$inc": {"nonce": 1}},
+            upsert=True,
+            return_document=ReturnDocument.AFTER,
+        )
+        return int((doc or {}).get("nonce", 0))
+
     with _LOCK:
         KEY_DIR.mkdir(parents=True, exist_ok=True)
         current = 0
@@ -103,9 +244,12 @@ def _canonical_json_bytes(obj: Dict[str, Any]) -> bytes:
 def get_agent_identity() -> Dict[str, str]:
     """Return Nurse Rachel's cryptographic DID and multibase public key."""
     _, did, pub_mb = _load_or_create_identity()
+    durable = _identity_collection() is not None
     return {
         "agent_id": did,
         "agent_public_key": pub_mb,
+        "did_class": "DidClassSubject" if did.startswith("did:integrity:agent:") else "DidClassKey",
+        "key_store": "mongodb" if durable else "file",
         "key_path": str(KEY_PATH),
         "bcc_url": BCC_BASE_URL,
     }
