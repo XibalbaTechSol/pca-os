@@ -27,6 +27,35 @@ enforced**: the middleware authenticates a caller but no router checks role or
 client scope. Client-portal isolation relies only on the caller supplying a
 `client_id`.
 
+## Remediation status (updated after the production pilot)
+
+Fixed in code:
+
+- **A11 role self-selection:** the `role` query parameter is gone; roles are assigned server-side only.
+- **B1 authorization:** one central policy table now authorizes every `/api` route.
+- **B3 client isolation:** portal reads, messages and consent signing enforce the session's `client_scope`.
+- **B5 user directory:** `/api/auth/users` is ADMIN-only through the central policy.
+- **B8 CORS:** production fails closed instead of `*` with credentials.
+- **C2 audit identity:** the authenticated session identity is the actor; `X-Agency-Actor` is ignored when authenticated.
+- **C3 PHI coverage:** the audit prefix list now covers PCST, forms, Nurse Rachel, agents, supervision, assessments, field, calendar and OpenUI.
+- **A6 session revocation:** tokens carry `jti`; logout revokes them server-side.
+- **A7 CSRF:** cookie-authenticated mutations require a session-bound token.
+- **A8 rate limiting:** per-IP OAuth limits and per-identity failed-login lockout.
+- **C5 audit tamper evidence:** hash-chained ledger with `/api/system/audit-logs/verify`.
+- **D5 seals:** PCST, form and vault seals are full SHA-256.
+- **B2:** `CLIENT_FAMILY` has an explicit permission map.
+- **CP-04 (UAT):** signing/sealing a form now requires `ADMIN` or `RN_SUPERVISOR`.
+
+Partially fixed or still open:
+
+- **D1 PHI at rest:** AES-256-GCM field crypto covers vault bodies and form archives; note-body read paths are not yet wired, so the note migration must not run yet.
+- **A10 first-user ADMIN bootstrap:** unchanged by design; agency provisioning should replace it.
+- **B4 staff client scoping:** staff can still read any client; only the family role is scoped.
+- **A9 MFA:** delegated to Auth0 and unverified in-repo.
+- **D4 backups:** still plaintext SQLite copies.
+- **B6 public metadata:** `/api/health` still exposes database counts.
+- **D6 Atlas key management:** provider configuration, not verifiable from the repo.
+
 ## Controls
 
 | # | Control | Evidence | Status |

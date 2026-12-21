@@ -1,7 +1,7 @@
 # PCA OS (Nurse Rachel): Enterprise Personal Care Agency Operating System
 ## System Specification (v2.0)
 
-**Document Version:** 2.0.0-PROD-SPEC  
+**Document Version:** 2.1.0-PROD-SPEC  
 **Repository Anchor:** `personal-care-agency-os`  
 **Ecosystem Role:** Healthcare Enterprise Operating System governed by Integrity Protocol and Xibalba Shield  
 **Target Domain:** Licensed Personal Care Agencies (PCAs) & Home Health Providers (21st Century Cures Act § 12006, Wisconsin Admin. Code § DHS 105.17 & 107.112, Sandata Alternate EVV v3.4)
@@ -16,31 +16,29 @@ PCA OS operates as an offline-resilient, modular, dual-engine enterprise operati
 +---------------------------------------------------------------------------------+
 |                                 PCA OS Fleet                                    |
 |   +-------------------------------------+  +--------------------------------+   |
-|   | Engine A: Agency Web Management     |  | Engine B: In-Home Kiosk Anchor |   |
-|   | (Next.js 14 / React 18 / Tailwind)  |  | (Offline-First POSIX / SQLite) |   |
+|   | Agency Web (apps/agency-os)        |  | Kiosk / Field (apps/client-web) |   |
+|   | React 18 / Vite / Tailwind         |  | React 18 / Vite                 |   |
 |   +-------------------------------------+  +--------------------------------+   |
+|   | Nurse Rachel harness               |  | Nurse Rachel harness           |   |
+|   | Local Shield enforcer (per device) |  | Local Shield enforcer (kiosk)   |   |
 +----------------------------------------+----------------------------------------+
                                          |
                                          v
 +---------------------------------------------------------------------------------+
-|                           Clinical Core & Services                              |
-|   +-------------------------+  +----------------------+  +------------------+   |
-|   | Sandata Alt-EVV v3.4    |  | Clinical EHR Engine  |  | CRM & Dispatch   |   |
-|   | (Cures Act 6 elements)  |  | (ICD-10, SOAP notes) |  | (Haversine GPS)  |   |
-|   +-------------------------+  +----------------------+  +------------------+   |
-|   +-------------------------+  +----------------------+  +------------------+   |
-|   | Dual-Channel Cloud eFax |  | WebRTC Telehealth    |  | Regulatory RAG   |   |
-|   | (CMS-485 / PCST Form)   |  | (Supervisory 60-day) |  | (ForwardHealth)  |   |
-|   +-------------------------+  +----------------------+  +------------------+   |
+|                      Shared Cloud Services (Render)                             |
+|   pca-os FastAPI (clinical, admin, billing, EVV, EHR, CRM, comms, PDF/RAG)       |
+|   Shield cloud (SharedCloud)  ·  Integrity BCC middleware  ·  Oracle + OPA      |
+|   Super-Cortex memory engine  ·  Auth0 (identity broker)                        |
 +----------------------------------------+----------------------------------------+
                                          |
                                          v
 +---------------------------------------------------------------------------------+
-|                    Governance & Dynamic Constraint Plane                        |
-|   - Closed-Loop AIS Feedback: Dynamic Toolset Contraction (Green/Yellow/Red)   |
-|   - Invariant I₁ Session-Key Custody & RFC 8785 BCC Commitments                 |
-|   - Cryptographic Patient Vault (SQLCipher AES-256)                             |
-|   - Sandata Aggregator Transmissions with Deterministic 837P Claim Match Keys   |
+|                          Persistence & Evidence                                 |
+|   MongoDB Atlas: users, sessions, clinical collections, audit log, agent memory  |
+|   SQLite working store + continuous Atlas mirror + encrypted Cortex snapshots    |
+|   Hash-chained audit ledger · Ed25519 agent identity · BCC receipts              |
+|   Shared ontology (xibalba-ontology v0.6): Subject → Identity → Principal       |
+|   → AgentInstance → FleetMembership, validated by SHACL gates                    |
 +---------------------------------------------------------------------------------+
 ```
 
@@ -65,3 +63,38 @@ PCA OS enforces mandatory compliance controls directly into code execution paths
 4. **Closed-Loop Safety Governor (AIS Feedback):**
    - Agent autonomy is throttled by real-time Agent Integrity Scores.
    - Instant hard block and score slashing on any unauthorized diagnostic or prescription attempts.
+
+---
+
+## 3. Persistence, Identity & Security Architecture
+
+### 3.1 Persistence
+- **MongoDB Atlas is the system of record.** `pca_os_clinical` holds agency users, audit logs, clinical collections and Nurse Rachel agent memory; the Agent Engine memory/store databases hold the four MongoDB-aligned memory types (semantic, episodic, procedural, taxonomic) plus short-term memory.
+- **SQLite is the working store.** Every clinical table is continuously mirrored into Atlas with per-table state, deletion propagation and a guarded restore endpoint (`/api/system/mongo-mirror`, `/api/system/mongo-restore`).
+- **Super-Cortex** keeps its SQLite engine file on the Render disk and persists encrypted GridFS snapshots plus a MongoDB mirror of its managed control plane.
+- **No Supabase or Postgres** is part of the runtime.
+
+### 3.2 Identity and authorization
+- Auth0 is the only identity broker (PKCE, nonce, signed state). Roles: `ADMIN`, `RN_SUPERVISOR`, `BILLING`, `PCW`, `CLIENT_FAMILY`.
+- The first identity bootstraps `ADMIN`; all others default to `PCW`; callers can never select a role.
+- One central policy table authorizes every `/api` request after authentication. The family role is deny-by-default and client-scoped.
+- Sessions are HttpOnly cookies with `jti` revocation, CSRF protection for cookie mutations, and per-IP/identity rate limits.
+
+### 3.3 Agent harness and Shield
+- `clinical_core.agent.harness` is the single Nurse Rachel runtime: Shield policy gate → Super-Cortex recall → model backend → Integrity BCC commitment.
+- Shield evaluates the signed Wisconsin Medicaid policy pack in-process on the device (`DedicatedLocal`) and uses the shared Shield cloud (`SharedCloud`) as fallback.
+- Integrity commits are Ed25519-signed with RFC 8785 canonical JSON. An unreachable middleware never yields an authorized decision: signed intents queue and replay verbatim.
+
+### 3.4 Shared ontology
+- pca-os projects into `xibalba-ontology` v0.6: durable `Subject`, rotating `Identity`, tenant `FleetMembership`, authority `Principal`, running `AgentInstance`.
+- Validated gates include `clinical-encounter`, `memory-record`, `memory-share`, `otel-span`, `fleet-projection`, `scope-identity`, `namespace-scope`, `action-proposal`, `authority-grant` and `agent-registration`.
+- BCC means **Bounded Context Constraints**, the pre-effect gate; the signed span/receipt chain is lineage.
+
+### 3.5 Security controls
+- AES-256-GCM field encryption for PHI at rest (HKDF from `PCA_PHI_KEY`), fail-closed in production.
+- Hash-chained, tamper-evident audit log with a verification endpoint; full SHA-256 seals on signed documents.
+- Audit actor is the authenticated session identity, never a client-supplied header.
+
+### 3.6 Deployment
+- Render hosts the API + agency SPA (`personal-care-agency-os`), the static design reference (`pca-os-ui`), the kiosk site, Shield, Cortex, BCC middleware and the oracle/OPA services. MongoDB Atlas is external.
+- Non-PyPI dependencies are installed from pinned wheels in `vendor/wheels/`; see `render.yaml` and `.env.production.example`.
