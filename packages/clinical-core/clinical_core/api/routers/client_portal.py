@@ -3,13 +3,21 @@
 import json
 import datetime
 from typing import Any, Dict, List, Optional
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 import sqlite3
 
+from clinical_core.api.security import client_scope_allows
 from clinical_core.db.database import get_db
 
 router = APIRouter(prefix="/api/client", tags=["Client & Family Care Portal"])
+
+
+def _enforce_scope(request: Request, client_id: str) -> None:
+    """Client/family logins may touch exactly the client bound to their session."""
+    claims = getattr(request.state, "auth_user", None) or {}
+    if not client_scope_allows(claims, client_id):
+        raise HTTPException(status_code=403, detail="Not authorized for this client")
 
 
 class MessageCareTeamPayload(BaseModel):
@@ -27,8 +35,9 @@ class SignConsentPayload(BaseModel):
 
 
 @router.get("/portal-view/{client_id}")
-def get_portal_view(client_id: str, db: sqlite3.Connection = Depends(get_db)):
+def get_portal_view(client_id: str, request: Request, db: sqlite3.Connection = Depends(get_db)):
     """Retrieve personalized patient dashboard for client and family care portal."""
+    _enforce_scope(request, client_id)
     cur = db.cursor()
     cur.execute("SELECT * FROM clients WHERE id = ?", (client_id,))
     client = cur.fetchone()
@@ -47,8 +56,9 @@ def get_portal_view(client_id: str, db: sqlite3.Connection = Depends(get_db)):
 
 
 @router.post("/message-care-team", status_code=201)
-def message_care_team(payload: MessageCareTeamPayload, db: sqlite3.Connection = Depends(get_db)):
+def message_care_team(payload: MessageCareTeamPayload, request: Request, db: sqlite3.Connection = Depends(get_db)):
     """Send an in-app inquiry or message to supervising nurse and care coordinator."""
+    _enforce_scope(request, payload.client_id)
     now = datetime.datetime.now(datetime.timezone.utc).isoformat()
     msg_id = f"msg-portal-{datetime.datetime.now().strftime('%M%S%f')[:8]}"
 
@@ -73,8 +83,9 @@ def message_care_team(payload: MessageCareTeamPayload, db: sqlite3.Connection = 
 
 
 @router.post("/sign-consent")
-def sign_client_consent(payload: SignConsentPayload, db: sqlite3.Connection = Depends(get_db)):
+def sign_client_consent(payload: SignConsentPayload, request: Request, db: sqlite3.Connection = Depends(get_db)):
     """E-sign Wisconsin Client Rights & Personal Care Agreement (F-11049)."""
+    _enforce_scope(request, payload.client_id)
     now = datetime.datetime.now(datetime.timezone.utc).isoformat()
     doc_id = f"vault-consent-{datetime.datetime.now().strftime('%M%S')}"
 

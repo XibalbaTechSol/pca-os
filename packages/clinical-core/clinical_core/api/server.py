@@ -21,6 +21,7 @@ from clinical_core.db.database import get_connection, get_db, init_db
 from clinical_core.db.audit_store import persist_audit
 from clinical_core.db.mirror import mirror_sqlite_to_mongo, start_mirror_loop
 from clinical_core.db.mongodb import init_mongo_from_sqlite, mongo_health
+from clinical_core.api.security import authorize
 from clinical_core.api.routers import (
     agents,
     referrals,
@@ -95,13 +96,20 @@ app = FastAPI(
     redoc_url="/redoc" if os.environ.get("PCA_ENV", "development").lower() != "production" else None,
 )
 
-# Restrict CORS origins in production; permissive in local dev
+# Restrict CORS origins in production; permissive in local dev.
 _cors_env = os.environ.get("PCA_CORS_ORIGINS", "").strip()
-_allow_origins = [o.strip() for o in _cors_env.split(",") if o.strip()] if _cors_env else ["*"]
+if _cors_env:
+    _allow_origins = [o.strip() for o in _cors_env.split(",") if o.strip()]
+elif os.environ.get("PCA_ENV", "development").lower() == "production":
+    # Fail closed: no cross-origin browser access until explicitly configured.
+    # The bundled SPA is same-origin and does not need CORS.
+    _allow_origins = []
+else:
+    _allow_origins = ["*"]
 app.add_middleware(
     CORSMiddleware,
     allow_origins=_allow_origins,
-    allow_credentials=True,
+    allow_credentials=_allow_origins != ["*"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -141,6 +149,9 @@ async def hipaa_auth_and_security_headers_middleware(request: Request, call_next
             claims = auth._verify_token(raw_tok)
             if not claims:
                 return JSONResponse(status_code=401, content={"detail": "Invalid or expired session token"})
+            allowed, reason = authorize(path, claims)
+            if not allowed:
+                return JSONResponse(status_code=403, content={"detail": reason})
             request.state.auth_user = claims
 
     response = await call_next(request)
@@ -159,9 +170,20 @@ PHI_READ_PREFIXES = (
     "/api/billing",
     "/api/client",
     "/api/comms",
+    "/api/communications",
     "/api/contacts",
     "/api/hr",
     "/api/referrals",
+    "/api/pcst",
+    "/api/forms",
+    "/api/nurse-rachel",
+    "/api/agents",
+    "/api/supervision",
+    "/api/assessments",
+    "/api/field",
+    "/api/calendar",
+    "/api/openui",
+    "/api/agency",
 )
 
 
@@ -182,7 +204,13 @@ async def hipaa_user_action_audit_middleware(request: Request, call_next):
     )
     if should_log:
         latency_ms = round((time.perf_counter() - t0) * 1000, 1)
-        actor = request.headers.get("X-Agency-Actor") or "Agency User"
+        claims = getattr(request.state, "auth_user", None) or {}
+        if claims:
+            # The authenticated identity is the audit actor; a client header
+            # must never be able to attribute an action to someone else.
+            actor = str(claims.get("email") or claims.get("sub") or "Agency User")
+        else:
+            actor = request.headers.get("X-Agency-Actor") or "Agency User"
         ip = request.client.host if request.client else "127.0.0.1"
         segments = [s for s in path.split("/") if s]
         resource_type = segments[1].upper() if len(segments) > 1 else "API"
