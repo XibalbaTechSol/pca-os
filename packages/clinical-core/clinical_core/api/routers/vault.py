@@ -10,6 +10,8 @@ from pydantic import BaseModel, Field
 import sqlite3
 
 from clinical_core.db.database import get_db
+from clinical_core.db import repository
+from clinical_core.db.repository import MONGO_UNAVAILABLE
 from clinical_core.models import FillablePDFFormType, ESignatureRecord
 from clinical_core.pdf_engine import PDFFormBuilder
 
@@ -38,12 +40,19 @@ def browse_all_files(
     files: List[Dict[str, Any]] = []
 
     # 1. Vault Documents (Clients & Staff uploads)
-    cur.execute(
-        "SELECT id, client_id, client_name, name, doc_type, source, file_hash, file_size, mime_type, metadata_json, created_at "
-        "FROM vault_documents ORDER BY created_at DESC"
+    vault_fields = ["id", "client_id", "client_name", "name", "doc_type", "source", "file_hash", "file_size", "mime_type", "metadata_json", "created_at"]
+    vault_docs = repository.find_docs(
+        "vault_documents",
+        sort=[("created_at", -1)],
+        projection={f: 1 for f in vault_fields},
     )
-    for r in cur.fetchall():
-        d = dict(r)
+    if vault_docs is None:
+        cur.execute(
+            "SELECT id, client_id, client_name, name, doc_type, source, file_hash, file_size, mime_type, metadata_json, created_at "
+            "FROM vault_documents ORDER BY created_at DESC"
+        )
+        vault_docs = [dict(r) for r in cur.fetchall()]
+    for d in vault_docs:
         meta = json.loads(d["metadata_json"]) if d.get("metadata_json") else {}
         etype = meta.get("entity_type") or ("staff" if str(d["client_id"]).startswith(("staff-", "rn-", "lpn-", "admin-", "billing-", "intake-")) else "client")
         files.append({
@@ -125,12 +134,23 @@ def delete_vault_document(doc_id: str, db: sqlite3.Connection = Depends(get_db))
     cur = db.cursor()
     cur.execute("DELETE FROM vault_documents WHERE id = ?", (doc_id,))
     db.commit()
+    repository.delete_doc("vault_documents", doc_id)
     return {"status": "DELETED", "id": doc_id}
 
 
 @router.get("/documents")
 def list_documents(client_id: Optional[str] = None, db: sqlite3.Connection = Depends(get_db)):
     """List all documents stored in the encrypted clinical vault."""
+    fields = ["id", "client_id", "client_name", "name", "doc_type", "source", "file_hash", "file_size", "mime_type", "created_at"]
+    docs = repository.find_docs(
+        "vault_documents",
+        {"client_id": client_id} if client_id else {},
+        sort=[("created_at", -1)],
+        projection={f: 1 for f in fields},
+    )
+    if docs is not None:
+        rows = [{f: d.get(f) for f in fields} for d in docs]
+        return {"total": len(rows), "documents": rows}
     cur = db.cursor()
     if client_id:
         cur.execute("SELECT id, client_id, client_name, name, doc_type, source, file_hash, file_size, mime_type, created_at FROM vault_documents WHERE client_id = ? ORDER BY created_at DESC", (client_id,))
@@ -143,12 +163,17 @@ def list_documents(client_id: Optional[str] = None, db: sqlite3.Connection = Dep
 @router.get("/documents/{doc_id}")
 def get_document(doc_id: str, db: sqlite3.Connection = Depends(get_db)):
     """Retrieve metadata and verification status for a specific vault document."""
-    cur = db.cursor()
-    cur.execute("SELECT * FROM vault_documents WHERE id = ?", (doc_id,))
-    row = cur.fetchone()
-    if not row:
+    data = repository.find_one("vault_documents", {"id": doc_id})
+    if data is MONGO_UNAVAILABLE:
+        cur = db.cursor()
+        cur.execute("SELECT * FROM vault_documents WHERE id = ?", (doc_id,))
+        row = cur.fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="Document not found")
+        data = dict(row)
+    elif data is None:
         raise HTTPException(status_code=404, detail="Document not found")
-    data = dict(row)
+    data = dict(data)
     data["metadata"] = json.loads(data["metadata_json"]) if data.get("metadata_json") else {}
     return data
 
@@ -183,6 +208,7 @@ def upload_document(payload: VaultUploadPayload, db: sqlite3.Connection = Depend
         payload.file_data_base64, now
     ))
     db.commit()
+    repository.sync_row(cur, "vault_documents", doc_id)
 
     return {
         "status": "SEALED",
@@ -199,11 +225,19 @@ def upload_document(payload: VaultUploadPayload, db: sqlite3.Connection = Depend
 def verify_vault_integrity(client_id: Optional[str] = None, db: sqlite3.Connection = Depends(get_db)):
     """Run integrity check verifying that all file hashes match cryptographic ledger blocks."""
     cur = db.cursor()
-    if client_id:
-        cur.execute("SELECT id, name, file_hash FROM vault_documents WHERE client_id = ?", (client_id,))
+    mongo_docs = repository.find_docs(
+        "vault_documents",
+        {"client_id": client_id} if client_id else {},
+        projection={"id": 1, "name": 1, "file_hash": 1},
+    )
+    if mongo_docs is not None:
+        docs = mongo_docs
     else:
-        cur.execute("SELECT id, name, file_hash FROM vault_documents")
-    docs = cur.fetchall()
+        if client_id:
+            cur.execute("SELECT id, name, file_hash FROM vault_documents WHERE client_id = ?", (client_id,))
+        else:
+            cur.execute("SELECT id, name, file_hash FROM vault_documents")
+        docs = cur.fetchall()
 
     return {
         "status": "VERIFIED",
@@ -219,8 +253,11 @@ def verify_vault_integrity(client_id: Optional[str] = None, db: sqlite3.Connecti
 def get_vault_document_pdf(doc_id: str, db: sqlite3.Connection = Depends(get_db)):
     """Dynamically serve or render the cryptographically sealed PDF for any vault document."""
     cur = db.cursor()
-    cur.execute("SELECT * FROM vault_documents WHERE id = ?", (doc_id,))
-    doc = cur.fetchone()
+    doc = repository.find_one("vault_documents", {"id": doc_id})
+    if doc is MONGO_UNAVAILABLE:
+        cur.execute("SELECT * FROM vault_documents WHERE id = ?", (doc_id,))
+        row = cur.fetchone()
+        doc = dict(row) if row else None
     if not doc:
         raise HTTPException(status_code=404, detail="Document not found")
 

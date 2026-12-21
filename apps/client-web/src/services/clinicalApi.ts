@@ -37,6 +37,7 @@ async function request<T>(path: string, init: RequestInit = {}, timeoutMs = 8000
   try {
     const response = await fetch(apiUrl(path), {
       ...init,
+      credentials: 'include',
       signal: controller.signal,
       headers: {
         Accept: 'application/json',

@@ -8,6 +8,8 @@ from pydantic import BaseModel, Field
 import sqlite3
 
 from clinical_core.db.database import get_db
+from clinical_core.db import repository
+from clinical_core.db.repository import MONGO_UNAVAILABLE
 from clinical_core.integrations import claim_md_client
 
 router = APIRouter(prefix="/api/billing", tags=["Billing & Claims"])
@@ -32,14 +34,20 @@ class ClaimCreatePayload(BaseModel):
 def list_billable_shifts(client_id: Optional[str] = None, db: sqlite3.Connection = Depends(get_db)):
     """Completed EVV shifts not yet attached to any claim -- the real source
     for claim line items, instead of freeform manual unit entry."""
+    query: Dict[str, Any] = {"status": "COMPLETED", "claim_id": None}
+    if client_id:
+        query["client_id"] = client_id
+    docs = repository.find_docs("evv_shifts", query, sort=[("start_time", 1)])
+    if docs is not None:
+        return {"total": len(docs), "shifts": docs}
     cur = db.cursor()
-    query = "SELECT * FROM evv_shifts WHERE status = 'COMPLETED' AND claim_id IS NULL"
+    query_sql = "SELECT * FROM evv_shifts WHERE status = 'COMPLETED' AND claim_id IS NULL"
     params: list = []
     if client_id:
-        query += " AND client_id = ?"
+        query_sql += " AND client_id = ?"
         params.append(client_id)
-    query += " ORDER BY start_time ASC"
-    cur.execute(query, tuple(params))
+    query_sql += " ORDER BY start_time ASC"
+    cur.execute(query_sql, tuple(params))
     rows = [dict(r) for r in cur.fetchall()]
     return {"total": len(rows), "shifts": rows}
 
@@ -47,6 +55,14 @@ def list_billable_shifts(client_id: Optional[str] = None, db: sqlite3.Connection
 @router.get("/claims")
 def list_claims(status: Optional[str] = None, client_id: Optional[str] = None, db: sqlite3.Connection = Depends(get_db)):
     """List all personal care claims in the ledger."""
+    mongo_query: Dict[str, Any] = {}
+    if status:
+        mongo_query["status"] = status
+    if client_id:
+        mongo_query["client_id"] = client_id
+    docs = repository.find_docs("claims", mongo_query, sort=[("created_at", -1)])
+    if docs is not None:
+        return {"total": len(docs), "claims": docs}
     cur = db.cursor()
     query = "SELECT * FROM claims WHERE 1=1"
     params = []
@@ -65,12 +81,18 @@ def list_claims(status: Optional[str] = None, client_id: Optional[str] = None, d
 @router.get("/claims/{claim_id}")
 def get_claim(claim_id: str, db: sqlite3.Connection = Depends(get_db)):
     """Retrieve full details of a specific claim including EDI 837P string."""
-    cur = db.cursor()
-    cur.execute("SELECT * FROM claims WHERE id = ? OR claim_number = ?", (claim_id, claim_id))
-    row = cur.fetchone()
-    if not row:
+    doc = repository.find_one("claims", {"$or": [{"id": claim_id}, {"claim_number": claim_id}]})
+    if doc is MONGO_UNAVAILABLE:
+        cur = db.cursor()
+        cur.execute("SELECT * FROM claims WHERE id = ? OR claim_number = ?", (claim_id, claim_id))
+        row = cur.fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="Claim not found")
+        data = dict(row)
+    elif doc is None:
         raise HTTPException(status_code=404, detail="Claim not found")
-    data = dict(row)
+    else:
+        data = doc
     data["scrub_errors"] = json.loads(data["scrub_errors_json"]) if data.get("scrub_errors_json") else []
     return data
 
@@ -151,6 +173,9 @@ def create_claim(payload: ClaimCreatePayload, db: sqlite3.Connection = Depends(g
             cur.execute("UPDATE evv_shifts SET claim_id = ? WHERE id = ?", (claim_id, s["id"]))
 
     db.commit()
+    repository.sync_row(cur, "claims", claim_id)
+    for s in linked_shifts:
+        repository.sync_row(cur, "evv_shifts", s["id"])
     # Status is "DRAFT" here (previously "SUBMITTED" at this point, before the
     # claim had ever actually been transmitted anywhere). Real submission to
     # Claim.MD happens via POST /claims/{id}/submit below.
@@ -223,6 +248,7 @@ def scrub_claim(claim_id: str, db: sqlite3.Connection = Depends(get_db)):
     cur.execute("UPDATE claims SET scrub_status = ?, scrub_errors_json = ? WHERE id = ?",
                 (overall, json.dumps(scrub_results), claim["id"]))
     db.commit()
+    repository.sync_row(cur, "claims", claim["id"])
 
     return {
         "status": overall,
@@ -244,6 +270,30 @@ def get_billing_kpis(db: sqlite3.Connection = Depends(get_db)):
     medicaid_denial_rate_pct are reported as NOT_TRACKED (previously
     hardcoded 11.2 and 0.0 regardless of any real claim) since no payment-
     posting or denial-reason data source is wired into this system yet."""
+    claims = repository.find_docs("claims")
+    if claims is not None:
+        total_billed = sum(float(c.get("billed_amount") or 0) for c in claims)
+        total_paid = sum(float(c.get("paid_amount") or 0) for c in claims)
+        count = len(claims)
+        scrub_counts_m: Dict[str, int] = {}
+        for c in claims:
+            st = c.get("scrub_status")
+            if st in ("PASSED", "FAILED", "INCOMPLETE"):
+                scrub_counts_m[st] = scrub_counts_m.get(st, 0) + 1
+        scrubbed_total_m = sum(scrub_counts_m.values())
+        clean_claim_pct_m = round(100 * scrub_counts_m.get("PASSED", 0) / scrubbed_total_m, 1) if scrubbed_total_m else None
+        return {
+            "total_billed_amount": round(total_billed, 2),
+            "total_paid_amount": round(total_paid, 2),
+            "total_claims_count": count,
+            "clean_claim_first_pass_pct": clean_claim_pct_m,
+            "clean_claim_pct_note": "null means no claims have been scrubbed yet (POST /claims/{id}/scrub)" if clean_claim_pct_m is None else None,
+            "average_days_in_ar": "NOT_TRACKED",
+            "medicaid_denial_rate_pct": "NOT_TRACKED",
+            "note": "average_days_in_ar and medicaid_denial_rate_pct require payment-posting/denial "
+                    "data this system doesn't have yet -- reported honestly as untracked rather than "
+                    "fabricated numbers.",
+        }
     cur = db.cursor()
     cur.execute("SELECT SUM(billed_amount) AS total_billed, SUM(paid_amount) AS total_paid, COUNT(*) AS count FROM claims")
     res = cur.fetchone()
@@ -298,6 +348,7 @@ def submit_claim(claim_id: str, db: sqlite3.Connection = Depends(get_db)):
         (new_status, result["status"], raw_xml, claim["id"]),
     )
     db.commit()
+    repository.sync_row(cur, "claims", claim["id"])
 
     return {
         "status": result["status"],
@@ -315,12 +366,18 @@ def get_claim_raw_documents(claim_id: str, db: sqlite3.Connection = Depends(get_
     837P sent, and Claim.MD's raw acknowledgment (if it's been submitted).
     This is the "view claim forms and XML" surface -- the raw text, not a
     parsed summary."""
-    cur = db.cursor()
-    cur.execute(
-        "SELECT id, claim_number, status, claim_md_status, edi_837p, claim_md_raw_response FROM claims "
-        "WHERE id = ? OR claim_number = ?", (claim_id, claim_id),
-    )
-    row = cur.fetchone()
-    if not row:
+    fields = ["id", "claim_number", "status", "claim_md_status", "edi_837p", "claim_md_raw_response"]
+    doc = repository.find_one("claims", {"$or": [{"id": claim_id}, {"claim_number": claim_id}]}, projection={f: 1 for f in fields})
+    if doc is MONGO_UNAVAILABLE:
+        cur = db.cursor()
+        cur.execute(
+            "SELECT id, claim_number, status, claim_md_status, edi_837p, claim_md_raw_response FROM claims "
+            "WHERE id = ? OR claim_number = ?", (claim_id, claim_id),
+        )
+        row = cur.fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="Claim not found")
+        return dict(row)
+    if doc is None:
         raise HTTPException(status_code=404, detail="Claim not found")
-    return dict(row)
+    return {f: doc.get(f) for f in fields}

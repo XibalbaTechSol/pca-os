@@ -44,3 +44,15 @@ npm run build
 
 `render.yaml` deploys this directory as a Render static site
 (`npm ci && npm run build`, publish `dist`, SPA rewrite to `index.html`).
+
+## Authentication
+
+The API is session-cookie based (`pca_session`, HttpOnly) and `PCA_REQUIRE_AUTH`
+is true in production. Requests send credentials (`credentials: 'include'`), so:
+
+- **Same origin** (SPA served by the FastAPI container): cookies work as-is.
+- **Separate static site**: set `VITE_API_BASE_URL` to the backend origin, add the
+  kiosk origin to `PCA_CORS_ORIGINS`, and set `PCA_COOKIE_SAMESITE=none` on the
+  backend (which forces `Secure`). Without that the browser drops the cookie.
+
+The kiosk never stores a bearer token in `localStorage`.

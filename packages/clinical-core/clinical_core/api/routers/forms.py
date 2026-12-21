@@ -13,6 +13,8 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, Field
 
 from clinical_core.db.database import get_db
+from clinical_core.db import repository
+from clinical_core.db.repository import MONGO_UNAVAILABLE
 from clinical_core.integrations.magic_link_esign import MagicLinkManager
 from clinical_core.models import ESignatureRecord, FillablePDFFormType
 from clinical_core.pdf_engine import PDFFormBuilder
@@ -627,14 +629,19 @@ def get_forwardhealth_eligibility_and_pa_dashboard(db: sqlite3.Connection = Depe
     from clinical_core.integrations import claim_md_client
 
     cur = db.cursor()
-    cur.execute("SELECT * FROM clients ORDER BY name ASC")
-    clients = [dict(r) for r in cur.fetchall()]
-    cur.execute("SELECT * FROM referrals ORDER BY updated_at DESC")
-    referrals = [dict(r) for r in cur.fetchall()]
-    cur.execute("SELECT * FROM care_plans ORDER BY created_at DESC")
-    care_plans = [dict(r) for r in cur.fetchall()]
-    cur.execute("SELECT id, form_number, client_id, status, sha256_seal, created_at FROM forms ORDER BY created_at DESC")
-    all_forms = [dict(r) for r in cur.fetchall()]
+
+    def _read_table(table: str, sort_field: str, sort_dir: int) -> List[Dict[str, Any]]:
+        docs = repository.find_docs(table, sort=[(sort_field, sort_dir)])
+        if docs is not None:
+            return docs
+        order = "ASC" if sort_dir == 1 else "DESC"
+        cur.execute(f"SELECT * FROM {table} ORDER BY {sort_field} {order}")
+        return [dict(r) for r in cur.fetchall()]
+
+    clients = _read_table("clients", "name", 1)
+    referrals = _read_table("referrals", "updated_at", -1)
+    care_plans = _read_table("care_plans", "created_at", -1)
+    all_forms = _read_table("forms", "created_at", -1)
 
     ref_by_client = {r["client_id"]: r for r in referrals if r.get("client_id")}
     cp_by_client = {}
@@ -759,6 +766,7 @@ def verify_forwardhealth_eligibility(client_id: str, db: sqlite3.Connection = De
         (elig_label, now, client_id),
     )
     db.commit()
+    repository.sync_rows(cur, "referrals", where="client_id = ?", params=(client_id,))
 
     return {
         "status": "VERIFIED",
@@ -813,6 +821,13 @@ def get_forms_catalog(
 @router.get("")
 def list_managed_forms(client_id: Optional[str] = None, db: sqlite3.Connection = Depends(get_db)):
     """List all rendered, sealed, or pending forms in the agency vault."""
+    docs = repository.find_docs(
+        "forms",
+        {"client_id": client_id} if client_id else {},
+        sort=[("created_at", -1)],
+    )
+    if docs is not None:
+        return {"total": len(docs), "forms": docs}
     cur = db.cursor()
     if client_id:
         cur.execute("SELECT * FROM forms WHERE client_id = ? ORDER BY created_at DESC", (client_id,))
@@ -937,6 +952,7 @@ def autofill_form(payload: AutofillRequestPayload, db: sqlite3.Connection = Depe
         ),
     )
     db.commit()
+    repository.sync_row(cur, "forms", record_id)
 
     return {
         "status": "SUCCESS",
@@ -1299,6 +1315,9 @@ def sign_form_record(
             ),
         )
     db.commit()
+    repository.sync_row(cur, "forms", record_id)
+    if vault_doc_id:
+        repository.sync_row(cur, "vault_documents", vault_doc_id)
 
     from clinical_core.integrations import integrity_client
 
@@ -1382,6 +1401,7 @@ def dispatch_form_signature_request(
         ),
     )
     db.commit()
+    repository.sync_row(cur, "roi_esign_requests", req_id)
 
     return {
         "status": "DISPATCHED",
@@ -1401,9 +1421,12 @@ def dispatch_form_signature_request(
 @router.get("/{form_id}/pdf")
 def get_form_pdf(form_id: str, db: sqlite3.Connection = Depends(get_db)):
     """Retrieve rendered PDF for an existing form record or any official ForwardHealth template."""
-    cur = db.cursor()
-    cur.execute("SELECT * FROM forms WHERE id = ?", (form_id,))
-    form_row = cur.fetchone()
+    form_row = repository.find_one("forms", {"id": form_id})
+    if form_row is MONGO_UNAVAILABLE:
+        cur = db.cursor()
+        cur.execute("SELECT * FROM forms WHERE id = ?", (form_id,))
+        row = cur.fetchone()
+        form_row = dict(row) if row else None
     if form_row:
         client_id = form_row["client_id"] or "c-arthur"
         form_number = str(form_row["form_number"]).upper()

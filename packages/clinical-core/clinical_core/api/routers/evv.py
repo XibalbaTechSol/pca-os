@@ -8,6 +8,8 @@ from pydantic import BaseModel, Field
 import sqlite3
 
 from clinical_core.db.database import get_db
+from clinical_core.db import repository
+from clinical_core.db.repository import MONGO_UNAVAILABLE
 from clinical_core.db.mongodb import get_mongo_db, is_mongo_available, serialize_docs
 from clinical_core.integrations import census_geocoder, sandata_client
 
@@ -251,26 +253,24 @@ def clock_in(payload: ClockInPayload, db: sqlite3.Connection = Depends(get_db)):
         geofence_status = f"UNVERIFIABLE ({geocode.get('status', 'GEOCODE_FAILED')}: no client coordinate to check against)"
 
     if is_mongo_available():
-        mdb = get_mongo_db()
-        if mdb is not None:
-            mdb["evv_shifts"].insert_one({
-                "id": shift_pk,
-                "shift_id": shift_id,
-                "client_id": payload.client_id,
-                "client_name": client["name"],
-                "caregiver_id": payload.caregiver_id,
-                "caregiver_name": payload.caregiver_name,
-                "service_code": payload.service_code,
-                "start_time": now,
-                "clock_in_lat": payload.lat,
-                "clock_in_lng": payload.lng,
-                "distance_ft": distance_ft,
-                "geofence_status": geofence_status,
-                "status": "ACTIVE",
-                "sandata_sync_status": "PENDING_CLOCKOUT",
-                "verification_method": payload.verification_method,
-                "created_at": now,
-            })
+        repository.upsert_doc("evv_shifts", {
+            "id": shift_pk,
+            "shift_id": shift_id,
+            "client_id": payload.client_id,
+            "client_name": client["name"],
+            "caregiver_id": payload.caregiver_id,
+            "caregiver_name": payload.caregiver_name,
+            "service_code": payload.service_code,
+            "start_time": now,
+            "clock_in_lat": payload.lat,
+            "clock_in_lng": payload.lng,
+            "distance_ft": distance_ft,
+            "geofence_status": geofence_status,
+            "status": "ACTIVE",
+            "sandata_sync_status": "PENDING_CLOCKOUT",
+            "verification_method": payload.verification_method,
+            "created_at": now,
+        })
 
     cur.execute("""
         INSERT INTO evv_shifts
@@ -317,24 +317,19 @@ def clock_out(payload: ClockOutPayload, db: sqlite3.Connection = Depends(get_db)
     units = max(1, round(duration_minutes / 15))
 
     if is_mongo_available():
-        mdb = get_mongo_db()
-        if mdb is not None:
-            mdb["evv_shifts"].update_one(
-                {"id": shift["id"]},
-                {"$set": {
-                    "end_time": now,
-                    "duration_minutes": duration_minutes,
-                    "units": units,
-                    "clock_out_lat": payload.lat,
-                    "clock_out_lng": payload.lng,
-                    "adls_completed_json": json.dumps(payload.adls_completed),
-                    "adls_completed": payload.adls_completed,
-                    "notes": payload.notes,
-                    "client_verified": 1 if payload.client_verified else 0,
-                    "status": "COMPLETED",
-                    "sandata_sync_status": "PENDING_SYNC",
-                }},
-            )
+        repository.change_doc("evv_shifts", shift["id"], {
+            "end_time": now,
+            "duration_minutes": duration_minutes,
+            "units": units,
+            "clock_out_lat": payload.lat,
+            "clock_out_lng": payload.lng,
+            "adls_completed_json": json.dumps(payload.adls_completed),
+            "adls_completed": payload.adls_completed,
+            "notes": payload.notes,
+            "client_verified": 1 if payload.client_verified else 0,
+            "status": "COMPLETED",
+            "sandata_sync_status": "PENDING_SYNC",
+        })
 
     cur.execute("""
         UPDATE evv_shifts
@@ -372,6 +367,8 @@ def clock_out(payload: ClockOutPayload, db: sqlite3.Connection = Depends(get_db)
         ),
     )
     db.commit()
+    repository.sync_row(cur, "evv_shifts", shift["id"])
+    repository.sync_row(cur, "clinical_notes", note_id)
 
     return {
         "status": "CLOCKED_OUT",
@@ -448,6 +445,7 @@ def reconcile_visit(payload: ReconcilePayload, db: sqlite3.Connection = Depends(
         ),
     )
     db.commit()
+    repository.sync_row(cur, "evv_shifts", shift["id"])
 
     cur.execute(
         "SELECT e.*, c.medicaid_id AS client_medicaid_id, c.address AS client_address "
@@ -498,6 +496,7 @@ def omit_visit(shift_id: str, payload: OmitVisitPayload, db: sqlite3.Connection 
         ),
     )
     db.commit()
+    repository.sync_row(cur, "evv_shifts", shift["id"])
     return {"status": "OMITTED" if payload.omit else "RESTORED", "shift_id": shift["shift_id"]}
 
 
@@ -506,11 +505,17 @@ def get_sandata_payload(shift_id: str, db: sqlite3.Connection = Depends(get_db))
     """Build and inspect the exact WI DHS Alt-EVV v2.6 Sandata Visit JSON payload for a visit."""
     cur = db.cursor()
     _ensure_evv_columns(cur)
-    cur.execute("SELECT * FROM evv_shifts WHERE id = ? OR shift_id = ?", (shift_id, shift_id))
-    shift = cur.fetchone()
-    if not shift:
+    doc = repository.find_one("evv_shifts", {"$or": [{"id": shift_id}, {"shift_id": shift_id}]})
+    if doc is MONGO_UNAVAILABLE:
+        cur.execute("SELECT * FROM evv_shifts WHERE id = ? OR shift_id = ?", (shift_id, shift_id))
+        shift = cur.fetchone()
+        if not shift:
+            raise HTTPException(status_code=404, detail="Shift not found")
+        s = dict(shift)
+    elif doc is None:
         raise HTTPException(status_code=404, detail="Shift not found")
-    s = dict(shift)
+    else:
+        s = doc
     record = sandata_client.build_visit_record(
         provider_id="1942008811",
         visit_other_id=s["shift_id"],

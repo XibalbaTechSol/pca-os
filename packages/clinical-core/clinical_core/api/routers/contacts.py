@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from clinical_core.db.database import get_db
+from clinical_core.db import repository
 from clinical_core.db.mongodb import get_mongo_db, is_mongo_available, serialize_doc, serialize_docs, utcnow_iso
 
 router = APIRouter(prefix="/api/contacts", tags=["Directory Contacts"])
@@ -258,10 +259,7 @@ def create_contact(payload: ContactCreatePayload, db: sqlite3.Connection = Depen
 
     mongo_ok = False
     if is_mongo_available():
-        mdb = get_mongo_db()
-        if mdb is not None:
-            mdb["contacts"].insert_one(dict(doc))
-            mongo_ok = True
+        mongo_ok = repository.upsert_doc("contacts", doc)
 
     cur = db.cursor()
     cur.execute(
@@ -312,6 +310,7 @@ def add_contact_label(
         (lbl_id, contact_id, payload.label.strip(), payload.color, now),
     )
     db.commit()
+    repository.sync_row(cur, "contact_labels", lbl_id)
     return {"status": "SUCCESS", "contact_id": contact_id, "label": payload.label.strip(), "color": payload.color}
 
 
@@ -323,10 +322,17 @@ def remove_contact_label(
 ):
     cur = db.cursor()
     cur.execute(
+        "SELECT id FROM contact_labels WHERE contact_id = ? AND lower(label) = lower(?)",
+        (contact_id, label),
+    )
+    label_ids = [r["id"] for r in cur.fetchall()]
+    cur.execute(
         "DELETE FROM contact_labels WHERE contact_id = ? AND lower(label) = lower(?)",
         (contact_id, label),
     )
     db.commit()
+    for label_id in label_ids:
+        repository.delete_doc("contact_labels", label_id)
     return {"status": "DELETED", "contact_id": contact_id, "label": label}
 
 
@@ -351,6 +357,7 @@ def add_contact_link(
         (link_id, contact_id, payload.target_type, payload.target_id, payload.target_name, payload.relationship, now),
     )
     db.commit()
+    repository.sync_row(cur, "contact_links", link_id)
     return {
         "status": "SUCCESS",
         "id": link_id,
@@ -374,6 +381,7 @@ def remove_contact_link(
         (contact_id, link_id),
     )
     db.commit()
+    repository.delete_doc("contact_links", link_id)
     return {"status": "DELETED", "id": link_id}
 
 
@@ -395,7 +403,9 @@ def add_contact_note(
     )
     db.commit()
     cur.execute("SELECT * FROM contact_notes WHERE id = ?", (nid,))
-    return dict(cur.fetchone())
+    created = dict(cur.fetchone())
+    repository.sync_row(cur, "contact_notes", nid)
+    return created
 
 
 @router.post("/{contact_id}/notes/{note_id}/pin")
@@ -409,6 +419,7 @@ def toggle_contact_note_pin(contact_id: str, note_id: str, db: sqlite3.Connectio
     new_val = 0 if row["pinned"] else 1
     cur.execute("UPDATE contact_notes SET pinned = ? WHERE id = ?", (new_val, note_id))
     db.commit()
+    repository.change_doc("contact_notes", note_id, {"pinned": new_val})
     return {"status": "OK", "id": note_id, "pinned": bool(new_val)}
 
 
@@ -418,22 +429,22 @@ def delete_contact_note(contact_id: str, note_id: str, db: sqlite3.Connection = 
     _ensure_contact_notes_table(cur)
     cur.execute("DELETE FROM contact_notes WHERE id = ? AND contact_id = ?", (note_id, contact_id))
     db.commit()
+    repository.delete_doc("contact_notes", note_id)
     return {"status": "DELETED", "id": note_id}
 
 
 @router.delete("/{contact_id}")
 def delete_contact(contact_id: str, db: sqlite3.Connection = Depends(get_db)):
     """Remove a contact and its labels/links from the agency directory (MongoDB Atlas primary)."""
-    if is_mongo_available():
-        mdb = get_mongo_db()
-        if mdb is not None:
-            mdb["contacts"].delete_one({"id": contact_id})
-            cur = db.cursor()
-            cur.execute("DELETE FROM contact_labels WHERE contact_id = ?", (contact_id,))
-            cur.execute("DELETE FROM contact_links WHERE contact_id = ?", (contact_id,))
-            cur.execute("DELETE FROM contacts WHERE id = ?", (contact_id,))
-            db.commit()
-            return {"status": "SUCCESS", "source": "mongodb", "id": contact_id}
+    if is_mongo_available() and repository.delete_doc("contacts", contact_id):
+        cur = db.cursor()
+        cur.execute("DELETE FROM contact_labels WHERE contact_id = ?", (contact_id,))
+        cur.execute("DELETE FROM contact_links WHERE contact_id = ?", (contact_id,))
+        cur.execute("DELETE FROM contacts WHERE id = ?", (contact_id,))
+        db.commit()
+        repository.delete_docs("contact_labels", {"contact_id": contact_id})
+        repository.delete_docs("contact_links", {"contact_id": contact_id})
+        return {"status": "SUCCESS", "source": "mongodb", "id": contact_id}
 
     cur = db.cursor()
     cur.execute("DELETE FROM contact_labels WHERE contact_id = ?", (contact_id,))
