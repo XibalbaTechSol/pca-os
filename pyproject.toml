@@ -33,6 +33,6 @@ clinical-core = { workspace = true }
 nurse-rachel-client = { workspace = true }
 nurse-rachel-agency = { workspace = true }
 xibalba-auth0 = { git = "https://github.com/XibalbaTechSol/xibalba-auth0", rev = "cb5fd23ef6ce6c11841a424ada276adb5e3b16e1" }
-xibalba-ontology = { git = "https://github.com/XibalbaTechSol/xibalba-ontology", rev = "bbce3091c64fe924b8cd4ba5aaa391022fbba0fd" }
+xibalba-ontology = { git = "https://github.com/XibalbaTechSol/xibalba-ontology", rev = "e7d5d41de34b1e8a8b23317738d05ccb32b1e844" }
 xibalba-shield = { path = "vendor/wheels/xibalba_shield-0.0.1-py3-none-any.whl" }
 integrity-sdk = { path = "vendor/wheels/integrity_sdk-0.1.0-py3-none-any.whl" }
