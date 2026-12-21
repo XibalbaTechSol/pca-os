@@ -221,14 +221,14 @@ def fleet_membership_graph(
 def validate_fleet_projection(graph: Graph) -> Dict[str, Any]:
     """Validate a fleet projection against the fleet and subject/identity gates."""
     fleet = validate(graph, "fleet-projection")
-    identity = validate(graph, "subject-identity")
+    identity = validate(graph, "scope-identity")
     reasons = fleet.reasons() + identity.reasons()
     return {
         "conforms": fleet.conforms and identity.conforms,
-        "shape": "fleet-projection+subject-identity",
+        "shape": "fleet-projection+scope-identity",
         "reasons": reasons,
         "shapes": {
             "fleet-projection": {"conforms": fleet.conforms, "reasons": fleet.reasons()},
-            "subject-identity": {"conforms": identity.conforms, "reasons": identity.reasons()},
+            "scope-identity": {"conforms": identity.conforms, "reasons": identity.reasons()},
         },
     }
