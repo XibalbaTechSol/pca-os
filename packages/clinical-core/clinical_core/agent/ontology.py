@@ -124,3 +124,83 @@ def validate_memory_record(record: Dict[str, Any]) -> Dict[str, Any]:
         "shape": result.shape,
         "reasons": result.reasons(),
     }
+
+
+# ---------------------------------------------------------------------------
+# v0.5 fleet / control projection
+# ---------------------------------------------------------------------------
+
+SUBJECT_DID_PREFIX = "did:integrity:agent:"
+
+
+def classify_did(did: str) -> str:
+    """Return the honest DID class: ``SubjectId`` or ``LegacyKeyId``.
+
+    A key-derived ``did:integrity:<64 hex>`` never survives rotation, so it is
+    never promoted to a durable subject.
+    """
+    return "SubjectId" if str(did).startswith(SUBJECT_DID_PREFIX) else "LegacyKeyId"
+
+
+def fleet_membership_graph(
+    *,
+    agent_did: str,
+    tenant_id: str,
+    operator_id: str,
+    agent_name: str = "Nurse Rachel",
+    host_name: str = "pca-os",
+    deployment_scope: str = "SharedCloud",
+    observed_on: str = "local",
+    asserted_by: str = "local-control-plane",
+    registration_state: str = "Registered",
+    liveness_state: str = "Active",
+    harness: str = "Custom",
+    agent_role: str = "DomainAgent",
+    synthetic: bool = False,
+) -> Graph:
+    """Project one pca-os agent into the v0.5 fleet/control vocabulary."""
+    graph = Graph()
+    agent = _iri("agent", agent_did)
+    tenant = _iri("tenant", tenant_id)
+    operator = _iri("operator", operator_id)
+    host = _iri("host", host_name)
+    membership = _iri("membership", f"{agent_did}-{tenant_id}")
+
+    graph.add((agent, RDF.type, XB.Agent))
+    graph.add((agent, XB.did, Literal(str(agent_did))))
+    graph.add((agent, XB.didClass, XB[classify_did(agent_did)]))
+    graph.add((agent, XB.displayName, Literal(agent_name)))
+    graph.add((agent, XB.harness, XB[f"{harness}Harness"]))
+    graph.add((agent, XB.agentRole, XB[f"{agent_role}Role"]))
+    graph.add((agent, XB.synthetic, Literal(bool(synthetic))))
+    graph.add((agent, XB.deploymentScope, XB[deployment_scope]))
+    graph.add((agent, XB.runsOn, host))
+    graph.add((agent, XB.withinTenant, tenant))
+
+    graph.add((host, RDF.type, XB.Host))
+    graph.add((host, XB.hostName, Literal(host_name)))
+
+    graph.add((operator, RDF.type, XB.Operator))
+    graph.add((operator, XB.controls, agent))
+
+    graph.add((tenant, RDF.type, XB.Tenant))
+
+    graph.add((membership, RDF.type, XB.FleetMembership))
+    graph.add((membership, XB.memberAgent, agent))
+    graph.add((membership, XB.memberOf, tenant))
+    graph.add((membership, XB.registrationState, XB[registration_state]))
+    graph.add((membership, XB.observedOn, Literal(observed_on)))
+    graph.add((membership, XB.assertedBy, Literal(asserted_by)))
+    if liveness_state:
+        graph.add((membership, XB.livenessState, XB[f"Liveness{liveness_state}"]))
+    return graph
+
+
+def validate_fleet_projection(graph: Graph) -> Dict[str, Any]:
+    """Validate a fleet projection against the shared ``fleet-projection`` gate."""
+    result = validate(graph, "fleet-projection")
+    return {
+        "conforms": result.conforms,
+        "shape": result.shape,
+        "reasons": result.reasons(),
+    }

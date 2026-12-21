@@ -30,6 +30,8 @@ export default function SystemAdminView() {
   const [smtpResult, setSmtpResult] = useState<Record<string, any> | null>(null);
   const [voipResult, setVoipResult] = useState<Record<string, any> | null>(null);
   const [loading, setLoading] = useState(true);
+  const [mirror, setMirror] = useState<Record<string, any> | null>(null);
+  const [mirrorBusy, setMirrorBusy] = useState(false);
 
   // Agency Profile
   const [profile, setProfile] = useState<Record<string, any>>({
@@ -93,6 +95,14 @@ export default function SystemAdminView() {
       if (settings?.profile) setProfile((p) => ({ ...p, ...settings.profile }));
       if (settings?.integrations) setCfg((c) => ({ ...c, ...settings.integrations }));
       if (settings?.vendor_readiness) setReadiness(settings.vendor_readiness);
+      try {
+        const mirrorRes = await fetch("/api/system/mongo-mirror")
+          .then((r) => r.json())
+          .catch(() => null);
+        setMirror(mirrorRes);
+      } catch {
+        setMirror(null);
+      }
     } finally {
       setLoading(false);
     }
@@ -114,6 +124,37 @@ export default function SystemAdminView() {
     await api.updateIntegrationsConfig(cfg);
     pushToast("Saved SRFax, Email SMTP, VoIP SIP, Sandata EVV & ForwardHealth Billing settings.", "success");
     await loadAll();
+  }
+
+  async function handleMirrorNow() {
+    setMirrorBusy(true);
+    try {
+      const data = await fetch("/api/system/mongo-mirror", { method: "POST" })
+        .then((r) => r.json())
+        .catch(() => null);
+      setMirror(data);
+      pushToast(`MongoDB mirror: ${data?.status ?? "unavailable"}`, data?.status === "OK" ? "success" : "error");
+    } finally {
+      setMirrorBusy(false);
+    }
+  }
+
+  async function handleRestoreFromMongo() {
+    if (!window.confirm("Replace local working tables with the MongoDB mirror? This is disaster recovery.")) return;
+    setMirrorBusy(true);
+    try {
+      const data = await fetch("/api/system/mongo-restore", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ confirm: "RESTORE_FROM_MONGODB" }),
+      })
+        .then((r) => r.json())
+        .catch(() => null);
+      pushToast(`Restore from MongoDB: ${data?.status ?? "unavailable"}`, data?.status === "OK" ? "success" : "error");
+      await loadAll();
+    } finally {
+      setMirrorBusy(false);
+    }
   }
 
   const SUBNAV = [
@@ -537,6 +578,48 @@ export default function SystemAdminView() {
                   Trigger SQLite Backup
                 </button>
               </div>
+
+              <section className="border border-[#3e4850] bg-[#1d2024]">
+                <div className="flex items-center justify-between border-b border-[#3e4850] bg-[#191c20] px-4 py-3">
+                  <div className="flex items-center gap-2">
+                    <Database className="h-4 w-4 text-[#4fdbc8]" />
+                    <h2 className="text-sm font-semibold tracking-tight text-[#e1e2e8]">
+                      MongoDB Atlas · Durable System of Record
+                    </h2>
+                  </div>
+                  <span className="inline-flex items-center gap-1 border border-[#4fdbc8]/50 bg-[#4fdbc8]/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#4fdbc8]">
+                    <ShieldCheck className="h-3 w-3" />
+                    {mirror?.connected ? "CONNECTED" : "NOT CONFIGURED"}
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-3 p-4">
+                  <div className="font-mono text-[11px] text-[#bec8d2]">
+                    {mirror?.connected
+                      ? `${Object.keys(mirror?.tables ?? {}).length} tables mirrored · last sync ${String(mirror?.synced_at ?? "never").slice(0, 19)}`
+                      : "Set MONGODB_URI to enable durable persistence."}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void handleMirrorNow()}
+                      disabled={mirrorBusy}
+                      className="inline-flex items-center gap-1.5 border border-[#7bd0ff] bg-[#7bd0ff]/10 px-3 py-1.5 font-semibold text-[#7bd0ff] hover:bg-[#7bd0ff]/20 disabled:opacity-50"
+                    >
+                      <RefreshCw className={`h-3.5 w-3.5 ${mirrorBusy ? "animate-spin" : ""}`} />
+                      Run Mirror
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void handleRestoreFromMongo()}
+                      disabled={mirrorBusy}
+                      className="inline-flex items-center gap-1.5 border border-[#ffb4ab] bg-[#ffb4ab]/10 px-3 py-1.5 font-semibold text-[#ffb4ab] hover:bg-[#ffb4ab]/20 disabled:opacity-50"
+                    >
+                      <DownloadCloud className="h-3.5 w-3.5" />
+                      Restore
+                    </button>
+                  </div>
+                </div>
+              </section>
 
               <section className="border border-[#3e4850] bg-[#1d2024]">
                 <div className="flex items-center justify-between border-b border-[#3e4850] bg-[#191c20] px-4 py-3">
