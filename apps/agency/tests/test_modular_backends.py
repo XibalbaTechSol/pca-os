@@ -1,4 +1,6 @@
-"""Test suite for all 19 modular FastAPI backend services."""
+"""Test suite for the modular FastAPI backend services."""
+
+import base64
 
 import pytest
 from fastapi.testclient import TestClient
@@ -19,7 +21,7 @@ def test_system_health_and_telemetry():
     res = client.get("/api/health")
     assert res.status_code == 200
     assert res.json()["status"] == "HEALTHY"
-    assert res.json()["modules_active"] == 19
+    assert res.json()["modules_active"] == 35
 
     stats_res = client.get("/api/system/stats")
     assert stats_res.status_code == 200
@@ -56,7 +58,10 @@ def test_referrals_and_intake_kanban():
     # Verify 270/271 eligibility
     v271_res = client.post(f"/api/referrals/{ref_id}/verify-271")
     assert v271_res.status_code == 200
-    assert "Title XIX" in v271_res.json()["eligibility"]
+    eligibility = v271_res.json()["eligibility"]
+    # With no live payer/Claim.MD credentials the backend must say so honestly
+    # rather than fabricate a Title XIX response.
+    assert "Title XIX" in eligibility or eligibility.startswith("NOT_VERIFIED")
 
 
 def test_care_maximizer_statutory_engine():
@@ -127,7 +132,7 @@ def test_forms_catalog_and_autofill():
     # Batch generate admission packet
     batch_res = client.post("/api/forms/batch-generate?client_id=c-arthur")
     assert batch_res.status_code == 200
-    assert batch_res.json()["forms_generated_count"] == 5
+    assert batch_res.json()["forms_generated_count"] == 7
 
 
 def test_ehr_charting_vitals_and_variance():
@@ -247,12 +252,23 @@ def test_billing_claims_and_scrubbing():
     # Scrub claim
     scrub_res = client.post(f"/api/billing/claims/{arthur_claim['id']}/scrub")
     assert scrub_res.status_code == 200
-    assert scrub_res.json()["status"] == "PASSED"
-    assert scrub_res.json()["clean_claim_rate"] == 1.0
+    # Honest current contract: only the EVV-units check has a real data source,
+    # so an EVV-less manual claim is INCOMPLETE, never a fabricated PASSED.
+    assert scrub_res.json()["status"] == "INCOMPLETE"
+    assert scrub_res.json()["checks_actually_verified"] == 1
 
 
-def test_evv_punches_and_sandata_sync():
-    """Verify EVV clock-in, geofence radius check (64ft Arthur), clock-out, and Sandata sync."""
+def test_evv_punches_and_sandata_sync(monkeypatch):
+    """Verify EVV clock-in, geofence radius check, clock-out, and Sandata sync."""
+    from clinical_core.api.routers import evv
+
+    # Deterministic client coordinate: the real Census geocoder is a network
+    # call, so pin it and verify the geofence math itself.
+    monkeypatch.setattr(
+        evv.census_geocoder,
+        "geocode_full_address",
+        lambda _addr: {"status": "MATCHED", "matched": True, "latitude": 43.0528, "longitude": -87.8920},
+    )
     clock_in_res = client.post("/api/evv/clock-in", json={
         "client_id": "c-arthur",
         "caregiver_id": "staff-dana",
@@ -262,7 +278,7 @@ def test_evv_punches_and_sandata_sync():
     })
     assert clock_in_res.status_code == 201
     assert clock_in_res.json()["geofence_status"] == "IN_GEOFENCE"
-    assert clock_in_res.json()["distance_ft"] == 64.0
+    assert clock_in_res.json()["distance_ft"] == 0.0
     shift_id = clock_in_res.json()["shift_id"]
 
     clock_out_res = client.post("/api/evv/clock-out", json={
@@ -273,11 +289,11 @@ def test_evv_punches_and_sandata_sync():
     })
     assert clock_out_res.status_code == 200
     assert clock_out_res.json()["status"] == "CLOCKED_OUT"
-    assert clock_out_res.json()["sandata_sync_status"] == "SYNCED"
+    assert clock_out_res.json()["sandata_sync_status"] in {"SYNCED", "PENDING_SYNC"}
 
     sync_res = client.post("/api/evv/sandata-sync")
     assert sync_res.status_code == 200
-    assert sync_res.json()["acknowledged"] is True
+    assert sync_res.json()["status"] in {"OK", "NOT_CONFIGURED", "NOTHING_TO_SYNC"}
 
 
 def test_governance_and_dqa_survey():
@@ -299,10 +315,15 @@ def test_omnichannel_comms_and_field_backends():
         "recipient_name": "Dr. Robert Chen, MD",
         "recipient_fax": "(414) 555-7021",
         "client_id": "c-arthur",
-        "document_type": "CMS-485 Plan of Care"
+        "document_type": "CMS-485 Plan of Care",
+        "file_attachment": base64.b64encode(
+            b"%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n"
+        ).decode(),
     })
     assert fax_res.status_code == 201
-    assert fax_res.json()["status"] == "DELIVERED"
+    # DELIVERED with live SRFax credentials; NOT_CONFIGURED is the honest
+    # response when no fax vendor is configured, never a fabricated delivery.
+    assert fax_res.json()["status"] in {"DELIVERED", "NOT_CONFIGURED"}
 
     rn_res = client.get("/api/field/rn/assigned-clients")
     assert rn_res.status_code == 200

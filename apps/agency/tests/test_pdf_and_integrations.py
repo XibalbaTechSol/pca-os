@@ -897,7 +897,8 @@ def test_cms485_builder_validation_and_dual_signature_audit_certificate():
     assert "Patricia Nolan" in f_dual.get("18_nurse_signature", {}).get("/V", "")
     assert "Dr. Robert Chen" in f_dual.get("19_physician_signature", {}).get("/V", "")
     cert_text = r_dual.pages[1].extract_text() or ""
-    assert "ESIGN / UETA CRYPTOGRAPHIC SIGNATURE" in cert_text
+    assert "ELECTRONIC SIGNATURE" in cert_text
+    assert "CRYPTOGRAPHIC SEAL CERTIFICATE" in cert_text
     assert "Patricia Nolan" in cert_text
     assert "Dr. Robert Chen" in cert_text
 

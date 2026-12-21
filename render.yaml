@@ -1,4 +1,4 @@
-# Render Blueprint for Personal Care Agency OS (Supabase + Render Production)
+# Render Blueprint for Personal Care Agency OS (MongoDB Atlas + Render Production)
 # Deploy via Render Dashboard -> Blueprints -> Connect repo & set sync:false secrets.
 
 services:
@@ -23,6 +23,20 @@ services:
         value: "true"
       - key: PORT
         value: "8080"
+      # MongoDB Atlas: durable system of record (users, sessions, clinical, agent).
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DB_NAME
+        value: pca_os_clinical
+      - key: MONGODB_AGENT_MEMORY_DB
+        value: mdb_memory_nurse_rachel
+      - key: MONGODB_AGENT_STORE_DB
+        value: mdb_store_agent_nurse_rachel_local
+      # Shared ecosystem services.
+      - key: INTEGRITY_BCC_URL
+        sync: false
+      - key: AGENT_STACK_URL
+        sync: false
       - key: NURSE_RACHEL_DB_PATH
         value: /data/db/clinical_core.db
       - key: PCA_BACKUP_DIR
