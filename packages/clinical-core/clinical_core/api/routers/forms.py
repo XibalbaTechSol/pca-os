@@ -12,6 +12,7 @@ from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, Field
 
+from clinical_core.api.security import require_roles
 from clinical_core.db.database import get_db
 from clinical_core.db import repository
 from clinical_core.db.repository import MONGO_UNAVAILABLE
@@ -1203,6 +1204,7 @@ def sign_form_record(
     payload: FormSignPayload,
     request: Request,
     db: sqlite3.Connection = Depends(get_db),
+    _: None = Depends(require_roles("ADMIN", "RN_SUPERVISOR")),
 ):
     """Apply a cryptographic e-signature (supporting RN + Physician co-signing on CMS-485), seal PDF, and archive to Vault."""
     cur = db.cursor()
@@ -1355,6 +1357,7 @@ def dispatch_form_signature_request(
     record_id: str,
     payload: DispatchSignaturePayload,
     db: sqlite3.Connection = Depends(get_db),
+    _: None = Depends(require_roles("ADMIN", "RN_SUPERVISOR", "BILLING")),
 ):
     """Dispatch a cryptographic HMAC Magic-Link E-Sign request (and optional eFax record) for a form."""
     cur = db.cursor()

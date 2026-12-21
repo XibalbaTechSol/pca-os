@@ -14,6 +14,8 @@ from __future__ import annotations
 
 from typing import Any, Dict, Optional, Set
 
+from fastapi import HTTPException, Request
+
 STAFF_ROLES: Set[str] = {"ADMIN", "RN_SUPERVISOR", "BILLING", "PCW"}
 CLIENT_ROLE = "CLIENT_FAMILY"
 
@@ -80,3 +82,22 @@ def client_scope_allows(claims: Dict[str, Any], client_id: str) -> bool:
         return True
     scope = str(claims.get("client_scope") or "").strip()
     return bool(scope) and scope == str(client_id)
+
+
+def require_roles(*roles: str):
+    """Endpoint-level role check for actions finer-grained than a path prefix.
+
+    Returns a FastAPI dependency. When auth is disabled (development) there is
+    no principal, so the check is a no-op; in production the middleware has
+    already populated ``request.state.auth_user``.
+    """
+    allowed = set(roles)
+
+    def _dependency(request: Request) -> None:
+        claims = getattr(request.state, "auth_user", None) or {}
+        if not claims:
+            return
+        if str(claims.get("role") or "") not in allowed:
+            raise HTTPException(status_code=403, detail="Insufficient role for this action")
+
+    return _dependency
