@@ -93,11 +93,11 @@ const PILLARS = [
     tag: "GOVERNED AI & PROVENANCE",
     title: "Nurse Rachel AI, Generative UI Studio & Integrity Protocol",
     description:
-      "Query across all 37 agency data tables and 126 forms using the dedicated Generative UI Studio. Every Nurse Rachel AI action operates under an isolated Ed25519 DID, signing RFC 8785 BCC commitments inspected live in the simplified 2D Super-Cortex Provenance Telemetry view.",
+      "Query the agency data model and ForwardHealth form catalog through the dedicated Generative UI Studio. Every Nurse Rachel AI action operates under an isolated Ed25519 DID, signing RFC 8785 BCC decision records inspected live in the simplified 2D Super-Cortex Provenance Telemetry view.",
     bullets: [
       "All-data Generative UI Studio with live interactive tables & KPIs",
       "Cryptographic Integrity Protocol guardrails (allow/deny policy packs)",
-      "Real-time 2D Cortex Telemetry provenance graph & Merkle audit trail",
+      "Real-time 2D Cortex Telemetry provenance graph & hash-chained audit trail",
     ],
   },
 ];

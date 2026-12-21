@@ -27,8 +27,12 @@ In Medicaid Long-Term Care (LTC) programs (e.g., Wisconsin Family Care, IRIS, Ti
    - **Tri-Directional Encrypted Care Circle Chat:** Real-time messaging between Supervising RN, PCW Caregiver, and Client/Family Guardian.
    - **Hospital Stay ADT Sentinel:** Automated HL7/FHIR admission alerts (`ADT^A01`) that automatically freeze scheduled EVV shifts to eliminate duplicate claims and prevent False Claims Act violations.
 6. **Regulatory RAG Engine:** Grounded AI reasoning engine retrieving exact statutory citations and compliance mandates from the 21st Century Cures Act § 12006, Wisconsin Administrative Code DHS 105.17, ACA § 6407, and ForwardHealth Handbooks.
-7. **Multi-Role & Multi-Tenant Authentication:** Google Workspace Enterprise SSO (`@agencydomain.org`), Personal Google accounts, and standard Email/Password with TOTP MFA and Ed25519 DID keystores.
+7. **Multi-Role Authentication & Authorization:** Auth0 is the only identity broker (Google/GitHub social + hosted email). HttpOnly session cookies with HMAC-signed tokens, server-side RBAC across every API route, client-scoped family portal access, CSRF protection, session revocation and login rate limiting.
 8. **Closed-Loop Safety Governor:** Agent autonomy is physically throttled by the **Agent Integrity Score (AIS)**. Any unauthorized diagnosis or prescription attempt immediately collapses the action space.
+9. **MongoDB Atlas Persistence:** Users, sessions, audit logs, clinical collections and Nurse Rachel agent memory are stored in MongoDB Atlas as the durable system of record, with SQLite kept as the offline working store and a continuous mirror between them.
+10. **Nurse Rachel Agent Harness:** A custom harness (`clinical_core.agent.harness`) composes Shield policy gating, Super-Cortex memory, the model backend and Integrity BCC commitments around every turn. Hermes is no longer part of the runtime.
+11. **Native Xibalba Shield Enforcement:** Shield's Nurse Rachel policy pack is evaluated in-process on the device running the agent (with the shared Shield cloud for fleet/policy), then falls back to the cloud gate over HTTP.
+12. **Shared Integrity Ontology:** pca-os projects into `xibalba-ontology` v0.6 (`Subject → Identity → Principal → AgentInstance → FleetMembership`), validating fleet, encounter, memory and namespace records against shared SHACL gates.
 
 ---
 
@@ -67,9 +71,11 @@ In Medicaid Long-Term Care (LTC) programs (e.g., Wisconsin Family Care, IRIS, Ti
 │ Inpatient Exclusion           │ freezes EVV shifts during inpatient stays to      │
 │ (False Claims Act Prevention) │ prevent unlawful dual-billing recoupments.        │
 ├───────────────────────────────┼───────────────────────────────────────────────────┤
-│ HIPAA Security & Privacy Rule │ Ed25519 DID kiosk anchor, SQLCipher AES-256 vault,│
-│ 45 CFR §164.312 / §164.502    │ BAA endpoint whitelist, and HMAC de-identification│
-│ Minimum Necessary PHI         │ before any LLM inference occurs.                  │
+│ HIPAA Security & Privacy Rule │ Auth0 identity, role-based authorization,    │
+│ 45 CFR §164.312 / §164.502    │ client-scoped portal, AES-256-GCM field PHI   │
+│ Minimum Necessary PHI         │ encryption, hash-chained audit log, BAA      │
+│                              │ endpoint whitelist, HMAC de-identification   │
+│                              │ before any LLM inference occurs.             │
 └───────────────────────────────┴───────────────────────────────────────────────────┘
 ```
 
@@ -79,48 +85,48 @@ In Medicaid Long-Term Care (LTC) programs (e.g., Wisconsin Family Care, IRIS, Ti
 
 ```mermaid
 flowchart TD
-    subgraph ClientEndpoint ["Client In-Home Tablet Kiosk / PCW Mobile"]
-        UI["Patient Voice & Touch Cockpit (React + Vite)"]
-        Vault["Encrypted Patient Vault (SQLCipher AES-256)"]
-        DID["Local Ed25519 Key (~/.shield/did/)"]
-        Agent["Nurse Rachel Runtime Engine"]
-        Governor["Closed-Loop AIS Governor (<1ms)"]
-        Scanner["Camera Document Scanner & OCR"]
-        WebRTC["WebRTC Audio/Video & E2EE Chat"]
+    subgraph Devices ["Devices (one agent instance each)"]
+        AgencyUI["Agency Web UI (agency-os)"]
+        Kiosk["Client / PCW Kiosk (client-web)"]
+        RN["RN Field Companion"]
+        LocalShield["Local Shield Enforcer (DedicatedLocal)"]
     end
 
-    subgraph AgencyCloud ["Agency Operations Cloud Enclave"]
-        EHR["Modular Clinical EHR (SOAP, Diagnoses, Wounds, Meds)"]
-        CRM["Agency CRM & Referral Intake Funnel"]
-        Matcher["Intelligent Caregiver GPS Matcher"]
-        RAG["Regulatory RAG Engine (Cures Act / DHS 105.17)"]
-        eFax["Dual-Channel eFax & Barcode Dispatch"]
-        Sentinel["Hospital ADT Sentinel (Inpatient Hold)"]
+    subgraph RenderCloud ["Shared Cloud (Render)"]
+        API["pca-os FastAPI + Nurse Rachel Harness"]
+        ShieldCloud["Shield Cloud (SharedCloud)"]
+        Cortex["Super-Cortex Memory Engine"]
+        BCC["Integrity BCC Middleware"]
+        Oracle["Integrity Oracle + OPA"]
     end
 
-    subgraph StateInterChange ["Wisconsin ForwardHealth & Sandata Gateway"]
-        AltEVV["Sandata Alt-EVV v3.4 REST API"]
-        EDI270["EDI 270/271 Real-Time Eligibility (T19 / MAPP)"]
-        EDI837["EDI 837P Electronic Claims Clearinghouse"]
-        Portal["ForwardHealth InterChange PA Portal"]
+    subgraph DataPlane ["Persistence"]
+        Atlas[("MongoDB Atlas: users, sessions, clinical, audit, agent memory")]
+        SQLite[("SQLite working store + encrypted GridFS snapshots")]
     end
 
-    UI --> Agent
-    Agent --> Governor
-    Governor --> Vault
-    Agent --> Scanner
-    Agent --> WebRTC
+    subgraph External ["External"]
+        Auth0["Auth0 (identity broker)"]
+        FH["ForwardHealth / Sandata Alt-EVV / Claim.MD"]
+        Comms["SRFax / SMTP / Twilio / LiveKit"]
+    end
 
-    Agent <--> EHR
-    Agent <--> CRM
-    CRM <--> Matcher
-    Agent <--> RAG
-
-    AgencyCloud <--> AltEVV
-    AgencyCloud <--> EDI270
-    AgencyCloud <--> eFax
-    AgencyCloud <--> Sentinel
-    AgencyCloud <--> Portal
+    AgencyUI --> API
+    Kiosk --> API
+    RN --> API
+    AgencyUI --> LocalShield
+    Kiosk --> LocalShield
+    API --> ShieldCloud
+    LocalShield --> ShieldCloud
+    API --> Cortex
+    API --> BCC
+    BCC --> Oracle
+    ShieldCloud --> BCC
+    API --> Atlas
+    Atlas --- SQLite
+    API --> Auth0
+    API --> FH
+    API --> Comms
 ```
 
 ---
@@ -185,12 +191,12 @@ flowchart TD
   - Wisconsin ForwardHealth Provider Handbooks (Topics #2483, #103, #107.112).
 - **Action Space Integration:** Permitted across Green, Yellow, and Red autonomy zones via `query_regulatory_rag`.
 
-### H. Multi-Role & Multi-Tenant Authentication
-- **Supported Identities:**
-  - **Agency Supervisors & RNs:** Google Workspace Enterprise SSO (`@agencydomain.org`) and Email/Password + MFA.
-  - **Personal Care Workers (PCW):** Personal/agency Google account and Email/Password.
-  - **Clients & Guardians:** Google sign-in and Email/Password on kiosk tablets.
-- **Ed25519 Keystore:** Every authenticated session is cryptographically bound to a local Ed25519 DID.
+### H. Multi-Role Authentication & Authorization
+- **Single identity broker:** Auth0 (Google/GitHub social + hosted email) with authorization-code + PKCE, nonce and signed state. No caller can self-select a role.
+- **Roles:** `ADMIN`, `RN_SUPERVISOR`, `BILLING`, `PCW`, `CLIENT_FAMILY`. The first identity bootstraps `ADMIN`; everyone else defaults to `PCW` unless an administrator assigns otherwise.
+- **Server-side authorization:** one central policy table (`clinical_core/api/security.py`) authorizes every `/api` request after authentication. Admin, HR, billing, scheduling and system routes are role-restricted; the family role is deny-by-default and limited to its own portal.
+- **Client scoping:** family sessions carry a `client_scope` claim, enforced by the client portal on reads, messages and consent signing.
+- **Session security:** HttpOnly `pca_session` cookie (Secure in production), HMAC-signed token with `jti`, server-side revocation on logout, CSRF token for cookie-authenticated mutations, and per-IP/identity login rate limiting.
 
 ### I. Omnipresent Dual-Modality AI Copilot (`NurseRachelCopilot` & `UIPerceptionEngine`)
 - **Universal Page Context:** Floating, dockable AI clinical copilot (`z-[100]`) accessible across every view and modal (Kiosk, EHR, CRM, PDF Studio, Omnichannel Hub).
@@ -226,12 +232,47 @@ flowchart TD
     $$R_{\text{total}}(t) = R_{\text{task}}^{\text{eff}}(t) + \lambda_{\text{ais}}\left(\frac{\text{AIS}_t}{1000}\right) + w_\Phi\left(\gamma\Phi(\text{AIS}_t) - \Phi(\text{AIS}_{t-1})\right) - \kappa_{\text{deny}}$$
   - Cross-repo integration across `integrity-core` (`integrity_sdk.core.ais_reward`), `xibalba-shield` (`shield.nurse_rachel.policy_pack`), `xibalba-cortex` (`xibalba_cortex.ais_trajectory_reward`), and `integrity-console` (`AISClosedLoopRewardCard.tsx`).
 
+### M. Persistence & Data Plane (MongoDB Atlas)
+- **System of record:** MongoDB Atlas (`pca_os_clinical`) holds agency users, audit logs, clinical collections and Nurse Rachel agent memory (`agent_sessions`, `agent_messages`, `agent_memories`), plus the Agent Engine memory/store databases.
+- **Users:** `agency_users` in MongoDB with a unique case-insensitive email index; SQLite remains only the offline/local fallback.
+- **Continuous mirror:** every SQLite clinical table is mirrored into Atlas with `_mirror` markers, deletion propagation and per-table state. `GET/POST /api/system/mongo-mirror` reports or runs it, and `POST /api/system/mongo-restore` (explicit confirmation) rebuilds the working copy after disk loss.
+- **Audit durability:** audit entries are written to Atlas and the local SQLite ledger, with per-backend outcomes logged instead of swallowed.
+- **Super-Cortex:** encrypted GridFS snapshots and a MongoDB mirror of the managed control plane keep the Cortex working files durable on Render.
+
+### N. Nurse Rachel Harness, Shield & Integrity
+- **One agent, one harness:** `clinical_core.agent.harness` composes Shield policy gating, Super-Cortex recall, the model backend and an Integrity BCC commitment for each turn. Hermes is retired.
+- **Native Shield:** the signed Nurse Rachel Wisconsin Medicaid policy pack is evaluated in-process by `xibalba-shield` on the device running the agent (EVV geofence, scope-of-practice containment, BAA endpoint checks), with the shared Shield cloud as the HTTP fallback.
+- **Integrity Protocol:** isolated Ed25519 identity (`did:integrity:...`), RFC 8785-canonical BCC intents, and an Ed25519 key stored encrypted in MongoDB (`PCA_AGENT_KEY_SECRET`) with an atomic nonce counter. Unreachable middleware never yields `authorized: true`; signed intents queue in `integrity_outbox` and replay verbatim.
+- **One deployed harness instance is one agent:** the backend and each kiosk have their own DID, key, host, role and fleet membership. The harness is shared software, not an identity.
+- **Super-Cortex API:** telemetry and memory come from the deployed Cortex service, with the local `provenance.db` read only as a development fallback.
+
+### O. Shared Ontology & Fleet Identity
+- **Vocabulary:** `xibalba-ontology` v0.6 separates the five questions v0.5 conflated: durable `xb:Subject`, rotating `xb:Identity`, tenant `xb:FleetMembership`, authority `xb:Principal`, and running `xb:AgentInstance`.
+- **Honest DID classes:** `did:integrity:agent:...` is a `DidClassSubject`; a key-derived `did:integrity:<64 hex>` is a `DidClassKey` and is never promoted.
+- **Validated gates:** `clinical-encounter`, `memory-record`, `memory-share`, `otel-span`, `fleet-projection`, `scope-identity`, `namespace-scope`, `action-proposal`, `authority-grant`, `agent-registration`.
+- **Fleet projection:** `GET /api/nurse-rachel/fleet` projects the running instance and validates it; shared Shield cloud is `SharedCloud`, kiosks are `DedicatedLocal`.
+- **BCC** means **Bounded Context Constraints** (the pre-effect gate); the signed span/receipt chain is lineage.
+
+### P. Security & Audit Controls
+- **Authorization:** central RBAC policy, family-role deny-by-default, client-scoped portal, RN/ADMIN-only form signing, trusted audit actor.
+- **Session integrity:** `jti`-based revocation, CSRF for cookie mutations, per-IP and per-identity rate limits, production CORS fails closed.
+- **PHI at rest:** AES-256-GCM field encryption (HKDF from `PCA_PHI_KEY`) for vault bodies, form archives and note bodies, with a migration CLI and fail-closed production behavior.
+- **Tamper evidence:** the audit log is hash-chained with an atomic sequence; `GET /api/system/audit-logs/verify` detects edits, deletes and tail truncation. Seals are full SHA-256 over the signed payload.
+- **UAT:** the executable runner (`scripts/uat_runner.py`) recorded 36 PASS, 7 FAIL and 12 BLOCKED; the P0 (billing could sign forms) is fixed and the rest are tracked in `docs/production/uat-results.md`.
+
 ---
 
 ## 5. Planned Roadmap (Upcoming Releases)
 
+Delivered in the production pilot and now part of §4: MongoDB Atlas persistence,
+the Nurse Rachel harness with native Shield, shared ontology v0.6, server-side
+RBAC with session revocation/CSRF/rate limiting, PHI field encryption,
+hash-chained audit logging, kiosk caregiver identity and the offline mutation queue.
+
+Still planned:
+
 1. **Offline-First SQLite/CRDT Local Sync Mesh:**
-   - Peer-to-peer synchronization between PCW field mobile companion and in-home tablet kiosk using CRDTs (Conflict-Free Replicated Data Types) for zero-connectivity rural service areas.
+   - Peer-to-peer synchronization between PCW field mobile companion and in-home tablet kiosk using CRDTs (Conflict-Free Replicated Data Types) for zero-connectivity rural service areas. (The kiosk mutation queue is delivered; CRDT merge is not.)
 2. **Direct ForwardHealth EDI 837P & 835 Clearinghouse Engine:**
    - Autonomous batch electronic claim generation (837P) matching EVV claim keys (`CLM_...`) and automated 835 Electronic Remittance Advice (ERA) post-reconciliation.
 3. **Multi-Lingual Clinical Translation Voice Engine:**
@@ -270,35 +311,33 @@ All interface workflows were originally generated using Google Stitch MCP under 
 ## 7. Verification & Automated Testing
 
 ### Full Pytest Unit Test Suite
-The complete test suite runs across `packages/clinical-core`, `apps/agency`, and `apps/client`:
+The backend suite covers `packages/clinical-core`, `apps/agency` and `apps/client`:
 
 ```bash
-cd /home/xibalba/Projects/personal-care-agency-os
-uv run pytest -v
+uv sync --all-packages --extra dev
+.venv/bin/pytest -q
 ```
 
-```
-============================== test session starts ==============================
-platform linux -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0
-rootdir: /home/xibalba/Projects/personal-care-agency-os
-configfile: pyproject.toml
-plugins: asyncio-1.4.1.post1, anyio-4.16.0
+Use a private database when running against a machine that also serves the app:
+`NURSE_RACHEL_DB_PATH=/tmp/<name>.db TMPDIR=/mnt/storage/xibalba/tmp .venv/bin/pytest -q`.
+The exact pass count is reported by CI on every pull request; the suite is green.
 
-apps/agency/tests/test_agency.py ....................                    [ 35%]
-apps/agency/tests/test_ehr_crm.py ....                                   [ 42%]
-apps/agency/tests/test_pdf_and_integrations.py ............              [ 63%]
-apps/agency/tests/test_policy_pack_and_ais_reward.py ..                  [ 66%]
-apps/client/tests/test_nurse_rachel.py ...................               [100%]
-
-============================== 57 passed in 0.97s ==============================
-```
-
-### Building the Web Client Application
+### Building the Web Clients
 ```bash
-cd apps/client-web
-npm run build
+cd apps/agency-os && npm ci && npm run typecheck && npm test && npm run build
+cd apps/client-web && npm install && npm test && npm run build
 ```
-Built cleanly in Vite + TypeScript with zero errors or warnings (dist output: 393 kB bundle).
+Both build cleanly with Vite + TypeScript. `apps/agency-os` is the agency desktop
+served by the FastAPI container; `apps/client-web` is the kiosk/field app.
+
+### Deployment (Render)
+The production topology is: `personal-care-agency-os` (Docker web service, API +
+agency SPA), `pca-os-ui` (static design reference), the kiosk static site,
+`bcc-middleware`, `integrity-oracle` + `integrity-opa-priv`, `xibalba-shield` and
+`cortex-managed-pilot`. MongoDB Atlas is external. Non-PyPI dependencies are
+installed from the pinned wheels in `vendor/wheels/` (see its README) because
+`uv pip install` does not honour `[tool.uv.sources]`.
+See `.env.production.example` for the full variable list and `render.yaml` for the blueprint.
 
 ---
 
