@@ -91,6 +91,187 @@ export interface FillableFormTemplate {
   category: string;
 }
 
+export interface HealthResponse {
+  status: string;
+  service?: string;
+  port?: number;
+  modules_active: number;
+  env?: string;
+  database?: string;
+  mongodb?: {
+    connected: boolean;
+    cluster?: string | null;
+    database?: string | null;
+    agents_count?: number;
+    agent_memories_count?: number;
+    agent_engine_memory_docs?: number;
+  };
+}
+
+export interface FormsCatalogItem {
+  id: string;
+  formNumber: string;
+  title: string;
+  authority: string;
+  category: string;
+  pages: number;
+  fieldsCount: number;
+  isFillable: boolean;
+  revisionDate: string;
+  sha256Seal?: string;
+  description?: string;
+  featured?: boolean;
+}
+
+export interface FormsCatalogResponse {
+  total: number;
+  total_all: number;
+  categories: Record<string, number>;
+  catalog: FormsCatalogItem[];
+}
+
+export interface SeWiHospital {
+  id: string;
+  name: string;
+  system: string;
+  county: string;
+  address: string;
+  him_department: string;
+  fax: string;
+  phone: string;
+}
+
+export interface FormValidation {
+  completeness_pct?: number;
+  cert_period_days?: number | null;
+  physician_npi_valid?: boolean;
+  signature_status?: string;
+  [key: string]: unknown;
+}
+
+export interface ForwardHealthDashboard {
+  transport: {
+    service: string;
+    eligibility_endpoint: string;
+    claims_endpoint: string;
+    configured: boolean;
+    mode: string;
+    payer_id: string;
+  };
+  client_eligibility: Array<{
+    client_id: string;
+    client_name: string;
+    medicaid_id: string;
+    dob: string;
+    payer_id: string;
+    payer_name: string;
+    program: string;
+    eligibility_status: string;
+    is_active: boolean;
+    t1019_covered: boolean;
+    f2f_date: string;
+    f2f_status: string;
+    assigned_rn: string;
+    last_checked?: string | null;
+  }>;
+  submitted_prior_auths: Array<{
+    pa_number: string;
+    client_id: string;
+    client_name: string;
+    medicaid_id: string;
+    payer_name: string;
+    process_type: string;
+    hcpcs: string;
+    weekly_hours: number;
+    weekly_units: number;
+    effective_date: string;
+    stage: string;
+    status: string;
+    attached_forms: string[];
+    forms_count: number;
+    parf_pdf_url: string;
+    cms485_pdf_url: string;
+  }>;
+}
+
+export interface AutofillPreviewResponse {
+  status: string;
+  form_id: string;
+  client_id: string;
+  client_name: string;
+  f2f_date?: string | null;
+  f2f_status?: string | null;
+  hospital?: SeWiHospital | null;
+  fields: Record<string, string | number | null>;
+  fields_populated_count: number;
+  validation?: FormValidation | null;
+}
+
+export interface AutofilledFormRecord {
+  status: string;
+  form_id: string;
+  form_number: string;
+  title: string;
+  client_name: string;
+  fields: Record<string, unknown>;
+  fields_populated_count: number;
+  validation?: FormValidation | null;
+  sha256_seal: string;
+  pdf_url: string;
+  created_at: string;
+}
+
+export interface AutofillFormResponse extends AutofilledFormRecord {
+  id?: string;
+  [key: string]: unknown;
+}
+
+export interface BatchGenerateResponse {
+  status: string;
+  bundle: string;
+  client_id: string;
+  forms_generated_count: number;
+  forms: AutofilledFormRecord[];
+}
+
+export interface FormSignatureInput {
+  signer_name: string;
+  signer_role: string;
+  signer_identifier: string;
+  signature_data: string;
+  signed_at?: string;
+  ip_address?: string;
+  user_agent?: string;
+  did_fingerprint?: string;
+}
+
+export interface SignedFormResponse {
+  status: string;
+  form_id: string;
+  form_number: string;
+  sha256_seal: string;
+  sha256_full: string;
+  signatures_count: number;
+  signatures: Array<Record<string, unknown>>;
+  validation?: FormValidation | null;
+  vault_document_id?: string | null;
+  signed_at: string;
+}
+
+export interface DispatchedSignatureRequest {
+  status: string;
+  request_id: string;
+  form_id: string;
+  form_number: string;
+  recipient_name: string;
+  recipient_role: string;
+  token: string;
+  magic_url: string;
+  signed_hmac_url: string;
+  fax_queued: boolean;
+  dispatched_at: string;
+}
+
 export interface DashboardSnapshot {
   generated_at: string;
   kpis: DashboardKPIs;
@@ -204,21 +385,26 @@ export interface OpenUIArtifact {
   updated_at: string;
 }
 
-async function request<T>(url: string, init?: RequestInit): Promise<T> {
-  const authHeaders: Record<string, string> = {};
+function authHeaders(): Record<string, string> {
+  const headers: Record<string, string> = {};
   try {
     const token = typeof localStorage !== "undefined" ? localStorage.getItem("pca_auth_token") : null;
     const actor = typeof localStorage !== "undefined" ? localStorage.getItem("pca_auth_actor") : null;
-    if (token) authHeaders.Authorization = `Bearer ${token}`;
-    if (actor) authHeaders["X-Agency-Actor"] = actor;
+    if (token) headers.Authorization = `Bearer ${token}`;
+    if (actor) headers["X-Agency-Actor"] = actor;
   } catch {
     // ignore
   }
+  return headers;
+}
+
+async function request<T>(url: string, init?: RequestInit): Promise<T> {
+  const headers = authHeaders();
   const res = await fetch(url, {
     ...init,
     headers: {
       "Content-Type": "application/json",
-      ...authHeaders,
+      ...headers,
       ...(init?.headers ?? {}),
     },
   });
@@ -230,7 +416,7 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
-  health: () => request<{ status: string; modules_active: number }>("/api/health"),
+  health: () => request<HealthResponse>("/api/health"),
   dashboard: () => request<DashboardSnapshot>("/api/openui/dashboard"),
   paWalkthrough: (clientId?: string) =>
     request<PAWalkthrough>(
@@ -314,14 +500,135 @@ export const api = {
       { method: "POST", body: JSON.stringify(payload) },
     ),
   autofillForm: (payload: { form_number: string; client_id?: string; data?: Record<string, unknown> }) =>
-    request<Record<string, any>>("/api/forms/autofill", {
+    request<AutofillFormResponse>("/api/forms/autofill", {
       method: "POST",
       body: JSON.stringify({
         form_id: payload.form_number,
-        client_id: payload.client_id || "c-arthur",
+        ...(payload.client_id ? { client_id: payload.client_id } : {}),
         custom_overrides: payload.data,
       }),
     }),
+
+  // Official Forms catalog, SE WI hospital ROIs & ForwardHealth PA hub
+  formsCatalog: (params?: { category?: string; q?: string; fillableOnly?: boolean }) => {
+    const qs = new URLSearchParams();
+    if (params?.category && params.category !== "All") qs.set("category", params.category);
+    if (params?.q?.trim()) qs.set("q", params.q.trim());
+    if (params?.fillableOnly) qs.set("fillable_only", "true");
+    const q = qs.toString();
+    return request<FormsCatalogResponse>(q ? `/api/forms/catalog?${q}` : "/api/forms/catalog");
+  },
+  seWiHospitals: () =>
+    request<{ total: number; region: string; hospitals: SeWiHospital[] }>("/api/forms/se-wi-hospitals"),
+  forwardHealthDashboard: () =>
+    request<ForwardHealthDashboard>("/api/forms/forwardhealth/dashboard"),
+  verifyForwardHealthEligibility: (clientId: string) =>
+    request<{
+      status: string;
+      client_id: string;
+      client_name: string;
+      medicaid_id?: string;
+      transport_mode: string;
+      eligibility_status: string;
+      x12_270_preview: string;
+      summary: Record<string, unknown>;
+      verified_at: string;
+    }>(`/api/forms/forwardhealth/verify-eligibility/${encodeURIComponent(clientId)}`, {
+      method: "POST",
+    }),
+  autofillPreview: (
+    formId: string,
+    params: { clientId: string; hospitalId?: string; workerName?: string },
+  ) => {
+    const qs = new URLSearchParams({ client_id: params.clientId });
+    if (params.hospitalId) qs.set("hospital_id", params.hospitalId);
+    if (params.workerName) qs.set("worker_name", params.workerName);
+    return request<AutofillPreviewResponse>(
+      `/api/forms/autofill-preview/${encodeURIComponent(formId)}?${qs.toString()}`,
+    );
+  },
+  autofillFormRecord: (payload: {
+    form_id: string;
+    client_id: string;
+    hospital_id?: string;
+    worker_name?: string;
+    custom_overrides?: Record<string, unknown>;
+  }) =>
+    request<AutofilledFormRecord>("/api/forms/autofill", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  batchGenerateForms: (params: {
+    clientId: string;
+    bundle: "prior_auth" | "intake" | "iris_packet";
+    hospitalId?: string;
+    workerName?: string;
+  }) => {
+    const qs = new URLSearchParams({ client_id: params.clientId, bundle: params.bundle });
+    if (params.hospitalId) qs.set("hospital_id", params.hospitalId);
+    if (params.workerName) qs.set("worker_name", params.workerName);
+    return request<BatchGenerateResponse>(`/api/forms/batch-generate?${qs.toString()}`, {
+      method: "POST",
+    });
+  },
+  renderLiveFormPdf: async (payload: {
+    form_id: string;
+    client_id: string;
+    hospital_id?: string;
+    worker_name?: string;
+    field_overrides?: Record<string, unknown>;
+    signatures?: FormSignatureInput[];
+    append_audit_certificate?: boolean;
+  }): Promise<{ blob: Blob; seal: string; fullSeal: string; signaturesCount: number }> => {
+    const res = await fetch("/api/forms/render-live", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...authHeaders() },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const text = await res.text().catch(() => res.statusText);
+      throw new Error(`${res.status} ${res.statusText}: ${text}`);
+    }
+    const blob = await res.blob();
+    return {
+      blob,
+      seal: res.headers.get("X-SHA256-Seal") ?? "",
+      fullSeal: res.headers.get("X-SHA256-Full") ?? "",
+      signaturesCount: Number(res.headers.get("X-Signatures-Count") ?? 0),
+    };
+  },
+  signFormRecord: (
+    recordId: string,
+    payload: {
+      signer_name: string;
+      signer_role: string;
+      signer_identifier: string;
+      signature_data: string;
+      field_overrides?: Record<string, unknown>;
+      append_audit_certificate?: boolean;
+      archive_to_vault?: boolean;
+    },
+  ) =>
+    request<SignedFormResponse>(`/api/forms/${encodeURIComponent(recordId)}/sign`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  dispatchFormSignature: (
+    recordId: string,
+    payload: {
+      recipient_name: string;
+      recipient_role?: string;
+      recipient_email?: string;
+      recipient_phone?: string;
+      recipient_fax?: string;
+      physician_npi?: string;
+      ttl_days?: number;
+    },
+  ) =>
+    request<DispatchedSignatureRequest>(
+      `/api/forms/${encodeURIComponent(recordId)}/dispatch-signature`,
+      { method: "POST", body: JSON.stringify(payload) },
+    ),
   sendEmail: (payload: {
     recipient: string;
     recipient_name?: string;
