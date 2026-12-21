@@ -22,6 +22,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from clinical_core.db.database import get_db
+from clinical_core.db import repository
 from clinical_core.agent import harness
 from clinical_core.integrations import integrity_client
 from clinical_core.openui.prompts import OPENUI_COMPONENT_PROMPT, OPENUI_INSTRUCTIONS
@@ -160,6 +161,7 @@ def advance_pa_step(payload: PAAdvanceRequest, db: sqlite3.Connection = Depends(
     hours = float(payload.weekly_hours or (referral or {}).get("weekly_hours") or 20.0)
     units = int(round(hours * 4))
     step = payload.step_key
+    roi_id = comm_id = pcst_id = cp_id = None
 
     if step == "verify_271":
         if referral:
@@ -273,6 +275,19 @@ def advance_pa_step(payload: PAAdvanceRequest, db: sqlite3.Connection = Depends(
     )
     db.commit()
 
+    if referral:
+        repository.sync_row(cur, "referrals", referral["id"])
+    if client:
+        repository.sync_row(cur, "clients", client["id"])
+    for table, row_id in (
+        ("roi_esign_requests", roi_id),
+        ("communications", comm_id),
+        ("pcst_screens", pcst_id),
+        ("care_plans", cp_id),
+    ):
+        if row_id:
+            repository.sync_row(cur, table, row_id)
+
     updated = build_pa_walkthrough(db, payload.client_id)
     return {"status": "OK", "action_message": action_msg, "walkthrough": updated}
 
@@ -337,6 +352,9 @@ def openui_chat(payload: OpenUIChatRequest, db: sqlite3.Connection = Depends(get
 
 @router.get("/artifacts")
 def list_artifacts(db: sqlite3.Connection = Depends(get_db)):
+    docs = repository.find_docs("openui_artifacts", sort=[("updated_at", -1)])
+    if docs is not None:
+        return {"artifacts": docs}
     cur = db.cursor()
     cur.execute("SELECT * FROM openui_artifacts ORDER BY updated_at DESC")
     return {"artifacts": [dict(r) for r in cur.fetchall()]}
@@ -354,7 +372,9 @@ def create_artifact(payload: ArtifactCreateRequest, db: sqlite3.Connection = Dep
     )
     db.commit()
     cur.execute("SELECT * FROM openui_artifacts WHERE id = ?", (art_id,))
-    return dict(cur.fetchone())
+    created = dict(cur.fetchone())
+    repository.sync_row(cur, "openui_artifacts", art_id)
+    return created
 
 
 @router.delete("/artifacts/{artifact_id}")
@@ -364,6 +384,7 @@ def delete_artifact(artifact_id: str, db: sqlite3.Connection = Depends(get_db)):
     db.commit()
     if cur.rowcount == 0:
         raise HTTPException(status_code=404, detail="Artifact not found")
+    repository.delete_doc("openui_artifacts", artifact_id)
     return {"status": "DELETED", "id": artifact_id}
 
 
@@ -382,12 +403,14 @@ def complete_esign(payload: ESignCompleteRequest, db: sqlite3.Connection = Depen
         (payload.signer_name, now, payload.document_id),
     )
     updated_form = cur.rowcount
+    new_form_id = None
     if updated_roi == 0 and updated_form == 0:
+        new_form_id = f"frm-{uuid.uuid4().hex[:8]}"
         cur.execute(
             "INSERT INTO forms (id, form_number, title, authority, category, client_name, status, signed_by, signed_at, created_at) "
             "VALUES (?, ?, ?, 'WI DHS', 'e-Signed Document', ?, 'Signed', ?, ?, ?)",
             (
-                f"frm-{uuid.uuid4().hex[:8]}",
+                new_form_id,
                 payload.form_number,
                 f"{payload.form_number} Electronic Signature",
                 payload.client_name,
@@ -408,6 +431,10 @@ def complete_esign(payload: ESignCompleteRequest, db: sqlite3.Connection = Depen
         ),
     )
     db.commit()
+    repository.sync_row(cur, "roi_esign_requests", payload.document_id)
+    repository.sync_row(cur, "forms", payload.document_id)
+    if new_form_id:
+        repository.sync_row(cur, "forms", new_form_id)
     return {"status": "SIGNED", "document_id": payload.document_id, "signed_by": payload.signer_name, "signed_at": now}
 
 
@@ -442,6 +469,8 @@ def request_medical_records(payload: MedicalRecordRequestPayload, db: sqlite3.Co
         (f"aud-{uuid.uuid4().hex[:8]}", now, roi_id, json.dumps({"client": payload.client_name, "provider": payload.provider_name})),
     )
     db.commit()
+    repository.sync_row(cur, "roi_esign_requests", roi_id)
+    repository.sync_row(cur, "communications", fax_id)
     return {"status": "REQUESTED", "roi_id": roi_id, "fax_id": fax_id}
 
 
@@ -518,10 +547,11 @@ def create_calendar_visit(payload: NurseVisitCreateRequest, db: sqlite3.Connecti
         f"{payload.scheduled_date} at {payload.scheduled_time} ({payload.visit_type})."
         + (f" Notes: {payload.notes}" if payload.notes else "")
     )
+    note_id = f"cn-{uuid.uuid4().hex[:8]}"
     cur.execute(
         "INSERT INTO clinical_notes (id, client_id, note_type, author, title, body, created_at) "
         "VALUES (?, ?, 'Calendar Schedule', ?, ?, ?, ?)",
-        (f"cn-{uuid.uuid4().hex[:8]}", payload.client_id, payload.rn_name, note_title, note_body, now),
+        (note_id, payload.client_id, payload.rn_name, note_title, note_body, now),
     )
 
     # Auto-generate CRM note on all contacts linked to this client
@@ -557,7 +587,10 @@ def create_calendar_visit(payload: NurseVisitCreateRequest, db: sqlite3.Connecti
     )
     db.commit()
     cur.execute("SELECT * FROM nurse_visit_schedules WHERE id = ?", (vid,))
-    return dict(cur.fetchone())
+    created = dict(cur.fetchone())
+    repository.sync_row(cur, "nurse_visit_schedules", vid)
+    repository.sync_row(cur, "clinical_notes", note_id)
+    return created
 
 
 @router.post("/calendar/visits/{visit_id}/complete")
@@ -570,11 +603,12 @@ def complete_calendar_visit(visit_id: str, db: sqlite3.Connection = Depends(get_
     v = dict(row)
     now = datetime.datetime.now(datetime.timezone.utc).isoformat()
     cur.execute("UPDATE nurse_visit_schedules SET status = 'COMPLETED' WHERE id = ?", (visit_id,))
+    note_id = f"cn-{uuid.uuid4().hex[:8]}"
     cur.execute(
         "INSERT INTO clinical_notes (id, client_id, note_type, author, title, body, created_at) "
         "VALUES (?, ?, 'RN Supervisory', ?, ?, ?, ?)",
         (
-            f"cn-{uuid.uuid4().hex[:8]}",
+            note_id,
             v["client_id"],
             v["rn_name"],
             f"Completed: {v['visit_type']} ({v['scheduled_date']})",
@@ -583,6 +617,8 @@ def complete_calendar_visit(visit_id: str, db: sqlite3.Connection = Depends(get_
         ),
     )
     db.commit()
+    repository.change_doc("nurse_visit_schedules", visit_id, {"status": "COMPLETED"})
+    repository.sync_row(cur, "clinical_notes", note_id)
     return {"status": "COMPLETED", "id": visit_id}
 
 
@@ -608,6 +644,7 @@ def update_reminder_settings(payload: ReminderSettingsUpdate, db: sqlite3.Connec
         ),
     )
     db.commit()
+    repository.sync_row(cur, "reminder_settings", "default")
     return _ensure_reminder_settings(cur)
 
 

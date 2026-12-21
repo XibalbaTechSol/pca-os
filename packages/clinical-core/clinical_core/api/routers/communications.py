@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 import sqlite3
 
 from clinical_core.db.database import get_db
+from clinical_core.db import repository
 from clinical_core.db.mongodb import get_mongo_db, is_mongo_available, serialize_docs, utcnow_iso
 from clinical_core.integrations import srfax_client
 
@@ -232,6 +233,7 @@ def send_fax(payload: SendFaxPayload, db: sqlite3.Connection = Depends(get_db)):
         status, now
     ))
     db.commit()
+    repository.sync_row(cur, "communications", comm_id)
 
     return {
         "status": status,
@@ -272,6 +274,7 @@ def send_email(payload: SendEmailPayload, db: sqlite3.Connection = Depends(get_d
         json.dumps({"tls_encrypted": True}), "DELIVERED", now
     ))
     db.commit()
+    repository.sync_row(cur, "communications", comm_id)
 
     return {"status": "DELIVERED", "id": comm_id, "recipient": payload.recipient_email, "sent_at": now}
 
@@ -297,6 +300,7 @@ def initiate_call(payload: InitiateCallPayload, db: sqlite3.Connection = Depends
         "COMPLETED", now
     ))
     db.commit()
+    repository.sync_row(cur, "communications", comm_id)
 
     return {"status": "COMPLETED", "call_id": comm_id, "duration_seconds": 192, "timestamp": now}
 
@@ -320,6 +324,7 @@ def end_call(call_id: str, payload: EndCallPayload, db: sqlite3.Connection = Dep
         (body, json.dumps(meta), call_id),
     )
     db.commit()
+    repository.sync_row(cur, "communications", call_id)
     return {"status": "COMPLETED", "call_id": call_id, "duration_seconds": payload.duration_seconds}
 
 
@@ -335,6 +340,7 @@ def toggle_comm_star(comm_id: str, db: sqlite3.Connection = Depends(get_db)):
     new_val = 0 if row["is_starred"] else 1
     cur.execute("UPDATE communications SET is_starred = ? WHERE id = ?", (new_val, comm_id))
     db.commit()
+    repository.change_doc("communications", comm_id, {"is_starred": new_val})
     return {"status": "OK", "id": comm_id, "is_starred": bool(new_val)}
 
 
@@ -345,6 +351,7 @@ def mark_comm_read(comm_id: str, db: sqlite3.Connection = Depends(get_db)):
     _ensure_comms_tables(cur)
     cur.execute("UPDATE communications SET is_read = 1 WHERE id = ?", (comm_id,))
     db.commit()
+    repository.change_doc("communications", comm_id, {"is_read": 1})
     return {"status": "OK", "id": comm_id, "is_read": True}
 
 
@@ -616,6 +623,23 @@ def list_interoffice_messages(
     db: sqlite3.Connection = Depends(get_db),
 ):
     """Fetch interoffice messages for a channel or direct message room."""
+    mongo_q: Dict[str, Any] = {}
+    if room_id:
+        mongo_q["room_id"] = room_id
+    if pinned_only:
+        mongo_q["is_pinned"] = 1
+    docs = repository.find_docs("interoffice_messages", mongo_q, sort=[("created_at", 1)])
+    if docs is not None:
+        if search and search.strip():
+            needle = search.strip().lower()
+            docs = [
+                d for d in docs
+                if needle in (d.get("body") or "").lower()
+                or needle in (d.get("sender_name") or "").lower()
+                or needle in (d.get("client_name") or "").lower()
+            ]
+        return {"total": len(docs), "room_id": room_id, "messages": docs}
+
     cur = db.cursor()
     _ensure_comms_tables(cur)
     db.commit()
@@ -709,9 +733,13 @@ def post_interoffice_message(payload: InterofficeMessagePayload, db: sqlite3.Con
     db.commit()
 
     cur.execute("SELECT * FROM interoffice_messages WHERE id = ?", (msg_id,))
+    created = dict(cur.fetchone())
+    repository.sync_row(cur, "interoffice_messages", msg_id)
+    if ehr_note_id:
+        repository.sync_row(cur, "clinical_notes", ehr_note_id)
     return {
         "status": "SENT",
-        "message": dict(cur.fetchone()),
+        "message": created,
         "ehr_note_id": ehr_note_id,
     }
 
@@ -727,6 +755,7 @@ def toggle_interoffice_pin(msg_id: str, db: sqlite3.Connection = Depends(get_db)
     new_val = 0 if row["is_pinned"] else 1
     cur.execute("UPDATE interoffice_messages SET is_pinned = ? WHERE id = ?", (new_val, msg_id))
     db.commit()
+    repository.change_doc("interoffice_messages", msg_id, {"is_pinned": new_val})
     return {"id": msg_id, "is_pinned": new_val}
 
 
@@ -736,6 +765,7 @@ def delete_interoffice_message(msg_id: str, db: sqlite3.Connection = Depends(get
     _ensure_comms_tables(cur)
     cur.execute("DELETE FROM interoffice_messages WHERE id = ?", (msg_id,))
     db.commit()
+    repository.delete_doc("interoffice_messages", msg_id)
     return {"status": "DELETED", "id": msg_id}
 
 
@@ -807,6 +837,7 @@ def upload_voicemail_recording(payload: VoicemailUploadPayload, db: sqlite3.Conn
         ),
     )
     db.commit()
+    repository.sync_row(cur, "communications", vm_id)
     return {"status": "SAVED", "id": vm_id, "audio_url": f"/api/comms/voicemail/{vm_id}/audio"}
 
 
@@ -882,6 +913,7 @@ def save_fax_annotations(fax_id: str, payload: FaxAnnotationsPayload, db: sqlite
     meta["annotated_by"] = payload.actor
     cur.execute("UPDATE communications SET metadata_json = ? WHERE id = ?", (json.dumps(meta), fax_id))
     db.commit()
+    repository.change_doc("communications", fax_id, {"metadata_json": json.dumps(meta)})
     return {
         "status": "SAVED",
         "fax_id": fax_id,

@@ -9,6 +9,8 @@ from pydantic import BaseModel, Field
 import sqlite3
 
 from clinical_core.db.database import get_db
+from clinical_core.db import repository
+from clinical_core.db.repository import MONGO_UNAVAILABLE
 from clinical_core.integrations import claim_md_client
 from clinical_core.integrations.forwardhealth_edi import EDI270EligibilityInquiry
 
@@ -181,6 +183,13 @@ class StageTransitionPayload(BaseModel):
 @router.get("")
 def list_referrals(stage: Optional[str] = None, db: sqlite3.Connection = Depends(get_db)):
     """List all referrals, optionally filtered by pipeline stage."""
+    docs = repository.find_docs(
+        "referrals",
+        {"stage": stage} if stage else {},
+        sort=[("created_at", -1)],
+    )
+    if docs is not None:
+        return {"total": len(docs), "referrals": docs}
     cur = db.cursor()
     if stage:
         cur.execute("SELECT * FROM referrals WHERE stage = ? ORDER BY created_at DESC", (stage,))
@@ -193,12 +202,17 @@ def list_referrals(stage: Optional[str] = None, db: sqlite3.Connection = Depends
 @router.get("/{referral_id}")
 def get_referral(referral_id: str, db: sqlite3.Connection = Depends(get_db)):
     """Retrieve details for a specific referral."""
-    cur = db.cursor()
-    cur.execute("SELECT * FROM referrals WHERE id = ?", (referral_id,))
-    row = cur.fetchone()
-    if not row:
+    doc = repository.find_one("referrals", {"id": referral_id})
+    if doc is MONGO_UNAVAILABLE:
+        cur = db.cursor()
+        cur.execute("SELECT * FROM referrals WHERE id = ?", (referral_id,))
+        row = cur.fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail=f"Referral {referral_id} not found")
+        return dict(row)
+    if doc is None:
         raise HTTPException(status_code=404, detail=f"Referral {referral_id} not found")
-    return dict(row)
+    return doc
 
 
 @router.post("", status_code=201)
@@ -388,6 +402,11 @@ def create_referral(payload: ReferralCreatePayload, db: sqlite3.Connection = Dep
 
     db.commit()
 
+    repository.sync_row(cur, "referrals", ref_id)
+    repository.sync_row(cur, "clients", client_id)
+    for contact in auto_contacts:
+        repository.sync_row(cur, "contacts", contact["id"])
+
     return {
         "status": "SUCCESS",
         "id": ref_id,
@@ -443,6 +462,10 @@ def complete_intake_clearance(
             (payload.f2f_date, payload.f2f_status or "Verified (ACA § 6407)", now, client_id),
         )
     db.commit()
+
+    repository.sync_row(cur, "referrals", referral_id)
+    if client_id and payload.f2f_date:
+        repository.sync_row(cur, "clients", client_id)
 
     return {
         "status": "INTAKE_CLEARED",
@@ -605,6 +628,11 @@ def complete_initial_assessment(
     )
     db.commit()
 
+    repository.sync_row(cur, "pcst_screens", pcst_id)
+    repository.sync_row(cur, "care_plans", cp_id)
+    repository.sync_row(cur, "clients", client_id)
+    repository.sync_row(cur, "referrals", referral_id)
+
     generated_forms: List[Dict[str, Any]] = []
     if payload.auto_generate_pa_forms:
         for fn in ("CMS-485", "F-11133", "F-11018"):
@@ -639,6 +667,7 @@ def transition_stage(referral_id: str, payload: StageTransitionPayload, db: sqli
     now = datetime.datetime.now(datetime.timezone.utc).isoformat()
     cur.execute("UPDATE referrals SET stage = ?, updated_at = ? WHERE id = ?", (payload.stage, now, referral_id))
     db.commit()
+    repository.sync_row(cur, "referrals", referral_id)
 
     return {"status": "SUCCESS", "id": referral_id, "new_stage": payload.stage, "updated_at": now}
 
@@ -672,6 +701,7 @@ def verify_271(referral_id: str, db: sqlite3.Connection = Depends(get_db)):
         cur.execute("UPDATE referrals SET insurance_271_status = ?, updated_at = ? WHERE id = ?",
                     (status_str, now, referral_id))
         db.commit()
+        repository.sync_row(cur, "referrals", referral_id)
         return {"status": "MISSING_DATA", "referral_id": referral_id, "eligibility": status_str, "verified_at": now}
 
     inquiry = EDI270EligibilityInquiry(
@@ -697,6 +727,7 @@ def verify_271(referral_id: str, db: sqlite3.Connection = Depends(get_db)):
     cur.execute("UPDATE referrals SET insurance_271_status = ?, updated_at = ?, x12_271_raw = ? WHERE id = ?",
                 (status_str, now, claim_md_result.get("raw_x12_271"), referral_id))
     db.commit()
+    repository.sync_row(cur, "referrals", referral_id)
 
     return {
         "status": cmd_status,
@@ -715,8 +746,14 @@ def get_referral_x12(referral_id: str, db: sqlite3.Connection = Depends(get_db))
     this referral (persisted by verify-271). Returns null if verify-271 has
     never been run, or ran without Claim.MD configured."""
     cur = db.cursor()
-    cur.execute("SELECT id, name, insurance_271_status, x12_271_raw, updated_at FROM referrals WHERE id = ?", (referral_id,))
-    row = cur.fetchone()
-    if not row:
+    fields = ["id", "name", "insurance_271_status", "x12_271_raw", "updated_at"]
+    doc = repository.find_one("referrals", {"id": referral_id}, projection={f: 1 for f in fields})
+    if doc is MONGO_UNAVAILABLE:
+        cur.execute("SELECT id, name, insurance_271_status, x12_271_raw, updated_at FROM referrals WHERE id = ?", (referral_id,))
+        row = cur.fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="Referral not found")
+        return dict(row)
+    if doc is None:
         raise HTTPException(status_code=404, detail="Referral not found")
-    return dict(row)
+    return {f: doc.get(f) for f in fields}
