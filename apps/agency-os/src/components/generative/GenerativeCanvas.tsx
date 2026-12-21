@@ -305,12 +305,12 @@ export default function GenerativeCanvas({
           </div>
         </div>
         <span className="rounded-md bg-zinc-800 px-2 py-0.5 font-mono text-[10px] text-zinc-400">
-          GAIA OpenUI · Click any option to morph UI
+          GAIA OpenUI · Select an option to update this view
         </span>
       </div>
 
       {/* Dynamically Generated OpenUI Output */}
-      {surface && (
+      {surface && (surface.dsl?.trim() ? (
         <OpenUIRenderer
           code={surface.dsl}
           isStreaming={generating}
@@ -319,10 +319,19 @@ export default function GenerativeCanvas({
             void saveArtifact(surface.title, code, `Generated: ${surface.intent}`)
           }
         />
-      )}
+      ) : (
+        <div className="mt-3 flex flex-col items-center justify-center gap-1.5 border border-dashed border-[#3e4850] px-4 py-10 text-center">
+          <p className="text-sm font-medium text-zinc-300">
+            {generating ? "Generating live OpenUI surface..." : "No surface returned for this workspace."}
+          </p>
+          <p className="text-xs text-zinc-500">
+            Pick a clinical surface above or click a workflow card to generate one.
+          </p>
+        </div>
+      ))}
 
       {/* Contextual Next-Step Option Cards (Clicking any card generates the next UI!) */}
-      {surface && surface.suggested_options.length > 0 && (
+      {surface && (surface.suggested_options?.length ?? 0) > 0 && (
         <div className="border-t border-zinc-800 pt-3">
           <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
             Click an option to generate next UI step

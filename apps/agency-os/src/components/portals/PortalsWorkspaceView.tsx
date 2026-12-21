@@ -249,7 +249,7 @@ export default function PortalsWorkspaceView() {
                 </div>
                 <div className="space-y-3 p-4">
                   <pre className="max-h-72 overflow-auto border border-[#3e4850] bg-[#0b0e12] p-3.5 font-mono text-[11px] leading-relaxed text-[#bec8d2]">
-                    {portalData ? JSON.stringify(portalData, null, 2) : "Loading client portal..."}
+                    {portalData ? (Object.keys(portalData).length ? JSON.stringify(portalData, null, 2) : "No client portal data yet.") : "Loading client portal..."}
                   </pre>
                   <div className="space-y-2 border border-[#3e4850] bg-[#0b0e12] p-3.5">
                     <div className="flex items-center gap-1.5 font-semibold text-[#4fdbc8]">

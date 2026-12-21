@@ -407,6 +407,14 @@ export default function NpiRegistryView() {
       )}
 
       {/* Search Results */}
+      {searchResults.length === 0 && (
+        <div className="flex flex-col items-center justify-center gap-1.5 border border-dashed border-[#3e4850] px-4 py-10 text-center">
+          <p className="text-xs text-[#bec8d2]">No providers loaded</p>
+          <p className="text-[11px] text-[#88929b]">
+            Run an NPI lookup above to populate verified provider records.
+          </p>
+        </div>
+      )}
       {searchResults.length > 0 && (
         <section className="rounded-none border border-[#3e4850] bg-[#1d2024]">
           <div className="flex items-center justify-between border-b border-[#3e4850] bg-[#191c20] px-4 py-2.5">

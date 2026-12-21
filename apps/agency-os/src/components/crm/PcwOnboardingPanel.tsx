@@ -147,7 +147,7 @@ export default function PcwOnboardingPanel({
             className={`h-full transition-all ${
               packet.completion_pct === 100 ? "bg-emerald-400" : "bg-sky-400"
             }`}
-            style={{ width: `${packet.completion_pct}%` }}
+            style={{ width: `${packet.completion_pct ?? 0}%` }}
           />
         </div>
       </div>
@@ -155,7 +155,7 @@ export default function PcwOnboardingPanel({
       {/* Category Groups */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {categories.map((cat) => {
-          const items = packet.items.filter((i) => i.category === cat);
+          const items = (packet.items ?? []).filter((i) => i.category === cat);
           if (items.length === 0) return null;
           return (
             <div

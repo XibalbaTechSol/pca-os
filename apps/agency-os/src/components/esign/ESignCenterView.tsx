@@ -228,6 +228,13 @@ export default function ESignCenterView({
           </div>
 
           <div className="max-h-[560px] divide-y divide-[#3e4850] overflow-y-auto">
+            {queue.length === 0 && (
+              <div className="flex flex-col items-center gap-1.5 px-4 py-10 text-center">
+                <FileText className="h-5 w-5 text-[#88929b]" />
+                <p className="text-xs text-[#bec8d2]">Nothing in the signature queue</p>
+                <p className="text-[11px] text-[#88929b]">Auto-filled forms awaiting signature will appear here.</p>
+              </div>
+            )}
             {queue.map((doc) => (
               <button
                 key={doc.id}

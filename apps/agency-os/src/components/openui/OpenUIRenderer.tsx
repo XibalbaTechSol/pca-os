@@ -45,7 +45,7 @@ function OpenUIRendererInner({
   showToolbar = true,
 }: OpenUIRendererProps) {
   const normalizedCode = React.useMemo(
-    () => normalizeOpenUICode(code, genericLibrary),
+    () => normalizeOpenUICode(code ?? "", genericLibrary),
     [code],
   );
 

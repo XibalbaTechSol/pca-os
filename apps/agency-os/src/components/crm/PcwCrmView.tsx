@@ -790,6 +790,8 @@ export default function PcwCrmView() {
                             void loadAll();
                           }}
                           className="rounded-none bg-[#272a2f] p-1 text-[#88929b] hover:text-red-400"
+                          aria-label={`Delete contact ${c.name}`}
+                          title={`Delete contact ${c.name}`}
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -814,6 +816,8 @@ export default function PcwCrmView() {
                                 void loadAll();
                               }}
                               className="opacity-70 hover:opacity-100"
+                              aria-label={`Remove label ${l.label}`}
+                              title={`Remove label ${l.label}`}
                             >
                               <X className="h-2.5 w-2.5" />
                             </button>

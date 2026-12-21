@@ -371,7 +371,7 @@ export default function CommandStream({ actionHandlers }: CommandStreamProps) {
             />
             <span>Route via Nurse Rachel harness (fallback: Live OpenUI)</span>
           </label>
-          <span className="text-[#88929b]">Zero external egress · Local Nurse Rachel harness inference</span>
+          <span className="min-w-0 truncate text-[#88929b]" title="Zero external egress · Local Nurse Rachel harness inference">Zero egress · local harness inference</span>
         </div>
       </form>
     </div>
