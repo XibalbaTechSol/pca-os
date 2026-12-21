@@ -17,33 +17,14 @@ import {
   Sparkles,
 } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
+import {
+  api,
+  type FormValidation,
+  type ForwardHealthDashboard,
+  type FormsCatalogItem,
+  type SeWiHospital,
+} from "@/lib/api";
 import { useAgencyStore } from "@/store/agencyStore";
-
-interface CatalogFormItem {
-  id: string;
-  formNumber: string;
-  title: string;
-  authority: string;
-  category: string;
-  pages: number;
-  fieldsCount: number;
-  isFillable: boolean;
-  revisionDate: string;
-  sha256Seal?: string;
-  description?: string;
-  featured?: boolean;
-}
-
-interface HospitalItem {
-  id: string;
-  name: string;
-  system: string;
-  county: string;
-  address: string;
-  him_department: string;
-  fax: string;
-  phone: string;
-}
 
 interface CapturedSig {
   signer_name: string;
@@ -53,78 +34,40 @@ interface CapturedSig {
   signed_at: string;
 }
 
-interface ForwardHealthDashboard {
-  transport: {
-    service: string;
-    eligibility_endpoint: string;
-    claims_endpoint: string;
-    configured: boolean;
-    mode: string;
-    payer_id: string;
-  };
-  client_eligibility: Array<{
-    client_id: string;
-    client_name: string;
-    medicaid_id: string;
-    dob: string;
-    payer_id: string;
-    payer_name: string;
-    program: string;
-    eligibility_status: string;
-    is_active: boolean;
-    t1019_covered: boolean;
-    f2f_date: string;
-    f2f_status: string;
-    assigned_rn: string;
-    last_checked?: string;
-  }>;
-  submitted_prior_auths: Array<{
-    pa_number: string;
-    client_id: string;
-    client_name: string;
-    medicaid_id: string;
-    payer_name: string;
-    process_type: string;
-    hcpcs: string;
-    weekly_hours: number;
-    weekly_units: number;
-    effective_date: string;
-    stage: string;
-    status: string;
-    attached_forms: string[];
-    forms_count: number;
-    parf_pdf_url: string;
-    cms485_pdf_url: string;
-  }>;
-}
-
 type ModuleTab = "catalog" | "studio" | "hospitals_packets" | "forwardhealth";
+
+function errorMessage(err: unknown): string {
+  return err instanceof Error ? err.message : String(err);
+}
 
 export default function FormsModuleView() {
   const { dashboard, loadDashboard, pushToast } = useAgencyStore();
   const [activeTab, setActiveTab] = useState<ModuleTab>("catalog");
 
   // Catalog state
-  const [catalog, setCatalog] = useState<CatalogFormItem[]>([]);
+  const [catalog, setCatalog] = useState<FormsCatalogItem[]>([]);
   const [categories, setCategories] = useState<Record<string, number>>({});
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [loadingCatalog, setLoadingCatalog] = useState<boolean>(false);
+  const [catalogError, setCatalogError] = useState<string | null>(null);
 
   // SE WI Hospitals + ForwardHealth state
-  const [hospitals, setHospitals] = useState<HospitalItem[]>([]);
+  const [hospitals, setHospitals] = useState<SeWiHospital[]>([]);
+  const [hospitalsError, setHospitalsError] = useState<string | null>(null);
   const [fhData, setFhData] = useState<ForwardHealthDashboard | null>(null);
+  const [fhError, setFhError] = useState<string | null>(null);
   const [verifyingClientId, setVerifyingClientId] = useState<string | null>(null);
 
   // Interactive Autofill & E-Sign Studio state
   const clients = dashboard?.new_clients ?? [];
   const staff = dashboard?.staff ?? [];
-  const [selectedClientId, setSelectedClientId] = useState<string>("c-arthur");
-  const [selectedFormId, setSelectedFormId] = useState<string>("CMS-485");
-  const [selectedHospitalId, setSelectedHospitalId] = useState<string>("froedtert-mke");
-  const [selectedWorkerName, setSelectedWorkerName] = useState<string>("Dana Whitfield");
+  const [selectedClientId, setSelectedClientId] = useState<string>("");
+  const [selectedFormId, setSelectedFormId] = useState<string>("");
+  const [selectedHospitalId, setSelectedHospitalId] = useState<string>("");
+  const [selectedWorkerName, setSelectedWorkerName] = useState<string>("");
   const [studioFields, setStudioFields] = useState<Record<string, string>>({});
-  const [validation, setValidation] = useState<Record<string, any> | null>(null);
+  const [validation, setValidation] = useState<FormValidation | null>(null);
   const [loadingPreview, setLoadingPreview] = useState<boolean>(false);
   const [renderingPdf, setRenderingPdf] = useState<boolean>(false);
   const [pdfBlobUrl, setPdfBlobUrl] = useState<string | null>(null);
@@ -136,47 +79,50 @@ export default function FormsModuleView() {
   const [isDrawing, setIsDrawing] = useState<boolean>(false);
   const [hasDrawn, setHasDrawn] = useState<boolean>(false);
   const [signerRole, setSignerRole] = useState<string>("supervising_rn");
-  const [signerName, setSignerName] = useState<string>("Patricia Nolan, RN, BSN");
-  const [signerId, setSignerId] = useState<string>("WI-RN-184920-30");
+  const [signerName, setSignerName] = useState<string>("");
+  const [signerId, setSignerId] = useState<string>("");
   const [capturedSigs, setCapturedSigs] = useState<CapturedSig[]>([]);
   const [magicLinkUrl, setMagicLinkUrl] = useState<string | null>(null);
 
   const fetchCatalog = async () => {
     setLoadingCatalog(true);
+    setCatalogError(null);
     try {
-      const res = await fetch("/api/forms/catalog");
-      if (res.ok) {
-        const data = await res.json();
-        setCatalog(data.catalog || []);
-        setCategories(data.categories || {});
-      }
+      const data = await api.formsCatalog();
+      const items = data.catalog ?? [];
+      setCatalog(items);
+      setCategories(data.categories ?? {});
+      setSelectedFormId((prev) => prev || items[0]?.formNumber || "");
     } catch (err) {
-      pushToast(`Failed to load forms catalog: ${String(err)}`, "error");
+      setCatalog([]);
+      setCategories({});
+      setCatalogError(errorMessage(err));
+      pushToast(`Failed to load forms catalog: ${errorMessage(err)}`, "error");
     } finally {
       setLoadingCatalog(false);
     }
   };
 
   const fetchHospitals = async () => {
+    setHospitalsError(null);
     try {
-      const res = await fetch("/api/forms/se-wi-hospitals");
-      if (res.ok) {
-        const data = await res.json();
-        setHospitals(data.hospitals || []);
-      }
-    } catch {
-      // ignore
+      const data = await api.seWiHospitals();
+      const items = data.hospitals ?? [];
+      setHospitals(items);
+      setSelectedHospitalId((prev) => prev || items[0]?.id || "");
+    } catch (err) {
+      setHospitals([]);
+      setHospitalsError(errorMessage(err));
     }
   };
 
   const fetchForwardHealth = async () => {
+    setFhError(null);
     try {
-      const res = await fetch("/api/forms/forwardhealth/dashboard");
-      if (res.ok) {
-        setFhData(await res.json());
-      }
-    } catch {
-      // ignore
+      setFhData(await api.forwardHealthDashboard());
+    } catch (err) {
+      setFhData(null);
+      setFhError(errorMessage(err));
     }
   };
 
@@ -192,29 +138,49 @@ export default function FormsModuleView() {
     }
   }, [clients, selectedClientId]);
 
+  useEffect(() => {
+    const names = staff.map((st: any) => String(st.name || "")).filter(Boolean);
+    if (names.length > 0 && !names.includes(selectedWorkerName)) {
+      setSelectedWorkerName(names[0]);
+    }
+  }, [staff, selectedWorkerName]);
+
   const hydrateStudio = async (
     formId = selectedFormId,
     cId = selectedClientId,
     hospId = selectedHospitalId,
     wName = selectedWorkerName,
   ) => {
+    if (!formId || !cId) {
+      pushToast("Select an official form and a client before auto-filling.", "error");
+      return;
+    }
     setLoadingPreview(true);
     try {
-      const qs = new URLSearchParams({ client_id: cId });
-      if ((formId === "F-82009" || formId === "HERITAGE-CLIENT-PACKET") && hospId) qs.set("hospital_id", hospId);
-      if ((formId === "PFMS-IRIS-PHW" || formId === "HERITAGE-PCW-PACKET") && wName) qs.set("worker_name", wName);
-      const res = await fetch(`/api/forms/autofill-preview/${encodeURIComponent(formId)}?${qs.toString()}`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
+      const data = await api.autofillPreview(formId, {
+        clientId: cId,
+        hospitalId: (formId === "F-82009" || formId === "HERITAGE-CLIENT-PACKET") ? hospId || undefined : undefined,
+        workerName: (formId === "PFMS-IRIS-PHW" || formId === "HERITAGE-PCW-PACKET") ? wName || undefined : undefined,
+      });
       const nextFields: Record<string, string> = {};
       Object.entries(data.fields || {}).forEach(([k, v]) => {
         nextFields[k] = v == null ? "" : String(v);
       });
       setStudioFields(nextFields);
-      setValidation(data.validation || null);
-      pushToast(`Auto-filled ${formId} (${data.fields_populated_count ?? Object.keys(nextFields).length} fields) from EHR`, "success");
+      setValidation(data.validation ?? null);
+      setPdfSeal("");
+      setPdfBlobUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return null;
+      });
+      pushToast(
+        `Auto-filled ${data.form_id} (${data.fields_populated_count} fields) for ${data.client_name} from EHR`,
+        "success",
+      );
     } catch (err) {
-      pushToast(`Autofill preview error: ${String(err)}`, "error");
+      setStudioFields({});
+      setValidation(null);
+      pushToast(`Autofill preview error: ${errorMessage(err)}`, "error");
     } finally {
       setLoadingPreview(false);
     }
@@ -230,146 +196,149 @@ export default function FormsModuleView() {
   };
 
   const renderLivePdf = async (download = false) => {
+    if (!selectedFormId || !selectedClientId) {
+      pushToast("Select an official form and a client before rendering a PDF.", "error");
+      return;
+    }
     setRenderingPdf(true);
     try {
-      const res = await fetch("/api/forms/render-live", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          form_id: selectedFormId,
-          client_id: selectedClientId,
-          hospital_id: selectedFormId === "F-82009" || selectedFormId === "HERITAGE-CLIENT-PACKET" ? selectedHospitalId : undefined,
-          worker_name: selectedFormId === "PFMS-IRIS-PHW" || selectedFormId === "HERITAGE-PCW-PACKET" ? selectedWorkerName : undefined,
-          field_overrides: studioFields,
-          signatures: capturedSigs,
-          append_audit_certificate: capturedSigs.length > 0,
-        }),
+      const result = await api.renderLiveFormPdf({
+        form_id: selectedFormId,
+        client_id: selectedClientId,
+        hospital_id: (selectedFormId === "F-82009" || selectedFormId === "HERITAGE-CLIENT-PACKET") ? selectedHospitalId || undefined : undefined,
+        worker_name: (selectedFormId === "PFMS-IRIS-PHW" || selectedFormId === "HERITAGE-PCW-PACKET") ? selectedWorkerName || undefined : undefined,
+        field_overrides: studioFields,
+        signatures: capturedSigs,
+        append_audit_certificate: capturedSigs.length > 0,
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const seal = res.headers.get("X-SHA256-Seal") || "";
-      setPdfSeal(seal);
-      const blob = await res.blob();
-      if (pdfBlobUrl) URL.revokeObjectURL(pdfBlobUrl);
-      const url = URL.createObjectURL(blob);
-      setPdfBlobUrl(url);
+      setPdfSeal(result.seal);
+      setPdfBlobUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return URL.createObjectURL(result.blob);
+      });
       if (download) {
+        const url = URL.createObjectURL(result.blob);
         const a = document.createElement("a");
         a.href = url;
         a.download = `${selectedFormId}_${selectedClientId}_Filled_Sealed.pdf`;
         document.body.appendChild(a);
         a.click();
         a.remove();
-        pushToast(`Downloaded ${selectedFormId} PDF (${seal || "verified"})`, "success");
+        URL.revokeObjectURL(url);
+        pushToast(`Downloaded ${selectedFormId} PDF (${result.seal || "unsealed"})`, "success");
       }
     } catch (err) {
-      pushToast(`PDF render failed: ${String(err)}`, "error");
+      pushToast(`PDF render failed: ${errorMessage(err)}`, "error");
     } finally {
       setRenderingPdf(false);
     }
   };
 
   const saveAndSignToVault = async () => {
+    if (!selectedFormId || !selectedClientId) {
+      pushToast("Select an official form and a client before signing.", "error");
+      return;
+    }
+    if (capturedSigs.length === 0) {
+      pushToast("Add at least one signature to the chain before signing.", "error");
+      return;
+    }
     try {
-      const autoRes = await fetch("/api/forms/autofill", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          form_id: selectedFormId,
-          client_id: selectedClientId,
-          hospital_id: selectedFormId === "F-82009" || selectedFormId === "HERITAGE-CLIENT-PACKET" ? selectedHospitalId : undefined,
-          worker_name: selectedFormId === "PFMS-IRIS-PHW" || selectedFormId === "HERITAGE-PCW-PACKET" ? selectedWorkerName : undefined,
-          custom_overrides: studioFields,
-        }),
+      const autoData = await api.autofillFormRecord({
+        form_id: selectedFormId,
+        client_id: selectedClientId,
+        hospital_id: (selectedFormId === "F-82009" || selectedFormId === "HERITAGE-CLIENT-PACKET") ? selectedHospitalId || undefined : undefined,
+        worker_name: (selectedFormId === "PFMS-IRIS-PHW" || selectedFormId === "HERITAGE-PCW-PACKET") ? selectedWorkerName || undefined : undefined,
+        custom_overrides: studioFields,
       });
-      if (!autoRes.ok) throw new Error(`Autofill HTTP ${autoRes.status}`);
-      const autoData = await autoRes.json();
 
-      const sigsToSubmit =
-        capturedSigs.length > 0
-          ? capturedSigs
-          : [
-              {
-                signer_name: signerName,
-                signer_role: signerRole,
-                signer_identifier: signerId,
-                signature_data: canvasRef.current?.toDataURL("image/png") || `/s/ ${signerName}`,
-                signed_at: new Date().toISOString(),
-              },
-            ];
-
-      let lastRes: any = null;
-      for (const s of sigsToSubmit) {
-        const signRes = await fetch(`/api/forms/${encodeURIComponent(autoData.form_id)}/sign`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
+      let lastRes = null;
+      const failures: string[] = [];
+      for (const s of capturedSigs) {
+        try {
+          lastRes = await api.signFormRecord(autoData.form_id, {
             signer_name: s.signer_name,
             signer_role: s.signer_role,
             signer_identifier: s.signer_identifier,
             signature_data: s.signature_data,
             append_audit_certificate: true,
             archive_to_vault: true,
-          }),
-        });
-        if (signRes.ok) lastRes = await signRes.json();
+          });
+        } catch (err) {
+          failures.push(`${s.signer_role}: ${errorMessage(err)}`);
+        }
       }
-      if (lastRes?.sha256_seal) setPdfSeal(lastRes.sha256_seal);
+      if (!lastRes) {
+        throw new Error(failures.join("; ") || "No signature was accepted by the server.");
+      }
+      setPdfSeal(lastRes.sha256_seal);
       pushToast(
-        `Signed & archived ${selectedFormId} to Client EHR Vault (${lastRes?.status ?? "SEALED"})`,
-        "success",
+        `Signed & archived ${selectedFormId} to Client EHR Vault (${lastRes.status}, seal ${lastRes.sha256_seal})${
+          failures.length ? ` · ${failures.length} signature(s) failed` : ""
+        }`,
+        failures.length ? "info" : "success",
       );
       void loadDashboard();
       void fetchForwardHealth();
     } catch (err) {
-      pushToast(`Vault sign failed: ${String(err)}`, "error");
+      pushToast(`Vault sign failed: ${errorMessage(err)}`, "error");
     }
   };
 
   const dispatchMagicLink = async () => {
+    if (!selectedFormId || !selectedClientId) {
+      pushToast("Select an official form and a client before dispatching e-sign.", "error");
+      return;
+    }
+    const recipientName = signerName.trim();
+    if (!recipientName) {
+      pushToast("Enter the recipient's name before dispatching a magic link.", "error");
+      return;
+    }
     try {
-      const autoRes = await fetch("/api/forms/autofill", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          form_id: selectedFormId,
-          client_id: selectedClientId,
-          hospital_id: selectedFormId === "F-82009" ? selectedHospitalId : undefined,
-          custom_overrides: studioFields,
-        }),
+      const autoData = await api.autofillFormRecord({
+        form_id: selectedFormId,
+        client_id: selectedClientId,
+        hospital_id: selectedFormId === "F-82009" ? selectedHospitalId || undefined : undefined,
+        custom_overrides: studioFields,
       });
-      if (!autoRes.ok) throw new Error(`HTTP ${autoRes.status}`);
-      const autoData = await autoRes.json();
-      const dispRes = await fetch(`/api/forms/${encodeURIComponent(autoData.form_id)}/dispatch-signature`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          recipient_name: signerRole === "attending_physician" ? signerName : "Dr. Robert Chen, MD",
-          recipient_role: signerRole === "client_or_guardian" ? "Client" : "Physician",
-          physician_npi: studioFields["17_physician_npi"] || "1093847211",
-        }),
+      const dispData = await api.dispatchFormSignature(autoData.form_id, {
+        recipient_name: recipientName,
+        recipient_role:
+          signerRole === "client_or_guardian"
+            ? "Client"
+            : signerRole === "attending_physician"
+              ? "Physician"
+              : signerRole === "caregiver"
+                ? "Caregiver"
+                : "RN",
+        physician_npi: studioFields["17_physician_npi"]?.trim() || undefined,
       });
-      if (!dispRes.ok) throw new Error(`Dispatch HTTP ${dispRes.status}`);
-      const dispData = await dispRes.json();
-      setMagicLinkUrl(`${window.location.origin}${dispData.magic_url}`);
+      setMagicLinkUrl(
+        dispData.magic_url.startsWith("http")
+          ? dispData.magic_url
+          : `${window.location.origin}${dispData.magic_url}`,
+      );
       pushToast(`Magic-Link E-Sign dispatched for ${selectedFormId}`, "success");
       void loadDashboard();
     } catch (err) {
-      pushToast(`Magic-Link dispatch failed: ${String(err)}`, "error");
+      pushToast(`Magic-Link dispatch failed: ${errorMessage(err)}`, "error");
     }
   };
 
   const runBatchBundle = async (bundle: "prior_auth" | "iris_packet") => {
+    if (!selectedClientId) {
+      pushToast("Select a client before generating a packet.", "error");
+      return;
+    }
     setBatchGenerating(true);
     try {
-      const qs = new URLSearchParams({
-        client_id: selectedClientId,
+      const data = await api.batchGenerateForms({
+        clientId: selectedClientId,
         bundle,
-        hospital_id: selectedHospitalId,
-        worker_name: selectedWorkerName,
+        hospitalId: selectedHospitalId || undefined,
+        workerName: selectedWorkerName || undefined,
       });
-      const res = await fetch(`/api/forms/batch-generate?${qs.toString()}`, { method: "POST" });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
       pushToast(
         `Generated ${data.forms_generated_count} official forms (${bundle.replace("_", " ").toUpperCase()}) for ${selectedClientId}`,
         "success",
@@ -377,7 +346,7 @@ export default function FormsModuleView() {
       void loadDashboard();
       void fetchForwardHealth();
     } catch (err) {
-      pushToast(`Batch generate failed: ${String(err)}`, "error");
+      pushToast(`Batch generate failed: ${errorMessage(err)}`, "error");
     } finally {
       setBatchGenerating(false);
     }
@@ -386,15 +355,11 @@ export default function FormsModuleView() {
   const verifyEligibility = async (cid: string) => {
     setVerifyingClientId(cid);
     try {
-      const res = await fetch(`/api/forms/forwardhealth/verify-eligibility/${encodeURIComponent(cid)}`, {
-        method: "POST",
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
+      const data = await api.verifyForwardHealthEligibility(cid);
       pushToast(`270/271 Verified for ${data.client_name}: ${data.eligibility_status}`, "success");
       await fetchForwardHealth();
     } catch (err) {
-      pushToast(`Eligibility check failed: ${String(err)}`, "error");
+      pushToast(`Eligibility check failed: ${errorMessage(err)}`, "error");
     } finally {
       setVerifyingClientId(null);
     }
@@ -430,6 +395,7 @@ export default function FormsModuleView() {
   const stopDraw = () => setIsDrawing(false);
 
   const adoptTypedSig = () => {
+    if (!signerName.trim()) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -449,17 +415,18 @@ export default function FormsModuleView() {
   };
 
   const addSignatureToChain = () => {
-    const sigData = canvasRef.current ? canvasRef.current.toDataURL("image/png") : `/s/ ${signerName}`;
+    if (!hasDrawn || !signerName.trim()) return;
+    const sigData = canvasRef.current ? canvasRef.current.toDataURL("image/png") : "";
     const rec: CapturedSig = {
-      signer_name: signerName,
+      signer_name: signerName.trim(),
       signer_role: signerRole,
-      signer_identifier: signerId,
+      signer_identifier: signerId.trim(),
       signature_data: sigData,
       signed_at: new Date().toISOString(),
     };
     setCapturedSigs((prev) => [...prev.filter((x) => x.signer_role !== signerRole), rec]);
     clearCanvas();
-    pushToast(`Added ${signerRole.replace("_", " ")} signature (/s/ ${signerName})`, "success");
+    pushToast(`Added ${signerRole.replace("_", " ")} signature (/s/ ${rec.signer_name})`, "success");
   };
 
   const filteredCatalog = catalog.filter((f) => {
@@ -475,6 +442,11 @@ export default function FormsModuleView() {
 
   const totalFieldsAll = catalog.reduce((acc, f) => acc + (f.fieldsCount || 0), 0);
 
+  const packetMeta = (formNumber: string) => {
+    const form = catalog.find((f) => f.formNumber === formNumber);
+    return form ? `${form.pages} Pages · ${form.fieldsCount} Fields` : "";
+  };
+
   return (
     <div className="mx-auto max-w-[1480px] space-y-5 p-5 lg:p-6">
       {/* Sub-header strip */}
@@ -483,7 +455,7 @@ export default function FormsModuleView() {
           <FileText className="h-3.5 w-3.5" />
           <span>Wisconsin ForwardHealth · CMS-485 · SE WI Hospital ROIs · PFMS IRIS Packet</span>
         </div>
-        <span className="font-mono text-[11px] tabular-nums text-[#88929b]">NODE: WI-PCA-44910 · X12 270/271</span>
+        <span className="font-mono text-[11px] tabular-nums text-[#88929b]">X12 270/271 · Payer WIMCD</span>
       </div>
 
       {/* Header */}
@@ -531,8 +503,8 @@ export default function FormsModuleView() {
       <section aria-label="Forms indicators" className="grid grid-cols-1 border border-[#3e4850] bg-[#1d2024] sm:grid-cols-2 xl:grid-cols-4">
         {[
           { label: "Statutory Catalog", value: `${catalog.length} Official Forms`, hint: "WI DHS / CMS", tone: "text-[#e1e2e8]" },
-          { label: "Schema Coverage", value: `${totalFieldsAll.toLocaleString()} Fields`, hint: "ACROFORM VERIFIED", tone: "text-[#e1e2e8]" },
-          { label: "Hospital ROIs", value: `${hospitals.length} SE WI`, hint: "F-82009 READY", tone: "text-[#4fdbc8]" },
+          { label: "Schema Coverage", value: `${totalFieldsAll.toLocaleString()} Fields`, hint: "FROM CATALOG", tone: "text-[#e1e2e8]" },
+          { label: "Hospital ROIs", value: `${hospitals.length} SE WI`, hint: "F-82009 ROI", tone: "text-[#4fdbc8]" },
           {
             label: "Active Packet Target",
             value: clients.find((c) => c.id === selectedClientId)?.name ?? "No client",
@@ -614,12 +586,25 @@ export default function FormsModuleView() {
             <div className="rounded-none bg-[#272a2f] p-8 text-center text-xs text-[#bec8d2]">
               Loading ForwardHealth AcroForm catalog...
             </div>
+          ) : catalogError ? (
+            <div className="flex flex-col items-center justify-center gap-2 border border-[#e3c27e]/40 bg-[#e3c27e]/5 px-4 py-10 text-center">
+              <p className="text-xs font-semibold text-[#e3c27e]">Forms catalog unavailable</p>
+              <p className="max-w-xl break-words font-mono text-[11px] text-[#bec8d2]">{catalogError}</p>
+              <button
+                type="button"
+                onClick={() => void fetchCatalog()}
+                className="mt-1 inline-flex items-center gap-1.5 rounded-none border border-[#3e4850] bg-[#1d2024] px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-[#bec8d2] hover:bg-[#272a2f] hover:text-[#e1e2e8]"
+              >
+                <RefreshCw className="h-3.5 w-3.5" />
+                Retry catalog
+              </button>
+            </div>
           ) : filteredCatalog.length === 0 ? (
             <div className="flex flex-col items-center justify-center gap-1.5 border border-dashed border-[#3e4850] px-4 py-10 text-center">
               <p className="text-xs text-[#bec8d2]">No forms match this filter</p>
               <p className="text-[11px] text-[#88929b]">
                 {catalog.length === 0
-                  ? "The ForwardHealth form catalog has not been synced yet."
+                  ? "The forms catalog returned no forms."
                   : "Try a different category or clear the search."}
               </p>
             </div>
@@ -709,11 +694,15 @@ export default function FormsModuleView() {
                 onChange={(e) => setSelectedClientId(e.target.value)}
                 className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-[#e1e2e8] outline-none focus:border-[#7bd0ff]"
               >
-                {clients.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name} (MID {c.medicaid_id})
-                  </option>
-                ))}
+                {clients.length === 0 ? (
+                  <option value="">No clients available</option>
+                ) : (
+                  clients.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name} (MID {c.medicaid_id})
+                    </option>
+                  ))
+                )}
               </select>
             </div>
             <div className="min-w-[260px] flex-1">
@@ -723,11 +712,15 @@ export default function FormsModuleView() {
                 onChange={(e) => setSelectedFormId(e.target.value)}
                 className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-[#e1e2e8] outline-none focus:border-[#7bd0ff]"
               >
-                {catalog.map((f) => (
-                  <option key={f.id} value={f.formNumber}>
-                    {f.formNumber} — {f.title} ({f.fieldsCount} fields)
-                  </option>
-                ))}
+                {catalog.length === 0 ? (
+                  <option value="">No forms available</option>
+                ) : (
+                  catalog.map((f) => (
+                    <option key={f.id} value={f.formNumber}>
+                      {f.formNumber} — {f.title} ({f.fieldsCount} fields)
+                    </option>
+                  ))
+                )}
               </select>
             </div>
             {selectedFormId === "F-82009" && (
@@ -738,11 +731,15 @@ export default function FormsModuleView() {
                   onChange={(e) => setSelectedHospitalId(e.target.value)}
                   className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-[#e1e2e8] outline-none focus:border-[#7bd0ff]"
                 >
-                  {hospitals.map((h) => (
-                    <option key={h.id} value={h.id}>
-                      {h.name} ({h.county})
-                    </option>
-                  ))}
+                  {hospitals.length === 0 ? (
+                    <option value="">No hospitals available</option>
+                  ) : (
+                    hospitals.map((h) => (
+                      <option key={h.id} value={h.id}>
+                        {h.name} ({h.county})
+                      </option>
+                    ))
+                  )}
                 </select>
               </div>
             )}
@@ -754,24 +751,21 @@ export default function FormsModuleView() {
                   onChange={(e) => setSelectedWorkerName(e.target.value)}
                   className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-[#e1e2e8] outline-none focus:border-[#7bd0ff]"
                 >
-                  {staff.length > 0 ? (
+                  {staff.length === 0 ? (
+                    <option value="">No staff available</option>
+                  ) : (
                     staff.map((st: any) => (
                       <option key={st.id || st.name} value={st.name}>
                         {st.name}
                       </option>
                     ))
-                  ) : (
-                    <>
-                      <option value="Dana Whitfield">Dana Whitfield</option>
-                      <option value="Leon Portis">Leon Portis</option>
-                    </>
                   )}
                 </select>
               </div>
             )}
             <button
               type="button"
-              disabled={loadingPreview}
+              disabled={loadingPreview || !selectedClientId || !selectedFormId}
               onClick={() => void hydrateStudio()}
               className="inline-flex items-center gap-1.5 rounded-none bg-[#7bd0ff] px-4 py-2 font-semibold text-[#00354a] hover:bg-[#a7e0ff] disabled:opacity-50"
             >
@@ -787,7 +781,7 @@ export default function FormsModuleView() {
                 <CheckCircle2 className="h-4 w-4" />
                 <span>
                   CMS-485 Clinical Completeness: <strong>{validation.completeness_pct}%</strong> ·{" "}
-                  Cert Window: <strong>{validation.cert_period_days ?? 60} days</strong> ·{" "}
+                  Cert Window: <strong>{validation.cert_period_days != null ? `${validation.cert_period_days} days` : "n/a"}</strong> ·{" "}
                   Physician NPI: <strong>{validation.physician_npi_valid ? "Valid 10-Digit" : "Invalid"}</strong>
                 </span>
               </div>
@@ -864,19 +858,19 @@ export default function FormsModuleView() {
                     onChange={(e) => {
                       const r = e.target.value;
                       setSignerRole(r);
+                      const c = clients.find((x) => x.id === selectedClientId);
                       if (r === "attending_physician") {
-                        setSignerName("Dr. Robert Chen, MD");
-                        setSignerId(studioFields["17_physician_npi"] || "1093847211");
+                        setSignerName("");
+                        setSignerId(studioFields["17_physician_npi"] || "");
                       } else if (r === "caregiver") {
                         setSignerName(selectedWorkerName);
-                        setSignerId("WI-PCW-8812");
+                        setSignerId("");
                       } else if (r === "client_or_guardian") {
-                        const c = clients.find((x) => x.id === selectedClientId);
-                        setSignerName(c?.name || "Member");
-                        setSignerId(`MID-${c?.medicaid_id || ""}`);
+                        setSignerName(c?.name || "");
+                        setSignerId(c?.medicaid_id ? `MID-${c.medicaid_id}` : "");
                       } else {
-                        setSignerName("Patricia Nolan, RN, BSN");
-                        setSignerId("WI-RN-184920-30");
+                        setSignerName("");
+                        setSignerId("");
                       }
                     }}
                     className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-2.5 py-1.5 text-[#e1e2e8]"
@@ -919,7 +913,8 @@ export default function FormsModuleView() {
                   <button
                     type="button"
                     onClick={adoptTypedSig}
-                    className="rounded-none bg-[#272a2f] px-3 py-1.5 font-medium text-[#e1e2e8] hover:bg-[#32353a]"
+                    disabled={!signerName.trim()}
+                    className="rounded-none bg-[#272a2f] px-3 py-1.5 font-medium text-[#e1e2e8] hover:bg-[#32353a] disabled:opacity-40"
                   >
                     Adopt /s/ Signature
                   </button>
@@ -932,7 +927,7 @@ export default function FormsModuleView() {
                   </button>
                   <button
                     type="button"
-                    disabled={!hasDrawn}
+                    disabled={!hasDrawn || !signerName.trim()}
                     onClick={addSignatureToChain}
                     className="rounded-none bg-[#4fdbc8] px-3 py-1.5 font-semibold text-[#00354a] hover:bg-[#8be9dc] disabled:opacity-40"
                   >
@@ -944,7 +939,8 @@ export default function FormsModuleView() {
                   <div className="mt-2.5 space-y-1 rounded-none bg-[#4fdbc8]/10 p-2 font-mono text-[11px] text-[#4fdbc8]">
                     {capturedSigs.map((s) => (
                       <div key={s.signer_role}>
-                        ✓ /s/ {s.signer_name} ({s.signer_role.toUpperCase()}) · {s.signer_identifier}
+                        ✓ /s/ {s.signer_name} ({s.signer_role.toUpperCase()})
+                        {s.signer_identifier ? ` · ${s.signer_identifier}` : ""}
                       </div>
                     ))}
                   </div>
@@ -953,24 +949,27 @@ export default function FormsModuleView() {
                 <div className="mt-3 flex flex-wrap gap-2 border-t border-[#3e4850] pt-3">
                   <button
                     type="button"
+                    disabled={capturedSigs.length === 0 || !selectedFormId || !selectedClientId}
                     onClick={() => void saveAndSignToVault()}
-                    className="inline-flex items-center gap-1.5 rounded-none bg-[#4fdbc8] px-3.5 py-2 font-semibold text-[#00354a] hover:bg-[#8be9dc]"
+                    className="inline-flex items-center gap-1.5 rounded-none bg-[#4fdbc8] px-3.5 py-2 font-semibold text-[#00354a] hover:bg-[#8be9dc] disabled:opacity-40"
                   >
                     <Lock className="h-3.5 w-3.5" />
                     Sign, Seal &amp; Archive to Vault
                   </button>
                   <button
                     type="button"
+                    disabled={!signerName.trim() || !selectedFormId || !selectedClientId}
                     onClick={() => void dispatchMagicLink()}
-                    className="inline-flex items-center gap-1.5 rounded-none bg-[#7bd0ff]/10 px-3.5 py-2 font-semibold text-[#7bd0ff] ring-1 ring-[#7bd0ff]/40 hover:bg-[#7bd0ff]/10"
+                    className="inline-flex items-center gap-1.5 rounded-none bg-[#7bd0ff]/10 px-3.5 py-2 font-semibold text-[#7bd0ff] ring-1 ring-[#7bd0ff]/40 hover:bg-[#7bd0ff]/10 disabled:opacity-40"
                   >
                     <Send className="h-3.5 w-3.5" />
                     Send Magic-Link E-Sign
                   </button>
                   <button
                     type="button"
+                    disabled={!selectedFormId || !selectedClientId}
                     onClick={() => void renderLivePdf(true)}
-                    className="inline-flex items-center gap-1.5 rounded-none bg-[#7bd0ff] px-3.5 py-2 font-semibold text-[#00354a] hover:bg-[#a7e0ff]"
+                    className="inline-flex items-center gap-1.5 rounded-none bg-[#7bd0ff] px-3.5 py-2 font-semibold text-[#00354a] hover:bg-[#a7e0ff] disabled:opacity-40"
                   >
                     <Download className="h-3.5 w-3.5" />
                     Download Filled PDF
@@ -997,14 +996,20 @@ export default function FormsModuleView() {
                   </span>
                 )}
               </div>
-              <iframe
-                title="Live Filled PDF Preview"
-                src={
-                  pdfBlobUrl ??
-                  `/api/forms/render-live?form_id=${encodeURIComponent(selectedFormId)}&client_id=${encodeURIComponent(selectedClientId)}${selectedFormId === "F-82009" ? `&hospital_id=${encodeURIComponent(selectedHospitalId)}` : ""}`
-                }
-                className="min-h-[680px] w-full flex-1 rounded-none border border-[#3e4850] bg-[#e1e2e8]"
-              />
+              {selectedFormId && selectedClientId ? (
+                <iframe
+                  title="Live Filled PDF Preview"
+                  src={
+                    pdfBlobUrl ??
+                    `/api/forms/render-live?form_id=${encodeURIComponent(selectedFormId)}&client_id=${encodeURIComponent(selectedClientId)}${selectedFormId === "F-82009" ? `&hospital_id=${encodeURIComponent(selectedHospitalId)}` : ""}`
+                  }
+                  className="min-h-[680px] w-full flex-1 rounded-none border border-[#3e4850] bg-[#e1e2e8]"
+                />
+              ) : (
+                <div className="flex min-h-[680px] flex-1 items-center justify-center border border-dashed border-[#3e4850] text-center text-[11px] text-[#88929b]">
+                  Select a form and client to render an official PDF preview.
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -1052,7 +1057,8 @@ export default function FormsModuleView() {
               <div className="flex items-center gap-2 text-[#4fdbc8]">
                 <Layers className="h-5 w-5" />
                 <h2 className="font-headline text-sm font-semibold tracking-tight text-[#e1e2e8]">
-                  PFMS IRIS Participant-Hired Worker Packet (33 Pages · 364 Fields)
+                  PFMS IRIS Participant-Hired Worker Packet
+                  {packetMeta("PFMS-IRIS-PHW") ? ` (${packetMeta("PFMS-IRIS-PHW")})` : ""}
                 </h2>
               </div>
               <p className="mt-1 text-xs text-[#bec8d2]">
@@ -1073,7 +1079,7 @@ export default function FormsModuleView() {
                   className="inline-flex items-center gap-1 rounded-none bg-[#272a2f] px-3.5 py-2 text-xs font-medium text-[#e1e2e8] hover:bg-[#32353a]"
                 >
                   <Download className="h-3.5 w-3.5" />
-                  Download Filled 33p PDF
+                  Download Filled PDF
                 </a>
               </div>
             </div>
@@ -1082,7 +1088,8 @@ export default function FormsModuleView() {
               <div className="flex items-center gap-2 text-[#7bd0ff]">
                 <FileText className="h-5 w-5" />
                 <h2 className="font-headline text-sm font-semibold tracking-tight text-[#e1e2e8]">
-                  Heritage Fillable Client Intake Packet (4 Pages · 56 Fields)
+                  Heritage Fillable Client Intake Packet
+                  {packetMeta("HERITAGE-CLIENT-PACKET") ? ` (${packetMeta("HERITAGE-CLIENT-PACKET")})` : ""}
                 </h2>
               </div>
               <p className="mt-1 text-xs text-[#bec8d2]">
@@ -1120,7 +1127,8 @@ export default function FormsModuleView() {
               <div className="flex items-center gap-2 text-[#7bd0ff]">
                 <FileText className="h-5 w-5" />
                 <h2 className="font-headline text-sm font-semibold tracking-tight text-[#e1e2e8]">
-                  Heritage Fillable PCW Onboarding Packet (4 Pages · 48 Fields)
+                  Heritage Fillable PCW Onboarding Packet
+                  {packetMeta("HERITAGE-PCW-PACKET") ? ` (${packetMeta("HERITAGE-PCW-PACKET")})` : ""}
                 </h2>
               </div>
               <p className="mt-1 text-xs text-[#bec8d2]">
@@ -1171,13 +1179,30 @@ export default function FormsModuleView() {
                 onChange={(e) => setSelectedClientId(e.target.value)}
                 className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-1.5 text-xs text-[#e1e2e8]"
               >
-                {clients.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    Client: {c.name}
-                  </option>
-                ))}
+                {clients.length === 0 ? (
+                  <option value="">No clients available</option>
+                ) : (
+                  clients.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      Client: {c.name}
+                    </option>
+                  ))
+                )}
               </select>
             </div>
+            {hospitalsError ? (
+              <div className="border border-[#e3c27e]/40 bg-[#e3c27e]/5 px-4 py-6 text-center">
+                <p className="text-xs font-semibold text-[#e3c27e]">Hospital ROI directory unavailable</p>
+                <p className="mt-1 break-words font-mono text-[11px] text-[#bec8d2]">{hospitalsError}</p>
+                <button
+                  type="button"
+                  onClick={() => void fetchHospitals()}
+                  className="mt-2 rounded-none border border-[#3e4850] bg-[#1d2024] px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-[#bec8d2] hover:bg-[#272a2f] hover:text-[#e1e2e8]"
+                >
+                  Retry
+                </button>
+              </div>
+            ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-[#3e4850] bg-[#191c20] font-mono text-[10px] uppercase tracking-wider text-[#88929b]">
@@ -1190,39 +1215,49 @@ export default function FormsModuleView() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#3e4850]">
-                  {hospitals.map((h) => (
-                    <tr key={h.id} className="hover:bg-[#272a2f]">
-                      <td className="py-2.5 pr-3">
-                        <div className="font-semibold text-[#e1e2e8]">{h.name}</div>
-                        <div className="text-[11px] text-[#bec8d2]">{h.system}</div>
-                      </td>
-                      <td className="py-2.5 pr-3 text-[#bec8d2]">{h.county}</td>
-                      <td className="py-2.5 pr-3 text-[#bec8d2]">{h.address}</td>
-                      <td className="py-2.5 pr-3 font-mono text-[#7bd0ff]">{h.fax}</td>
-                      <td className="py-2.5 text-right">
-                        <div className="inline-flex gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => void openInStudio("F-82009", h.id)}
-                            className="rounded-none bg-[#7bd0ff] px-2.5 py-1 font-semibold text-[#00354a] hover:bg-[#a7e0ff]"
-                          >
-                            Autofill ROI
-                          </button>
-                          <a
-                            href={`/api/forms/render-live?form_id=F-82009&client_id=${encodeURIComponent(selectedClientId)}&hospital_id=${encodeURIComponent(h.id)}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="rounded-none bg-[#272a2f] px-2.5 py-1 text-[#e1e2e8] hover:bg-[#32353a]"
-                          >
-                            PDF
-                          </a>
-                        </div>
+                  {hospitals.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} className="py-6 text-center text-[11px] text-[#88929b]">
+                        No hospitals returned by the ROI directory.
                       </td>
                     </tr>
-                  ))}
+                  ) : (
+                    hospitals.map((h) => (
+                      <tr key={h.id} className="hover:bg-[#272a2f]">
+                        <td className="py-2.5 pr-3">
+                          <div className="font-semibold text-[#e1e2e8]">{h.name}</div>
+                          <div className="text-[11px] text-[#bec8d2]">{h.system}</div>
+                        </td>
+                        <td className="py-2.5 pr-3 text-[#bec8d2]">{h.county}</td>
+                        <td className="py-2.5 pr-3 text-[#bec8d2]">{h.address}</td>
+                        <td className="py-2.5 pr-3 font-mono text-[#7bd0ff]">{h.fax}</td>
+                        <td className="py-2.5 text-right">
+                          <div className="inline-flex gap-1.5">
+                            <button
+                              type="button"
+                              disabled={!selectedClientId}
+                              onClick={() => void openInStudio("F-82009", h.id)}
+                              className="rounded-none bg-[#7bd0ff] px-2.5 py-1 font-semibold text-[#00354a] hover:bg-[#a7e0ff] disabled:opacity-40"
+                            >
+                              Autofill ROI
+                            </button>
+                            <a
+                              href={`/api/forms/render-live?form_id=F-82009&client_id=${encodeURIComponent(selectedClientId)}&hospital_id=${encodeURIComponent(h.id)}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="rounded-none bg-[#272a2f] px-2.5 py-1 text-[#e1e2e8] hover:bg-[#32353a]"
+                            >
+                              PDF
+                            </a>
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>
+            )}
           </div>
         </div>
       )}
@@ -1236,23 +1271,47 @@ export default function FormsModuleView() {
               <div className="flex items-center gap-2">
                 <ShieldCheck className="h-4 w-4 text-[#7bd0ff]" />
                 <strong className="text-[#e1e2e8]">
-                  {fhData?.transport.service ?? "Claim.MD EDI Clearinghouse + ForwardHealth Interchange (WIMCD)"}
+                  {fhData?.transport.service ?? "ForwardHealth EDI transport"}
                 </strong>
               </div>
               <p className="mt-1 font-mono text-[11px] text-[#bec8d2]">
-                270/271 Endpoint: {fhData?.transport.eligibility_endpoint ?? "https://www.claim.md/services/elig/"} · Payer ID: {fhData?.transport.payer_id ?? "WIMCD"}
+                {fhData
+                  ? `270/271 Endpoint: ${fhData.transport.eligibility_endpoint} · Payer ID: ${fhData.transport.payer_id}`
+                  : "270/271 endpoint and payer ID are unavailable until the ForwardHealth dashboard loads."}
               </p>
             </div>
             <span
               className={`rounded-none px-3 py-1 font-mono text-[11px] font-semibold ${
-                fhData?.transport.configured
-                  ? "bg-[#4fdbc8]/10 text-[#4fdbc8]"
-                  : "bg-[#e3c27e]/10 text-[#e3c27e]"
+                !fhData
+                  ? "bg-[#272a2f] text-[#bec8d2]"
+                  : fhData.transport.configured
+                    ? "bg-[#4fdbc8]/10 text-[#4fdbc8]"
+                    : "bg-[#e3c27e]/10 text-[#e3c27e]"
               }`}
             >
-              {fhData?.transport.configured ? "LIVE CLAIM.MD KEY ACTIVE" : "X12 5010 270 READY (SET CLAIM_MD_ACCOUNT_KEY FOR LIVE)"}
+              {!fhData
+                ? "TRANSPORT STATUS UNAVAILABLE"
+                : fhData.transport.configured
+                  ? "LIVE CLAIM.MD KEY ACTIVE"
+                  : "X12 270 SANDBOX FALLBACK (SET CLAIM_MD_ACCOUNT_KEY FOR LIVE)"}
             </span>
           </div>
+
+          {fhError && (
+            <div className="flex flex-wrap items-center justify-between gap-2 border border-[#e3c27e]/40 bg-[#e3c27e]/5 px-4 py-3 text-xs">
+              <div className="min-w-0">
+                <p className="font-semibold text-[#e3c27e]">ForwardHealth dashboard unavailable</p>
+                <p className="mt-0.5 break-words font-mono text-[11px] text-[#bec8d2]">{fhError}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => void fetchForwardHealth()}
+                className="rounded-none border border-[#3e4850] bg-[#1d2024] px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-[#bec8d2] hover:bg-[#272a2f] hover:text-[#e1e2e8]"
+              >
+                Retry
+              </button>
+            </div>
+          )}
 
           {/* Table 1: ForwardHealth Client Eligibility (270/271) */}
           <div className="rounded-none border border-[#3e4850] bg-[#191c20] p-5">
@@ -1273,7 +1332,14 @@ export default function FormsModuleView() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#3e4850]">
-                  {(fhData?.client_eligibility ?? []).map((row) => (
+                  {(fhData?.client_eligibility ?? []).length === 0 ? (
+                    <tr>
+                      <td colSpan={7} className="py-6 text-center text-[11px] text-[#88929b]">
+                        {fhData ? "No client eligibility records returned." : "No eligibility data loaded."}
+                      </td>
+                    </tr>
+                  ) : (
+                    (fhData?.client_eligibility ?? []).map((row) => (
                     <tr key={row.client_id} className="hover:bg-[#272a2f]">
                       <td className="py-2.5 pr-3 font-semibold text-[#e1e2e8]">{row.client_name}</td>
                       <td className="py-2.5 pr-3 font-mono text-[#7bd0ff]">{row.medicaid_id}</td>
@@ -1311,7 +1377,8 @@ export default function FormsModuleView() {
                         </button>
                       </td>
                     </tr>
-                  ))}
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>
@@ -1336,7 +1403,14 @@ export default function FormsModuleView() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#3e4850]">
-                  {(fhData?.submitted_prior_auths ?? []).map((pa) => (
+                  {(fhData?.submitted_prior_auths ?? []).length === 0 ? (
+                    <tr>
+                      <td colSpan={7} className="py-6 text-center text-[11px] text-[#88929b]">
+                        {fhData ? "No submitted prior authorizations returned." : "No prior authorization data loaded."}
+                      </td>
+                    </tr>
+                  ) : (
+                    (fhData?.submitted_prior_auths ?? []).map((pa) => (
                     <tr key={pa.pa_number} className="hover:bg-[#272a2f]">
                       <td className="py-2.5 pr-3 font-mono font-bold text-[#7bd0ff]">{pa.pa_number}</td>
                       <td className="py-2.5 pr-3">
@@ -1352,14 +1426,18 @@ export default function FormsModuleView() {
                       </td>
                       <td className="py-2.5 pr-3">
                         <div className="flex flex-wrap gap-1">
-                          {(pa.attached_forms.length > 0 ? pa.attached_forms : ["F-11018", "CMS-485"]).map((fn) => (
-                            <span
-                              key={fn}
-                              className="rounded-none bg-[#272a2f] px-1.5 py-0.5 font-mono text-[10px] text-[#bec8d2]"
-                            >
-                              {fn}
-                            </span>
-                          ))}
+                          {pa.attached_forms.length === 0 ? (
+                            <span className="font-mono text-[10px] text-[#88929b]">None attached</span>
+                          ) : (
+                            pa.attached_forms.map((fn) => (
+                              <span
+                                key={fn}
+                                className="rounded-none bg-[#272a2f] px-1.5 py-0.5 font-mono text-[10px] text-[#bec8d2]"
+                              >
+                                {fn}
+                              </span>
+                            ))
+                          )}
                         </div>
                       </td>
                       <td className="py-2.5 pr-3">
@@ -1397,7 +1475,8 @@ export default function FormsModuleView() {
                         </div>
                       </td>
                     </tr>
-                  ))}
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>

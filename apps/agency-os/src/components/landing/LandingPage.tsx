@@ -9,18 +9,22 @@ import {
   ShieldCheck,
   Workflow,
 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { api } from "@/lib/api";
 
 interface LandingPageProps {
   onSignIn: () => void;
   onSignUp: () => void;
 }
 
+type PlatformStatus = "checking" | "online" | "unreachable";
+
 const STATS = [
   { value: "32", label: "Integrated Agency Modules" },
   { value: "126", label: "Official ForwardHealth & CMS PDFs" },
   { value: "6,914", label: "Fillable AcroForm Fields" },
   { value: "12", label: "SE WI Hospital HIPAA ROIs" },
-  { value: "100%", label: "RFC 8785 Ed25519 Governed AI" },
+  { value: "Ed25519", label: "Signed AI Action Receipts" },
 ];
 
 const PILLARS = [
@@ -146,6 +150,33 @@ const MODULE_GROUPS = [
 ];
 
 export default function LandingPage({ onSignIn, onSignUp }: LandingPageProps) {
+  const [platformStatus, setPlatformStatus] = useState<PlatformStatus>("checking");
+  const [modulesActive, setModulesActive] = useState<number | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .health()
+      .then((health) => {
+        if (cancelled) return;
+        setPlatformStatus("online");
+        setModulesActive(typeof health.modules_active === "number" ? health.modules_active : null);
+      })
+      .catch(() => {
+        if (!cancelled) setPlatformStatus("unreachable");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const statusLabel =
+    platformStatus === "online"
+      ? `Backend online${modulesActive != null ? ` · ${modulesActive} modules active` : ""}`
+      : platformStatus === "unreachable"
+        ? "Backend status unavailable"
+        : "Checking backend status…";
+
   return (
     <div className="min-h-screen w-full overflow-x-hidden bg-[#0b0e12] text-[#e1e2e8]">
       {/* Top Navigation */}
@@ -209,9 +240,23 @@ export default function LandingPage({ onSignIn, onSignUp }: LandingPageProps) {
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#C9A84C]/35 bg-[#0A1F3A] px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#E6CFA0]">
-                <ShieldCheck className="h-3.5 w-3.5 text-[#C9A84C]" />
-                Wisconsin Medicaid Title XIX · DHS 105.17 Compliant OS
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#C9A84C]/35 bg-[#0A1F3A] px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#E6CFA0]">
+                  <ShieldCheck className="h-3.5 w-3.5 text-[#C9A84C]" />
+                  Wisconsin Medicaid Title XIX · DHS 105.17 Compliant OS
+                </div>
+                <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#0A1F3A]/70 px-3.5 py-1 text-[11px] font-medium text-[#CBD5E1]">
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      platformStatus === "online"
+                        ? "bg-[#4fdbc8]"
+                        : platformStatus === "unreachable"
+                          ? "bg-[#e3c27e]"
+                          : "animate-pulse bg-[#94A3B8]"
+                    }`}
+                  />
+                  {statusLabel}
+                </div>
               </div>
               <h1
                 className="mt-5 text-4xl font-bold leading-tight tracking-tight text-[#FAFAF8] sm:text-5xl lg:text-[3.25rem]"
@@ -266,7 +311,7 @@ export default function LandingPage({ onSignIn, onSignUp }: LandingPageProps) {
                 <div className="flex items-center justify-between border-b border-[#C9A84C]/20 pb-4">
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#C9A84C]">
-                      LIVE PRODUCTION CAPABILITIES
+                      PRODUCT CAPABILITIES
                     </p>
                     <h2
                       className="mt-1 text-lg font-bold text-[#FAFAF8]"
@@ -329,18 +374,24 @@ export default function LandingPage({ onSignIn, onSignUp }: LandingPageProps) {
           </div>
 
           {/* Metrics Strip */}
-          <div className="mt-14 grid grid-cols-2 gap-4 border-t border-[#C9A84C]/20 pt-10 sm:grid-cols-3 lg:grid-cols-5">
-            {STATS.map((s) => (
-              <div key={s.label} className="rounded-xl border border-white/10 bg-[#0A1F3A]/60 p-4">
-                <p
-                  className="text-2xl font-bold text-[#E6CFA0] sm:text-3xl"
-                  style={{ fontFamily: "'IBM Plex Sans', 'Inter', sans-serif" }}
-                >
-                  {s.value}
-                </p>
-                <p className="mt-1 text-xs font-medium text-[#CBD5E1]">{s.label}</p>
-              </div>
-            ))}
+          <div className="mt-14 border-t border-[#C9A84C]/20 pt-10">
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+              {STATS.map((s) => (
+                <div key={s.label} className="rounded-xl border border-white/10 bg-[#0A1F3A]/60 p-4">
+                  <p
+                    className="text-2xl font-bold text-[#E6CFA0] sm:text-3xl"
+                    style={{ fontFamily: "'IBM Plex Sans', 'Inter', sans-serif" }}
+                  >
+                    {s.value}
+                  </p>
+                  <p className="mt-1 text-xs font-medium text-[#CBD5E1]">{s.label}</p>
+                </div>
+              ))}
+            </div>
+            <p className="mt-3 text-[11px] text-[#94A3B8]">
+              Product capability figures for the current release. Live backend status is reported
+              above and is not a marketing metric.
+            </p>
           </div>
         </div>
       </section>
