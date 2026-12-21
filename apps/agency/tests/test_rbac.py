@@ -100,3 +100,16 @@ def test_role_query_parameter_is_not_trusted(client, monkeypatch):
     claims = auth_router._verify_token(state)
     assert claims is not None
     assert "role" not in claims
+
+
+def test_billing_cannot_sign_or_seal_forms(client):
+    payload = {"signer_name": "Billing User", "signer_role": "billing"}
+    response = client.post("/api/forms/any-record/sign", headers=_auth("BILLING"), json=payload)
+    assert response.status_code == 403
+
+
+def test_rn_can_reach_the_form_signing_handler(client):
+    payload = {"signer_name": "Patricia Nolan", "signer_role": "supervising_rn"}
+    response = client.post("/api/forms/any-record/sign", headers=_auth("RN_SUPERVISOR"), json=payload)
+    # Authorization passed; the handler rejects the unknown record.
+    assert response.status_code == 404

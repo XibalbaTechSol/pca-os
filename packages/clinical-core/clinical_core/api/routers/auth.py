@@ -19,11 +19,13 @@ import secrets
 import smtplib
 import sqlite3
 import ssl
+import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from fastapi import APIRouter, Cookie, Depends, Header, HTTPException, Query, Request, Response
 from fastapi.responses import RedirectResponse
@@ -31,7 +33,8 @@ from pydantic import BaseModel, Field
 
 from xibalba_auth0 import Auth0Error, Auth0Verifier
 
-from clinical_core.db.database import get_db
+from clinical_core.db import mongodb as _mongo
+from clinical_core.db.database import get_connection, get_db
 
 router = APIRouter(prefix="/api/auth", tags=["Authentication & RBAC"])
 
@@ -55,8 +58,28 @@ logger.info(
 )
 TOKEN_TTL_SECONDS = 8 * 3600
 SESSION_COOKIE_NAME = "pca_session"
+CSRF_COOKIE_NAME = "pca_csrf"
+CSRF_HEADER_NAME = "X-CSRF-Token"
 SUPPORTED_OAUTH_PROVIDERS = ("google", "github", "auth0")
 _VALID_ROLES = ("ADMIN", "RN_SUPERVISOR", "BILLING", "PCW", "CLIENT_FAMILY")
+
+#: Methods that do not change server state and therefore need no CSRF proof.
+SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS", "TRACE"})
+
+#: Auth flows are exempt from CSRF: they are the bootstrap (there is no session
+#: yet) and the Auth0 callback is a top-level navigation from the identity
+#: provider, not a cookie-authenticated API mutation.
+CSRF_EXEMPT_PREFIXES = ("/api/auth/oauth/",)
+
+# Server-side collections. Mongo is used when reachable; SQLite is the local
+# fallback so a single instance stays correct without Atlas.
+REVOKED_SESSIONS_COLLECTION = "revoked_sessions"
+RATE_LIMIT_COLLECTION = "auth_rate_limits"
+LOGIN_FAILURES_COLLECTION = "auth_login_failures"
+_REVOKED_SESSIONS_TABLE = "revoked_sessions"
+
+_ttl_indexes_ready: set[str] = set()
+
 
 
 def _auth0_domain() -> str:
@@ -79,7 +102,7 @@ def _sign_token(payload: Dict[str, Any]) -> str:
     return f"{body}.{sig}"
 
 
-def _verify_token(token: str) -> Optional[Dict[str, Any]]:
+def _verify_token(token: str, *, check_revoked: bool = True) -> Optional[Dict[str, Any]]:
     try:
         body, sig = token.split(".", 1)
         expected = hmac.new(AUTH_SECRET.encode("utf-8"), body.encode("utf-8"), hashlib.sha256).hexdigest()
@@ -88,9 +111,366 @@ def _verify_token(token: str) -> Optional[Dict[str, Any]]:
         data = json.loads(base64.urlsafe_b64decode(body.encode("utf-8")).decode("utf-8"))
         if data.get("exp", 0) < int(datetime.datetime.now(datetime.timezone.utc).timestamp()):
             return None
+        if check_revoked and data.get("jti") and is_session_revoked(str(data["jti"])):
+            return None
         return data
     except Exception:
         return None
+
+
+# ---------------------------------------------------------------------------
+# Session revocation (jti deny-list)
+# ---------------------------------------------------------------------------
+
+def _now_ts() -> int:
+    return int(datetime.datetime.now(datetime.timezone.utc).timestamp())
+
+
+def _utc_from_ts(ts: int) -> datetime.datetime:
+    return datetime.datetime.fromtimestamp(int(ts), tz=datetime.timezone.utc)
+
+
+def _mongo_collection(name: str):
+    """Return a Mongo collection when Atlas is configured/reachable, else None."""
+    try:
+        if not _mongo.is_mongo_available():
+            return None
+        db = _mongo.get_mongo_db()
+        if db is None:
+            return None
+        return db[name]
+    except Exception as exc:  # noqa: BLE001 - fall back to SQLite, never fail auth
+        logger.warning("mongo auth store unavailable (%s): %s", name, exc)
+        return None
+
+
+def _ensure_ttl_index(collection, name: str) -> None:
+    """Create the TTL index that expires auth docs (idempotent, once per process)."""
+    if name in _ttl_indexes_ready:
+        return
+    try:
+        collection.create_index("expires_at", expireAfterSeconds=0, name=f"{name}_ttl")
+        _ttl_indexes_ready.add(name)
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("could not ensure TTL index on %s: %s", name, exc)
+
+
+def _ensure_revocation_table(conn: sqlite3.Connection) -> None:
+    conn.execute(
+        f"CREATE TABLE IF NOT EXISTS {_REVOKED_SESSIONS_TABLE} ("
+        "jti TEXT PRIMARY KEY, expires_at INTEGER NOT NULL, revoked_at INTEGER NOT NULL)"
+    )
+    conn.execute(
+        f"CREATE INDEX IF NOT EXISTS idx_{_REVOKED_SESSIONS_TABLE}_expires "
+        f"ON {_REVOKED_SESSIONS_TABLE}(expires_at)"
+    )
+
+
+def revoke_session(jti: str, expires_at: Optional[int] = None) -> bool:
+    """Revoke one session jti until its natural expiry.
+
+    Writes to MongoDB (with a TTL index) when Atlas is reachable and always to
+    the local SQLite fallback so a single instance keeps enforcing revocation
+    if Atlas becomes unreachable.
+    """
+    jti = str(jti or "").strip()
+    if not jti:
+        return False
+    exp = int(expires_at or (_now_ts() + TOKEN_TTL_SECONDS))
+    now = _now_ts()
+    stored = False
+
+    collection = _mongo_collection(REVOKED_SESSIONS_COLLECTION)
+    if collection is not None:
+        try:
+            _ensure_ttl_index(collection, REVOKED_SESSIONS_COLLECTION)
+            collection.update_one(
+                {"_id": jti},
+                {"$set": {"expires_at": _utc_from_ts(exp), "revoked_at": _utc_from_ts(now)}},
+                upsert=True,
+            )
+            stored = True
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("mongo session revocation failed, using sqlite: %s", exc)
+
+    try:
+        conn = get_connection()
+        try:
+            _ensure_revocation_table(conn)
+            conn.execute(
+                f"INSERT OR REPLACE INTO {_REVOKED_SESSIONS_TABLE} (jti, expires_at, revoked_at) VALUES (?, ?, ?)",
+                (jti, exp, now),
+            )
+            conn.commit()
+            stored = True
+        finally:
+            conn.close()
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("sqlite session revocation failed: %s", exc)
+
+    return stored
+
+
+def is_session_revoked(jti: str) -> bool:
+    """True when ``jti`` is on the deny-list in Mongo or the SQLite fallback."""
+    jti = str(jti or "").strip()
+    if not jti:
+        return False
+    now = _now_ts()
+
+    collection = _mongo_collection(REVOKED_SESSIONS_COLLECTION)
+    if collection is not None:
+        try:
+            if collection.find_one({"_id": jti}, {"_id": 1}) is not None:
+                return True
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("mongo session revocation lookup failed: %s", exc)
+
+    try:
+        conn = get_connection()
+        try:
+            _ensure_revocation_table(conn)
+            row = conn.execute(
+                f"SELECT 1 FROM {_REVOKED_SESSIONS_TABLE} WHERE jti = ? AND expires_at > ?",
+                (jti, now),
+            ).fetchone()
+            if row is not None:
+                return True
+            conn.execute(f"DELETE FROM {_REVOKED_SESSIONS_TABLE} WHERE expires_at <= ?", (now,))
+            conn.commit()
+        finally:
+            conn.close()
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("sqlite session revocation lookup failed: %s", exc)
+    return False
+
+
+# ---------------------------------------------------------------------------
+# CSRF (session-bound HMAC token)
+# ---------------------------------------------------------------------------
+
+def _csrf_binding(claims: Dict[str, Any]) -> str:
+    jti = str(claims.get("jti") or "").strip()
+    if jti:
+        return f"jti:{jti}"
+    # Legacy tokens minted before jti existed: bind to identity + expiry.
+    return f"sub:{claims.get('sub', '')}:exp:{claims.get('exp', 0)}"
+
+
+def _csrf_token_for_claims(claims: Dict[str, Any]) -> str:
+    """HMAC of the session binding. Only the holder of the token can derive it."""
+    return hmac.new(
+        AUTH_SECRET.encode("utf-8"),
+        f"csrf:{_csrf_binding(claims)}".encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
+
+
+def validate_csrf(claims: Dict[str, Any], provided: str) -> bool:
+    provided = (provided or "").strip()
+    if not provided:
+        return False
+    return hmac.compare_digest(provided, _csrf_token_for_claims(claims))
+
+
+def is_csrf_exempt(path: str) -> bool:
+    return any(path.startswith(prefix) for prefix in CSRF_EXEMPT_PREFIXES)
+
+
+# ---------------------------------------------------------------------------
+# Rate limiting (fixed window, per IP) & login lockout (per identity)
+# ---------------------------------------------------------------------------
+
+_RATE_LIMIT_MEMORY: Dict[str, int] = {}
+_RATE_LIMIT_LOCK = threading.Lock()
+_LOGIN_FAILURE_MEMORY: Dict[str, Tuple[int, int]] = {}
+_LOGIN_FAILURE_LOCK = threading.Lock()
+
+
+def _env_int(name: str, default: int) -> int:
+    try:
+        return int(os.environ.get(name, str(default)))
+    except (TypeError, ValueError):
+        return default
+
+
+def _window_start(window_seconds: int) -> int:
+    window_seconds = max(1, int(window_seconds))
+    return (int(time.time()) // window_seconds) * window_seconds
+
+
+def _rate_limit_memory(key: str, limit: int, window_seconds: int, window_start: int) -> Tuple[bool, int]:
+    with _RATE_LIMIT_LOCK:
+        count = _RATE_LIMIT_MEMORY.get(key, 0) + 1
+        _RATE_LIMIT_MEMORY[key] = count
+        if len(_RATE_LIMIT_MEMORY) > 4096:
+            current = str(window_start)
+            stale = [k for k in _RATE_LIMIT_MEMORY if f":{current}" not in k]
+            for k in stale:
+                _RATE_LIMIT_MEMORY.pop(k, None)
+    retry_after = max(1, window_start + window_seconds - int(time.time()))
+    return count <= limit, retry_after
+
+
+def _rate_limit_mongo(collection, key: str, limit: int, window_seconds: int, window_start: int) -> Tuple[bool, int]:
+    _ensure_ttl_index(collection, RATE_LIMIT_COLLECTION)
+    doc = collection.find_one_and_update(
+        {"_id": key},
+        {
+            "$inc": {"count": 1},
+            "$setOnInsert": {"expires_at": _utc_from_ts(window_start + window_seconds)},
+        },
+        upsert=True,
+        return_document=True,
+    )
+    count = int((doc or {}).get("count", 1))
+    retry_after = max(1, window_start + window_seconds - int(time.time()))
+    return count <= limit, retry_after
+
+
+def check_rate_limit(bucket: str, identity: str, limit: int, window_seconds: int) -> Tuple[bool, int]:
+    """Return (allowed, retry_after). Shared via Mongo when available."""
+    if limit <= 0:
+        return True, 0
+    window_seconds = max(1, int(window_seconds))
+    window_start = _window_start(window_seconds)
+    key = f"{bucket}:{identity}:{window_start}"
+
+    collection = _mongo_collection(RATE_LIMIT_COLLECTION)
+    if collection is not None:
+        try:
+            return _rate_limit_mongo(collection, key, limit, window_seconds, window_start)
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("mongo rate limit failed, using in-memory: %s", exc)
+    return _rate_limit_memory(key, limit, window_seconds, window_start)
+
+
+def _client_identity(request: Request) -> str:
+    forwarded = (request.headers.get("x-forwarded-for") or "").split(",", 1)[0].strip()
+    if forwarded:
+        return forwarded
+    return request.client.host if request.client else "unknown"
+
+
+def _enforce_rate_limit(bucket: str, identity: str, limit: int, window_seconds: int) -> None:
+    allowed, retry_after = check_rate_limit(bucket, identity, limit, window_seconds)
+    if not allowed:
+        raise HTTPException(
+            status_code=429,
+            detail="Too many authentication attempts; retry later",
+            headers={"Retry-After": str(retry_after)},
+        )
+
+
+def rate_limit_oauth(request: Request) -> None:
+    """Per-IP fixed-window limit for every /api/auth/oauth/* call."""
+    _enforce_rate_limit(
+        "oauth",
+        _client_identity(request),
+        _env_int("PCA_AUTH_RATE_LIMIT", 20),
+        _env_int("PCA_AUTH_RATE_WINDOW_SECONDS", 60),
+    )
+
+
+def rate_limit_session_exchange(request: Request) -> None:
+    """Stricter per-IP limit for the code -> session exchange (callback)."""
+    _enforce_rate_limit(
+        "session-exchange",
+        _client_identity(request),
+        _env_int("PCA_AUTH_EXCHANGE_RATE_LIMIT", 10),
+        _env_int("PCA_AUTH_RATE_WINDOW_SECONDS", 60),
+    )
+
+
+def record_login_failure(identity: str) -> int:
+    """Increment the failed-login counter for ``identity``; return the count."""
+    identity = str(identity or "").strip() or "unknown"
+    window_seconds = _env_int("PCA_AUTH_LOCKOUT_WINDOW_SECONDS", 900)
+    window_start = _window_start(window_seconds)
+    key = f"{identity}:{window_start}"
+    count = 0
+
+    collection = _mongo_collection(LOGIN_FAILURES_COLLECTION)
+    if collection is not None:
+        try:
+            _ensure_ttl_index(collection, LOGIN_FAILURES_COLLECTION)
+            doc = collection.find_one_and_update(
+                {"_id": key},
+                {
+                    "$inc": {"count": 1},
+                    "$setOnInsert": {
+                        "identity": identity,
+                        "expires_at": _utc_from_ts(window_start + window_seconds),
+                    },
+                },
+                upsert=True,
+                return_document=True,
+            )
+            count = int((doc or {}).get("count", 1))
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("mongo login-failure counter failed: %s", exc)
+
+    with _LOGIN_FAILURE_LOCK:
+        prev_count, prev_window = _LOGIN_FAILURE_MEMORY.get(identity, (0, window_start))
+        if prev_window != window_start:
+            prev_count = 0
+        count = max(count, prev_count + 1)
+        _LOGIN_FAILURE_MEMORY[identity] = (count, window_start)
+    return count
+
+
+def is_login_locked(identity: str) -> Tuple[bool, int]:
+    """Return (locked, retry_after) for an identity."""
+    identity = str(identity or "").strip() or "unknown"
+    threshold = _env_int("PCA_AUTH_MAX_FAILED_LOGINS", 5)
+    window_seconds = _env_int("PCA_AUTH_LOCKOUT_WINDOW_SECONDS", 900)
+    window_start = _window_start(window_seconds)
+    retry_after = max(1, window_start + window_seconds - int(time.time()))
+    count = 0
+
+    collection = _mongo_collection(LOGIN_FAILURES_COLLECTION)
+    if collection is not None:
+        try:
+            doc = collection.find_one({"_id": f"{identity}:{window_start}"})
+            count = int((doc or {}).get("count", 0))
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("mongo login-lockout lookup failed: %s", exc)
+
+    with _LOGIN_FAILURE_LOCK:
+        mem_count, mem_window = _LOGIN_FAILURE_MEMORY.get(identity, (0, window_start))
+        if mem_window == window_start:
+            count = max(count, mem_count)
+    return count >= threshold, retry_after
+
+
+def clear_login_failures(identity: str) -> None:
+    identity = str(identity or "").strip() or "unknown"
+    with _LOGIN_FAILURE_LOCK:
+        for key in [k for k in _LOGIN_FAILURE_MEMORY if k == identity]:
+            _LOGIN_FAILURE_MEMORY.pop(key, None)
+    collection = _mongo_collection(LOGIN_FAILURES_COLLECTION)
+    if collection is not None:
+        try:
+            collection.delete_many({"identity": identity})
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("mongo login-failure clear failed: %s", exc)
+
+
+# ---------------------------------------------------------------------------
+# Cookie helpers
+# ---------------------------------------------------------------------------
+
+def _cookie_policy(secure: Optional[bool], samesite: Optional[str]) -> Tuple[str, bool]:
+    if samesite is None:
+        samesite = (os.environ.get("PCA_COOKIE_SAMESITE") or "lax").strip().lower()
+    if samesite not in ("lax", "strict", "none"):
+        samesite = "lax"
+    if samesite == "none":
+        secure = True
+    elif secure is None:
+        secure = os.environ.get("PCA_ENV", "development").lower() == "production"
+    return samesite, bool(secure)
+
 
 
 def _origin(request: Request) -> str:
@@ -119,14 +499,7 @@ def _set_session_cookie(
     top-level navigation, so the cookie is still set). Cross-origin frontends
     set ``PCA_COOKIE_SAMESITE=none``, which forces ``Secure``.
     """
-    if samesite is None:
-        samesite = (os.environ.get("PCA_COOKIE_SAMESITE") or "lax").strip().lower()
-    if samesite not in ("lax", "strict", "none"):
-        samesite = "lax"
-    if samesite == "none":
-        secure = True
-    elif secure is None:
-        secure = os.environ.get("PCA_ENV", "development").lower() == "production"
+    samesite, secure = _cookie_policy(secure, samesite)
 
     response.set_cookie(
         key=SESSION_COOKIE_NAME,
@@ -139,8 +512,35 @@ def _set_session_cookie(
     )
 
 
+def _set_csrf_cookie(
+    response: Response,
+    csrf_token: str,
+    *,
+    secure: Optional[bool] = None,
+    samesite: Optional[str] = None,
+) -> None:
+    """Set the readable CSRF cookie (must mirror the session cookie policy).
+
+    It is deliberately *not* HttpOnly: the SPA reads it and echoes the value in
+    the ``X-CSRF-Token`` header. With ``SameSite=None`` both cookies are
+    ``Secure`` so the pair still works across origins.
+    """
+    samesite, secure = _cookie_policy(secure, samesite)
+    response.set_cookie(
+        key=CSRF_COOKIE_NAME,
+        value=csrf_token,
+        max_age=TOKEN_TTL_SECONDS,
+        httponly=False,
+        samesite=samesite,
+        secure=bool(secure),
+        path="/",
+    )
+
+
 def _clear_session_cookie(response: Response) -> None:
     response.delete_cookie(key=SESSION_COOKIE_NAME, path="/")
+    response.delete_cookie(key=CSRF_COOKIE_NAME, path="/")
+
 
 
 ROLE_PERMISSIONS: Dict[str, List[str]] = {
@@ -206,25 +606,30 @@ def _issue_session_response(
 ) -> Dict[str, Any]:
     now_dt = datetime.datetime.now(datetime.timezone.utc)
     exp = int(now_dt.timestamp()) + TOKEN_TTL_SECONDS
-    token = _sign_token(
-        {
-            "sub": user_row["id"],
-            "email": user_row["email"],
-            "name": user_row["name"],
-            "role": user_row["role"],
-            "client_scope": user_row.get("client_scope") if isinstance(user_row, dict) else None,
-            "exp": exp,
-        }
-    )
+    claims = {
+        "sub": user_row["id"],
+        "email": user_row["email"],
+        "name": user_row["name"],
+        "role": user_row["role"],
+        "client_scope": user_row.get("client_scope") if isinstance(user_row, dict) else None,
+        "jti": uuid.uuid4().hex,
+        "iat": int(now_dt.timestamp()),
+        "exp": exp,
+    }
+    token = _sign_token(claims)
+    csrf_token = _csrf_token_for_claims(claims)
     from clinical_core.db import user_store
 
     user_store.touch_last_login(user_row["id"], now_dt.isoformat(), db)
     _set_session_cookie(response, token, secure=secure)
+    _set_csrf_cookie(response, csrf_token, secure=secure)
     return {
         "access_token": token,
         "token_type": "bearer",
         "expires_in": TOKEN_TTL_SECONDS,
+        "csrf_token": csrf_token,
         "session_expires_at": datetime.datetime.fromtimestamp(exp, tz=datetime.timezone.utc).isoformat(),
+
         "user": {
             "id": user_row["id"],
             "email": user_row["email"],
@@ -274,7 +679,7 @@ def _pkce_pair() -> tuple[str, str]:
     return verifier, challenge
 
 
-@router.get("/oauth/{provider}/authorize")
+@router.get("/oauth/{provider}/authorize", dependencies=[Depends(rate_limit_oauth)])
 def oauth_authorize(
     provider: str,
     request: Request,
@@ -323,7 +728,7 @@ def oauth_authorize(
     return RedirectResponse(url=auth_url, status_code=302)
 
 
-@router.get("/oauth/callback")
+@router.get("/oauth/callback", dependencies=[Depends(rate_limit_session_exchange)])
 def oauth_callback(
     request: Request,
     code: Optional[str] = Query(default=None),
@@ -337,7 +742,16 @@ def oauth_callback(
     if flow and flow.get("purpose") == "oauth_flow":
         next_url = str(flow.get("next") or "/")
     separator = "&" if "?" in next_url else "?"
+    client_key = f"ip:{_client_identity(request)}"
+    locked, retry_after = is_login_locked(client_key)
+    if locked:
+        raise HTTPException(
+            status_code=429,
+            detail="Too many failed sign-in attempts; retry later",
+            headers={"Retry-After": str(retry_after)},
+        )
     if error or not code or not flow or flow.get("purpose") != "oauth_flow":
+        record_login_failure(client_key)
         logger.warning(
             "auth0 callback rejected: error=%s has_code=%s state_ok=%s",
             error or "-",
@@ -353,15 +767,26 @@ def oauth_callback(
             expected_nonce=str(flow.get("nonce") or ""),
         )
     except Auth0Error as exc:
+        record_login_failure(client_key)
         logger.warning("auth0 code exchange failed: %s", exc)
         return RedirectResponse(url=f"{next_url}{separator}auth0_error=login_failed", status_code=302)
     email = str(claims.get("email") or "").strip().lower()
     sub = str(claims.get("sub") or "").strip()
     if not email and sub:
         email = f"{sub.replace('|', '.')}@auth0.local"
+    identity_key = f"email:{email}" if email else client_key
+    locked, retry_after = is_login_locked(identity_key)
+    if locked:
+        raise HTTPException(
+            status_code=429,
+            detail="Too many failed sign-in attempts; retry later",
+            headers={"Retry-After": str(retry_after)},
+        )
     if not email or not sub:
+        record_login_failure(identity_key)
         logger.warning("auth0 claims missing identity: sub_present=%s email_present=%s", bool(sub), bool(email))
         return RedirectResponse(url=f"{next_url}{separator}auth0_error=login_failed", status_code=302)
+
     meta = claims.get("user_metadata") or {}
     display_name = str(
         claims.get("name") or claims.get("nickname")
@@ -369,6 +794,8 @@ def oauth_callback(
         or email.split("@")[0]
     ).strip()
     user_row = _find_or_create_oauth_user(email, display_name, db)
+    clear_login_failures(client_key)
+    clear_login_failures(f"email:{email}")
     response = RedirectResponse(url=f"{next_url}{separator}auth0=complete", status_code=302)
     _issue_session_response(
         user_row,
@@ -440,14 +867,29 @@ def contact_form(payload: ContactPayload):
 
 
 @router.post("/logout")
-def logout(response: Response):
-    """Clear the HttpOnly session cookie."""
+def logout(
+    response: Response,
+    authorization: Optional[str] = Header(default=None),
+    pca_session: Optional[str] = Cookie(default=None),
+):
+    """Revoke the presented session server-side, then clear the cookies."""
+    tokens: List[str] = []
+    if pca_session:
+        tokens.append(pca_session.strip())
+    if authorization and authorization.lower().startswith("bearer "):
+        tokens.append(authorization.split(" ", 1)[1].strip())
+    for token in tokens:
+        # check_revoked=False keeps logout idempotent for an already-revoked token.
+        claims = _verify_token(token, check_revoked=False)
+        if claims and claims.get("jti"):
+            revoke_session(str(claims["jti"]), claims.get("exp"))
     _clear_session_cookie(response)
     return {"status": "SIGNED_OUT"}
 
 
 @router.get("/me")
 def get_me(
+    response: Response,
     authorization: Optional[str] = Header(default=None),
     pca_session: Optional[str] = Cookie(default=None),
 ):
@@ -470,6 +912,8 @@ def get_me(
     for source, token in candidates:
         claims = _verify_token(token)
         if claims:
+            csrf_token = _csrf_token_for_claims(claims)
+            _set_csrf_cookie(response, csrf_token)
             return {
                 "id": claims["sub"],
                 "email": claims["email"],
@@ -477,6 +921,7 @@ def get_me(
                 "role": claims["role"],
                 "client_scope": claims.get("client_scope"),
                 "permissions": ROLE_PERMISSIONS.get(claims["role"], ["dashboard"]),
+                "csrf_token": csrf_token,
             }
 
     logger.warning(

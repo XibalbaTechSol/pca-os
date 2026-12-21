@@ -533,7 +533,7 @@ class PDFFormBuilder:
         buf.close()
 
         if append_audit_certificate and sig_list:
-            sha_seal = "0x" + hashlib.sha256(pdf_bytes).hexdigest()[:20]
+            sha_seal = "0x" + hashlib.sha256(pdf_bytes).hexdigest()
             pdf_bytes = cls.append_signature_certificate_page(
                 base_pdf_bytes=pdf_bytes,
                 form_title=certificate_title or form_type.value.upper(),
@@ -881,7 +881,7 @@ class PDFFormBuilder:
         # === MULTI-PARTY CRYPTOGRAPHIC ESIGN / UETA AUDIT CERTIFICATE ===
         computed_seal = sha256_seal or ("0x" + hashlib.sha256(
             f"{document_id}:{sorted(fields.items())}:{len(sigs)}".encode("utf-8")
-        ).hexdigest()[:24])
+        ).hexdigest())
 
         audit_rows = [[
             Paragraph("<b>ESIGN / UETA CRYPTOGRAPHIC SIGNATURE AUDIT CERTIFICATE</b>", box_lbl),
@@ -1687,7 +1687,7 @@ class PDFFormBuilder:
         buf.close()
 
         if append_audit_certificate and sig_list:
-            sha_seal = "0x" + hashlib.sha256(pdf_bytes).hexdigest()[:20]
+            sha_seal = "0x" + hashlib.sha256(pdf_bytes).hexdigest()
             pdf_bytes = cls.append_signature_certificate_page(
                 base_pdf_bytes=pdf_bytes,
                 form_title=certificate_title or pdf_path.stem.upper(),

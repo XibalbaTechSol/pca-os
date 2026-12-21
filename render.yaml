@@ -65,6 +65,9 @@ services:
       # Encrypts the agent key material stored in MongoDB (never commit).
       - key: PCA_AGENT_KEY_SECRET
         sync: false
+      # Field-level PHI encryption key (never commit).
+      - key: PCA_PHI_KEY
+        sync: false
       - key: NURSE_RACHEL_DB_PATH
         value: /data/db/clinical_core.db
       - key: PCA_BACKUP_DIR

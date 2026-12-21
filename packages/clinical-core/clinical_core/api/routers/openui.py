@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import datetime
 import json
+import logging
 import sqlite3
 import uuid
 from typing import Any, Dict, Optional
@@ -23,6 +24,7 @@ from pydantic import BaseModel, Field
 
 from clinical_core.db.database import get_db
 from clinical_core.db import repository
+from clinical_core.db.mongodb import serialize_doc
 from clinical_core.agent import harness
 from clinical_core.integrations import integrity_client
 from clinical_core.openui.prompts import OPENUI_COMPONENT_PROMPT, OPENUI_INSTRUCTIONS
@@ -34,7 +36,16 @@ from clinical_core.openui.synthesizer import (
     synthesize_workspace,
 )
 
+logger = logging.getLogger("clinical_core.openui")
+
 router = APIRouter(prefix="/api/openui", tags=["OpenUI Generative OS"])
+
+
+def _mongo_db() -> Any:
+    """Return the configured Mongo database through the shared repository helpers."""
+    if not repository.mongo_available():
+        return None
+    return repository.get_mongo_db()
 
 
 class OpenUIGenerateRequest(BaseModel):
@@ -125,12 +136,90 @@ def get_dashboard(db: sqlite3.Connection = Depends(get_db)):
     return build_dashboard_snapshot(db)
 
 
+_PA_WALKTHROUGH_COLLECTIONS: Dict[str, list[str]] = {
+    # Columns build_pa_walkthrough() touches (plus any document fields) so an
+    # empty Mongo collection still yields a usable in-memory table.
+    "clients": ["id", "name", "created_at", "medicaid_id", "f2f_status", "payer_name"],
+    "referrals": [
+        "id", "client_id", "name", "updated_at", "insurance_271_status", "roi_status",
+        "f2f_status", "pa_number", "stage", "weekly_hours", "medicaid_id",
+    ],
+    "care_plans": ["id", "client_id", "client_name", "created_at", "adls_json", "weekly_hours"],
+    "pcst_screens": [
+        "id", "client_id", "client_name", "created_at", "total_weekly_hours", "total_weekly_units",
+    ],
+    "forms": ["id", "client_id", "client_name", "created_at", "form_number"],
+    "roi_esign_requests": ["id", "client_id", "client_name", "created_at", "status"],
+    "communications": ["id", "channel", "client_id", "client_name", "created_at"],
+}
+
+
+def _sqlite_value(value: Any) -> Any:
+    if isinstance(value, bool):
+        return int(value)
+    if isinstance(value, (dict, list)):
+        return json.dumps(value)
+    return value
+
+
+def _mongo_pa_walkthrough_db() -> Optional[sqlite3.Connection]:
+    """Project the Mongo collections the PA walkthrough reads into an in-memory
+    SQLite view, so the existing synthesizer produces the exact same response
+    shape from MongoDB-first data.  Returns None (caller falls back to the real
+    SQLite connection) when Mongo is unavailable or a read fails.
+    """
+    mdb = _mongo_db()
+    if mdb is None:
+        return None
+    conn = sqlite3.connect(":memory:")
+    conn.row_factory = sqlite3.Row
+    sorts = {
+        "clients": [("created_at", -1)],
+        "referrals": [("updated_at", -1)],
+        "care_plans": [("created_at", -1)],
+        "pcst_screens": [("created_at", -1)],
+        "forms": [("created_at", -1)],
+        "roi_esign_requests": [("created_at", -1)],
+        "communications": [("created_at", -1)],
+    }
+    try:
+        for table, required in _PA_WALKTHROUGH_COLLECTIONS.items():
+            docs = repository.find_docs(table, sort=sorts.get(table))
+            if docs is None:
+                conn.close()
+                return None
+            columns = list(dict.fromkeys(
+                [*required, *(key for doc in docs for key in doc.keys())]
+            ))
+            col_defs = ", ".join(f'"{c}" TEXT' for c in columns)
+            conn.execute(f'CREATE TABLE "{table}" ({col_defs})')
+            if docs:
+                placeholders = ", ".join("?" for _ in columns)
+                col_list = ", ".join(f'"{c}"' for c in columns)
+                conn.executemany(
+                    f'INSERT INTO "{table}" ({col_list}) VALUES ({placeholders})',
+                    [tuple(_sqlite_value(d.get(c)) for c in columns) for d in docs],
+                )
+        conn.commit()
+        return conn
+    except Exception as exc:  # noqa: BLE001 - log and fall back to SQLite
+        logger.error("MongoDB PA-walkthrough projection failed: %s", exc)
+        conn.close()
+        return None
+
+
 @router.get("/pa-walkthrough")
 def get_pa_walkthrough(
     client_id: Optional[str] = Query(None),
     db: sqlite3.Connection = Depends(get_db),
 ):
     """Dynamic 7-step AI Prior Authorization walkthrough for a client or referral."""
+    mongo_view = _mongo_pa_walkthrough_db()
+    if mongo_view is not None:
+        try:
+            return build_pa_walkthrough(mongo_view, client_id)
+        finally:
+            mongo_view.close()
     return build_pa_walkthrough(db, client_id)
 
 
@@ -487,24 +576,55 @@ def _ensure_reminder_settings(cur: sqlite3.Cursor) -> Dict[str, Any]:
         cur.execute("SELECT * FROM reminder_settings WHERE id = 'default'")
         row = cur.fetchone()
     d = dict(row)
+    return _format_reminder_settings(d)
+
+
+def _format_reminder_settings(d: Dict[str, Any]) -> Dict[str, Any]:
+    def _json_field(raw: Any, fallback: Any) -> Any:
+        if isinstance(raw, str):
+            try:
+                return json.loads(raw)
+            except Exception:
+                return fallback
+        return raw if raw is not None else fallback
+
     return {
-        "enabled": bool(d["enabled"]),
-        "lead_days": json.loads(d["lead_days_json"]),
-        "channels": json.loads(d["channels_json"]),
-        "default_cadence_days": int(d["default_cadence_days"]),
-        "quiet_hours_start": d["quiet_hours_start"],
-        "quiet_hours_end": d["quiet_hours_end"],
-        "auto_escalate_overdue": bool(d["auto_escalate_overdue"]),
-        "rn_email": d["rn_email"],
-        "updated_at": d["updated_at"],
+        "enabled": bool(d.get("enabled")),
+        "lead_days": _json_field(d.get("lead_days_json", d.get("lead_days")), []),
+        "channels": _json_field(d.get("channels_json", d.get("channels")), []),
+        "default_cadence_days": int(d.get("default_cadence_days") or 50),
+        "quiet_hours_start": d.get("quiet_hours_start") or "20:00",
+        "quiet_hours_end": d.get("quiet_hours_end") or "07:00",
+        "auto_escalate_overdue": bool(d.get("auto_escalate_overdue")),
+        "rn_email": d.get("rn_email") or "rachel.vance@agencyos.local",
+        "updated_at": d.get("updated_at"),
     }
+
+
+def _read_reminder_settings(cur: sqlite3.Cursor) -> Dict[str, Any]:
+    """MongoDB-first reminder settings, falling back to the SQLite default row."""
+    doc = repository.find_one("reminder_settings", {"id": "default"})
+    if doc is not repository.MONGO_UNAVAILABLE and doc is not None:
+        return _format_reminder_settings(doc)
+    settings = _ensure_reminder_settings(cur)
+    if doc is not repository.MONGO_UNAVAILABLE:
+        # Mongo reachable but not seeded yet: mirror the ensured default row.
+        repository.sync_row(cur, "reminder_settings", "default")
+    return settings
 
 
 @router.get("/calendar/visits")
 def get_calendar_visits(db: sqlite3.Connection = Depends(get_db)):
     """Return scheduled RN nurse visits and automated reminder configuration."""
     cur = db.cursor()
-    settings = _ensure_reminder_settings(cur)
+    settings = _read_reminder_settings(cur)
+    visit_docs = repository.find_docs(
+        "nurse_visit_schedules",
+        sort=[("scheduled_date", 1), ("scheduled_time", 1)],
+    )
+    if visit_docs:
+        return {"visits": visit_docs, "reminder_settings": settings}
+
     cur.execute("SELECT * FROM nurse_visit_schedules ORDER BY scheduled_date ASC, scheduled_time ASC")
     visits = [dict(r) for r in cur.fetchall()]
     if not visits:
@@ -525,6 +645,10 @@ def get_calendar_visits(db: sqlite3.Connection = Depends(get_db)):
         db.commit()
         cur.execute("SELECT * FROM nurse_visit_schedules ORDER BY scheduled_date ASC, scheduled_time ASC")
         visits = [dict(r) for r in cur.fetchall()]
+    if visit_docs is not None:
+        # Mongo was reachable but empty: mirror the SQLite seed so later reads
+        # are served from MongoDB.
+        repository.upsert_many("nurse_visit_schedules", visits)
     return {"visits": visits, "reminder_settings": settings}
 
 
@@ -708,6 +832,27 @@ def _list_allowed_tables(cur: sqlite3.Cursor) -> list[str]:
     return [r[0] for r in cur.fetchall()]
 
 
+def _mongo_table_meta() -> Optional[tuple[list[Dict[str, Any]], int]]:
+    """Collection name, document count and columns from MongoDB, or None."""
+    mdb = _mongo_db()
+    if mdb is None:
+        return None
+    try:
+        tables: list[Dict[str, Any]] = []
+        total_rows = 0
+        for name in sorted(mdb.list_collection_names()):
+            coll = mdb[name]
+            count = int(coll.count_documents({}))
+            sample = coll.find_one({}) or {}
+            columns = [key for key in sample.keys() if key != "_id"]
+            total_rows += count
+            tables.append({"name": name, "row_count": count, "columns": columns})
+        return tables, total_rows
+    except Exception as exc:  # noqa: BLE001 - log and fall back to SQLite
+        logger.error("MongoDB data-fabric introspection failed: %s", exc)
+        return None
+
+
 def _md_table(rows: list[Dict[str, Any]], max_cols: int = 6, max_rows: int = 12) -> str:
     """Format SQLite rows into a clean Markdown table for OpenUI TextContent."""
     if not rows:
@@ -742,20 +887,24 @@ def get_full_data_fabric(db: sqlite3.Connection = Depends(get_db)):
     from clinical_core.api.routers.forms import get_full_forms_catalog
     from clinical_core.pdf_engine import PDFFormBuilder
 
-    cur = db.cursor()
-    table_names = _list_allowed_tables(cur)
-    tables_meta = []
-    total_rows = 0
-    for t in table_names:
-        try:
-            cur.execute(f'SELECT COUNT(*) FROM "{t}"')
-            cnt = int(cur.fetchone()[0])
-            cur.execute(f'PRAGMA table_info("{t}")')
-            cols = [r[1] for r in cur.fetchall()]
-            total_rows += cnt
-            tables_meta.append({"name": t, "row_count": cnt, "columns": cols})
-        except Exception:
-            continue
+    mongo_meta = _mongo_table_meta()
+    if mongo_meta is not None:
+        tables_meta, total_rows = mongo_meta
+    else:
+        cur = db.cursor()
+        table_names = _list_allowed_tables(cur)
+        tables_meta = []
+        total_rows = 0
+        for t in table_names:
+            try:
+                cur.execute(f'SELECT COUNT(*) FROM "{t}"')
+                cnt = int(cur.fetchone()[0])
+                cur.execute(f'PRAGMA table_info("{t}")')
+                cols = [r[1] for r in cur.fetchall()]
+                total_rows += cnt
+                tables_meta.append({"name": t, "row_count": cnt, "columns": cols})
+            except Exception:
+                continue
 
     forms_catalog = get_full_forms_catalog()
     hospitals = PDFFormBuilder.SE_WISCONSIN_HOSPITALS
@@ -777,6 +926,30 @@ def query_data_fabric_table(
     db: sqlite3.Connection = Depends(get_db),
 ):
     """Safe allowlisted read-only query of any table in the agency SQLite database."""
+    mdb = _mongo_db()
+    if mdb is not None:
+        try:
+            mongo_tables = set(mdb.list_collection_names())
+        except Exception as exc:  # noqa: BLE001 - log and fall back to SQLite
+            logger.error("MongoDB data-fabric collection listing failed: %s", exc)
+            mongo_tables = set()
+        if table_name in mongo_tables:
+            try:
+                cursor = mdb[table_name].find({}).limit(limit * 3 if q else limit)
+                rows = [serialize_doc(d) for d in cursor]
+                if q and q.strip():
+                    ql = q.strip().lower()
+                    rows = [r for r in rows if any(ql in str(v or "").lower() for v in r.values())][:limit]
+                else:
+                    rows = rows[:limit]
+                clean_rows = [
+                    {k: ("<PDF binary>" if "base64" in k.lower() and v else v) for k, v in r.items()}
+                    for r in rows
+                ]
+                return {"table": table_name, "count": len(clean_rows), "rows": clean_rows}
+            except Exception as exc:  # noqa: BLE001 - log and fall back to SQLite
+                logger.error("MongoDB data-fabric read failed for %s: %s", table_name, exc)
+
     cur = db.cursor()
     allowed = set(_list_allowed_tables(cur))
     if table_name not in allowed:

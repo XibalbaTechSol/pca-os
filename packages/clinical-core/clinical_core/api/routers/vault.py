@@ -14,8 +14,39 @@ from clinical_core.db import repository
 from clinical_core.db.repository import MONGO_UNAVAILABLE
 from clinical_core.models import FillablePDFFormType, ESignatureRecord
 from clinical_core.pdf_engine import PDFFormBuilder
+from clinical_core.security import phi_crypto
 
 router = APIRouter(prefix="/api/vault", tags=["Document Vault & Cryptographic Ledger"])
+
+
+def _seal(raw: str) -> str:
+    """Full SHA-256 seal (no truncation) for a vault payload."""
+    return "sha256:" + hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def _encrypt_file_data(file_data_base64: Optional[str]) -> Optional[str]:
+    """Encrypt stored file bytes; already-encrypted values pass through."""
+    if not file_data_base64:
+        return file_data_base64
+    if phi_crypto.is_encrypted(file_data_base64):
+        return file_data_base64
+    try:
+        raw = base64.b64decode(file_data_base64, validate=True)
+    except Exception:  # noqa: BLE001 - tolerate non-base64 text payloads
+        raw = file_data_base64.encode("utf-8")
+    return phi_crypto.encrypt_bytes(raw, aad=phi_crypto.AAD_VAULT_FILE_DATA)
+
+
+def _decrypt_file_data(file_data_base64: Optional[str]) -> Optional[bytes]:
+    """Return the original bytes for an encrypted or legacy plaintext value."""
+    if not file_data_base64:
+        return None
+    if phi_crypto.is_encrypted(file_data_base64):
+        return phi_crypto.decrypt_bytes(file_data_base64, aad=phi_crypto.AAD_VAULT_FILE_DATA)
+    try:
+        return base64.b64decode(file_data_base64)
+    except Exception as exc:  # noqa: BLE001 - malformed legacy payload
+        raise phi_crypto.PhiDecryptionError("Legacy vault payload is not valid base64.") from exc
 
 
 class VaultUploadPayload(BaseModel):
@@ -194,7 +225,7 @@ def upload_document(payload: VaultUploadPayload, db: sqlite3.Connection = Depend
     now = datetime.datetime.now(datetime.timezone.utc).isoformat()
     doc_id = f"vault-doc-{datetime.datetime.now().strftime('%M%S%f')[:8]}"
     raw_hash_seed = f"{payload.title}:{payload.category}:{payload.client_id}:{now}"
-    file_hash = "sha256:" + hashlib.sha256(raw_hash_seed.encode("utf-8")).hexdigest()[:16]
+    file_hash = _seal(raw_hash_seed)
 
     cur.execute("""
         INSERT INTO vault_documents
@@ -205,7 +236,7 @@ def upload_document(payload: VaultUploadPayload, db: sqlite3.Connection = Depend
         doc_id, payload.client_id, client_name, payload.title, payload.category,
         payload.source, file_hash, payload.file_size_bytes, "application/pdf",
         json.dumps({"verified": True, "entity_type": payload.entity_type, "sealed_by": "Agency Vault"}),
-        payload.file_data_base64, now
+        _encrypt_file_data(payload.file_data_base64), now
     ))
     db.commit()
     repository.sync_row(cur, "vault_documents", doc_id)
@@ -263,20 +294,20 @@ def get_vault_document_pdf(doc_id: str, db: sqlite3.Connection = Depends(get_db)
 
     if doc["file_data_base64"]:
         try:
-            stored_pdf = base64.b64decode(doc["file_data_base64"])
-            if stored_pdf.startswith(b"%PDF"):
-                return Response(
-                    content=stored_pdf,
-                    media_type="application/pdf",
-                    headers={
-                        "Content-Disposition": f"inline; filename={doc['name']}",
-                        "Content-Type": "application/pdf",
-                        "X-SHA256-Seal": doc["file_hash"],
-                        "X-Vault-Source": "SEALED_BINARY",
-                    },
-                )
-        except Exception:
-            pass
+            stored_pdf = _decrypt_file_data(doc["file_data_base64"])
+        except phi_crypto.PhiDecryptionError as exc:
+            raise HTTPException(status_code=500, detail="Vault document could not be decrypted.") from exc
+        if stored_pdf and stored_pdf.startswith(b"%PDF"):
+            return Response(
+                content=stored_pdf,
+                media_type="application/pdf",
+                headers={
+                    "Content-Disposition": f"inline; filename={doc['name']}",
+                    "Content-Type": "application/pdf",
+                    "X-SHA256-Seal": doc["file_hash"],
+                    "X-Vault-Source": "SEALED_BINARY",
+                },
+            )
 
     client_id = doc["client_id"]
     cur.execute("SELECT * FROM clients WHERE id = ?", (client_id,))

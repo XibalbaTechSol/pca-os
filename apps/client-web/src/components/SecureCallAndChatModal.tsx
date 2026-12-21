@@ -1,10 +1,13 @@
 import React, { useState } from 'react';
-import { X, Video, Mic, MicOff, VideoOff, PhoneOff, Shield, Send, MessageSquare, Sparkles, User, Lock } from 'lucide-react';
+import { X, Video, Mic, MicOff, VideoOff, PhoneOff, Shield, Send, MessageSquare, Sparkles, User, Lock, Clock, CheckCircle2, XCircle } from 'lucide-react';
+import { submitCareTeamMessage } from '../services/mutations';
 
 interface SecureCallAndChatModalProps {
   isOpen: boolean;
   onClose: () => void;
   clientName?: string;
+  clientId?: string;
+  senderName?: string;
   supervisingRN?: string;
   pcwName?: string;
   embedded?: boolean;
@@ -12,6 +15,7 @@ interface SecureCallAndChatModalProps {
 
 type TabType = 'video_call' | 'encrypted_chat';
 type ChannelType = 'nurse_client' | 'nurse_pcw' | 'pcw_client';
+type DeliveryState = 'PENDING' | 'SYNCED' | 'FAILED';
 
 interface ChatMessage {
   id: string;
@@ -21,12 +25,16 @@ interface ChatMessage {
   text: string;
   time: string;
   isVoice?: boolean;
+  delivery?: DeliveryState;
+  deliveryDetail?: string;
 }
 
 export function SecureCallAndChatModal({
   isOpen,
   onClose,
   clientName = 'Eleanor M. Jenkins',
+  clientId,
+  senderName = 'Caregiver',
   supervisingRN = 'Rachel Vance, RN (Case Manager)',
   pcwName = 'Brenda Thorne, PCW',
   embedded = false,
@@ -76,21 +84,60 @@ export function SecureCallAndChatModal({
 
   if (!isOpen) return null;
 
-  const handleSendMessage = (e: React.FormEvent) => {
+  const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!messageInput.trim()) return;
+    const text = messageInput.trim();
+    if (!text) return;
 
-    const newMsg = {
-      id: `msg_${Date.now()}`,
+    const id = `msg_${Date.now()}`;
+    const newMsg: ChatMessage = {
+      id,
       channel: activeChannel,
-      sender: 'Rachel Vance, RN',
-      role: 'Nurse Case Manager',
-      text: messageInput.trim(),
+      sender: senderName,
+      role: 'Care Team',
+      text,
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      delivery: clientId ? 'PENDING' : undefined,
     };
 
-    setMessages([...messages, newMsg]);
+    setMessages((prev) => [...prev, newMsg]);
     setMessageInput('');
+
+    if (!clientId) return;
+    try {
+      const result = await submitCareTeamMessage({
+        client_id: clientId,
+        sender_name: senderName,
+        subject: `Kiosk chat (${activeChannel})`,
+        message_text: text,
+      });
+      setMessages((prev) =>
+        prev.map((msg) =>
+          msg.id === id
+            ? {
+                ...msg,
+                delivery: result.status === 'SENT' ? 'SYNCED' : 'PENDING',
+                deliveryDetail:
+                  result.status === 'QUEUED'
+                    ? 'Queued on this device — not yet synced'
+                    : undefined,
+              }
+            : msg,
+        ),
+      );
+    } catch (error) {
+      setMessages((prev) =>
+        prev.map((msg) =>
+          msg.id === id
+            ? {
+                ...msg,
+                delivery: 'FAILED',
+                deliveryDetail: error instanceof Error ? error.message : String(error),
+              }
+            : msg,
+        ),
+      );
+    }
   };
 
   const filteredMessages = messages.filter((m: ChatMessage) => m.channel === activeChannel);
@@ -309,6 +356,31 @@ export function SecureCallAndChatModal({
                       >
                         {msg.text}
                       </div>
+                      {msg.delivery && (
+                        <span
+                          title={msg.deliveryDetail}
+                          className={`mt-1 inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded-full border ${
+                            msg.delivery === 'SYNCED'
+                              ? 'bg-[#ECFDF3] text-[#027A48] border-[#A6F4C5]'
+                              : msg.delivery === 'FAILED'
+                                ? 'bg-[#FEF3F2] text-[#B42318] border-[#FECDCA]'
+                                : 'bg-[#FFFAEB] text-[#B54708] border-[#FEDF89]'
+                          }`}
+                        >
+                          {msg.delivery === 'SYNCED' ? (
+                            <CheckCircle2 className="h-3 w-3" />
+                          ) : msg.delivery === 'FAILED' ? (
+                            <XCircle className="h-3 w-3" />
+                          ) : (
+                            <Clock className="h-3 w-3" />
+                          )}
+                          {msg.delivery === 'SYNCED'
+                            ? 'Synced'
+                            : msg.delivery === 'FAILED'
+                              ? 'Failed'
+                              : 'Pending sync'}
+                        </span>
+                      )}
                     </div>
                   );
                 })}
