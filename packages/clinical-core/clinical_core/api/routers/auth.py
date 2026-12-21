@@ -193,22 +193,9 @@ ROLE_PERMISSIONS: Dict[str, List[str]] = {
 
 
 def _ensure_auth_tables(cur: sqlite3.Cursor) -> None:
-    cur.execute(
-        """
-        CREATE TABLE IF NOT EXISTS agency_users (
-            id TEXT PRIMARY KEY,
-            email TEXT UNIQUE NOT NULL,
-            name TEXT NOT NULL,
-            role TEXT NOT NULL,
-            password_salt TEXT NOT NULL,
-            password_hash TEXT NOT NULL,
-            mfa_enabled INTEGER NOT NULL DEFAULT 1,
-            status TEXT NOT NULL DEFAULT 'ACTIVE',
-            last_login_at TEXT,
-            created_at TEXT NOT NULL
-        )
-        """
-    )
+    from clinical_core.db.user_store import ensure_user_tables
+
+    ensure_user_tables(cur.connection)
 def _issue_session_response(
     user_row: Dict[str, Any],
     response: Response,
@@ -227,8 +214,9 @@ def _issue_session_response(
             "exp": exp,
         }
     )
-    db.execute("UPDATE agency_users SET last_login_at = ? WHERE id = ?", (now_dt.isoformat(), user_row["id"]))
-    db.commit()
+    from clinical_core.db import user_store
+
+    user_store.touch_last_login(user_row["id"], now_dt.isoformat(), db)
     _set_session_cookie(response, token, secure=secure)
     return {
         "access_token": token,
@@ -248,35 +236,15 @@ def _issue_session_response(
 def _find_or_create_oauth_user(
     email: str, display_name: str, db: sqlite3.Connection, role: Optional[str] = None
 ) -> Dict[str, Any]:
-    cur = db.cursor()
-    _ensure_auth_tables(cur)
-    cur.execute("SELECT * FROM agency_users WHERE LOWER(email) = ?", (email,))
-    row = cur.fetchone()
-    if row:
-        return dict(row)
-    cur.execute("SELECT COUNT(*) FROM agency_users")
-    user_count = cur.fetchone()[0]
-    if user_count == 0:
-        assigned_role = "ADMIN"  # bootstrap: first Auth0 identity administers the agency
-    elif role in _VALID_ROLES:
-        assigned_role = role
-    else:
-        assigned_role = "PCW"
-    now = datetime.datetime.now(datetime.timezone.utc).isoformat()
-    uid = f"usr-oauth-{uuid.uuid4().hex[:8]}"
-    salt = uuid.uuid4().hex[:16]
-    rand_pwd = uuid.uuid4().hex
-    cur.execute(
-        """
-        INSERT OR IGNORE INTO agency_users
-        (id, email, name, role, password_salt, password_hash, mfa_enabled, status, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, 1, 'ACTIVE', ?)
-        """,
-        (uid, email, display_name, assigned_role, salt, _hash_password(rand_pwd, salt), now),
+    from clinical_core.db import user_store
+
+    return user_store.find_or_create_oauth_user(
+        email,
+        display_name,
+        role=role,
+        valid_roles=_VALID_ROLES,
+        db=db,
     )
-    db.commit()
-    cur.execute("SELECT * FROM agency_users WHERE LOWER(email) = ?", (email,))
-    return dict(cur.fetchone())
 
 
 def _auth0_verifier() -> Auth0Verifier:
@@ -516,12 +484,8 @@ def get_me(
 
 @router.get("/users")
 def list_users(db: sqlite3.Connection = Depends(get_db)):
-    cur = db.cursor()
-    _ensure_auth_tables(cur)
-    db.commit()
-    cur.execute(
-        "SELECT id, email, name, role, mfa_enabled, status, last_login_at, created_at FROM agency_users ORDER BY role ASC, name ASC"
-    )
-    return {"users": [dict(r) for r in cur.fetchall()]}
+    from clinical_core.db import user_store
+
+    return {"users": user_store.list_users(db)}
 
 
