@@ -189,6 +189,7 @@ ROLE_PERMISSIONS: Dict[str, List[str]] = {
         "incidents",
     ],
     "PCW": ["dashboard", "evv", "interoffice", "portals", "files", "scheduling"],
+    "CLIENT_FAMILY": ["dashboard", "portals", "chat", "files", "esign"],
 }
 
 
@@ -211,6 +212,7 @@ def _issue_session_response(
             "email": user_row["email"],
             "name": user_row["name"],
             "role": user_row["role"],
+            "client_scope": user_row.get("client_scope") if isinstance(user_row, dict) else None,
             "exp": exp,
         }
     )
@@ -277,9 +279,13 @@ def oauth_authorize(
     provider: str,
     request: Request,
     redirect_to: Optional[str] = Query(default=None),
-    role: Optional[str] = Query(default=None),
 ):
-    """Redirect to Auth0 Universal Login (authorization-code + PKCE)."""
+    """Redirect to Auth0 Universal Login (authorization-code + PKCE).
+
+    A caller can never choose its own role: roles are assigned server-side on
+    account creation (first identity bootstraps ADMIN, everyone else PCW) or by
+    an administrator.
+    """
     prov = provider.strip().lower()
     if prov not in SUPPORTED_OAUTH_PROVIDERS:
         raise HTTPException(status_code=400, detail=f"Unsupported OAuth provider: {provider}")
@@ -295,7 +301,7 @@ def oauth_authorize(
         next_url = parsed_next.path + (f"?{parsed_next.query}" if parsed_next.query else "")
     else:
         next_url = "/"
-    assigned_role = role if role in _VALID_ROLES else "PCW"
+    assigned_role = "PCW"
     code_verifier, code_challenge = _pkce_pair()
     nonce = secrets.token_hex(16)
     state = _sign_token({
@@ -304,7 +310,6 @@ def oauth_authorize(
         "nonce": nonce,
         "code_verifier": code_verifier,
         "provider": prov,
-        "role": assigned_role,
         "next": next_url,
         "exp": int(datetime.datetime.now(datetime.timezone.utc).timestamp()) + 600,
     })
@@ -363,7 +368,7 @@ def oauth_callback(
         or meta.get("full_name") or meta.get("name")
         or email.split("@")[0]
     ).strip()
-    user_row = _find_or_create_oauth_user(email, display_name, db, role=str(flow.get("role") or "") or None)
+    user_row = _find_or_create_oauth_user(email, display_name, db)
     response = RedirectResponse(url=f"{next_url}{separator}auth0=complete", status_code=302)
     _issue_session_response(
         user_row,
@@ -470,6 +475,7 @@ def get_me(
                 "email": claims["email"],
                 "name": claims["name"],
                 "role": claims["role"],
+                "client_scope": claims.get("client_scope"),
                 "permissions": ROLE_PERMISSIONS.get(claims["role"], ["dashboard"]),
             }
 
