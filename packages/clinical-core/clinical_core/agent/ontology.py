@@ -134,12 +134,12 @@ SUBJECT_DID_PREFIX = "did:integrity:agent:"
 
 
 def classify_did(did: str) -> str:
-    """Return the honest DID class: ``SubjectId`` or ``LegacyKeyId``.
+    """Return the honest DID class: ``DidClassSubject`` or ``DidClassKey``.
 
     A key-derived ``did:integrity:<64 hex>`` never survives rotation, so it is
     never promoted to a durable subject.
     """
-    return "SubjectId" if str(did).startswith(SUBJECT_DID_PREFIX) else "LegacyKeyId"
+    return "DidClassSubject" if str(did).startswith(SUBJECT_DID_PREFIX) else "DidClassKey"
 
 
 def fleet_membership_graph(
@@ -147,6 +147,7 @@ def fleet_membership_graph(
     agent_did: str,
     tenant_id: str,
     operator_id: str,
+    subject_id: str = "pca-os-agent",
     agent_name: str = "Nurse Rachel",
     host_name: str = "pca-os",
     deployment_scope: str = "SharedCloud",
@@ -158,38 +159,54 @@ def fleet_membership_graph(
     agent_role: str = "DomainAgent",
     synthetic: bool = False,
 ) -> Graph:
-    """Project one pca-os agent into the v0.5 fleet/control vocabulary.
+    """Project one pca-os agent into the v0.6 subject/identity/principal model.
 
-    One deployed harness instance is one agent: ``harness`` describes the
-    shared software, while the DID, host, role and deployment scope belong to
-    this instance. Two instances of the same harness are two agents.
+    One deployed harness instance is one agent: ``harness`` names the shared
+    software, while the subject, credential, principal, host and deployment
+    scope belong to this instance. Two instances of the same harness are two
+    agents.
     """
     graph = Graph()
-    agent = _iri("agent", agent_did)
+    agent = _iri("agent", subject_id)
+    subject = _iri("subject", subject_id)
+    identity = _iri("identity", agent_did)
+    principal = _iri("principal", operator_id)
     tenant = _iri("tenant", tenant_id)
-    operator = _iri("operator", operator_id)
     host = _iri("host", host_name)
-    membership = _iri("membership", f"{agent_did}-{tenant_id}")
+    instance = _iri("instance", f"{subject_id}-{host_name}")
+    membership = _iri("membership", f"{subject_id}-{tenant_id}")
 
+    # Who is the durable actor?
     graph.add((agent, RDF.type, XB.Agent))
-    graph.add((agent, XB.did, Literal(str(agent_did))))
-    graph.add((agent, XB.didClass, XB[classify_did(agent_did)]))
+    graph.add((agent, XB.hasSubject, subject))
+    graph.add((agent, XB.activeIdentity, identity))
+    graph.add((agent, XB.currentDid, Literal(str(agent_did))))
     graph.add((agent, XB.displayName, Literal(agent_name)))
     graph.add((agent, XB.harness, XB[f"{harness}Harness"]))
     graph.add((agent, XB.agentRole, XB[f"{agent_role}Role"]))
     graph.add((agent, XB.synthetic, Literal(bool(synthetic))))
-    graph.add((agent, XB.deploymentScope, XB[deployment_scope]))
-    graph.add((agent, XB.runsOn, host))
-    graph.add((agent, XB.withinTenant, tenant))
+    graph.add((subject, RDF.type, XB.Subject))
 
+    # What proves it right now? A credential, not an identity.
+    graph.add((identity, RDF.type, XB.Identity))
+    graph.add((identity, XB.hasSubject, subject))
+    graph.add((identity, XB.identityDid, Literal(str(agent_did))))
+    graph.add((identity, XB.didClass, XB[classify_did(agent_did)]))
+
+    # Under whose authority?
+    graph.add((principal, RDF.type, XB.Principal))
+    graph.add((agent, XB.controlledBy, principal))
+
+    # What is running? Placement belongs to the instance, not the agent.
     graph.add((host, RDF.type, XB.Host))
     graph.add((host, XB.hostName, Literal(host_name)))
+    graph.add((instance, RDF.type, XB.AgentInstance))
+    graph.add((instance, XB.instanceOf, agent))
+    graph.add((instance, XB.runsOn, host))
+    graph.add((instance, XB.deploymentScope, XB[deployment_scope]))
 
-    graph.add((operator, RDF.type, XB.Operator))
-    graph.add((operator, XB.controls, agent))
-
+    # Where does it serve? Membership is the only agent<->tenant relation.
     graph.add((tenant, RDF.type, XB.Tenant))
-
     graph.add((membership, RDF.type, XB.FleetMembership))
     graph.add((membership, XB.memberAgent, agent))
     graph.add((membership, XB.memberOf, tenant))
@@ -202,10 +219,16 @@ def fleet_membership_graph(
 
 
 def validate_fleet_projection(graph: Graph) -> Dict[str, Any]:
-    """Validate a fleet projection against the shared ``fleet-projection`` gate."""
-    result = validate(graph, "fleet-projection")
+    """Validate a fleet projection against the fleet and subject/identity gates."""
+    fleet = validate(graph, "fleet-projection")
+    identity = validate(graph, "subject-identity")
+    reasons = fleet.reasons() + identity.reasons()
     return {
-        "conforms": result.conforms,
-        "shape": result.shape,
-        "reasons": result.reasons(),
+        "conforms": fleet.conforms and identity.conforms,
+        "shape": "fleet-projection+subject-identity",
+        "reasons": reasons,
+        "shapes": {
+            "fleet-projection": {"conforms": fleet.conforms, "reasons": fleet.reasons()},
+            "subject-identity": {"conforms": identity.conforms, "reasons": identity.reasons()},
+        },
     }

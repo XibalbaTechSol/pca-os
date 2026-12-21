@@ -17,8 +17,8 @@ def _projection(**kwargs):
 
 
 def test_legacy_key_did_is_classified_not_promoted():
-    assert ontology.classify_did("did:integrity:" + "a" * 64) == "LegacyKeyId"
-    assert ontology.classify_did("did:integrity:agent:g6r7tjfcwabqa4wgt6w5gdgxtu") == "SubjectId"
+    assert ontology.classify_did("did:integrity:" + "a" * 64) == "DidClassKey"
+    assert ontology.classify_did("did:integrity:agent:g6r7tjfcwabqa4wgt6w5gdgxtu") == "DidClassSubject"
 
 
 def test_fleet_projection_conforms():
@@ -68,6 +68,7 @@ def test_two_instances_of_the_same_harness_are_distinct_agents():
         agent_did="did:integrity:" + "b" * 64,
         tenant_id="heritage-health-services",
         operator_id="heritage-health-services",
+        subject_id="kiosk-1",
         host_name="kiosk-1",
         deployment_scope="DedicatedLocal",
         agent_role="EndpointEnforcer",
@@ -76,6 +77,7 @@ def test_two_instances_of_the_same_harness_are_distinct_agents():
         agent_did="did:integrity:agent:g6r7tjfcwabqa4wgt6w5gdgxtu",
         tenant_id="heritage-health-services",
         operator_id="heritage-health-services",
+        subject_id="agency-backend",
         host_name="pca-os-render",
         deployment_scope="SharedCloud",
         agent_role="DomainAgent",
@@ -90,3 +92,15 @@ def test_two_instances_of_the_same_harness_are_distinct_agents():
     assert kiosk_memberships.isdisjoint(cloud_memberships)
     assert ontology.validate_fleet_projection(kiosk)["conforms"] is True
     assert ontology.validate_fleet_projection(cloud)["conforms"] is True
+
+
+def test_did_class_must_match_the_did_form():
+    graph = _projection()
+    identity = next(graph.subjects(RDF.type, XB.Identity))
+    graph.set((identity, XB.didClass, XB.DidClassSubject))  # key DID promoted
+
+    result = ontology.validate_fleet_projection(graph)
+
+    assert result["conforms"] is False
+    messages = " ".join(r["message"].lower() for r in result["reasons"])
+    assert "did class must match" in messages
