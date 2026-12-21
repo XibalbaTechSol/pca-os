@@ -19,6 +19,7 @@ import uvicorn
 
 from clinical_core.db.database import get_connection, get_db, init_db
 from clinical_core.db.audit_store import persist_audit
+from clinical_core.db.mirror import mirror_sqlite_to_mongo, start_mirror_loop
 from clinical_core.db.mongodb import init_mongo_from_sqlite, mongo_health
 from clinical_core.api.routers import (
     agents,
@@ -73,9 +74,13 @@ async def lifespan(app: FastAPI):
         conn = next(gen)
         try:
             init_mongo_from_sqlite(conn)
+            mirror_result = mirror_sqlite_to_mongo(conn)
+            if mirror_result.get("status") in ("OK", "PARTIAL"):
+                start_mirror_loop()
         finally:
             gen.close()
-    except Exception:
+    except Exception as exc:  # noqa: BLE001
+        logging.getLogger("clinical_core.mirror").warning("MongoDB mirror unavailable at startup: %s", exc)
         init_mongo_from_sqlite(None)
     yield
     # Shutdown logic if needed

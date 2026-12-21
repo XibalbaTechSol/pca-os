@@ -94,6 +94,40 @@ def get_stats(db: sqlite3.Connection = Depends(get_db)):
     }
 
 
+@router.get("/mongo-mirror")
+def mongo_mirror_status():
+    """Report the last SQLite -> MongoDB Atlas mirror run."""
+    from clinical_core.db.mirror import mirror_status
+
+    return mirror_status()
+
+
+@router.post("/mongo-mirror")
+def mongo_mirror_run(db: sqlite3.Connection = Depends(get_db)):
+    """Run a full SQLite -> MongoDB Atlas mirror immediately."""
+    from clinical_core.db.mirror import mirror_sqlite_to_mongo
+
+    return mirror_sqlite_to_mongo(db)
+
+
+class MongoRestorePayload(BaseModel):
+    confirm: str = ""
+
+
+@router.post("/mongo-restore")
+def mongo_restore(payload: MongoRestorePayload, db: sqlite3.Connection = Depends(get_db)):
+    """Disaster recovery: rebuild SQLite working tables from MongoDB.
+
+    Destructive by design, so it requires an explicit confirmation string.
+    Only tables recorded as fully mirrored are replaced.
+    """
+    if payload.confirm != "RESTORE_FROM_MONGODB":
+        raise HTTPException(status_code=400, detail="confirm must be RESTORE_FROM_MONGODB")
+    from clinical_core.db.mirror import restore_sqlite_from_mongo
+
+    return restore_sqlite_from_mongo(db)
+
+
 @router.get("/audit-logs")
 def get_audit_logs(limit: int = 100, action: Optional[str] = None, db: sqlite3.Connection = Depends(get_db)):
     """Retrieve immutable security and user-action audit logs (Mongo first, SQLite fallback)."""
