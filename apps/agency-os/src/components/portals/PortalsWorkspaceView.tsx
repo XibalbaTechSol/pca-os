@@ -212,7 +212,7 @@ export default function PortalsWorkspaceView() {
 
           <div className="border-t border-[#3e4850] bg-[#1d2024] px-4 py-3">
             <p className="text-center font-mono text-[11px] leading-relaxed text-[#88929b]">
-              Protected by Ed25519 Keystore &amp; Behavioral Commitment Chain · Lakeshore Health Services LLC
+              Protected by Ed25519 Keystore &amp; Bounded Context Constraints · Lakeshore Health Services LLC
             </p>
           </div>
         </aside>
