@@ -385,6 +385,37 @@ export interface OpenUIArtifact {
   updated_at: string;
 }
 
+const CSRF_COOKIE = "pca_csrf";
+const CSRF_STORAGE_KEY = "pca_csrf_token";
+
+function readCookie(name: string): string | null {
+  if (typeof document === "undefined") return null;
+  const prefix = `${name}=`;
+  const match = document.cookie.split("; ").find((row) => row.startsWith(prefix));
+  return match ? decodeURIComponent(match.slice(prefix.length)) : null;
+}
+
+/** Session-bound CSRF token (readable cookie, or the last value seen in a response header). */
+export function getCsrfToken(): string {
+  try {
+    const fromCookie = readCookie(CSRF_COOKIE);
+    if (fromCookie) return fromCookie;
+    return typeof localStorage !== "undefined" ? localStorage.getItem(CSRF_STORAGE_KEY) ?? "" : "";
+  } catch {
+    return "";
+  }
+}
+
+export function setCsrfToken(token: string): void {
+  try {
+    if (token && typeof localStorage !== "undefined") {
+      localStorage.setItem(CSRF_STORAGE_KEY, token);
+    }
+  } catch {
+    // ignore
+  }
+}
+
 function authHeaders(): Record<string, string> {
   const headers: Record<string, string> = {};
   try {
@@ -392,6 +423,8 @@ function authHeaders(): Record<string, string> {
     const actor = typeof localStorage !== "undefined" ? localStorage.getItem("pca_auth_actor") : null;
     if (token) headers.Authorization = `Bearer ${token}`;
     if (actor) headers["X-Agency-Actor"] = actor;
+    const csrf = getCsrfToken();
+    if (csrf) headers["X-CSRF-Token"] = csrf;
   } catch {
     // ignore
   }
@@ -402,18 +435,22 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
   const headers = authHeaders();
   const res = await fetch(url, {
     ...init,
+    credentials: init?.credentials ?? "include",
     headers: {
       "Content-Type": "application/json",
       ...headers,
       ...(init?.headers ?? {}),
     },
   });
+  const csrf = res.headers.get("X-CSRF-Token");
+  if (csrf) setCsrfToken(csrf);
   if (!res.ok) {
     const text = await res.text().catch(() => res.statusText);
     throw new Error(`${res.status} ${res.statusText}: ${text}`);
   }
   return res.json() as Promise<T>;
 }
+
 
 export const api = {
   health: () => request<HealthResponse>("/api/health"),
@@ -582,6 +619,7 @@ export const api = {
   }): Promise<{ blob: Blob; seal: string; fullSeal: string; signaturesCount: number }> => {
     const res = await fetch("/api/forms/render-live", {
       method: "POST",
+      credentials: "include",
       headers: { "Content-Type": "application/json", ...authHeaders() },
       body: JSON.stringify(payload),
     });

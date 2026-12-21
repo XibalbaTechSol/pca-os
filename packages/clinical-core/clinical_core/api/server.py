@@ -112,6 +112,8 @@ app.add_middleware(
     allow_credentials=_allow_origins != ["*"],
     allow_methods=["*"],
     allow_headers=["*"],
+    # Cross-origin SPAs read the refreshed CSRF token from this response header.
+    expose_headers=["X-CSRF-Token"],
 )
 
 
@@ -143,7 +145,8 @@ async def hipaa_auth_and_security_headers_middleware(request: Request, call_next
         if not is_public:
             auth_hdr = request.headers.get("Authorization") or ""
             cookie_tok = request.cookies.get(auth.SESSION_COOKIE_NAME) or ""
-            raw_tok = auth_hdr.split(" ", 1)[1].strip() if auth_hdr.lower().startswith("bearer ") else cookie_tok.strip()
+            using_bearer = auth_hdr.lower().startswith("bearer ")
+            raw_tok = auth_hdr.split(" ", 1)[1].strip() if using_bearer else cookie_tok.strip()
             if not raw_tok:
                 return JSONResponse(status_code=401, content={"detail": "Authentication required"})
             claims = auth._verify_token(raw_tok)
@@ -153,8 +156,27 @@ async def hipaa_auth_and_security_headers_middleware(request: Request, call_next
             if not allowed:
                 return JSONResponse(status_code=403, content={"detail": reason})
             request.state.auth_user = claims
+            request.state.csrf_token = auth._csrf_token_for_claims(claims)
+            # CSRF proof is required only for cookie-driven mutations. Bearer
+            # tokens are not sent automatically by browsers, so they are exempt.
+            if (
+                request.method.upper() not in auth.SAFE_METHODS
+                and not using_bearer
+                and not auth.is_csrf_exempt(path)
+                and not auth.validate_csrf(
+                    claims, request.headers.get(auth.CSRF_HEADER_NAME) or ""
+                )
+            ):
+                return JSONResponse(
+                    status_code=403,
+                    content={"detail": "CSRF token missing or invalid"},
+                )
 
     response = await call_next(request)
+    csrf_token = getattr(request.state, "csrf_token", None)
+    if csrf_token:
+        # Lets the SPA persist the token even when the cookie is unreadable.
+        response.headers["X-CSRF-Token"] = csrf_token
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "SAMEORIGIN"
     response.headers["Referrer-Policy"] = "no-referrer"
