@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { HeaderAISStatus } from './components/HeaderAISStatus';
 import { VitalsQuickLog } from './components/VitalsQuickLog';
 import { ADLChecklist } from './components/ADLChecklist';
@@ -16,7 +16,9 @@ import { RNFieldMobileModal } from './components/RNFieldMobileModal';
 import { NurseRachelCopilot } from './components/NurseRachelCopilot';
 import { PageContextProvider, usePageContext } from './context/PageContext';
 import { ActionSpaceZone, AgencyConfig, AgencyPreset, VitalRecord } from './types/clinical';
-import { CLIENTS, CLIENT_FAMILY_LOCKED_ID, getClientById } from './data/clients';
+import { getClientById } from './data/clients';
+import { getFamilyLockedClientId, useClinicalClients } from './hooks/useClinicalClients';
+import { logClientVitals } from './services/clinicalApi';
 import { resetAgentSession } from './services/nurseRachelAgent';
 import {
   AlertCircle,
@@ -172,20 +174,43 @@ function AppContent() {
   const initialParams =
     typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
   const requestedClientId = initialParams.get('client');
-  const initialClient = requestedClientId ? getClientById(requestedClientId) : CLIENTS[0];
   const requestedView = initialParams.get('view') as ActiveWorkspaceView | null;
   const initialView: ActiveWorkspaceView =
     requestedView && VALID_VIEWS.has(requestedView) ? requestedView : 'workspace';
 
+  // Session identity first: role decides which clinical data is fetched.
+  const [currentSession, setCurrentSession] = useState<UserSession>({
+    role: 'agency_rn',
+    provider: 'google',
+    name: 'Rachel Vance, RN, BSN',
+    email: 'rachel@lakeshorehealth.org',
+    domain: 'lakeshorehealth.org',
+    title: 'Clinical Supervisor & Case Manager',
+    did: 'did:integrity:68fed1331613937555a59398223e8e87520a87dd0305aac4fd7ecdc32a14a861',
+    authenticatedAt: '08:00 AM',
+  });
+  const isClientFamily = currentSession.role === 'client_family';
+  const isAgencyRN = currentSession.role === 'agency_rn';
+
+  // Live clinical-core roster, enriched per active client, with a labelled
+  // cached/offline fallback (never presented as live).
+  const [activeClientId, setActiveClientId] = useState<string>(requestedClientId ?? '');
+  const {
+    clients,
+    source: clientDataSource,
+    lastSyncedAt,
+    refresh: refreshClinicalData,
+  } = useClinicalClients(activeClientId, isClientFamily);
+  const activeClient = getClientById(activeClientId, clients);
+  const familyLockedClientId = getFamilyLockedClientId(clients);
+
   const [aisScore, setAisScore] = useState<number>(0.96);
-  const [zone, setZone] = useState<ActionSpaceZone>(
-    initialClient.supervisoryStatus === 'OVERDUE_AUDIT_RISK' ? 'YELLOW' : 'GREEN'
-  );
-  const [activeClientId, setActiveClientId] = useState<string>(initialClient.id);
-  const activeClient = getClientById(activeClientId);
-  const [supervisoryDays, setSupervisoryDays] = useState<number>(initialClient.supervisoryDays);
-  const [paHoursLogged, setPaHoursLogged] = useState<number>(initialClient.paHoursLogged);
+  const [zone, setZone] = useState<ActionSpaceZone>('GREEN');
+  const [supervisoryDays, setSupervisoryDays] = useState<number>(0);
+  const [paHoursLogged, setPaHoursLogged] = useState<number>(0);
   const paWeeklyCap = activeClient.paWeeklyCap;
+  const paWeeklyCapSafe = paWeeklyCap > 0 ? paWeeklyCap : 1;
+  const paBurnPercent = Math.min(100, (paHoursLogged / paWeeklyCapSafe) * 100);
 
   // Primary clinical navigation state (inline workspace views, synced to URL)
   const [activeView, setActiveView] = useState<ActiveWorkspaceView>(initialView);
@@ -197,37 +222,47 @@ function AppContent() {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState<boolean>(false);
-  const [currentSession, setCurrentSession] = useState<UserSession>({
-    role: 'agency_rn',
-    provider: 'google',
-    name: 'Rachel Vance, RN, BSN',
-    email: 'rachel@lakeshorehealth.org',
-    domain: 'lakeshorehealth.org',
-    title: 'Clinical Supervisor & Case Manager',
-    did: 'did:integrity:68fed1331613937555a59398223e8e87520a87dd0305aac4fd7ecdc32a14a861',
-    authenticatedAt: '08:00 AM',
-  });
   const [routineAffirmed, setRoutineAffirmed] = useState<boolean>(false);
   const [probeAnswered, setProbeAnswered] = useState<string | null>(null);
   const [probeAlert, setProbeAlert] = useState<boolean>(false);
   const [voiceScribeText, setVoiceScribeText] = useState<string>('');
   const [scribedOutcome, setScribedOutcome] = useState<string | null>(null);
 
-  const isClientFamily = currentSession.role === 'client_family';
-  const isAgencyRN = currentSession.role === 'agency_rn';
-
   // Keep URL query params synced with active clinical view & client scope
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const url = new URL(window.location.href);
     url.searchParams.set('view', activeView);
-    url.searchParams.set('client', activeClientId);
+    if (activeClientId) {
+      url.searchParams.set('client', activeClientId);
+    }
     window.history.replaceState(null, '', url.toString());
   }, [activeView, activeClientId]);
 
+  // Adopt the first client when the URL requests an unknown/empty scope.
+  useEffect(() => {
+    if (clients.length === 0) return;
+    if (!clients.some((client) => client.id === activeClientId)) {
+      setActiveClientId(clients[0].id);
+    }
+  }, [clients, activeClientId]);
+
+  // Keep local clinical counters in sync with the backend-backed client
+  // record without clobbering in-session edits: the signature only changes
+  // when new API data arrives.
+  const clientSyncSignature = useRef<string>('');
+  useEffect(() => {
+    const signature = `${activeClient.id}:${activeClient.supervisoryDays}:${activeClient.paHoursLogged}:${activeClient.supervisoryStatus}`;
+    if (clientSyncSignature.current === signature) return;
+    clientSyncSignature.current = signature;
+    setSupervisoryDays(activeClient.supervisoryDays);
+    setPaHoursLogged(activeClient.paHoursLogged);
+    setZone(activeClient.supervisoryStatus === 'OVERDUE_AUDIT_RISK' ? 'YELLOW' : 'GREEN');
+  }, [activeClient]);
+
   const handleSelectClient = (clientId: string) => {
-    if (isClientFamily && clientId !== CLIENT_FAMILY_LOCKED_ID) return;
-    const nextClient = getClientById(clientId);
+    if (isClientFamily && clientId !== familyLockedClientId) return;
+    const nextClient = getClientById(clientId, clients);
     setActiveClientId(nextClient.id);
     setSupervisoryDays(nextClient.supervisoryDays);
     setPaHoursLogged(nextClient.paHoursLogged);
@@ -242,7 +277,7 @@ function AppContent() {
     const allowed = allowedViewsForRole(newSession.role);
     setCurrentSession(newSession);
     if (newSession.role === 'client_family') {
-      const locked = getClientById(CLIENT_FAMILY_LOCKED_ID);
+      const locked = getClientById(familyLockedClientId, clients);
       setActiveClientId(locked.id);
       setSupervisoryDays(locked.supervisoryDays);
       setPaHoursLogged(locked.paHoursLogged);
@@ -387,7 +422,14 @@ function AppContent() {
     setConfig(AGENCY_PRESETS[presetKey]);
   };
 
-  const handleLogVitals = (_record: VitalRecord) => {
+  const handleLogVitals = (record: VitalRecord) => {
+    // Only write to the real chart when the roster came from the live API;
+    // cached/offline records must never be presented as a backend write.
+    if (clientDataSource === 'live') {
+      logClientVitals(activeClient.id, record).catch((error) => {
+        console.warn('Vitals were not accepted by the clinical API:', error);
+      });
+    }
     setAisScore(prev => Math.min(1.0, prev + 0.01));
     if (aisScore >= 0.90 && supervisoryDays <= 60) setZone('GREEN');
   };
@@ -414,7 +456,7 @@ function AppContent() {
     setScribedOutcome(
       `Mapped note into Wisconsin DHS 105.17 ADL billing units: 2 Units (30 min) recorded. Signed with ${agentDid.slice(0, 20)}...`
     );
-    setPaHoursLogged(prev => Math.min(paWeeklyCap, prev + 0.5));
+    setPaHoursLogged(prev => (paWeeklyCap > 0 ? Math.min(paWeeklyCap, prev + 0.5) : prev + 0.5));
     setTimeout(() => {
       setScribedOutcome(null);
       setIsVoiceScribeOpen(false);
@@ -765,11 +807,14 @@ function AppContent() {
           agentDid={agentDid}
           patientName={activeClient.name}
           sectionLabel={activeNavLabel}
-          clients={CLIENTS}
+          clients={clients}
           selectedClientId={activeClient.id}
           onSelectClient={handleSelectClient}
           clientScopeLocked={isClientFamily}
           roleLabel={roleLabel}
+          dataSource={clientDataSource}
+          lastSyncedAt={lastSyncedAt}
+          onRefreshData={refreshClinicalData}
           onToggleMobileNav={() => setIsMobileNavOpen(true)}
           rightAction={
             <EmergencyModal
@@ -973,7 +1018,7 @@ function AppContent() {
                     <div className="space-y-1.5 text-[#344054]">
                       <p><span className="text-[#667085] font-medium">Certification Period:</span> <span className="font-mono">2026-11-01 to 2027-01-01</span> (60 Days)</p>
                       <p><span className="text-[#667085] font-medium">Primary Diagnosis:</span> <span className="font-mono">{activeClient.primaryIcd10}</span></p>
-                      <p><span className="text-[#667085] font-medium">Authorized Hours:</span> <span className="font-mono">{activeClient.paWeeklyCap.toFixed(1)} hrs/wk</span></p>
+                      <p><span className="text-[#667085] font-medium">Authorized Hours:</span> <span className="font-mono">{activeClient.paWeeklyCap > 0 ? `${activeClient.paWeeklyCap.toFixed(1)} hrs/wk` : 'Pending care plan'}</span></p>
                       <p><span className="text-[#667085] font-medium">eFax Dispatch:</span> Sent to <span className="font-mono">+1-414-555-0199</span> (Confirmation: <span className="font-mono">FAX_TX_99201</span>)</p>
                     </div>
                     {is485Signed ? (
@@ -1169,13 +1214,13 @@ function AppContent() {
                           Weekly PA Hours
                         </span>
                         <span className="font-mono font-semibold text-[#101828] tabular-nums shrink-0">
-                          {paHoursLogged.toFixed(1)} / {paWeeklyCap} hrs ({((paHoursLogged / paWeeklyCap) * 100).toFixed(0)}%)
+                          {paHoursLogged.toFixed(1)} / {paWeeklyCap > 0 ? paWeeklyCap : 'pending'} hrs ({paBurnPercent.toFixed(0)}%)
                         </span>
                       </div>
                       <div className="w-full bg-[#F2F4F7] h-2 rounded-full overflow-hidden">
                         <div
                           className="bg-[#1570EF] h-full rounded-full transition-all"
-                          style={{ width: `${(paHoursLogged / paWeeklyCap) * 100}%` }}
+                          style={{ width: `${paBurnPercent}%` }}
                         />
                       </div>
                     </div>
@@ -1288,7 +1333,7 @@ function AppContent() {
                       onClick={() => {
                         setRoutineAffirmed(true);
                         setAisScore(prev => Math.min(1.0, prev + 0.02));
-                        setPaHoursLogged(prev => Math.min(paWeeklyCap, prev + 2.0));
+                        setPaHoursLogged(prev => (paWeeklyCap > 0 ? Math.min(paWeeklyCap, prev + 2.0) : prev + 2.0));
                       }}
                       className={`w-full sm:w-auto h-10 text-xs sm:text-sm font-medium px-4 rounded-lg transition-colors flex items-center justify-center gap-2 ${
                         routineAffirmed

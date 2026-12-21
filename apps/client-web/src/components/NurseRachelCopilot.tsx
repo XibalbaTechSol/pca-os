@@ -833,7 +833,7 @@ export const NurseRachelCopilot: React.FC = () => {
       return;
     }
 
-    // 10. Live Nurse Rachel Agent (Atlas Agent Engine via /agent-api proxy)
+    // 10. Live Nurse Rachel backend (/api/nurse-rachel/chat via clinical-core)
     const pendingId = `agent_${Date.now()}`;
     setIsSending(true);
     setChatMessages((prev) => [

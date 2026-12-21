@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { X, CheckCircle2, Shield, Download, FileText, PenTool, Lock, Send, Sparkles, RotateCcw } from 'lucide-react';
 import { usePageContext } from '../context/PageContext';
+import { apiUrl } from '../services/clinicalApi';
 
 interface CapturedSignature {
   signer_name: string;
@@ -109,7 +110,7 @@ export function FillablePDFESignModal({
     setSelectedForm(targetForm);
     if (targetForm === 'cms_485') {
       try {
-        const res = await fetch(`/api/forms/autofill-preview/CMS-485?client_id=${encodeURIComponent(clientId)}`);
+        const res = await fetch(apiUrl(`/api/forms/autofill-preview/CMS-485?client_id=${encodeURIComponent(clientId)}`));
         if (res.ok) {
           const data = await res.json();
           const f = data.fields || {};
@@ -417,7 +418,7 @@ export function FillablePDFESignModal({
     setIsDownloading(true);
     try {
       const apiFormId = FORM_API_ID_MAP[selectedForm];
-      const res = await fetch('/api/forms/render-live', {
+      const res = await fetch(apiUrl('/api/forms/render-live'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -449,7 +450,7 @@ export function FillablePDFESignModal({
 
   const handleDispatchMagicLink = async () => {
     try {
-      const res = await fetch('/api/roi-esign/create', {
+      const res = await fetch(apiUrl('/api/roi-esign/create'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

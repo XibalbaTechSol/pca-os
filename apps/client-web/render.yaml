@@ -1,0 +1,17 @@
+services:
+  # Nurse Rachel client kiosk: static Vite SPA served by Render.
+  # The API is the existing pca-os FastAPI service (see the repo-root
+  # render.yaml); this static site only needs its public base URL.
+  - type: web
+    name: pca-client-kiosk
+    runtime: static
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      # SPA deep links (?client=...&view=...) are handled by React.
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_BASE_URL
+        sync: false
