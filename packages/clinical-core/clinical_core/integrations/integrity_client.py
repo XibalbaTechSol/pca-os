@@ -37,6 +37,8 @@ NONCE_PATH = KEY_DIR / "nonce.txt"
 
 IDENTITY_COLLECTION = "agent_identities"
 IDENTITY_DOC_ID = "nurse-rachel"
+OUTBOX_COLLECTION = "integrity_outbox"
+OUTBOX_MAX_ATTEMPTS = int(os.environ.get("INTEGRITY_OUTBOX_MAX_ATTEMPTS", "5"))
 KEY_SECRET_ENV = "PCA_AGENT_KEY_SECRET"
 _KEY_AAD = b"pca-os:nurse-rachel:ed25519"
 
@@ -236,6 +238,106 @@ def _next_nonce() -> int:
         return nxt
 
 
+def _mongo_db():
+    """Return the configured MongoDB database, or None when unavailable."""
+    client = _mongo_client_override
+    if client is None:
+        from clinical_core.db.mongodb import get_mongo_client
+
+        client = get_mongo_client()
+    if client is None:
+        return None
+    return client[os.environ.get("MONGODB_DB_NAME", "pca_os_clinical")]
+
+
+def _outbox_collection():
+    db = _mongo_db()
+    return None if db is None else db[OUTBOX_COLLECTION]
+
+
+def _record_audit(
+    db: Optional[sqlite3.Connection],
+    *,
+    actor: str,
+    action: str,
+    resource_id: str,
+    details: Dict[str, Any],
+) -> None:
+    """Append one integrity decision to the local audit trail, if a DB is attached."""
+    if db is None:
+        return
+    try:
+        cur = db.cursor()
+        cur.execute(
+            "INSERT INTO audit_logs (id, timestamp, actor, action, resource_type, resource_id, details_json) "
+            "VALUES (?, ?, ?, ?, 'integrity_bcc', ?, ?)",
+            (
+                f"bcc-{uuid.uuid4().hex[:8]}",
+                datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                actor,
+                action,
+                resource_id,
+                json.dumps(details),
+            ),
+        )
+        db.commit()
+    except Exception:
+        pass
+
+
+def _queue_for_retry(
+    *,
+    wire_payload: Dict[str, Any],
+    intent_type: str,
+    intent_payload: Dict[str, Any],
+    rationale: str,
+    invocation_id: str,
+    nonce: int,
+    timestamp_ms: int,
+    signature: str,
+    agent_did: str,
+    error: Optional[str] = None,
+) -> bool:
+    """Persist a signed, un-evaluated intent so it can be replayed verbatim later.
+
+    Returns True only when the intent is durably stored (or was already queued).
+    The nonce is already durable in ``agent_identities``, so a retry must reuse
+    this exact payload/signature and never re-sign.
+    """
+    coll = _outbox_collection()
+    if coll is None:
+        return False
+    now = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    doc = {
+        "_id": invocation_id,
+        "status": "pending",
+        "attempts": 0,
+        "agent_did": agent_did,
+        "intent_type": intent_type,
+        "payload": intent_payload,
+        "rationale": rationale,
+        "invocation_id": invocation_id,
+        "nonce": nonce,
+        "timestamp": timestamp_ms,
+        "signature": signature,
+        "wire_payload": wire_payload,
+        "last_error": error,
+        "created_at": now,
+        "updated_at": now,
+    }
+    try:
+        coll.insert_one(doc)
+        return True
+    except Exception as exc:  # duplicate _id means another worker queued it first
+        try:
+            if coll.find_one({"_id": invocation_id}) is not None:
+                return True
+        except Exception:
+            pass
+        logger.warning("integrity outbox unavailable: %s", exc)
+        return False
+
+
 def _canonical_json_bytes(obj: Dict[str, Any]) -> bytes:
     """RFC 8785 (JCS)-compatible canonical UTF-8 JSON for string/int/null commitment dicts."""
     return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
@@ -335,13 +437,14 @@ def commit_intent(
         "invocation_id": invocation_id,
         "nonce": nonce,
         "timestamp_ms": ts_ms,
-        "authorized": True,
+        "authorized": False,
         "enforced": False,
         "shadow_would_deny": False,
         "verification_token": None,
         "batch_index": None,
-        "status": "OFFLINE_FALLBACK",
+        "status": "PENDING",
         "reason": None,
+        "queued_for_retry": False,
     }
 
     try:
@@ -351,7 +454,8 @@ def commit_intent(
             outcome.update(
                 {
                     "status": "COMMITTED",
-                    "authorized": bool(data.get("authorized", True)),
+                    # Never fail open: authorization comes only from the middleware.
+                    "authorized": bool(data.get("authorized", False)),
                     "enforced": bool(data.get("enforced", False)),
                     "shadow_would_deny": bool(data.get("shadow_would_deny", False)),
                     "verification_token": data.get("verification_token"),
@@ -363,41 +467,214 @@ def commit_intent(
         else:
             outcome["status"] = f"BCC_HTTP_{resp.status_code}"
             outcome["reason"] = resp.text[:300]
+            # A 5xx means no decision was made; keep it for retry. A 4xx is a
+            # malformed/refused request and replaying it verbatim cannot help.
+            if resp.status_code >= 500:
+                outcome["queued_for_retry"] = _queue_for_retry(
+                    wire_payload=wire_payload,
+                    intent_type=intent_type,
+                    intent_payload=intent_payload,
+                    rationale=rationale,
+                    invocation_id=invocation_id,
+                    nonce=nonce,
+                    timestamp_ms=ts_ms,
+                    signature=sig_hex,
+                    agent_did=did,
+                    error=outcome["reason"],
+                )
+                outcome["status"] = "QUEUED_FOR_RETRY" if outcome["queued_for_retry"] else outcome["status"]
     except Exception as exc:
         outcome["status"] = "BCC_UNREACHABLE"
         outcome["reason"] = str(exc)
+        outcome["queued_for_retry"] = _queue_for_retry(
+            wire_payload=wire_payload,
+            intent_type=intent_type,
+            intent_payload=intent_payload,
+            rationale=rationale,
+            invocation_id=invocation_id,
+            nonce=nonce,
+            timestamp_ms=ts_ms,
+            signature=sig_hex,
+            agent_did=did,
+            error=outcome["reason"],
+        )
+        if outcome["queued_for_retry"]:
+            outcome["status"] = "QUEUED_FOR_RETRY"
 
     # Record cryptographic intent edge into local audit_logs table
-    if db is not None:
-        try:
-            cur = db.cursor()
-            now_iso = datetime.datetime.now(datetime.timezone.utc).isoformat()
-            cur.execute(
-                "INSERT INTO audit_logs (id, timestamp, actor, action, resource_type, resource_id, details_json) "
-                "VALUES (?, ?, ?, ?, 'integrity_bcc', ?, ?)",
-                (
-                    f"bcc-{uuid.uuid4().hex[:8]}",
-                    now_iso,
-                    did,
-                    f"BCC_{intent_type.upper()}",
-                    invocation_id,
-                    json.dumps(
-                        {
-                            "status": outcome["status"],
-                            "authorized": outcome["authorized"],
-                            "enforced": outcome["enforced"],
-                            "batch_index": outcome["batch_index"],
-                            "intended_state_hash": state_hash,
-                            "nonce": nonce,
-                        }
-                    ),
-                ),
-            )
-            db.commit()
-        except Exception:
-            pass
+    _record_audit(
+        db,
+        actor=did,
+        action=f"BCC_{intent_type.upper()}",
+        resource_id=invocation_id,
+        details={
+            "status": outcome["status"],
+            "authorized": outcome["authorized"],
+            "enforced": outcome["enforced"],
+            "batch_index": outcome["batch_index"],
+            "intended_state_hash": state_hash,
+            "nonce": nonce,
+            "queued_for_retry": outcome["queued_for_retry"],
+        },
+    )
 
     return outcome
+
+
+def flush_outbox(
+    db: Optional[sqlite3.Connection] = None,
+    *,
+    limit: Optional[int] = None,
+) -> Dict[str, Any]:
+    """Retry queued BCC intents FIFO, replaying each signed payload verbatim.
+
+    Every document is claimed with an atomic ``pending -> sending`` update, so
+    two workers can never send the same intent twice. The original nonce and
+    signature are reused from the stored wire payload; nothing is re-signed.
+    """
+    summary: Dict[str, Any] = {
+        "status": "OK",
+        "claimed": 0,
+        "delivered": 0,
+        "denied": 0,
+        "failed": 0,
+        "retried": 0,
+        "pending_remaining": 0,
+        "results": [],
+    }
+    coll = _outbox_collection()
+    if coll is None:
+        summary["status"] = "NO_OUTBOX"
+        return summary
+
+    from pymongo import ReturnDocument
+
+    now = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    # Reclaim claims abandoned by a crashed worker; a live worker refreshes
+    # updated_at only when it finishes, so 15 minutes is safely past a request.
+    stale_before = (
+        datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(minutes=15)
+    ).isoformat()
+    try:
+        coll.update_many(
+            {"status": "sending", "updated_at": {"$lt": stale_before}},
+            {"$set": {"status": "pending", "updated_at": now}},
+        )
+    except Exception:
+        pass
+
+    worker_id = f"outbox-{uuid.uuid4().hex[:8]}"
+    processed = 0
+    seen: set = set()
+    while limit is None or processed < limit:
+        claim_time = datetime.datetime.now(datetime.timezone.utc).isoformat()
+        doc = coll.find_one_and_update(
+            {"status": "pending", "_id": {"$nin": list(seen)}},
+            {
+                "$set": {"status": "sending", "updated_at": claim_time, "worker_id": worker_id},
+                "$inc": {"attempts": 1},
+            },
+            sort=[("created_at", 1)],
+            return_document=ReturnDocument.AFTER,
+        )
+        if doc is None:
+            break
+        seen.add(doc["_id"])
+        processed += 1
+        summary["claimed"] += 1
+        invocation_id = doc.get("invocation_id") or doc.get("_id")
+        attempts = int(doc.get("attempts", 1))
+        result: Dict[str, Any] = {
+            "invocation_id": invocation_id,
+            "attempts": attempts,
+            "status": None,
+            "authorized": False,
+        }
+
+        try:
+            resp = httpx.post(
+                f"{BCC_BASE_URL}/v1/bcc/intercept",
+                json=doc.get("wire_payload"),
+                timeout=5.0,
+            )
+            if resp.status_code == 200:
+                data = resp.json()
+                authorized = bool(data.get("authorized", False))
+                if authorized:
+                    new_status = "delivered"
+                    summary["delivered"] += 1
+                else:
+                    new_status = "failed"
+                    summary["denied"] += 1
+                result.update(
+                    {"status": new_status, "authorized": authorized, "reason": data.get("reason")}
+                )
+                coll.update_one(
+                    {"_id": doc["_id"], "status": "sending"},
+                    {
+                        "$set": {
+                            "status": new_status,
+                            "authorized": authorized,
+                            "reason": data.get("reason"),
+                            "batch_index": data.get("batch_index"),
+                            "verification_token": data.get("verification_token"),
+                            "delivered_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                            "updated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                        }
+                    },
+                )
+            else:
+                error = resp.text[:300]
+                exhausted = attempts >= OUTBOX_MAX_ATTEMPTS
+                new_status = "failed" if exhausted else "pending"
+                if exhausted:
+                    summary["failed"] += 1
+                else:
+                    summary["retried"] += 1
+                result.update(
+                    {"status": new_status, "http_status": resp.status_code, "reason": error}
+                )
+                coll.update_one(
+                    {"_id": doc["_id"], "status": "sending"},
+                    {
+                        "$set": {
+                            "status": new_status,
+                            "last_error": error,
+                            "updated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                        }
+                    },
+                )
+        except Exception as exc:
+            error = str(exc)
+            exhausted = attempts >= OUTBOX_MAX_ATTEMPTS
+            new_status = "failed" if exhausted else "pending"
+            if exhausted:
+                summary["failed"] += 1
+            else:
+                summary["retried"] += 1
+            result.update({"status": new_status, "reason": error})
+            coll.update_one(
+                {"_id": doc["_id"], "status": "sending"},
+                {
+                    "$set": {
+                        "status": new_status,
+                        "last_error": error,
+                        "updated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                    }
+                },
+            )
+
+        summary["results"].append(result)
+        _record_audit(
+            db,
+            actor=doc.get("agent_did", ""),
+            action=f"BCC_OUTBOX_{str(result['status']).upper()}",
+            resource_id=str(invocation_id),
+            details=result,
+        )
+
+    summary["pending_remaining"] = int(coll.count_documents({"status": "pending"}))
+    return summary
 
 
 def get_policy_pack_summary() -> Dict[str, Any]:
