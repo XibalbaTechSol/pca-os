@@ -153,6 +153,17 @@ def get_audit_logs(limit: int = 100, action: Optional[str] = None, db: sqlite3.C
     return {"total": len(logs), "logs": logs, "source": "sqlite"}
 
 
+@router.get("/audit-logs/verify")
+def verify_audit_logs(db: sqlite3.Connection = Depends(get_db)):
+    """Verify the tamper-evident audit hash chain (MongoDB and SQLite).
+
+    ADMIN-gated by the central authorization policy (``/api/system/``).
+    """
+    from clinical_core.db.audit_store import verify_audit_chain
+
+    return verify_audit_chain(db=db)
+
+
 class ClientAuditEventPayload(BaseModel):
     actor: str = "Agency Admin"
     action: str = Field(..., min_length=2)

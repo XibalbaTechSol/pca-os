@@ -76,7 +76,7 @@ def submit_pcst_screen(payload: PCSTSubmissionPayload, db: sqlite3.Connection = 
 
     # Generate cryptographic SHA-256 seal
     seal_raw = f"{screen_id}:{payload.client_id}:{total_hours}:{total_units}:{now}"
-    sha256_seal = "0x" + hashlib.sha256(seal_raw.encode("utf-8")).hexdigest()[:20]
+    sha256_seal = "0x" + hashlib.sha256(seal_raw.encode("utf-8")).hexdigest()
 
     cur.execute("""
         INSERT OR REPLACE INTO pcst_screens

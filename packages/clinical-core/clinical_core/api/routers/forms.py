@@ -18,6 +18,7 @@ from clinical_core.db.repository import MONGO_UNAVAILABLE
 from clinical_core.integrations.magic_link_esign import MagicLinkManager
 from clinical_core.models import ESignatureRecord, FillablePDFFormType
 from clinical_core.pdf_engine import PDFFormBuilder
+from clinical_core.security import phi_crypto
 
 REPO_ROOT = Path(__file__).resolve().parents[5]
 FORWARDHEALTH_DOCS_DIR = REPO_ROOT / "docs" / "forwardhealth-forms"
@@ -925,7 +926,7 @@ def autofill_form(payload: AutofillRequestPayload, db: sqlite3.Connection = Depe
         "f2f_date": client.get("f2f_date"),
         "f2f_status": client.get("f2f_status"),
     }
-    sha256 = "0x" + hashlib.sha256(json.dumps(fields, sort_keys=True).encode("utf-8")).hexdigest()[:20]
+    sha256 = "0x" + hashlib.sha256(json.dumps(fields, sort_keys=True).encode("utf-8")).hexdigest()
 
     cur.execute(
         """
@@ -1118,7 +1119,7 @@ def render_live_pdf(
         document_id=f"LIVE-{norm}-{client_id}",
         client_name=client["name"],
     )
-    sha_seal = "0x" + hashlib.sha256(pdf_bytes).hexdigest()[:20]
+    sha_seal = "0x" + hashlib.sha256(pdf_bytes).hexdigest()
     return Response(
         content=pdf_bytes,
         media_type="application/pdf",
@@ -1188,7 +1189,7 @@ def render_live_pdf_post(
         headers={
             "Content-Disposition": f"inline; filename={norm}_{client['name'].replace(' ', '_')}_Sealed.pdf",
             "Content-Type": "application/pdf",
-            "X-SHA256-Seal": f"0x{full_sha[:20]}",
+            "X-SHA256-Seal": f"0x{full_sha}",
             "X-SHA256-Full": full_sha,
             "X-Signatures-Count": str(len(sig_records)),
             "X-Official-Template": "TRUE",
@@ -1269,7 +1270,7 @@ def sign_form_record(
         client_name=ehr_ctx["client"]["name"],
     )
     full_sha = hashlib.sha256(pdf_bytes).hexdigest()
-    short_seal = f"0x{full_sha[:20]}"
+    full_seal = f"0x{full_sha}"
 
     validation = PDFFormBuilder.validate_cms485_fields(fields) if form_number == "CMS-485" else None
     new_status = validation["signature_status"] if (form_number == "CMS-485" and validation) else "FULLY_SIGNED_SEALED"
@@ -1285,7 +1286,7 @@ def sign_form_record(
 
     cur.execute(
         "UPDATE forms SET status = ?, data_json = ?, sha256_seal = ?, signed_by = ?, signed_at = ? WHERE id = ?",
-        (new_status, json.dumps(updated_blob), short_seal, signed_by_summary, now, record_id),
+        (new_status, json.dumps(updated_blob), full_seal, signed_by_summary, now, record_id),
     )
 
     vault_doc_id = None
@@ -1306,11 +1307,11 @@ def sign_form_record(
                 doc_name,
                 form_row["title"],
                 f"Forms Module E-Sign ({signed_by_summary})",
-                f"sha256:{full_sha[:16]}",
+                f"sha256:{full_sha}",
                 len(pdf_bytes),
                 "application/pdf",
                 json.dumps({"form_record_id": record_id, "form_number": form_number, "status": new_status, "sha256_full": full_sha}),
-                base64.b64encode(pdf_bytes).decode("ascii"),
+                phi_crypto.encrypt_bytes(pdf_bytes, aad=phi_crypto.AAD_VAULT_FILE_DATA),
                 now,
             ),
         )
@@ -1327,7 +1328,7 @@ def sign_form_record(
             "form_id": record_id,
             "form_number": form_number,
             "signer_role": payload.signer_role,
-            "sha256_seal": short_seal,
+            "sha256_seal": full_seal,
             "status": new_status,
         },
         rationale=f"Signed & cryptographically sealed {form_number} ({new_status}) by {payload.signer_name}",
@@ -1338,7 +1339,7 @@ def sign_form_record(
         "status": new_status,
         "form_id": record_id,
         "form_number": form_number,
-        "sha256_seal": short_seal,
+        "sha256_seal": full_seal,
         "sha256_full": full_sha,
         "signatures_count": len(sig_records),
         "signatures": [s.model_dump() for s in sig_records],
