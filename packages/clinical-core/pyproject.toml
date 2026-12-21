@@ -22,7 +22,10 @@ dependencies = [
     "uvicorn>=0.32.0",
     # The one shared Auth0 implementation (see [tool.uv.sources] pin below).
     "xibalba-auth0",
+    # Shared Integrity Protocol vocabulary and SHACL guardrail shapes.
+    "xibalba-ontology[shacl]",
 ]
 
 [tool.uv.sources]
 xibalba-auth0 = { git = "https://github.com/XibalbaTechSol/xibalba-auth0", rev = "cb5fd23ef6ce6c11841a424ada276adb5e3b16e1" }
+xibalba-ontology = { git = "https://github.com/XibalbaTechSol/xibalba-ontology", rev = "ac295b837fc028d2842ddb3b7dcf7c2c378d8d36" }
