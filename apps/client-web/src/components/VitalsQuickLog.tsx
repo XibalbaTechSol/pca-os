@@ -1,9 +1,14 @@
 import React, { useState } from 'react';
-import { Activity, Heart, Droplets, Thermometer, Check } from 'lucide-react';
+import { Activity, Heart, Droplets, Thermometer, Check, Clock, XCircle } from 'lucide-react';
 import { VitalRecord } from '../types/clinical';
 
+export type VitalsSaveState =
+  | { status: 'SENT' }
+  | { status: 'QUEUED'; id?: string }
+  | { status: 'FAILED'; message: string };
+
 interface VitalsQuickLogProps {
-  onLogVitals: (record: VitalRecord) => void;
+  onLogVitals: (record: VitalRecord) => Promise<VitalsSaveState> | VitalsSaveState;
   disabled?: boolean;
 }
 
@@ -13,23 +18,36 @@ export const VitalsQuickLog: React.FC<VitalsQuickLogProps> = ({ onLogVitals, dis
   const [heartRate, setHeartRate] = useState<number>(72);
   const [bloodGlucose, setBloodGlucose] = useState<number>(105);
   const [spo2, setSpo2] = useState<number>(98);
-  const [loggedNotification, setLoggedNotification] = useState<boolean>(false);
+  const [saveState, setSaveState] = useState<VitalsSaveState | null>(null);
+  const [saving, setSaving] = useState<boolean>(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (disabled) return;
+    if (disabled || saving) return;
 
-    onLogVitals({
-      systolic,
-      diastolic,
-      heartRate,
-      bloodGlucose,
-      spo2,
-      timestamp: new Date().toISOString(),
-    });
-
-    setLoggedNotification(true);
-    setTimeout(() => setLoggedNotification(false), 2500);
+    setSaving(true);
+    setSaveState(null);
+    try {
+      const outcome = await onLogVitals({
+        systolic,
+        diastolic,
+        heartRate,
+        bloodGlucose,
+        spo2,
+        timestamp: new Date().toISOString(),
+      });
+      setSaveState(outcome);
+      if (outcome.status === 'SENT') {
+        setTimeout(() => setSaveState(null), 2500);
+      }
+    } catch (error) {
+      setSaveState({
+        status: 'FAILED',
+        message: error instanceof Error ? error.message : String(error),
+      });
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -44,9 +62,22 @@ export const VitalsQuickLog: React.FC<VitalsQuickLogProps> = ({ onLogVitals, dis
             <p className="text-xs text-[#667085] mt-0.5">Validated against physiological boundaries</p>
           </div>
         </div>
-        {loggedNotification && (
+        {saveState?.status === 'SENT' && (
           <span className="inline-flex items-center gap-1.5 text-xs text-[#027A48] font-medium bg-[#ECFDF3] border border-[#A6F4C5] px-2.5 py-1 rounded-full shrink-0">
-            <Check className="w-3.5 h-3.5" /> Logged & Signed
+            <Check className="w-3.5 h-3.5" /> Saved &amp; Signed
+          </span>
+        )}
+        {saveState?.status === 'QUEUED' && (
+          <span className="inline-flex items-center gap-1.5 text-xs text-[#B54708] font-medium bg-[#FFFAEB] border border-[#FEDF89] px-2.5 py-1 rounded-full shrink-0">
+            <Clock className="w-3.5 h-3.5" /> Queued — pending sync
+          </span>
+        )}
+        {saveState?.status === 'FAILED' && (
+          <span
+            title={saveState.message}
+            className="inline-flex items-center gap-1.5 text-xs text-[#B42318] font-medium bg-[#FEF3F2] border border-[#FECDCA] px-2.5 py-1 rounded-full shrink-0"
+          >
+            <XCircle className="w-3.5 h-3.5" /> Not saved
           </span>
         )}
       </div>
@@ -143,17 +174,23 @@ export const VitalsQuickLog: React.FC<VitalsQuickLogProps> = ({ onLogVitals, dis
           </div>
         </div>
 
+        {saveState?.status === 'FAILED' && (
+          <p className="text-[11px] text-[#B42318] bg-[#FEF3F2] border border-[#FECDCA] rounded-lg px-3 py-2 break-words">
+            {saveState.message}
+          </p>
+        )}
+
         <button
           type="submit"
-          disabled={disabled}
+          disabled={disabled || saving}
           className={`w-full h-11 rounded-lg font-medium text-sm flex items-center justify-center gap-2 transition-colors ${
-            disabled
+            disabled || saving
               ? 'bg-[#F2F4F7] text-[#98A2B3] border border-[#EAECF0] cursor-not-allowed'
               : 'bg-[#1570EF] hover:bg-[#2E90FA] active:bg-[#175CD3] text-white'
           }`}
         >
           <Activity className="w-4 h-4" />
-          <span>Save Vitals to Encrypted Chart</span>
+          <span>{saving ? 'Saving…' : 'Save Vitals to Encrypted Chart'}</span>
         </button>
       </form>
     </section>

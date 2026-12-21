@@ -24,8 +24,43 @@ header always shows the provenance of the data on screen:
 - **CACHED** – last successful API snapshot stored in `localStorage`.
 - **OFFLINE** – bundled fallback roster from `src/data/clients.ts`.
 
-Writes (for example vitals) are only sent to the backend while the source is
-`LIVE API`; cached/offline data is never presented as live.
+Writes (vitals, EVV punches, care-team messages) are attempted against the
+backend with an idempotency key. When the API is unreachable they are held in
+the offline queue instead of being reported as saved.
+
+## Offline mutation queue
+
+`src/services/offlineQueueCore.ts` implements a FIFO queue persisted in
+`localStorage` (`pca_client_web_mutation_queue_v1`):
+
+- every entry carries an `Idempotency-Key` that is reused on replay;
+- entries are `PENDING` until the API accepts them, then `SYNCED`;
+- 4xx responses (including `409` conflicts) become `FAILED`, keep the server
+  message and stay visible until the user retries or dismisses them;
+- network errors / 5xx leave entries `PENDING` and stop the replay so later
+  punches cannot jump ahead of an earlier one;
+- replay runs FIFO on reconnect or on the explicit Retry button.
+
+The UI panel (`src/components/OfflineQueuePanel.tsx`) and the write controls
+never label a queued write as synced.
+
+## Caregiver identity
+
+`GET /api/auth/me` resolves the signed-in user from the HttpOnly session cookie.
+The kiosk shows that identity and uses it for PCW EVV punches and field shifts.
+If the user is unauthenticated or has no kiosk role (PCW, RN Supervisor or
+Agency Admin), a blocked state is shown instead of a demo persona. No token is
+read from or written to `localStorage`.
+
+## Tests
+
+Queue semantics are covered by Node's built-in test runner (Node >= 22.18,
+which strips TypeScript types), so no extra dependency is required:
+
+```bash
+npm test
+```
+
 
 ## Nurse Rachel copilot
 

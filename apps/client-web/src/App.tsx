@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { HeaderAISStatus } from './components/HeaderAISStatus';
-import { VitalsQuickLog } from './components/VitalsQuickLog';
+import { VitalsQuickLog, VitalsSaveState } from './components/VitalsQuickLog';
 import { ADLChecklist } from './components/ADLChecklist';
 import { VoiceAssistantBar } from './components/VoiceAssistantBar';
 import { EmergencyModal } from './components/EmergencyModal';
@@ -8,18 +8,24 @@ import { FillablePDFESignModal } from './components/FillablePDFESignModal';
 import { CameraDocumentScannerModal } from './components/CameraDocumentScannerModal';
 import { SecureCallAndChatModal } from './components/SecureCallAndChatModal';
 import { UnifiedAgencyHubModal } from './components/UnifiedAgencyHubModal';
-import { AuthIdentityModal, UserSession } from './components/AuthIdentityModal';
+import { UserSession } from './components/AuthIdentityModal';
 import { RegulatoryRAGModal } from './components/RegulatoryRAGModal';
 import { EHRConsoleModal } from './components/EHRConsoleModal';
 import { CRMConsoleModal } from './components/CRMConsoleModal';
 import { RNFieldMobileModal } from './components/RNFieldMobileModal';
 import { NurseRachelCopilot } from './components/NurseRachelCopilot';
+import { CaregiverIdentityBar } from './components/CaregiverIdentityBar';
+import { OfflineQueuePanel } from './components/OfflineQueuePanel';
+import { PcwEvvCard } from './components/PcwEvvCard';
+import { KioskBlocked, KioskLoading } from './components/KioskAccessGate';
 import { PageContextProvider, usePageContext } from './context/PageContext';
 import { ActionSpaceZone, AgencyConfig, AgencyPreset, VitalRecord } from './types/clinical';
 import { getClientById } from './data/clients';
 import { getFamilyLockedClientId, useClinicalClients } from './hooks/useClinicalClients';
-import { logClientVitals } from './services/clinicalApi';
+import { useCaregiverIdentity } from './hooks/useCaregiverIdentity';
+import { submitVitals } from './services/mutations';
 import { resetAgentSession } from './services/nurseRachelAgent';
+import type { ApiAuthUser } from './services/clinicalApi';
 import {
   AlertCircle,
   Clock,
@@ -160,12 +166,30 @@ const AGENCY_PRESETS: Record<AgencyPreset, AgencyConfig> = {
 export function App() {
   return (
     <PageContextProvider>
-      <AppContent />
+      <KioskGate />
     </PageContextProvider>
   );
 }
 
-function AppContent() {
+/**
+ * Identity gate: the kiosk only renders when /api/auth/me resolves a caregiver.
+ * No hardcoded persona is ever used as a fallback.
+ */
+function KioskGate() {
+  const identity = useCaregiverIdentity();
+  if (identity.status === 'loading') return <KioskLoading />;
+  if (identity.status !== 'authenticated' || !identity.user || !identity.session) {
+    return <KioskBlocked identity={identity} />;
+  }
+  return <AppContent initialSession={identity.session} operator={identity.user} />;
+}
+
+interface AppContentProps {
+  initialSession: UserSession;
+  operator: ApiAuthUser;
+}
+
+function AppContent({ initialSession, operator }: AppContentProps) {
   const { setPartialContext, registerAction } = usePageContext();
   const [selectedPreset, setSelectedPreset] = useState<AgencyPreset>('medicaid_ltc');
   const [config, setConfig] = useState<AgencyConfig>(AGENCY_PRESETS['medicaid_ltc']);
@@ -179,16 +203,7 @@ function AppContent() {
     requestedView && VALID_VIEWS.has(requestedView) ? requestedView : 'workspace';
 
   // Session identity first: role decides which clinical data is fetched.
-  const [currentSession, setCurrentSession] = useState<UserSession>({
-    role: 'agency_rn',
-    provider: 'google',
-    name: 'Rachel Vance, RN, BSN',
-    email: 'rachel@lakeshorehealth.org',
-    domain: 'lakeshorehealth.org',
-    title: 'Clinical Supervisor & Case Manager',
-    did: 'did:integrity:68fed1331613937555a59398223e8e87520a87dd0305aac4fd7ecdc32a14a861',
-    authenticatedAt: '08:00 AM',
-  });
+  const [currentSession] = useState<UserSession>(initialSession);
   const isClientFamily = currentSession.role === 'client_family';
   const isAgencyRN = currentSession.role === 'agency_rn';
 
@@ -219,7 +234,6 @@ function AppContent() {
   // Transient dialogs only
   const [isVoiceScribeOpen, setIsVoiceScribeOpen] = useState<boolean>(false);
   const [is485Signed, setIs485Signed] = useState<boolean>(false);
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState<boolean>(false);
   const [routineAffirmed, setRoutineAffirmed] = useState<boolean>(false);
@@ -270,27 +284,6 @@ function AppContent() {
     setProbeAlert(false);
     setRoutineAffirmed(false);
     setZone(nextClient.supervisoryStatus === 'OVERDUE_AUDIT_RISK' ? 'YELLOW' : 'GREEN');
-    resetAgentSession();
-  };
-
-  const handleSessionChange = (newSession: UserSession) => {
-    const allowed = allowedViewsForRole(newSession.role);
-    setCurrentSession(newSession);
-    if (newSession.role === 'client_family') {
-      const locked = getClientById(familyLockedClientId, clients);
-      setActiveClientId(locked.id);
-      setSupervisoryDays(locked.supervisoryDays);
-      setPaHoursLogged(locked.paHoursLogged);
-      setProbeAnswered(null);
-      setProbeAlert(false);
-      setRoutineAffirmed(false);
-      setZone('GREEN');
-    }
-    if (!allowed.has(activeView)) {
-      setActiveView('workspace');
-    }
-    if (newSession.role !== 'agency_rn') setIsConfigDrawerOpen(false);
-    setNavFilter('');
     resetAgentSession();
   };
 
@@ -422,16 +415,20 @@ function AppContent() {
     setConfig(AGENCY_PRESETS[presetKey]);
   };
 
-  const handleLogVitals = (record: VitalRecord) => {
-    // Only write to the real chart when the roster came from the live API;
-    // cached/offline records must never be presented as a backend write.
-    if (clientDataSource === 'live') {
-      logClientVitals(activeClient.id, record).catch((error) => {
-        console.warn('Vitals were not accepted by the clinical API:', error);
-      });
-    }
+  const handleLogVitals = async (record: VitalRecord): Promise<VitalsSaveState> => {
     setAisScore(prev => Math.min(1.0, prev + 0.01));
     if (aisScore >= 0.90 && supervisoryDays <= 60) setZone('GREEN');
+    try {
+      const result = await submitVitals(activeClient.id, record);
+      return result.status === 'SENT'
+        ? { status: 'SENT' }
+        : { status: 'QUEUED', id: result.item?.id };
+    } catch (error) {
+      return {
+        status: 'FAILED',
+        message: error instanceof Error ? error.message : String(error),
+      };
+    }
   };
 
   const handleToggleADL = (_id: string) => {
@@ -761,11 +758,9 @@ function AppContent() {
             </button>
           )}
 
-          <button
-            type="button"
-            onClick={() => openAndCloseMobileNav(() => setIsAuthModalOpen(true))}
+          <div
             title={`${currentSession.name} (${roleLabel})`}
-            className={`w-full flex items-center gap-2.5 rounded-lg hover:bg-[#F2F4F7] transition-colors text-left ${
+            className={`w-full flex items-center gap-2.5 rounded-lg text-left ${
               isSidebarCollapsed ? 'justify-center p-1.5' : 'px-2 py-2'
             }`}
           >
@@ -779,7 +774,11 @@ function AppContent() {
                     {currentSession.name.split(',')[0]}
                   </span>
                   <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-[#F2F4F7] text-[#475467] shrink-0">
-                    {currentSession.provider === 'google' ? 'Google' : 'Email'}
+                    {currentSession.provider === 'google'
+                      ? 'Google'
+                      : currentSession.provider === 'github'
+                        ? 'GitHub'
+                        : 'Auth0'}
                   </span>
                 </div>
                 <div className="text-[11px] text-[#667085] truncate flex items-center justify-between gap-1">
@@ -787,13 +786,13 @@ function AppContent() {
                     <UserCheck className="w-3 h-3 shrink-0" />
                     <span className="truncate">{roleLabel}</span>
                   </span>
-                  <span className="text-[10px] font-medium text-[#1570EF] bg-[#EFF8FF] border border-[#D1E9FF] px-1.5 py-0 rounded shrink-0">
-                    Switch
+                  <span className="text-[10px] font-medium text-[#027A48] bg-[#ECFDF3] border border-[#A6F4C5] px-1.5 py-0 rounded shrink-0">
+                    Signed in
                   </span>
                 </div>
               </div>
             )}
-          </button>
+          </div>
         </div>
       </aside>
 
@@ -826,6 +825,8 @@ function AppContent() {
         />
 
         <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 pb-24">
+          <CaregiverIdentityBar user={operator} />
+          <OfflineQueuePanel />
           {activeView !== 'workspace' ? (
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2 pb-1 border-b border-[#EAECF0]">
@@ -879,6 +880,8 @@ function AppContent() {
                   embedded
                   onClose={() => setActiveView('workspace')}
                   clientName={activeClient.name}
+                  clientId={activeClient.id}
+                  senderName={operator.name || operator.email}
                   supervisingRN={activeClient.supervisingRN}
                   pcwName={activeClient.assignedPCW}
                 />
@@ -1135,6 +1138,15 @@ function AppContent() {
                 );
               })}
             </div>
+          )}
+
+          {/* PCW EVV punches authenticated by the kiosk session identity */}
+          {currentSession.role === 'pcw_caregiver' && (
+            <PcwEvvCard
+              caregiver={operator}
+              clientId={activeClient.id}
+              clientName={activeClient.name}
+            />
           )}
 
           {/* Top Operational Banners (Conditionally Rendered) */}
@@ -1651,14 +1663,6 @@ function AppContent() {
           </div>
         </div>
       )}
-
-      {/* Role Sign-In & Authentication Modal (Agency RN / PCW / Client & Google vs Email) */}
-      <AuthIdentityModal
-        isOpen={isAuthModalOpen}
-        onClose={() => setIsAuthModalOpen(false)}
-        currentSession={currentSession}
-        onSessionChange={handleSessionChange}
-      />
 
       {/* Omnipresent Nurse Rachel AI Copilot with Dual-Modality Perception (Vision + Machine) */}
       <NurseRachelCopilot />

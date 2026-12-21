@@ -210,6 +210,59 @@ export interface ApiSignConsentResponse {
   timestamp: string;
 }
 
+/** GET /api/auth/me — the signed-in caregiver resolved from the session cookie. */
+export interface ApiAuthUser {
+  id: string;
+  email: string;
+  name: string;
+  role: string;
+  client_scope?: string | null;
+  permissions?: string[];
+}
+
+export interface ApiEvvClockInPayload {
+  client_id: string;
+  caregiver_id: string;
+  caregiver_name: string;
+  lat: number;
+  lng: number;
+  service_code?: string;
+  verification_method?: string;
+}
+
+export interface ApiEvvClockInResponse {
+  status: string;
+  id: string;
+  shift_id: string;
+  client_name: string;
+  caregiver_name: string;
+  verification_method?: string;
+  distance_ft?: number | null;
+  geofence_status?: string;
+  start_time: string;
+}
+
+export interface ApiEvvClockOutPayload {
+  shift_id: string;
+  lat: number;
+  lng: number;
+  adls_completed?: string[];
+  notes?: string | null;
+  client_verified?: boolean;
+}
+
+export interface ApiEvvClockOutResponse {
+  status: string;
+  shift_id: string;
+  duration_minutes: number;
+  units_billed: number;
+  adls_recorded: string[];
+  client_verified: boolean;
+  ehr_note_id: string;
+  sandata_sync_status: string;
+  end_time: string;
+}
+
 // ---------------------------------------------------------------------------
 // Endpoints
 // ---------------------------------------------------------------------------
@@ -225,7 +278,11 @@ export function getClientChart(clientId: string): Promise<ApiClientChart> {
 }
 
 /** POST /api/ehr/{client_id}/vitals — record vitals against the real chart. */
-export function logClientVitals(clientId: string, record: VitalRecord): Promise<unknown> {
+export function logClientVitals(
+  clientId: string,
+  record: VitalRecord,
+  idempotencyKey?: string,
+): Promise<unknown> {
   return request(`/api/ehr/${encodeURIComponent(clientId)}/vitals`, {
     method: 'POST',
     body: JSON.stringify({
@@ -235,6 +292,7 @@ export function logClientVitals(clientId: string, record: VitalRecord): Promise<
       blood_glucose_mg_dl: record.bloodGlucose,
       oxygen_saturation_pct: record.spo2,
     }),
+    headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : undefined,
   });
 }
 
@@ -269,6 +327,35 @@ export function getRnAssignedClients(rnName?: string): Promise<ApiRnAssignedClie
   return request(`/api/field/rn/assigned-clients${suffix}`);
 }
 
+/** GET /api/auth/me — resolve the signed-in user from the HttpOnly session cookie. */
+export function getSessionUser(): Promise<ApiAuthUser> {
+  return request('/api/auth/me');
+}
+
+/** POST /api/evv/clock-in — start a visit for the signed-in caregiver. */
+export function clockInEvv(
+  payload: ApiEvvClockInPayload,
+  idempotencyKey?: string,
+): Promise<ApiEvvClockInResponse> {
+  return request('/api/evv/clock-in', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : undefined,
+  });
+}
+
+/** POST /api/evv/clock-out — close a visit and auto-log the EHR note. */
+export function clockOutEvv(
+  payload: ApiEvvClockOutPayload,
+  idempotencyKey?: string,
+): Promise<ApiEvvClockOutResponse> {
+  return request('/api/evv/clock-out', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : undefined,
+  });
+}
+
 /** GET /api/client/portal-view/{client_id} — client/family portal dashboard. */
 export function getClientPortalView(clientId: string): Promise<ApiClientPortalView> {
   return request(`/api/client/portal-view/${encodeURIComponent(clientId)}`);
@@ -277,19 +364,23 @@ export function getClientPortalView(clientId: string): Promise<ApiClientPortalVi
 /** POST /api/client/message-care-team — in-app inquiry to the care team. */
 export function messageCareTeam(
   payload: ApiMessageCareTeamPayload,
+  idempotencyKey?: string,
 ): Promise<ApiMessageCareTeamResponse> {
   return request('/api/client/message-care-team', {
     method: 'POST',
     body: JSON.stringify(payload),
+    headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : undefined,
   });
 }
 
 /** POST /api/client/sign-consent — e-sign the Wisconsin client rights & consent forms. */
 export function signClientConsent(
   payload: ApiSignConsentPayload,
+  idempotencyKey?: string,
 ): Promise<ApiSignConsentResponse> {
   return request('/api/client/sign-consent', {
     method: 'POST',
     body: JSON.stringify(payload),
+    headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : undefined,
   });
 }
