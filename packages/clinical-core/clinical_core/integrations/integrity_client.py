@@ -2,7 +2,7 @@
 
 Gives the Nurse Rachel / PCA OS agent its own isolated Ed25519 cryptographic
 identity (`did:integrity:<sha256(ed25519_pubkey)>`), signs RFC 8785-canonical
-Behavioral Commitment Chain (BCC) intents, and submits them to the live
+Bounded Context Constraints (BCC) intents, and submits them to the live
 Integrity Protocol BCC Middleware (`/v1/bcc/intercept`) before agent actions.
 """
 

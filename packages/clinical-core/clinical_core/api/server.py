@@ -5,6 +5,7 @@ Serves all 24 clinical, administrative, and field modules via FastAPI.
 
 import datetime
 import json
+import logging
 import os
 import pathlib
 import time
@@ -17,6 +18,8 @@ from fastapi.staticfiles import StaticFiles
 import uvicorn
 
 from clinical_core.db.database import get_connection, get_db, init_db
+from clinical_core.db.audit_store import persist_audit
+from clinical_core.db.mirror import mirror_sqlite_to_mongo, start_mirror_loop
 from clinical_core.db.mongodb import init_mongo_from_sqlite, mongo_health
 from clinical_core.api.routers import (
     agents,
@@ -71,9 +74,13 @@ async def lifespan(app: FastAPI):
         conn = next(gen)
         try:
             init_mongo_from_sqlite(conn)
+            mirror_result = mirror_sqlite_to_mongo(conn)
+            if mirror_result.get("status") in ("OK", "PARTIAL"):
+                start_mirror_loop()
         finally:
             gen.close()
-    except Exception:
+    except Exception as exc:  # noqa: BLE001
+        logging.getLogger("clinical_core.mirror").warning("MongoDB mirror unavailable at startup: %s", exc)
         init_mongo_from_sqlite(None)
     yield
     # Shutdown logic if needed
@@ -182,35 +189,32 @@ async def hipaa_user_action_audit_middleware(request: Request, call_next):
         resource_id = segments[2] if len(segments) > 2 else path
         action = f"API_{method}_{resource_type}"
         now = datetime.datetime.now(datetime.timezone.utc).isoformat()
+        entry = {
+            "id": f"aud-req-{uuid.uuid4().hex[:10]}",
+            "timestamp": now,
+            "actor": actor,
+            "action": action,
+            "resource_type": resource_type,
+            "resource_id": resource_id,
+            "details_json": json.dumps({
+                "method": method,
+                "path": path,
+                "query": str(request.url.query or ""),
+                "status_code": response.status_code,
+                "latency_ms": latency_ms,
+            }),
+            "ip_address": ip,
+        }
+        conn = None
         try:
             conn = get_connection()
-            conn.execute(
-                """
-                INSERT INTO audit_logs
-                (id, timestamp, actor, action, resource_type, resource_id, details_json, ip_address)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                """,
-                (
-                    f"aud-req-{uuid.uuid4().hex[:10]}",
-                    now,
-                    actor,
-                    action,
-                    resource_type,
-                    resource_id,
-                    json.dumps({
-                        "method": method,
-                        "path": path,
-                        "query": str(request.url.query or ""),
-                        "status_code": response.status_code,
-                        "latency_ms": latency_ms,
-                    }),
-                    ip,
-                ),
-            )
-            conn.commit()
-            conn.close()
-        except Exception:
-            pass
+        except Exception as exc:  # noqa: BLE001
+            logging.getLogger("clinical_core.audit").error("Could not open local audit DB: %s", exc)
+        try:
+            persist_audit(entry, conn)
+        finally:
+            if conn is not None:
+                conn.close()
 
     return response
 

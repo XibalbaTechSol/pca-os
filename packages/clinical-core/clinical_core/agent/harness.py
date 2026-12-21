@@ -9,7 +9,7 @@ around every turn:
 2. **Super-Cortex** recalls scoped memories and injects them into context.
 3. **Model backend** answers via the Nurse Rachel Agent Engine, or an
    OpenAI-compatible endpoint when the engine is unreachable.
-4. **Integrity Core** signs a Behavioral Commitment Chain (BCC) commitment
+4. **Integrity Core** signs a Bounded Context Constraints (BCC) commitment
    for the turn with Nurse Rachel's Ed25519 identity.
 
 Every layer degrades honestly: a layer that is not configured or unreachable

@@ -3,7 +3,7 @@
 One agent -- Nurse Rachel -- running on a custom harness that composes the
 Integrity Protocol stack:
 
-- Integrity Core: Ed25519 agent identity and Behavioral Commitment Chain
+- Integrity Core: Ed25519 agent identity and Bounded Context Constraints
   (BCC) intent commitments.
 - Super-Cortex: memory recall and ingestion over its HTTP API.
 - Xibalba Shield: policy/boundary gating before agent actions.

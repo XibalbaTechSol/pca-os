@@ -63,6 +63,30 @@ def _request(
     return json.loads(raw) if raw else {}
 
 
+def status(timeout: float = DEFAULT_TIMEOUT) -> Dict[str, Any]:
+    """Live Super-Cortex status via GET /api/status (chain, memories, agents)."""
+    if not is_configured():
+        return {"status": "NOT_CONFIGURED", "connected": False, "detail": "SUPER_CORTEX_URL is not set."}
+    try:
+        data = _request("GET", "/api/status", timeout=timeout)
+    except Exception as exc:  # noqa: BLE001
+        return {"status": "UNAVAILABLE", "connected": False, "detail": f"{type(exc).__name__}: {exc}"}
+    return {
+        "status": "OK",
+        "connected": True,
+        "chain_valid": bool(data.get("chain_valid")),
+        "event_log_count": int(data.get("event_count") or 0),
+        "head_hash": data.get("head_hash"),
+        "agents_count": int(data.get("agent_count") or 0),
+        "facts_count": int(data.get("memories") or 0),
+        "entities_count": int(data.get("entities") or 0),
+        "relations_count": int(data.get("relations") or 0),
+        "sessions_count": int(data.get("sessions") or 0),
+        "profile_id": data.get("profile_id"),
+        "actor_did": data.get("actor_did"),
+    }
+
+
 def context_block(query: str, scope: str = "ALL", max_tokens: int = 800) -> Dict[str, Any]:
     """Recall relevant memories and render them as a context block."""
     if not is_configured():

@@ -142,7 +142,13 @@ def match_caregiver(query: CaregiverMatchQuery, db: sqlite3.Connection = Depends
     """Evaluate optimal caregiver placement from live SQLite staff_roster & background_clearances."""
     cur = db.cursor()
     cur.execute("SELECT * FROM staff_roster WHERE status = 'Active' ORDER BY assigned_clients_count ASC, name ASC")
-    staff_rows = [dict(r) for r in cur.fetchall()]
+    # Caregiver matching is for direct-care staff: administrative/QA roles are
+    # not caregivers even when they hold the same skill flags.
+    staff_rows = [
+        dict(r)
+        for r in cur.fetchall()
+        if "administrator" not in str(r["role"] or "").lower()
+    ]
     cur.execute("SELECT staff_id, overall_status FROM background_clearances")
     clearances = {r["staff_id"]: r["overall_status"] for r in cur.fetchall()}
 

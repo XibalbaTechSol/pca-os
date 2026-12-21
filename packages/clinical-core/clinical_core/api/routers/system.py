@@ -94,9 +94,53 @@ def get_stats(db: sqlite3.Connection = Depends(get_db)):
     }
 
 
+@router.get("/mongo-mirror")
+def mongo_mirror_status():
+    """Report the last SQLite -> MongoDB Atlas mirror run."""
+    from clinical_core.db.mirror import mirror_status
+
+    return mirror_status()
+
+
+@router.post("/mongo-mirror")
+def mongo_mirror_run(db: sqlite3.Connection = Depends(get_db)):
+    """Run a full SQLite -> MongoDB Atlas mirror immediately."""
+    from clinical_core.db.mirror import mirror_sqlite_to_mongo
+
+    return mirror_sqlite_to_mongo(db)
+
+
+class MongoRestorePayload(BaseModel):
+    confirm: str = ""
+
+
+@router.post("/mongo-restore")
+def mongo_restore(payload: MongoRestorePayload, db: sqlite3.Connection = Depends(get_db)):
+    """Disaster recovery: rebuild SQLite working tables from MongoDB.
+
+    Destructive by design, so it requires an explicit confirmation string.
+    Only tables recorded as fully mirrored are replaced.
+    """
+    if payload.confirm != "RESTORE_FROM_MONGODB":
+        raise HTTPException(status_code=400, detail="confirm must be RESTORE_FROM_MONGODB")
+    from clinical_core.db.mirror import restore_sqlite_from_mongo
+
+    return restore_sqlite_from_mongo(db)
+
+
 @router.get("/audit-logs")
 def get_audit_logs(limit: int = 100, action: Optional[str] = None, db: sqlite3.Connection = Depends(get_db)):
-    """Retrieve immutable security and user-action audit logs."""
+    """Retrieve immutable security and user-action audit logs (Mongo first, SQLite fallback)."""
+    if is_mongo_available():
+        mdb = get_mongo_db()
+        if mdb is not None:
+            query: Dict[str, Any] = {}
+            if action:
+                query["action"] = {"$regex": action, "$options": "i"}
+            docs = list(
+                mdb["audit_logs"].find(query, {"_id": 0}).sort("timestamp", -1).limit(limit)
+            )
+            return {"total": len(docs), "logs": docs, "source": "mongodb"}
     cur = db.cursor()
     if action:
         cur.execute(
@@ -106,7 +150,7 @@ def get_audit_logs(limit: int = 100, action: Optional[str] = None, db: sqlite3.C
     else:
         cur.execute("SELECT * FROM audit_logs ORDER BY timestamp DESC LIMIT ?", (limit,))
     logs = [dict(r) for r in cur.fetchall()]
-    return {"total": len(logs), "logs": logs}
+    return {"total": len(logs), "logs": logs, "source": "sqlite"}
 
 
 class ClientAuditEventPayload(BaseModel):
@@ -127,26 +171,22 @@ def record_client_audit_event(
     now = datetime.datetime.now(datetime.timezone.utc).isoformat()
     ev_id = f"aud-ui-{uuid.uuid4().hex[:10]}"
     ip = request.client.host if request.client else "127.0.0.1"
-    cur = db.cursor()
-    cur.execute(
-        """
-        INSERT INTO audit_logs
-        (id, timestamp, actor, action, resource_type, resource_id, details_json, ip_address)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-        """,
-        (
-            ev_id,
-            now,
-            payload.actor,
-            payload.action,
-            payload.resource_type,
-            payload.resource_id[:120],
-            json.dumps(payload.details),
-            ip,
-        ),
+    from clinical_core.db.audit_store import persist_audit
+
+    persisted = persist_audit(
+        {
+            "id": ev_id,
+            "timestamp": now,
+            "actor": payload.actor,
+            "action": payload.action,
+            "resource_type": payload.resource_type,
+            "resource_id": payload.resource_id[:120],
+            "details_json": json.dumps(payload.details),
+            "ip_address": ip,
+        },
+        db,
     )
-    db.commit()
-    return {"status": "LOGGED", "id": ev_id, "timestamp": now}
+    return {"status": "LOGGED", "id": ev_id, "timestamp": now, "persisted": persisted}
 
 
 @router.post("/backup")
