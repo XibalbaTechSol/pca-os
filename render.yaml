@@ -37,6 +37,18 @@ services:
         sync: false
       - key: AGENT_STACK_URL
         sync: false
+      - key: SHIELD_URL
+        sync: false
+      - key: SHIELD_TOKEN
+        sync: false
+      - key: SHIELD_TENANT_ID
+        value: nurse-rachel
+      - key: SHIELD_REQUIRED
+        value: "1"
+      - key: SUPER_CORTEX_URL
+        sync: false
+      - key: SUPER_CORTEX_API_KEY
+        sync: false
       - key: NURSE_RACHEL_DB_PATH
         value: /data/db/clinical_core.db
       - key: PCA_BACKUP_DIR

@@ -26,7 +26,7 @@ from clinical_core.db.mongodb import (
     serialize_docs,
     utcnow_iso,
 )
-from clinical_core.agent import harness
+from clinical_core.agent import harness, super_cortex
 from clinical_core.integrations import integrity_client
 
 router = APIRouter(prefix="/api/nurse-rachel", tags=["Nurse Rachel AI"])
@@ -303,29 +303,32 @@ def get_cortex_telemetry(limit: int = 30, db: sqlite3.Connection = Depends(get_d
     ident = integrity_client.get_agent_identity()
     did = ident["agent_id"]
 
-    # 1. Read-only summary from local Super-Cortex provenance.db
-    cortex_summary: Dict[str, Any] = {
-        "connected": False,
-        "agents_count": 0,
-        "facts_count": 0,
-        "event_log_count": 0,
-        "smt_nodes_count": 0,
-    }
-    prov_path = os.path.expanduser("~/.super-cortex/provenance.db")
-    if os.path.exists(prov_path):
-        try:
-            pconn = sqlite3.connect(f"file:{prov_path}?mode=ro", uri=True, timeout=2.0)
-            pcur = pconn.cursor()
-            cortex_summary = {
-                "connected": True,
-                "agents_count": int(pcur.execute("SELECT COUNT(*) FROM agents").fetchone()[0]),
-                "facts_count": int(pcur.execute("SELECT COUNT(*) FROM cortex_facts").fetchone()[0]),
-                "event_log_count": int(pcur.execute("SELECT COUNT(*) FROM cortex_event_log").fetchone()[0]),
-                "smt_nodes_count": int(pcur.execute("SELECT COUNT(*) FROM cortex_smt_nodes").fetchone()[0]),
-            }
-            pconn.close()
-        except Exception:
-            pass
+    # 1. Summary from the deployed Super-Cortex API; local provenance file only as dev fallback.
+    cortex_summary: Dict[str, Any] = super_cortex.status()
+    if cortex_summary.get("status") != "OK":
+        cortex_summary = {
+            "status": cortex_summary.get("status"),
+            "connected": False,
+            "agents_count": 0,
+            "facts_count": 0,
+            "event_log_count": 0,
+            "smt_nodes_count": 0,
+        }
+        prov_path = os.path.expanduser("~/.super-cortex/provenance.db")
+        if os.path.exists(prov_path):
+            try:
+                pconn = sqlite3.connect(f"file:{prov_path}?mode=ro", uri=True, timeout=2.0)
+                pcur = pconn.cursor()
+                cortex_summary.update({
+                    "connected": True,
+                    "agents_count": int(pcur.execute("SELECT COUNT(*) FROM agents").fetchone()[0]),
+                    "facts_count": int(pcur.execute("SELECT COUNT(*) FROM cortex_facts").fetchone()[0]),
+                    "event_log_count": int(pcur.execute("SELECT COUNT(*) FROM cortex_event_log").fetchone()[0]),
+                    "smt_nodes_count": int(pcur.execute("SELECT COUNT(*) FROM cortex_smt_nodes").fetchone()[0]),
+                })
+                pconn.close()
+            except Exception:
+                pass
 
     # 2. Nurse Rachel live clinical telemetry from clinical_core.db
     cur = db.cursor()
