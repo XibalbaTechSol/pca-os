@@ -18,6 +18,9 @@ interface HeaderAISStatusProps {
   roleLabel?: string;
   onToggleMobileNav?: () => void;
   rightAction?: React.ReactNode;
+  dataSource?: 'live' | 'cached' | 'offline';
+  lastSyncedAt?: string | null;
+  onRefreshData?: () => void;
 }
 
 export const HeaderAISStatus: React.FC<HeaderAISStatusProps> = ({
@@ -35,6 +38,9 @@ export const HeaderAISStatus: React.FC<HeaderAISStatusProps> = ({
   roleLabel,
   onToggleMobileNav,
   rightAction,
+  dataSource,
+  lastSyncedAt,
+  onRefreshData,
 }) => {
   const getBadgeStyle = () => {
     switch (zone) {
@@ -114,6 +120,38 @@ export const HeaderAISStatus: React.FC<HeaderAISStatusProps> = ({
                   ))}
                 </select>
               </label>
+            ) : null}
+            {dataSource ? (
+              <button
+                type="button"
+                onClick={onRefreshData}
+                disabled={!onRefreshData}
+                title={
+                  dataSource === 'live'
+                    ? `Live clinical API${lastSyncedAt ? ` · synced ${new Date(lastSyncedAt).toLocaleTimeString()}` : ''}`
+                    : dataSource === 'cached'
+                      ? `Cached clinical API snapshot${lastSyncedAt ? ` from ${new Date(lastSyncedAt).toLocaleString()}` : ''} · not live`
+                      : 'Offline fallback data · not live'
+                }
+                className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border text-[11px] font-medium ${
+                  dataSource === 'live'
+                    ? 'bg-[#ECFDF3] border-[#A6F4C5] text-[#027A48]'
+                    : dataSource === 'cached'
+                      ? 'bg-[#FFFAEB] border-[#FEDF89] text-[#B54708]'
+                      : 'bg-[#FEF3F2] border-[#FECDCA] text-[#B42318]'
+                } ${onRefreshData ? 'cursor-pointer' : 'cursor-default'}`}
+              >
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    dataSource === 'live'
+                      ? 'bg-[#12B76A]'
+                      : dataSource === 'cached'
+                        ? 'bg-[#F79009]'
+                        : 'bg-[#F04438]'
+                  }`}
+                />
+                {dataSource === 'live' ? 'LIVE API' : dataSource === 'cached' ? 'CACHED' : 'OFFLINE'}
+              </button>
             ) : null}
             <p className="text-xs text-[#667085] truncate hidden sm:block">
               Supervising RN: <span className="text-[#344054] font-medium">{supervisingRN}</span>

@@ -1,3 +1,13 @@
+/**
+ * UI-facing client record shape plus the explicit offline fallback roster.
+ *
+ * Live data comes from the clinical-core API through
+ * `services/clinicalApi.ts` and `hooks/useClinicalClients.ts`. The records
+ * below are ONLY used when neither the API nor a cached snapshot of it is
+ * available; the UI labels that state as OFFLINE so it is never mistaken for
+ * live clinical data.
+ */
+
 export interface ClientRecord {
   id: string;
   subjectCode: string;
@@ -26,9 +36,14 @@ export interface ClientRecord {
   nextVisit: string;
 }
 
+/** Client scope used by the client/family role when the roster is offline. */
 export const CLIENT_FAMILY_LOCKED_ID = 'WI_LTC_9901';
 
-export const CLIENTS: ClientRecord[] = [
+/**
+ * Labelled offline fallback. Never presented as live: the header shows an
+ * OFFLINE badge whenever these are in use.
+ */
+export const OFFLINE_FALLBACK_CLIENTS: ClientRecord[] = [
   {
     id: 'WI_LTC_9901',
     subjectCode: 'SUBJECT_WI_LTC_9901',
@@ -126,6 +141,10 @@ export const CLIENTS: ClientRecord[] = [
   },
 ];
 
-export function getClientById(clientId: string): ClientRecord {
-  return CLIENTS.find((client) => client.id === clientId) ?? CLIENTS[0];
+export function getClientById(
+  clientId: string,
+  clients: ClientRecord[] = OFFLINE_FALLBACK_CLIENTS,
+): ClientRecord {
+  const roster = clients.length > 0 ? clients : OFFLINE_FALLBACK_CLIENTS;
+  return roster.find((client) => client.id === clientId) ?? roster[0];
 }
