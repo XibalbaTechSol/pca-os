@@ -78,11 +78,6 @@ services:
         value: /data/integrity/did/nurse-rachel
       - key: PCA_BACKUP_DIR
         value: /data/backups
-      # MongoDB Atlas (Clinical Dark UI catalog + Nurse Rachel agent memory)
-      - key: MONGODB_DB_NAME
-        value: pca_os
-      - key: MONGODB_URI
-        sync: false
       - key: AUTH0_DOMAIN
         value: dev-17fzdbemoh2eupfy.us.auth0.com
       - key: AUTH0_CLIENT_ID

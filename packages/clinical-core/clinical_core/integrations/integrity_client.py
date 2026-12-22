@@ -401,8 +401,36 @@ def commit_intent(
     token_count: Optional[int] = None,
     db: Optional[sqlite3.Connection] = None,
 ) -> Dict[str, Any]:
-    """Sign a BCCCommitment with Nurse Rachel's Ed25519 key and POST to Integrity BCC Middleware."""
-    priv, did, pub_mb = _load_or_create_identity()
+    """Sign a BCCCommitment with Nurse Rachel's Ed25519 key and POST to Integrity BCC Middleware.
+
+    Identity-custody failures (e.g. PCA_AGENT_KEY_SECRET unset in production)
+    must not take down the caller: return an honest IDENTITY_UNAVAILABLE
+    outcome (not authorized, not enforced) instead of raising, mirroring the
+    existing BCC_UNREACHABLE fail-soft path. Chat stays up; the integrity
+    field in the response shows exactly why no commitment was made.
+    """
+    try:
+        priv, did, pub_mb = _load_or_create_identity()
+    except Exception as exc:
+        logger.error("integrity identity unavailable: %s", exc)
+        return {
+            "protocol": "integrity-bcc/v3",
+            "bcc_url": BCC_BASE_URL,
+            "agent_did": None,
+            "intent_type": intent_type,
+            "intended_state_hash": "0x" + hashlib.sha256(_canonical_json_bytes(intent_payload)).hexdigest(),
+            "invocation_id": str(uuid.uuid4()),
+            "nonce": None,
+            "timestamp_ms": int(time.time() * 1000),
+            "authorized": False,
+            "enforced": False,
+            "shadow_would_deny": False,
+            "verification_token": None,
+            "batch_index": None,
+            "status": "IDENTITY_UNAVAILABLE",
+            "reason": str(exc),
+            "queued_for_retry": False,
+        }
     nonce = _next_nonce()
     ts_ms = int(time.time() * 1000)
     invocation_id = str(uuid.uuid4())
