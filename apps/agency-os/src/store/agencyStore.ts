@@ -38,6 +38,8 @@ export type AgencyView =
   | "interoffice"
   | "files"
   | "forms"
+  | "fh-forms"
+  | "release-of-information"
   | "esign"
   | "billing"
   | "audit"

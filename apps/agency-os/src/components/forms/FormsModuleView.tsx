@@ -1,5 +1,4 @@
 import {
-  Building2,
   CheckCircle2,
   ClipboardCheck,
   Download,
@@ -81,10 +80,12 @@ function groupStudioFields(fields: Record<string, string>) {
   return order.filter((t) => groups.has(t)).map((t) => ({ title: t, entries: groups.get(t)! }));
 }
 
-export default function FormsModuleView({ catalogOnly = false }: { catalogOnly?: boolean }) {
+export default function FormsModuleView({ catalogOnly = false, roiOnly = false }: { catalogOnly?: boolean; roiOnly?: boolean }) {
   // catalogOnly: dedicated ForwardHealth Forms module — catalog directly, no top tabs.
+  // roiOnly: dedicated Release of Information module — SE WI Hospital ROIs &
+  // PA Packets directly, no top tabs; Autofill opens studio inline w/ back bar.
   const { dashboard, loadDashboard, pushToast, setActiveView } = useAgencyStore();
-  const [activeTab, setActiveTab] = useState<ModuleTab>("catalog");
+  const [activeTab, setActiveTab] = useState<ModuleTab>(roiOnly ? "hospitals_packets" : "catalog");
 
   // Catalog state
   const [catalog, setCatalog] = useState<FormsCatalogItem[]>([]);
@@ -479,7 +480,7 @@ export default function FormsModuleView({ catalogOnly = false }: { catalogOnly?:
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#3e4850] pb-3">
         <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.06em] text-[#7bd0ff]">
           <FileText className="h-3.5 w-3.5" />
-          <span>Wisconsin ForwardHealth · CMS-485 · SE WI Hospital ROIs · PFMS IRIS Packet</span>
+          <span>{roiOnly ? "Release of Information · SE WI Hospital ROIs · F-82009 · PA Packets" : "Wisconsin ForwardHealth · CMS-485 · PFMS IRIS Packet"}</span>
         </div>
         <span className="font-mono text-[11px] tabular-nums text-[#88929b]">X12 270/271 · Payer WIMCD</span>
       </div>
@@ -488,10 +489,12 @@ export default function FormsModuleView({ catalogOnly = false }: { catalogOnly?:
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-headline text-lg font-semibold tracking-tight text-[#e1e2e8]">
-            {catalogOnly ? "ForwardHealth Forms" : "Official Forms, Autofill Studio & ForwardHealth PA Hub"}
+            {roiOnly ? "Release of Information" : catalogOnly ? "ForwardHealth Forms" : "Official Forms, Autofill Studio & ForwardHealth PA Hub"}
           </h1>
           <p className="mt-0.5 text-xs text-[#bec8d2]">
-            Statutory AcroForm library, multi-party e-signature chain and ForwardHealth eligibility workspace.
+            {roiOnly
+              ? "Southeastern Wisconsin hospital HIPAA ROI (F-82009) directory and PA packets — pick a hospital and client to autofill, sign, and fax."
+              : "Statutory AcroForm library, multi-party e-signature chain and ForwardHealth eligibility workspace."}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -555,17 +558,21 @@ export default function FormsModuleView({ catalogOnly = false }: { catalogOnly?:
         ))}
       </section>
 
+      {roiOnly && activeTab !== "hospitals_packets" && (
+        <button type="button" onClick={() => setActiveTab("hospitals_packets")} className="inline-flex items-center gap-2 rounded-full border border-[#3e4850] bg-[#1d2024] px-3 py-1.5 text-xs font-medium text-[#7bd0ff] hover:bg-[#272a2f]">
+          ← Release of Information
+        </button>
+      )}
       {catalogOnly && activeTab !== "catalog" && (
         <button type="button" onClick={() => setActiveTab("catalog")} className="inline-flex items-center gap-2 rounded-full border border-[#3e4850] bg-[#1d2024] px-3 py-1.5 text-xs font-medium text-[#7bd0ff] hover:bg-[#272a2f]">
           ← All ForwardHealth Forms
         </button>
       )}
-      {!catalogOnly && (
+      {!catalogOnly && !roiOnly && (
       <div className="flex flex-wrap gap-1 border-b border-[#3e4850]">
         {[
           { id: "catalog" as ModuleTab, label: `All ForwardHealth Forms (${catalog.length})`, icon: FileText },
           { id: "studio" as ModuleTab, label: "Autofill & Multi-Party E-Sign Studio", icon: FileSignature },
-          { id: "hospitals_packets" as ModuleTab, label: `SE WI Hospital ROIs (${hospitals.length}) & PA Packets`, icon: Building2 },
         ].map((t) => {
           const Icon = t.icon;
           const active = activeTab === t.id;
