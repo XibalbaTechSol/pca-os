@@ -1,16 +1,12 @@
 import { ThemeProvider } from "@openuidev/react-ui/ThemeProvider";
 import {
+  ChevronUp,
   ExternalLink,
-  Lock,
-  LogOut,
   Maximize2,
   MessageSquare,
-  Palette,
-  Settings,
   PanelLeftClose,
   PanelLeftOpen,
   Stethoscope,
-  UserRound,
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -51,13 +47,15 @@ import PcstModuleView from "@/components/modules/PcstModuleView";
 import OpenUIPlayground from "@/components/playground/OpenUIPlayground";
 import PortalsWorkspaceView from "@/components/portals/PortalsWorkspaceView";
 import GlobalContactAutofillMenu from "@/components/shared/GlobalContactAutofillMenu";
+import ProfileSettingsDialog from "@/components/settings/ProfileSettingsDialog";
 import AuditWorkspace from "@/components/workspaces/AuditWorkspace";
 import BillingWorkspace from "@/components/workspaces/BillingWorkspace";
 import OpenUIWorkspaceView from "@/components/workspaces/OpenUIWorkspaceView";
+import { FONT_OPTIONS, initialsOf, formatRole, type FontId } from "@/config/appearance";
 import { pcaOpenUITheme } from "@/config/openui/theme";
 import { installGlobalUiAuditLogger } from "@/lib/auditLogger";
 import type { OpenUIActionHandlers } from "@/lib/openui-actions";
-import { type AgencyTheme, type AgencyView, useAgencyStore, viewFromHash } from "@/store/agencyStore";
+import { type AgencyView, useAgencyStore, viewFromHash } from "@/store/agencyStore";
 import { NAV_SECTIONS } from "@/lib/navModules";
 
 
@@ -95,24 +93,6 @@ const RACHEL_DEFAULT_CONTEXT = {
   label: "WI Medicaid / PCA",
   suggestions: ["Walk me through a Prior Auth", "Run DHS 105.17 readiness check", "Show live EVV shifts", "Scrub 837P claims"],
 };
-
-const THEME_CYCLE: AgencyTheme[] = [
-  "clinical-dark",
-  "clinical-light",
-  "clinical-mint",
-  "clinical-warm",
-];
-
-/** Settings → Font. Inter default: neutral, dense-UI legible, tabular figures.
- *  Mono/technical text (EDI, codes, IDs) intentionally stays monospace. */
-const FONT_OPTIONS = [
-  { id: "inter", name: "Inter", note: "Default · clean, dense UI", stack: "'Inter', system-ui, sans-serif" },
-  { id: "public-sans", name: "Public Sans", note: "USWDS · government forms feel", stack: "'Public Sans', system-ui, sans-serif" },
-  { id: "source-sans", name: "Source Sans 3", note: "Warm, highly readable", stack: "'Source Sans 3', system-ui, sans-serif" },
-  { id: "ibm-plex", name: "IBM Plex Sans", note: "Technical, clinical", stack: "'IBM Plex Sans', system-ui, sans-serif" },
-  { id: "atkinson", name: "Atkinson Hyperlegible", note: "Maximum letter clarity", stack: "'Atkinson Hyperlegible', system-ui, sans-serif" },
-] as const;
-type FontId = (typeof FONT_OPTIONS)[number]["id"];
 
 export default function App() {
   const {
@@ -371,14 +351,22 @@ export default function App() {
             </button>
           </div>
 
-          {/* Nav Links grouped into Command, Generative Workflows, Dedicated Modules, and OpenUI Studio */}
-          <nav className="flex flex-1 flex-col gap-4 overflow-y-auto py-3">
-            {NAV_SECTIONS.map((section) => (
-              <div key={section.heading}>
-                {!sidebarCollapsed && (
-                  <p className="px-4 pb-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#88929b]">
-                    {section.heading}
-                  </p>
+          {/* Primary navigation */}
+          <nav aria-label="Primary" className="flex flex-1 flex-col gap-1 overflow-y-auto py-3">
+            {NAV_SECTIONS.map((section, sectionIdx) => (
+              <div
+                key={section.heading}
+                className={sectionIdx > 0 ? "mt-2 border-t border-[#272a2f] pt-2" : ""}
+              >
+                {!sidebarCollapsed ? (
+                  <div className="flex items-center gap-2 px-4 pb-1.5">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#88929b]">
+                      {section.heading}
+                    </p>
+                    <span aria-hidden="true" className="h-px flex-1 bg-[#272a2f]" />
+                  </div>
+                ) : (
+                  <div aria-hidden="true" className="mx-auto mb-1.5 h-px w-6 bg-[#3e4850]" />
                 )}
                 <div className="flex flex-col">
                   {section.items.map((item) => {
@@ -389,14 +377,24 @@ export default function App() {
                         key={item.id}
                         type="button"
                         onClick={() => setActiveView(item.id)}
-                        title={item.full ?? item.label}
-                        className={`flex w-full min-w-0 items-center gap-2.5 border-l-2 px-4 py-2 text-[13px] transition-colors duration-150 ${
+                        title={sidebarCollapsed ? (item.full ?? item.label) : undefined}
+                        aria-current={active ? "page" : undefined}
+                        className={`group relative flex w-full min-w-0 items-center gap-2.5 py-2 text-[13px] outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#7bd0ff]/70 ${
+                          sidebarCollapsed ? "justify-center px-0" : "px-4"
+                        } ${
                           active
-                            ? "border-[#7bd0ff] bg-[#272a2f] font-medium text-[#e1e2e8]"
-                            : "border-transparent text-[#bec8d2] hover:bg-[#272a2f] hover:text-[#e1e2e8]"
+                            ? "bg-[#7bd0ff]/10 font-medium text-[#e1e2e8]"
+                            : "text-[#bec8d2] hover:bg-[#272a2f] hover:text-[#e1e2e8]"
                         }`}
                       >
-                        <Icon className={`h-4 w-4 shrink-0 ${active ? "text-[#7bd0ff]" : ""}`} />
+                        {active && (
+                          <span aria-hidden="true" className="absolute inset-y-0 left-0 w-0.5 bg-[#7bd0ff]" />
+                        )}
+                        <Icon
+                          className={`h-4 w-4 shrink-0 transition-colors ${
+                            active ? "text-[#7bd0ff]" : "text-[#88929b] group-hover:text-[#e1e2e8]"
+                          }`}
+                        />
                         {!sidebarCollapsed && (
                           <span className="min-w-0 flex-1 truncate text-left">{item.label}</span>
                         )}
@@ -408,79 +406,52 @@ export default function App() {
             ))}
           </nav>
 
-          {/* Bottom Pinned Dock — single nav, matches the Stitch shell */}
+          {/* Bottom dock: external desktop link + profile trigger */}
           <div className="shrink-0 border-t border-[#3e4850] bg-[#191c20]">
             <a
               href="/"
-              className="flex w-full items-center justify-between border-b border-[#3e4850] px-4 py-2 text-xs text-[#7bd0ff] transition-colors hover:bg-[#272a2f]"
+              className="flex w-full items-center justify-between gap-2 border-b border-[#3e4850] px-4 py-2 text-xs text-[#7bd0ff] transition-colors hover:bg-[#272a2f]"
             >
               {!sidebarCollapsed && <span className="truncate font-mono">Agency Desktop</span>}
               <ExternalLink className="h-3.5 w-3.5 shrink-0" />
             </a>
-            <div className="flex items-center gap-2.5 px-4 py-2.5">
-              <UserRound className="h-4 w-4 shrink-0 text-[#4fdbc8]" />
+            <button
+              type="button"
+              onClick={() => setSettingsOpen(true)}
+              aria-haspopup="dialog"
+              aria-expanded={settingsOpen}
+              title="Profile & settings"
+              className={`flex w-full items-center gap-2.5 py-2.5 text-left transition-colors hover:bg-[#272a2f] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#7bd0ff]/70 focus-visible:outline-none ${
+                sidebarCollapsed ? "justify-center px-0" : "px-3"
+              }`}
+            >
+              <span className="relative flex h-8 w-8 shrink-0 items-center justify-center border border-[#3e4850] bg-[#0b0e12] font-mono text-[11px] font-semibold text-[#7bd0ff]">
+                {initialsOf(authUser?.name)}
+                <span
+                  aria-hidden="true"
+                  className={`absolute -bottom-0.5 -right-0.5 h-2 w-2 ring-2 ring-[#191c20] ${
+                    backendHealthy === true
+                      ? "bg-emerald-400"
+                      : backendHealthy === false
+                        ? "bg-red-400"
+                        : "bg-amber-400"
+                  }`}
+                />
+              </span>
               {!sidebarCollapsed && (
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5">
-                    <span
-                      className={`h-2 w-2 shrink-0 ${
-                        backendHealthy === true
-                          ? "bg-emerald-400"
-                          : backendHealthy === false
-                            ? "bg-red-400"
-                            : "bg-amber-400"
-                      }`}
-                    />
-                    <span className="truncate text-xs font-medium text-[#e1e2e8]">
-                      {authUser?.name ?? "Patricia Nolan, RN, BSN"}
+                <>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-xs font-medium text-[#e1e2e8]">
+                      {authUser?.name ?? "Signed-in user"}
                     </span>
-                  </div>
-                  <span className="mt-0.5 block truncate font-mono text-[10px] text-[#88929b]">
-                    {authUser?.role ?? "Supervising RN"}
+                    <span className="mt-0.5 block truncate font-mono text-[10px] text-[#88929b]">
+                      {formatRole(authUser?.role)}
+                    </span>
                   </span>
-                  <div className="mt-1 flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => setAuthModalOpen(true)}
-                      title="Switch Role / Sign In"
-                      className="border border-[#3e4850] px-1.5 py-0.5 font-mono text-[9px] text-[#7bd0ff] hover:bg-[#272a2f]"
-                    >
-                      ROLE
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setSessionLocked(true)}
-                      title="Lock HIPAA Session"
-                      className="border border-[#3e4850] p-1 text-amber-400 hover:bg-[#272a2f]"
-                    >
-                      <Lock className="h-3 w-3" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void handleSignOut()}
-                      title="Sign Out"
-                      className="border border-[#3e4850] p-1 text-rose-400 hover:bg-[#272a2f]"
-                    >
-                      <LogOut className="h-3 w-3" />
-                    </button>
-                    <button type="button" onClick={() => setSettingsOpen(true)} title="Settings"
-                      className="border border-[#3e4850] p-1 text-[#88929b] hover:bg-[#272a2f] hover:text-[#e1e2e8]">
-                      <Settings className="h-3 w-3" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setTheme(THEME_CYCLE[(THEME_CYCLE.indexOf(theme) + 1) % THEME_CYCLE.length])
-                      }
-                      title="Cycle clinical theme"
-                      className="ml-auto border border-[#3e4850] p-1 text-[#88929b] hover:bg-[#272a2f] hover:text-[#e1e2e8]"
-                    >
-                      <Palette className="h-3 w-3" />
-                    </button>
-                  </div>
-                </div>
+                  <ChevronUp className="h-3.5 w-3.5 shrink-0 text-[#88929b]" />
+                </>
               )}
-            </div>
+            </button>
           </div>
         </aside>
 
@@ -823,30 +794,27 @@ export default function App() {
         />
       </div>
 
-        {settingsOpen && (
-          <div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/60 p-4" role="dialog" aria-label="Settings">
-            <div className="w-full max-w-md rounded-2xl border border-[#3e4850] bg-[#191c20] p-5 shadow-2xl">
-              <div className="flex items-center justify-between">
-                <h2 className="text-base font-semibold text-[#e1e2e8]">Settings</h2>
-                <button type="button" onClick={() => setSettingsOpen(false)} title="Close" className="p-1 text-[#88929b] hover:text-white"><X className="h-4 w-4" /></button>
-              </div>
-              <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-[#88929b]">Font</p>
-              <div className="mt-2 space-y-1.5">
-                {FONT_OPTIONS.map((f) => (
-                  <button key={f.id} type="button" onClick={() => setFontId(f.id)}
-                    className={`flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-left ${fontId === f.id ? "border-[#7bd0ff] bg-[#272a2f]" : "border-[#3e4850] hover:bg-[#272a2f]"}`}>
-                    <span className="min-w-0">
-                      <span className="block truncate text-sm text-[#e1e2e8]" style={{ fontFamily: f.stack }}>{f.name}</span>
-                      <span className="block truncate text-[11px] text-[#88929b]">{f.note}</span>
-                    </span>
-                    <span className="shrink-0 text-sm text-[#bec8d2]" style={{ fontFamily: f.stack }}>Aa 123</span>
-                  </button>
-                ))}
-              </div>
-              <p className="mt-3 text-[11px] leading-relaxed text-[#88929b]">Saved on this device. Codes, IDs, and EDI data stay monospace for accuracy.</p>
-            </div>
-          </div>
-        )}
+        <ProfileSettingsDialog
+          open={settingsOpen}
+          user={authUser}
+          theme={theme}
+          fontId={fontId}
+          onClose={() => setSettingsOpen(false)}
+          onSetTheme={setTheme}
+          onSetFont={setFontId}
+          onSwitchRole={() => {
+            setSettingsOpen(false);
+            setAuthModalOpen(true);
+          }}
+          onLock={() => {
+            setSettingsOpen(false);
+            setSessionLocked(true);
+          }}
+          onSignOut={() => {
+            setSettingsOpen(false);
+            void handleSignOut();
+          }}
+        />
     </ThemeProvider>
   );
 }
