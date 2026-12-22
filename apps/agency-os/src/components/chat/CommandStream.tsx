@@ -235,7 +235,7 @@ export default function CommandStream({
       )}
 
       {/* Messages */}
-      <div className={`flex-1 overflow-y-auto ${compact ? "space-y-3 px-3.5 py-3" : "space-y-6 p-5 lg:p-6"}`}>
+      <div className={`flex-1 overflow-y-auto ${compact ? "space-y-3 px-3.5 pb-3 pt-4" : "space-y-6 p-5 lg:p-6"}`}>
         {messages.map((msg) => {
           if (msg.role === "user") {
             return (
@@ -334,7 +334,7 @@ export default function CommandStream({
               key={chip}
               type="button"
               onClick={() => void sendChat(chip)}
-              className={compact ? "shrink-0 whitespace-nowrap rounded-full bg-white/[0.06] px-3 py-1.5 text-[11px] text-slate-200 ring-1 ring-white/10 transition hover:bg-teal-500/20 hover:ring-teal-400/40" : "border border-[#3e4850] bg-[#1d2024] px-2 py-1.5 text-left text-[11px] leading-snug text-[#bec8d2] transition-colors hover:border-[#7bd0ff] hover:text-[#e1e2e8]"}
+              className={compact ? "max-w-[85%] shrink-0 truncate whitespace-nowrap rounded-full bg-white/[0.06] px-3 py-1.5 text-[11px] text-slate-200 ring-1 ring-white/10 transition hover:bg-teal-500/20 hover:ring-teal-400/40" : "border border-[#3e4850] bg-[#1d2024] px-2 py-1.5 text-left text-[11px] leading-snug text-[#bec8d2] transition-colors hover:border-[#7bd0ff] hover:text-[#e1e2e8]"}
             >
               {chip}
             </button>
@@ -351,8 +351,8 @@ export default function CommandStream({
               type="text"
               value={composerText}
               onChange={(e) => setComposerText(e.target.value)}
-              placeholder={compact ? `Ask Rachel${contextLabel ? ` about ${contextLabel}` : ""}…` : "Ask Nurse Rachel AI about DHS 105.17, ForwardHealth PA, or EVV rounding..."}
-              className="w-full border-none bg-transparent p-0 text-[13px] text-[#e1e2e8] placeholder:text-[#88929b] outline-none"
+              placeholder={compact ? "Ask Rachel…" : "Ask Nurse Rachel AI about DHS 105.17, ForwardHealth PA, or EVV rounding..."}
+              className="w-full min-w-0 border-none bg-transparent p-0 text-[13px] text-[#e1e2e8] placeholder:text-[#88929b] outline-none"
             />
           </div>
           <button
