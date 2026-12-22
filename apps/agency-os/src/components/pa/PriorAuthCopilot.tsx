@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { useEffect } from "react";
 import OpenUIRenderer from "@/components/openui/OpenUIRenderer";
+import PdfThumbnail from "@/components/shared/PdfThumbnail";
 import type { OpenUIActionHandlers } from "@/lib/openui-actions";
 import { useAgencyStore } from "@/store/agencyStore";
 
@@ -120,7 +121,11 @@ export default function PriorAuthCopilot({
               </p>
             </div>
 
-            <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <div className="flex shrink-0 flex-wrap items-center gap-3">
+              <span className="flex flex-col items-center gap-1">
+                <PdfThumbnail src="/api/forms/template/F-11018/pdf" title="F-11018 — Prior Authorization Request Form (PA/RF)" className="h-24 w-[76px]" />
+                <span className="text-[10px] text-[#bec8d2]">F-11018 · click to expand</span>
+              </span>
               {wt.progress_pct < 100 && (
                 <button
                   type="button"

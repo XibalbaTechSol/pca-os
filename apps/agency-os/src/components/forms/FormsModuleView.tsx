@@ -27,6 +27,7 @@ import {
   type SeWiHospital,
 } from "@/lib/api";
 import PdfViewer from "@/components/shared/PdfViewer";
+import PdfThumbnail from "@/components/shared/PdfThumbnail";
 import { useAgencyStore } from "@/store/agencyStore";
 
 interface CapturedSig {
@@ -738,6 +739,7 @@ export default function FormsModuleView() {
                   className={`flex flex-col justify-between rounded-2xl border bg-[#1d2024] p-4 transition-colors hover:border-[#7bd0ff] ${selectedFormId === form.formNumber ? "border-[#7bd0ff] ring-1 ring-[#7bd0ff]/40" : "border-[#3e4850]"}`}
                 >
                   <div>
+                    <PdfThumbnail src={`/api/forms/template/${encodeURIComponent(form.formNumber)}/pdf`} title={`${form.formNumber} — ${form.title}`} subtitle={form.category} className="mb-3 h-40 w-full" />
                     <div className="flex items-center justify-between gap-2">
                       <span className="rounded-xl border border-[#3e4850] bg-[#0b0e12] px-2 py-0.5 font-mono text-xs font-bold text-[#7bd0ff]">
                         {form.formNumber}
@@ -1620,22 +1622,14 @@ export default function FormsModuleView() {
                       </td>
                       <td className="py-2.5 text-right">
                         <div className="inline-flex gap-1.5">
-                          <a
-                            href={pa.parf_pdf_url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="rounded-xl bg-[#272a2f] px-2.5 py-1 text-[#e1e2e8] hover:bg-[#32353a]"
-                          >
-                            PA/RF
-                          </a>
-                          <a
-                            href={pa.cms485_pdf_url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="rounded-xl bg-[#272a2f] px-2.5 py-1 text-[#e1e2e8] hover:bg-[#32353a]"
-                          >
-                            485
-                          </a>
+                          <span className="flex flex-col items-center gap-1">
+                            <PdfThumbnail src={pa.parf_pdf_url} title={`PA/RF — ${pa.client_name ?? pa.id}`} className="h-16 w-[52px]" />
+                            <span className="text-[10px] text-[#bec8d2]">PA/RF</span>
+                          </span>
+                          <span className="flex flex-col items-center gap-1">
+                            <PdfThumbnail src={pa.cms485_pdf_url} title={`CMS-485 — ${pa.client_name ?? pa.id}`} className="h-16 w-[52px]" />
+                            <span className="text-[10px] text-[#bec8d2]">485</span>
+                          </span>
                         </div>
                       </td>
                     </tr>
