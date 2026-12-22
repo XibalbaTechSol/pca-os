@@ -386,8 +386,11 @@ export default function CommandStream({
           <button
             type="button"
             onClick={voice.toggle}
-            title={voice.listening ? "Stop voice dictation" : "Dictate command"}
-            className={`flex h-9 w-9 shrink-0 items-center justify-center border transition-colors ${
+            disabled={!voice.supported}
+            aria-label={voice.listening ? "Stop voice dictation" : "Dictate command"}
+            aria-pressed={voice.listening}
+            title={!voice.supported ? "Voice dictation is not supported in this browser" : voice.listening ? "Stop voice dictation" : "Dictate command"}
+            className={`flex h-9 w-9 shrink-0 items-center justify-center border transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
               voice.listening
                 ? "border-[#ffb4ab] bg-[#ffb4ab]/15 text-[#ffb4ab]"
                 : "border-[#3e4850] bg-[#1d2024] text-[#bec8d2] hover:border-[#7bd0ff] hover:text-[#7bd0ff]"
@@ -404,6 +407,9 @@ export default function CommandStream({
             {!compact && "Send"}
           </button>
         </div>
+        {voice.error && (
+          <p role="status" className="mt-1.5 text-[11px] text-[#ffb4ab]">{voice.error}</p>
+        )}
         <div className={compact ? "mt-1.5 flex items-center justify-between gap-2 text-[10px] text-slate-400" : "mt-2 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-[#bec8d2]"}>
           <div className="flex items-center gap-1.5 text-[#4fdbc8]">
             <Lock className="h-3.5 w-3.5" />

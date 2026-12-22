@@ -7,6 +7,7 @@ import {
   type PAWalkthrough,
 } from "@/lib/api";
 import { logUserAction } from "@/lib/auditLogger";
+import { getDeviceLocation } from "@/lib/geo";
 
 export type AgencyTheme =
   | "clinical-dark"
@@ -79,6 +80,8 @@ interface AgencyState {
   paWalkthrough: PAWalkthrough | null;
   paLoading: boolean;
   artifacts: OpenUIArtifact[];
+  artifactsLoading: boolean;
+  artifactsError: string | null;
   messages: ChatMessage[];
   composerText: string;
   chatBusy: boolean;
@@ -121,19 +124,54 @@ interface AgencyState {
   ) => Promise<void>;
 }
 
+const AGENCY_VIEWS: readonly AgencyView[] = [
+  "dashboard","generative-ui","integrity-pilot","cortex-telemetry","workflows",
+  "referral-intake","prior-auth","pa-copilot","sixty-day","pcst",
+  "forwardhealth-eligibility","submitted-pas","chat","calendar","ehr","pcw-crm",
+  "contacts","npi","email","fax","voip","interoffice","files","forms","fh-forms",
+  "release-of-information","esign","billing","audit","compliance","care-maximizer",
+  "scheduling","incidents-grievances","portals","system-admin","evv","clinical",
+  "artifacts","playground",
+];
+const THEMES: readonly AgencyTheme[] = ["clinical-dark","clinical-light","clinical-mint","clinical-warm"];
+function stored(key: string): string | null {
+  try { return typeof localStorage !== "undefined" ? localStorage.getItem(key) : null; } catch { return null; }
+}
+function persist(key: string, value: string) {
+  try { localStorage.setItem(key, value); } catch { /* private mode */ }
+}
+/** Hash route (#/billing) wins, then last view, then dashboard. */
+export function viewFromHash(): AgencyView | null {
+  if (typeof window === "undefined") return null;
+  const m = window.location.hash.match(/^#\/([a-z0-9-]+)$/);
+  return m && (AGENCY_VIEWS as readonly string[]).includes(m[1]) ? (m[1] as AgencyView) : null;
+}
+function initialView(): AgencyView {
+  const fromHash = viewFromHash();
+  if (fromHash) return fromHash;
+  const saved = stored("pca-active-view");
+  return saved && (AGENCY_VIEWS as readonly string[]).includes(saved) ? (saved as AgencyView) : "dashboard";
+}
+function persistView(view: AgencyView) {
+  persist("pca-active-view", view);
+  try {
+    const target = `#/${view}`;
+    if (window.location.hash !== target) window.history.replaceState(null, "", target);
+  } catch { /* ignore */ }
+}
+
 export const useAgencyStore = create<AgencyState>((set, get) => ({
-  theme:
-    (typeof localStorage !== "undefined" &&
-      (localStorage.getItem("pca_theme") as AgencyTheme | null)) ||
-    "clinical-dark",
-  activeView: "dashboard",
-  sidebarCollapsed: false,
+  theme: (() => { const t = stored("pca_theme"); return t && (THEMES as readonly string[]).includes(t) ? (t as AgencyTheme) : "clinical-dark"; })(),
+  activeView: initialView(),
+  sidebarCollapsed: stored("pca-sidebar-collapsed") === "1",
   backendHealthy: null,
   dashboard: null,
   dashboardLoading: false,
   paWalkthrough: null,
   paLoading: false,
   artifacts: [],
+  artifactsLoading: false,
+  artifactsError: null,
   messages: [
     {
       id: "welcome-1",
@@ -167,25 +205,26 @@ export const useAgencyStore = create<AgencyState>((set, get) => ({
   },
   setActiveView: (view) => {
     logUserAction("NAVIGATE_VIEW", "VIEW", view);
+    persistView(view);
     set({ activeView: view });
   },
   openClientEhr: (clientId) => {
     logUserAction("OPEN_CLIENT_EHR", "CLIENT", clientId);
-    set({ selectedEhrClientId: clientId, activeView: "ehr" });
+    persistView("ehr"); set({ selectedEhrClientId: clientId, activeView: "ehr" });
   },
   openStaffCrm: (staffId) => {
     logUserAction("OPEN_STAFF_CRM", "STAFF", staffId);
-    set({ selectedStaffId: staffId, activeView: "pcw-crm" });
+    persistView("pcw-crm"); set({ selectedStaffId: staffId, activeView: "pcw-crm" });
   },
   openContactRecord: (contactId) => {
     logUserAction("OPEN_CONTACT", "CONTACT", contactId);
-    set({ selectedContactId: contactId, activeView: "contacts" });
+    persistView("contacts"); set({ selectedContactId: contactId, activeView: "contacts" });
   },
   openInterofficeRoom: (roomId) => {
     logUserAction("OPEN_INTEROFFICE_ROOM", "INTEROFFICE", roomId);
-    set({ selectedInterofficeRoomId: roomId, activeView: "interoffice" });
+    persistView("interoffice"); set({ selectedInterofficeRoomId: roomId, activeView: "interoffice" });
   },
-  toggleSidebar: () => set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
+  toggleSidebar: () => set((s) => { persist("pca-sidebar-collapsed", s.sidebarCollapsed ? "0" : "1"); return { sidebarCollapsed: !s.sidebarCollapsed }; }),
   setChatPopupOpen: (open) => set({ chatPopupOpen: open }),
   toggleChatPopup: () => set((s) => ({ chatPopupOpen: !s.chatPopupOpen })),
   setComposerText: (text) => set({ composerText: text }),
@@ -260,11 +299,15 @@ export const useAgencyStore = create<AgencyState>((set, get) => ({
   },
 
   loadArtifacts: async () => {
+    set({ artifactsLoading: true, artifactsError: null });
     try {
       const res = await api.listArtifacts();
-      set({ artifacts: res.artifacts });
-    } catch {
-      // ignore if offline
+      set({ artifacts: res.artifacts, artifactsLoading: false });
+    } catch (err) {
+      set({
+        artifactsError: err instanceof Error ? err.message : String(err),
+        artifactsLoading: false,
+      });
     }
   },
 
@@ -313,7 +356,7 @@ export const useAgencyStore = create<AgencyState>((set, get) => ({
       messages: [...s.messages, userMsg],
       composerText: "",
       chatBusy: true,
-      activeView: s.chatPopupOpen ? s.activeView : "chat",
+      activeView: s.chatPopupOpen ? s.activeView : (persistView("chat"), "chat" as AgencyView),
     }));
 
     try {
@@ -359,7 +402,12 @@ export const useAgencyStore = create<AgencyState>((set, get) => ({
         await api.sandataSync(params.shiftId ? String(params.shiftId) : undefined);
         toast("Synced EVV visit(s) with Wisconsin Sandata aggregator", "success");
       } else if (actionName === "evv_clock_out" && params.shiftId) {
-        await api.clockOutShift(String(params.shiftId));
+        const location = await getDeviceLocation();
+        if (!location) {
+          toast("Clock-out needs your device location. Enable location access and retry.", "error");
+          return;
+        }
+        await api.clockOutShift(String(params.shiftId), location);
         toast(`Clocked out shift ${params.shiftId}`, "success");
       } else if (actionName === "scrub_claim" && params.claimId) {
         const res = await api.scrubClaim(String(params.claimId));

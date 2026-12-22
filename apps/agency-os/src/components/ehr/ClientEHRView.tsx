@@ -27,6 +27,8 @@ import AddressAutocompleteInput from "@/components/shared/AddressAutocompleteInp
 import { useVoiceDictation } from "@/hooks/useVoiceDictation";
 import { api } from "@/lib/api";
 import { useAgencyStore } from "@/store/agencyStore";
+import { buildClientTimeline, daysTo, fmtD, refForClient } from "@/lib/clientTimeline";
+import { AGENCY_NAME } from "@/config/agency";
 
 const NOTE_TYPES = [
   "Progress Note",
@@ -49,6 +51,7 @@ export default function ClientEHRView() {
   const [selectedId, setSelectedId] = useState<string>(selectedEhrClientId ?? "");
   const [detail, setDetail] = useState<Record<string, any> | null>(null);
   const [clientComms, setClientComms] = useState<Array<Record<string, any>>>([]);
+  const [referrals, setReferrals] = useState<Array<Record<string, any>>>([]);
   const [loading, setLoading] = useState(false);
   const [showNewClient, setShowNewClient] = useState(false);
 
@@ -121,8 +124,10 @@ export default function ClientEHRView() {
   const [medName, setMedName] = useState("");
   const [medDose, setMedDose] = useState("Morning 08:00");
 
+  const [loadError, setLoadError] = useState<string | null>(null);
   const loadClients = async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       const res = await api.getEhrClients();
       const list = res.clients ?? [];
@@ -130,6 +135,9 @@ export default function ClientEHRView() {
       if (list.length > 0 && !selectedId) {
         setSelectedId(list[0].id);
       }
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : String(err));
+      pushToast(`Client roster failed to load: ${err instanceof Error ? err.message : String(err)}`, "error");
     } finally {
       setLoading(false);
     }
@@ -173,6 +181,15 @@ export default function ClientEHRView() {
 
   useEffect(() => {
     void loadClients();
+    api
+      .listReferrals()
+      .then((d) => setReferrals(d.referrals ?? []))
+      .catch((err) =>
+        pushToast(
+          `Referral timeline data failed to load: ${err instanceof Error ? err.message : String(err)}`,
+          "error",
+        ),
+      );
   }, []);
 
   useEffect(() => {
@@ -350,7 +367,7 @@ export default function ClientEHRView() {
         <div>
           <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.08em] text-[#88929b]">
             <Stethoscope className="h-3.5 w-3.5 text-[#7bd0ff]" />
-            Clinical EHR · Lakeshore Health Services · WI-PCA-44910
+            Clinical EHR · {AGENCY_NAME} · WI-PCA-44910
           </div>
           <h1 className="mt-1 font-serif text-lg font-semibold tracking-tight text-[#e1e2e8]">
             Client EHR Chart
@@ -358,7 +375,7 @@ export default function ClientEHRView() {
         </div>
         <div className="flex items-center gap-2">
           <div className="hidden items-center gap-1.5 border border-[#4fdbc8] bg-[#4fdbc8]/10 px-2.5 py-1 font-mono text-[11px] text-[#4fdbc8] tabular-nums md:flex">
-            Nurse Rachel · HIPAA · AIS 0.98 (GREEN)
+            Nurse Rachel · HIPAA
           </div>
           <button
             type="button"
@@ -467,8 +484,15 @@ export default function ClientEHRView() {
             {clients.length === 0 && (
               <div className="flex flex-col items-center gap-1.5 px-4 py-10 text-center">
                 <User className="h-5 w-5 text-[#88929b]" />
-                <p className="text-xs text-[#bec8d2]">No client charts yet</p>
-                <p className="text-[11px] text-[#88929b]">Use “Add New Client” above to create the first chart.</p>
+                <p className="text-xs text-[#bec8d2]">{loadError ? "Client roster unavailable" : "No client charts yet"}</p>
+                <p className="text-[11px] text-[#88929b]">
+                  {loadError ? loadError : "Use “Add New Client” above to create the first chart."}
+                </p>
+                {loadError && (
+                  <button type="button" onClick={() => void loadClients()} className="mt-1 border border-[#3e4850] px-2.5 py-1 text-[11px] text-[#7bd0ff] hover:bg-[#272a2f]">
+                    Retry
+                  </button>
+                )}
               </div>
             )}
             {clients.map((c) => (
@@ -765,6 +789,38 @@ export default function ClientEHRView() {
                   </div>
                 </form>
               </section>
+
+              {/* Care Timeline — intake/IA/485/PA/60-day milestones (single-source dates) */}
+              {(() => { const t = buildClientTimeline(client, refForClient(referrals, client));
+                const nd = daysTo(t.nextCycle.date), pd = daysTo(t.paExpiry);
+                const tone = (d: number | null) => d === null ? "text-[#bec8d2]" : d < 0 ? "text-[#ffb4ab]" : d <= 14 ? "text-amber-300" : "text-[#4fdbc8]";
+                return (
+              <section className="rounded-none border border-[#3e4850] border-l-2 border-l-[#4fdbc8] bg-[#1d2024] p-4">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-serif text-xs font-semibold uppercase tracking-tight text-[#e1e2e8]">Care Timeline · 60-Day, IA &amp; PA</h3>
+                  <div className="flex flex-wrap gap-1.5">
+                    {([["calendar","RN Calendar"],["sixty-day","60-Day Recerts"],["prior-auth","Prior Auth"],["submitted-pas","Submitted PAs"],["pcst","PCST"]] as const).map(([v,l]) => (
+                      <button key={v} type="button" onClick={() => setActiveView(v as any)} className="border border-[#3e4850] bg-[#0b0e12] px-2.5 py-1 text-[11px] text-[#7bd0ff] hover:border-[#7bd0ff]">{l} →</button>))}
+                  </div>
+                </div>
+                <div className="mb-3 grid grid-cols-2 gap-2 text-xs">
+                  <div className="border border-[#3e4850] bg-[#191c20] p-3"><div className="text-[#88929b]">Next 60-day recert</div>
+                    <div className={`mt-1 font-semibold ${tone(nd)}`}>{fmtD(t.nextCycle.date)}{nd !== null ? ` · ${nd < 0 ? `${-nd}d overdue` : `${nd}d left`}` : ""}</div></div>
+                  <div className="border border-[#3e4850] bg-[#191c20] p-3"><div className="text-[#88929b]">PA expires</div>
+                    <div className={`mt-1 font-semibold ${tone(pd)}`}>{fmtD(t.paExpiry)}{pd !== null ? ` · ${pd < 0 ? `${-pd}d ago` : `${pd}d left`}` : ""}</div></div>
+                </div>
+                <ol className="relative space-y-3 border-l border-[#3e4850] pl-5">
+                  {t.miles.map((m, i) => { const past = m.date && m.date.getTime() < Date.now(); return (
+                    <li key={i} className="relative text-xs">
+                      <span className={`absolute -left-[25px] top-0.5 h-2.5 w-2.5 rounded-full border ${m.kind === "expiry" ? "border-[#ffb4ab] bg-[#ffb4ab]/40" : m.kind === "cycle" ? "border-amber-300 bg-amber-300/30" : past ? "border-[#4fdbc8] bg-[#4fdbc8]/40" : "border-[#7bd0ff] bg-[#7bd0ff]/20"}`} />
+                      <span className="font-medium text-[#e1e2e8]">{m.label}</span>
+                      <span className="ml-2 font-mono text-[#bec8d2] tabular-nums">{fmtD(m.date)}</span>
+                      {m.seeded && <span className="ml-2 bg-amber-500/15 px-1.5 py-0.5 text-[10px] uppercase text-amber-300">seeded</span>}
+                      {m.detail && <div className="text-[11px] text-[#88929b]">{m.detail}</div>}
+                    </li>); })}
+                </ol>
+                <p className="mt-3 text-[11px] text-[#88929b]">Same dates as the 60-Day module and calendar layer (shared timeline model). Seeded = derived from the recorded F2F date until the chart records the actual milestone date.</p>
+              </section>); })()}
 
               {/* Insightly-Style Timestamped Clinical & Progress Notes Section */}
               <section className="rounded-none border border-[#3e4850] bg-[#1d2024] p-4">

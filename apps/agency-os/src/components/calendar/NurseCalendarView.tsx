@@ -1,6 +1,8 @@
 import {
   Bell,
   Calendar as CalendarIcon,
+  CalendarClock,
+  Circle,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -114,12 +116,62 @@ function statusLabel(status: string) {
   return status === "REMINDER_SENT" ? "Reminded" : status.charAt(0) + status.slice(1).toLowerCase();
 }
 
+
+// ---- 60-day recert layer (mirrors 60-Day module timeline model) ----
+// Real fields win; missing dates seeded from F2F anchor and labeled seeded.
+type Row = Record<string, any>;
+type Mile = { label: string; date: Date | null; seeded?: boolean; detail?: string; kind: string };
+const DAY_MS = 86400000;
+const parseD = (v: any): Date | null => { if (!v) return null; const t = Date.parse(String(v)); return Number.isNaN(t) ? null : new Date(t); };
+const addD = (d: Date, n: number) => new Date(d.getTime() + n * DAY_MS);
+const ordinal = (n: number) => n + (["th","st","nd","rd"][(n % 100 > 10 && n % 100 < 14) ? 0 : Math.min(n % 10, 4)] ?? "th");
+function buildRecertTimeline(c: Row, ref: Row | undefined) {
+  const f2f = parseD(c.f2f_date);
+  const anchor = f2f ?? parseD(c.created_at) ?? new Date();
+  const paApp = addD(anchor, 17);
+  const paExpiry = parseD(c.pa_expiry_date ?? c.pa_expires_at ?? ref?.pa_expiry_date) ?? addD(paApp, 182);
+  const explicitDue = parseD(c.next_60_day_due ?? c.sixty_day_due ?? c.recert_due_date ?? c.next_supervisory_visit ?? c.supervisory_due_date);
+  const cycles: Mile[] = [];
+  let n = 1, d = addD(paApp, 60);
+  while (d.getTime() < Date.now() - 400 * DAY_MS && n < 20) { d = addD(d, 60); n++; }
+  for (let i = 0; i < 4; i++) {
+    const cd = addD(d, i * 60);
+    cycles.push({ label: `${ordinal(n + i)} 60-day recert / RN supervisory`, date: i === 0 && explicitDue ? explicitDue : cd,
+      seeded: !(i === 0 && explicitDue), kind: "cycle",
+      detail: cd.getTime() < Date.now() ? "Window passed — confirm visit documented" : "RN supervisory visit + recert readiness" });
+  }
+  const nextCycle = cycles.find(m => m.date && m.date.getTime() >= Date.now() - DAY_MS) ?? cycles[cycles.length - 1];
+  const miles: Mile[] = ([
+    { label: "Referral / intake", date: addD(anchor, -21), seeded: true, kind: "intake" },
+    { label: "Initial assessment (IA / PCST)", date: addD(anchor, -14), seeded: true, kind: "ia" },
+    { label: "Face-to-face encounter", date: f2f, seeded: !f2f, kind: "f2f", detail: c.f2f_status ? String(c.f2f_status) : undefined },
+    { label: "CMS-485 signed", date: addD(anchor, 7), seeded: true, kind: "cms485", detail: "Plan of care certification" },
+    { label: "PA submitted", date: addD(anchor, 10), seeded: true, kind: "pa", detail: ref?.pa_number ? String(ref.pa_number) : undefined },
+    { label: String(ref?.stage ?? "") === "pa_approved" ? "PA approved" : "PA approval (projected)", date: paApp, seeded: true, kind: "pa",
+      detail: ref?.pa_number ? String(ref.pa_number) : "No PA number on referral yet" },
+    ...cycles,
+    { label: "PA expires — renewal packet due before", date: paExpiry, seeded: !parseD(c.pa_expiry_date ?? ref?.pa_expiry_date), kind: "expiry", detail: "Start renewal ~30 days ahead" },
+  ] as Mile[]).sort((a, b) => (a.date?.getTime() ?? 0) - (b.date?.getTime() ?? 0));
+  return { miles, cycles, nextCycle, paExpiry };
+}
+type RecertEvent = { id: string; client: Row; name: string; iso: string; label: string; seeded: boolean;
+  miles: Mile[]; nextCycle: Mile; paExpiry: Date | null };
+async function fetchRows(url: string, key: string): Promise<Row[]> {
+  // Use the typed client for known endpoints so auth/CSRF headers are applied.
+  if (url === "/api/ehr/clients") return (await api.getEhrClients()).clients ?? [];
+  if (url === "/api/referrals") return (await api.listReferrals()).referrals ?? [];
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`${url} ${r.status}`);
+  const d = await r.json();
+  return Array.isArray(d) ? d : (d[key] ?? d.items ?? []);
+}
+
 const inputCls =
   "w-full rounded-xl border border-[#3e4850] bg-[#0b0e12] px-3 py-2.5 text-sm text-[#e1e2e8] outline-none transition focus:border-[#7bd0ff] focus:ring-2 focus:ring-[#7bd0ff]/25";
 const labelCls = "mb-1.5 block text-xs font-medium text-[#bec8d2]";
 
 export default function NurseCalendarView() {
-  const { dashboard, loadDashboard, pushToast } = useAgencyStore();
+  const { dashboard, loadDashboard, pushToast, setActiveView } = useAgencyStore();
   const [viewMode, setViewMode] = useState<"month" | "week" | "agenda">("month");
   const [visibleCalendars, setVisibleCalendars] = useState<Record<string, boolean>>(
     Object.fromEntries(CALENDARS.map((c) => [c.key, true])),
@@ -127,6 +179,27 @@ export default function NurseCalendarView() {
   const [hiddenClinicians, setHiddenClinicians] = useState<Record<string, boolean>>({});
   const [createOpen, setCreateOpen] = useState(false);
   const [selectedVisit, setSelectedVisit] = useState<NurseVisitSchedule | null>(null);
+  const [show60, setShow60] = useState<boolean>(() => {
+    try { return localStorage.getItem("pca-cal-60day-layer") !== "off"; } catch { return true; }
+  });
+  const [recertClients, setRecertClients] = useState<Row[]>([]);
+  const [recertRefs, setRecertRefs] = useState<Row[]>([]);
+  const [selectedRecert, setSelectedRecert] = useState<RecertEvent | null>(null);
+  useEffect(() => { try { localStorage.setItem("pca-cal-60day-layer", show60 ? "on" : "off"); } catch { /* storage blocked */ } }, [show60]);
+  useEffect(() => {
+    fetchRows("/api/ehr/clients", "clients").then(setRecertClients).catch((e) => pushToast(`60-day layer clients failed: ${String(e)}`, "error"));
+    fetchRows("/api/referrals", "referrals").then(setRecertRefs).catch((e) => pushToast(`60-day layer referrals failed: ${String(e)}`, "error"));
+  }, [pushToast]);
+  const recertEvents = useMemo<RecertEvent[]>(() => recertClients.flatMap((c) => {
+    const ref = recertRefs.find(r => r.client_id === c.id) ?? recertRefs.find(r => (r.name ?? "") === (c.name ?? c.full_name));
+    const t = buildRecertTimeline(c, ref);
+    const name = String(c.name ?? c.full_name ?? "Client");
+    return t.cycles.filter(m => m.date).map((m, i) => ({
+      id: `${c.id ?? name}-60-${i}`, client: c, name, iso: toIso(m.date as Date), label: m.label,
+      seeded: !!m.seeded, miles: t.miles, nextCycle: t.nextCycle, paExpiry: t.paExpiry,
+    }));
+  }), [recertClients, recertRefs]);
+  const recertsOn = (iso: string) => (show60 ? recertEvents.filter(e => e.iso === iso) : []);
 
   const [visits, setVisits] = useState<NurseVisitSchedule[]>([]);
   const [settings, setSettings] = useState<ReminderSettings>({
@@ -198,11 +271,15 @@ export default function NurseCalendarView() {
   };
 
   const completeVisit = async (v: NurseVisitSchedule) => {
-    await api.completeCalendarVisit(v.id);
-    pushToast(`Completed RN visit for ${v.client_name}`, "success");
-    setSelectedVisit(null);
-    void loadCalendar();
-    void loadDashboard();
+    try {
+      await api.completeCalendarVisit(v.id);
+      pushToast(`Completed RN visit for ${v.client_name}`, "success");
+      setSelectedVisit(null);
+      void loadCalendar();
+      void loadDashboard();
+    } catch (err) {
+      pushToast(`Could not complete visit: ${err instanceof Error ? err.message : String(err)}`, "error");
+    }
   };
 
   const handleScheduleVisit = async (e: React.FormEvent) => {
@@ -318,10 +395,23 @@ export default function NurseCalendarView() {
     setCursorDate(next);
   };
 
+  const agendaStart = useMemo(() => {
+    const d = new Date(cursorDate);
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }, [cursorDate]);
+  const agendaEnd = useMemo(() => {
+    const d = new Date(agendaStart);
+    d.setDate(d.getDate() + 6);
+    return d;
+  }, [agendaStart]);
+
   const headerTitle =
     viewMode === "week"
       ? `${weekDays[0].date.toLocaleDateString(undefined, { month: "short", day: "numeric" })} – ${weekDays[6].date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}`
-      : cursorDate.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+      : viewMode === "agenda"
+        ? `${agendaStart.toLocaleDateString(undefined, { month: "short", day: "numeric" })} – ${agendaEnd.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}`
+        : cursorDate.toLocaleDateString(undefined, { month: "long", year: "numeric" });
 
   const completedCount = visits.filter((v) => v.status === "COMPLETED").length;
   const pendingCount = visits.filter(
@@ -342,14 +432,16 @@ export default function NurseCalendarView() {
         : 50;
 
   const agendaGroups = useMemo(() => {
-    const groups = new Map<string, NurseVisitSchedule[]>();
-    for (const v of filteredVisits) {
-      const list = groups.get(v.scheduled_date) ?? [];
-      list.push(v);
-      groups.set(v.scheduled_date, list);
-    }
-    return [...groups.entries()];
-  }, [filteredVisits]);
+    const groups = new Map<string, { visits: NurseVisitSchedule[]; recerts: RecertEvent[] }>();
+    const ensure = (iso: string) => groups.get(iso) ?? groups.set(iso, { visits: [], recerts: [] }).get(iso)!;
+    for (const v of filteredVisits) ensure(v.scheduled_date).visits.push(v);
+    if (show60) for (const e of recertEvents) ensure(e.iso).recerts.push(e);
+    const start = toIso(agendaStart);
+    const end = toIso(agendaEnd);
+    return [...groups.entries()]
+      .filter(([iso]) => iso >= start && iso <= end)
+      .sort(([a], [b]) => a.localeCompare(b));
+  }, [filteredVisits, recertEvents, show60, agendaStart, agendaEnd]);
 
   const eventChip = (v: NurseVisitSchedule, compact = false) => (
     <button
@@ -366,6 +458,24 @@ export default function NurseCalendarView() {
       <span className="truncate">
         {compact ? v.client_name : `${v.client_name} · ${calendarFor(v.visit_type).label}`}
       </span>
+    </button>
+  );
+
+  const recertChip = (e: RecertEvent) => (
+    <button key={e.id} type="button" onClick={(ev) => { ev.stopPropagation(); setSelectedRecert(e); }}
+      title={`${e.label} due — ${e.name}${e.seeded ? " (seeded date)" : ""} · click for client timeline`}
+      className="mb-1 flex w-full items-center gap-1.5 rounded-md border border-dashed border-[#c792ea]/60 bg-[#c792ea]/20 px-1.5 py-1 text-left text-[11px] font-medium leading-tight text-[#ecd9fb] transition hover:bg-[#c792ea]/35">
+      <CalendarClock className="h-3 w-3 shrink-0" />
+      <span className="truncate">60d · {e.name}</span>
+    </button>
+  );
+  const recertToggle = (cls = "") => (
+    <button type="button" aria-pressed={show60} onClick={() => setShow60(v => !v)}
+      title="Toggle 60-day recert due dates on the calendar"
+      className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-medium transition ${show60
+        ? "border-[#c792ea]/70 bg-[#c792ea]/20 text-[#ecd9fb]"
+        : "border-[#3e4850] text-[#bec8d2] hover:bg-[#272a2f]"} ${cls}`}>
+      <CalendarClock className="h-3.5 w-3.5" /> 60-Day {show60 ? "On" : "Off"}
     </button>
   );
 
@@ -435,6 +545,7 @@ export default function NurseCalendarView() {
               </button>
             ))}
           </div>
+          {recertToggle()}
           <button
             type="button"
             disabled={saving}
@@ -535,6 +646,22 @@ export default function NurseCalendarView() {
                 </label>
               ))}
             </div>
+          </div>
+
+          <div className="border-b border-[#3e4850] p-4">
+            <div className="mb-2.5 text-[11px] font-semibold uppercase tracking-widest text-[#88929b]">Layers</div>
+            <label className="flex cursor-pointer items-center justify-between rounded-lg px-2 py-1.5 text-[13px] text-[#bec8d2] transition hover:bg-[#272a2f] hover:text-[#e1e2e8]">
+              <span className="flex items-center gap-2.5">
+                <input type="checkbox" checked={show60} onChange={(e) => setShow60(e.target.checked)}
+                  className="h-4 w-4 shrink-0 rounded accent-[#c792ea]" />
+                <CalendarClock className="h-3.5 w-3.5 text-[#c792ea]" />
+                <span className="truncate">60-Day Recerts</span>
+              </span>
+              <span className="tabular-nums text-[#88929b]">{recertEvents.length}</span>
+            </label>
+            <p className="px-2 pt-1 text-[11px] leading-relaxed text-[#88929b]">
+              Dashed violet = recert due date. Click one for the client timeline.
+            </p>
           </div>
 
           <div className="border-b border-[#3e4850] p-4">
@@ -663,40 +790,39 @@ export default function NurseCalendarView() {
                 <div className="grid auto-rows-fr grid-cols-7">
                   {monthCells.map((cell) => {
                     const dayVisits = visitsOn(cell.iso);
+                    const dayRecerts = recertsOn(cell.iso);
+                    const dayTotal = dayVisits.length + dayRecerts.length;
                     const isToday = cell.iso === todayIso;
                     return (
                       <div
                         key={cell.iso}
-                        role="button"
-                        tabIndex={0}
-                        aria-label={`Schedule visit on ${cell.iso}`}
-                        onClick={() => {
-                          setCursorDate(cell.date);
-                          openCreate(cell.iso);
-                        }}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter") openCreate(cell.iso);
-                        }}
-                        className={`min-h-[92px] cursor-pointer border-b border-r border-[#3e4850]/70 p-1.5 transition sm:min-h-[112px] ${
+                        className={`min-h-[92px] border-b border-r border-[#3e4850]/70 p-1.5 transition sm:min-h-[112px] ${
                           cell.outside ? "bg-[#0b0e12]" : "bg-[#101318] hover:bg-[#191c20]"
                         } ${isToday ? "bg-[#7bd0ff]/[0.06]" : ""}`}
                       >
                         <div className="mb-1 flex justify-center sm:justify-start sm:pl-0.5">
-                          <span
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setCursorDate(cell.date);
+                              openCreate(cell.iso);
+                            }}
+                            aria-label={`Schedule visit on ${cell.iso}`}
                             className={`flex h-6 w-6 items-center justify-center rounded-full text-xs tabular-nums ${
                               isToday
                                 ? "bg-[#7bd0ff] font-semibold text-[#00354a]"
                                 : cell.outside
                                   ? "text-[#88929b]/50"
                                   : "text-[#bec8d2]"
-                            }`}
+                            } hover:ring-1 hover:ring-[#7bd0ff]/60`}
                           >
                             {cell.date.getDate()}
-                          </span>
+                          </button>
                         </div>
                         <div className={cell.outside ? "opacity-50" : ""}>
-                          {dayVisits.slice(0, 3).map((v) => eventChip(v, true))}
-                          {dayVisits.length > 3 && (
+                          {dayRecerts.slice(0, 3).map(recertChip)}
+                          {dayVisits.slice(0, Math.max(0, 3 - dayRecerts.length)).map((v) => eventChip(v, true))}
+                          {dayTotal > 3 && (
                             <button
                               type="button"
                               onClick={(ev) => {
@@ -706,7 +832,7 @@ export default function NurseCalendarView() {
                               }}
                               className="rounded px-1.5 py-0.5 text-[11px] font-medium text-[#bec8d2] hover:bg-[#272a2f] hover:text-[#e1e2e8]"
                             >
-                              +{dayVisits.length - 3} more
+                              +{dayTotal - 3} more
                             </button>
                           )}
                         </div>
@@ -723,6 +849,7 @@ export default function NurseCalendarView() {
               <div className="grid min-w-[720px] grid-cols-7">
                 {weekDays.map((wd) => {
                   const dayVisits = visitsOn(wd.iso);
+                  const dayRecerts = recertsOn(wd.iso);
                   const isToday = wd.iso === todayIso;
                   return (
                     <div
@@ -745,6 +872,17 @@ export default function NurseCalendarView() {
                         </span>
                       </div>
                       <div className="space-y-1.5">
+                        {dayRecerts.map((e) => (
+                          <button key={e.id} type="button"
+                            onClick={(ev) => { ev.stopPropagation(); setSelectedRecert(e); }}
+                            className="block w-full rounded-lg border border-dashed border-[#c792ea]/60 border-l-4 border-l-[#c792ea] bg-[#c792ea]/10 p-2.5 text-left transition hover:bg-[#c792ea]/20">
+                            <p className="flex items-center gap-1 text-[11px] font-medium text-[#ecd9fb]">
+                              <CalendarClock className="h-3 w-3" /> 60-Day Due{e.seeded ? " · seeded" : ""}
+                            </p>
+                            <p className="mt-0.5 text-[13px] font-semibold leading-snug text-[#e1e2e8]">{e.name}</p>
+                            <p className="text-[11px] leading-snug text-[#bec8d2]">{e.label}</p>
+                          </button>
+                        ))}
                         {dayVisits.map((v) => (
                           <button
                             key={v.id}
@@ -765,7 +903,7 @@ export default function NurseCalendarView() {
                             <p className="mt-1 text-[11px] text-[#bec8d2]">{clinicianLabel(v.rn_name)}</p>
                           </button>
                         ))}
-                        {dayVisits.length === 0 && (
+                        {dayVisits.length === 0 && dayRecerts.length === 0 && (
                           <p className="pt-2 text-center text-[11px] text-[#88929b]/60">No visits</p>
                         )}
                       </div>
@@ -781,7 +919,7 @@ export default function NurseCalendarView() {
               {agendaGroups.length === 0 && (
                 <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
                   <CalendarIcon className="h-8 w-8 text-[#88929b]" />
-                  <p className="text-sm text-[#bec8d2]">No visits match the current filters.</p>
+                  <p className="text-sm text-[#bec8d2]">No visits{show60 ? " or 60-day recerts" : ""} match the current filters.</p>
                   <button
                     type="button"
                     onClick={() => openCreate(todayIso)}
@@ -791,7 +929,7 @@ export default function NurseCalendarView() {
                   </button>
                 </div>
               )}
-              {agendaGroups.map(([iso, dayVisits]) => {
+              {agendaGroups.map(([iso, { visits: dayVisits, recerts: dayRecerts }]) => {
                 const d = parseIso(iso);
                 const isToday = iso === todayIso;
                 return (
@@ -810,6 +948,18 @@ export default function NurseCalendarView() {
                       </h3>
                     </div>
                     <div className="space-y-1.5 pl-0 sm:pl-11">
+                      {dayRecerts.map((e) => (
+                        <button key={e.id} type="button" onClick={() => setSelectedRecert(e)}
+                          className="flex w-full items-center gap-3 rounded-xl border border-dashed border-[#c792ea]/60 bg-[#c792ea]/10 px-3.5 py-3 text-left transition hover:bg-[#c792ea]/20">
+                          <CalendarClock className="h-5 w-5 shrink-0 text-[#c792ea]" />
+                          <span className="w-14 shrink-0 text-[13px] font-medium text-[#ecd9fb]">60-Day</span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-sm font-semibold text-[#e1e2e8]">{e.name}</span>
+                            <span className="block truncate text-xs text-[#bec8d2]">{e.label}{e.seeded ? " · seeded date" : ""}</span>
+                          </span>
+                          <span className="shrink-0 rounded-full bg-[#c792ea]/25 px-2.5 py-0.5 text-[11px] font-medium text-[#ecd9fb]">Recert due</span>
+                        </button>
+                      ))}
                       {dayVisits.map((v) => (
                         <button
                           key={v.id}
@@ -1060,6 +1210,48 @@ export default function NurseCalendarView() {
               )}
             </div>
           </div>
+        </div>
+      )}
+
+
+      {/* 60-day client timeline drawer */}
+      {selectedRecert && (
+        <div className="fixed inset-0 z-[80] flex justify-end bg-black/50" onClick={() => setSelectedRecert(null)}>
+          <aside className="h-full w-full max-w-md overflow-y-auto border-l border-[#3e4850] bg-[#14181d] p-5"
+            onClick={(e) => e.stopPropagation()} role="dialog" aria-label={`${selectedRecert.name} timeline`}>
+            <div className="mb-4 flex items-start justify-between gap-3">
+              <h2 className="flex items-center gap-2 text-lg font-semibold text-[#e1e2e8]">
+                <CalendarClock className="h-5 w-5 text-[#c792ea]" />{selectedRecert.name} — timeline
+              </h2>
+              <button aria-label="Close" onClick={() => setSelectedRecert(null)} className="text-[#bec8d2] hover:text-white">
+                <X className="h-5 w-5" /></button>
+            </div>
+            <div className="mb-4 grid grid-cols-2 gap-2 text-xs">
+              <div className="border border-[#2b3138] bg-[#191c20] p-3"><div className="text-[#88929b]">Next 60-day</div>
+                <div className="mt-1 font-semibold text-[#ecd9fb]">{selectedRecert.nextCycle.date ? toIso(selectedRecert.nextCycle.date) : "—"}</div></div>
+              <div className="border border-[#2b3138] bg-[#191c20] p-3"><div className="text-[#88929b]">PA expires</div>
+                <div className="mt-1 font-semibold text-[#e1e2e8]">{selectedRecert.paExpiry ? toIso(selectedRecert.paExpiry) : "—"}</div></div>
+            </div>
+            <ol className="relative space-y-4 border-l border-[#3e4850] pl-5">
+              {selectedRecert.miles.map((m, i) => { const past = m.date && m.date.getTime() < Date.now();
+                return <li key={i} className="relative">
+                  <span className="absolute -left-[27px] top-0.5">{past
+                    ? <CheckCircle2 className="h-4 w-4 text-[#4fdbc8]" />
+                    : <Circle className={`h-4 w-4 ${m.kind === "expiry" ? "text-[#ffb4ab]" : "text-[#c792ea]"}`} />}</span>
+                  <div className="text-sm font-medium text-[#e1e2e8]">{m.label}
+                    {m.seeded && <span className="ml-2 bg-amber-500/15 px-1.5 py-0.5 text-[10px] uppercase text-amber-300">seeded</span>}</div>
+                  <div className="text-xs text-[#bec8d2]">{m.date ? toIso(m.date) : "—"}{m.detail ? ` · ${m.detail}` : ""}</div></li>; })}
+            </ol>
+            <p className="mt-4 text-[11px] leading-relaxed text-[#88929b]">
+              Seeded milestones are derived from the recorded F2F date until the chart records actual dates.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button type="button" onClick={() => { const iso = selectedRecert.iso; setSelectedRecert(null); openCreate(iso); }}
+                className="rounded-full bg-[#c792ea] px-4 py-2 text-xs font-semibold text-[#2a0a3d] hover:bg-[#d8b4f5]">Schedule RN Visit</button>
+              <button type="button" onClick={() => setActiveView("sixty-day" as any)}
+                className="rounded-full border border-[#3e4850] px-4 py-2 text-xs font-medium text-[#e1e2e8] hover:bg-[#272a2f]">Open 60-Day Module</button>
+            </div>
+          </aside>
         </div>
       )}
 

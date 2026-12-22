@@ -48,6 +48,9 @@ interface ReferralRow {
   assigned_rn?: string;
   assigned_pcw?: string;
   created_at?: string;
+  pa_number?: string;
+  pa_expiry_date?: string;
+  pa_approved_units?: number;
 }
 
 interface AutoCreatedContact {
@@ -85,8 +88,22 @@ const REFERRAL_STAGE_COLUMNS: KanbanColumn[] = REFERRAL_STAGES.map(
   ({ id, title, accent }) => ({ id, title, accent }),
 );
 
+const humanize = (v: string | undefined | null) =>
+  !v ? "Not recorded" : v.replaceAll("_", " ").replace(/\b\w/g, (c) => c.toUpperCase());
 const stageLabel = (stage: string | undefined) =>
-  REFERRAL_STAGES.find((s) => s.id === stage)?.title ?? stage ?? "Unassigned";
+  REFERRAL_STAGES.find((s) => s.id === stage)?.title ?? (stage ? humanize(stage) : "Unassigned");
+const maskMid = (mid: string | undefined | null) => {
+  const d = (mid ?? "").replace(/\D/g, "");
+  return d.length >= 4 ? `•••${d.slice(-4)}` : "—";
+};
+const fmtChicago = (iso: string | undefined | null) => {
+  if (!iso) return "—";
+  const t = Date.parse(iso);
+  return Number.isNaN(t) ? iso : new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Chicago", month: "short", day: "numeric", year: "numeric",
+    hour: "numeric", minute: "2-digit", timeZoneName: "short",
+  }).format(new Date(t));
+};
 
 const stageBadge = (stage: string | undefined) =>
   REFERRAL_STAGES.find((s) => s.id === stage)?.badge ?? "bg-zinc-800 text-zinc-400";
@@ -147,6 +164,9 @@ export default function ReferralIntakeIAView({ focus = "referral" }: { focus?: "
   const [stageFilter, setStageFilter] = useState<string>("all");
   const [search, setSearch] = useState("");
   const [eligibilityResult, setEligibilityResult] = useState<string>("");
+  const [loadingRefs, setLoadingRefs] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [stageCounts, setStageCounts] = useState<Record<string, number> | null>(null);
   const workspaceRef = useRef<HTMLDivElement>(null);
 
   const openReferral = (r: ReferralRow) => {
@@ -165,30 +185,30 @@ export default function ReferralIntakeIAView({ focus = "referral" }: { focus?: "
   // Stage 1: New Client Referral Form (Auto-Creates Contacts)
   const [refForm, setRefForm] = useState({
     name: "",
-    dob: "1948-05-14",
+    dob: "",
     medicaid_id: "",
-    phone: "(414) 555-0190",
-    address: "2410 N Farwell Ave, Milwaukee, WI 53211",
+    phone: "",
+    address: "",
     payer_id: "FWD-T19",
     payer_name: "ForwardHealth Title XIX Personal Care",
-    primary_icd10: "M19.90 Primary generalized osteoarthritis",
-    referral_source: "Froedtert Hospital — Discharge Planning",
+    primary_icd10: "",
+    referral_source: "",
     referrer_name: "",
-    referrer_role: "Hospital Discharge Planner",
-    referrer_phone: "(414) 805-2909",
-    referrer_fax: "(414) 805-2960",
+    referrer_role: "",
+    referrer_phone: "",
+    referrer_fax: "",
     referrer_email: "",
     physician_name: "",
     physician_npi: "",
-    physician_clinic: "Aurora Medical Group — Milwaukee",
-    physician_phone: "(414) 555-0142",
-    physician_fax: "(414) 555-0144",
+    physician_clinic: "",
+    physician_phone: "",
+    physician_fax: "",
     emergency_contact_name: "",
-    emergency_contact_relationship: "Daughter / DPOA-HC",
-    emergency_contact_phone: "(414) 555-0199",
+    emergency_contact_relationship: "",
+    emergency_contact_phone: "",
     emergency_contact_email: "",
     assigned_rn: "Patricia Nolan, RN, BSN",
-    weekly_hours: 28,
+    weekly_hours: 0,
     notes: "",
   });
   const [submittingRef, setSubmittingRef] = useState(false);
@@ -197,7 +217,7 @@ export default function ReferralIntakeIAView({ focus = "referral" }: { focus?: "
   // Stage 2: Intake Clearance
   const [intakeHospitalId, setIntakeHospitalId] = useState("froedtert-mke");
   const [intakeF2fDate, setIntakeF2fDate] = useState(new Date().toISOString().slice(0, 10));
-  const [intakeF2fStatus, setIntakeF2fStatus] = useState("Verified (ACA § 6407 30-Day Window)");
+  const [intakeF2fStatus, setIntakeF2fStatus] = useState("Not verified");
   const [intakeLoading, setIntakeLoading] = useState(false);
   const [verifying271, setVerifying271] = useState(false);
   const [intakeForms, setIntakeForms] = useState<Array<{ form_id: string; form_number: string; title: string; pdf_url?: string }>>([]);
@@ -207,48 +227,46 @@ export default function ReferralIntakeIAView({ focus = "referral" }: { focus?: "
     assessor_rn: "Patricia Nolan, RN, BSN",
     assessment_date: new Date().toISOString().slice(0, 10),
     f2f_date: new Date().toISOString().slice(0, 10),
-    bathing_score: 3,
-    dressing_score: 2,
-    toileting_score: 2,
-    transfer_score: 2,
-    mobility_score: 2,
-    eating_score: 1,
-    mots_hours: 2.5,
-    bp: "128/76 mmHg",
-    hr: "72 bpm",
-    spo2: "98%",
-    weight: "168 lbs",
-    primary_icd10: "M19.90 Primary generalized osteoarthritis",
-    secondary_icd10: "I10 Essential hypertension",
-    medications_summary: "Eliquis 5mg BID; Lisinopril 10mg daily; Metformin 500mg BID",
-    safety_hazards: "Fall precautions, gait belt mandatory for transfers, shower bench, non-skid footwear",
+    bathing_score: 0,
+    dressing_score: 0,
+    toileting_score: 0,
+    transfer_score: 0,
+    mobility_score: 0,
+    eating_score: 0,
+    mots_hours: 0,
+    bp: "",
+    hr: "",
+    spo2: "",
+    weight: "",
+    primary_icd10: "",
+    secondary_icd10: "",
+    medications_summary: "",
+    safety_hazards: "",
     clinical_narrative: "",
   });
   const [submittingIa, setSubmittingIa] = useState(false);
   const [iaResult, setIaResult] = useState<any | null>(null);
 
   const fetchReferrals = async () => {
+    setLoadingRefs(true);
     try {
-      const res = await fetch("/api/referrals");
-      if (res.ok) {
-        const data = await res.json();
-        const rows: ReferralRow[] = data.referrals || [];
-        setReferrals(rows);
-        if (!selectedRefId && rows.length > 0) {
-          setSelectedRefId(rows[0].id);
-        }
-      }
-    } catch {
-      // ignore
-    }
+      const data = await api.listReferrals();
+      const rows: ReferralRow[] = data.referrals || [];
+      setReferrals(rows);
+      setStageCounts(data.stage_counts ?? null);
+      setLoadError("");
+      if (!selectedRefId && rows.length > 0) setSelectedRefId(rows[0].id);
+    } catch (err) {
+      setLoadError(`Could not load referrals (${err instanceof Error ? err.message : String(err)}). Counts below may be stale.`);
+    } finally { setLoadingRefs(false); }
   };
 
   useEffect(() => {
     void fetchReferrals();
-    fetch("/api/forms/se-wi-hospitals")
-      .then((r) => (r.ok ? r.json() : { hospitals: [] }))
+    api
+      .seWiHospitals()
       .then((d) => setHospitals(d.hospitals || []))
-      .catch(() => {});
+      .catch((err) => pushToast(`Could not load hospital directory: ${err instanceof Error ? err.message : String(err)}`, "error"));
   }, []);
 
   const activeReferral = referrals.find((r) => r.id === selectedRefId) ?? referrals[0] ?? null;
@@ -267,6 +285,7 @@ export default function ReferralIntakeIAView({ focus = "referral" }: { focus?: "
   const needsEligibility = referrals.filter(
     (r) => !/VERIFIED.*Active Coverage/i.test(r.insurance_271_status ?? ""),
   ).length;
+  const stuck = referrals.filter((r) => r.stage !== "pa_approved" && (daysInPipeline(r) ?? 0) >= 3);
   const eligibility = eligibilityReading(activeReferral);
 
   // Live DHS 107.112 PCST preview calculation
@@ -282,9 +301,23 @@ export default function ReferralIntakeIAView({ focus = "referral" }: { focus?: "
 
   const handleCreateReferral = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!refForm.name.trim()) {
-      pushToast("Please enter the referred client's full legal name.", "error");
-      return;
+    if (!refForm.name.trim()) { pushToast("Please enter the referred client's full legal name.", "error"); return; }
+    if (refForm.medicaid_id.trim() && !/^\d{10}$/.test(refForm.medicaid_id.trim())) {
+      pushToast("Medicaid ID must be exactly 10 digits, or leave it blank until known.", "error"); return;
+    }
+    if (refForm.dob && new Date(refForm.dob) >= new Date()) {
+      pushToast("Date of birth must be in the past.", "error"); return;
+    }
+    if (!refForm.dob) { pushToast("Date of birth is required — eligibility and duplicate checks depend on it.", "error"); return; }
+    if (!refForm.phone.trim() && !refForm.referrer_phone.trim()) { pushToast("Add a client or referrer phone so intake can follow up today.", "error"); return; }
+    const mid = refForm.medicaid_id.replace(/\D/g, "");
+    if (mid && mid.length !== 10) { pushToast("ForwardHealth Medicaid ID must be 10 digits (or leave blank until known).", "error"); return; }
+    const npi = refForm.physician_npi.replace(/\D/g, "");
+    if (npi && npi.length !== 10) { pushToast("Physician NPI must be 10 digits (or leave blank).", "error"); return; }
+    const dup = referrals.find((r) => (mid && (r.medicaid_id ?? "").replace(/\D/g, "") === mid) ||
+      (r.name.trim().toLowerCase() === refForm.name.trim().toLowerCase() && r.dob === refForm.dob));
+    if (dup && !window.confirm(`Possible duplicate: ${dup.name} is already in ${stageLabel(dup.stage)}. Create another referral anyway?`)) {
+      openReferral(dup); return;
     }
     setSubmittingRef(true);
     try {
@@ -293,10 +326,26 @@ export default function ReferralIntakeIAView({ focus = "referral" }: { focus?: "
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(refForm),
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (res.status === 409) {
+        const dup = await res.json().catch(() => null);
+        const msg = dup?.detail?.message ?? "A possible duplicate referral exists.";
+        if (!window.confirm(`${msg}\n\nCreate a separate referral anyway?`)) { setSubmittingRef(false); return; }
+        const retry = await fetch("/api/referrals", { method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...refForm, allow_duplicate: true }) });
+        if (!retry.ok) throw new Error(`HTTP ${retry.status}`);
+        const data = await retry.json();
+        setAutoContacts(data.auto_created_contacts || []); setSelectedRefId(data.id);
+        pushToast(`Referral created for ${refForm.name} (duplicate confirmed).`, "success");
+        await fetchReferrals(); void loadDashboard(); return;
+      }
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => null);
+        throw new Error(typeof errBody?.detail === "string" ? errBody.detail : `HTTP ${res.status}`);
+      }
       const data = await res.json();
       setAutoContacts(data.auto_created_contacts || []);
       setSelectedRefId(data.id);
+      setRefForm((f) => ({ ...f, name: "", dob: "", medicaid_id: "", phone: "", address: "", primary_icd10: "", referrer_name: "", referrer_phone: "", referrer_fax: "", referrer_email: "", physician_name: "", physician_npi: "", emergency_contact_name: "", emergency_contact_phone: "", emergency_contact_email: "", notes: "" }));
       pushToast(
         `Referral created for ${refForm.name} — ${data.auto_created_contacts_count} directory contact(s) auto-created & linked!`,
         "success",
@@ -337,6 +386,7 @@ export default function ReferralIntakeIAView({ focus = "referral" }: { focus?: "
 
   const handleCompleteIntake = async () => {
     if (!activeReferral) return;
+    if (!intakeF2fDate || /not verified/i.test(intakeF2fStatus)) { pushToast("Record the actual F2F date and verification before clearing intake — do not clear on an assumed window.", "error"); return; }
     setIntakeLoading(true);
     try {
       const res = await fetch(`/api/referrals/${encodeURIComponent(activeReferral.id)}/intake-complete`, {
@@ -369,6 +419,8 @@ export default function ReferralIntakeIAView({ focus = "referral" }: { focus?: "
 
   const handleCompleteIA = async () => {
     if (!activeReferral) return;
+    if (!iaForm.primary_icd10.trim() || !iaForm.clinical_narrative.trim()) { pushToast("IA needs a primary diagnosis and clinical narrative before it can support a PA.", "error"); return; }
+    if (calcWeeklyHours <= 0) { pushToast("Score the ADLs first — zero hours cannot support a PA request.", "error"); return; }
     setSubmittingIa(true);
     try {
       const res = await fetch(
@@ -405,7 +457,18 @@ export default function ReferralIntakeIAView({ focus = "referral" }: { focus?: "
       prev.map((r) => (r.id === row.id ? { ...r, stage: to } : r)),
     );
     try {
-      await api.updateReferralStage(row.id, to);
+      try {
+        await api.updateReferralStage(row.id, to);
+      } catch (gateErr: any) {
+        let detail = gateErr?.detail ?? gateErr?.body?.detail;
+        if (!detail) { try { detail = JSON.parse(String(gateErr?.message ?? "").replace(/^\d+ [^:]*: /, "")).detail; } catch { /* not JSON */ } }
+        const missing: string[] = detail?.missing ?? [];
+        if (!missing.length && !String(gateErr?.message ?? "").includes("override")) throw gateErr;
+        const reason = window.prompt(
+          `Moving ${row.name} to ${stageLabel(to)} needs: ${missing.join("; ") || "prerequisites met"}.\n\nEnter an override reason to move anyway (recorded in the audit log), or cancel:`);
+        if (!reason?.trim()) throw new Error("Move cancelled — prerequisites not met.");
+        await api.updateReferralStage(row.id, to, undefined, reason.trim());
+      }
       pushToast(`${row.name} moved to ${stageLabel(to)}`, "success");
       await fetchReferrals();
       void loadDashboard();
@@ -432,7 +495,7 @@ export default function ReferralIntakeIAView({ focus = "referral" }: { focus?: "
             {stageLabel(r.stage)}
           </span>
         </div>
-        <p className="truncate font-mono text-[10px] text-[#bec8d2]">MID {r.medicaid_id ?? "—"}</p>
+        <p className="truncate font-mono text-[10px] text-[#bec8d2]">MID {maskMid(r.medicaid_id)}</p>
         <p className="truncate text-[10px] text-[#88929b]">{r.referral_source ?? "No referral source"}</p>
         <div className="flex items-center gap-1 pt-0.5" aria-label={`Stage ${stageIndex(r.stage) + 1} of ${REFERRAL_STAGES.length}`}>
           {REFERRAL_STAGES.map((st, i) => (
@@ -445,7 +508,7 @@ export default function ReferralIntakeIAView({ focus = "referral" }: { focus?: "
         </p>
         <p className="flex items-center justify-between text-[10px] text-[#88929b]">
           <span className="truncate">{nextStepFor(r).title}</span>
-          {days !== null && <span className="shrink-0 font-mono">{days}d</span>}
+          {days !== null && <span className={`shrink-0 font-mono ${days >= 7 ? "font-bold text-rose-300" : days >= 3 ? "font-semibold text-amber-300" : ""}`} title={days >= 3 ? "Aging: follow up today" : "Days in pipeline"}>{days}d{days >= 3 ? " ⚠" : ""}</span>}
         </p>
         <p className="flex items-center gap-0.5 text-[10px] font-semibold text-[#7bd0ff]">
           Open details <ChevronRight className="h-3 w-3" />
@@ -465,7 +528,7 @@ export default function ReferralIntakeIAView({ focus = "referral" }: { focus?: "
       <div className={`inline-block px-1 py-0.5 text-[9px] font-semibold ${stageBadge(r.stage)}`}>
         {stageLabel(r.stage)}
       </div>
-      <p className="truncate font-mono text-[9px] text-[#88929b]">{r.medicaid_id}</p>
+      <p className="truncate font-mono text-[9px] text-[#88929b]">MID {maskMid(r.medicaid_id)}</p>
     </div>
   );
 
@@ -565,6 +628,18 @@ export default function ReferralIntakeIAView({ focus = "referral" }: { focus?: "
         ))}
       </section>
 
+      {stuck.length > 0 && (
+        <button type="button" onClick={() => openReferral(stuck[0])} className="w-full border border-amber-500/40 bg-amber-500/10 p-3 text-left text-xs text-amber-200">
+          <strong>{stuck.length} referral{stuck.length === 1 ? "" : "s"} aging ≥3 days</strong> — oldest: {stuck[0].name} ({daysInPipeline(stuck[0])}d, {stageLabel(stuck[0].stage)}). Click to work the oldest first; discharge referrals go cold fast.
+        </button>
+      )}
+      {loadingRefs && <p role="status" className="border border-[#3e4850] bg-[#191c20] p-3 text-xs text-[#bec8d2]">Loading referrals…</p>}
+      {loadError && <p role="alert" className="border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-200">{loadError}</p>}
+      {!loadingRefs && stageCounts && (() => {
+        const staged = REFERRAL_STAGES.reduce((n, st) => n + (stageCounts[st.id] ?? 0), 0);
+        const other = stageCounts.other ?? 0;
+        return <p className="text-[11px] text-[#88929b]">Count check: {staged} in named stages{other ? ` + ${other} in an unrecognized stage` : ""} = {staged + other} total{staged + other !== referrals.length ? ` (board shows ${referrals.length} — refresh)` : ""}.</p>;
+      })()}
       {/* Journey: intake -> eligibility -> assessment -> PA -> admit. Click a stage to filter. */}
       <section aria-label="Referral journey" className="border border-[#3e4850] bg-[#191c20] p-3">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -633,7 +708,7 @@ export default function ReferralIntakeIAView({ focus = "referral" }: { focus?: "
               <button type="button" onClick={() => openReferral(activeReferral)} className="mt-2 text-left">
                 <span className="block text-base font-semibold text-[#e1e2e8] hover:underline">{activeReferral.name}</span>
                 <span className="font-mono text-[11px] text-[#bec8d2]">
-                  MID {activeReferral.medicaid_id ?? "—"} · DOB {activeReferral.dob ?? "—"} · {stageLabel(activeReferral.stage)}
+                  MID {maskMid(activeReferral.medicaid_id)} · DOB {activeReferral.dob ?? "—"} · {stageLabel(activeReferral.stage)}
                 </span>
               </button>
               <p className={`mt-3 flex items-start gap-2 text-sm font-semibold ${eligibility.verified ? "text-emerald-300" : "text-amber-300"}`}>
@@ -806,7 +881,7 @@ export default function ReferralIntakeIAView({ focus = "referral" }: { focus?: "
                       </span>
                     </div>
                     <div className="mt-1 font-mono text-[11px] text-[#bec8d2]">
-                      MID: {r.medicaid_id}
+                      MID: {maskMid(r.medicaid_id)}
                     </div>
                     <div className="mt-0.5 truncate text-[11px] text-[#88929b]">
                       {r.referral_source}
@@ -862,10 +937,10 @@ export default function ReferralIntakeIAView({ focus = "referral" }: { focus?: "
                         phone: "(414) 555-0244",
                         address: "3120 E Hampshire St, Milwaukee, WI 53211",
                         primary_icd10: "I50.9 Heart failure, unspecified",
-                        referral_source: "Froedtert Hospital — Discharge Planning",
+                        referral_source: "",
                         referrer_name: "Amanda Brooks, MSW",
-                        referrer_phone: "(414) 805-2909",
-                        referrer_fax: "(414) 805-2960",
+                        referrer_phone: "",
+                        referrer_fax: "",
                         referrer_email: "abrooks@froedtert.com",
                         physician_name: "Dr. Elena Vance, MD",
                         physician_npi: "1528394012",
@@ -904,7 +979,7 @@ export default function ReferralIntakeIAView({ focus = "referral" }: { focus?: "
                       <input
                         value={refForm.medicaid_id}
                         onChange={(e) => setRefForm({ ...refForm, medicaid_id: e.target.value })}
-                        placeholder="4490772814"
+                        placeholder="10 digits, e.g. 4490••••••"
                         className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-1.5 font-mono text-[#e1e2e8]"
                       />
                     </div>
@@ -1112,7 +1187,7 @@ export default function ReferralIntakeIAView({ focus = "referral" }: { focus?: "
                     Intake Clearance: {activeReferral.name}
                   </h2>
                   <p className="font-mono text-[11px] text-[#bec8d2]">
-                    Referral {activeReferral.id} · MID {activeReferral.medicaid_id} · Stage: {activeReferral.stage}
+                    Referral {activeReferral.id} · MID {maskMid(activeReferral.medicaid_id)} · Stage: {stageLabel(activeReferral.stage)}
                   </p>
                 </div>
                 <button
@@ -1291,10 +1366,18 @@ export default function ReferralIntakeIAView({ focus = "referral" }: { focus?: "
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#88929b]">SpO2 / Weight</label>
+                  <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#88929b]">SpO2</label>
                   <input
-                    value={`${iaForm.spo2} · ${iaForm.weight}`}
+                    value={iaForm.spo2}
                     onChange={(e) => setIaForm({ ...iaForm, spo2: e.target.value })}
+                    className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-1.5 text-[#e1e2e8]"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#88929b]">Weight</label>
+                  <input
+                    value={iaForm.weight}
+                    onChange={(e) => setIaForm({ ...iaForm, weight: e.target.value })}
                     className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-1.5 text-[#e1e2e8]"
                   />
                 </div>
@@ -1317,6 +1400,19 @@ export default function ReferralIntakeIAView({ focus = "referral" }: { focus?: "
                     className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-1.5 text-[#e1e2e8]"
                   />
                 </div>
+              </div>
+
+              <div>
+                <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#88929b]">Clinical narrative * — why personal care, what happens without it</label>
+                <textarea rows={4} value={iaForm.clinical_narrative} onChange={(e) => setIaForm({ ...iaForm, clinical_narrative: e.target.value })}
+                  placeholder="Functional limits observed in the home, fall/skin/nutrition risk, informal supports and their limits, tasks the PCW must do…"
+                  className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-[#e1e2e8]" />
+              </div>
+              <div>
+                <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#88929b]">Safety hazards in the home</label>
+                <input value={iaForm.safety_hazards} onChange={(e) => setIaForm({ ...iaForm, safety_hazards: e.target.value })}
+                  placeholder="Stairs, rugs, pets, smoking/oxygen, transfer equipment…"
+                  className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-1.5 text-[#e1e2e8]" />
               </div>
 
               <div className="flex flex-wrap justify-end gap-2 border-t border-[#3e4850] pt-3">
@@ -1373,7 +1469,7 @@ export default function ReferralIntakeIAView({ focus = "referral" }: { focus?: "
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-[#7bd0ff]/40 bg-[#7bd0ff]/10 text-xs font-bold text-[#7bd0ff]">{initials(activeReferral.name)}</span>
                   <div className="min-w-0">
                     <h2 className="truncate text-base font-semibold text-[#e1e2e8]">{activeReferral.name}</h2>
-                    <p className="font-mono text-[11px] text-[#bec8d2]">MID {activeReferral.medicaid_id ?? "—"} · DOB {activeReferral.dob ?? "—"}</p>
+                    <p className="font-mono text-[11px] text-[#bec8d2]">MID {maskMid(activeReferral.medicaid_id)} · DOB {activeReferral.dob ?? "—"}</p>
                   </div>
                 </div>
                 <span className={`mt-2 inline-block px-1.5 py-0.5 text-[10px] font-semibold ${stageBadge(activeReferral.stage)}`}>
@@ -1436,8 +1532,11 @@ export default function ReferralIntakeIAView({ focus = "referral" }: { focus?: "
                   ["Assigned PCW", activeReferral.assigned_pcw ?? "Unassigned"],
                   ["Weekly hours", activeReferral.weekly_hours ? `${activeReferral.weekly_hours} hrs (${activeReferral.weekly_units ?? "—"} units)` : "Not assessed"],
                   ["Assessment", activeReferral.initial_assessment_date ?? "Not done"],
-                  ["F2F", activeReferral.f2f_status ?? "Not recorded"],
-                  ["ROI", activeReferral.roi_status ?? "Not recorded"],
+                  ["Face-to-face", humanize(activeReferral.f2f_status)],
+                  ["Release of information", humanize(activeReferral.roi_status)],
+                  ["Received", fmtChicago(activeReferral.created_at)],
+                  ["PA authorization", activeReferral.pa_number ?? "Not recorded"],
+                  ["PA expires", activeReferral.pa_expiry_date ?? "Not recorded"],
                 ].map(([k, v]) => (
                   <div key={k} className="border border-[#3e4850] bg-[#1d2024] p-2.5">
                     <dt className="font-mono text-[10px] uppercase tracking-wider text-[#88929b]">{k}</dt>

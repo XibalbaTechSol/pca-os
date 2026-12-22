@@ -36,6 +36,7 @@ export default function PcwOnboardingPanel({
     items: Array<Record<string, any>>;
   } | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // Sign / Verify modal
   const [activeItem, setActiveItem] = useState<Record<string, any> | null>(null);
@@ -47,10 +48,12 @@ export default function PcwOnboardingPanel({
 
   const loadPacket = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       const res = await api.getStaffOnboarding(staffId);
       setPacket(res);
     } catch (err) {
+      setLoadError(err instanceof Error ? err.message : String(err));
       pushToast(`Failed to load onboarding packet: ${String(err)}`, "error");
     } finally {
       setLoading(false);
@@ -100,10 +103,26 @@ export default function PcwOnboardingPanel({
     }
   }
 
-  if (loading || !packet) {
+  if (loading) {
     return (
-      <div className="rounded-xl border border-slate-400/15 bg-[#0b1117] p-6 text-center text-xs text-slate-500">
+      <div className="rounded-none border border-[#3e4850] bg-[#0b1117] p-6 text-center text-xs text-[#88929b]">
         Loading PCW onboarding & credentialing packet...
+      </div>
+    );
+  }
+
+  if (!packet) {
+    return (
+      <div className="rounded-none border border-rose-400/30 bg-rose-950/20 p-6 text-center text-xs text-rose-200">
+        <p className="font-semibold">Could not load the onboarding packet for {staffName}.</p>
+        {loadError && <p className="mt-1 break-words text-[11px] text-rose-300/80">{loadError}</p>}
+        <button
+          type="button"
+          onClick={() => void loadPacket()}
+          className="mt-3 rounded-none border border-rose-400/40 px-3 py-1.5 text-[11px] font-medium text-rose-100 hover:bg-rose-500/15"
+        >
+          Retry
+        </button>
       </div>
     );
   }
@@ -113,23 +132,23 @@ export default function PcwOnboardingPanel({
   return (
     <div className="space-y-4">
       {/* Progress Header */}
-      <div className="rounded-xl border border-slate-400/15 bg-[#0b1117] p-4">
+      <div className="rounded-none border border-[#3e4850] bg-[#0b1117] p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <ClipboardCheck className="h-4 w-4 text-sky-400" />
-              <h3 className="text-sm font-bold text-slate-100">
+              <ClipboardCheck className="h-4 w-4 text-[#7bd0ff]" />
+              <h3 className="text-sm font-bold text-[#e1e2e8]">
                 PCW Onboarding Packet — {staffName}
               </h3>
             </div>
-            <p className="mt-0.5 text-[11px] text-slate-400">
+            <p className="mt-0.5 text-[11px] text-[#88929b]">
               WI DHS 105.17 Background Checks (BID F-82064, DOJ WORCS, OIG LEIE), USCIS I-9, IRS W-4/W-2, and e-Signatures.
             </p>
           </div>
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
+            className={`inline-flex items-center gap-1.5 rounded-none px-3 py-1 text-xs font-semibold ${
               packet.readiness === "READY_FOR_DISPATCH"
-                ? "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30"
+                ? "bg-[#4fdbc8]/15 text-[#4fdbc8] ring-1 ring-[#4fdbc8]/30"
                 : "bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/30"
             }`}
           >
@@ -142,10 +161,10 @@ export default function PcwOnboardingPanel({
           </span>
         </div>
 
-        <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-800">
+        <div className="mt-3 h-2 w-full overflow-hidden rounded-none bg-[#272a2f]">
           <div
             className={`h-full transition-all ${
-              packet.completion_pct === 100 ? "bg-emerald-400" : "bg-sky-400"
+              packet.completion_pct === 100 ? "bg-[#4fdbc8]" : "bg-[#7bd0ff]"
             }`}
             style={{ width: `${packet.completion_pct ?? 0}%` }}
           />
@@ -160,9 +179,9 @@ export default function PcwOnboardingPanel({
           return (
             <div
               key={cat}
-              className="rounded-xl border border-slate-400/15 bg-[#0b1117] p-3.5"
+              className="rounded-none border border-[#3e4850] bg-[#0b1117] p-3.5"
             >
-              <div className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-sky-400">
+              <div className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-[#7bd0ff]">
                 {CATEGORY_LABELS[cat]}
               </div>
               <div className="space-y-2">
@@ -171,27 +190,27 @@ export default function PcwOnboardingPanel({
                   return (
                     <div
                       key={item.item_key}
-                      className="flex items-start justify-between gap-2 rounded-lg border border-slate-400/10 bg-[#101820] p-2.5"
+                      className="flex items-start justify-between gap-2 rounded-none border border-[#3e4850] bg-[#101820] p-2.5"
                     >
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-1.5">
                           {done ? (
-                            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#4fdbc8]" />
                           ) : (
                             <Clock className="h-3.5 w-3.5 shrink-0 text-amber-400" />
                           )}
-                          <span className="text-xs font-semibold text-slate-100">
+                          <span className="text-xs font-semibold text-[#e1e2e8]">
                             {item.title}
                           </span>
-                          <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[9px] text-slate-400">
+                          <span className="rounded bg-[#272a2f] px-1.5 py-0.5 font-mono text-[9px] text-[#88929b]">
                             {item.form_code}
                           </span>
                         </div>
-                        <div className="mt-1 pl-5 text-[10px] text-slate-400">
+                        <div className="mt-1 pl-5 text-[10px] text-[#88929b]">
                           {done ? (
                             <span>
                               {item.status} by{" "}
-                              <strong className="text-slate-200">{item.signed_by}</strong>
+                              <strong className="text-[#e1e2e8]">{item.signed_by}</strong>
                               {item.sha256_seal ? ` · SHA-256: ${String(item.sha256_seal).slice(0, 12)}…` : ""}
                             </span>
                           ) : (
@@ -203,10 +222,10 @@ export default function PcwOnboardingPanel({
                       <button
                         type="button"
                         onClick={() => openSignModal(item)}
-                        className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
+                        className={`inline-flex shrink-0 items-center gap-1 rounded-none px-2.5 py-1 text-[11px] font-semibold transition ${
                           done
-                            ? "bg-slate-800 text-slate-300 hover:bg-slate-700"
-                            : "bg-sky-500 text-slate-950 hover:bg-sky-400"
+                            ? "bg-[#272a2f] text-[#bec8d2] hover:bg-[#272a2f]"
+                            : "bg-[#7bd0ff] text-[#00354a] hover:bg-[#7bd0ff]"
                         }`}
                       >
                         <FileSignature className="h-3 w-3" />
@@ -224,18 +243,18 @@ export default function PcwOnboardingPanel({
       {/* Sign / Verify Modal */}
       {activeItem && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl border border-slate-400/20 bg-[#101820] p-5 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-400/15 pb-3">
+          <div className="w-full max-w-md rounded-none border border-[#3e4850] bg-[#101820] p-5 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#3e4850] pb-3">
               <div>
-                <span className="font-mono text-[10px] text-sky-400">
+                <span className="font-mono text-[10px] text-[#7bd0ff]">
                   {activeItem.form_code}
                 </span>
-                <h4 className="text-sm font-bold text-slate-100">{activeItem.title}</h4>
+                <h4 className="text-sm font-bold text-[#e1e2e8]">{activeItem.title}</h4>
               </div>
               <button
                 type="button"
                 onClick={() => setActiveItem(null)}
-                className="rounded-lg bg-slate-800 p-1.5 text-slate-400 hover:text-slate-100"
+                className="rounded-none bg-[#272a2f] p-1.5 text-[#88929b] hover:text-[#e1e2e8]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -243,11 +262,11 @@ export default function PcwOnboardingPanel({
 
             <div className="mt-4 space-y-3 text-xs">
               <div>
-                <label className="text-[11px] text-slate-400">Action Status</label>
+                <label className="text-[11px] text-[#88929b]">Action Status</label>
                 <select
                   value={signStatus}
                   onChange={(e) => setSignStatus(e.target.value as any)}
-                  className="mt-1 w-full rounded-lg border border-slate-400/20 bg-[#0b1117] px-2.5 py-1.5 text-xs text-slate-100"
+                  className="mt-1 w-full rounded-none border border-[#3e4850] bg-[#0b1117] px-2.5 py-1.5 text-xs text-[#e1e2e8]"
                 >
                   <option value="SIGNED">SIGNED (Electronic Signature Sealed)</option>
                   <option value="VERIFIED">VERIFIED (Background / Credential Cleared)</option>
@@ -257,31 +276,31 @@ export default function PcwOnboardingPanel({
               </div>
 
               <div>
-                <label className="text-[11px] text-slate-400">
+                <label className="text-[11px] text-[#88929b]">
                   Typed Electronic Signature / Verifying Officer
                 </label>
                 <input
                   type="text"
                   value={signerName}
                   onChange={(e) => setSignerName(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-400/20 bg-[#0b1117] px-3 py-2 font-serif text-sm italic text-sky-200 outline-none focus:border-sky-500"
+                  className="mt-1 w-full rounded-none border border-[#3e4850] bg-[#0b1117] px-3 py-2 font-serif text-sm italic text-[#7bd0ff] outline-none focus:border-[#7bd0ff]/50"
                 />
               </div>
 
               <div>
-                <label className="text-[11px] text-slate-400">
+                <label className="text-[11px] text-[#88929b]">
                   Expiration / Renewal Date (Optional, e.g. TB / Background 4-yr)
                 </label>
                 <input
                   type="date"
                   value={expiresAt}
                   onChange={(e) => setExpiresAt(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-400/20 bg-[#0b1117] px-2.5 py-1.5 text-xs text-slate-100"
+                  className="mt-1 w-full rounded-none border border-[#3e4850] bg-[#0b1117] px-2.5 py-1.5 text-xs text-[#e1e2e8]"
                 />
               </div>
 
               <div>
-                <label className="text-[11px] text-slate-400">
+                <label className="text-[11px] text-[#88929b]">
                   Verification / Document Notes (e.g., WORCS Confirmation #, I-9 List A/B)
                 </label>
                 <textarea
@@ -289,7 +308,7 @@ export default function PcwOnboardingPanel({
                   value={signNotes}
                   onChange={(e) => setSignNotes(e.target.value)}
                   placeholder="Enter confirmation ID, I-9 document type, or W-4/W-2 attestation..."
-                  className="mt-1 w-full rounded-lg border border-slate-400/20 bg-[#0b1117] px-3 py-2 text-xs text-slate-100 outline-none focus:border-sky-500"
+                  className="mt-1 w-full rounded-none border border-[#3e4850] bg-[#0b1117] px-3 py-2 text-xs text-[#e1e2e8] outline-none focus:border-[#7bd0ff]/50"
                 />
               </div>
 
@@ -297,7 +316,7 @@ export default function PcwOnboardingPanel({
                 <button
                   type="button"
                   onClick={() => setActiveItem(null)}
-                  className="rounded-lg bg-slate-800 px-3.5 py-2 text-xs text-slate-300"
+                  className="rounded-none bg-[#272a2f] px-3.5 py-2 text-xs text-[#bec8d2]"
                 >
                   Cancel
                 </button>
@@ -305,7 +324,7 @@ export default function PcwOnboardingPanel({
                   type="button"
                   disabled={saving || !signerName.trim()}
                   onClick={() => void handleSignSubmit()}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-none bg-emerald-500 px-4 py-2 text-xs font-semibold text-[#00354a] hover:bg-[#4fdbc8] disabled:opacity-50"
                 >
                   <FileSignature className="h-3.5 w-3.5" />
                   {saving ? "Sealing..." : "Sign & Seal (SHA-256)"}

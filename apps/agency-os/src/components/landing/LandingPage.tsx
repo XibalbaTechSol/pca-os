@@ -408,7 +408,7 @@ export default function LandingPage({ onSignIn, onSignUp }: LandingPageProps) {
           >
             Built specifically for Wisconsin Medicaid Personal Care operations.
           </h2>
-          <p className="mt-3 text-base text-slate-600">
+          <p className="mt-3 text-base text-[#bec8d2]">
             Every clinical workflow, statutory form, communication channel, and billing feed is
             wired into a single relational data fabric—eliminating fragmented spreadsheets, manual
             PDF re-keying, and DQA audit gaps.
@@ -437,8 +437,8 @@ export default function LandingPage({ onSignIn, onSignUp }: LandingPageProps) {
                 >
                   {pillar.title}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">{pillar.description}</p>
-                <ul className="mt-4 space-y-2 border-t border-slate-100 pt-4 text-xs text-slate-700">
+                <p className="mt-2 text-sm leading-relaxed text-[#bec8d2]">{pillar.description}</p>
+                <ul className="mt-4 space-y-2 border-t border-[#3e4850] pt-4 text-xs text-[#bec8d2]">
                   {pillar.bullets.map((b) => (
                     <li key={b} className="flex items-start gap-2">
                       <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9A7B2C]" />
@@ -483,10 +483,10 @@ export default function LandingPage({ onSignIn, onSignUp }: LandingPageProps) {
                 key={group.title}
                 className="rounded-2xl border border-[#3e4850] bg-[#1d2024] p-5"
               >
-                <h3 className="border-b border-slate-100 pb-3 text-sm font-bold text-[#e1e2e8]">
+                <h3 className="border-b border-[#3e4850] pb-3 text-sm font-bold text-[#e1e2e8]">
                   {group.title}
                 </h3>
-                <ul className="mt-3.5 space-y-2.5 text-xs text-slate-700">
+                <ul className="mt-3.5 space-y-2.5 text-xs text-[#bec8d2]">
                   {group.items.map((item) => (
                     <li key={item} className="flex items-center gap-2">
                       <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C9A84C]" />
@@ -580,7 +580,7 @@ export default function LandingPage({ onSignIn, onSignUp }: LandingPageProps) {
 
       {/* Footer */}
       <footer className="border-t border-[#3e4850] bg-[#1d2024] py-8">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 text-xs text-slate-500 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 text-xs text-[#88929b] sm:px-6 lg:px-8">
           <div className="flex items-center gap-2.5">
             <img src="/logo-header-dark.png" alt="Heritage Health" className="h-6 w-6 object-contain" />
             <span className="font-semibold text-[#e1e2e8]">

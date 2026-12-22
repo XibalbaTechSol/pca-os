@@ -24,6 +24,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import AddressAutocompleteInput from "@/components/shared/AddressAutocompleteInput";
 import EvvMap from "./EvvMap";
 import { api } from "@/lib/api";
+import { getDeviceLocation } from "@/lib/geo";
 import { useAgencyStore } from "@/store/agencyStore";
 
 const ADL_OPTIONS = [
@@ -84,19 +85,22 @@ export default function SandataEvvView() {
 
   // Clock-In Modal (Mobile GPS / Telephony IVR / FVV)
   const [clockInOpen, setClockInOpen] = useState(false);
-  const [ciClientId, setCiClientId] = useState("c-arthur");
-  const [ciStaffId, setCiStaffId] = useState("staff-dana");
+  const [ciClientId, setCiClientId] = useState("");
+  const [ciStaffId, setCiStaffId] = useState("");
   const [ciService, setCiService] = useState("T1019");
   const [ciMethod, setCiMethod] = useState<"Mobile GPS" | "Telephony IVR" | "Fixed Visit (FVV)">("Mobile GPS");
-  const [ciAddress, setCiAddress] = useState("1420 N Prospect Ave, Milwaukee, WI 53202");
-  const [ciLat, setCiLat] = useState("43.0528");
-  const [ciLng, setCiLng] = useState("-87.8920");
+  const [ciAddress, setCiAddress] = useState("");
+  const [ciLat, setCiLat] = useState("");
+  const [ciLng, setCiLng] = useState("");
 
   // Clock-Out Modal
   const [clockOutVisit, setClockOutVisit] = useState<Record<string, any> | null>(null);
   const [coAdls, setCoAdls] = useState<string[]>(["Bathing", "Dressing", "Medication Prompt"]);
   const [coNotes, setCoNotes] = useState("All scheduled ADLs completed safely per Plan of Care.");
   const [coClientVerified, setCoClientVerified] = useState(true);
+  const [coGeo, setCoGeo] = useState<{ lat: number; lng: number; accuracy?: number } | null>(null);
+  const [coGeoState, setCoGeoState] = useState<"idle" | "locating" | "ready" | "unavailable">("idle");
+  const [coUseClockInLocation, setCoUseClockInLocation] = useState(false);
 
   // Sandata Batch Aggregator Sync
   const [syncing, setSyncing] = useState(false);
@@ -140,6 +144,39 @@ export default function SandataEvvView() {
     void loadData();
   }, [loadData]);
 
+  const captureClockOutGeo = useCallback(async () => {
+    setCoGeoState("locating");
+    const loc = await getDeviceLocation();
+    if (loc) {
+      setCoGeo(loc);
+      setCoGeoState("ready");
+    } else {
+      setCoGeo(null);
+      setCoGeoState("unavailable");
+    }
+  }, []);
+
+  // Never reuse the clock-in fix silently: try for a fresh clock-out fix and
+  // let the user explicitly opt into the clock-in location if GPS is unavailable.
+  useEffect(() => {
+    if (!clockInOpen && !clockOutVisit) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setClockInOpen(false);
+        setClockOutVisit(null);
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [clockInOpen, clockOutVisit]);
+
+  useEffect(() => {
+    if (!clockOutVisit) return;
+    setCoGeo(null);
+    setCoUseClockInLocation(false);
+    void captureClockOutGeo();
+  }, [clockOutVisit, captureClockOutGeo]);
+
   const filteredShifts = useMemo(() => {
     const q = search.trim().toLowerCase();
     return shifts.filter((s) => {
@@ -179,13 +216,23 @@ export default function SandataEvvView() {
 
   async function handleClockIn() {
     const chosenStaff = staff.find((s) => s.id === ciStaffId);
+    const lat = Number(ciLat);
+    const lng = Number(ciLng);
+    if (!ciClientId || !ciStaffId) {
+      pushToast("Select a client and a caregiver before clocking in.", "error");
+      return;
+    }
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+      pushToast("Capture device GPS or enter coordinates before clocking in.", "error");
+      return;
+    }
     try {
       const res = await api.clockInEvv({
         client_id: ciClientId,
         caregiver_id: ciStaffId,
-        caregiver_name: chosenStaff?.name || "Dana Whitfield, PCW",
-        lat: Number(ciLat) || 43.0528,
-        lng: Number(ciLng) || -87.892,
+        caregiver_name: chosenStaff?.name || "",
+        lat,
+        lng,
         service_code: ciService,
         verification_method: ciMethod,
         gps_accuracy_m: ciAccuracy ?? undefined,
@@ -206,11 +253,23 @@ export default function SandataEvvView() {
 
   async function handleClockOut() {
     if (!clockOutVisit) return;
+    const fallbackLat = Number(clockOutVisit.clock_in_lat);
+    const fallbackLng = Number(clockOutVisit.clock_in_lng);
+    const loc =
+      coGeo ??
+      (coUseClockInLocation && Number.isFinite(fallbackLat) && Number.isFinite(fallbackLng)
+        ? { lat: fallbackLat, lng: fallbackLng }
+        : null);
+    if (!loc) {
+      pushToast("Capture your clock-out location (or confirm the clock-in location) first.", "error");
+      return;
+    }
     try {
       const res = await api.clockOutEvv({
         shift_id: clockOutVisit.shift_id || clockOutVisit.id,
-        lat: Number(clockOutVisit.clock_in_lat) || 43.0529,
-        lng: Number(clockOutVisit.clock_in_lng) || -87.8921,
+        lat: loc.lat,
+        lng: loc.lng,
+        gps_accuracy_m: loc.accuracy,
         adls_completed: coAdls,
         notes: coNotes,
         client_verified: coClientVerified,
@@ -367,7 +426,11 @@ export default function SandataEvvView() {
           </div>
           <button
             type="button"
-            onClick={() => setClockInOpen(true)}
+            onClick={() => {
+              setCiClientId((prev) => prev || clients[0]?.id || "");
+              setCiStaffId((prev) => prev || staff[0]?.id || "");
+              setClockInOpen(true);
+            }}
             className="inline-flex items-center gap-1.5 bg-[#7bd0ff] px-3.5 py-2 text-xs font-semibold text-[#00354a] transition hover:bg-[#a7e0ff]"
           >
             <Play className="h-3.5 w-3.5" />
@@ -1086,10 +1149,10 @@ export default function SandataEvvView() {
       {/* New Visit / Caregiver Clock-In Modal */}
       {clockInOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0b0e12]/80 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg border border-[#3e4850] bg-[#1d2024] p-5">
+          <div role="dialog" aria-modal="true" aria-labelledby="evv-clock-in-title" className="w-full max-w-lg border border-[#3e4850] bg-[#1d2024] p-5">
             <div className="flex items-center justify-between border-b border-[#3e4850] pb-3">
               <div>
-                <h3 className="text-sm font-semibold tracking-tight text-[#e1e2e8]">
+                <h3 id="evv-clock-in-title" className="text-sm font-semibold tracking-tight text-[#e1e2e8]">
                   Capture EVV Call-In (SMC Mobile GPS / Telephony IVR)
                 </h3>
                 <p className="text-[11px] text-[#bec8d2]">
@@ -1243,10 +1306,10 @@ export default function SandataEvvView() {
       {/* Active Visit Clock-Out & ADL Verification Modal */}
       {clockOutVisit && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0b0e12]/80 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg border border-[#3e4850] bg-[#1d2024] p-5">
+          <div role="dialog" aria-modal="true" aria-labelledby="evv-clock-out-title" className="w-full max-w-lg border border-[#3e4850] bg-[#1d2024] p-5">
             <div className="flex items-center justify-between border-b border-[#3e4850] pb-3">
               <div>
-                <h3 className="text-sm font-semibold tracking-tight text-[#e1e2e8]">
+                <h3 id="evv-clock-out-title" className="text-sm font-semibold tracking-tight text-[#e1e2e8]">
                   Clock Out Visit {clockOutVisit.shift_id}
                 </h3>
                 <p className="text-[11px] text-[#bec8d2]">
@@ -1318,6 +1381,53 @@ export default function SandataEvvView() {
                   onChange={(e) => setCoNotes(e.target.value)}
                   className="mt-1 w-full border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-xs text-[#e1e2e8] outline-none focus:border-[#7bd0ff]"
                 />
+              </div>
+
+              <div className="border border-[#3e4850] bg-[#0b0e12] p-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-1.5 text-[11px] font-medium text-[#bec8d2]">
+                    <MapPin className="h-3.5 w-3.5 text-[#7bd0ff]" />
+                    Clock-Out Location (EVV attestation)
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => void captureClockOutGeo()}
+                    disabled={coGeoState === "locating"}
+                    className="border border-[#3e4850] px-2 py-0.5 text-[10px] text-[#7bd0ff] hover:bg-[#272a2f] disabled:opacity-50"
+                  >
+                    {coGeoState === "locating" ? "Locating…" : "Retry GPS"}
+                  </button>
+                </div>
+                {coGeoState === "ready" && coGeo && (
+                  <p className="mt-1 font-mono text-[11px] tabular-nums text-[#4fdbc8]">
+                    {coGeo.lat.toFixed(5)}, {coGeo.lng.toFixed(5)}
+                    {coGeo.accuracy != null ? ` · ±${Math.round(coGeo.accuracy)} m` : ""}
+                  </p>
+                )}
+                {coGeoState === "locating" && (
+                  <p className="mt-1 text-[11px] text-[#88929b]">Acquiring this device&apos;s GPS fix…</p>
+                )}
+                {coGeoState === "unavailable" && (
+                  <div className="mt-1 space-y-1.5">
+                    <p className="text-[11px] text-[#ffb4ab]">
+                      Device location unavailable. Enable location access and retry, or explicitly
+                      confirm the clock-in location below.
+                    </p>
+                    <label className="flex cursor-pointer items-center gap-2 text-[11px] text-[#e1e2e8]">
+                      <input
+                        type="checkbox"
+                        checked={coUseClockInLocation}
+                        onChange={(e) => setCoUseClockInLocation(e.target.checked)}
+                        className="accent-[#e0b252]"
+                      />
+                      Use recorded clock-in location
+                      {Number.isFinite(Number(clockOutVisit.clock_in_lat)) &&
+                      Number.isFinite(Number(clockOutVisit.clock_in_lng))
+                        ? ` (${Number(clockOutVisit.clock_in_lat).toFixed(5)}, ${Number(clockOutVisit.clock_in_lng).toFixed(5)})`
+                        : " (not recorded)"}
+                    </label>
+                  </div>
+                )}
               </div>
 
               <div className="flex justify-end gap-2 pt-2">

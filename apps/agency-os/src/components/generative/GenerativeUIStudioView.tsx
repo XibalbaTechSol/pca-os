@@ -14,6 +14,7 @@ import {
 import { useEffect, useState } from "react";
 import OpenUIRenderer from "@/components/openui/OpenUIRenderer";
 import type { OpenUIActionHandlers } from "@/lib/openui-actions";
+import { api } from "@/lib/api";
 import { useAgencyStore } from "@/store/agencyStore";
 
 interface TableMeta {
@@ -98,10 +99,7 @@ export default function GenerativeUIStudioView({
 
   const loadFabric = async () => {
     try {
-      const res = await fetch("/api/openui/data-fabric");
-      if (res.ok) {
-        setFabric(await res.json());
-      }
+      setFabric((await api.getDataFabric()) as DataFabricSummary);
     } catch (err) {
       pushToast(`Failed to load Data Fabric: ${String(err)}`, "error");
     }
@@ -113,17 +111,11 @@ export default function GenerativeUIStudioView({
     setGenerating(true);
     try {
       const tablesArg = explicitTables !== undefined ? explicitTables : selectedTables;
-      const res = await fetch("/api/openui/omni-generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          prompt: cleanPrompt,
-          selected_tables: tablesArg.length > 0 ? tablesArg : undefined,
-          limit: 25,
-        }),
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data: OmniSurface = await res.json();
+      const data = (await api.omniGenerate({
+        prompt: cleanPrompt,
+        selected_tables: tablesArg.length > 0 ? tablesArg : undefined,
+        limit: 25,
+      })) as OmniSurface;
       setSurface(data);
     } catch (err) {
       pushToast(`Generative UI error: ${String(err)}`, "error");
@@ -177,7 +169,7 @@ export default function GenerativeUIStudioView({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="border border-[#4fdbc8] px-2.5 py-1 font-mono text-[10px] tabular-nums text-[#4fdbc8] [font-family:var(--font-mono)]">
-            {fabric?.total_tables ?? 37} TABLES · {(fabric?.total_rows ?? 0).toLocaleString()} ROWS
+            {fabric?.total_tables ?? "—"} TABLES · {(fabric?.total_rows ?? 0).toLocaleString()} ROWS
           </span>
           <button
             type="button"
@@ -509,13 +501,13 @@ export default function GenerativeUIStudioView({
                 <div className="flex items-center justify-between">
                   <dt className="text-[#88929b]">ForwardHealth PDFs</dt>
                   <dd className="tabular-nums text-[#e1e2e8]">
-                    {fabric?.forwardhealth_forms_count ?? 124}
+                    {fabric?.forwardhealth_forms_count ?? "—"}
                   </dd>
                 </div>
                 <div className="flex items-center justify-between">
                   <dt className="text-[#88929b]">SE WI Hospitals</dt>
                   <dd className="tabular-nums text-[#e1e2e8]">
-                    {fabric?.se_wi_hospitals_count ?? 12}
+                    {fabric?.se_wi_hospitals_count ?? "—"}
                   </dd>
                 </div>
                 <div className="flex items-center justify-between">

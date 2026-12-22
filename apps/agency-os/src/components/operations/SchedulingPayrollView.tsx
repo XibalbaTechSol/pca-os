@@ -29,8 +29,8 @@ export default function SchedulingPayrollView() {
   const [statusFilter, setStatusFilter] = useState("ALL");
 
   const [newShift, setNewShift] = useState({
-    client_id: "c-arthur",
-    staff_id: "staff-dana",
+    client_id: "",
+    staff_id: "",
     shift_date: new Date().toISOString().slice(0, 10),
     start_time: "08:00",
     end_time: "12:00",
@@ -59,8 +59,22 @@ export default function SchedulingPayrollView() {
     void loadAll();
   }, [loadAll]);
 
+  // Keep the shift form's client selection valid once the roster loads.
+  useEffect(() => {
+    const roster = dashboard?.new_clients ?? [];
+    setNewShift((f) =>
+      roster.some((c) => c.id === f.client_id)
+        ? f
+        : { ...f, client_id: roster[0]?.id ?? "" },
+    );
+  }, [dashboard]);
+
   async function handleCreateShift(e: React.FormEvent) {
     e.preventDefault();
+    if (!newShift.client_id) {
+      pushToast("Select a client before posting the shift.", "error");
+      return;
+    }
     try {
       await api.createScheduledShift({
         ...newShift,
@@ -328,6 +342,7 @@ export default function SchedulingPayrollView() {
                   onChange={(e) => setNewShift((f) => ({ ...f, client_id: e.target.value }))}
                   className={INPUT_CLS}
                 >
+                  <option value="">-- Select client --</option>
                   {(dashboard?.new_clients ?? []).map((c) => (
                     <option key={c.id} value={c.id}>{c.name}</option>
                   ))}
@@ -393,7 +408,7 @@ export default function SchedulingPayrollView() {
               </span>
             </div>
             <div className="flex items-center gap-2.5">
-              <span className="font-mono text-[11px] tabular-nums text-[#4fdbc8]">EVV-to-Payroll Sync: LIVE</span>
+              <span className="font-mono text-[11px] tabular-nums text-[#4fdbc8]">EVV-to-Payroll Sync</span>
               <a
                 href="/api/operations/payroll/export.csv"
                 download="agency-payroll-adp-gusto.csv"

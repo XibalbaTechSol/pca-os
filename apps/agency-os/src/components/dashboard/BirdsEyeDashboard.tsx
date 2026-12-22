@@ -38,6 +38,7 @@ export default function BirdsEyeDashboard({
   const {
     dashboard,
     dashboardLoading,
+    backendHealthy,
     artifacts,
     loadDashboard,
     loadPAWalkthrough,
@@ -70,8 +71,8 @@ export default function BirdsEyeDashboard({
   const [sendingComm, setSendingComm] = useState(false);
 
   // Fax quick-send state
-  const [faxNumber, setFaxNumber] = useState("414-555-0192");
-  const [faxRecipient, setFaxRecipient] = useState("Dr. Sarah Chen, MD");
+  const [faxNumber, setFaxNumber] = useState("");
+  const [faxRecipient, setFaxRecipient] = useState("");
   const [faxSubject, setFaxSubject] = useState("F2F & Personal Care Orders Request");
   const [faxBody, setFaxBody] = useState("");
 
@@ -81,8 +82,8 @@ export default function BirdsEyeDashboard({
   const [autofilling, setAutofilling] = useState(false);
 
   // Medical records request state
-  const [medRecProvider, setMedRecProvider] = useState("Froedtert Primary Care Clinic");
-  const [medRecFax, setMedRecFax] = useState("414-555-0148");
+  const [medRecProvider, setMedRecProvider] = useState("");
+  const [medRecFax, setMedRecFax] = useState("");
   const [medRecType, setMedRecType] = useState("F2F Summary, H&P & Medication List");
   const [requestingRec, setRequestingRec] = useState(false);
 
@@ -147,10 +148,15 @@ export default function BirdsEyeDashboard({
         form_number: selectedForm,
         client_id: client?.id,
       });
-      const formId = res.id ?? `frm-${Date.now()}`;
-      const pdfUrl = res.id
-        ? `/api/forms/${res.id}/pdf`
-        : `/api/forms/template/${selectedForm}/pdf`;
+      if (!res.id) {
+        pushToast(
+          `Auto-fill returned ${selectedForm} without a saved document id; nothing was opened for signing.`,
+          "error",
+        );
+        return;
+      }
+      const formId = res.id;
+      const pdfUrl = `/api/forms/${res.id}/pdf`;
       pushToast(
         `Auto-filled ${selectedForm} for ${client?.name ?? "Agency"} — opening PDF signer`,
         "success",
@@ -274,6 +280,25 @@ export default function BirdsEyeDashboard({
 
   return (
     <div className="mx-auto max-w-[1600px] space-y-4 p-5">
+      {!dashboard && (
+        <div className="flex items-center justify-between gap-3 border border-[#3e4850] bg-[#1d2024] px-4 py-3 text-xs">
+          <span className={backendHealthy === false ? "text-[#ffb4ab]" : "text-[#bec8d2]"}>
+            {dashboardLoading
+              ? "Loading live agency dashboard…"
+              : backendHealthy === false
+                ? "Agency backend is unreachable — figures below are unavailable, not zero."
+                : "No dashboard data returned yet."}
+          </span>
+          <button
+            type="button"
+            onClick={() => void loadDashboard()}
+            disabled={dashboardLoading}
+            className="shrink-0 border border-[#3e4850] px-2.5 py-1 font-mono text-[10px] text-[#7bd0ff] hover:bg-[#272a2f] disabled:opacity-50"
+          >
+            {dashboardLoading ? "RETRYING…" : "RETRY"}
+          </button>
+        </div>
+      )}
       {/* Header + Inline GAIA AI Command Bar */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
@@ -470,10 +495,20 @@ export default function BirdsEyeDashboard({
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono text-[11px] uppercase tracking-wider text-[#bec8d2]">Audit Readiness</span>
-                  <span className="border border-[#4fdbc8] bg-[#4fdbc8]/10 px-1.5 py-0.5 font-mono text-[10px] text-[#4fdbc8]">VERIFIED</span>
+                  <span className={`border px-1.5 py-0.5 font-mono text-[10px] ${
+                    kpis?.dqa_compliance_score == null
+                      ? "border-[#3e4850] bg-[#272a2f] text-[#88929b]"
+                      : kpis.dqa_compliance_score >= 90
+                        ? "border-[#4fdbc8] bg-[#4fdbc8]/10 text-[#4fdbc8]"
+                        : kpis.dqa_compliance_score >= 75
+                          ? "border-amber-300/50 bg-amber-300/10 text-amber-200"
+                          : "border-[#ffb4ab]/50 bg-[#ffb4ab]/10 text-[#ffb4ab]"
+                  }`}>
+                    {kpis?.dqa_compliance_score == null ? "UNKNOWN" : kpis.dqa_compliance_score >= 90 ? "VERIFIED" : kpis.dqa_compliance_score >= 75 ? "REVIEW" : "AT RISK"}
+                  </span>
                 </div>
                 <div className="mt-2 flex items-end justify-between">
-                  <span className="font-mono text-2xl font-semibold tabular-nums text-[#4fdbc8]">{kpis?.dqa_compliance_score ?? 96}%</span>
+                  <span className="font-mono text-2xl font-semibold tabular-nums text-[#4fdbc8]">{kpis?.dqa_compliance_score ?? "—"}{kpis?.dqa_compliance_score != null ? "%" : ""}</span>
                   <ShieldCheck className="h-4 w-4 text-[#4fdbc8]" />
                 </div>
                 <div className="mt-1 truncate font-mono text-[11px] text-[#88929b] tabular-nums">

@@ -108,10 +108,10 @@ def test_pcst_assessment_and_transfer():
     screen_id = submit_res.json()["screen_id"]
     assert submit_res.json()["total_weekly_units"] == 160
 
-    # Transfer to state portal
+    # Transfer to the state portal is intentionally refused (no server-side transfer).
     transfer_res = client.post(f"/api/pcst/{screen_id}/transfer")
-    assert transfer_res.status_code == 200
-    assert "FH-PCST" in transfer_res.json()["state_confirmation_number"]
+    assert transfer_res.status_code == 409
+    assert "NOT_TRANSFERRED" in transfer_res.json()["detail"]
 
 
 def test_forms_catalog_and_autofill():

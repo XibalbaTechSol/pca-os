@@ -17,7 +17,7 @@ export default function CareMaximizerView() {
   const [tab, setTab] = useState<"maximizer" | "referrals" | "payers">("maximizer");
 
   // Care Maximizer
-  const [clientId, setClientId] = useState("c-arthur");
+  const [clientId, setClientId] = useState("");
   const [transferLevel, setTransferLevel] = useState("EXTENSIVE");
   const [toiletingLevel, setToiletingLevel] = useState("EXTENSIVE");
   const [motsLevel, setMotsLevel] = useState("MODERATE");
@@ -39,22 +39,30 @@ export default function CareMaximizerView() {
   // Payer Contracts
   const [payers, setPayers] = useState<Array<Record<string, any>>>([]);
 
+  const [loadError, setLoadError] = useState<string | null>(null);
   const loadAll = useCallback(async () => {
-    try {
-      const [refRes, payerRes] = await Promise.all([
-        api.listReferrals().catch(() => ({ referrals: [] })),
-        api.getPayerContracts().catch(() => ({ contracts: [] }) as Record<string, any>),
-      ]);
-      setReferrals(refRes.referrals ?? []);
-      setPayers(payerRes.contracts ?? payerRes.payers ?? []);
-    } catch {
-      // handled
-    }
+    setLoadError(null);
+    const [refRes, payerRes] = await Promise.allSettled([
+      api.listReferrals(),
+      api.getPayerContracts(),
+    ]);
+    const errors: string[] = [];
+    if (refRes.status === "fulfilled") setReferrals(refRes.value.referrals ?? []);
+    else errors.push(`Referrals: ${refRes.reason instanceof Error ? refRes.reason.message : String(refRes.reason)}`);
+    if (payerRes.status === "fulfilled") setPayers(payerRes.value.contracts ?? payerRes.value.payers ?? []);
+    else errors.push(`Payer contracts: ${payerRes.reason instanceof Error ? payerRes.reason.message : String(payerRes.reason)}`);
+    if (errors.length) setLoadError(errors.join(" · "));
   }, []);
 
   useEffect(() => {
     void loadAll();
   }, [loadAll]);
+
+  // Keep the client selection valid once the dashboard roster loads.
+  useEffect(() => {
+    const roster = dashboard?.new_clients ?? [];
+    if (roster.length && !roster.some((c) => c.id === clientId)) setClientId(roster[0].id);
+  }, [dashboard, clientId]);
 
   async function handleCalculate(e: React.FormEvent) {
     e.preventDefault();
@@ -126,6 +134,15 @@ export default function CareMaximizerView() {
           ))}
         </div>
       </div>
+
+      {loadError && (
+        <div className="flex items-center justify-between gap-3 border border-rose-400/30 bg-rose-950/20 px-3 py-2 text-xs text-rose-200">
+          <span>Some care maximizer data could not be loaded: {loadError}</span>
+          <button type="button" onClick={() => void loadAll()} className="border border-rose-400/40 px-2 py-0.5 font-mono text-[10px] hover:bg-rose-500/15">
+            Retry
+          </button>
+        </div>
+      )}
 
       {tab === "maximizer" && (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
@@ -275,10 +292,15 @@ export default function CareMaximizerView() {
                     <button
                       type="button"
                       onClick={async () => {
-                        const res = await api.verifyReferral271(r.id);
-                        setX12Preview(res);
-                        pushToast(`270/271 eligibility checked for ${r.name}`, "success");
-                        await loadAll();
+                        try {
+                          const res = await api.verifyReferral271(r.id);
+                          setX12Preview(res);
+                          pushToast(`270/271 eligibility checked for ${r.name}`, "success");
+                          await loadAll();
+                        } catch (err) {
+                          setX12Preview(null);
+                          pushToast(`271 verification failed: ${err instanceof Error ? err.message : String(err)}`, "error");
+                        }
                       }}
                       className="inline-flex items-center gap-1 rounded-none bg-[#4fdbc8]/10 px-2.5 py-1 text-[11px] font-semibold text-[#4fdbc8] hover:bg-[#4fdbc8]/10"
                     >
@@ -288,8 +310,13 @@ export default function CareMaximizerView() {
                     <button
                       type="button"
                       onClick={async () => {
-                        const res = await api.getReferralX12(r.id);
-                        setX12Preview(res);
+                        try {
+                          const res = await api.getReferralX12(r.id);
+                          setX12Preview(res);
+                        } catch (err) {
+                          setX12Preview(null);
+                          pushToast(`X12 preview failed: ${err instanceof Error ? err.message : String(err)}`, "error");
+                        }
                       }}
                       className="inline-flex items-center gap-1 rounded-none bg-[#1d2024] px-2.5 py-1 text-[11px] text-[#7bd0ff] hover:bg-[#272a2f]"
                     >
