@@ -1,5 +1,5 @@
 import { Check, FileSignature, RotateCcw } from "lucide-react";
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ESignItem } from "@/lib/api";
 
 /**
