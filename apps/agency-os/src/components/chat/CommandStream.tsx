@@ -351,6 +351,7 @@ export default function CommandStream({
               type="text"
               value={composerText}
               onChange={(e) => setComposerText(e.target.value)}
+              aria-label={compact && contextLabel ? `Ask Rachel about ${contextLabel}` : "Ask Rachel"}
               placeholder={compact ? "Ask Rachel…" : "Ask Nurse Rachel AI about DHS 105.17, ForwardHealth PA, or EVV rounding..."}
               className="w-full min-w-0 border-none bg-transparent p-0 text-[13px] text-[#e1e2e8] placeholder:text-[#88929b] outline-none"
             />
