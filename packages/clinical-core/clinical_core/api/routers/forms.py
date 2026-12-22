@@ -20,6 +20,7 @@ from clinical_core.integrations.magic_link_esign import MagicLinkManager
 from clinical_core.models import ESignatureRecord, FillablePDFFormType
 from clinical_core.pdf_engine import PDFFormBuilder
 from clinical_core.security import phi_crypto
+from clinical_core import drive as drive_core
 
 REPO_ROOT = Path(__file__).resolve().parents[5]
 FORWARDHEALTH_DOCS_DIR = REPO_ROOT / "docs" / "forwardhealth-forms"
@@ -1348,7 +1349,7 @@ def sign_form_record(
                 f"sha256:{full_sha}",
                 len(pdf_bytes),
                 "application/pdf",
-                json.dumps({"form_record_id": record_id, "form_number": form_number, "status": new_status, "sha256_full": full_sha}),
+                json.dumps({"form_record_id": record_id, "form_number": form_number, "status": new_status, "sha256_full": full_sha, "entity_type": "client", "auto_filed": True, "folder_path": drive_core.folder_path("client", ehr_ctx["client"]["name"], form_row["title"], doc_name, "Forms Module E-Sign")}),
                 phi_crypto.encrypt_bytes(pdf_bytes, aad=phi_crypto.AAD_VAULT_FILE_DATA),
                 now,
             ),

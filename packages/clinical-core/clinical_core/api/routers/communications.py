@@ -13,6 +13,7 @@ from clinical_core.db.database import get_db
 from clinical_core.db import repository
 from clinical_core.db.mongodb import get_mongo_db, is_mongo_available, serialize_docs, utcnow_iso
 from clinical_core.integrations import srfax_client
+from clinical_core import drive as drive_core
 
 router = APIRouter(prefix="/api/comms", tags=["Communications (Fax, Email, Voice, Video, SMS)"])
 
@@ -234,10 +235,24 @@ def send_fax(payload: SendFaxPayload, db: sqlite3.Connection = Depends(get_db)):
     ))
     db.commit()
     repository.sync_row(cur, "communications", comm_id)
+    # Auto-file the faxed document into the client's Drive folder.
+    drive_file = None
+    try:
+        drive_file = drive_core.auto_file(
+            db, title=f"{payload.document_type} — fax to {payload.recipient_name}.pdf",
+            category="Correspondence & Fax", source=f"Fax ({status})",
+            source_ref=f"fax:{comm_id}", entity_type="client",
+            entity_id=payload.client_id, entity_name=client_name,
+            pdf_bytes=file_bytes if file_bytes.startswith(b"%PDF") else None,
+            metadata={"comm_id": comm_id, "fax_status": status,
+                      "recipient": payload.recipient_name})
+    except Exception:
+        pass
 
     return {
         "status": status,
         "comm_id": comm_id,
+        "drive": drive_file,
         "fax_details_id": fax_details_id,
         "recipient": payload.recipient_name,
         "fax_number": payload.recipient_fax,

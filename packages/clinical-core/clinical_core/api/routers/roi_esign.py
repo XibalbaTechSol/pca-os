@@ -13,6 +13,7 @@ import sqlite3
 from clinical_core.db.database import get_db
 from clinical_core.models import FillablePDFFormType, ESignatureRecord
 from clinical_core.pdf_engine import PDFFormBuilder
+from clinical_core import drive as drive_core
 
 router = APIRouter(prefix="/api/roi-esign", tags=["ROI & Magic Link E-Sign"])
 
@@ -162,7 +163,7 @@ def execute_esign(token: str, payload: ESignSubmitPayload, db: sqlite3.Connectio
     """, (
         doc_id, req["client_id"], req["client_name"], doc_name, req["form_type"],
         f"Magic Link E-Sign ({req['recipient_name']})", file_hash, file_size, "application/pdf",
-        json.dumps({"token": token, "ip": payload.ip_address, "signed_at": now, "role": req["role"]}),
+        json.dumps({"token": token, "ip": payload.ip_address, "signed_at": now, "role": req["role"], "entity_type": "client", "auto_filed": True, "folder_path": drive_core.folder_path("client", req["client_name"], req["form_type"], doc_name, "Magic Link E-Sign")}),
         pdf_b64, now
     ))
     db.commit()

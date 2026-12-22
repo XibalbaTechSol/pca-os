@@ -135,7 +135,7 @@ const NAV_SECTIONS: Array<{
       { id: "forms", label: "Forms Studio", icon: ClipboardCheck },
       { id: "release-of-information", label: "Release of Information", icon: Building2 },
       { id: "esign", label: "e-Signature & PDFs", icon: FileSignature },
-      { id: "files", label: "Client & PCW Files", icon: FolderOpen },
+      { id: "files", label: "Drive", icon: FolderOpen },
       { id: "system-admin", label: "System Admin & Logs", icon: Server },
       { id: "artifacts", label: "Saved Artifacts", icon: Bookmark },
       { id: "playground", label: "OpenUI Playground", icon: Code2 },
