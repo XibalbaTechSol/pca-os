@@ -148,6 +148,8 @@ services:
     envVars:
       - key: RUNNER_MODE
         value: aer
+      - key: PYDANTIC_DISABLE_PLUGINS
+        value: "1"
       - key: MONGODB_URI
         sync: false
       - key: MONGODB_DATABASE
@@ -198,6 +200,8 @@ services:
     envVars:
       - key: RUNNER_MODE
         value: tool
+      - key: PYDANTIC_DISABLE_PLUGINS
+        value: "1"
       - key: MONGODB_URI
         sync: false
       - key: MONGODB_DATABASE
