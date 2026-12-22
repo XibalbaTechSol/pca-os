@@ -4,7 +4,6 @@ import {
   ClipboardCheck,
   Download,
   ExternalLink,
-  FileSignature,
   FileText,
   Layers,
   LayoutGrid,
@@ -81,10 +80,10 @@ function groupStudioFields(fields: Record<string, string>) {
   return order.filter((t) => groups.has(t)).map((t) => ({ title: t, entries: groups.get(t)! }));
 }
 
-export default function FormsModuleView({ catalogOnly = false }: { catalogOnly?: boolean }) {
+export default function FormsModuleView({ catalogOnly = false, studioOnly = false }: { catalogOnly?: boolean; studioOnly?: boolean }) {
   // catalogOnly: dedicated ForwardHealth Forms module — catalog directly, no top tabs.
   const { dashboard, loadDashboard, pushToast, setActiveView } = useAgencyStore();
-  const [activeTab, setActiveTab] = useState<ModuleTab>("catalog");
+  const [activeTab, setActiveTab] = useState<ModuleTab>(studioOnly ? "studio" : "catalog");
 
   // Catalog state
   const [catalog, setCatalog] = useState<FormsCatalogItem[]>([]);
@@ -113,8 +112,12 @@ export default function FormsModuleView({ catalogOnly = false }: { catalogOnly?:
   const clients = dashboard?.new_clients ?? [];
   const staff = dashboard?.staff ?? [];
   const [selectedClientId, setSelectedClientId] = useState<string>("");
-  const [selectedFormId, setSelectedFormId] = useState<string>("");
-  const [selectedHospitalId, setSelectedHospitalId] = useState<string>("");
+  const [selectedFormId, setSelectedFormId] = useState<string>(() => {
+    try { return studioOnly ? window.sessionStorage.getItem("pca-esign-studio-form") || "" : ""; } catch { return ""; }
+  });
+  const [selectedHospitalId, setSelectedHospitalId] = useState<string>(() => {
+    try { return studioOnly ? window.sessionStorage.getItem("pca-esign-studio-hospital") || "" : ""; } catch { return ""; }
+  });
   const [selectedWorkerName, setSelectedWorkerName] = useState<string>("");
   const [studioFields, setStudioFields] = useState<Record<string, string>>({});
   const [validation, setValidation] = useState<FormValidation | null>(null);
@@ -172,6 +175,14 @@ export default function FormsModuleView({ catalogOnly = false }: { catalogOnly?:
     void fetchHospitals();
   }, []);
 
+  const studioHydratedRef = useRef(false);
+  useEffect(() => {
+    if (!studioOnly || studioHydratedRef.current || !selectedFormId || !selectedClientId) return;
+    studioHydratedRef.current = true;
+    void hydrateStudio(selectedFormId, selectedClientId, selectedHospitalId, selectedWorkerName);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [studioOnly, selectedFormId, selectedClientId]);
+
   useEffect(() => {
     if (clients.length > 0 && !clients.some((c) => c.id === selectedClientId)) {
       setSelectedClientId(clients[0].id);
@@ -227,6 +238,16 @@ export default function FormsModuleView({ catalogOnly = false }: { catalogOnly?:
   };
 
   const openInStudio = async (formId: string, hospId?: string) => {
+    if (!studioOnly) {
+      // Studio lives in e-Signature & PDFs now; carry the target form over.
+      try {
+        window.sessionStorage.setItem("pca-esign-studio-form", formId);
+        if (hospId) window.sessionStorage.setItem("pca-esign-studio-hospital", hospId);
+        window.sessionStorage.setItem("pca-esign-section", "studio");
+      } catch { /* private mode */ }
+      setActiveView("esign");
+      return;
+    }
     setSelectedFormId(formId);
     if (hospId) setSelectedHospitalId(hospId);
     setActiveTab("studio");
@@ -475,6 +496,7 @@ export default function FormsModuleView({ catalogOnly = false }: { catalogOnly?:
 
   return (
     <div className="mx-auto h-full min-h-0 w-full max-w-[1480px] space-y-5 overflow-y-auto p-5 pb-24 lg:p-6 lg:pb-24">
+      {!studioOnly && (<>
       {/* Sub-header strip */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#3e4850] pb-3">
         <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.06em] text-[#7bd0ff]">
@@ -488,10 +510,10 @@ export default function FormsModuleView({ catalogOnly = false }: { catalogOnly?:
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-headline text-lg font-semibold tracking-tight text-[#e1e2e8]">
-            {catalogOnly ? "ForwardHealth Forms" : "Official Forms, Autofill Studio & ForwardHealth PA Hub"}
+            {catalogOnly ? "ForwardHealth Forms" : "Official Forms & ForwardHealth PA Hub"}
           </h1>
           <p className="mt-0.5 text-xs text-[#bec8d2]">
-            Statutory AcroForm library, multi-party e-signature chain and ForwardHealth eligibility workspace.
+            Statutory AcroForm library and ForwardHealth PA workspace. Autofill &amp; multi-party e-sign lives in e-Signature &amp; PDFs.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -564,7 +586,6 @@ export default function FormsModuleView({ catalogOnly = false }: { catalogOnly?:
       <div className="flex flex-wrap gap-1 border-b border-[#3e4850]">
         {[
           { id: "catalog" as ModuleTab, label: `All ForwardHealth Forms (${catalog.length})`, icon: FileText },
-          { id: "studio" as ModuleTab, label: "Autofill & Multi-Party E-Sign Studio", icon: FileSignature },
           { id: "hospitals_packets" as ModuleTab, label: `SE WI Hospital ROIs (${hospitals.length}) & PA Packets`, icon: Building2 },
         ].map((t) => {
           const Icon = t.icon;
@@ -587,6 +608,8 @@ export default function FormsModuleView({ catalogOnly = false }: { catalogOnly?:
         })}
       </div>
       )}
+      </>)}
+
       {/* TAB 1: ALL FORWARDHEALTH FORMS CATALOG */}
       {activeTab === "catalog" && (
         <div className="space-y-4">
@@ -794,6 +817,12 @@ export default function FormsModuleView({ catalogOnly = false }: { catalogOnly?:
       {/* TAB 2: INTERACTIVE AUTOFILL & MULTI-PARTY E-SIGN STUDIO */}
       {activeTab === "studio" && (
         <div className="space-y-4">
+          {studioOnly && (
+            <div>
+              <h2 className="font-headline text-base font-semibold tracking-tight text-[#e1e2e8]">Autofill &amp; Multi-Party E-Sign Studio</h2>
+              <p className="mt-0.5 text-xs text-[#bec8d2]">Auto-fill official forms from the EHR, edit AcroForm fields, collect multi-party signatures and seal the PDF.</p>
+            </div>
+          )}
           {/* Control Strip */}
           <div className="flex flex-wrap items-end gap-3 rounded-xl border border-[#3e4850] bg-[#1d2024] p-4 text-xs">
             <div>

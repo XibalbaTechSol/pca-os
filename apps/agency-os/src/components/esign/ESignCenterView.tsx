@@ -1,6 +1,7 @@
 import { CheckCircle2, FileSignature, FileText, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import EnvelopeCenter from "@/components/esign/EnvelopeCenter";
+import FormsModuleView from "@/components/forms/FormsModuleView";
 import OpenUIRenderer from "@/components/openui/OpenUIRenderer";
 import { api, type ESignItem } from "@/lib/api";
 import type { OpenUIActionHandlers } from "@/lib/openui-actions";
@@ -14,6 +15,9 @@ export default function ESignCenterView({
   actionHandlers,
 }: ESignCenterViewProps) {
   const { dashboard, loadDashboard, pushToast } = useAgencyStore();
+  const [section, setSection] = useState<"queue" | "studio">(() => {
+    try { return window.sessionStorage.getItem("pca-esign-section") === "studio" ? "studio" : "queue"; } catch { return "queue"; }
+  });
   const [filter, setFilter] = useState<"ALL" | "PENDING" | "SIGNED">("ALL");
   const [selectedDoc, setSelectedDoc] = useState<ESignItem | null>(null);
   const [formNumber, setFormNumber] = useState("F-82009");
@@ -120,6 +124,26 @@ export default function ESignCenterView({
         </button>
       </div>
 
+      {/* Module sections */}
+      <div className="flex flex-wrap gap-1 border-b border-[#3e4850]">
+        {([
+          { id: "queue" as const, label: "Signature Queue & Envelopes", icon: FileText },
+          { id: "studio" as const, label: "Autofill & Multi-Party E-Sign Studio", icon: FileSignature },
+        ]).map((t) => {
+          const Icon = t.icon;
+          const active = section === t.id;
+          return (
+            <button key={t.id} type="button" onClick={() => setSection(t.id)}
+              className={`inline-flex items-center gap-2 border-b-2 px-2.5 py-2 font-mono text-[10px] uppercase tracking-wider transition-colors ${active ? "border-[#7bd0ff] text-[#7bd0ff]" : "border-transparent text-[#88929b] hover:text-[#e1e2e8]"}`}>
+              <Icon className="h-3.5 w-3.5" />{t.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {section === "studio" ? (
+        <FormsModuleView studioOnly />
+      ) : (<>
       {/* KPI strip */}
       <section aria-label="E-signature indicators" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[
@@ -300,6 +324,7 @@ export default function ESignCenterView({
           </div>
         </div>
       </div>
+      </>)}
     </div>
   );
 }
