@@ -22,6 +22,7 @@ from clinical_core.db.audit_store import persist_audit
 from clinical_core.db.mirror import mirror_sqlite_to_mongo, start_mirror_loop
 from clinical_core.db.mongodb import init_mongo_from_sqlite, mongo_health
 from clinical_core.db.demo_comms_seed import seed_demo_comms
+from clinical_core.db.demo_billing_seed import seed_demo_billing
 from clinical_core.api.security import authorize
 from clinical_core.api.routers import (
     agents,
@@ -76,6 +77,7 @@ async def lifespan(app: FastAPI):
         conn = next(gen)
         try:
             seed_demo_comms(conn)  # idempotent [DEMO] fax/phone/video/team rows
+            seed_demo_billing(conn)  # idempotent [DEMO] claims/ERA pipeline rows
             init_mongo_from_sqlite(conn)
             mirror_result = mirror_sqlite_to_mongo(conn)
             if mirror_result.get("status") in ("OK", "PARTIAL"):
