@@ -96,10 +96,7 @@ export default function SystemAdminView() {
       if (settings?.integrations) setCfg((c) => ({ ...c, ...settings.integrations }));
       if (settings?.vendor_readiness) setReadiness(settings.vendor_readiness);
       try {
-        const mirrorRes = await fetch("/api/system/mongo-mirror")
-          .then((r) => r.json())
-          .catch(() => null);
-        setMirror(mirrorRes);
+        setMirror(await api.getMongoMirror());
       } catch {
         setMirror(null);
       }
@@ -114,26 +111,34 @@ export default function SystemAdminView() {
 
   async function handleSaveProfile(e: React.FormEvent) {
     e.preventDefault();
-    await api.updateAgencyProfile(profile);
-    pushToast("Agency Profile & Branch settings saved to SQLite.", "success");
-    await loadAll();
+    try {
+      await api.updateAgencyProfile(profile);
+      pushToast("Agency Profile & Branch settings saved to SQLite.", "success");
+      await loadAll();
+    } catch (err) {
+      pushToast(`Could not save agency profile: ${err instanceof Error ? err.message : String(err)}`, "error");
+    }
   }
 
   async function handleSaveIntegrations(e: React.FormEvent) {
     e.preventDefault();
-    await api.updateIntegrationsConfig(cfg);
-    pushToast("Saved SRFax, Email SMTP, VoIP SIP, Sandata EVV & ForwardHealth Billing settings.", "success");
-    await loadAll();
+    try {
+      await api.updateIntegrationsConfig(cfg);
+      pushToast("Saved SRFax, Email SMTP, VoIP SIP, Sandata EVV & ForwardHealth Billing settings.", "success");
+      await loadAll();
+    } catch (err) {
+      pushToast(`Could not save integrations: ${err instanceof Error ? err.message : String(err)}`, "error");
+    }
   }
 
   async function handleMirrorNow() {
     setMirrorBusy(true);
     try {
-      const data = await fetch("/api/system/mongo-mirror", { method: "POST" })
-        .then((r) => r.json())
-        .catch(() => null);
+      const data = await api.runMongoMirror();
       setMirror(data);
       pushToast(`MongoDB mirror: ${data?.status ?? "unavailable"}`, data?.status === "OK" ? "success" : "error");
+    } catch (err) {
+      pushToast(`MongoDB mirror failed: ${err instanceof Error ? err.message : String(err)}`, "error");
     } finally {
       setMirrorBusy(false);
     }
@@ -143,15 +148,11 @@ export default function SystemAdminView() {
     if (!window.confirm("Replace local working tables with the MongoDB mirror? This is disaster recovery.")) return;
     setMirrorBusy(true);
     try {
-      const data = await fetch("/api/system/mongo-restore", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ confirm: "RESTORE_FROM_MONGODB" }),
-      })
-        .then((r) => r.json())
-        .catch(() => null);
+      const data = await api.restoreFromMongo();
       pushToast(`Restore from MongoDB: ${data?.status ?? "unavailable"}`, data?.status === "OK" ? "success" : "error");
       await loadAll();
+    } catch (err) {
+      pushToast(`Restore failed: ${err instanceof Error ? err.message : String(err)}`, "error");
     } finally {
       setMirrorBusy(false);
     }
@@ -178,7 +179,7 @@ export default function SystemAdminView() {
         <div className="flex items-center gap-2">
           <span className="flex items-center gap-1.5 border border-[#4fdbc8]/70 bg-[#1d2024] px-2.5 py-1 font-mono text-xs tabular-nums text-[#4fdbc8]">
             <span className="inline-block h-1.5 w-1.5 bg-[#4fdbc8]" />
-            Nurse Rachel · HIPAA · AIS 0.98 (GREEN)
+            Nurse Rachel · HIPAA
           </span>
           <button
             type="button"
@@ -292,12 +293,17 @@ export default function SystemAdminView() {
                     <button
                       type="button"
                       onClick={async () => {
-                        const res = await api.testSmtpGateway({
-                          host: cfg.smtp_host || "smtp.office365.com",
-                          port: Number(cfg.smtp_port) || 587,
-                        });
-                        setSmtpResult(res);
-                        pushToast(`SMTP check: ${res.status}`, "success");
+                        try {
+                          const res = await api.testSmtpGateway({
+                            host: cfg.smtp_host || "smtp.office365.com",
+                            port: Number(cfg.smtp_port) || 587,
+                          });
+                          setSmtpResult(res);
+                          const ok = /ok|success|connected|ready/i.test(String(res.status ?? ""));
+                          pushToast(`SMTP check: ${res.status}`, ok ? "success" : "error");
+                        } catch (err) {
+                          pushToast(`SMTP check failed: ${err instanceof Error ? err.message : String(err)}`, "error");
+                        }
                       }}
                       className="border border-[#3e4850] bg-[#272a2f] px-2.5 py-1 font-mono text-[11px] text-[#7bd0ff] hover:border-[#7bd0ff]/60"
                     >
@@ -349,11 +355,16 @@ export default function SystemAdminView() {
                     <button
                       type="button"
                       onClick={async () => {
-                        const res = await api.testVoipGateway({
-                          sip_domain: cfg.voip_sip_domain || "lakeshorecare.pstn.twilio.com",
-                        });
-                        setVoipResult(res);
-                        pushToast(`SIP Trunk check: ${res.status}`, "success");
+                        try {
+                          const res = await api.testVoipGateway({
+                            sip_domain: cfg.voip_sip_domain || "lakeshorecare.pstn.twilio.com",
+                          });
+                          setVoipResult(res);
+                          const ok = /ok|success|connected|registered|ready/i.test(String(res.status ?? ""));
+                          pushToast(`SIP Trunk check: ${res.status}`, ok ? "success" : "error");
+                        } catch (err) {
+                          pushToast(`SIP check failed: ${err instanceof Error ? err.message : String(err)}`, "error");
+                        }
                       }}
                       className="border border-[#3e4850] bg-[#272a2f] px-2.5 py-1 font-mono text-[11px] text-[#4fdbc8] hover:border-[#4fdbc8]/60"
                     >

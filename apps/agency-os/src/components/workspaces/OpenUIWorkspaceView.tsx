@@ -19,12 +19,17 @@ export default function OpenUIWorkspaceView({
   const { saveArtifact } = useAgencyStore();
   const [data, setData] = useState<{ title: string; summary: string; dsl: string } | null>(null);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const load = async () => {
     setLoading(true);
+    setError(null);
     try {
       const ws = await api.workspace(view);
       setData(ws);
+    } catch (err) {
+      setData(null);
+      setError(err instanceof Error ? err.message : String(err));
     } finally {
       setLoading(false);
     }
@@ -52,7 +57,7 @@ export default function OpenUIWorkspaceView({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="border border-[#4fdbc8] bg-[#4fdbc8]/10 px-2.5 py-1 font-mono text-[11px] tabular-nums text-[#4fdbc8] [font-family:var(--font-mono)]">
-            Nurse Rachel · HIPAA · AIS 0.98 (GREEN)
+            Nurse Rachel · HIPAA
           </span>
           <button
             type="button"
@@ -114,7 +119,16 @@ export default function OpenUIWorkspaceView({
                 </div>
               ) : (
                 <div className="py-16 text-center text-xs text-[#88929b]">
-                  {loading ? "Loading workspace surface…" : "No surface returned for this workspace."}
+                  {loading
+                    ? "Loading workspace surface…"
+                    : error
+                      ? `Workspace failed to load: ${error}`
+                      : "No surface returned for this workspace."}
+                  {error && !loading && (
+                    <button type="button" onClick={() => void load()} className="ml-2 border border-[#3e4850] px-2 py-0.5 text-[#7bd0ff] hover:bg-[#272a2f]">
+                      Retry
+                    </button>
+                  )}
                 </div>
               )}
             </div>

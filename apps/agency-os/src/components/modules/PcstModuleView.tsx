@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Bot, Download, ExternalLink, FileText, Globe, RefreshCw, ShieldAlert } from "lucide-react";
-import { getCsrfToken } from "../../lib/api";
+import { api } from "@/lib/api";
 
 /**
  * PCST (F-11133) module.
@@ -32,22 +32,6 @@ type Screen = {
   status?: string;
 };
 
-async function apiJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const token = localStorage.getItem("pca_auth_token");
-  const res = await fetch(url, {
-    ...init,
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      "X-CSRF-Token": getCsrfToken(),
-      ...(init?.headers ?? {}),
-    },
-  });
-  if (!res.ok) throw new Error(`${res.status}: ${await res.text().catch(() => res.statusText)}`);
-  return res.json() as Promise<T>;
-}
-
 function AssistPanel() {
   const [screens, setScreens] = useState<Screen[]>([]);
   const [selected, setSelected] = useState("");
@@ -56,7 +40,7 @@ function AssistPanel() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    apiJson<{ screens: Screen[] }>("/api/pcst")
+    (api.listPcstScreens() as Promise<{ screens: Screen[] }>)
       .then((d) => {
         setScreens(d.screens ?? []);
         if (d.screens?.[0]) setSelected(d.screens[0].id);
@@ -69,7 +53,7 @@ function AssistPanel() {
     setBusy(true);
     setError("");
     try {
-      setPlan(await apiJson(`/api/pcst/${encodeURIComponent(selected)}/automation-plan`, { method: "POST" }));
+      setPlan(await api.pcstAutomationPlan(selected));
     } catch (e) {
       setError(String(e));
     } finally {
@@ -88,8 +72,8 @@ function AssistPanel() {
 
   return (
     <div className="min-h-0 flex-1 space-y-3 overflow-y-auto">
-      <div className="flex items-start gap-2 rounded-2xl border border-teal-500/40 bg-teal-500/10 px-3.5 py-2.5 text-[13px] leading-snug text-teal-50">
-        <Bot className="mt-0.5 h-4 w-4 shrink-0 text-teal-300" />
+      <div className="flex items-start gap-2 rounded-none border border-[#4fdbc8]/40 bg-[#4fdbc8]/10 px-3.5 py-2.5 text-[13px] leading-snug text-[#4fdbc8]">
+        <Bot className="mt-0.5 h-4 w-4 shrink-0 text-[#4fdbc8]" />
         <p>
           Playwright assists on <span className="font-semibold">your workstation only</span>: you sign in to WAMS
           yourself, confirm each field, and click submit/release yourself. PCA OS never receives your password or
@@ -97,8 +81,8 @@ function AssistPanel() {
         </p>
       </div>
 
-      <div className="rounded-3xl border border-slate-700 bg-slate-900/80 p-4">
-        <label className="text-sm font-medium text-slate-200" htmlFor="pcst-screen">
+      <div className="rounded-none border border-[#3e4850] bg-[#1d2024] p-4">
+        <label className="text-sm font-medium text-[#e1e2e8]" htmlFor="pcst-screen">
           Prepared local screen
         </label>
         <div className="mt-2 flex flex-wrap gap-2">
@@ -106,7 +90,7 @@ function AssistPanel() {
             id="pcst-screen"
             value={selected}
             onChange={(e) => { setSelected(e.target.value); setPlan(null); }}
-            className="min-w-64 flex-1 rounded-full border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-slate-100"
+            className="min-w-64 flex-1 rounded-none border border-[#3e4850] bg-[#0b0e12] px-3.5 py-2 text-sm text-[#e1e2e8]"
           >
             {screens.length === 0 && <option value="">No local screens yet — prepare one in Local ADL Workspace</option>}
             {screens.map((s) => (
@@ -119,7 +103,7 @@ function AssistPanel() {
             type="button"
             disabled={!selected || busy}
             onClick={generate}
-            className="rounded-full bg-teal-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-teal-400 disabled:opacity-50"
+            className="rounded-none bg-[#4fdbc8] px-4 py-2 text-sm font-semibold text-[#00354a] hover:bg-[#71f8e4] disabled:opacity-50"
           >
             {busy ? "Generating…" : "Generate fill plan"}
           </button>
@@ -127,23 +111,23 @@ function AssistPanel() {
             <button
               type="button"
               onClick={download}
-              className="flex items-center gap-1.5 rounded-full border border-teal-400 px-4 py-2 text-sm font-semibold text-teal-200 hover:bg-teal-500/10"
+              className="flex items-center gap-1.5 rounded-none border border-teal-400 px-4 py-2 text-sm font-semibold text-[#4fdbc8] hover:bg-[#4fdbc8]/10"
             >
               <Download className="h-4 w-4" /> Download plan JSON
             </button>
           )}
         </div>
-        {error && <p className="mt-2 text-sm text-red-300">{error}</p>}
+        {error && <p className="mt-2 text-sm text-[#ffb4ab]">{error}</p>}
         {plan != null && (
-          <pre className="mt-3 max-h-72 overflow-auto rounded-2xl bg-slate-950 p-3 text-xs leading-relaxed text-slate-300">
+          <pre className="mt-3 max-h-72 overflow-auto rounded-none bg-[#0b0e12] p-3 text-xs leading-relaxed text-[#bec8d2]">
             {JSON.stringify(plan, null, 2)}
           </pre>
         )}
       </div>
 
-      <div className="rounded-3xl border border-slate-700 bg-slate-900/80 p-4 text-sm leading-relaxed text-slate-300">
-        <p className="font-semibold text-slate-100">Run the local companion</p>
-        <pre className="mt-2 overflow-x-auto rounded-2xl bg-slate-950 p-3 text-xs text-slate-300">{`pip install playwright && playwright install chromium
+      <div className="rounded-none border border-[#3e4850] bg-[#1d2024] p-4 text-sm leading-relaxed text-[#bec8d2]">
+        <p className="font-semibold text-[#e1e2e8]">Run the local companion</p>
+        <pre className="mt-2 overflow-x-auto rounded-none bg-[#0b0e12] p-3 text-xs text-[#bec8d2]">{`pip install playwright && playwright install chromium
 python3 tools/pcst_gateway_assist.py --plan pcst-plan-${selected || "<screen>"}.json`}</pre>
         <ol className="mt-3 list-decimal space-y-1 pl-5">
           <li>Browser opens the official gateway — sign in to WAMS yourself.</li>
@@ -185,7 +169,7 @@ export default function PcstModuleView({ localWorkspace }: { localWorkspace: Rea
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex rounded-full border border-slate-700 bg-slate-900/80 p-1" role="tablist" aria-label="PCST source">
+        <div className="flex rounded-none border border-[#3e4850] bg-[#1d2024] p-1" role="tablist" aria-label="PCST source">
           {tabs.map((t) => (
             <button
               key={t.id}
@@ -193,8 +177,8 @@ export default function PcstModuleView({ localWorkspace }: { localWorkspace: Rea
               role="tab"
               aria-selected={tab === t.id}
               onClick={() => setTab(t.id)}
-              className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition ${
-                tab === t.id ? "bg-teal-500 text-slate-950" : "text-slate-300 hover:text-white"
+              className={`flex items-center gap-1.5 rounded-none px-3.5 py-1.5 text-sm font-medium transition ${
+                tab === t.id ? "bg-[#4fdbc8] text-[#00354a]" : "text-[#bec8d2] hover:text-[#e1e2e8]"
               }`}
             >
               {t.icon} {t.label}
@@ -206,7 +190,7 @@ export default function PcstModuleView({ localWorkspace }: { localWorkspace: Rea
             <button
               type="button"
               onClick={() => setFrameKey((k) => k + 1)}
-              className="flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900/80 px-3 py-1.5 text-sm text-slate-200 hover:border-teal-400 hover:text-white"
+              className="flex items-center gap-1.5 rounded-none border border-[#3e4850] bg-[#1d2024] px-3 py-1.5 text-sm text-[#e1e2e8] hover:border-[#4fdbc8] hover:text-[#e1e2e8]"
             >
               <RefreshCw className="h-4 w-4" /> Reload
             </button>
@@ -215,7 +199,7 @@ export default function PcstModuleView({ localWorkspace }: { localWorkspace: Rea
             href={OFFICIAL_PCST_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900/80 px-3.5 py-1.5 text-sm text-slate-200 hover:border-teal-400 hover:text-white"
+            className="flex items-center gap-1.5 rounded-none border border-[#3e4850] bg-[#1d2024] px-3.5 py-1.5 text-sm text-[#e1e2e8] hover:border-[#4fdbc8] hover:text-[#e1e2e8]"
           >
             <ExternalLink className="h-4 w-4" /> FSIA
           </a>
@@ -223,7 +207,7 @@ export default function PcstModuleView({ localWorkspace }: { localWorkspace: Rea
             href={HSS_GATEWAY_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 rounded-full bg-teal-500 px-3.5 py-1.5 text-sm font-semibold text-slate-950 hover:bg-teal-400"
+            className="flex items-center gap-1.5 rounded-none bg-[#4fdbc8] px-3.5 py-1.5 text-sm font-semibold text-[#00354a] hover:bg-[#71f8e4]"
           >
             <ExternalLink className="h-4 w-4" /> Open gateway
           </a>
@@ -232,7 +216,7 @@ export default function PcstModuleView({ localWorkspace }: { localWorkspace: Rea
 
       {tab === "gateway" ? (
         <>
-          <div className="flex items-start gap-2 rounded-2xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 text-[13px] leading-snug text-amber-100">
+          <div className="flex items-start gap-2 rounded-none border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 text-[13px] leading-snug text-amber-100">
             <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
             <p>
               Official Wisconsin Human Services System Gateway — choose FSIA for the PCST (F-11133). WAMS sign-in
@@ -241,10 +225,10 @@ export default function PcstModuleView({ localWorkspace }: { localWorkspace: Rea
               Full PCST Report for the chart, then upload it with the PA request on the ForwardHealth Portal.
             </p>
           </div>
-          <div className="relative min-h-[560px] flex-1 overflow-hidden rounded-3xl border border-slate-700 bg-white">
+          <div className="relative min-h-[560px] flex-1 overflow-hidden rounded-none border border-[#3e4850] bg-white">
             {!frameLoaded && (
-              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-slate-950 px-6 text-center">
-                <p className="text-sm text-slate-300">
+              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-[#0b0e12] px-6 text-center">
+                <p className="text-sm text-[#bec8d2]">
                   {loadTimedOut
                     ? "The gateway has not rendered inside the frame — sign-in may require a full window."
                     : "Loading Wisconsin Human Services System Gateway…"}
@@ -254,7 +238,7 @@ export default function PcstModuleView({ localWorkspace }: { localWorkspace: Rea
                     href={HSS_GATEWAY_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 rounded-full bg-teal-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-teal-400"
+                    className="flex items-center gap-1.5 rounded-none bg-[#4fdbc8] px-4 py-2 text-sm font-semibold text-[#00354a] hover:bg-[#71f8e4]"
                   >
                     <ExternalLink className="h-4 w-4" /> Open hssgateway.dhs.wisconsin.gov
                   </a>

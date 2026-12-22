@@ -33,9 +33,9 @@ interface CustomCoverPage {
 }
 
 const FIELD_CLASS =
-  "w-full rounded-lg border border-[#39434c] bg-[#10151b] px-3.5 py-2.5 text-sm text-[#e8edf2] placeholder:text-[#7d8894] outline-none transition focus:border-[#7bd0ff] focus:ring-2 focus:ring-[#7bd0ff]/25";
+  "w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3.5 py-2.5 text-sm text-[#e1e2e8] placeholder:text-[#88929b] outline-none transition focus:border-[#7bd0ff] focus:ring-2 focus:ring-[#7bd0ff]/25";
 
-const LABEL_CLASS = "mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#9aa7b4]";
+const LABEL_CLASS = "mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-[#88929b]";
 
 export default function FaxCenterView() {
   const { dashboard, loadDashboard, openClientEhr, pushToast } = useAgencyStore();
@@ -46,8 +46,8 @@ export default function FaxCenterView() {
   const [selectedCoverId, setSelectedCoverId] = useState("");
 
   // New Fax composer state
-  const [recipientName, setRecipientName] = useState("Dr. Sarah Chen, MD");
-  const [recipientFax, setRecipientFax] = useState("414-555-0148");
+  const [recipientName, setRecipientName] = useState("");
+  const [recipientFax, setRecipientFax] = useState("");
   const [clientId, setClientId] = useState("");
   const [attachedForm, setAttachedForm] = useState("CMS-485");
   const [attachedEhrFiles, setAttachedEhrFiles] = useState<Array<{ id: string; title: string; source: "EHR" | "UPLOAD"; base64?: string }>>([]);
@@ -182,13 +182,16 @@ export default function FaxCenterView() {
 
   const handleSendFax = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!recipientFax.trim() || !recipientName.trim()) return;
+    if (!recipientFax.trim() || !recipientName.trim()) {
+      pushToast("Enter a recipient name and fax number before sending.", "error");
+      return;
+    }
     setSending(true);
     try {
       const cl = dashboard?.new_clients.find((c) => c.id === clientId);
       const attachmentSummary =
         attachedEhrFiles.length > 0
-          ? `Attached Files (${attachedEhrFiles.length}): ${attachedEhrFiles.map((f) => `[${f.source}] ${f.title}`).join("; ")}`
+          ? `Attached Files (${attachedEhrFiles.length}): ${attachedEhrFiles.map((f) => `[${f.source}] ${f.title}${f.base64 ? "" : " (reference only)"}`).join("; ")}`
           : "";
       const composedBody = [
         activeCover?.agency_header ?? "",
@@ -202,7 +205,12 @@ export default function FaxCenterView() {
         .filter(Boolean)
         .join("\n");
 
+      // The fax gateway accepts a single document payload: only the first
+      // uploaded file is transmitted; the rest are listed on the cover text.
       const firstUploadB64 = attachedEhrFiles.find((f) => f.base64)?.base64;
+      if (attachedEhrFiles.length > 1 && firstUploadB64) {
+        pushToast("Fax gateway accepts one document: only the first uploaded file is transmitted.", "info");
+      }
       const res = await api.sendFax({
         recipient_name: recipientName.trim(),
         recipient_fax: recipientFax.trim(),
@@ -256,17 +264,17 @@ export default function FaxCenterView() {
         Demo mode: seeded mock faxes — not transmitted or received. SRFax delivery is unverified unless configured.
       </div>
       {/* Sub-navigation bar */}
-      <div className="flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-[#2c353e] bg-[#141a21] px-4 py-2 lg:px-6">
+      <div className="flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-[#272a2f] bg-[#1d2024] px-4 py-2 lg:px-6">
         <div className="flex h-full items-center gap-1 overflow-x-auto">
           {tabs.map((tab) => (
             <button
               key={tab.id}
               type="button"
               onClick={() => setFolder(tab.id)}
-              className={`shrink-0 rounded-full px-4 py-2 text-[13px] font-medium transition-colors ${
+              className={`shrink-0 rounded-none px-4 py-2 text-[13px] font-medium transition-colors ${
                 folder === tab.id
                   ? "bg-[#7bd0ff]/15 text-[#a7e0ff] ring-1 ring-inset ring-[#7bd0ff]/40"
-                  : "text-[#aeb9c4] hover:bg-white/5 hover:text-[#e8edf2]"
+                  : "text-[#bec8d2] hover:bg-white/5 hover:text-[#e1e2e8]"
               }`}
             >
               {tab.label}
@@ -274,7 +282,7 @@ export default function FaxCenterView() {
           ))}
         </div>
         <div
-          className={`flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium ring-1 ring-inset ${
+          className={`flex shrink-0 items-center gap-2 rounded-none px-3 py-1.5 text-xs font-medium ring-1 ring-inset ${
             srfaxNotConfigured
               ? "bg-[#f5c97b]/10 text-[#f5c97b] ring-[#f5c97b]/40"
               : "bg-[#4fdbc8]/10 text-[#4fdbc8] ring-[#4fdbc8]/40"
@@ -285,15 +293,15 @@ export default function FaxCenterView() {
               : "SRFax integration status is reported per fax below."
           }
         >
-          <span className={`h-2 w-2 rounded-full ${srfaxNotConfigured ? "bg-[#f5c97b]" : "bg-[#4fdbc8]"}`} />
+          <span className={`h-2 w-2 rounded-none ${srfaxNotConfigured ? "bg-[#f5c97b]" : "bg-[#4fdbc8]"}`} />
           <span>{srfaxNotConfigured ? "SRFax not configured — sending disabled" : "SRFax integration"}</span>
         </div>
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         {/* Left: fax queue list */}
-        <section className="flex min-h-0 w-full flex-col border-b border-[#2c353e] bg-[#12181f] lg:w-[40%] lg:border-b-0 lg:border-r">
-          <div className="flex shrink-0 items-center gap-2 border-b border-[#2c353e] bg-[#141a21] px-4 py-3 lg:px-5">
+        <section className="flex min-h-0 w-full flex-col border-b border-[#272a2f] bg-[#0b0e12] lg:w-[40%] lg:border-b-0 lg:border-r">
+          <div className="flex shrink-0 items-center gap-2 border-b border-[#272a2f] bg-[#1d2024] px-4 py-3 lg:px-5">
             <div className="relative flex-1">
               <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#88929b]" />
               <input
@@ -301,7 +309,7 @@ export default function FaxCenterView() {
                 value={faxSearch}
                 onChange={(e) => setFaxSearch(e.target.value)}
                 placeholder="Filter by sender, fax #, MID, or patient..."
-                className="w-full rounded-full border border-[#39434c] bg-[#10151b] py-2 pl-9 pr-3 text-sm text-[#e8edf2] placeholder:text-[#7d8894] outline-none transition focus:border-[#7bd0ff] focus:ring-2 focus:ring-[#7bd0ff]/25"
+                className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] py-2 pl-9 pr-3 text-sm text-[#e1e2e8] placeholder:text-[#88929b] outline-none transition focus:border-[#7bd0ff] focus:ring-2 focus:ring-[#7bd0ff]/25"
               />
             </div>
             <button
@@ -322,7 +330,7 @@ export default function FaxCenterView() {
             </button>
           </div>
 
-          <div className="min-h-0 flex-1 divide-y divide-[#232c35] overflow-y-auto">
+          <div className="min-h-0 flex-1 divide-y divide-[#272a2f] overflow-y-auto">
             {faxes.length === 0 ? (
               <p className="p-6 text-center text-xs text-[#88929b]">
                 No faxes in this folder. Use the New Fax composer to transmit a HIPAA fax.
@@ -342,7 +350,7 @@ export default function FaxCenterView() {
                       <span className="truncate [font-family:var(--font-serif)] text-[13px] font-medium text-[#e1e2e8]">
                         {fx.client_name ?? fx.recipient ?? "SRFax Document"}
                       </span>
-                      <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-wide ${statusTone(status)}`}>
+                      <span className={`shrink-0 rounded-none border px-2 py-0.5 text-[10px] font-semibold tracking-wide ${statusTone(status)}`}>
                         {status.toUpperCase() === "NOT_CONFIGURED" ? "NOT CONFIGURED" : stripDemo(status).toUpperCase()}
                       </span>
                     </div>
@@ -385,14 +393,14 @@ export default function FaxCenterView() {
             composerHighlight ? "ring-1 ring-inset ring-[#7bd0ff]" : ""
           }`}
         >
-          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#2c353e] bg-[#141a21] px-4 py-3 lg:px-6">
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#272a2f] bg-[#1d2024] px-4 py-3 lg:px-6">
             <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[#bec8d2]">
               <FileText className="h-4 w-4 text-[#7bd0ff]" />
               {folder === "covers" ? "Cover page library" : "New HIPAA fax (SRFax)"}
             </div>
             <div className="flex items-center gap-1.5">
               <span
-                className="flex items-center gap-1 rounded-full bg-[#4fdbc8]/10 px-2.5 py-1 text-[11px] font-medium text-[#4fdbc8] ring-1 ring-inset ring-[#4fdbc8]/40"
+                className="flex items-center gap-1 rounded-none bg-[#4fdbc8]/10 px-2.5 py-1 text-[11px] font-medium text-[#4fdbc8] ring-1 ring-inset ring-[#4fdbc8]/40"
                 title="Transmissions use SRFax's HTTPS API when configured; delivery status is reported per fax."
               >
                 <Lock className="h-3 w-3" />
@@ -462,7 +470,7 @@ export default function FaxCenterView() {
                   <label className="flex cursor-pointer items-center justify-between border border-dashed border-[#3e4850] bg-[#1d2024] px-3 py-2 text-[11px] text-[#bec8d2] transition-colors hover:border-[#7bd0ff]">
                     <span className="flex min-w-0 items-center gap-2 truncate">
                       <Upload className="h-3.5 w-3.5 text-[#7bd0ff]" />
-                      Upload Custom Cover Page Template (PDF / DOCX / PNG / TXT)
+                      Add Cover Page Reference (file name only)
                     </span>
                     <input
                       type="file"
@@ -481,7 +489,7 @@ export default function FaxCenterView() {
                             ? `${prev}\n[Uploaded Custom Cover File: ${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)]`
                             : `[Uploaded Custom Cover File: ${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)]`,
                         );
-                        pushToast(`Loaded custom cover file "${file.name}" — click Save Custom Cover Page.`, "success");
+                        pushToast(`Added "${file.name}" as a cover-page text reference — the file itself is not transmitted.`, "info");
                         e.target.value = "";
                       }}
                       className="hidden"
@@ -648,7 +656,7 @@ export default function FaxCenterView() {
                 </div>
 
                 {/* Attach files from EHR or upload local PDF */}
-                <div className="space-y-3 rounded-xl border border-[#2c353e] bg-[#141a21] p-4">
+                <div className="space-y-3 rounded-none border border-[#272a2f] bg-[#1d2024] p-4">
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
@@ -734,7 +742,7 @@ export default function FaxCenterView() {
                   )}
                 </div>
 
-                <div className="flex items-center justify-between rounded-xl border border-[#2c353e] bg-[#141a21] px-4 py-3">
+                <div className="flex items-center justify-between rounded-none border border-[#272a2f] bg-[#1d2024] px-4 py-3">
                   <span className="font-mono text-[11px] text-[#88929b]">Resolution</span>
                   <div className="flex gap-1">
                     {(["FINE", "STANDARD"] as const).map((r) => (

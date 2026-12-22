@@ -120,11 +120,13 @@ export default function DashboardGrid({
 
   const move = (id: string, dir: -1 | 1) =>
     setLayout((l) => {
-      const order = [...l.order];
-      const i = order.indexOf(id);
-      const j = i + dir;
-      if (i < 0 || j < 0 || j >= order.length) return l;
-      [order[i], order[j]] = [order[j], order[i]];
+      const visibleIds = l.order.filter((x) => !l.hidden.includes(x));
+      const vi = visibleIds.indexOf(id);
+      const target = visibleIds[vi + dir];
+      if (!target) return l;
+      const order = l.order.filter((x) => x !== id);
+      const ti = order.indexOf(target);
+      order.splice(dir === 1 ? ti + 1 : ti, 0, id);
       return { ...l, order };
     });
 

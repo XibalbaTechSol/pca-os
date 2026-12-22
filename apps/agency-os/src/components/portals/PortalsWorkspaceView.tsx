@@ -21,7 +21,6 @@ const NAV: { id: Screen; label: string; icon: any }[] = [
   { id: "messages", label: "Messages", icon: MessageCircle },
   { id: "more", label: "More", icon: FileSignature },
 ];
-const FALLBACK_TASKS = ["Bathing & grooming assist", "Meal preparation", "Medication reminder", "Mobility / transfer assist", "Light housekeeping"];
 const str = (v: any, d = "—") => (v == null || v === "" ? d : String(v));
 
 export default function PortalsWorkspaceView() {
@@ -58,6 +57,14 @@ export default function PortalsWorkspaceView() {
     setRnClients(rnc.clients ?? rnc.assigned_clients ?? []);
   }, [clientId]);
   useEffect(() => { void loadTab(); }, [loadTab]);
+  // Keep the selected client valid: if the roster loads and the current id is
+  // not in it, the <select> would display a different client than the state.
+  useEffect(() => {
+    const roster = dashboard?.new_clients ?? [];
+    if (roster.length && !roster.some((c: any) => c.id === clientId)) {
+      setClientId(roster[0].id);
+    }
+  }, [dashboard, clientId]);
   useEffect(() => {
     if (!clockedIn) return;
     const t = setInterval(() => setElapsed(Math.floor((Date.now() - clockedIn.getTime()) / 1000)), 1000);
@@ -65,11 +72,11 @@ export default function PortalsWorkspaceView() {
   }, [clockedIn]);
 
   const client = portalData?.client ?? portalData ?? {};
-  const clientName = str(client.name, (dashboard?.new_clients ?? []).find((c: any) => c.id === clientId)?.name ?? "Arthur Kowalski");
+  const clientName = str(client.name, (dashboard?.new_clients ?? []).find((c: any) => c.id === clientId)?.name ?? "Client");
   const tasks: string[] = useMemo(() => {
     const raw = pcwCarePlan?.tasks ?? pcwCarePlan?.care_plan_tasks ?? pcwCarePlan?.plan?.tasks;
     if (Array.isArray(raw) && raw.length) return raw.map((t: any) => str(t?.title ?? t?.name ?? t));
-    return FALLBACK_TASKS;
+    return [];
   }, [pcwCarePlan]);
   const persona = PERSONAS.find((p) => p.id === tab) ?? PERSONAS[0];
   const fmtElapsed = `${String(Math.floor(elapsed / 3600)).padStart(2, "0")}:${String(Math.floor(elapsed / 60) % 60).padStart(2, "0")}:${String(elapsed % 60).padStart(2, "0")}`;
@@ -77,52 +84,67 @@ export default function PortalsWorkspaceView() {
   async function sendMsg() {
     if (!msgBody.trim()) return;
     const text = msgBody.trim();
-    setThread((t) => [...t, { from: "You", text }]); setMsgBody("");
     try {
       await api.clientMessageCareTeam({ client_id: clientId, sender_name: clientName, subject: "Portal message", message_text: text });
+      setThread((t) => [...t, { from: "You", text }]);
+      setMsgBody("");
       pushToast("Message delivered to agency care team.", "success");
-    } catch { pushToast("Message queued — will send when connection returns.", "success"); }
+    } catch (err) {
+      pushToast(`Message not sent: ${err instanceof Error ? err.message : String(err)}`, "error");
+    }
   }
   async function signConsent() {
-    if (!consentSig.trim()) { pushToast("Type your name to sign.", "success"); return; }
-    await api.clientSignConsent({ client_id: clientId, signer_name: consentSig, form_id: "F-82009-CONSENT", signature_data: consentSig }).catch(() => null);
-    setSigned(true); pushToast("Consent signed & logged from Client Portal.", "success");
+    if (!consentSig.trim()) { pushToast("Type your name to sign.", "error"); return; }
+    try {
+      await api.clientSignConsent({ client_id: clientId, signer_name: consentSig, form_id: "F-82009-CONSENT", signature_data: consentSig });
+      setSigned(true);
+      pushToast("Consent signed & logged from Client Portal.", "success");
+    } catch (err) {
+      pushToast(`Consent not signed: ${err instanceof Error ? err.message : String(err)}`, "error");
+    }
   }
   async function toggleClock() {
-    if (!clockedIn) { setClockedIn(new Date()); setElapsed(0); pushToast("EVV clock-in captured with GPS.", "success"); return; }
-    await api.syncFieldPcwOffline({ caregiver_id: "staff-dana", queued_punches: [{ client_id: clientId, type: "CLOCK_OUT", ts: new Date().toISOString() }], enclave_reason_code: "RC02" }).catch(() => null);
-    setClockedIn(null); pushToast(`EVV clock-out synced · visit ${fmtElapsed}`, "success");
+    if (!clockedIn) { setClockedIn(new Date()); setElapsed(0); pushToast("EVV clock-in started locally.", "success"); return; }
+    try {
+      await api.syncFieldPcwOffline({ caregiver_id: "staff-dana", queued_punches: [{ client_id: clientId, type: "CLOCK_OUT", ts: new Date().toISOString() }], enclave_reason_code: "RC02" });
+      setClockedIn(null);
+      pushToast(`EVV clock-out synced · visit ${fmtElapsed}`, "success");
+    } catch (err) {
+      pushToast(`Clock-out not synced: ${err instanceof Error ? err.message : String(err)}`, "error");
+    }
   }
   async function submitRn() {
-    await api.submitFieldRnSupervisory({ client_id: clientId, rn_name: "Rachel Vance, RN", pcw_observed: "Dana Whitfield, PCW", pcw_competency_evaluated: true, care_plan_reviewed: true, clinical_notes: rnNotes, vitals_bp: rnBp }).catch(() => null);
-    pushToast("Field RN 60-Day Supervisory Visit submitted.", "success");
+    try {
+      await api.submitFieldRnSupervisory({ client_id: clientId, rn_name: "Rachel Vance, RN", pcw_observed: "Dana Whitfield, PCW", pcw_competency_evaluated: true, care_plan_reviewed: true, clinical_notes: rnNotes, vitals_bp: rnBp });
+      pushToast("Field RN 60-Day Supervisory Visit submitted.", "success");
+    } catch (err) {
+      pushToast(`Supervisory visit not submitted: ${err instanceof Error ? err.message : String(err)}`, "error");
+    }
   }
 
   const card = "rounded-2xl border border-white/10 bg-white/[0.04] p-3.5";
-  const scheduleRows = pcwShifts.length ? pcwShifts.slice(0, 5).map((s: any) => ({
-    title: str(s.client_name ?? s.client ?? clientName), when: str(s.start ?? s.scheduled_start ?? s.date, "Today · 9:00 AM"),
+  const scheduleRows = pcwShifts.slice(0, 5).map((s: any) => ({
+    title: str(s.client_name ?? s.client ?? clientName), when: str(s.start ?? s.scheduled_start ?? s.date, "Scheduled"),
     detail: str(s.service ?? s.visit_type, "Personal care · T1019"),
-  })) : [
-    { title: clientName, when: "Today · 9:00 AM – 12:00 PM", detail: "Personal care · T1019" },
-    { title: "Eleanor Jenkins", when: "Tomorrow · 8:00 AM", detail: "RN supervisory (60-day)" },
-    { title: "Maria Delgado", when: "Fri · 10:30 AM", detail: "Personal care · T1019" },
-  ];
+  }));
 
   function PhoneScreen() {
     if (screen === "schedule") return (<div className="space-y-2.5">
       <h3 className="text-base font-semibold text-white">Schedule</h3>
+      {scheduleRows.length === 0 && <p className="text-xs text-slate-400">No scheduled shifts returned for this client.</p>}
       {scheduleRows.map((r, i) => (<div key={i} className={card}><div className="flex justify-between gap-2"><span className="font-medium text-white">{r.title}</span><ChevronRight className="h-4 w-4 text-slate-400" /></div><div className="mt-1 flex items-center gap-1.5 text-xs text-teal-300"><Clock className="h-3.5 w-3.5" />{r.when}</div><div className="mt-0.5 text-xs text-slate-400">{r.detail}</div></div>))}
     </div>);
     if (screen === "tasks") return (<div className="space-y-2.5">
       <h3 className="text-base font-semibold text-white">{tab === "rn" ? "Caseload" : "Care plan tasks"}</h3>
-      {tab === "rn" ? (rnClients.length ? rnClients : [{ name: clientName, status: "60-day due" }, { name: "Eleanor Jenkins", status: "Overdue" }]).slice(0, 6).map((c: any, i: number) => (
+      {tab === "rn" ? (rnClients.length ? rnClients : []).slice(0, 6).map((c: any, i: number) => (
         <button key={i} onClick={() => openClientEhr(str(c.id, clientId))} className={`${card} flex w-full items-center justify-between text-left`}><span className="text-white">{str(c.name)}</span><span className="rounded-full bg-amber-400/15 px-2 py-0.5 text-[11px] text-amber-300">{str(c.status, "Active")}</span></button>
-      )) : tasks.map((t, i) => (
+      )) : tasks.length ? tasks.map((t, i) => (
         <button key={i} onClick={() => setDoneTasks((s) => { const n = new Set(s); if (n.has(i)) n.delete(i); else n.add(i); return n; })} className={`${card} flex w-full items-center gap-3 text-left`}>
           <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${doneTasks.has(i) ? "border-teal-400 bg-teal-400 text-slate-900" : "border-slate-500"}`}>{doneTasks.has(i) && <Check className="h-4 w-4" />}</span>
           <span className={doneTasks.has(i) ? "text-slate-400 line-through" : "text-white"}>{t}</span>
-        </button>))}
-      {tab !== "rn" && <p className="text-xs text-slate-400">{doneTasks.size}/{tasks.length} complete · syncs with EVV visit</p>}
+        </button>)) : <p className="text-xs text-slate-400">No care-plan tasks returned for this client.</p>}
+      {tab === "rn" && rnClients.length === 0 && <p className="text-xs text-slate-400">No assigned clients returned.</p>}
+      {tab !== "rn" && tasks.length > 0 && <p className="text-xs text-slate-400">{doneTasks.size}/{tasks.length} complete · syncs with EVV visit</p>}
     </div>);
     if (screen === "messages") return (<div className="flex h-full flex-col">
       <h3 className="mb-2.5 text-base font-semibold text-white">Messages</h3>
@@ -156,9 +178,9 @@ export default function PortalsWorkspaceView() {
       <div><div className="text-xs text-teal-300">{persona.greeting}</div><h3 className="text-lg font-semibold text-white">{persona.user}</h3></div>
       <div className={`${card} !bg-gradient-to-br !from-teal-500/25 !to-cyan-500/10`}>
         <div className="text-xs text-teal-200">Next visit</div>
-        <div className="mt-0.5 font-medium text-white">{scheduleRows[0].title}</div>
-        <div className="mt-1 flex items-center gap-1.5 text-xs text-slate-300"><Clock className="h-3.5 w-3.5" />{scheduleRows[0].when}</div>
-        <div className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-400"><MapPin className="h-3.5 w-3.5" />{str(client.address, "Client home")} · GPS verified</div>
+        <div className="mt-0.5 font-medium text-white">{scheduleRows[0]?.title ?? "No upcoming visit"}</div>
+        <div className="mt-1 flex items-center gap-1.5 text-xs text-slate-300"><Clock className="h-3.5 w-3.5" />{scheduleRows[0]?.when ?? "Nothing scheduled"}</div>
+        <div className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-400"><MapPin className="h-3.5 w-3.5" />{str(client.address, "Client home")}</div>
       </div>
       {tab === "pcw" && (<button onClick={() => void toggleClock()} className={`w-full rounded-full py-3 font-semibold text-white ${clockedIn ? "bg-rose-500" : "bg-teal-500"}`}>
         {clockedIn ? `Clock out · ${fmtElapsed}` : "EVV Clock In"}</button>)}
@@ -218,7 +240,7 @@ export default function PortalsWorkspaceView() {
                 <div className="text-sm font-semibold text-white">{persona.label}</div>
                 <div className="text-[11px] text-slate-400">{persona.role} · WI-PCA-44910</div>
               </div>
-              <div className="flex-1 overflow-y-auto px-4 py-3.5 text-sm"><PhoneScreen /></div>
+              <div className="flex-1 overflow-y-auto px-4 py-3.5 text-sm">{PhoneScreen()}</div>
               <nav className="grid grid-cols-5 border-t border-white/10 bg-[#0a101b] px-1 pb-4 pt-2">
                 {NAV.map((n) => { const Icon = n.icon; const active = screen === n.id; return (
                   <button key={n.id} onClick={() => setScreen(n.id)} className={`flex flex-col items-center gap-0.5 rounded-xl py-1 text-[10px] ${active ? "text-teal-300" : "text-slate-400"}`}>

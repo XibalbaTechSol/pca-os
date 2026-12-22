@@ -3,7 +3,6 @@ import {
   Download,
   MessageSquare,
   Mic,
-  MicOff,
   Pause,
   Phone,
   PhoneCall,
@@ -42,6 +41,16 @@ const DIALPAD = [
 const FIELD_CLASS =
   "w-full border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-xs text-[#e1e2e8] placeholder:text-[#88929b] outline-none transition-colors focus:border-[#7bd0ff]";
 
+/** Phone number stored on a communication log row (metadata_json), if any. */
+const commPhone = (row: Record<string, any>): string => {
+  try {
+    const meta = JSON.parse(row?.metadata_json || "{}");
+    return String(meta.phone || meta.recipient_phone || meta.caller_phone || "");
+  } catch {
+    return "";
+  }
+};
+
 export default function VoipPhoneView() {
   const { dashboard, pushToast } = useAgencyStore();
   const [tab, setTab] = useState<"calls" | "messages" | "voicemail" | "video">("calls");
@@ -49,6 +58,7 @@ export default function VoipPhoneView() {
   const [messages, setMessages] = useState<Array<Record<string, any>>>([]);
   const [videoSessions, setVideoSessions] = useState<Array<Record<string, any>>>([]);
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // Dialpad state (Google Voice style)
   const [dialNumber, setDialNumber] = useState("");
@@ -59,8 +69,6 @@ export default function VoipPhoneView() {
   // Active call state backed by SQLite call_id
   const [inCall, setInCall] = useState(false);
   const [activeCallId, setActiveCallId] = useState<string | null>(null);
-  const [muted, setMuted] = useState(false);
-  const [onHold, setOnHold] = useState(false);
   const [callSeconds, setCallSeconds] = useState(0);
 
   // SMS composer
@@ -76,6 +84,7 @@ export default function VoipPhoneView() {
 
   const loadLogs = async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       const [vRes, sRes, vidRes] = await Promise.all([
         api.getCommsLogs("voice"),
@@ -85,6 +94,8 @@ export default function VoipPhoneView() {
       setCalls(vRes.communications ?? []);
       setMessages(sRes.communications ?? []);
       setVideoSessions(vidRes.communications ?? []);
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : String(err));
     } finally {
       setLoading(false);
     }
@@ -109,15 +120,19 @@ export default function VoipPhoneView() {
     return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
   };
 
-  const handleStartCall = async () => {
-    const phone = dialNumber.trim() || "(414) 555-0192";
-    const name = recipientName.trim() || "Client / Caregiver";
+  const handleStartCall = async (phoneArg?: string, nameArg?: string) => {
+    const phone = (phoneArg ?? dialNumber).trim();
+    if (!phone) {
+      pushToast("Enter or select a phone number before calling.", "error");
+      return;
+    }
+    const name = (nameArg ?? recipientName).trim() || "Client / Caregiver";
     setInCall(true);
     try {
       const res = await api.initiateCall({
         recipient_phone: phone,
         recipient_name: name,
-        client_id: selectedClientId || dashboard?.new_clients[0]?.id || "c-arthur",
+        client_id: selectedClientId || dashboard?.new_clients[0]?.id || undefined,
         call_reason: callReason,
       });
       setActiveCallId(res.call_id);
@@ -134,8 +149,6 @@ export default function VoipPhoneView() {
     const elapsed = callSeconds;
     setInCall(false);
     setActiveCallId(null);
-    setMuted(false);
-    setOnHold(false);
     if (cid) {
       try {
         await api.endCall(cid, elapsed);
@@ -150,12 +163,16 @@ export default function VoipPhoneView() {
   const handleSendSms = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!smsText.trim()) return;
+    if (!dialNumber.trim()) {
+      pushToast("Enter or select a phone number before sending.", "error");
+      return;
+    }
     setSendingSms(true);
     try {
       await api.sendSms({
-        recipient_phone: dialNumber.trim() || "(414) 555-0192",
+        recipient_phone: dialNumber.trim(),
         recipient_name: recipientName.trim() || dashboard?.new_clients[0]?.name || "Care Contact",
-        client_id: selectedClientId || dashboard?.new_clients[0]?.id || "c-arthur",
+        client_id: selectedClientId || dashboard?.new_clients[0]?.id || undefined,
         message_text: smsText.trim(),
         channel: "sms",
       });
@@ -170,7 +187,11 @@ export default function VoipPhoneView() {
   };
 
   const handleCreateVideoRoom = async () => {
-    const cid = selectedClientId || dashboard?.new_clients[0]?.id || "c-arthur";
+    const cid = selectedClientId || dashboard?.new_clients[0]?.id;
+    if (!cid) {
+      pushToast("Select a client before starting a telehealth room.", "error");
+      return;
+    }
     try {
       const res = await api.createVideoRoom({
         client_id: cid,
@@ -187,14 +208,14 @@ export default function VoipPhoneView() {
     ...(dashboard?.new_clients ?? []).slice(0, 5).map((c) => ({
       id: c.id,
       name: c.name,
-      phone: c.phone || "(414) 555-0142",
+      phone: c.phone || "",
       role: "Client",
       clientId: c.id,
     })),
     ...(dashboard?.staff ?? []).slice(0, 4).map((s) => ({
       id: s.id,
       name: s.name,
-      phone: s.phone || "(414) 555-0185",
+      phone: s.phone || "",
       role: s.role,
       clientId: "",
     })),
@@ -213,16 +234,24 @@ export default function VoipPhoneView() {
       <div className="shrink-0 border-b border-amber-400/30 bg-amber-400/10 px-4 py-1.5 text-[11px] text-amber-200 lg:px-6">
         Demo mode: seeded mock calls, messages, voicemail, and telehealth sessions — not placed, sent, or recorded. VoIP/video provider delivery is unverified unless configured.
       </div>
+      {loadError && (
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-rose-400/30 bg-rose-950/30 px-4 py-1.5 text-[11px] text-rose-200 lg:px-6">
+          <span>Could not load communication logs: {loadError}</span>
+          <button type="button" onClick={() => void loadLogs()} className="border border-rose-400/40 px-2 py-0.5 font-mono text-[10px] hover:bg-rose-500/15">
+            Retry
+          </button>
+        </div>
+      )}
       {/* SIP/TLS trunk telemetry bar & sharp tabs */}
       <section className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#3e4850] bg-[#1d2024] px-4 py-2.5 lg:px-6">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-1 font-mono text-xs tabular-nums">
           <div className="flex items-center gap-2 font-medium text-[#4fdbc8]">
             <span className="h-2 w-2 bg-[#4fdbc8]" />
-            <span>SIP-TLS REGISTERED</span>
+            <span>SIP-TLS TRANSPORT</span>
           </div>
           <div className="text-[#bec8d2]">
-            <span className="text-[#88929b]">Milwaukee Direct:</span>{" "}
-            <span className="text-[#e1e2e8]">(414) 555-2273</span>
+            <span className="text-[#88929b]">Agency DID:</span>{" "}
+            <span className="text-[#e1e2e8]">configured in Agency Settings</span>
           </div>
           <div className="text-[#bec8d2]">
             <span className="text-[#88929b]">Encryption:</span>{" "}
@@ -277,7 +306,7 @@ export default function VoipPhoneView() {
                     : "border-[#3e4850] bg-[#191c20] text-[#bec8d2]"
                 }`}
               >
-                {inCall ? (onHold ? "ON HOLD" : formatDuration(callSeconds)) : "READY"}
+                {inCall ? formatDuration(callSeconds) : "READY"}
               </span>
             </div>
 
@@ -363,17 +392,18 @@ export default function VoipPhoneView() {
                 <button
                   key={c.id}
                   type="button"
+                  disabled={!c.phone}
                   onClick={() => {
                     setDialNumber(c.phone);
                     setRecipientName(c.name);
                     if (c.clientId) setSelectedClientId(c.clientId);
                   }}
-                  className="flex w-full items-center justify-between px-4 py-2.5 text-left transition-colors hover:bg-[#272a2f]"
+                  className="flex w-full items-center justify-between px-4 py-2.5 text-left transition-colors hover:bg-[#272a2f] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <div className="min-w-0">
                     <div className="truncate text-xs font-medium text-[#e1e2e8]">{c.name}</div>
                     <div className="truncate font-mono text-[11px] text-[#bec8d2] tabular-nums">
-                      {c.phone} · {c.role}
+                      {c.phone || "No phone on file"} · {c.role}
                     </div>
                   </div>
                   <PhoneCall className="h-4 w-4 shrink-0 text-[#7bd0ff]" />
@@ -438,12 +468,14 @@ export default function VoipPhoneView() {
                           <td className="px-3 py-2.5 text-right">
                             <button
                               type="button"
+                              disabled={!commPhone(c)}
                               onClick={() => {
                                 setRecipientName(String(c.recipient ?? ""));
+                                setDialNumber(commPhone(c));
                                 setCallReason(String(c.subject ?? "Follow-up Call"));
-                                void handleStartCall();
+                                void handleStartCall(commPhone(c), String(c.recipient ?? ""));
                               }}
-                              className="border border-[#3e4850] bg-[#191c20] px-2 py-1 font-mono text-[11px] text-[#e1e2e8] transition-colors hover:border-[#7bd0ff] hover:text-[#7bd0ff]"
+                              className="border border-[#3e4850] bg-[#191c20] px-2 py-1 font-mono text-[11px] text-[#e1e2e8] transition-colors hover:border-[#7bd0ff] hover:text-[#7bd0ff] disabled:cursor-not-allowed disabled:opacity-40"
                             >
                               Call
                             </button>
@@ -531,20 +563,20 @@ export default function VoipPhoneView() {
                       reader.onload = async () => {
                         const resStr = String(reader.result ?? "");
                         const b64 = resStr.includes(",") ? resStr.split(",")[1] : resStr;
-                        await fetch("/api/comms/voicemail/upload", {
-                          method: "POST",
-                          headers: { "Content-Type": "application/json" },
-                          body: JSON.stringify({
+                        try {
+                          await api.uploadVoicemail({
                             caller_name: recipientName.trim() || file.name.replace(/\.[^.]+$/, ""),
-                            caller_phone: dialNumber || "(414) 555-0199",
+                            caller_phone: dialNumber.trim() || undefined,
                             client_id: selectedClientId || undefined,
                             transcript: `Uploaded voicemail audio: ${file.name}`,
                             audio_base64: b64,
                             mime_type: file.type || "audio/wav",
-                          }),
-                        });
-                        pushToast(`Uploaded voicemail "${file.name}"`, "success");
-                        void loadLogs();
+                          });
+                          pushToast(`Uploaded voicemail "${file.name}"`, "success");
+                          void loadLogs();
+                        } catch (err) {
+                          pushToast(`Voicemail upload failed: ${err instanceof Error ? err.message : String(err)}`, "error");
+                        }
                       };
                       reader.readAsDataURL(file);
                       e.target.value = "";
@@ -677,38 +709,30 @@ export default function VoipPhoneView() {
                 <div className="flex items-center justify-between font-mono text-[11px] text-[#88929b] tabular-nums">
                   <span>Active VoIP call</span>
                   <span className="text-[#4fdbc8]">
-                    {onHold ? "ON HOLD" : formatDuration(callSeconds)}
+                    {formatDuration(callSeconds)}
                   </span>
                 </div>
                 <div className="mt-1 truncate [font-family:var(--font-serif)] text-sm text-[#e1e2e8]">
                   {recipientName || "Client / Caregiver"}
                 </div>
                 <div className="font-mono text-[11px] text-[#bec8d2] tabular-nums">
-                  {dialNumber || "(414) 555-0192"}
+                  {dialNumber || "Enter a number"}
                 </div>
                 <div className="mt-3 grid grid-cols-3 gap-1.5">
                   <button
                     type="button"
-                    onClick={() => setMuted((m) => !m)}
-                    className={`flex h-9 items-center justify-center gap-1 border text-[11px] transition-colors ${
-                      muted
-                        ? "border-[#ffb4ab]/50 bg-[#ffb4ab]/15 text-[#ffb4ab]"
-                        : "border-[#3e4850] bg-[#1d2024] text-[#e1e2e8] hover:border-[#7bd0ff]"
-                    }`}
-                    title={muted ? "Unmute" : "Mute"}
+                    disabled
+                    className="flex h-9 cursor-not-allowed items-center justify-center gap-1 border border-[#3e4850] bg-[#1d2024] text-[11px] text-[#88929b] opacity-50"
+                    title="Mute is not exposed by the telephony backend"
                   >
-                    {muted ? <MicOff className="h-3.5 w-3.5" /> : <Mic className="h-3.5 w-3.5" />}
-                    {muted ? "Unmute" : "Mute"}
+                    <Mic className="h-3.5 w-3.5" />
+                    Mute
                   </button>
                   <button
                     type="button"
-                    onClick={() => setOnHold((h) => !h)}
-                    className={`flex h-9 items-center justify-center gap-1 border text-[11px] transition-colors ${
-                      onHold
-                        ? "border-[#7bd0ff]/50 bg-[#7bd0ff]/15 text-[#7bd0ff]"
-                        : "border-[#3e4850] bg-[#1d2024] text-[#e1e2e8] hover:border-[#7bd0ff]"
-                    }`}
-                    title="Hold"
+                    disabled
+                    className="flex h-9 cursor-not-allowed items-center justify-center gap-1 border border-[#3e4850] bg-[#1d2024] text-[11px] text-[#88929b] opacity-50"
+                    title="Hold is not exposed by the telephony backend"
                   >
                     <Pause className="h-3.5 w-3.5" />
                     Hold

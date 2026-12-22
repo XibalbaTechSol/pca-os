@@ -48,6 +48,7 @@ export default function BillingWorkspace({ actionHandlers: _ }: { actionHandlers
   const [claims, setClaims] = useState<Claim[]>([]);
   const [ch, setCh] = useState<{ configured: boolean; detail: string } | null>(null);
   const [loading, setLoading] = useState(false);
+  const [refreshErrors, setRefreshErrors] = useState<string[]>([]);
   const [query, setQuery] = useState("");
   const [payer, setPayer] = useState("all");
   const [status, setStatus] = useState("all");
@@ -74,11 +75,19 @@ export default function BillingWorkspace({ actionHandlers: _ }: { actionHandlers
     setLoading(true);
     try {
       const [list, statusRes, eraRes, codeRes] = await Promise.allSettled([api.listClaims(), api.clearinghouseStatus(), api.billingEra(), api.codingLookup()]);
+      const errors: string[] = [];
       if (eraRes.status === "fulfilled") setEra(eraRes.value.remittances ?? []);
+      else errors.push(`ERA remittances: ${eraRes.reason instanceof Error ? eraRes.reason.message : String(eraRes.reason)}`);
       if (codeRes.status === "fulfilled") setCodes(codeRes.value.codes ?? []);
+      else errors.push(`Coding reference: ${codeRes.reason instanceof Error ? codeRes.reason.message : String(codeRes.reason)}`);
       if (list.status === "fulfilled") setClaims(list.value.claims ?? []);
-      else setClaims(dashboard?.claims ?? []);
+      else {
+        setClaims(dashboard?.claims ?? []);
+        errors.push(`Claims: ${list.reason instanceof Error ? list.reason.message : String(list.reason)}`);
+      }
       if (statusRes.status === "fulfilled") setCh(statusRes.value);
+      else errors.push(`Clearinghouse status: ${statusRes.reason instanceof Error ? statusRes.reason.message : String(statusRes.reason)}`);
+      setRefreshErrors(errors);
       void loadDashboard();
     } finally { setLoading(false); }
   };
@@ -147,6 +156,19 @@ export default function BillingWorkspace({ actionHandlers: _ }: { actionHandlers
           CLEARINGHOUSE: CLAIM.MD · {ch ? (ch.configured ? "CONFIGURED" : "NOT CONFIGURED — SUBMIT DISABLED") : "CHECKING…"}
         </span>
       </div>
+      {refreshErrors.length > 0 && (
+        <div className="flex items-start justify-between gap-3 rounded-xl border border-rose-400/30 bg-rose-950/20 px-3.5 py-2.5 text-xs text-rose-200">
+          <div>
+            <strong>Some billing data could not be loaded.</strong>
+            <ul className="mt-1 list-disc pl-4 text-[11px]">
+              {refreshErrors.map((e) => <li key={e}>{e}</li>)}
+            </ul>
+          </div>
+          <button type="button" onClick={() => void refresh()} className="shrink-0 rounded border border-rose-400/40 px-2 py-0.5 font-mono text-[10px] hover:bg-rose-500/15">
+            Retry
+          </button>
+        </div>
+      )}
       {(claims.some((c) => String(c.status).startsWith("DEMO_")) || (ch && !ch.configured)) && (
         <div className="flex gap-2 rounded-xl border border-amber-300/30 bg-amber-300/5 px-3.5 py-2.5 text-xs text-amber-100">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />

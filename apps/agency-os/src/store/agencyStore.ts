@@ -7,6 +7,7 @@ import {
   type PAWalkthrough,
 } from "@/lib/api";
 import { logUserAction } from "@/lib/auditLogger";
+import { getDeviceLocation } from "@/lib/geo";
 
 export type AgencyTheme =
   | "clinical-dark"
@@ -79,6 +80,8 @@ interface AgencyState {
   paWalkthrough: PAWalkthrough | null;
   paLoading: boolean;
   artifacts: OpenUIArtifact[];
+  artifactsLoading: boolean;
+  artifactsError: string | null;
   messages: ChatMessage[];
   composerText: string;
   chatBusy: boolean;
@@ -167,6 +170,8 @@ export const useAgencyStore = create<AgencyState>((set, get) => ({
   paWalkthrough: null,
   paLoading: false,
   artifacts: [],
+  artifactsLoading: false,
+  artifactsError: null,
   messages: [
     {
       id: "welcome-1",
@@ -294,11 +299,15 @@ export const useAgencyStore = create<AgencyState>((set, get) => ({
   },
 
   loadArtifacts: async () => {
+    set({ artifactsLoading: true, artifactsError: null });
     try {
       const res = await api.listArtifacts();
-      set({ artifacts: res.artifacts });
-    } catch {
-      // ignore if offline
+      set({ artifacts: res.artifacts, artifactsLoading: false });
+    } catch (err) {
+      set({
+        artifactsError: err instanceof Error ? err.message : String(err),
+        artifactsLoading: false,
+      });
     }
   },
 
@@ -393,7 +402,12 @@ export const useAgencyStore = create<AgencyState>((set, get) => ({
         await api.sandataSync(params.shiftId ? String(params.shiftId) : undefined);
         toast("Synced EVV visit(s) with Wisconsin Sandata aggregator", "success");
       } else if (actionName === "evv_clock_out" && params.shiftId) {
-        await api.clockOutShift(String(params.shiftId));
+        const location = await getDeviceLocation();
+        if (!location) {
+          toast("Clock-out needs your device location. Enable location access and retry.", "error");
+          return;
+        }
+        await api.clockOutShift(String(params.shiftId), location);
         toast(`Clocked out shift ${params.shiftId}`, "success");
       } else if (actionName === "scrub_claim" && params.claimId) {
         const res = await api.scrubClaim(String(params.claimId));

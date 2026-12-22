@@ -30,6 +30,7 @@ import AddressAutocompleteInput from "@/components/shared/AddressAutocompleteInp
 import { useVoiceDictation } from "@/hooks/useVoiceDictation";
 import { api } from "@/lib/api";
 import { useAgencyStore } from "@/store/agencyStore";
+import { AGENCY_NAME } from "@/config/agency";
 
 const LABEL_COLORS: Record<string, string> = {
   cyan: "bg-[#7bd0ff]/10 text-[#7bd0ff]",
@@ -121,8 +122,10 @@ export default function PcwCrmView() {
   const [matchClientId, setMatchClientId] = useState("");
   const [matchResult, setMatchResult] = useState<string>("");
 
+  const [loadError, setLoadError] = useState<string | null>(null);
   const loadAll = async (labelFilter?: string) => {
     setLoading(true);
+    setLoadError(null);
     try {
       const lbl = labelFilter !== undefined ? labelFilter : activeLabelFilter;
       const [sRes, cRes] = await Promise.all([
@@ -132,6 +135,8 @@ export default function PcwCrmView() {
       setStaff(sRes.staff ?? []);
       setContacts(cRes.contacts ?? []);
       if (cRes.all_labels) setAllLabels(cRes.all_labels);
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : String(err));
     } finally {
       setLoading(false);
     }
@@ -276,7 +281,7 @@ export default function PcwCrmView() {
         <div>
           <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.08em] text-[#88929b]">
             <Users className="h-3.5 w-3.5 text-[#7bd0ff]" />
-            Workforce &amp; Provider Directory · Lakeshore Health Services · WI-PCA-44910
+            Workforce &amp; Provider Directory · {AGENCY_NAME} · WI-PCA-44910
           </div>
           <h1 className="mt-1 font-serif text-lg font-semibold tracking-tight text-[#e1e2e8]">
             PCW &amp; Provider Contacts CRM
@@ -326,12 +331,24 @@ export default function PcwCrmView() {
               Directory Contacts ({contacts.length})
             </button>
           </div>
+          {loadError && (
+            <div className="flex items-center justify-between gap-3 border border-rose-400/30 bg-rose-950/20 px-3 py-2 text-xs text-rose-200">
+              <span>Could not load workforce data: {loadError}</span>
+              <button type="button" onClick={() => void loadAll()} className="border border-rose-400/40 px-2 py-0.5 font-mono text-[10px] hover:bg-rose-500/15">
+                Retry
+              </button>
+            </div>
+          )}
           <button
             type="button"
             onClick={async () => {
-              await api.sweepOIGSAM();
-              pushToast("OIG LEIE & SAM.gov sweep complete for all PCWs", "success");
-              void loadDashboard();
+              try {
+                await api.sweepOIGSAM();
+                pushToast("OIG LEIE & SAM.gov sweep complete for all PCWs", "success");
+                void loadDashboard();
+              } catch (err) {
+                pushToast(`OIG/SAM sweep failed: ${err instanceof Error ? err.message : String(err)}`, "error");
+              }
             }}
             className="inline-flex items-center gap-1.5 rounded-none border border-[#3e4850] bg-[#272a2f] px-3 py-1.5 text-xs font-medium text-[#4fdbc8] hover:border-[#4fdbc8]"
           >
@@ -378,9 +395,13 @@ export default function PcwCrmView() {
                           <button
                             type="button"
                             onClick={async () => {
-                              const res = await api.generateEmployeeId(s.id);
-                              pushToast(`Assigned Employee ID ${res.employee_number} to ${s.name}`, "success");
-                              void loadAll();
+                              try {
+                                const res = await api.generateEmployeeId(s.id);
+                                pushToast(`Assigned Employee ID ${res.employee_number} to ${s.name}`, "success");
+                                void loadAll();
+                              } catch (err) {
+                                pushToast(`Generate ID failed: ${err instanceof Error ? err.message : String(err)}`, "error");
+                              }
                             }}
                             className="border border-[#3e4850] bg-[#272a2f] px-1.5 py-0.5 text-[10px] text-[#bec8d2] hover:border-[#7bd0ff] hover:text-[#7bd0ff]"
                             title="Generate / Rotate Employee ID #"
@@ -442,15 +463,19 @@ export default function PcwCrmView() {
                               reader.onload = async () => {
                                 const resStr = String(reader.result ?? "");
                                 const b64 = resStr.includes(",") ? resStr.split(",")[1] : resStr;
-                                await api.uploadVaultFile({
-                                  client_id: s.id,
-                                  entity_type: "staff",
-                                  title: file.name,
-                                  category: "PCW HR Document",
-                                  file_size_bytes: file.size || 32000,
-                                  file_data_base64: b64,
-                                });
-                                pushToast(`Added "${file.name}" to ${s.name}'s PCW file vault`, "success");
+                                try {
+                                  await api.uploadVaultFile({
+                                    client_id: s.id,
+                                    entity_type: "staff",
+                                    title: file.name,
+                                    category: "PCW HR Document",
+                                    file_size_bytes: file.size || 32000,
+                                    file_data_base64: b64,
+                                  });
+                                  pushToast(`Added "${file.name}" to ${s.name}'s PCW file vault`, "success");
+                                } catch (err) {
+                                  pushToast(`Upload file failed: ${err instanceof Error ? err.message : String(err)}`, "error");
+                                }
                               };
                               reader.readAsDataURL(file);
                               e.target.value = "";
@@ -468,12 +493,16 @@ export default function PcwCrmView() {
                         <button
                           type="button"
                           onClick={async () => {
-                            const res = await api.initiateCall({
-                              recipient_phone: s.phone || "(414) 555-0185",
-                              recipient_name: s.name,
-                              call_reason: "PCW Shift & Care Coordination",
-                            });
-                            pushToast(`VoIP call logged with ${s.name} (${res.call_id})`, "success");
+                            try {
+                              const res = await api.initiateCall({
+                                recipient_phone: s.phone || "(414) 555-0185",
+                                recipient_name: s.name,
+                                call_reason: "PCW Shift & Care Coordination",
+                              });
+                              pushToast(`VoIP call logged with ${s.name} (${res.call_id})`, "success");
+                            } catch (err) {
+                              pushToast(`Call failed: ${err instanceof Error ? err.message : String(err)}`, "error");
+                            }
                           }}
                           className="rounded-none bg-[#272a2f] p-1.5 text-[#4fdbc8] hover:bg-[#3e4850]"
                           title={`Call ${s.name}`}
@@ -483,13 +512,17 @@ export default function PcwCrmView() {
                         <button
                           type="button"
                           onClick={async () => {
-                            await api.sendEmail({
-                              recipient: s.email || "pcw@agencyos.local",
-                              recipient_name: s.name,
-                              subject: `[HIPAA] Shift & Schedule Update — ${s.name}`,
-                              body: `Direct message from PCW CRM to ${s.name}.`,
-                            });
-                            pushToast(`HIPAA email sent to ${s.name}`, "success");
+                            try {
+                              await api.sendEmail({
+                                recipient: s.email || "pcw@agencyos.local",
+                                recipient_name: s.name,
+                                subject: `[HIPAA] Shift & Schedule Update — ${s.name}`,
+                                body: `Direct message from PCW CRM to ${s.name}.`,
+                              });
+                              pushToast(`HIPAA email sent to ${s.name}`, "success");
+                            } catch (err) {
+                              pushToast(`Send email failed: ${err instanceof Error ? err.message : String(err)}`, "error");
+                            }
                           }}
                           className="rounded-none bg-[#272a2f] p-1.5 text-[#7bd0ff] hover:bg-[#3e4850]"
                           title={`Email ${s.name}`}
@@ -726,12 +759,16 @@ export default function PcwCrmView() {
                         <button
                           type="button"
                           onClick={async () => {
-                            const res = await api.initiateCall({
-                              recipient_phone: c.phone || "(414) 555-0140",
-                              recipient_name: c.name,
-                              call_reason: `CRM Call — ${c.category}`,
-                            });
-                            pushToast(`VoIP call logged with ${c.name} (${res.call_id})`, "success");
+                            try {
+                              const res = await api.initiateCall({
+                                recipient_phone: c.phone || "(414) 555-0140",
+                                recipient_name: c.name,
+                                call_reason: `CRM Call — ${c.category}`,
+                              });
+                              pushToast(`VoIP call logged with ${c.name} (${res.call_id})`, "success");
+                            } catch (err) {
+                              pushToast(`Call failed: ${err instanceof Error ? err.message : String(err)}`, "error");
+                            }
                           }}
                           className="rounded-none bg-[#272a2f] p-1 text-[#4fdbc8] hover:bg-[#3e4850]"
                           title={`Call ${c.name}`}
@@ -741,13 +778,17 @@ export default function PcwCrmView() {
                         <button
                           type="button"
                           onClick={async () => {
-                            await api.sendEmail({
-                              recipient: c.email || "contact@agencyos.local",
-                              recipient_name: c.name,
-                              subject: `[HIPAA] Agency Coordination — ${c.name}`,
-                              body: `Direct HIPAA email from Insightly Contacts CRM to ${c.name}.`,
-                            });
-                            pushToast(`HIPAA email sent to ${c.name}`, "success");
+                            try {
+                              await api.sendEmail({
+                                recipient: c.email || "contact@agencyos.local",
+                                recipient_name: c.name,
+                                subject: `[HIPAA] Agency Coordination — ${c.name}`,
+                                body: `Direct HIPAA email from Insightly Contacts CRM to ${c.name}.`,
+                              });
+                              pushToast(`HIPAA email sent to ${c.name}`, "success");
+                            } catch (err) {
+                              pushToast(`Send email failed: ${err instanceof Error ? err.message : String(err)}`, "error");
+                            }
                           }}
                           className="rounded-none bg-[#272a2f] p-1 text-[#7bd0ff] hover:bg-[#3e4850]"
                           title={`Email ${c.name}`}
@@ -757,13 +798,17 @@ export default function PcwCrmView() {
                         <button
                           type="button"
                           onClick={async () => {
-                            const res = await api.sendFax({
-                              recipient_name: c.name,
-                              recipient_fax: c.fax || "414-555-0148",
-                              subject: `Clinical HIPAA Fax — ${c.name}`,
-                              body: `Fax transmitted directly from Insightly Contacts CRM to ${c.name}.`,
-                            });
-                            pushToast(`SRFax HIPAA fax (${res.status}) queued for ${c.name}`, "success");
+                            try {
+                              const res = await api.sendFax({
+                                recipient_name: c.name,
+                                recipient_fax: c.fax || "414-555-0148",
+                                subject: `Clinical HIPAA Fax — ${c.name}`,
+                                body: `Fax transmitted directly from Insightly Contacts CRM to ${c.name}.`,
+                              });
+                              pushToast(`SRFax HIPAA fax (${res.status}) queued for ${c.name}`, "success");
+                            } catch (err) {
+                              pushToast(`Send fax failed: ${err instanceof Error ? err.message : String(err)}`, "error");
+                            }
                           }}
                           className="rounded-none bg-[#272a2f] p-1 text-[#d9b877] hover:bg-[#3e4850]"
                           title={`Fax ${c.name}`}
@@ -803,9 +848,13 @@ export default function PcwCrmView() {
                         <button
                           type="button"
                           onClick={async () => {
-                            await api.deleteContact(c.id);
-                            pushToast(`Removed ${c.name}`, "info");
-                            void loadAll();
+                            try {
+                              await api.deleteContact(c.id);
+                              pushToast(`Removed ${c.name}`, "info");
+                              void loadAll();
+                            } catch (err) {
+                              pushToast(`Delete contact failed: ${err instanceof Error ? err.message : String(err)}`, "error");
+                            }
                           }}
                           className="rounded-none bg-[#272a2f] p-1 text-[#88929b] hover:text-red-400"
                           aria-label={`Delete contact ${c.name}`}
@@ -830,8 +879,12 @@ export default function PcwCrmView() {
                             <button
                               type="button"
                               onClick={async () => {
-                                await api.removeContactLabel(c.id, l.label);
-                                void loadAll();
+                                try {
+                                  await api.removeContactLabel(c.id, l.label);
+                                  void loadAll();
+                                } catch (err) {
+                                  pushToast(`Remove label failed: ${err instanceof Error ? err.message : String(err)}`, "error");
+                                }
                               }}
                               className="opacity-70 hover:opacity-100"
                               aria-label={`Remove label ${l.label}`}
@@ -866,8 +919,12 @@ export default function PcwCrmView() {
                             <button
                               type="button"
                               onClick={async () => {
-                                await api.removeContactLink(c.id, lk.id);
-                                void loadAll();
+                                try {
+                                  await api.removeContactLink(c.id, lk.id);
+                                  void loadAll();
+                                } catch (err) {
+                                  pushToast(`Remove link failed: ${err instanceof Error ? err.message : String(err)}`, "error");
+                                }
                               }}
                               className="text-[#88929b] hover:text-red-400"
                             >
@@ -903,8 +960,12 @@ export default function PcwCrmView() {
                                 <button
                                   type="button"
                                   onClick={async () => {
-                                    await api.toggleContactNotePin(c.id, n.id);
-                                    void loadAll();
+                                    try {
+                                      await api.toggleContactNotePin(c.id, n.id);
+                                      void loadAll();
+                                    } catch (err) {
+                                      pushToast(`Pin note failed: ${err instanceof Error ? err.message : String(err)}`, "error");
+                                    }
                                   }}
                                   className="text-[#88929b] hover:text-[#7bd0ff]"
                                 >
@@ -913,8 +974,12 @@ export default function PcwCrmView() {
                                 <button
                                   type="button"
                                   onClick={async () => {
-                                    await api.deleteContactNote(c.id, n.id);
-                                    void loadAll();
+                                    try {
+                                      await api.deleteContactNote(c.id, n.id);
+                                      void loadAll();
+                                    } catch (err) {
+                                      pushToast(`Delete note failed: ${err instanceof Error ? err.message : String(err)}`, "error");
+                                    }
                                   }}
                                   className="text-[#88929b] hover:text-[#ffb4ab]"
                                 >
@@ -977,16 +1042,20 @@ export default function PcwCrmView() {
                             type="button"
                             onClick={async () => {
                               if (!crmNoteBody.trim()) return;
-                              await api.addContactNote(c.id, {
-                                title: crmNoteTitle.trim() || crmNoteCategory,
-                                category: crmNoteCategory,
-                                body: crmNoteBody.trim(),
-                              });
-                              pushToast(`Saved Insightly note on ${c.name}`, "success");
-                              setCrmNoteTitle("");
-                              setCrmNoteBody("");
-                              setNotingContactId(null);
-                              void loadAll();
+                              try {
+                                await api.addContactNote(c.id, {
+                                  title: crmNoteTitle.trim() || crmNoteCategory,
+                                  category: crmNoteCategory,
+                                  body: crmNoteBody.trim(),
+                                });
+                                pushToast(`Saved Insightly note on ${c.name}`, "success");
+                                setCrmNoteTitle("");
+                                setCrmNoteBody("");
+                                setNotingContactId(null);
+                                void loadAll();
+                              } catch (err) {
+                                pushToast(`Add note failed: ${err instanceof Error ? err.message : String(err)}`, "error");
+                              }
                             }}
                             className="inline-flex items-center gap-1 rounded-none border border-[#7bd0ff] bg-[#7bd0ff] px-3 py-1 font-semibold text-[#00354a] hover:bg-[#a7e0ff]"
                           >

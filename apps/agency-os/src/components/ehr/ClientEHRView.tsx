@@ -28,6 +28,7 @@ import { useVoiceDictation } from "@/hooks/useVoiceDictation";
 import { api } from "@/lib/api";
 import { useAgencyStore } from "@/store/agencyStore";
 import { buildClientTimeline, daysTo, fmtD, refForClient } from "@/lib/clientTimeline";
+import { AGENCY_NAME } from "@/config/agency";
 
 const NOTE_TYPES = [
   "Progress Note",
@@ -123,8 +124,10 @@ export default function ClientEHRView() {
   const [medName, setMedName] = useState("");
   const [medDose, setMedDose] = useState("Morning 08:00");
 
+  const [loadError, setLoadError] = useState<string | null>(null);
   const loadClients = async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       const res = await api.getEhrClients();
       const list = res.clients ?? [];
@@ -132,6 +135,9 @@ export default function ClientEHRView() {
       if (list.length > 0 && !selectedId) {
         setSelectedId(list[0].id);
       }
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : String(err));
+      pushToast(`Client roster failed to load: ${err instanceof Error ? err.message : String(err)}`, "error");
     } finally {
       setLoading(false);
     }
@@ -175,7 +181,15 @@ export default function ClientEHRView() {
 
   useEffect(() => {
     void loadClients();
-    fetch("/api/referrals").then(r => r.ok ? r.json() : []).then(d => setReferrals(Array.isArray(d) ? d : (d.referrals ?? []))).catch(() => {});
+    api
+      .listReferrals()
+      .then((d) => setReferrals(d.referrals ?? []))
+      .catch((err) =>
+        pushToast(
+          `Referral timeline data failed to load: ${err instanceof Error ? err.message : String(err)}`,
+          "error",
+        ),
+      );
   }, []);
 
   useEffect(() => {
@@ -353,7 +367,7 @@ export default function ClientEHRView() {
         <div>
           <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.08em] text-[#88929b]">
             <Stethoscope className="h-3.5 w-3.5 text-[#7bd0ff]" />
-            Clinical EHR · Lakeshore Health Services · WI-PCA-44910
+            Clinical EHR · {AGENCY_NAME} · WI-PCA-44910
           </div>
           <h1 className="mt-1 font-serif text-lg font-semibold tracking-tight text-[#e1e2e8]">
             Client EHR Chart
@@ -361,7 +375,7 @@ export default function ClientEHRView() {
         </div>
         <div className="flex items-center gap-2">
           <div className="hidden items-center gap-1.5 border border-[#4fdbc8] bg-[#4fdbc8]/10 px-2.5 py-1 font-mono text-[11px] text-[#4fdbc8] tabular-nums md:flex">
-            Nurse Rachel · HIPAA · AIS 0.98 (GREEN)
+            Nurse Rachel · HIPAA
           </div>
           <button
             type="button"
@@ -470,8 +484,15 @@ export default function ClientEHRView() {
             {clients.length === 0 && (
               <div className="flex flex-col items-center gap-1.5 px-4 py-10 text-center">
                 <User className="h-5 w-5 text-[#88929b]" />
-                <p className="text-xs text-[#bec8d2]">No client charts yet</p>
-                <p className="text-[11px] text-[#88929b]">Use “Add New Client” above to create the first chart.</p>
+                <p className="text-xs text-[#bec8d2]">{loadError ? "Client roster unavailable" : "No client charts yet"}</p>
+                <p className="text-[11px] text-[#88929b]">
+                  {loadError ? loadError : "Use “Add New Client” above to create the first chart."}
+                </p>
+                {loadError && (
+                  <button type="button" onClick={() => void loadClients()} className="mt-1 border border-[#3e4850] px-2.5 py-1 text-[11px] text-[#7bd0ff] hover:bg-[#272a2f]">
+                    Retry
+                  </button>
+                )}
               </div>
             )}
             {clients.map((c) => (

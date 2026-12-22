@@ -138,8 +138,8 @@ export default function ForwardHealthEligibilityView({ mode = "eligibility" }: {
   return (
     <div className="mx-auto h-full min-h-0 w-full max-w-[1480px] space-y-5 overflow-y-auto p-5 pb-24 lg:p-6 lg:pb-24">
       <div>
-        <span className="text-xs font-medium uppercase tracking-wider text-[#00bbff]">{isPas ? "ForwardHealth · PA/RF F-11018 · CMS-485" : "ForwardHealth · X12 270/271 · Payer WIMCD"}</span>
-        <h1 className="mt-1 flex items-center gap-2 text-2xl font-bold tracking-tight text-zinc-100">
+        <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#7bd0ff]">{isPas ? "ForwardHealth · PA/RF F-11018 · CMS-485" : "ForwardHealth · X12 270/271 · Payer WIMCD"}</span>
+        <h1 className="mt-1 flex items-center gap-2 text-lg font-semibold tracking-tight text-[#e1e2e8]">
           <ShieldCheck className="h-6 w-6 text-[#7bd0ff]" />{isPas ? "Submitted Prior Authorizations" : "ForwardHealth Eligibility"}
         </h1>
         <p className="mt-0.5 text-xs text-zinc-400">{isPas ? "Submitted PA/RF, CMS-485 and PCST packets with status and official PDFs — its own module, separate from ForwardHealth Eligibility and Prior Authorization." : "270/271 eligibility verification — its own module, separate from Submitted PAs, Forms, Referral & Intake, and Prior Authorization."}</p>

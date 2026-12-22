@@ -207,8 +207,9 @@ def test_pcst_generation_and_transfer_workflow(client):
     assert gen.json()["total_weekly_units"] > 0
 
     tr = client.post(f"/api/pcst/{screen_id}/transfer")
-    assert tr.status_code == 200
-    assert tr.json()["state_confirmation_number"].startswith("FH-PCST-")
+    # Transfer is intentionally refused: PCA OS never submits to the state.
+    assert tr.status_code == 409
+    assert "NOT_TRANSFERRED" in tr.json()["detail"]
 
     ui = client.post("/api/openui/generate", json={"intent": "pcst_workflow", "client_id": cid})
     assert ui.status_code == 200
