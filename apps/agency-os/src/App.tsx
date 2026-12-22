@@ -34,7 +34,6 @@ import {
   Stethoscope,
   UserRound,
   Users,
-  Workflow,
   X,
 } from "lucide-react";
 import React, { useEffect, useMemo, useState } from "react";
@@ -69,6 +68,7 @@ import OpenUIRenderer from "@/components/openui/OpenUIRenderer";
 import EraIncidentsView from "@/components/operations/EraIncidentsView";
 import SchedulingPayrollView from "@/components/operations/SchedulingPayrollView";
 import PriorAuthCopilot from "@/components/pa/PriorAuthCopilot";
+import { ModuleIntro, PriorAuthorizationView, SixtyDayView } from "@/components/modules/DedicatedModules";
 import OpenUIPlayground from "@/components/playground/OpenUIPlayground";
 import PortalsWorkspaceView from "@/components/portals/PortalsWorkspaceView";
 import GlobalContactAutofillMenu from "@/components/shared/GlobalContactAutofillMenu";
@@ -91,9 +91,11 @@ const NAV_SECTIONS: Array<{
   {
     heading: "Clinical & Care",
     items: [
-      { id: "referral-intake", label: "Referrals & Prior Auth", icon: Users },
-      { id: "pa-copilot", label: "AI Prior Auth Copilot", icon: ClipboardCheck },
-      { id: "workflows", label: "Intake, 60-Day & PCST", icon: Workflow },
+      { id: "referral-intake", label: "Referral & Intake", icon: Users },
+      { id: "prior-auth", label: "Prior Authorization", icon: ClipboardCheck },
+      { id: "pa-copilot", label: "PA Copilot", icon: Sparkles },
+      { id: "sixty-day", label: "60-Day Recerts & Supervisory", icon: CalendarClock },
+      { id: "pcst", label: "PCST (F-11133)", icon: FileSignature },
       { id: "care-maximizer", label: "Care Maximizer & 271", icon: Calculator },
       { id: "ehr", label: "Client Roster", icon: HeartPulse },
       { id: "clinical", label: "Care Plans & e-MAR", icon: Stethoscope },
@@ -151,8 +153,11 @@ const RACHEL_CONTEXT: Partial<Record<AgencyView, { label: string; suggestions: s
   calendar: { label: "Nurse Visits Calendar", suggestions: ["Today's RN visits", "Overdue supervisory visits", "Schedule a visit"] },
   compliance: { label: "Exclusions, RN & ROI", suggestions: ["Run DHS 105.17 readiness check", "Exclusion screening status", "ROI forms expiring"] },
   audit: { label: "Audit & DQA Compliance", suggestions: ["DQA audit readiness", "Recent deficiencies", "Documentation gaps"] },
-  "referral-intake": { label: "Referrals & Prior Auth", suggestions: ["Walk me through a Prior Auth", "Intake checklist", "MCO referral status"] },
-  "pa-copilot": { label: "AI Prior Auth Copilot", suggestions: ["Draft a PA justification", "Units calculation help", "PA denial appeal"] },
+  "referral-intake": { label: "Referral & Intake", suggestions: ["Intake checklist", "MCO referral status", "Who needs 271 verification?"] },
+  "prior-auth": { label: "Prior Authorization", suggestions: ["Walk me through a Prior Auth", "PA compile queue", "PA denial appeal"] },
+  "sixty-day": { label: "60-Day Recerts & Supervisory", suggestions: ["Who is due for a 60-day visit?", "Overdue supervisory visits", "Recert checklist"] },
+  pcst: { label: "PCST (F-11133)", suggestions: ["PCST documentation tips", "ADL scoring help", "T1019 units calculation"] },
+  "pa-copilot": { label: "PA Copilot", suggestions: ["Draft a PA justification", "Units calculation help", "PA denial appeal"] },
   forms: { label: "ForwardHealth Forms & PA", suggestions: ["Which form do I need?", "Open F-82009 HIPAA ROI", "Form deadlines"] },
   esign: { label: "e-Signature & PDFs", suggestions: ["Pending signatures", "Send a document for signing", "Signature compliance"] },
   email: { label: "Agency Email", suggestions: ["Draft a HIPAA email to an MCO", "Summarize my inbox", "Follow-ups due"] },
@@ -516,7 +521,7 @@ export default function App() {
                   Generative Workflow Studio · GAIA OpenUI
                 </span>
                 <h1 className="mt-1 text-2xl font-bold tracking-tight text-zinc-100">
-                  New Client Intake, 60-Day Recerts, Prior Auth & PCST Workflows
+                  Generative Workflow Studio (legacy combined view)
                 </h1>
                 <p className="mt-0.5 text-xs text-zinc-400">
                   Click any workflow or option below to dynamically generate and step through live OpenUI clinical surfaces.
@@ -532,6 +537,9 @@ export default function App() {
             <PriorAuthCopilot actionHandlers={actionHandlers} />
           )}
           {activeView === "referral-intake" && <ReferralIntakeIAView />}
+          {activeView === "prior-auth" && <PriorAuthorizationView />}
+          {activeView === "sixty-day" && <SixtyDayView />}
+          {activeView === "pcst" && (<><ModuleIntro kind="pcst" /><ReferralIntakeIAView focus="pcst" /></>)}
           {activeView === "chat" && (
             <div className="flex min-h-0 flex-1 flex-col">
               <CommandStream actionHandlers={actionHandlers} />

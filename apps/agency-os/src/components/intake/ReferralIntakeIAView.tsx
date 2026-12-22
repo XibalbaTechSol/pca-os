@@ -136,9 +136,9 @@ const daysInPipeline = (r: ReferralRow) => {
   return Math.max(0, Math.floor((Date.now() - t) / 86400000));
 };
 
-export default function ReferralIntakeIAView() {
+export default function ReferralIntakeIAView({ focus = "referral" }: { focus?: "referral" | "pcst" } = {}) {
   const { loadDashboard, pushToast, setActiveView, openClientEhr } = useAgencyStore();
-  const [stageTab, setStageTab] = useState<WorkflowStage>("referral");
+  const [stageTab, setStageTab] = useState<WorkflowStage>(focus === "pcst" ? "ia" : "referral");
   const [pipelineView, setPipelineView] = useViewMode("referral-pipeline-v2", "kanban");
   const [referrals, setReferrals] = useState<ReferralRow[]>([]);
   const [selectedRefId, setSelectedRefId] = useState<string>("");
