@@ -12,8 +12,16 @@ import {
   UserCheck,
   UserPlus,
   Users,
+  X,
+  ChevronRight,
+  Search,
+  CalendarDays,
+  Phone,
+  ArrowUpRight,
+  AlertTriangle,
+  CircleDashed,
 } from "lucide-react";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import IconGrid from "@/components/shared/IconGrid";
 import KanbanBoard, { type KanbanColumn } from "@/components/shared/KanbanBoard";
 import ViewSwitcher from "@/components/shared/ViewSwitcher";
@@ -83,13 +91,76 @@ const stageLabel = (stage: string | undefined) =>
 const stageBadge = (stage: string | undefined) =>
   REFERRAL_STAGES.find((s) => s.id === stage)?.badge ?? "bg-zinc-800 text-zinc-400";
 
+const stageIndex = (stage: string | undefined) =>
+  Math.max(0, REFERRAL_STAGES.findIndex((s) => s.id === stage));
+
+/** Plain-language next step for wherever a referral currently sits. */
+const nextStepFor = (r: ReferralRow): { title: string; detail: string; tab: WorkflowStage } => {
+  switch (r.stage) {
+    case "verify_271":
+      return { title: "Check ForwardHealth eligibility", detail: "Run the 270/271 check, then clear intake (F2F + ROI).", tab: "intake" };
+    case "rn_assessment":
+      return { title: "Complete RN initial assessment", detail: "Score ADLs on the PCST to set T1019 hours and auto-fill PA forms.", tab: "ia" };
+    case "f2f_roi":
+      return { title: "Finish F2F & ROI paperwork", detail: "Confirm the face-to-face window and signed ROI, then compile the PA.", tab: "intake" };
+    case "pa_compile":
+      return { title: "Compile & submit prior auth", detail: "Review CMS-485 / PCST / PA-RF in Forms & PA, then submit to ForwardHealth.", tab: "ia" };
+    case "pa_approved":
+      return { title: "Admit & schedule first visit", detail: "PA approved — open the chart, assign a PCW, and schedule care.", tab: "ia" };
+    default:
+      return { title: "Verify eligibility", detail: "Start with the ForwardHealth 270/271 check before scheduling the RN visit.", tab: "intake" };
+  }
+};
+
+/** Honest, plain-language reading of the stored 271 status. Never upgrades it. */
+const eligibilityReading = (r: ReferralRow | null) => {
+  const raw = (r?.insurance_271_status ?? "").trim();
+  if (!r) return { tone: "zinc", headline: "No referral selected", body: "Pick a referral card to see its eligibility state.", verified: false };
+  if (/VERIFIED.*Active Coverage/i.test(raw))
+    return { tone: "emerald", headline: "Coverage verified active", body: "A real 271 response confirmed active coverage. Safe to proceed to assessment and PA.", verified: true };
+  if (/INACTIVE/i.test(raw))
+    return { tone: "rose", headline: "Coverage reported inactive", body: "The 271 came back inactive. Resolve coverage with the member/ADRC before investing in assessment or PA.", verified: true };
+  if (/NOT_CONFIGURED|Claim\.MD not configured/i.test(raw))
+    return { tone: "amber", headline: "Not verified — clearinghouse not connected", body: "No Claim.MD account key is configured, so no 270 was actually sent and nothing was verified. This is not a coverage denial — eligibility is simply unknown until the clearinghouse is connected or checked manually in the ForwardHealth portal.", verified: false };
+  if (/missing a 10-digit|MISSING_DATA/i.test(raw))
+    return { tone: "amber", headline: "Can't check yet — missing ID or DOB", body: "Eligibility needs a 10-digit ForwardHealth Medicaid ID and date of birth on the referral.", verified: false };
+  if (/FAILED|unclear/i.test(raw))
+    return { tone: "rose", headline: "Check did not confirm coverage", body: raw, verified: false };
+  return { tone: "sky", headline: "Eligibility not checked yet", body: "Run the ForwardHealth 270/271 check. Until a real 271 returns, treat coverage as unknown — not approved.", verified: false };
+};
+
+const daysInPipeline = (r: ReferralRow) => {
+  if (!r.created_at) return null;
+  const t = Date.parse(r.created_at);
+  if (Number.isNaN(t)) return null;
+  return Math.max(0, Math.floor((Date.now() - t) / 86400000));
+};
+
 export default function ReferralIntakeIAView() {
-  const { loadDashboard, pushToast, setActiveView } = useAgencyStore();
+  const { loadDashboard, pushToast, setActiveView, openClientEhr } = useAgencyStore();
   const [stageTab, setStageTab] = useState<WorkflowStage>("referral");
-  const [pipelineView, setPipelineView] = useViewMode("referral-pipeline", "list");
+  const [pipelineView, setPipelineView] = useViewMode("referral-pipeline-v2", "kanban");
   const [referrals, setReferrals] = useState<ReferralRow[]>([]);
   const [selectedRefId, setSelectedRefId] = useState<string>("");
   const [hospitals, setHospitals] = useState<HospitalItem[]>([]);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [stageFilter, setStageFilter] = useState<string>("all");
+  const [search, setSearch] = useState("");
+  const [eligibilityResult, setEligibilityResult] = useState<string>("");
+  const workspaceRef = useRef<HTMLDivElement>(null);
+
+  const openReferral = (r: ReferralRow) => {
+    setSelectedRefId(r.id);
+    setEligibilityResult("");
+    setDrawerOpen(true);
+  };
+  const goToWorkspace = (tab: WorkflowStage) => {
+    setStageTab(tab);
+    setDrawerOpen(false);
+    requestAnimationFrame(() =>
+      workspaceRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
+    );
+  };
 
   // Stage 1: New Client Referral Form (Auto-Creates Contacts)
   const [refForm, setRefForm] = useState({
@@ -182,6 +253,22 @@ export default function ReferralIntakeIAView() {
 
   const activeReferral = referrals.find((r) => r.id === selectedRefId) ?? referrals[0] ?? null;
 
+  const filteredReferrals = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return referrals.filter((r) => {
+      if (stageFilter !== "all" && r.stage !== stageFilter) return false;
+      if (!q) return true;
+      return [r.name, r.medicaid_id, r.referral_source, r.assigned_rn]
+        .filter(Boolean)
+        .some((v) => String(v).toLowerCase().includes(q));
+    });
+  }, [referrals, stageFilter, search]);
+
+  const needsEligibility = referrals.filter(
+    (r) => !/VERIFIED.*Active Coverage/i.test(r.insurance_271_status ?? ""),
+  ).length;
+  const eligibility = eligibilityReading(activeReferral);
+
   // Live DHS 107.112 PCST preview calculation
   const calcDailyMin =
     iaForm.bathing_score * 15 +
@@ -223,20 +310,26 @@ export default function ReferralIntakeIAView() {
     }
   };
 
-  const handleVerify271 = async () => {
-    if (!activeReferral?.client_id) return;
+  const handleVerify271 = async (target?: ReferralRow) => {
+    const ref = target ?? activeReferral;
+    if (!ref) return;
+    setSelectedRefId(ref.id);
     setVerifying271(true);
     try {
-      const res = await fetch(
-        `/api/forms/forwardhealth/verify-eligibility/${encodeURIComponent(activeReferral.client_id)}`,
-        { method: "POST" },
-      );
+      const res = await fetch(`/api/referrals/${encodeURIComponent(ref.id)}/verify-271`, {
+        method: "POST",
+      });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
-      pushToast(`ForwardHealth 270/271: ${data.eligibility_status}`, "success");
+      const msg = String(data.eligibility ?? data.status ?? "No result returned");
+      setEligibilityResult(msg);
+      pushToast(
+        `ForwardHealth eligibility: ${msg}`,
+        /VERIFIED.*Active/i.test(msg) ? "success" : "info",
+      );
       await fetchReferrals();
     } catch (err) {
-      pushToast(`270/271 check failed: ${String(err)}`, "error");
+      pushToast(`Eligibility check failed: ${String(err)}`, "error");
     } finally {
       setVerifying271(false);
     }
@@ -328,22 +421,38 @@ export default function ReferralIntakeIAView() {
     }
   };
 
-  const renderPipelineCard = (r: ReferralRow) => (
-    <div className="min-w-0 space-y-1">
-      <div className="flex items-start justify-between gap-1.5">
-        <span className="truncate text-[11px] font-semibold text-[#e1e2e8]">{r.name}</span>
-        <span className={`shrink-0 px-1 py-0.5 text-[9px] font-semibold ${stageBadge(r.stage)}`}>
-          {stageLabel(r.stage)}
-        </span>
+  const renderPipelineCard = (r: ReferralRow) => {
+    const reading = eligibilityReading(r);
+    const days = daysInPipeline(r);
+    return (
+      <div className="min-w-0 space-y-1.5">
+        <div className="flex items-start justify-between gap-1.5">
+          <span className="truncate text-[11px] font-semibold text-[#e1e2e8]">{r.name}</span>
+          <span className={`shrink-0 px-1 py-0.5 text-[9px] font-semibold ${stageBadge(r.stage)}`}>
+            {stageLabel(r.stage)}
+          </span>
+        </div>
+        <p className="truncate font-mono text-[10px] text-[#bec8d2]">MID {r.medicaid_id ?? "—"}</p>
+        <p className="truncate text-[10px] text-[#88929b]">{r.referral_source ?? "No referral source"}</p>
+        <div className="flex items-center gap-1 pt-0.5" aria-label={`Stage ${stageIndex(r.stage) + 1} of ${REFERRAL_STAGES.length}`}>
+          {REFERRAL_STAGES.map((st, i) => (
+            <span key={st.id} className={`h-1 flex-1 ${i <= stageIndex(r.stage) ? "bg-[#7bd0ff]" : "bg-[#3e4850]"}`} />
+          ))}
+        </div>
+        <p className={`flex items-center gap-1 text-[10px] font-medium ${reading.verified ? "text-emerald-300" : "text-amber-300"}`}>
+          {reading.verified ? <CheckCircle2 className="h-3 w-3 shrink-0" /> : <CircleDashed className="h-3 w-3 shrink-0" />}
+          <span className="truncate">{reading.headline}</span>
+        </p>
+        <p className="flex items-center justify-between text-[10px] text-[#88929b]">
+          <span className="truncate">{nextStepFor(r).title}</span>
+          {days !== null && <span className="shrink-0 font-mono">{days}d</span>}
+        </p>
+        <p className="flex items-center gap-0.5 text-[10px] font-semibold text-[#7bd0ff]">
+          Open details <ChevronRight className="h-3 w-3" />
+        </p>
       </div>
-      <p className="truncate font-mono text-[10px] text-[#bec8d2]">
-        MID {r.medicaid_id ?? "—"}
-      </p>
-      <p className="truncate text-[10px] text-[#88929b]">
-        {r.referral_source ?? "No referral source"}
-      </p>
-    </div>
-  );
+    );
+  };
 
   const renderPipelineIcon = (r: ReferralRow) => (
     <div className="min-w-0 space-y-1">
@@ -390,6 +499,13 @@ export default function ReferralIntakeIAView() {
         <div className="flex items-center gap-2">
           <button
             type="button"
+            onClick={() => goToWorkspace("referral")}
+            className="inline-flex items-center gap-1.5 rounded-none bg-[#7bd0ff] px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#00354a] hover:bg-[#a7e0ff]"
+          >
+            <UserPlus className="h-3.5 w-3.5" /> New Referral
+          </button>
+          <button
+            type="button"
             onClick={() => setActiveView("contacts")}
             className="inline-flex items-center gap-1.5 rounded-none border border-[#3e4850] bg-[#1d2024] px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-[#bec8d2] transition-colors hover:bg-[#272a2f] hover:text-[#e1e2e8]"
           >
@@ -407,53 +523,159 @@ export default function ReferralIntakeIAView() {
         </div>
       </div>
 
-      {/* KPI strip */}
+      {/* KPI strip — every card is a filter/action */}
       <section aria-label="Referral workflow indicators" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[
-          { label: "Pipeline", value: String(referrals.length), hint: "ACTIVE REFERRALS", tone: "text-[#e1e2e8]" },
           {
-            label: "Selected MID",
-            value: activeReferral?.medicaid_id ?? "—",
-            hint: activeReferral?.name ?? "NO SELECTION",
-            tone: "text-[#7bd0ff]",
-          },
-          {
-            label: "Weekly T1019",
-            value: `${activeReferral?.weekly_hours ?? 0} hrs`,
-            hint: activeReferral?.assigned_rn ?? "UNASSIGNED",
+            label: "In pipeline", value: String(referrals.length), hint: "SHOW ALL →",
             tone: "text-[#e1e2e8]",
+            action: () => { setStageFilter("all"); setSearch(""); },
           },
           {
-            label: "271 Eligibility",
-            value: (activeReferral?.insurance_271_status ?? "PENDING").split(":")[0].trim(),
-            hint: "FORWARDHEALTH EDI",
+            label: "Eligibility unknown", value: String(needsEligibility), hint: "NEEDS 271 CHECK →",
+            tone: "text-amber-300",
+            action: () => { setStageFilter("all"); const first = referrals.find((r) => !/VERIFIED.*Active Coverage/i.test(r.insurance_271_status ?? "")); if (first) openReferral(first); },
+          },
+          {
+            label: "In PA compile", value: String(referrals.filter((r) => r.stage === "pa_compile").length), hint: "FILTER BOARD →",
+            tone: "text-[#7bd0ff]",
+            action: () => setStageFilter("pa_compile"),
+          },
+          {
+            label: "PA approved · admit", value: String(referrals.filter((r) => r.stage === "pa_approved").length), hint: "FILTER BOARD →",
             tone: "text-[#4fdbc8]",
+            action: () => setStageFilter("pa_approved"),
           },
         ].map((kpi) => (
-          <div
+          <button
             key={kpi.label}
-            className="flex flex-col justify-between border border-[#3e4850] bg-[#1d2024] p-3.5"
+            type="button"
+            onClick={kpi.action}
+            className="flex flex-col justify-between border border-[#3e4850] bg-[#1d2024] p-3.5 text-left transition hover:border-[#7bd0ff]/60 hover:bg-[#272a2f] focus:outline-none focus:ring-1 focus:ring-[#7bd0ff]"
           >
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-[10px] uppercase tracking-wider text-[#bec8d2]">
-                {kpi.label}
-              </span>
-              <span className="h-1.5 w-1.5 bg-[#7bd0ff]" />
-            </div>
-            <div className="mt-2 flex items-baseline justify-between gap-2">
-              <span
-                title={kpi.value}
-                className={`truncate font-mono text-lg font-semibold tabular-nums ${kpi.tone}`}
-              >
-                {kpi.value}
-              </span>
-              <span className="truncate font-mono text-[10px] uppercase text-[#88929b]">
-                {kpi.hint}
-              </span>
-            </div>
-          </div>
+            <span className="flex items-center justify-between">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-[#bec8d2]">{kpi.label}</span>
+              <ArrowUpRight className="h-3.5 w-3.5 text-[#7bd0ff]" />
+            </span>
+            <span className="mt-2 flex items-baseline justify-between gap-2">
+              <span className={`font-mono text-2xl font-semibold tabular-nums ${kpi.tone}`}>{kpi.value}</span>
+              <span className="truncate font-mono text-[10px] uppercase text-[#88929b]">{kpi.hint}</span>
+            </span>
+          </button>
         ))}
       </section>
+
+      {/* Journey: intake -> eligibility -> assessment -> PA -> admit. Click a stage to filter. */}
+      <section aria-label="Referral journey" className="border border-[#3e4850] bg-[#191c20] p-3">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#88929b]">
+            How a referral becomes a client — click a stage to filter the board
+          </h2>
+          {stageFilter !== "all" && (
+            <button type="button" onClick={() => setStageFilter("all")} className="font-mono text-[10px] uppercase text-[#7bd0ff] hover:underline">
+              Clear filter ✕
+            </button>
+          )}
+        </div>
+        <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">
+          {REFERRAL_STAGES.map((st, i) => {
+            const count = referrals.filter((r) => r.stage === st.id).length;
+            const active = stageFilter === st.id;
+            const blurb = ["Log the referral", "ForwardHealth 270/271", "RN visit + PCST scoring", "Face-to-face + ROI", "CMS-485 / PA-RF packet", "Admit & schedule care"][i];
+            return (
+              <button
+                key={st.id}
+                type="button"
+                onClick={() => setStageFilter(active ? "all" : st.id)}
+                aria-pressed={active}
+                className={`relative p-3 text-left transition focus:outline-none focus:ring-1 focus:ring-[#7bd0ff] ${active ? "bg-[#272a2f] ring-1 ring-[#7bd0ff]" : "border border-[#3e4850] bg-[#1d2024] hover:bg-[#272a2f]"}`}
+              >
+                <span className={`absolute inset-x-0 top-0 h-0.5 ${st.accent}`} />
+                <span className="flex items-baseline justify-between">
+                  <span className="font-mono text-[10px] text-[#88929b]">{i + 1}</span>
+                  <span className="font-mono text-lg font-semibold tabular-nums text-[#e1e2e8]">{count}</span>
+                </span>
+                <span className="mt-1 block text-xs font-semibold text-[#e1e2e8]">{st.title}</span>
+                <span className="mt-0.5 block text-[11px] leading-snug text-[#bec8d2]">{blurb}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <label className="flex min-w-[220px] flex-1 items-center gap-2 border border-[#3e4850] bg-[#0b0e12] px-3 py-2">
+            <Search className="h-3.5 w-3.5 shrink-0 text-[#88929b]" />
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search name, Medicaid ID, hospital, RN…"
+              className="w-full bg-transparent text-xs text-[#e1e2e8] outline-none placeholder:text-[#88929b]"
+            />
+            {search && (
+              <button type="button" onClick={() => setSearch("")} aria-label="Clear search"><X className="h-3.5 w-3.5 text-[#88929b]" /></button>
+            )}
+          </label>
+          <span className="font-mono text-[11px] text-[#88929b]">
+            Showing {filteredReferrals.length} of {referrals.length}
+            {stageFilter !== "all" ? ` · ${stageLabel(stageFilter)}` : ""}
+          </span>
+        </div>
+      </section>
+
+
+      {/* ForwardHealth eligibility, reimagined: plain language, honest state, one action */}
+      {activeReferral && (
+        <section aria-label="ForwardHealth eligibility" className="border border-[#3e4850] bg-[#191c20]">
+          <div className="grid grid-cols-1 lg:grid-cols-12">
+            <div className="p-4 lg:col-span-5">
+              <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.08em] text-[#7bd0ff]">
+                <ShieldCheck className="h-3.5 w-3.5" /> ForwardHealth eligibility
+              </div>
+              <button type="button" onClick={() => openReferral(activeReferral)} className="mt-2 text-left">
+                <span className="block text-base font-semibold text-[#e1e2e8] hover:underline">{activeReferral.name}</span>
+                <span className="font-mono text-[11px] text-[#bec8d2]">
+                  MID {activeReferral.medicaid_id ?? "—"} · DOB {activeReferral.dob ?? "—"} · {stageLabel(activeReferral.stage)}
+                </span>
+              </button>
+              <p className={`mt-3 flex items-start gap-2 text-sm font-semibold ${eligibility.verified ? "text-emerald-300" : "text-amber-300"}`}>
+                {eligibility.verified ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> : <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />}
+                {eligibility.headline}
+              </p>
+              <p className="mt-1.5 max-w-xl text-xs leading-relaxed text-[#bec8d2]">{eligibility.body}</p>
+              {(eligibilityResult || activeReferral.insurance_271_status) && (
+                <p className="mt-2 break-words border border-[#3e4850] bg-[#0b0e12] p-2 font-mono text-[10px] text-[#88929b]">
+                  Stored status: {eligibilityResult || activeReferral.insurance_271_status}
+                </p>
+              )}
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  disabled={verifying271}
+                  onClick={() => void handleVerify271(activeReferral)}
+                  className="inline-flex items-center gap-1.5 bg-[#7bd0ff] px-4 py-2 text-xs font-bold text-[#00354a] hover:bg-[#a7e0ff] disabled:opacity-50"
+                >
+                  <ShieldCheck className="h-4 w-4" />
+                  {verifying271 ? "Sending 270 inquiry…" : "Run eligibility check (270/271)"}
+                </button>
+                <button type="button" onClick={() => goToWorkspace("intake")} className="border border-[#3e4850] bg-[#1d2024] px-3 py-2 text-xs font-semibold text-[#e1e2e8] hover:bg-[#272a2f]">
+                  Continue to intake clearance →
+                </button>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 gap-px bg-[#3e4850] sm:grid-cols-3 lg:col-span-7">
+              {[
+                { title: "What this checks", body: "Whether ForwardHealth (WI Medicaid) shows active coverage for this member ID + DOB, via an EDI 270 inquiry and 271 response through Claim.MD." },
+                { title: "What it doesn't prove", body: "Active coverage alone doesn't authorize personal care hours. That still needs the RN assessment/PCST, F2F, and an approved prior authorization." },
+                { title: "If it can't verify", body: "Unknown ≠ denied. Check the ForwardHealth portal manually, confirm the 10-digit ID and DOB, and don't promise start dates until coverage is confirmed." },
+              ].map((c) => (
+                <div key={c.title} className="bg-[#1d2024] p-4">
+                  <h3 className="text-xs font-semibold text-[#e1e2e8]">{c.title}</h3>
+                  <p className="mt-1 text-[11px] leading-relaxed text-[#bec8d2]">{c.body}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* 3-Stage Stepper */}
       <section
@@ -531,22 +753,22 @@ export default function ReferralIntakeIAView() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-[#88929b]">
-                Referral Pipeline Board ({referrals.length})
+                Referral Pipeline Board ({filteredReferrals.length})
               </h2>
               <p className="text-[11px] text-[#bec8d2]">
-                Drag a card between stages to advance the referral · Alt + ←/→ moves a focused card
+                Click any card for full details & next step · drag between stages to advance · Alt + ←/→ moves a focused card
               </p>
             </div>
             <ViewSwitcher value={pipelineView} onChange={setPipelineView} />
           </div>
           <KanbanBoard
-            items={referrals}
+            items={filteredReferrals}
             columns={REFERRAL_STAGE_COLUMNS}
             getItemId={(r) => r.id}
             getColumnId={(r) => r.stage}
             getItemLabel={(r) => r.name}
             selectedId={activeReferral?.id ?? null}
-            onCardClick={(r) => setSelectedRefId(r.id)}
+            onCardClick={openReferral}
             onMove={handleStageMove}
             renderCard={renderPipelineCard}
             emptyColumnLabel="No referrals"
@@ -566,11 +788,11 @@ export default function ReferralIntakeIAView() {
             </div>
             {pipelineView === "list" ? (
               <div className="max-h-[620px] space-y-2 overflow-y-auto pr-1">
-                {referrals.map((r) => (
+                {filteredReferrals.map((r) => (
                   <button
                     key={r.id}
                     type="button"
-                    onClick={() => setSelectedRefId(r.id)}
+                    onClick={() => openReferral(r)}
                     className={`w-full p-3 text-left text-xs transition ${
                       activeReferral?.id === r.id
                         ? "bg-[#272a2f] text-[#e1e2e8] ring-1 ring-[#7bd0ff]"
@@ -591,18 +813,18 @@ export default function ReferralIntakeIAView() {
                     </div>
                   </button>
                 ))}
-                {referrals.length === 0 && (
+                {filteredReferrals.length === 0 && (
                   <p className="px-1 py-6 text-center text-[11px] text-[#88929b]">
-                    No referrals in the pipeline yet.
+                    No referrals match — clear search/filter or add a new referral.
                   </p>
                 )}
               </div>
             ) : (
               <IconGrid
-                items={referrals}
+                items={filteredReferrals}
                 getItemId={(r) => r.id}
                 renderItem={renderPipelineIcon}
-                onItemClick={(r) => setSelectedRefId(r.id)}
+                onItemClick={openReferral}
                 selectedId={activeReferral?.id ?? null}
                 emptyLabel="No referrals in the pipeline yet"
                 className="max-h-[620px] overflow-y-auto pr-1"
@@ -612,7 +834,7 @@ export default function ReferralIntakeIAView() {
         )}
 
         {/* Main Active Stage Surface */}
-        <div className={pipelineView === "kanban" ? "lg:col-span-12" : "lg:col-span-8"}>
+        <div ref={workspaceRef} className={`scroll-mt-4 ${pipelineView === "kanban" ? "lg:col-span-12" : "lg:col-span-8"}`}>
           {/* STAGE 1: NEW REFERRAL + AUTO CONTACT CREATION */}
           {stageTab === "referral" && (
             <div className="space-y-4">
@@ -853,9 +1075,12 @@ export default function ReferralIntakeIAView() {
                   </div>
                   <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                     {autoContacts.map((c) => (
-                      <div
+                      <button
+                        type="button"
                         key={c.id}
-                        className="rounded-none border border-[#4fdbc8]/40 bg-[#191c20] p-2.5"
+                        onClick={() => setActiveView("contacts")}
+                        title="Open in Contacts Directory"
+                        className="rounded-none border border-[#4fdbc8]/40 bg-[#191c20] p-2.5 text-left transition hover:bg-[#272a2f]"
                       >
                         <div className="flex items-center justify-between">
                           <span className="font-semibold text-[#e1e2e8]">{c.name}</span>
@@ -869,7 +1094,8 @@ export default function ReferralIntakeIAView() {
                         <div className="mt-0.5 font-mono text-[10px] text-[#88929b]">
                           ID: {c.id} · Linked as: {c.relationship}
                         </div>
-                      </div>
+                        <div className="mt-1 flex items-center gap-0.5 text-[10px] font-semibold text-[#7bd0ff]">Open in Contacts <ChevronRight className="h-3 w-3" /></div>
+                      </button>
                     ))}
                   </div>
                 </div>
@@ -1005,7 +1231,15 @@ export default function ReferralIntakeIAView() {
                   { key: "mobility_score", label: "Mobility / Ambulation (0–4)" },
                   { key: "eating_score", label: "Eating (0–4)" },
                 ].map((adl) => (
-                  <div key={adl.key} className="rounded-none border border-[#3e4850] bg-[#0b0e12] p-3">
+                  <div
+                    key={adl.key}
+                    role="button"
+                    tabIndex={0}
+                    title="Click to raise score (wraps 4 → 0), or use the slider"
+                    onClick={() => setIaForm({ ...iaForm, [adl.key]: (((iaForm as any)[adl.key] + 1) % 5) })}
+                    onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setIaForm({ ...iaForm, [adl.key]: (((iaForm as any)[adl.key] + 1) % 5) }); } }}
+                    className="cursor-pointer rounded-none border border-[#3e4850] bg-[#0b0e12] p-3 transition hover:border-[#7bd0ff]/60"
+                  >
                     <div className="flex items-center justify-between">
                       <span className="font-medium text-[#bec8d2]">{adl.label}</span>
                       <span className="font-mono font-bold text-[#7bd0ff]">
@@ -1020,8 +1254,10 @@ export default function ReferralIntakeIAView() {
                       onChange={(e) =>
                         setIaForm({ ...iaForm, [adl.key]: Number(e.target.value) })
                       }
+                      onClick={(e) => e.stopPropagation()}
                       className="mt-2 w-full accent-[#7bd0ff]"
                     />
+                    <div className="mt-1 text-[10px] text-[#88929b]">Click card to raise · slider to set</div>
                   </div>
                 ))}
               </div>
@@ -1125,6 +1361,126 @@ export default function ReferralIntakeIAView() {
           )}
         </div>
       </div>
+
+      {/* Referral detail drawer — every card opens this */}
+      {drawerOpen && activeReferral && (
+        <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={`Referral details for ${activeReferral.name}`}>
+          <button type="button" aria-label="Close details" onClick={() => setDrawerOpen(false)} className="absolute inset-0 bg-black/60" />
+          <aside className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col border-l border-[#3e4850] bg-[#191c20] shadow-2xl">
+            <div className="flex items-start justify-between gap-3 border-b border-[#3e4850] p-4">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-[#7bd0ff]/40 bg-[#7bd0ff]/10 text-xs font-bold text-[#7bd0ff]">{initials(activeReferral.name)}</span>
+                  <div className="min-w-0">
+                    <h2 className="truncate text-base font-semibold text-[#e1e2e8]">{activeReferral.name}</h2>
+                    <p className="font-mono text-[11px] text-[#bec8d2]">MID {activeReferral.medicaid_id ?? "—"} · DOB {activeReferral.dob ?? "—"}</p>
+                  </div>
+                </div>
+                <span className={`mt-2 inline-block px-1.5 py-0.5 text-[10px] font-semibold ${stageBadge(activeReferral.stage)}`}>
+                  {stageLabel(activeReferral.stage)} · step {stageIndex(activeReferral.stage) + 1} of {REFERRAL_STAGES.length}
+                  {daysInPipeline(activeReferral) !== null ? ` · ${daysInPipeline(activeReferral)}d in pipeline` : ""}
+                </span>
+              </div>
+              <button type="button" onClick={() => setDrawerOpen(false)} aria-label="Close" className="border border-[#3e4850] bg-[#1d2024] p-1.5 text-[#bec8d2] hover:bg-[#272a2f] hover:text-[#e1e2e8]">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 text-xs">
+              <div className="border border-[#7bd0ff]/40 bg-[#7bd0ff]/10 p-3">
+                <div className="font-mono text-[10px] uppercase tracking-wider text-[#7bd0ff]">Next step</div>
+                <div className="mt-1 text-sm font-semibold text-[#e1e2e8]">{nextStepFor(activeReferral).title}</div>
+                <p className="mt-0.5 text-[11px] leading-relaxed text-[#bec8d2]">{nextStepFor(activeReferral).detail}</p>
+                <button type="button" onClick={() => goToWorkspace(nextStepFor(activeReferral).tab)} className="mt-2 inline-flex items-center gap-1 bg-[#7bd0ff] px-3 py-1.5 font-bold text-[#00354a] hover:bg-[#a7e0ff]">
+                  Go there <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+
+              <div>
+                <h3 className="mb-2 font-mono text-[10px] uppercase tracking-wider text-[#88929b]">Journey</h3>
+                <ol className="space-y-1">
+                  {REFERRAL_STAGES.map((st, i) => {
+                    const state = i < stageIndex(activeReferral.stage) ? "done" : i === stageIndex(activeReferral.stage) ? "current" : "todo";
+                    return (
+                      <li key={st.id}>
+                        <button
+                          type="button"
+                          onClick={() => void handleStageMove(activeReferral, activeReferral.stage, st.id)}
+                          title={`Move to ${st.title}`}
+                          className={`flex w-full items-center gap-2 border p-2 text-left transition hover:bg-[#272a2f] ${state === "current" ? "border-[#7bd0ff]/60 bg-[#272a2f]" : "border-[#3e4850] bg-[#1d2024]"}`}
+                        >
+                          {state === "done" ? <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-300" /> : state === "current" ? <span className="h-2 w-2 shrink-0 rounded-full bg-[#7bd0ff] ml-1 mr-1" /> : <CircleDashed className="h-4 w-4 shrink-0 text-[#88929b]" />}
+                          <span className={`flex-1 font-medium ${state === "todo" ? "text-[#88929b]" : "text-[#e1e2e8]"}`}>{st.title}</span>
+                          <span className="font-mono text-[10px] uppercase text-[#88929b]">{state === "current" ? "current" : "move →"}</span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+
+              <div className={`border p-3 ${eligibility.verified ? "border-emerald-400/40 bg-emerald-400/10" : "border-amber-400/40 bg-amber-400/10"}`}>
+                <div className="font-mono text-[10px] uppercase tracking-wider text-[#bec8d2]">ForwardHealth eligibility</div>
+                <div className="mt-1 font-semibold text-[#e1e2e8]">{eligibility.headline}</div>
+                <p className="mt-1 text-[11px] leading-relaxed text-[#bec8d2]">{eligibility.body}</p>
+                <button type="button" disabled={verifying271} onClick={() => void handleVerify271(activeReferral)} className="mt-2 bg-[#7bd0ff] px-3 py-1.5 font-bold text-[#00354a] hover:bg-[#a7e0ff] disabled:opacity-50">
+                  {verifying271 ? "Checking…" : "Run 270/271 check"}
+                </button>
+              </div>
+
+              <dl className="grid grid-cols-2 gap-2">
+                {[
+                  ["Referral source", activeReferral.referral_source ?? "—"],
+                  ["Phone", activeReferral.phone ?? "—"],
+                  ["Assigned RN", activeReferral.assigned_rn ?? "Unassigned"],
+                  ["Assigned PCW", activeReferral.assigned_pcw ?? "Unassigned"],
+                  ["Weekly hours", activeReferral.weekly_hours ? `${activeReferral.weekly_hours} hrs (${activeReferral.weekly_units ?? "—"} units)` : "Not assessed"],
+                  ["Assessment", activeReferral.initial_assessment_date ?? "Not done"],
+                  ["F2F", activeReferral.f2f_status ?? "Not recorded"],
+                  ["ROI", activeReferral.roi_status ?? "Not recorded"],
+                ].map(([k, v]) => (
+                  <div key={k} className="border border-[#3e4850] bg-[#1d2024] p-2.5">
+                    <dt className="font-mono text-[10px] uppercase tracking-wider text-[#88929b]">{k}</dt>
+                    <dd className="mt-0.5 break-words font-medium text-[#e1e2e8]">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+
+              <div>
+                <h3 className="mb-2 font-mono text-[10px] uppercase tracking-wider text-[#88929b]">Open in…</h3>
+                <div className="grid grid-cols-2 gap-2">
+                  <button type="button" disabled={!activeReferral.client_id} onClick={() => activeReferral.client_id && openClientEhr(activeReferral.client_id)} className="flex items-center gap-2 border border-[#3e4850] bg-[#1d2024] p-2.5 text-left font-medium text-[#e1e2e8] hover:bg-[#272a2f] disabled:opacity-40">
+                    <HeartPulse className="h-4 w-4 text-[#7bd0ff]" /> Client chart
+                  </button>
+                  <button type="button" onClick={() => setActiveView("forms")} className="flex items-center gap-2 border border-[#3e4850] bg-[#1d2024] p-2.5 text-left font-medium text-[#e1e2e8] hover:bg-[#272a2f]">
+                    <FileText className="h-4 w-4 text-[#7bd0ff]" /> Forms & PA
+                  </button>
+                  <button type="button" onClick={() => setActiveView("calendar")} className="flex items-center gap-2 border border-[#3e4850] bg-[#1d2024] p-2.5 text-left font-medium text-[#e1e2e8] hover:bg-[#272a2f]">
+                    <CalendarDays className="h-4 w-4 text-[#7bd0ff]" /> Schedule RN visit
+                  </button>
+                  <button type="button" onClick={() => setActiveView("contacts")} className="flex items-center gap-2 border border-[#3e4850] bg-[#1d2024] p-2.5 text-left font-medium text-[#e1e2e8] hover:bg-[#272a2f]">
+                    <Users className="h-4 w-4 text-[#7bd0ff]" /> Contacts
+                  </button>
+                  <button type="button" onClick={() => goToWorkspace("intake")} className="flex items-center gap-2 border border-[#3e4850] bg-[#1d2024] p-2.5 text-left font-medium text-[#e1e2e8] hover:bg-[#272a2f]">
+                    <ShieldCheck className="h-4 w-4 text-[#7bd0ff]" /> Intake clearance
+                  </button>
+                  <button type="button" onClick={() => goToWorkspace("ia")} className="flex items-center gap-2 border border-[#3e4850] bg-[#1d2024] p-2.5 text-left font-medium text-[#e1e2e8] hover:bg-[#272a2f]">
+                    <Stethoscope className="h-4 w-4 text-[#7bd0ff]" /> RN assessment
+                  </button>
+                  {activeReferral.phone && (
+                    <a href={`tel:${activeReferral.phone}`} className="flex items-center gap-2 border border-[#3e4850] bg-[#1d2024] p-2.5 font-medium text-[#e1e2e8] hover:bg-[#272a2f]">
+                      <Phone className="h-4 w-4 text-[#7bd0ff]" /> Call {activeReferral.phone}
+                    </a>
+                  )}
+                  <button type="button" onClick={() => setActiveView("billing")} className="flex items-center gap-2 border border-[#3e4850] bg-[#1d2024] p-2.5 text-left font-medium text-[#e1e2e8] hover:bg-[#272a2f]">
+                    <ClipboardCheck className="h-4 w-4 text-[#7bd0ff]" /> Billing & claims
+                  </button>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      )}
     </div>
   );
 }
