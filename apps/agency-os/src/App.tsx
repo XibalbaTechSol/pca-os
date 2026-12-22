@@ -47,6 +47,7 @@ import IncidentsGrievancesView from "@/components/operations/EraIncidentsView";
 import SchedulingPayrollView from "@/components/operations/SchedulingPayrollView";
 import PriorAuthCopilot from "@/components/pa/PriorAuthCopilot";
 import { ModuleIntro, PriorAuthorizationView, SixtyDayView } from "@/components/modules/DedicatedModules";
+import PcstModuleView from "@/components/modules/PcstModuleView";
 import OpenUIPlayground from "@/components/playground/OpenUIPlayground";
 import PortalsWorkspaceView from "@/components/portals/PortalsWorkspaceView";
 import GlobalContactAutofillMenu from "@/components/shared/GlobalContactAutofillMenu";
@@ -497,7 +498,12 @@ export default function App() {
           {activeView === "referral-intake" && <ReferralIntakeIAView />}
           {activeView === "prior-auth" && <PriorAuthorizationView />}
           {activeView === "sixty-day" && <SixtyDayView />}
-          {activeView === "pcst" && (<><ModuleIntro /><ReferralIntakeIAView focus="pcst" /></>)}
+          {activeView === "pcst" && (
+            <div className="flex min-h-0 flex-1 flex-col">
+              <ModuleIntro />
+              <PcstModuleView localWorkspace={<ReferralIntakeIAView focus="pcst" />} />
+            </div>
+          )}
           {activeView === "forwardhealth-eligibility" && (
             <div className="flex min-h-0 flex-1 flex-col">
               <ForwardHealthEligibilityView mode="eligibility" />
