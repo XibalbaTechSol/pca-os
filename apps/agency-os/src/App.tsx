@@ -1,3 +1,4 @@
+import { ThemeProvider } from "@openuidev/react-ui/ThemeProvider";
 import {
   ExternalLink,
   Lock,
