@@ -6,6 +6,7 @@ import {
   Maximize2,
   MessageSquare,
   Palette,
+  Settings,
   PanelLeftClose,
   PanelLeftOpen,
   Stethoscope,
@@ -101,6 +102,17 @@ const THEME_CYCLE: AgencyTheme[] = [
   "clinical-warm",
 ];
 
+/** Settings → Font. Inter default: neutral, dense-UI legible, tabular figures.
+ *  Mono/technical text (EDI, codes, IDs) intentionally stays monospace. */
+const FONT_OPTIONS = [
+  { id: "inter", name: "Inter", note: "Default · clean, dense UI", stack: "'Inter', system-ui, sans-serif" },
+  { id: "public-sans", name: "Public Sans", note: "USWDS · government forms feel", stack: "'Public Sans', system-ui, sans-serif" },
+  { id: "source-sans", name: "Source Sans 3", note: "Warm, highly readable", stack: "'Source Sans 3', system-ui, sans-serif" },
+  { id: "ibm-plex", name: "IBM Plex Sans", note: "Technical, clinical", stack: "'IBM Plex Sans', system-ui, sans-serif" },
+  { id: "atkinson", name: "Atkinson Hyperlegible", note: "Maximum letter clarity", stack: "'Atkinson Hyperlegible', system-ui, sans-serif" },
+] as const;
+type FontId = (typeof FONT_OPTIONS)[number]["id"];
+
 export default function App() {
   const {
     theme,
@@ -136,6 +148,23 @@ export default function App() {
   });
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [sessionLocked, setSessionLocked] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [fontId, setFontId] = useState<FontId>(() => {
+    const saved = typeof window !== "undefined" ? localStorage.getItem("pca-font") : null;
+    return FONT_OPTIONS.some((f) => f.id === saved) ? (saved as FontId) : "inter";
+  });
+  useEffect(() => {
+    if (!document.getElementById("pca-fonts")) {
+      const link = document.createElement("link");
+      link.id = "pca-fonts"; link.rel = "stylesheet";
+      link.href = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Public+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap";
+      document.head.appendChild(link);
+    }
+    const stack = FONT_OPTIONS.find((f) => f.id === fontId)?.stack ?? FONT_OPTIONS[0].stack;
+    document.documentElement.style.setProperty("--pca-font", stack);
+    document.body.style.fontFamily = stack;
+    localStorage.setItem("pca-font", fontId);
+  }, [fontId]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -273,11 +302,11 @@ export default function App() {
       mode={theme === "clinical-dark" ? "dark" : "light"}
       darkTheme={pcaOpenUITheme}
     >
-      <div className="flex h-dvh w-full overflow-hidden bg-[#0b1117] text-slate-100">
+      <div className="flex h-dvh w-full overflow-hidden bg-[#0b1117] text-slate-100" style={{ fontFamily: "var(--pca-font, Inter, system-ui, sans-serif)" }}>
         {/* Clinical Precision Left Rail */}
         <aside
           className={`flex shrink-0 flex-col border-r border-[#3e4850] bg-[#191c20] transition-all duration-200 ${
-            sidebarCollapsed ? "w-16" : "w-[264px]"
+            sidebarCollapsed ? "w-16" : "w-[232px]"
           }`}
         >
           {/* Brand Header — Clinical Obsidian */}
@@ -332,8 +361,8 @@ export default function App() {
                         key={item.id}
                         type="button"
                         onClick={() => setActiveView(item.id)}
-                        title={item.label}
-                        className={`flex w-full items-center gap-2.5 border-l-2 px-4 py-2 text-[13px] transition-colors duration-150 ${
+                        title={item.full ?? item.label}
+                        className={`flex w-full min-w-0 items-center gap-2.5 border-l-2 px-4 py-2 text-[13px] transition-colors duration-150 ${
                           active
                             ? "border-[#7bd0ff] bg-[#272a2f] font-medium text-[#e1e2e8]"
                             : "border-transparent text-[#bec8d2] hover:bg-[#272a2f] hover:text-[#e1e2e8]"
@@ -341,7 +370,7 @@ export default function App() {
                       >
                         <Icon className={`h-4 w-4 shrink-0 ${active ? "text-[#7bd0ff]" : ""}`} />
                         {!sidebarCollapsed && (
-                          <span className="truncate">{item.label}</span>
+                          <span className="min-w-0 flex-1 truncate text-left">{item.label}</span>
                         )}
                       </button>
                     );
@@ -357,7 +386,7 @@ export default function App() {
               href="/"
               className="flex w-full items-center justify-between border-b border-[#3e4850] px-4 py-2 text-xs text-[#7bd0ff] transition-colors hover:bg-[#272a2f]"
             >
-              {!sidebarCollapsed && <span className="truncate font-mono">Switch App · Agency Desktop</span>}
+              {!sidebarCollapsed && <span className="truncate font-mono">Agency Desktop</span>}
               <ExternalLink className="h-3.5 w-3.5 shrink-0" />
             </a>
             <div className="flex items-center gap-2.5 px-4 py-2.5">
@@ -405,6 +434,10 @@ export default function App() {
                       className="border border-[#3e4850] p-1 text-rose-400 hover:bg-[#272a2f]"
                     >
                       <LogOut className="h-3 w-3" />
+                    </button>
+                    <button type="button" onClick={() => setSettingsOpen(true)} title="Settings"
+                      className="border border-[#3e4850] p-1 text-[#88929b] hover:bg-[#272a2f] hover:text-[#e1e2e8]">
+                      <Settings className="h-3 w-3" />
                     </button>
                     <button
                       type="button"
@@ -676,6 +709,31 @@ export default function App() {
           }}
         />
       </div>
+
+        {settingsOpen && (
+          <div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/60 p-4" role="dialog" aria-label="Settings">
+            <div className="w-full max-w-md rounded-2xl border border-[#3e4850] bg-[#191c20] p-5 shadow-2xl">
+              <div className="flex items-center justify-between">
+                <h2 className="text-base font-semibold text-[#e1e2e8]">Settings</h2>
+                <button type="button" onClick={() => setSettingsOpen(false)} title="Close" className="p-1 text-[#88929b] hover:text-white"><X className="h-4 w-4" /></button>
+              </div>
+              <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-[#88929b]">Font</p>
+              <div className="mt-2 space-y-1.5">
+                {FONT_OPTIONS.map((f) => (
+                  <button key={f.id} type="button" onClick={() => setFontId(f.id)}
+                    className={`flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-left ${fontId === f.id ? "border-[#7bd0ff] bg-[#272a2f]" : "border-[#3e4850] hover:bg-[#272a2f]"}`}>
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm text-[#e1e2e8]" style={{ fontFamily: f.stack }}>{f.name}</span>
+                      <span className="block truncate text-[11px] text-[#88929b]">{f.note}</span>
+                    </span>
+                    <span className="shrink-0 text-sm text-[#bec8d2]" style={{ fontFamily: f.stack }}>Aa 123</span>
+                  </button>
+                ))}
+              </div>
+              <p className="mt-3 text-[11px] leading-relaxed text-[#88929b]">Saved on this device. Codes, IDs, and EDI data stay monospace for accuracy.</p>
+            </div>
+          </div>
+        )}
     </ThemeProvider>
   );
 }
