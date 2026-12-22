@@ -82,9 +82,15 @@ function moduleStatus(
       };
     case "forwardhealth-eligibility":
       return {
-        value: String(k.prior_auths_total),
-        detail: "submitted PAs · 270/271 eligibility inside",
+        value: String(k.referrals_open_count),
+        detail: "open referrals to run 270/271 eligibility on",
         tone: "blue",
+      };
+    case "submitted-pas":
+      return {
+        value: String(k.prior_auths_total),
+        detail: `submitted PAs · ${k.prior_auths_pending} pending`,
+        tone: k.prior_auths_pending > 0 ? "amber" : "teal",
       };
     case "care-maximizer":
       return {

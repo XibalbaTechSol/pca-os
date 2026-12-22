@@ -78,7 +78,8 @@ const RACHEL_CONTEXT: Partial<Record<AgencyView, { label: string; suggestions: s
   "sixty-day": { label: "60-Day Recerts & Supervisory", suggestions: ["Who is due for a 60-day visit?", "Overdue supervisory visits", "Recert checklist"] },
   pcst: { label: "PCST (F-11133)", suggestions: ["PCST documentation tips", "ADL scoring help", "T1019 units calculation"] },
   "pa-copilot": { label: "PA Copilot", suggestions: ["Draft a PA justification", "Units calculation help", "PA denial appeal"] },
-  "forwardhealth-eligibility": { label: "ForwardHealth Eligibility & Submitted PAs", suggestions: ["Who needs 271 verification?", "Submitted PA status", "T1019 coverage check"] },
+  "forwardhealth-eligibility": { label: "ForwardHealth Eligibility", suggestions: ["Who needs 271 verification?", "T1019 coverage check", "What does a 271 prove?"] },
+  "submitted-pas": { label: "Submitted PAs", suggestions: ["Submitted PA status", "Which PAs are approved?", "PA packet checklist"] },
   "fh-forms": { label: "ForwardHealth Forms", suggestions: ["Which form do I need?", "Show fillable forms", "Open F-82009 HIPAA ROI"] },
   forms: { label: "Forms Studio", suggestions: ["Which form do I need?", "Open F-82009 HIPAA ROI", "Form deadlines"] },
   "release-of-information": { label: "Release of Information", suggestions: ["Hospital ROI fax numbers", "Autofill F-82009 for a client", "PA packet checklist"] },
@@ -424,7 +425,7 @@ export default function App() {
         {/* Main Clinical Workspace Area */}
         <main
           className={
-            (activeView === "chat" || activeView === "email" || activeView === "fax" || activeView === "files" || activeView === "forms" || activeView === "fh-forms" || activeView === "release-of-information" || activeView === "calendar" || activeView === "billing" || activeView === "forwardhealth-eligibility")
+            (activeView === "chat" || activeView === "email" || activeView === "fax" || activeView === "files" || activeView === "forms" || activeView === "fh-forms" || activeView === "release-of-information" || activeView === "calendar" || activeView === "billing" || activeView === "forwardhealth-eligibility" || activeView === "submitted-pas")
               ? "relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-[#0b0e12]"
               : "relative min-w-0 flex-1 overflow-y-auto bg-[#0b1117] pb-24"
           }
@@ -465,7 +466,12 @@ export default function App() {
           {activeView === "pcst" && (<><ModuleIntro /><ReferralIntakeIAView focus="pcst" /></>)}
           {activeView === "forwardhealth-eligibility" && (
             <div className="flex min-h-0 flex-1 flex-col">
-              <ForwardHealthEligibilityView />
+              <ForwardHealthEligibilityView mode="eligibility" />
+            </div>
+          )}
+          {activeView === "submitted-pas" && (
+            <div className="flex min-h-0 flex-1 flex-col">
+              <ForwardHealthEligibilityView mode="submitted-pas" />
             </div>
           )}
           {activeView === "chat" && (
