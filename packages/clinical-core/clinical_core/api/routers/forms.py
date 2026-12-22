@@ -753,7 +753,7 @@ def verify_forwardhealth_eligibility(client_id: str, db: sqlite3.Connection = De
         summary = live_res
     else:
         sim_271 = EDI271EligibilityResponse.parse_mock_response(inquiry)
-        elig_label = f"ACTIVE_ELIGIBLE (ForwardHealth T19 · X12 270 Ready)"
+        elig_label = "ACTIVE_ELIGIBLE (sandbox simulated 271 — not verified live)"
         transport_mode = "X12_270_SANDBOX_FALLBACK"
         summary = {
             "is_active_coverage": sim_271.is_active_coverage,
@@ -770,6 +770,41 @@ def verify_forwardhealth_eligibility(client_id: str, db: sqlite3.Connection = De
     db.commit()
     repository.sync_rows(cur, "referrals", where="client_id = ?", params=(client_id,))
 
+    seg_labels = {
+        "ISA": "ISA · Interchange header", "GS": "GS · Functional group",
+        "ST": "ST · Transaction set (270)", "BHT": "BHT · Beginning of hierarchical transaction",
+        "HL": "HL · Hierarchical level", "NM1": "NM1 · Name / identification",
+        "TRN": "TRN · Trace number", "DMG": "DMG · Demographics",
+        "DTP": "DTP · Date / time period", "EQ": "EQ · Eligibility inquiry",
+        "SE": "SE · Transaction trailer", "GE": "GE · Group trailer",
+        "IEA": "IEA · Interchange trailer",
+    }
+    segments = [
+        {"segment": s.strip(), "label": seg_labels.get(s.strip().split("*")[0], s.strip().split("*")[0])}
+        for s in x12_270.replace("\n", "").split("~") if s.strip()
+    ]
+    simulated = transport_mode != "LIVE_CLAIM_MD"
+    endpoint = f"https://{claim_md_client.CLAIM_MD_HOST}{claim_md_client.ELIGIBILITY_PATH}"
+    transmission = {
+        "mode": "SANDBOX_SIMULATED" if simulated else "LIVE",
+        "simulated": simulated,
+        "steps": [
+            {"label": "270 inquiry built", "detail": f"{len(segments)} X12 segments, {len(x12_270)} bytes, payer WIMCD"},
+            {"label": "Envelope sealed", "detail": "ISA/GS/ST 270 eligibility inquiry (5010)"},
+            {"label": "Transmission", "detail": "Simulated locally — nothing sent to Claim.MD or ForwardHealth (CLAIM_MD_ACCOUNT_KEY unset)" if simulated else f"Sent to Claim.MD {endpoint}"},
+            {"label": "271 response", "detail": "Simulated 271 (sandbox) — coverage not verified live" if simulated else "Live 271 received from Claim.MD"},
+            {"label": "Record updated", "detail": f"insurance_271_status = {elig_label}"},
+        ],
+        "request": {
+            "method": "POST", "endpoint": endpoint, "payer_id": "WIMCD",
+            "auth": "Claim.MD account key (never returned)" if not simulated else "not configured — no request sent",
+            "client_id": client_id, "medicaid_id": c.get("medicaid_id"),
+            "x12_270": x12_270,
+        },
+        "response": {"status": elig_label, "transport_mode": transport_mode,
+                     "simulated": simulated, "summary": summary, "verified_at": now},
+        "segments": segments,
+    }
     return {
         "status": "VERIFIED",
         "client_id": client_id,
@@ -779,6 +814,7 @@ def verify_forwardhealth_eligibility(client_id: str, db: sqlite3.Connection = De
         "eligibility_status": elig_label,
         "x12_270_preview": x12_270[:240],
         "summary": summary,
+        "transmission": transmission,
         "verified_at": now,
     }
 

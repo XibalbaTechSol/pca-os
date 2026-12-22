@@ -4,7 +4,6 @@ import {
   ClipboardCheck,
   Download,
   ExternalLink,
-  FileCheck2,
   FileSignature,
   FileText,
   Layers,
@@ -22,7 +21,6 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   api,
   type FormValidation,
-  type ForwardHealthDashboard,
   type FormsCatalogItem,
   type SeWiHospital,
 } from "@/lib/api";
@@ -38,7 +36,7 @@ interface CapturedSig {
   signed_at: string;
 }
 
-type ModuleTab = "catalog" | "studio" | "hospitals_packets" | "forwardhealth";
+type ModuleTab = "catalog" | "studio" | "hospitals_packets";
 
 function errorMessage(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
@@ -84,7 +82,7 @@ function groupStudioFields(fields: Record<string, string>) {
 }
 
 export default function FormsModuleView() {
-  const { dashboard, loadDashboard, pushToast } = useAgencyStore();
+  const { dashboard, loadDashboard, pushToast, setActiveView } = useAgencyStore();
   const [activeTab, setActiveTab] = useState<ModuleTab>("catalog");
 
   // Catalog state
@@ -109,9 +107,6 @@ export default function FormsModuleView() {
   // SE WI Hospitals + ForwardHealth state
   const [hospitals, setHospitals] = useState<SeWiHospital[]>([]);
   const [hospitalsError, setHospitalsError] = useState<string | null>(null);
-  const [fhData, setFhData] = useState<ForwardHealthDashboard | null>(null);
-  const [fhError, setFhError] = useState<string | null>(null);
-  const [verifyingClientId, setVerifyingClientId] = useState<string | null>(null);
 
   // Interactive Autofill & E-Sign Studio state
   const clients = dashboard?.new_clients ?? [];
@@ -170,20 +165,10 @@ export default function FormsModuleView() {
     }
   };
 
-  const fetchForwardHealth = async () => {
-    setFhError(null);
-    try {
-      setFhData(await api.forwardHealthDashboard());
-    } catch (err) {
-      setFhData(null);
-      setFhError(errorMessage(err));
-    }
-  };
 
   useEffect(() => {
     void fetchCatalog();
     void fetchHospitals();
-    void fetchForwardHealth();
   }, []);
 
   useEffect(() => {
@@ -333,8 +318,7 @@ export default function FormsModuleView() {
         failures.length ? "info" : "success",
       );
       void loadDashboard();
-      void fetchForwardHealth();
-    } catch (err) {
+      } catch (err) {
       pushToast(`Vault sign failed: ${errorMessage(err)}`, "error");
     }
   };
@@ -398,26 +382,13 @@ export default function FormsModuleView() {
         "success",
       );
       void loadDashboard();
-      void fetchForwardHealth();
-    } catch (err) {
+      } catch (err) {
       pushToast(`Batch generate failed: ${errorMessage(err)}`, "error");
     } finally {
       setBatchGenerating(false);
     }
   };
 
-  const verifyEligibility = async (cid: string) => {
-    setVerifyingClientId(cid);
-    try {
-      const data = await api.verifyForwardHealthEligibility(cid);
-      pushToast(`270/271 Verified for ${data.client_name}: ${data.eligibility_status}`, "success");
-      await fetchForwardHealth();
-    } catch (err) {
-      pushToast(`Eligibility check failed: ${errorMessage(err)}`, "error");
-    } finally {
-      setVerifyingClientId(null);
-    }
-  };
 
   // Canvas draw helpers
   const startDraw = (e: React.MouseEvent<HTMLCanvasElement>) => {
@@ -527,12 +498,19 @@ export default function FormsModuleView() {
             type="button"
             onClick={() => {
               void fetchCatalog();
-              void fetchForwardHealth();
-            }}
+                      }}
             className="inline-flex items-center gap-1.5 rounded-xl border border-[#3e4850] bg-[#1d2024] px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-[#bec8d2] transition-colors hover:bg-[#272a2f] hover:text-[#e1e2e8]"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             Refresh
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveView("forwardhealth-eligibility")}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#3e4850] bg-[#1d2024] px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-[#bec8d2] transition-colors hover:bg-[#272a2f] hover:text-[#e1e2e8]"
+          >
+            <ShieldCheck className="h-3.5 w-3.5" />
+            Eligibility &amp; Submitted PAs module
           </button>
           <button
             type="button"
@@ -582,7 +560,6 @@ export default function FormsModuleView() {
           { id: "catalog" as ModuleTab, label: `All ForwardHealth Forms (${catalog.length})`, icon: FileText },
           { id: "studio" as ModuleTab, label: "Autofill & Multi-Party E-Sign Studio", icon: FileSignature },
           { id: "hospitals_packets" as ModuleTab, label: `SE WI Hospital ROIs (${hospitals.length}) & PA Packets`, icon: Building2 },
-          { id: "forwardhealth" as ModuleTab, label: "ForwardHealth 270/271 Eligibility & Submitted PAs", icon: ShieldCheck },
         ].map((t) => {
           const Icon = t.icon;
           const active = activeTab === t.id;
@@ -1428,219 +1405,6 @@ export default function FormsModuleView() {
         </div>
       )}
 
-      {/* TAB 4: FORWARDHEALTH CLIENT ELIGIBILITY (270/271) & SUBMITTED PRIOR AUTHS */}
-      {activeTab === "forwardhealth" && (
-        <div className="space-y-5">
-          {/* Transport Status Banner */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#3e4850] bg-[#191c20] p-4 text-xs">
-            <div>
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 text-[#7bd0ff]" />
-                <strong className="text-[#e1e2e8]">
-                  {fhData?.transport.service ?? "ForwardHealth EDI transport"}
-                </strong>
-              </div>
-              <p className="mt-1 font-mono text-[11px] text-[#bec8d2]">
-                {fhData
-                  ? `270/271 Endpoint: ${fhData.transport.eligibility_endpoint} · Payer ID: ${fhData.transport.payer_id}`
-                  : "270/271 endpoint and payer ID are unavailable until the ForwardHealth dashboard loads."}
-              </p>
-            </div>
-            <span
-              className={`rounded-xl px-3 py-1 font-mono text-[11px] font-semibold ${
-                !fhData
-                  ? "bg-[#272a2f] text-[#bec8d2]"
-                  : fhData.transport.configured
-                    ? "bg-[#4fdbc8]/10 text-[#4fdbc8]"
-                    : "bg-[#e3c27e]/10 text-[#e3c27e]"
-              }`}
-            >
-              {!fhData
-                ? "TRANSPORT STATUS UNAVAILABLE"
-                : fhData.transport.configured
-                  ? "LIVE CLAIM.MD KEY ACTIVE"
-                  : "X12 270 SANDBOX FALLBACK (SET CLAIM_MD_ACCOUNT_KEY FOR LIVE)"}
-            </span>
-          </div>
-
-          {fhError && (
-            <div className="flex flex-wrap items-center justify-between gap-2 border border-[#e3c27e]/40 bg-[#e3c27e]/5 px-4 py-3 text-xs">
-              <div className="min-w-0">
-                <p className="font-semibold text-[#e3c27e]">ForwardHealth dashboard unavailable</p>
-                <p className="mt-0.5 break-words font-mono text-[11px] text-[#bec8d2]">{fhError}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => void fetchForwardHealth()}
-                className="rounded-xl border border-[#3e4850] bg-[#1d2024] px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-[#bec8d2] hover:bg-[#272a2f] hover:text-[#e1e2e8]"
-              >
-                Retry
-              </button>
-            </div>
-          )}
-
-          {/* Table 1: ForwardHealth Client Eligibility (270/271) */}
-          <div className="rounded-xl border border-[#3e4850] bg-[#191c20] p-5">
-            <h2 className="mb-3 font-headline text-sm font-semibold tracking-tight text-[#e1e2e8]">
-              ForwardHealth Client Eligibility (X12 270 / 271)
-            </h2>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="border-b border-[#3e4850] bg-[#191c20] font-mono text-[10px] uppercase tracking-wider text-[#88929b]">
-                  <tr>
-                    <th className="py-2.5 pr-3">Client</th>
-                    <th className="py-2.5 pr-3">ForwardHealth MID</th>
-                    <th className="py-2.5 pr-3">Payer / Program</th>
-                    <th className="py-2.5 pr-3">271 Eligibility Status</th>
-                    <th className="py-2.5 pr-3">T1019 Billable</th>
-                    <th className="py-2.5 pr-3">ACA § 6407 F2F</th>
-                    <th className="py-2.5 text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#3e4850]">
-                  {(fhData?.client_eligibility ?? []).length === 0 ? (
-                    <tr>
-                      <td colSpan={7} className="py-6 text-center text-[11px] text-[#88929b]">
-                        {fhData ? "No client eligibility records returned." : "No eligibility data loaded."}
-                      </td>
-                    </tr>
-                  ) : (
-                    (fhData?.client_eligibility ?? []).map((row) => (
-                    <tr key={row.client_id} className="hover:bg-[#272a2f]">
-                      <td className="py-2.5 pr-3 font-semibold text-[#e1e2e8]">{row.client_name}</td>
-                      <td className="py-2.5 pr-3 font-mono text-[#7bd0ff]">{row.medicaid_id}</td>
-                      <td className="py-2.5 pr-3">
-                        <div className="text-[#e1e2e8]">{row.payer_name}</div>
-                        <div className="text-[11px] text-[#bec8d2]">{row.program}</div>
-                      </td>
-                      <td className="py-2.5 pr-3">
-                        <span
-                          className={`inline-flex items-center gap-1 rounded-xl px-2 py-0.5 text-[11px] font-semibold ${
-                            row.is_active
-                              ? "bg-[#4fdbc8]/10 text-[#4fdbc8]"
-                              : "bg-[#e3c27e]/10 text-[#e3c27e]"
-                          }`}
-                        >
-                          {row.eligibility_status}
-                        </span>
-                      </td>
-                      <td className="py-2.5 pr-3">
-                        {row.t1019_covered ? (
-                          <span className="text-[#4fdbc8] font-semibold">Yes (T1019)</span>
-                        ) : (
-                          <span className="text-[#e3c27e]">Pending</span>
-                        )}
-                      </td>
-                      <td className="py-2.5 pr-3 text-[#bec8d2]">{row.f2f_status}</td>
-                      <td className="py-2.5 text-right">
-                        <button
-                          type="button"
-                          disabled={verifyingClientId === row.client_id}
-                          onClick={() => void verifyEligibility(row.client_id)}
-                          className="rounded-xl bg-[#7bd0ff] px-3 py-1 font-semibold text-[#00354a] hover:bg-[#a7e0ff] disabled:opacity-50"
-                        >
-                          {verifyingClientId === row.client_id ? "Checking..." : "Verify 270/271"}
-                        </button>
-                      </td>
-                    </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          {/* Table 2: Submitted ForwardHealth Prior Authorizations */}
-          <div className="rounded-xl border border-[#3e4850] bg-[#191c20] p-5">
-            <h2 className="mb-3 font-headline text-sm font-semibold tracking-tight text-[#e1e2e8]">
-              Submitted ForwardHealth Prior Authorizations (PA/RF F-11018 · CMS-485 · PCST)
-            </h2>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="border-b border-[#3e4850] bg-[#191c20] font-mono text-[10px] uppercase tracking-wider text-[#88929b]">
-                  <tr>
-                    <th className="py-2.5 pr-3">PA Number</th>
-                    <th className="py-2.5 pr-3">Client / MID</th>
-                    <th className="py-2.5 pr-3">Payer / Process</th>
-                    <th className="py-2.5 pr-3">Authorized T1019</th>
-                    <th className="py-2.5 pr-3">Attached Forms</th>
-                    <th className="py-2.5 pr-3">Status</th>
-                    <th className="py-2.5 text-right">Official PDFs</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#3e4850]">
-                  {(fhData?.submitted_prior_auths ?? []).length === 0 ? (
-                    <tr>
-                      <td colSpan={7} className="py-6 text-center text-[11px] text-[#88929b]">
-                        {fhData ? "No submitted prior authorizations returned." : "No prior authorization data loaded."}
-                      </td>
-                    </tr>
-                  ) : (
-                    (fhData?.submitted_prior_auths ?? []).map((pa) => (
-                    <tr key={pa.pa_number} className="hover:bg-[#272a2f]">
-                      <td className="py-2.5 pr-3 font-mono font-bold text-[#7bd0ff]">{pa.pa_number}</td>
-                      <td className="py-2.5 pr-3">
-                        <div className="font-semibold text-[#e1e2e8]">{pa.client_name}</div>
-                        <div className="font-mono text-[11px] text-[#bec8d2]">{pa.medicaid_id}</div>
-                      </td>
-                      <td className="py-2.5 pr-3">
-                        <div className="text-[#e1e2e8]">{pa.payer_name}</div>
-                        <div className="text-[11px] text-[#bec8d2]">Process {pa.process_type}</div>
-                      </td>
-                      <td className="py-2.5 pr-3 font-semibold text-[#4fdbc8]">
-                        {pa.weekly_hours.toFixed(1)} hrs/wk ({pa.weekly_units} units)
-                      </td>
-                      <td className="py-2.5 pr-3">
-                        <div className="flex flex-wrap gap-1">
-                          {pa.attached_forms.length === 0 ? (
-                            <span className="font-mono text-[10px] text-[#88929b]">None attached</span>
-                          ) : (
-                            pa.attached_forms.map((fn) => (
-                              <span
-                                key={fn}
-                                className="rounded-xl bg-[#272a2f] px-1.5 py-0.5 font-mono text-[10px] text-[#bec8d2]"
-                              >
-                                {fn}
-                              </span>
-                            ))
-                          )}
-                        </div>
-                      </td>
-                      <td className="py-2.5 pr-3">
-                        <span
-                          className={`inline-flex items-center gap-1 rounded-xl px-2 py-0.5 text-[11px] font-semibold ${
-                            pa.status === "APPROVED"
-                              ? "bg-[#4fdbc8]/10 text-[#4fdbc8]"
-                              : pa.status === "SUBMITTED"
-                              ? "bg-[#7bd0ff]/10 text-[#7bd0ff]"
-                              : "bg-[#e3c27e]/10 text-[#e3c27e]"
-                          }`}
-                        >
-                          <FileCheck2 className="h-3 w-3" />
-                          {pa.status}
-                        </span>
-                      </td>
-                      <td className="py-2.5 text-right">
-                        <div className="inline-flex gap-1.5">
-                          <span className="flex flex-col items-center gap-1">
-                            <PdfThumbnail src={pa.parf_pdf_url} title={`PA/RF — ${pa.client_name ?? pa.id}`} className="h-16 w-[52px]" />
-                            <span className="text-[10px] text-[#bec8d2]">PA/RF</span>
-                          </span>
-                          <span className="flex flex-col items-center gap-1">
-                            <PdfThumbnail src={pa.cms485_pdf_url} title={`CMS-485 — ${pa.client_name ?? pa.id}`} className="h-16 w-[52px]" />
-                            <span className="text-[10px] text-[#bec8d2]">485</span>
-                          </span>
-                        </div>
-                      </td>
-                    </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
