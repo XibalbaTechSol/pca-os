@@ -496,7 +496,7 @@ export default function App() {
         {/* Main Clinical Workspace Area */}
         <main
           className={
-            (activeView === "chat" || activeView === "email" || activeView === "fax" || activeView === "files")
+            (activeView === "chat" || activeView === "email" || activeView === "fax" || activeView === "files" || activeView === "forms")
               ? "relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-[#0b0e12]"
               : "relative min-w-0 flex-1 overflow-y-auto bg-[#0b1117] pb-24"
           }
@@ -559,7 +559,11 @@ export default function App() {
               <FileBrowserView />
             </div>
           )}
-          {activeView === "forms" && <FormsModuleView />}
+          {activeView === "forms" && (
+            <div className="flex min-h-0 flex-1 flex-col">
+              <FormsModuleView />
+            </div>
+          )}
           {activeView === "esign" && (
             <ESignCenterView actionHandlers={actionHandlers} />
           )}

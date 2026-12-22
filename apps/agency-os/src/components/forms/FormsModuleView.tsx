@@ -8,6 +8,8 @@ import {
   FileSignature,
   FileText,
   Layers,
+  LayoutGrid,
+  List,
   Lock,
   PenTool,
   RefreshCw,
@@ -40,6 +42,45 @@ function errorMessage(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
 }
 
+
+type CatalogView = "cards" | "list";
+
+const FIELD_ACRONYMS: Record<string, string> = {
+  medicaid: "Medicaid", npi: "NPI", dob: "DOB", id: "ID", pa: "PA",
+  pcst: "PCST", roi: "ROI", hipaa: "HIPAA", cms: "CMS", ehr: "EHR",
+  rn: "RN", md: "MD", wi: "WI", dhs: "DHS", icd: "ICD", hcpcs: "HCPCS",
+  mid: "MID", mrn: "MRN", ssn: "SSN", fax: "Fax", no: "No.",
+};
+
+/** "1_patient_medicaid_no" -> "Patient Medicaid No." (raw key kept as tooltip). */
+function humanizeFieldLabel(key: string): string {
+  const cleaned = key.replace(/^\d+[_\-.]?/, "").replace(/[_\-]+/g, " ").trim();
+  if (!cleaned) return key;
+  return cleaned
+    .split(" ")
+    .map((w) => FIELD_ACRONYMS[w.toLowerCase()] ?? (w.charAt(0).toUpperCase() + w.slice(1)))
+    .join(" ");
+}
+
+const FIELD_GROUPS: Array<{ title: string; test: RegExp }> = [
+  { title: "Client & coverage", test: /patient|client|member|medicaid|dob|birth|address|phone|guardian/i },
+  { title: "Certification period", test: /cert|start_of_care|period|admission|discharge/i },
+  { title: "Provider & agency", test: /provider|agency|facility|supplier/i },
+  { title: "Physician", test: /physician|doctor|npi|ordering/i },
+  { title: "Orders & clinical", test: /diagnos|icd|order|service|frequency|duration|prognos|medication|functional|mental|nutrition|allergy|equipment|supplies|safety|visit/i },
+  { title: "Signatures", test: /sign|signature/i },
+];
+
+function groupStudioFields(fields: Record<string, string>) {
+  const groups = new Map<string, Array<[string, string]>>();
+  for (const entry of Object.entries(fields)) {
+    const title = FIELD_GROUPS.find((g) => g.test.test(entry[0]))?.title ?? "Additional fields";
+    groups.set(title, [...(groups.get(title) ?? []), entry]);
+  }
+  const order = [...FIELD_GROUPS.map((g) => g.title), "Additional fields"];
+  return order.filter((t) => groups.has(t)).map((t) => ({ title: t, entries: groups.get(t)! }));
+}
+
 export default function FormsModuleView() {
   const { dashboard, loadDashboard, pushToast } = useAgencyStore();
   const [activeTab, setActiveTab] = useState<ModuleTab>("catalog");
@@ -51,6 +92,17 @@ export default function FormsModuleView() {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [loadingCatalog, setLoadingCatalog] = useState<boolean>(false);
   const [catalogError, setCatalogError] = useState<string | null>(null);
+  const [catalogView, setCatalogView] = useState<CatalogView>(() => {
+    try {
+      return window.localStorage.getItem("pca-forms-catalog-view") === "list" ? "list" : "cards";
+    } catch {
+      return "cards";
+    }
+  });
+  const chooseCatalogView = (view: CatalogView) => {
+    setCatalogView(view);
+    try { window.localStorage.setItem("pca-forms-catalog-view", view); } catch { /* private mode */ }
+  };
 
   // SE WI Hospitals + ForwardHealth state
   const [hospitals, setHospitals] = useState<SeWiHospital[]>([]);
@@ -448,7 +500,7 @@ export default function FormsModuleView() {
   };
 
   return (
-    <div className="mx-auto max-w-[1480px] space-y-5 p-5 lg:p-6">
+    <div className="mx-auto h-full min-h-0 w-full max-w-[1480px] space-y-5 overflow-y-auto p-5 pb-24 lg:p-6 lg:pb-24">
       {/* Sub-header strip */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#3e4850] pb-3">
         <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.06em] text-[#7bd0ff]">
@@ -475,7 +527,7 @@ export default function FormsModuleView() {
               void fetchCatalog();
               void fetchForwardHealth();
             }}
-            className="inline-flex items-center gap-1.5 rounded-none border border-[#3e4850] bg-[#1d2024] px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-[#bec8d2] transition-colors hover:bg-[#272a2f] hover:text-[#e1e2e8]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#3e4850] bg-[#1d2024] px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-[#bec8d2] transition-colors hover:bg-[#272a2f] hover:text-[#e1e2e8]"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             Refresh
@@ -483,7 +535,7 @@ export default function FormsModuleView() {
           <button
             type="button"
             onClick={() => void openInStudio("PFMS-IRIS-PHW")}
-            className="inline-flex items-center gap-1.5 rounded-none border border-[#4fdbc8] bg-[#4fdbc8]/10 px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-[#4fdbc8] transition-colors hover:bg-[#4fdbc8]/20"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#4fdbc8] bg-[#4fdbc8]/10 px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-[#4fdbc8] transition-colors hover:bg-[#4fdbc8]/20"
           >
             <Layers className="h-3.5 w-3.5" />
             Autofill PFMS IRIS (33p)
@@ -491,7 +543,7 @@ export default function FormsModuleView() {
           <button
             type="button"
             onClick={() => void openInStudio("CMS-485")}
-            className="inline-flex items-center gap-1.5 rounded-none bg-[#7bd0ff] px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#00354a] transition-colors hover:bg-[#a7e0ff]"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#7bd0ff] px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#00354a] transition-colors hover:bg-[#a7e0ff]"
           >
             <Sparkles className="h-3.5 w-3.5" />
             Open CMS-485 Studio
@@ -553,7 +605,7 @@ export default function FormsModuleView() {
       {/* TAB 1: ALL FORWARDHEALTH FORMS CATALOG */}
       {activeTab === "catalog" && (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-none border border-[#3e4850] bg-[#1d2024] p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#3e4850] bg-[#1d2024] p-3.5">
             <div className="relative flex-1 min-w-[240px]">
               <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#bec8d2]" />
               <input
@@ -561,7 +613,7 @@ export default function FormsModuleView() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search any ForwardHealth form number (F-11018, CMS-485, PFMS-IRIS-PHW, F-82009...) or title..."
-                className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] py-2 pl-9 pr-3 text-xs text-[#e1e2e8] outline-none focus:border-[#7bd0ff]"
+                className="w-full rounded-xl border border-[#3e4850] bg-[#0b0e12] py-2 pl-9 pr-3 text-xs text-[#e1e2e8] outline-none focus:border-[#7bd0ff]"
               />
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -570,7 +622,7 @@ export default function FormsModuleView() {
                   key={cat}
                   type="button"
                   onClick={() => setSelectedCategory(cat)}
-                  className={`rounded-none border px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider transition-colors ${
+                  className={`rounded-xl border px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider transition-colors ${
                     selectedCategory === cat
                       ? "border-[#7bd0ff] bg-[#272a2f] text-[#7bd0ff]"
                       : "border-[#3e4850] bg-[#0b0e12] text-[#bec8d2] hover:bg-[#272a2f] hover:text-[#e1e2e8]"
@@ -580,10 +632,40 @@ export default function FormsModuleView() {
                 </button>
               ))}
             </div>
+            <div className="flex w-full flex-wrap items-center justify-between gap-2 border-t border-[#3e4850] pt-3">
+              <p className="text-xs text-[#88929b]" aria-live="polite">
+                Showing <span className="font-semibold text-[#e1e2e8]">{filteredCatalog.length}</span> of {catalog.length} forms
+                {selectedCategory !== "All" ? <> in <span className="text-[#bec8d2]">{selectedCategory}</span></> : null}
+                {searchQuery.trim() ? <> matching “{searchQuery.trim()}”</> : null}
+              </p>
+              <div className="inline-flex rounded-full border border-[#3e4850] bg-[#0b0e12] p-1" role="group" aria-label="Catalog view">
+                {([
+                  { id: "cards" as CatalogView, label: "Cards", icon: LayoutGrid },
+                  { id: "list" as CatalogView, label: "List", icon: List },
+                ]).map((v) => {
+                  const Icon = v.icon;
+                  const active = catalogView === v.id;
+                  return (
+                    <button
+                      key={v.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => chooseCatalogView(v.id)}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+                        active ? "bg-[#7bd0ff] text-[#00354a]" : "text-[#bec8d2] hover:text-[#e1e2e8]"
+                      }`}
+                    >
+                      <Icon className="h-3.5 w-3.5" />
+                      {v.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
 
           {loadingCatalog ? (
-            <div className="rounded-none bg-[#272a2f] p-8 text-center text-xs text-[#bec8d2]">
+            <div className="rounded-xl bg-[#272a2f] p-8 text-center text-xs text-[#bec8d2]">
               Loading ForwardHealth AcroForm catalog...
             </div>
           ) : catalogError ? (
@@ -593,7 +675,7 @@ export default function FormsModuleView() {
               <button
                 type="button"
                 onClick={() => void fetchCatalog()}
-                className="mt-1 inline-flex items-center gap-1.5 rounded-none border border-[#3e4850] bg-[#1d2024] px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-[#bec8d2] hover:bg-[#272a2f] hover:text-[#e1e2e8]"
+                className="mt-1 inline-flex items-center gap-1.5 rounded-xl border border-[#3e4850] bg-[#1d2024] px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-[#bec8d2] hover:bg-[#272a2f] hover:text-[#e1e2e8]"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
                 Retry catalog
@@ -609,29 +691,68 @@ export default function FormsModuleView() {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+            catalogView === "list" ? (
+            <div className="overflow-hidden rounded-2xl border border-[#3e4850] bg-[#1d2024]">
+              <div className="hidden grid-cols-[150px_minmax(0,1fr)_150px_150px_auto] gap-3 border-b border-[#3e4850] bg-[#191c20] px-4 py-2.5 font-mono text-[10px] uppercase tracking-wider text-[#88929b] lg:grid">
+                <span>Form</span><span>Title</span><span>Category</span><span>Status</span><span className="text-right">Actions</span>
+              </div>
               {filteredCatalog.map((form) => (
                 <div
                   key={form.id}
-                  className="flex flex-col justify-between rounded-none border border-[#3e4850] bg-[#1d2024] p-4 transition-colors hover:border-[#7bd0ff]"
+                  className={`grid grid-cols-1 gap-3 border-b border-[#3e4850]/70 px-4 py-3.5 transition-colors last:border-b-0 hover:bg-[#272a2f]/60 lg:grid-cols-[150px_minmax(0,1fr)_150px_150px_auto] lg:items-center ${
+                    selectedFormId === form.formNumber ? "bg-[#7bd0ff]/5" : ""
+                  }`}
+                >
+                  <div>
+                    <span className="inline-block rounded-lg border border-[#3e4850] bg-[#0b0e12] px-2 py-0.5 font-mono text-xs font-bold text-[#7bd0ff]">{form.formNumber}</span>
+                    <div className="mt-1 text-[11px] text-[#88929b]">Rev. {form.revisionDate}</div>
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="truncate text-sm font-semibold text-[#e1e2e8]" title={form.title}>{form.title}</h3>
+                    {form.description ? <p className="mt-0.5 line-clamp-1 text-[11px] text-[#88929b]">{form.description}</p> : null}
+                  </div>
+                  <span className="w-fit rounded-full bg-[#272a2f] px-2 py-0.5 text-[11px] text-[#bec8d2]">{form.category}</span>
+                  <div className="text-[11px] leading-relaxed text-[#bec8d2]">
+                    <span className={form.isFillable ? "font-semibold text-[#4fdbc8]" : "text-[#88929b]"}>
+                      {form.isFillable ? "Fillable" : "Blank only"}
+                    </span>
+                    <span className="text-[#88929b]"> · {form.pages}p · {form.fieldsCount} fields</span>
+                  </div>
+                  <div className="flex flex-wrap gap-2 lg:justify-end">
+                    <button type="button" onClick={() => void openInStudio(form.formNumber)} className="rounded-full bg-[#7bd0ff] px-3 py-1.5 text-xs font-semibold text-[#00354a] hover:bg-[#a7e0ff]">
+                      Auto-Fill &amp; Sign
+                    </button>
+                    <a href={`/api/forms/template/${encodeURIComponent(form.formNumber)}/pdf`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-full bg-[#272a2f] px-3 py-1.5 text-xs font-medium text-[#e1e2e8] hover:bg-[#32353a]">
+                      <ExternalLink className="h-3 w-3" /> Blank
+                    </a>
+                  </div>
+                </div>
+              ))}
+            </div>
+            ) : (
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+              {filteredCatalog.map((form) => (
+                <div
+                  key={form.id}
+                  className={`flex flex-col justify-between rounded-2xl border bg-[#1d2024] p-4 transition-colors hover:border-[#7bd0ff] ${selectedFormId === form.formNumber ? "border-[#7bd0ff] ring-1 ring-[#7bd0ff]/40" : "border-[#3e4850]"}`}
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-2 py-0.5 font-mono text-xs font-bold text-[#7bd0ff]">
+                      <span className="rounded-xl border border-[#3e4850] bg-[#0b0e12] px-2 py-0.5 font-mono text-xs font-bold text-[#7bd0ff]">
                         {form.formNumber}
                       </span>
                       <div className="flex items-center gap-1.5 text-[10px]">
-                        <span className="rounded-none bg-[#272a2f] px-1.5 py-0.5 text-[#bec8d2]">
+                        <span className="rounded-xl bg-[#272a2f] px-1.5 py-0.5 text-[#bec8d2]">
                           {form.pages}p
                         </span>
                         <span
-                          className={`rounded-none px-1.5 py-0.5 font-semibold ${
+                          className={`rounded-xl px-1.5 py-0.5 font-semibold ${
                             form.isFillable
                               ? "bg-[#4fdbc8]/10 text-[#4fdbc8]"
                               : "bg-[#272a2f] text-[#bec8d2]"
                           }`}
                         >
-                          {form.fieldsCount} fields
+                          {form.isFillable ? "Fillable" : "Blank only"} · {form.fieldsCount} fields
                         </span>
                       </div>
                     </div>
@@ -642,7 +763,7 @@ export default function FormsModuleView() {
                       {form.description}
                     </p>
                     <div className="mt-2 flex flex-wrap gap-1.5 text-[10px] text-[#88929b]">
-                      <span className="rounded-none bg-[#272a2f] px-1.5 py-0.5 text-[#bec8d2]">
+                      <span className="rounded-xl bg-[#272a2f] px-1.5 py-0.5 text-[#bec8d2]">
                         {form.category}
                       </span>
                       <span>Rev. {form.revisionDate}</span>
@@ -652,7 +773,7 @@ export default function FormsModuleView() {
                     <button
                       type="button"
                       onClick={() => void openInStudio(form.formNumber)}
-                      className="flex-1 rounded-none bg-[#7bd0ff] px-2.5 py-1.5 text-xs font-semibold text-[#00354a] hover:bg-[#a7e0ff]"
+                      className="flex-1 rounded-xl bg-[#7bd0ff] px-2.5 py-1.5 text-xs font-semibold text-[#00354a] hover:bg-[#a7e0ff]"
                     >
                       Auto-Fill &amp; Sign
                     </button>
@@ -660,7 +781,7 @@ export default function FormsModuleView() {
                       href={`/api/forms/template/${encodeURIComponent(form.formNumber)}/pdf`}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 rounded-none bg-[#272a2f] px-2.5 py-1.5 text-xs font-medium text-[#e1e2e8] hover:bg-[#32353a]"
+                      className="inline-flex items-center gap-1 rounded-xl bg-[#272a2f] px-2.5 py-1.5 text-xs font-medium text-[#e1e2e8] hover:bg-[#32353a]"
                     >
                       <ExternalLink className="h-3 w-3" />
                       Blank
@@ -669,7 +790,7 @@ export default function FormsModuleView() {
                       href={`/api/forms/render-live?form_id=${encodeURIComponent(form.formNumber)}&client_id=${encodeURIComponent(selectedClientId)}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 rounded-none bg-[#4fdbc8]/10 px-2.5 py-1.5 text-xs font-medium text-[#4fdbc8] hover:bg-[#4fdbc8]/10"
+                      className="inline-flex items-center gap-1 rounded-xl bg-[#4fdbc8]/10 px-2.5 py-1.5 text-xs font-medium text-[#4fdbc8] hover:bg-[#4fdbc8]/10"
                     >
                       <Download className="h-3 w-3" />
                       Filled
@@ -678,6 +799,7 @@ export default function FormsModuleView() {
                 </div>
               ))}
             </div>
+            )
           )}
         </div>
       )}
@@ -686,13 +808,13 @@ export default function FormsModuleView() {
       {activeTab === "studio" && (
         <div className="space-y-4">
           {/* Control Strip */}
-          <div className="flex flex-wrap items-end gap-3 rounded-none border border-[#3e4850] bg-[#1d2024] p-4 text-xs">
+          <div className="flex flex-wrap items-end gap-3 rounded-xl border border-[#3e4850] bg-[#1d2024] p-4 text-xs">
             <div>
               <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#88929b]">Client (EHR)</label>
               <select
                 value={selectedClientId}
                 onChange={(e) => setSelectedClientId(e.target.value)}
-                className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-[#e1e2e8] outline-none focus:border-[#7bd0ff]"
+                className="rounded-xl border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-[#e1e2e8] outline-none focus:border-[#7bd0ff]"
               >
                 {clients.length === 0 ? (
                   <option value="">No clients available</option>
@@ -710,7 +832,7 @@ export default function FormsModuleView() {
               <select
                 value={selectedFormId}
                 onChange={(e) => setSelectedFormId(e.target.value)}
-                className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-[#e1e2e8] outline-none focus:border-[#7bd0ff]"
+                className="w-full rounded-xl border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-[#e1e2e8] outline-none focus:border-[#7bd0ff]"
               >
                 {catalog.length === 0 ? (
                   <option value="">No forms available</option>
@@ -729,7 +851,7 @@ export default function FormsModuleView() {
                 <select
                   value={selectedHospitalId}
                   onChange={(e) => setSelectedHospitalId(e.target.value)}
-                  className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-[#e1e2e8] outline-none focus:border-[#7bd0ff]"
+                  className="rounded-xl border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-[#e1e2e8] outline-none focus:border-[#7bd0ff]"
                 >
                   {hospitals.length === 0 ? (
                     <option value="">No hospitals available</option>
@@ -749,7 +871,7 @@ export default function FormsModuleView() {
                 <select
                   value={selectedWorkerName}
                   onChange={(e) => setSelectedWorkerName(e.target.value)}
-                  className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-[#e1e2e8] outline-none focus:border-[#7bd0ff]"
+                  className="rounded-xl border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-[#e1e2e8] outline-none focus:border-[#7bd0ff]"
                 >
                   {staff.length === 0 ? (
                     <option value="">No staff available</option>
@@ -767,7 +889,7 @@ export default function FormsModuleView() {
               type="button"
               disabled={loadingPreview || !selectedClientId || !selectedFormId}
               onClick={() => void hydrateStudio()}
-              className="inline-flex items-center gap-1.5 rounded-none bg-[#7bd0ff] px-4 py-2 font-semibold text-[#00354a] hover:bg-[#a7e0ff] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#7bd0ff] px-4 py-2 font-semibold text-[#00354a] hover:bg-[#a7e0ff] disabled:opacity-50"
             >
               <Sparkles className="h-3.5 w-3.5" />
               {loadingPreview ? "Hydrating..." : "Auto-Fill from EHR"}
@@ -776,11 +898,11 @@ export default function FormsModuleView() {
 
           {/* CMS-485 Validation Banner */}
           {validation && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-none border border-[#4fdbc8]/40 bg-[#4fdbc8]/10 px-4 py-2.5 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#4fdbc8]/40 bg-[#4fdbc8]/10 px-4 py-2.5 text-xs">
               <div className="flex items-center gap-2 text-[#4fdbc8]">
                 <CheckCircle2 className="h-4 w-4" />
                 <span>
-                  CMS-485 Clinical Completeness: <strong>{validation.completeness_pct}%</strong> ·{" "}
+                  {selectedFormId} completeness: <strong>{validation.completeness_pct}%</strong> ·{" "}
                   Cert Window: <strong>{validation.cert_period_days != null ? `${validation.cert_period_days} days` : "n/a"}</strong> ·{" "}
                   Physician NPI: <strong>{validation.physician_npi_valid ? "Valid 10-Digit" : "Invalid"}</strong>
                 </span>
@@ -794,16 +916,24 @@ export default function FormsModuleView() {
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
             {/* Left: Editable AcroForm Fields + Multi-Party E-Sign */}
             <div className="space-y-4 lg:col-span-2">
-              <div className="rounded-none border border-[#3e4850] bg-[#191c20] p-4">
+              <div className="rounded-xl border border-[#3e4850] bg-[#191c20] p-4">
                 <div className="mb-3 flex items-center justify-between">
-                  <h2 className="font-headline text-sm font-semibold tracking-tight text-[#e1e2e8]">
-                    Editable AcroForm Fields ({Object.keys(studioFields).length} mapped)
-                  </h2>
+                  <div>
+                    <h2 className="font-headline text-sm font-semibold tracking-tight text-[#e1e2e8]">
+                      Form fields
+                    </h2>
+                    <p className="mt-0.5 text-[11px] text-[#88929b]">
+                      {Object.values(studioFields).filter((v) => v.trim()).length} of {Object.keys(studioFields).length} filled
+                      {Object.keys(studioFields).length > 0
+                        ? ` · ${Object.values(studioFields).filter((v) => !v.trim()).length} still blank`
+                        : ""}
+                    </p>
+                  </div>
                   <button
                     type="button"
                     onClick={() => void renderLivePdf(false)}
                     disabled={renderingPdf}
-                    className="rounded-none bg-[#272a2f] px-3 py-1 text-xs font-medium text-[#7bd0ff] hover:bg-[#32353a]"
+                    className="rounded-xl bg-[#272a2f] px-3 py-1 text-xs font-medium text-[#7bd0ff] hover:bg-[#32353a]"
                   >
                     {renderingPdf ? "Rendering..." : "Refresh Live PDF"}
                   </button>
@@ -813,33 +943,64 @@ export default function FormsModuleView() {
                     Click <strong>Auto-Fill from EHR</strong> above to populate all fillable PDF fields for {selectedFormId}.
                   </p>
                 ) : (
-                  <div className="max-h-[380px] space-y-2.5 overflow-y-auto pr-1 text-xs">
-                    {Object.entries(studioFields).map(([k, v]) => (
-                      <div key={k}>
-                        <label className="mb-0.5 block font-mono text-[11px] text-[#bec8d2]">{k}</label>
-                        {v.length > 75 || v.includes("\n") ? (
-                          <textarea
-                            rows={2}
-                            value={v}
-                            onChange={(e) => setStudioFields((prev) => ({ ...prev, [k]: e.target.value }))}
-                            className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-2.5 py-1.5 font-mono text-[11px] text-[#e1e2e8] outline-none focus:border-[#7bd0ff]"
-                          />
-                        ) : (
-                          <input
-                            type="text"
-                            value={v}
-                            onChange={(e) => setStudioFields((prev) => ({ ...prev, [k]: e.target.value }))}
-                            className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-2.5 py-1.5 font-mono text-[11px] text-[#e1e2e8] outline-none focus:border-[#7bd0ff]"
-                          />
-                        )}
-                      </div>
+                  <div className="max-h-[520px] space-y-5 overflow-y-auto pr-1 text-xs">
+                    <div
+                      className="h-1.5 overflow-hidden rounded-full bg-[#272a2f]"
+                      role="progressbar"
+                      aria-label="Fields filled"
+                      aria-valuemin={0}
+                      aria-valuemax={Object.keys(studioFields).length}
+                      aria-valuenow={Object.values(studioFields).filter((v) => v.trim()).length}
+                    >
+                      <div
+                        className="h-full rounded-full bg-[#4fdbc8] transition-all"
+                        style={{
+                          width: `${Object.keys(studioFields).length ? (Object.values(studioFields).filter((v) => v.trim()).length / Object.keys(studioFields).length) * 100 : 0}%`,
+                        }}
+                      />
+                    </div>
+                    {groupStudioFields(studioFields).map((group) => (
+                      <fieldset key={group.title} className="space-y-2.5">
+                        <legend className="mb-1 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[#7bd0ff]">
+                          {group.title}
+                        </legend>
+                        {group.entries.map(([k, v]) => (
+                          <div key={k}>
+                            <label
+                              htmlFor={`studio-field-${k}`}
+                              title={k}
+                              className="mb-1 flex items-baseline justify-between gap-2 text-xs font-medium text-[#bec8d2]"
+                            >
+                              <span>{humanizeFieldLabel(k)}</span>
+                              {!v.trim() ? <span className="shrink-0 text-[10px] font-normal text-[#e3c27e]">blank</span> : null}
+                            </label>
+                            {v.length > 75 || v.includes("\n") ? (
+                              <textarea
+                                id={`studio-field-${k}`}
+                                rows={2}
+                                value={v}
+                                onChange={(e) => setStudioFields((prev) => ({ ...prev, [k]: e.target.value }))}
+                                className="w-full rounded-xl border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-sm leading-relaxed text-[#e1e2e8] outline-none focus:border-[#7bd0ff] focus:ring-2 focus:ring-[#7bd0ff]/25"
+                              />
+                            ) : (
+                              <input
+                                id={`studio-field-${k}`}
+                                type="text"
+                                value={v}
+                                onChange={(e) => setStudioFields((prev) => ({ ...prev, [k]: e.target.value }))}
+                                className="w-full rounded-xl border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-sm text-[#e1e2e8] outline-none focus:border-[#7bd0ff] focus:ring-2 focus:ring-[#7bd0ff]/25"
+                              />
+                            )}
+                          </div>
+                        ))}
+                      </fieldset>
                     ))}
                   </div>
                 )}
               </div>
 
               {/* Multi-Party E-Signature Station */}
-              <div className="rounded-none border border-[#3e4850] bg-[#191c20] p-4 text-xs">
+              <div className="rounded-xl border border-[#3e4850] bg-[#191c20] p-4 text-xs">
                 <div className="mb-3 flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <PenTool className="h-4 w-4 text-[#7bd0ff]" />
@@ -847,7 +1008,7 @@ export default function FormsModuleView() {
                       Multi-Party Cryptographic Signature Pad
                     </h3>
                   </div>
-                  <span className="rounded-none bg-[#4fdbc8]/10 px-2 py-0.5 text-[10px] font-semibold text-[#4fdbc8]">
+                  <span className="rounded-xl bg-[#4fdbc8]/10 px-2 py-0.5 text-[10px] font-semibold text-[#4fdbc8]">
                     {capturedSigs.length} Signature(s) Locked
                   </span>
                 </div>
@@ -873,7 +1034,7 @@ export default function FormsModuleView() {
                         setSignerId("");
                       }
                     }}
-                    className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-2.5 py-1.5 text-[#e1e2e8]"
+                    className="rounded-xl border border-[#3e4850] bg-[#0b0e12] px-2.5 py-1.5 text-[#e1e2e8]"
                   >
                     <option value="supervising_rn">Supervising RN (Box 18)</option>
                     <option value="attending_physician">Attending Physician (Box 19)</option>
@@ -885,18 +1046,18 @@ export default function FormsModuleView() {
                     value={signerName}
                     onChange={(e) => setSignerName(e.target.value)}
                     placeholder="Signer Name"
-                    className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-2.5 py-1.5 text-[#e1e2e8]"
+                    className="rounded-xl border border-[#3e4850] bg-[#0b0e12] px-2.5 py-1.5 text-[#e1e2e8]"
                   />
                   <input
                     type="text"
                     value={signerId}
                     onChange={(e) => setSignerId(e.target.value)}
                     placeholder="NPI / License"
-                    className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-2.5 py-1.5 font-mono text-[#e1e2e8]"
+                    className="rounded-xl border border-[#3e4850] bg-[#0b0e12] px-2.5 py-1.5 font-mono text-[#e1e2e8]"
                   />
                 </div>
 
-                <div className="mt-2.5 rounded-none border border-dashed border-[#3e4850] bg-[#e1e2e8] p-1.5">
+                <div className="mt-2.5 rounded-xl border border-dashed border-[#3e4850] bg-[#e1e2e8] p-1.5">
                   <canvas
                     ref={canvasRef}
                     width={520}
@@ -914,14 +1075,14 @@ export default function FormsModuleView() {
                     type="button"
                     onClick={adoptTypedSig}
                     disabled={!signerName.trim()}
-                    className="rounded-none bg-[#272a2f] px-3 py-1.5 font-medium text-[#e1e2e8] hover:bg-[#32353a] disabled:opacity-40"
+                    className="rounded-xl bg-[#272a2f] px-3 py-1.5 font-medium text-[#e1e2e8] hover:bg-[#32353a] disabled:opacity-40"
                   >
                     Adopt /s/ Signature
                   </button>
                   <button
                     type="button"
                     onClick={clearCanvas}
-                    className="rounded-none bg-[#272a2f] px-3 py-1.5 font-medium text-[#bec8d2] hover:bg-[#32353a]"
+                    className="rounded-xl bg-[#272a2f] px-3 py-1.5 font-medium text-[#bec8d2] hover:bg-[#32353a]"
                   >
                     Clear
                   </button>
@@ -929,14 +1090,14 @@ export default function FormsModuleView() {
                     type="button"
                     disabled={!hasDrawn || !signerName.trim()}
                     onClick={addSignatureToChain}
-                    className="rounded-none bg-[#4fdbc8] px-3 py-1.5 font-semibold text-[#00354a] hover:bg-[#8be9dc] disabled:opacity-40"
+                    className="rounded-xl bg-[#4fdbc8] px-3 py-1.5 font-semibold text-[#00354a] hover:bg-[#8be9dc] disabled:opacity-40"
                   >
                     + Add Signature to Chain
                   </button>
                 </div>
 
                 {capturedSigs.length > 0 && (
-                  <div className="mt-2.5 space-y-1 rounded-none bg-[#4fdbc8]/10 p-2 font-mono text-[11px] text-[#4fdbc8]">
+                  <div className="mt-2.5 space-y-1 rounded-xl bg-[#4fdbc8]/10 p-2 font-mono text-[11px] text-[#4fdbc8]">
                     {capturedSigs.map((s) => (
                       <div key={s.signer_role}>
                         ✓ /s/ {s.signer_name} ({s.signer_role.toUpperCase()})
@@ -951,7 +1112,7 @@ export default function FormsModuleView() {
                     type="button"
                     disabled={capturedSigs.length === 0 || !selectedFormId || !selectedClientId}
                     onClick={() => void saveAndSignToVault()}
-                    className="inline-flex items-center gap-1.5 rounded-none bg-[#4fdbc8] px-3.5 py-2 font-semibold text-[#00354a] hover:bg-[#8be9dc] disabled:opacity-40"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#4fdbc8] px-3.5 py-2 font-semibold text-[#00354a] hover:bg-[#8be9dc] disabled:opacity-40"
                   >
                     <Lock className="h-3.5 w-3.5" />
                     Sign, Seal &amp; Archive to Vault
@@ -960,7 +1121,7 @@ export default function FormsModuleView() {
                     type="button"
                     disabled={!signerName.trim() || !selectedFormId || !selectedClientId}
                     onClick={() => void dispatchMagicLink()}
-                    className="inline-flex items-center gap-1.5 rounded-none bg-[#7bd0ff]/10 px-3.5 py-2 font-semibold text-[#7bd0ff] ring-1 ring-[#7bd0ff]/40 hover:bg-[#7bd0ff]/10 disabled:opacity-40"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#7bd0ff]/10 px-3.5 py-2 font-semibold text-[#7bd0ff] ring-1 ring-[#7bd0ff]/40 hover:bg-[#7bd0ff]/10 disabled:opacity-40"
                   >
                     <Send className="h-3.5 w-3.5" />
                     Send Magic-Link E-Sign
@@ -969,7 +1130,7 @@ export default function FormsModuleView() {
                     type="button"
                     disabled={!selectedFormId || !selectedClientId}
                     onClick={() => void renderLivePdf(true)}
-                    className="inline-flex items-center gap-1.5 rounded-none bg-[#7bd0ff] px-3.5 py-2 font-semibold text-[#00354a] hover:bg-[#a7e0ff] disabled:opacity-40"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#7bd0ff] px-3.5 py-2 font-semibold text-[#00354a] hover:bg-[#a7e0ff] disabled:opacity-40"
                   >
                     <Download className="h-3.5 w-3.5" />
                     Download Filled PDF
@@ -977,7 +1138,7 @@ export default function FormsModuleView() {
                 </div>
 
                 {magicLinkUrl && (
-                  <div className="mt-2 rounded-none bg-[#7bd0ff]/10 p-2 font-mono text-[11px] text-[#7bd0ff] break-all">
+                  <div className="mt-2 rounded-xl bg-[#7bd0ff]/10 p-2 font-mono text-[11px] text-[#7bd0ff] break-all">
                     Magic-Link E-Sign URL: {magicLinkUrl}
                   </div>
                 )}
@@ -985,7 +1146,7 @@ export default function FormsModuleView() {
             </div>
 
             {/* Right: Live Embedded PDF Preview */}
-            <div className="flex flex-col rounded-none border border-[#3e4850] bg-[#1d2024] p-4 lg:col-span-3">
+            <div className="flex flex-col rounded-xl border border-[#3e4850] bg-[#1d2024] p-4 lg:col-span-3">
               <div className="mb-2 flex items-center justify-between text-xs">
                 <span className="font-semibold text-[#e1e2e8]">
                   Live Filled PDF Preview ({selectedFormId})
@@ -1003,7 +1164,7 @@ export default function FormsModuleView() {
                     pdfBlobUrl ??
                     `/api/forms/render-live?form_id=${encodeURIComponent(selectedFormId)}&client_id=${encodeURIComponent(selectedClientId)}${selectedFormId === "F-82009" ? `&hospital_id=${encodeURIComponent(selectedHospitalId)}` : ""}`
                   }
-                  className="min-h-[680px] w-full flex-1 rounded-none border border-[#3e4850] bg-[#e1e2e8]"
+                  className="min-h-[680px] w-full flex-1 rounded-xl border border-[#3e4850] bg-[#e1e2e8]"
                 />
               ) : (
                 <div className="flex min-h-[680px] flex-1 items-center justify-center border border-dashed border-[#3e4850] text-center text-[11px] text-[#88929b]">
@@ -1020,7 +1181,7 @@ export default function FormsModuleView() {
         <div className="space-y-5">
           {/* Batch Generators */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="rounded-none border border-[#3e4850] bg-[#191c20] p-5">
+            <div className="rounded-xl border border-[#3e4850] bg-[#191c20] p-5">
               <div className="flex items-center gap-2 text-[#7bd0ff]">
                 <ClipboardCheck className="h-5 w-5" />
                 <h2 className="font-headline text-sm font-semibold tracking-tight text-[#e1e2e8]">
@@ -1034,7 +1195,7 @@ export default function FormsModuleView() {
                 <select
                   value={selectedClientId}
                   onChange={(e) => setSelectedClientId(e.target.value)}
-                  className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-xs text-[#e1e2e8]"
+                  className="rounded-xl border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-xs text-[#e1e2e8]"
                 >
                   {clients.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -1046,14 +1207,14 @@ export default function FormsModuleView() {
                   type="button"
                   disabled={batchGenerating}
                   onClick={() => void runBatchBundle("prior_auth")}
-                  className="rounded-none bg-[#7bd0ff] px-4 py-2 text-xs font-semibold text-[#00354a] hover:bg-[#a7e0ff] disabled:opacity-50"
+                  className="rounded-xl bg-[#7bd0ff] px-4 py-2 text-xs font-semibold text-[#00354a] hover:bg-[#a7e0ff] disabled:opacity-50"
                 >
                   {batchGenerating ? "Generating..." : "Autofill All 7 PA Forms"}
                 </button>
               </div>
             </div>
 
-            <div className="rounded-none border border-[#4fdbc8]/40 bg-[#191c20] p-5">
+            <div className="rounded-xl border border-[#4fdbc8]/40 bg-[#191c20] p-5">
               <div className="flex items-center gap-2 text-[#4fdbc8]">
                 <Layers className="h-5 w-5" />
                 <h2 className="font-headline text-sm font-semibold tracking-tight text-[#e1e2e8]">
@@ -1068,7 +1229,7 @@ export default function FormsModuleView() {
                 <button
                   type="button"
                   onClick={() => void openInStudio("PFMS-IRIS-PHW")}
-                  className="rounded-none bg-[#4fdbc8] px-4 py-2 text-xs font-semibold text-[#00354a] hover:bg-[#8be9dc]"
+                  className="rounded-xl bg-[#4fdbc8] px-4 py-2 text-xs font-semibold text-[#00354a] hover:bg-[#8be9dc]"
                 >
                   Open Packet in Autofill Studio
                 </button>
@@ -1076,7 +1237,7 @@ export default function FormsModuleView() {
                   href={`/api/forms/render-live?form_id=PFMS-IRIS-PHW&client_id=${encodeURIComponent(selectedClientId)}&worker_name=${encodeURIComponent(selectedWorkerName)}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 rounded-none bg-[#272a2f] px-3.5 py-2 text-xs font-medium text-[#e1e2e8] hover:bg-[#32353a]"
+                  className="inline-flex items-center gap-1 rounded-xl bg-[#272a2f] px-3.5 py-2 text-xs font-medium text-[#e1e2e8] hover:bg-[#32353a]"
                 >
                   <Download className="h-3.5 w-3.5" />
                   Download Filled PDF
@@ -1084,7 +1245,7 @@ export default function FormsModuleView() {
               </div>
             </div>
 
-            <div className="rounded-none border border-[#7bd0ff]/50 bg-[#191c20] p-5">
+            <div className="rounded-xl border border-[#7bd0ff]/50 bg-[#191c20] p-5">
               <div className="flex items-center gap-2 text-[#7bd0ff]">
                 <FileText className="h-5 w-5" />
                 <h2 className="font-headline text-sm font-semibold tracking-tight text-[#e1e2e8]">
@@ -1099,7 +1260,7 @@ export default function FormsModuleView() {
                 <button
                   type="button"
                   onClick={() => void openInStudio("HERITAGE-CLIENT-PACKET")}
-                  className="rounded-none bg-[#7bd0ff] px-4 py-2 text-xs font-semibold text-[#00354a] hover:bg-[#a7e0ff]"
+                  className="rounded-xl bg-[#7bd0ff] px-4 py-2 text-xs font-semibold text-[#00354a] hover:bg-[#a7e0ff]"
                 >
                   Open in Autofill Studio
                 </button>
@@ -1107,7 +1268,7 @@ export default function FormsModuleView() {
                   href={`/api/forms/render-live?form_id=HERITAGE-CLIENT-PACKET&client_id=${encodeURIComponent(selectedClientId)}&hospital_id=${encodeURIComponent(selectedHospitalId)}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 rounded-none bg-[#272a2f] px-3.5 py-2 text-xs font-medium text-[#e1e2e8] hover:bg-[#32353a]"
+                  className="inline-flex items-center gap-1 rounded-xl bg-[#272a2f] px-3.5 py-2 text-xs font-medium text-[#e1e2e8] hover:bg-[#32353a]"
                 >
                   <Download className="h-3.5 w-3.5" />
                   Download EHR-Filled PDF
@@ -1116,14 +1277,14 @@ export default function FormsModuleView() {
                   href="/api/forms/template/HERITAGE-CLIENT-PACKET/pdf"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 rounded-none border border-[#3e4850] px-3 py-2 text-xs font-medium text-[#bec8d2] hover:bg-[#272a2f]"
+                  className="inline-flex items-center gap-1 rounded-xl border border-[#3e4850] px-3 py-2 text-xs font-medium text-[#bec8d2] hover:bg-[#272a2f]"
                 >
                   Blank Fillable PDF
                 </a>
               </div>
             </div>
 
-            <div className="rounded-none border border-[#7bd0ff]/50 bg-[#191c20] p-5">
+            <div className="rounded-xl border border-[#7bd0ff]/50 bg-[#191c20] p-5">
               <div className="flex items-center gap-2 text-[#7bd0ff]">
                 <FileText className="h-5 w-5" />
                 <h2 className="font-headline text-sm font-semibold tracking-tight text-[#e1e2e8]">
@@ -1138,7 +1299,7 @@ export default function FormsModuleView() {
                 <button
                   type="button"
                   onClick={() => void openInStudio("HERITAGE-PCW-PACKET")}
-                  className="rounded-none bg-[#7bd0ff] px-4 py-2 text-xs font-semibold text-[#00354a] hover:bg-[#a7e0ff]"
+                  className="rounded-xl bg-[#7bd0ff] px-4 py-2 text-xs font-semibold text-[#00354a] hover:bg-[#a7e0ff]"
                 >
                   Open in Autofill Studio
                 </button>
@@ -1146,7 +1307,7 @@ export default function FormsModuleView() {
                   href={`/api/forms/render-live?form_id=HERITAGE-PCW-PACKET&client_id=${encodeURIComponent(selectedClientId)}&worker_name=${encodeURIComponent(selectedWorkerName)}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 rounded-none bg-[#272a2f] px-3.5 py-2 text-xs font-medium text-[#e1e2e8] hover:bg-[#32353a]"
+                  className="inline-flex items-center gap-1 rounded-xl bg-[#272a2f] px-3.5 py-2 text-xs font-medium text-[#e1e2e8] hover:bg-[#32353a]"
                 >
                   <Download className="h-3.5 w-3.5" />
                   Download EHR-Filled PDF
@@ -1155,7 +1316,7 @@ export default function FormsModuleView() {
                   href="/api/forms/template/HERITAGE-PCW-PACKET/pdf"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 rounded-none border border-[#3e4850] px-3 py-2 text-xs font-medium text-[#bec8d2] hover:bg-[#272a2f]"
+                  className="inline-flex items-center gap-1 rounded-xl border border-[#3e4850] px-3 py-2 text-xs font-medium text-[#bec8d2] hover:bg-[#272a2f]"
                 >
                   Blank Fillable PDF
                 </a>
@@ -1164,7 +1325,7 @@ export default function FormsModuleView() {
           </div>
 
           {/* Southeastern Wisconsin Hospitals ROI Directory */}
-          <div className="rounded-none border border-[#3e4850] bg-[#191c20] p-5">
+          <div className="rounded-xl border border-[#3e4850] bg-[#191c20] p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="font-headline text-sm font-semibold tracking-tight text-[#e1e2e8]">
@@ -1177,7 +1338,7 @@ export default function FormsModuleView() {
               <select
                 value={selectedClientId}
                 onChange={(e) => setSelectedClientId(e.target.value)}
-                className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-1.5 text-xs text-[#e1e2e8]"
+                className="rounded-xl border border-[#3e4850] bg-[#0b0e12] px-3 py-1.5 text-xs text-[#e1e2e8]"
               >
                 {clients.length === 0 ? (
                   <option value="">No clients available</option>
@@ -1197,7 +1358,7 @@ export default function FormsModuleView() {
                 <button
                   type="button"
                   onClick={() => void fetchHospitals()}
-                  className="mt-2 rounded-none border border-[#3e4850] bg-[#1d2024] px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-[#bec8d2] hover:bg-[#272a2f] hover:text-[#e1e2e8]"
+                  className="mt-2 rounded-xl border border-[#3e4850] bg-[#1d2024] px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-[#bec8d2] hover:bg-[#272a2f] hover:text-[#e1e2e8]"
                 >
                   Retry
                 </button>
@@ -1237,7 +1398,7 @@ export default function FormsModuleView() {
                               type="button"
                               disabled={!selectedClientId}
                               onClick={() => void openInStudio("F-82009", h.id)}
-                              className="rounded-none bg-[#7bd0ff] px-2.5 py-1 font-semibold text-[#00354a] hover:bg-[#a7e0ff] disabled:opacity-40"
+                              className="rounded-xl bg-[#7bd0ff] px-2.5 py-1 font-semibold text-[#00354a] hover:bg-[#a7e0ff] disabled:opacity-40"
                             >
                               Autofill ROI
                             </button>
@@ -1245,7 +1406,7 @@ export default function FormsModuleView() {
                               href={`/api/forms/render-live?form_id=F-82009&client_id=${encodeURIComponent(selectedClientId)}&hospital_id=${encodeURIComponent(h.id)}`}
                               target="_blank"
                               rel="noreferrer"
-                              className="rounded-none bg-[#272a2f] px-2.5 py-1 text-[#e1e2e8] hover:bg-[#32353a]"
+                              className="rounded-xl bg-[#272a2f] px-2.5 py-1 text-[#e1e2e8] hover:bg-[#32353a]"
                             >
                               PDF
                             </a>
@@ -1266,7 +1427,7 @@ export default function FormsModuleView() {
       {activeTab === "forwardhealth" && (
         <div className="space-y-5">
           {/* Transport Status Banner */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-none border border-[#3e4850] bg-[#191c20] p-4 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#3e4850] bg-[#191c20] p-4 text-xs">
             <div>
               <div className="flex items-center gap-2">
                 <ShieldCheck className="h-4 w-4 text-[#7bd0ff]" />
@@ -1281,7 +1442,7 @@ export default function FormsModuleView() {
               </p>
             </div>
             <span
-              className={`rounded-none px-3 py-1 font-mono text-[11px] font-semibold ${
+              className={`rounded-xl px-3 py-1 font-mono text-[11px] font-semibold ${
                 !fhData
                   ? "bg-[#272a2f] text-[#bec8d2]"
                   : fhData.transport.configured
@@ -1306,7 +1467,7 @@ export default function FormsModuleView() {
               <button
                 type="button"
                 onClick={() => void fetchForwardHealth()}
-                className="rounded-none border border-[#3e4850] bg-[#1d2024] px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-[#bec8d2] hover:bg-[#272a2f] hover:text-[#e1e2e8]"
+                className="rounded-xl border border-[#3e4850] bg-[#1d2024] px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-[#bec8d2] hover:bg-[#272a2f] hover:text-[#e1e2e8]"
               >
                 Retry
               </button>
@@ -1314,7 +1475,7 @@ export default function FormsModuleView() {
           )}
 
           {/* Table 1: ForwardHealth Client Eligibility (270/271) */}
-          <div className="rounded-none border border-[#3e4850] bg-[#191c20] p-5">
+          <div className="rounded-xl border border-[#3e4850] bg-[#191c20] p-5">
             <h2 className="mb-3 font-headline text-sm font-semibold tracking-tight text-[#e1e2e8]">
               ForwardHealth Client Eligibility (X12 270 / 271)
             </h2>
@@ -1349,7 +1510,7 @@ export default function FormsModuleView() {
                       </td>
                       <td className="py-2.5 pr-3">
                         <span
-                          className={`inline-flex items-center gap-1 rounded-none px-2 py-0.5 text-[11px] font-semibold ${
+                          className={`inline-flex items-center gap-1 rounded-xl px-2 py-0.5 text-[11px] font-semibold ${
                             row.is_active
                               ? "bg-[#4fdbc8]/10 text-[#4fdbc8]"
                               : "bg-[#e3c27e]/10 text-[#e3c27e]"
@@ -1371,7 +1532,7 @@ export default function FormsModuleView() {
                           type="button"
                           disabled={verifyingClientId === row.client_id}
                           onClick={() => void verifyEligibility(row.client_id)}
-                          className="rounded-none bg-[#7bd0ff] px-3 py-1 font-semibold text-[#00354a] hover:bg-[#a7e0ff] disabled:opacity-50"
+                          className="rounded-xl bg-[#7bd0ff] px-3 py-1 font-semibold text-[#00354a] hover:bg-[#a7e0ff] disabled:opacity-50"
                         >
                           {verifyingClientId === row.client_id ? "Checking..." : "Verify 270/271"}
                         </button>
@@ -1385,7 +1546,7 @@ export default function FormsModuleView() {
           </div>
 
           {/* Table 2: Submitted ForwardHealth Prior Authorizations */}
-          <div className="rounded-none border border-[#3e4850] bg-[#191c20] p-5">
+          <div className="rounded-xl border border-[#3e4850] bg-[#191c20] p-5">
             <h2 className="mb-3 font-headline text-sm font-semibold tracking-tight text-[#e1e2e8]">
               Submitted ForwardHealth Prior Authorizations (PA/RF F-11018 · CMS-485 · PCST)
             </h2>
@@ -1432,7 +1593,7 @@ export default function FormsModuleView() {
                             pa.attached_forms.map((fn) => (
                               <span
                                 key={fn}
-                                className="rounded-none bg-[#272a2f] px-1.5 py-0.5 font-mono text-[10px] text-[#bec8d2]"
+                                className="rounded-xl bg-[#272a2f] px-1.5 py-0.5 font-mono text-[10px] text-[#bec8d2]"
                               >
                                 {fn}
                               </span>
@@ -1442,7 +1603,7 @@ export default function FormsModuleView() {
                       </td>
                       <td className="py-2.5 pr-3">
                         <span
-                          className={`inline-flex items-center gap-1 rounded-none px-2 py-0.5 text-[11px] font-semibold ${
+                          className={`inline-flex items-center gap-1 rounded-xl px-2 py-0.5 text-[11px] font-semibold ${
                             pa.status === "APPROVED"
                               ? "bg-[#4fdbc8]/10 text-[#4fdbc8]"
                               : pa.status === "SUBMITTED"
@@ -1460,7 +1621,7 @@ export default function FormsModuleView() {
                             href={pa.parf_pdf_url}
                             target="_blank"
                             rel="noreferrer"
-                            className="rounded-none bg-[#272a2f] px-2.5 py-1 text-[#e1e2e8] hover:bg-[#32353a]"
+                            className="rounded-xl bg-[#272a2f] px-2.5 py-1 text-[#e1e2e8] hover:bg-[#32353a]"
                           >
                             PA/RF
                           </a>
@@ -1468,7 +1629,7 @@ export default function FormsModuleView() {
                             href={pa.cms485_pdf_url}
                             target="_blank"
                             rel="noreferrer"
-                            className="rounded-none bg-[#272a2f] px-2.5 py-1 text-[#e1e2e8] hover:bg-[#32353a]"
+                            className="rounded-xl bg-[#272a2f] px-2.5 py-1 text-[#e1e2e8] hover:bg-[#32353a]"
                           >
                             485
                           </a>
