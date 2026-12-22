@@ -66,7 +66,7 @@ import GenerativeUIStudioView from "@/components/generative/GenerativeUIStudioVi
 import CortexTelemetryPluginView from "@/components/cortex/CortexTelemetryPluginView";
 import IntegrityPilotView from "@/components/integrity/IntegrityPilotView";
 import OpenUIRenderer from "@/components/openui/OpenUIRenderer";
-import EraIncidentsView from "@/components/operations/EraIncidentsView";
+import IncidentsGrievancesView from "@/components/operations/EraIncidentsView";
 import SchedulingPayrollView from "@/components/operations/SchedulingPayrollView";
 import PriorAuthCopilot from "@/components/pa/PriorAuthCopilot";
 import { ModuleIntro, PriorAuthorizationView, SixtyDayView } from "@/components/modules/DedicatedModules";
@@ -128,7 +128,7 @@ const NAV_SECTIONS: Array<{
       { id: "integrity-pilot", label: "Integrity Protocol Pilot", icon: ShieldCheck },
       { id: "cortex-telemetry", label: "Cortex Telemetry", icon: Activity },
       { id: "billing", label: "837P Billing & Claims", icon: DollarSign },
-      { id: "era-incidents", label: "835 ERA & Incidents", icon: Receipt },
+      { id: "incidents-grievances", label: "Incidents & Grievances", icon: Receipt },
       { id: "audit", label: "Audit & DQA Compliance", icon: ShieldCheck },
       { id: "compliance", label: "Exclusions, RN & ROI", icon: BadgeCheck },
       { id: "fh-forms", label: "ForwardHealth Forms", icon: ClipboardCheck },
@@ -151,7 +151,8 @@ const RACHEL_CONTEXT: Partial<Record<AgencyView, { label: string; suggestions: s
   dashboard: { label: "Agency Dashboard", suggestions: ["What needs my attention today?", "Summarize census & staffing", "Any compliance risks?"] },
   ehr: { label: "Client Roster", suggestions: ["Who is due for reassessment?", "Check a client's care plan", "Flag expiring authorizations"] },
   clinical: { label: "Care Plans & e-MAR", suggestions: ["Review this care plan", "60-day summary help", "PCST documentation tips"] },
-  billing: { label: "837P Billing & Claims", suggestions: ["Scrub 837P Medicaid claims & payer mix", "Why was this claim denied?", "ForwardHealth billing rules"] },
+  billing: { label: "837P Billing, Claims & 835 ERA", suggestions: ["Scrub 837P Medicaid claims & payer mix", "Why was this claim denied?", "A/R aging over 60 days"] },
+  "incidents-grievances": { label: "Incidents & Grievances", suggestions: ["Open incidents needing RN review", "DHS 105.17 reporting deadlines", "Log a client grievance"] },
   evv: { label: "Sandata EVV Console", suggestions: ["Show live EVV shifts & geofence", "Fix a missed clock-out", "EVV rounding rules"] },
   scheduling: { label: "Shift Scheduler & Payroll", suggestions: ["Who can cover this shift?", "Overtime risks this week", "Unfilled shifts"] },
   calendar: { label: "Nurse Visits Calendar", suggestions: ["Today's RN visits", "Overdue supervisory visits", "Schedule a visit"] },
@@ -601,7 +602,7 @@ export default function App() {
             <BillingWorkspace actionHandlers={actionHandlers} />
           )}
           {activeView === "scheduling" && <SchedulingPayrollView />}
-          {activeView === "era-incidents" && <EraIncidentsView />}
+          {activeView === "incidents-grievances" && <IncidentsGrievancesView />}
           {activeView === "care-maximizer" && <CareMaximizerView />}
           {activeView === "audit" && (
             <AuditWorkspace actionHandlers={actionHandlers} />

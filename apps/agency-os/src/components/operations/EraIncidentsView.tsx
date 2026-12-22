@@ -10,19 +10,19 @@ import React, { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { useAgencyStore } from "@/store/agencyStore";
 
-export default function EraIncidentsView() {
-  const { pushToast, dashboard, openClientEhr } = useAgencyStore();
-  const [tab, setTab] = useState<"era" | "incidents">("era");
-
+/**
+ * 835 ERA Remittance & A/R Aging — embedded in the 837P Billing & Claims
+ * module (revenue cycle lives together). Incidents & Grievances below is
+ * its own nav module.
+ */
+export function EraAgingSection() {
+  const { pushToast } = useAgencyStore();
   const [eraData, setEraData] = useState<{
     total_posted_era: number;
     ar_aging: { "0_30": number; "31_60": number; "61_90": number; "90_plus": number };
     remittances: Array<Record<string, any>>;
     claims: Array<Record<string, any>>;
   } | null>(null);
-  const [incidents, setIncidents] = useState<Array<Record<string, any>>>([]);
-  const [staff, setStaff] = useState<Array<Record<string, any>>>([]);
-
   const [eraForm, setEraForm] = useState({
     claim_id: "",
     payer_name: "Wisconsin ForwardHealth Medicaid",
@@ -33,23 +33,9 @@ export default function EraIncidentsView() {
     rarc_code: "",
   });
 
-  const [incForm, setIncForm] = useState({
-    client_id: "c-arthur",
-    staff_id: "staff-dana",
-    incident_type: "Fall (No Injury)",
-    severity: "MODERATE" as "LOW" | "MODERATE" | "HIGH" | "CRITICAL",
-    description: "",
-    immediate_action: "",
-    dhs_reportable: false,
-  });
-
   const loadAll = useCallback(async () => {
     try {
-      const [era, inc, st] = await Promise.all([
-        api.getEraAndAging(),
-        api.listIncidents(),
-        api.getStaff(),
-      ]);
+      const era = await api.getEraAndAging();
       setEraData(era);
       if (!eraForm.claim_id && era.claims?.length > 0) {
         setEraForm((f) => ({
@@ -59,8 +45,6 @@ export default function EraIncidentsView() {
           paid_amount: Number(era.claims[0].billed_amount) || 256.8,
         }));
       }
-      setIncidents(inc.incidents ?? []);
-      setStaff(st.staff ?? []);
     } catch (err) {
       pushToast(`Load error: ${String(err)}`, "error");
     }
@@ -78,53 +62,16 @@ export default function EraIncidentsView() {
     await loadAll();
   }
 
-  async function handleCreateIncident(e: React.FormEvent) {
-    e.preventDefault();
-    if (!incForm.description.trim()) return;
-    await api.createIncident(incForm);
-    setIncForm((f) => ({ ...f, description: "", immediate_action: "" }));
-    pushToast("Incident logged with 24-hour RN/DHS escalation timer & synced to Client EHR.", "success");
-    await loadAll();
-  }
-
   return (
-    <div className="mx-auto max-w-[1440px] space-y-5 p-5 lg:p-6">
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#3e4850] pb-3">
-        <div>
-          <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#7bd0ff]">
-            Revenue Cycle &amp; Clinical Risk · WI DHS 105.17
-          </div>
-          <h1 className="mt-0.5 text-lg font-semibold tracking-tight text-[#e1e2e8]">
-            835 ERA Remittance, A/R Aging &amp; Incident Reporting
-          </h1>
+    <section className="space-y-4" aria-label="835 ERA Remittance and A/R Aging">
+      <div className="border-b border-[#3e4850] pb-2">
+        <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#7bd0ff]">
+          Revenue Cycle · X12 835
         </div>
-        <div className="flex items-center gap-1 border border-[#3e4850] bg-[#191c20] p-1 text-xs">
-          <button
-            type="button"
-            onClick={() => setTab("era")}
-            className={`px-3 py-1.5 font-mono text-[11px] uppercase tracking-wide transition ${
-              tab === "era"
-                ? "border-l-2 border-[#7bd0ff] bg-[#272a2f] text-[#e1e2e8]"
-                : "text-[#bec8d2] hover:bg-[#272a2f] hover:text-[#e1e2e8]"
-            }`}
-          >
-            835 ERA &amp; A/R Aging
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab("incidents")}
-            className={`px-3 py-1.5 font-mono text-[11px] uppercase tracking-wide transition ${
-              tab === "incidents"
-                ? "border-l-2 border-[#ffb4ab] bg-[#272a2f] text-[#e1e2e8]"
-                : "text-[#bec8d2] hover:bg-[#272a2f] hover:text-[#e1e2e8]"
-            }`}
-          >
-            Incidents &amp; Grievances ({incidents.length})
-          </button>
-        </div>
+        <h2 className="mt-0.5 text-base font-semibold tracking-tight text-[#e1e2e8]">
+          835 ERA Remittance &amp; A/R Aging
+        </h2>
       </div>
-
-      {tab === "era" ? (
         <div className="space-y-4">
           {/* A/R Aging Buckets */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
@@ -246,7 +193,59 @@ export default function EraIncidentsView() {
             </section>
           </div>
         </div>
-      ) : (
+
+    </section>
+  );
+}
+
+/** Incidents & Grievances — its own nav module (WI DHS 105.17). */
+export default function IncidentsGrievancesView() {
+  const { pushToast, dashboard, openClientEhr } = useAgencyStore();
+  const [incidents, setIncidents] = useState<Array<Record<string, any>>>([]);
+  const [staff, setStaff] = useState<Array<Record<string, any>>>([]);
+  const [incForm, setIncForm] = useState({
+    client_id: "c-arthur",
+    staff_id: "staff-dana",
+    incident_type: "Fall (No Injury)",
+    severity: "MODERATE" as "LOW" | "MODERATE" | "HIGH" | "CRITICAL",
+    description: "",
+    immediate_action: "",
+    dhs_reportable: false,
+  });
+
+  const loadAll = useCallback(async () => {
+    try {
+      const [inc, st] = await Promise.all([api.listIncidents(), api.getStaff()]);
+      setIncidents(inc.incidents ?? []);
+      setStaff(st.staff ?? []);
+    } catch (err) {
+      pushToast(`Load error: ${String(err)}`, "error");
+    }
+  }, [pushToast]);
+
+  useEffect(() => {
+    void loadAll();
+  }, [loadAll]);
+
+  async function handleCreateIncident(e: React.FormEvent) {
+    e.preventDefault();
+    if (!incForm.description.trim()) return;
+    await api.createIncident(incForm);
+    setIncForm((f) => ({ ...f, description: "", immediate_action: "" }));
+    pushToast("Incident logged with 24-hour RN/DHS escalation timer & synced to Client EHR.", "success");
+    await loadAll();
+  }
+
+  return (
+    <div className="mx-auto max-w-[1440px] space-y-5 p-5 lg:p-6">
+      <div className="border-b border-[#3e4850] pb-3">
+        <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#ffb4ab]">
+          Clinical Risk · WI DHS 105.17
+        </div>
+        <h1 className="mt-0.5 text-lg font-semibold tracking-tight text-[#e1e2e8]">
+          Incidents &amp; Grievances ({incidents.length})
+        </h1>
+      </div>
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
           <section className="space-y-2.5 border border-[#3e4850] bg-[#1d2024] p-5 text-xs lg:col-span-2">
             <div className="flex items-center gap-2">
@@ -390,7 +389,6 @@ export default function EraIncidentsView() {
             </form>
           </section>
         </div>
-      )}
     </div>
   );
 }

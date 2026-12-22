@@ -46,7 +46,7 @@ export type AgencyView =
   | "compliance"
   | "care-maximizer"
   | "scheduling"
-  | "era-incidents"
+  | "incidents-grievances"
   | "portals"
   | "system-admin"
   | "evv"
