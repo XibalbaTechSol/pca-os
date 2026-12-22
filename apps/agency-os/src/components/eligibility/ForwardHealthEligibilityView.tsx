@@ -1,6 +1,6 @@
-import { ArrowRight, ChevronDown, FileCheck2, RefreshCw, Search, ShieldCheck, X } from "lucide-react";
+import { ArrowRight, ChevronDown, FileCheck2, FileDown, RefreshCw, Search, ShieldCheck, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { api, type ForwardHealthDashboard } from "@/lib/api";
+import { api, type ForwardHealthDashboard, type SavedEligibilityPdf } from "@/lib/api";
 import PdfThumbnail from "@/components/shared/PdfThumbnail";
 import { useAgencyStore, type AgencyView } from "@/store/agencyStore";
 
@@ -18,7 +18,7 @@ const card = "rounded-xl border border-[#3e4850] bg-[#1d2024] p-4 text-left tran
 const btn = "inline-flex items-center gap-1.5 rounded-xl border border-[#3e4850] bg-[#272a2f] px-3 py-1.5 text-xs font-medium text-[#e1e2e8] hover:border-[#7bd0ff]/60";
 
 function Facts({ row }: { row: Record<string, unknown> }) {
-  const entries = Object.entries(row).filter(([, v]) => v !== null && v !== undefined && v !== "");
+  const entries = Object.entries(row).filter(([k, v]) => k !== "saved_eligibility_pdf" && v !== null && v !== undefined && v !== "");
   return (
     <dl className="space-y-2">
       {entries.map(([k, v]) => (
@@ -44,6 +44,17 @@ export default function ForwardHealthEligibilityView({ mode = "eligibility" }: {
   const [ediTab, setEdiTab] = useState<"segments" | "request" | "response">("segments");
   const [transmission, setTransmission] = useState<Transmission | null>(null);
   const [stepsShown, setStepsShown] = useState(0);
+  const [autoSavePdf, setAutoSavePdf] = useState(() => {
+    try { return window.localStorage.getItem("pca-eligibility-autosave-pdf") !== "off"; }
+    catch { return true; }
+  });
+  const [lastResult, setLastResult] = useState<{
+    client_id: string; eligibility_status: string; transport_mode: string;
+    verified_at: string; summary: Record<string, unknown>;
+    segments: Array<{ segment: string; label: string }>;
+  } | null>(null);
+  const [savedPdf, setSavedPdf] = useState<SavedEligibilityPdf | null>(null);
+  const [savingPdf, setSavingPdf] = useState(false);
 
   const load = async () => {
     setError(null);
@@ -62,17 +73,46 @@ export default function ForwardHealthEligibilityView({ mode = "eligibility" }: {
     return () => window.clearInterval(t);
   }, [transmission]);
 
-  const verify = async (row: EligRow) => {
+  const verify = async (row: EligRow, forceSave = false) => {
     setVerifying(row.client_id);
     setEdiOpen(true);
     try {
-      const res = await api.verifyForwardHealthEligibility(row.client_id);
+      const res = await api.verifyForwardHealthEligibility(row.client_id, autoSavePdf || forceSave);
       if (res.transmission) setTransmission(res.transmission as Transmission);
-      pushToast(`270/271 for ${res.client_name}: ${res.eligibility_status}`, "success");
+      setLastResult({
+        client_id: res.client_id, eligibility_status: res.eligibility_status,
+        transport_mode: res.transport_mode, verified_at: res.verified_at,
+        summary: res.summary ?? {}, segments: res.transmission?.segments ?? [],
+      });
+      setSavedPdf(res.saved_pdf ?? null);
+      pushToast(res.saved_pdf
+        ? `270/271 for ${res.client_name} saved to Drive + chart: ${res.saved_pdf.folder_path ?? "Eligibility & Prior Auth"}`
+        : `270/271 for ${res.client_name}: ${res.eligibility_status}`, "success");
       await load();
     } catch (err) {
       pushToast(`Eligibility check failed: ${err instanceof Error ? err.message : String(err)}`, "error");
     } finally { setVerifying(null); }
+  };
+
+  const savePdf = async (row: EligRow) => {
+    if (!lastResult || lastResult.client_id !== row.client_id) {
+      await verify(row, true);
+      return;
+    }
+    setSavingPdf(true);
+    try {
+      const res = await api.saveForwardHealthEligibilityPdf(row.client_id, lastResult);
+      setSavedPdf(res.saved_pdf);
+      pushToast(`Eligibility PDF saved to Drive + chart: ${res.saved_pdf.folder_path ?? "Eligibility & Prior Auth"}`, "success");
+      await load();
+    } catch (err) {
+      pushToast(`Save PDF failed: ${err instanceof Error ? err.message : String(err)}`, "error");
+    } finally { setSavingPdf(false); }
+  };
+
+  const toggleAutoSave = (on: boolean) => {
+    setAutoSavePdf(on);
+    try { window.localStorage.setItem("pca-eligibility-autosave-pdf", on ? "on" : "off"); } catch { /* ignore */ }
   };
 
   const q = query.trim().toLowerCase();
@@ -117,6 +157,11 @@ export default function ForwardHealthEligibilityView({ mode = "eligibility" }: {
           <span className={`rounded-xl px-3 py-1 font-mono text-[11px] font-semibold ${!data ? "bg-[#272a2f] text-[#bec8d2]" : configured ? "bg-[#4fdbc8]/10 text-[#4fdbc8]" : "bg-[#e3c27e]/10 text-[#e3c27e]"}`}>
             {!data ? "TRANSPORT STATUS UNAVAILABLE" : configured ? "LIVE CLAIM.MD KEY ACTIVE" : "X12 270 SANDBOX FALLBACK (SET CLAIM_MD_ACCOUNT_KEY FOR LIVE)"}
           </span>
+          <label className="flex cursor-pointer items-center gap-2 text-[11px] text-[#bec8d2]">
+            <input type="checkbox" checked={autoSavePdf} onChange={(e) => toggleAutoSave(e.target.checked)}
+              className="h-3.5 w-3.5 accent-[#7bd0ff]" />
+            Auto-save PDF to Drive + chart
+          </label>
           <button type="button" className={btn} onClick={() => void load()}><RefreshCw className="h-3.5 w-3.5" />Refresh</button>
         </div>
       </div>)}
@@ -164,11 +209,11 @@ export default function ForwardHealthEligibilityView({ mode = "eligibility" }: {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-[#3e4850] font-mono text-[10px] uppercase tracking-wider text-[#88929b]">
-              <tr><th className="py-2.5 pr-3">Client</th><th className="py-2.5 pr-3">ForwardHealth MID</th><th className="py-2.5 pr-3">Payer / Program</th><th className="py-2.5 pr-3">271 Eligibility Status</th><th className="py-2.5 pr-3">T1019 Billable</th><th className="py-2.5 pr-3">ACA § 6407 F2F</th><th className="py-2.5 text-right">Action</th></tr>
+              <tr><th className="py-2.5 pr-3">Client</th><th className="py-2.5 pr-3">ForwardHealth MID</th><th className="py-2.5 pr-3">Payer / Program</th><th className="py-2.5 pr-3">271 Eligibility Status</th><th className="py-2.5 pr-3">T1019 Billable</th><th className="py-2.5 pr-3">ACA § 6407 F2F</th><th className="py-2.5 pr-3">Saved PDF</th><th className="py-2.5 text-right">Action</th></tr>
             </thead>
             <tbody className="divide-y divide-[#3e4850]">
               {elig.length === 0 ? (
-                <tr><td colSpan={7} className="py-6 text-center text-[11px] text-[#88929b]">{data ? "No eligibility records match." : "No eligibility data loaded."}</td></tr>
+                <tr><td colSpan={8} className="py-6 text-center text-[11px] text-[#88929b]">{data ? "No eligibility records match." : "No eligibility data loaded."}</td></tr>
               ) : elig.map((row) => (
                 <tr key={row.client_id} tabIndex={0} onClick={() => setSel({ kind: "eligibility", row })}
                   onKeyDown={(e) => { if (e.key === "Enter") setSel({ kind: "eligibility", row }); }}
@@ -179,6 +224,11 @@ export default function ForwardHealthEligibilityView({ mode = "eligibility" }: {
                   <td className="py-2.5 pr-3"><span className={`inline-flex rounded-xl px-2 py-0.5 text-[11px] font-semibold ${row.is_active ? "bg-[#4fdbc8]/10 text-[#4fdbc8]" : "bg-[#e3c27e]/10 text-[#e3c27e]"}`}>{row.eligibility_status}</span></td>
                   <td className="py-2.5 pr-3">{row.t1019_covered ? <span className="font-semibold text-[#4fdbc8]">Yes (T1019)</span> : <span className="text-[#e3c27e]">Pending</span>}</td>
                   <td className="py-2.5 pr-3 text-[#bec8d2]">{row.f2f_status}</td>
+                  <td className="py-2.5 pr-3" onClick={(e) => e.stopPropagation()}>
+                    {row.saved_eligibility_pdf
+                      ? <PdfThumbnail src={row.saved_eligibility_pdf.pdf_url} title={row.saved_eligibility_pdf.title ?? `Eligibility — ${row.client_name}`} className="h-14 w-11" />
+                      : <span className="text-[11px] text-[#88929b]">Not saved</span>}
+                  </td>
                   <td className="py-2.5 text-right">
                     <button type="button" disabled={verifying === row.client_id}
                       onClick={(e) => { e.stopPropagation(); void verify(row); }}
@@ -206,6 +256,17 @@ export default function ForwardHealthEligibilityView({ mode = "eligibility" }: {
             ) : (
               <>
                 <p className="text-xs text-zinc-300">Mode: <strong>{transmission.mode}</strong>{transmission.simulated ? " — simulated 271, nothing transmitted" : " — live Claim.MD response"}</p>
+                {savedPdf && (
+                  <div className="flex items-center gap-3 rounded-xl border border-[#3e4850] bg-[#14181d] p-3">
+                    <PdfThumbnail src={savedPdf.pdf_url} title={savedPdf.title ?? "Eligibility verification"} className="h-20 w-16 shrink-0" />
+                    <div className="min-w-0 text-xs">
+                      <div className="font-semibold text-[#e1e2e8]">Saved to Drive + client chart</div>
+                      <div className="truncate text-[#bec8d2]">{savedPdf.title}</div>
+                      <div className="truncate font-mono text-[11px] text-[#88929b]">{savedPdf.folder_path}</div>
+                      <div className="text-[11px] text-[#88929b]">Click the preview to open the full PDF.</div>
+                    </div>
+                  </div>
+                )}
                 <ol className="space-y-1.5">
                   {transmission.steps.slice(0, stepsShown).map((s, i) => (
                     <li key={i} className="text-xs text-zinc-300"><span className="text-[#4fdbc8]">✓</span> <strong>{s.label}</strong> — <span className="text-zinc-400">{s.detail}</span></li>
@@ -289,11 +350,36 @@ export default function ForwardHealthEligibilityView({ mode = "eligibility" }: {
               : "Eligibility detail — a 271 confirms coverage, not authorized hours. Sandbox results are simulated until Claim.MD is configured."}</p>
             <Facts row={sel.row as unknown as Record<string, unknown>} />
             {sel.kind === "eligibility" && (
-              <button type="button" disabled={verifying === sel.row.client_id}
-                onClick={() => void verify(sel.row)}
-                className="mt-4 rounded-xl bg-[#7bd0ff] px-3 py-1.5 text-xs font-semibold text-[#00354a] hover:bg-[#a7e0ff] disabled:opacity-50">
-                {verifying === sel.row.client_id ? "Checking…" : "Verify 270/271"}
-              </button>
+              <div className="mt-4 space-y-3">
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" disabled={verifying === sel.row.client_id}
+                    onClick={() => void verify(sel.row)}
+                    className="rounded-xl bg-[#7bd0ff] px-3 py-1.5 text-xs font-semibold text-[#00354a] hover:bg-[#a7e0ff] disabled:opacity-50">
+                    {verifying === sel.row.client_id ? "Checking…" : "Verify 270/271"}
+                  </button>
+                  <button type="button" disabled={savingPdf || verifying === sel.row.client_id}
+                    onClick={() => void savePdf(sel.row)} className={btn}>
+                    <FileDown className="h-3.5 w-3.5" />
+                    {savingPdf ? "Saving…" : "Save PDF to Drive + chart"}
+                  </button>
+                </div>
+                <label className="flex cursor-pointer items-center gap-2 text-[11px] text-[#bec8d2]">
+                  <input type="checkbox" checked={autoSavePdf} onChange={(e) => toggleAutoSave(e.target.checked)}
+                    className="h-3.5 w-3.5 accent-[#7bd0ff]" />
+                  Auto-save PDF on every verification
+                </label>
+                {(savedPdf && lastResult?.client_id === sel.row.client_id ? savedPdf : sel.row.saved_eligibility_pdf) && (
+                  <div className="flex items-center gap-3">
+                    <PdfThumbnail
+                      src={(savedPdf && lastResult?.client_id === sel.row.client_id ? savedPdf : sel.row.saved_eligibility_pdf)!.pdf_url}
+                      title={`Eligibility verification — ${sel.row.client_name}`} className="h-24 w-[76px] shrink-0" />
+                    <div className="min-w-0 text-[11px] text-[#bec8d2]">
+                      <div className="font-semibold text-[#e1e2e8]">Latest saved verification</div>
+                      <div className="break-all font-mono">{(savedPdf && lastResult?.client_id === sel.row.client_id ? savedPdf : sel.row.saved_eligibility_pdf)!.folder_path}</div>
+                    </div>
+                  </div>
+                )}
+              </div>
             )}
             {sel.kind === "pa" && (
               <div className="mt-4 flex gap-3">

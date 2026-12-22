@@ -149,6 +149,14 @@ export interface FormValidation {
   [key: string]: unknown;
 }
 
+export interface SavedEligibilityPdf {
+  document_id: string;
+  title?: string | null;
+  folder_path?: string | null;
+  pdf_url: string;
+  created_at?: string | null;
+}
+
 export interface ForwardHealthDashboard {
   transport: {
     service: string;
@@ -173,6 +181,7 @@ export interface ForwardHealthDashboard {
     f2f_status: string;
     assigned_rn: string;
     last_checked?: string | null;
+    saved_eligibility_pdf?: SavedEligibilityPdf | null;
   }>;
   submitted_prior_auths: Array<{
     pa_number: string;
@@ -578,7 +587,7 @@ export const api = {
     request<{ total: number; region: string; hospitals: SeWiHospital[] }>("/api/forms/se-wi-hospitals"),
   forwardHealthDashboard: () =>
     request<ForwardHealthDashboard>("/api/forms/forwardhealth/dashboard"),
-  verifyForwardHealthEligibility: (clientId: string) =>
+  verifyForwardHealthEligibility: (clientId: string, savePdf = false) =>
     request<{
       status: string;
       client_id: string;
@@ -588,6 +597,7 @@ export const api = {
       eligibility_status: string;
       x12_270_preview: string;
       summary: Record<string, unknown>;
+      saved_pdf?: SavedEligibilityPdf | null;
       transmission?: {
         mode: string;
         simulated: boolean;
@@ -597,9 +607,23 @@ export const api = {
         segments: Array<{ segment: string; label: string }>;
       };
       verified_at: string;
-    }>(`/api/forms/forwardhealth/verify-eligibility/${encodeURIComponent(clientId)}`, {
+    }>(`/api/forms/forwardhealth/verify-eligibility/${encodeURIComponent(clientId)}?save_pdf=${savePdf}`, {
       method: "POST",
     }),
+  saveForwardHealthEligibilityPdf: (
+    clientId: string,
+    payload: {
+      eligibility_status: string;
+      transport_mode: string;
+      verified_at: string;
+      summary: Record<string, unknown>;
+      segments: Array<{ segment: string; label: string }>;
+    },
+  ) =>
+    request<{ status: string; saved_pdf: SavedEligibilityPdf }>(
+      `/api/forms/forwardhealth/eligibility-pdf/${encodeURIComponent(clientId)}`,
+      { method: "POST", body: JSON.stringify(payload) },
+    ),
   autofillPreview: (
     formId: string,
     params: { clientId: string; hospitalId?: string; workerName?: string },
