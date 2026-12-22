@@ -117,7 +117,9 @@ function OpenUIRendererInner({
       </div>
 
       {showToolbar && !isStreaming && (
-        <div className="mt-2 flex items-center justify-end gap-1.5 opacity-70 transition group-hover:opacity-100">
+        <details className="mt-2 text-right">
+          <summary className="cursor-pointer select-none text-[11px] text-zinc-500 hover:text-zinc-300">Details</summary>
+        <div className="mt-1 flex items-center justify-end gap-1.5">
           <button
             type="button"
             onClick={() => setShowSource((v) => !v)}
@@ -150,6 +152,7 @@ function OpenUIRendererInner({
             </button>
           )}
         </div>
+        </details>
       )}
 
       {showSource && (

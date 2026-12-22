@@ -823,6 +823,20 @@ def synthesize_workspace(db: sqlite3.Connection, view: str) -> Dict[str, Any]:
     }
 
 
+
+_UI_INTENT = ("show", "open", "load", "display", "dashboard", "card", "chart", "table", "map",
+              "queue", "walk me through", "walkthrough", "run ", "scrub", "draft", "generate",
+              "what needs", "summarize", "summary", "how many", "list ", "status of", "check",
+              "readiness", "briefing", "overview", "pull up", "bring up", "view ")
+
+def _wants_generative_ui(low: str) -> bool:
+    """Generative UI only when explicitly requested or data/form action warrants it.
+    Plain conversation and topic mentions stay text."""
+    return any(k in low for k in _UI_INTENT)
+
+def _chat_reply(text: str, dsl: str, ui: bool) -> str:
+    return f"{text}\n\n:::openui\n{dsl}\n:::" if ui else text
+
 def synthesize_chat_reply(
     db: sqlite3.Connection,
     message: str,
@@ -830,6 +844,7 @@ def synthesize_chat_reply(
 ) -> Dict[str, Any]:
     """Synthesize a real, DB-grounded OpenUI chat reply for Nurse Rachel AI."""
     low = message.lower()
+    ui = _wants_generative_ui(low)
 
     if any(k in low for k in ("pdf", "e-sign", "esign", "sign ", "signature", "f-82009", "cms-485", "autofill", "fill form")):
         cur = db.cursor()
@@ -857,7 +872,7 @@ def synthesize_chat_reply(
             f"viewer = PdfSignatureViewer({_esc(doc_id)}, {_esc(ftitle)}, {_esc(fnum)}, {_esc(cname)}, \"RN / Client / Authorized Rep\", {_esc(pdf_url)}, \"PENDING\")",
         ])
         return {
-            "reply": f"Loaded **{fnum} — {ftitle}** for **{cname}** with an interactive e-signature pad ready for sealing.\n\n:::openui\n{dsl}\n:::",
+            "reply": _chat_reply(f"**{fnum} — {ftitle}** for **{cname}**." + (" Interactive e-signature pad is ready below." if ui else " Say \u201copen it\u201d and I\u2019ll load the e-signature pad."), dsl, ui),
             "view": "esign",
         }
 
@@ -872,52 +887,51 @@ def synthesize_chat_reply(
                     matched_id = row["id"]
                     break
         wt = build_pa_walkthrough(db, matched_id)
-        reply = (
-            f"Here is the live 7-step Wisconsin Medicaid Prior Authorization walkthrough for **{wt['client_name']}** "
-            f"({wt['steps_completed']}/{wt['steps_total']} complete). Next step: **{wt['current_step']['title']}**.\n\n"
-            f":::openui\n{wt['dsl']}\n:::"
-        )
+        reply = _chat_reply(
+            f"Prior Authorization for **{wt['client_name']}** is {wt['steps_completed']}/{wt['steps_total']} steps complete. "
+            f"Next step: **{wt['current_step']['title']}**.",
+            wt["dsl"], ui)
         return {"reply": reply, "view": "pa-copilot", "pa_walkthrough": wt}
 
     if any(k in low for k in ("evv", "shift", "sandata", "clock", "dispatch", "map", "route")):
         ws = synthesize_workspace(db, "evv")
         return {
-            "reply": f"{ws['summary']}\n\n:::openui\n{ws['dsl']}\n:::",
+            "reply": _chat_reply(ws["summary"], ws["dsl"], ui),
             "view": "evv",
         }
 
     if any(k in low for k in ("claim", "837", "billing", "rcm", "payer", "scrub", "revenue")):
         ws = synthesize_workspace(db, "billing")
         return {
-            "reply": f"{ws['summary']}\n\n:::openui\n{ws['dsl']}\n:::",
+            "reply": _chat_reply(ws["summary"], ws["dsl"], ui),
             "view": "billing",
         }
 
     if any(k in low for k in ("dqa", "compliance", "deficiency", "audit", "105.17", "oig", "survey")):
         ws = synthesize_workspace(db, "compliance")
         return {
-            "reply": f"{ws['summary']}\n\n:::openui\n{ws['dsl']}\n:::",
+            "reply": _chat_reply(ws["summary"], ws["dsl"], ui),
             "view": "compliance",
         }
 
     if any(k in low for k in ("60 day", "60-day", "recert", "nurse visit", "rn ", "care plan", "pcst", "client")):
         ws = synthesize_workspace(db, "clinical")
         return {
-            "reply": f"{ws['summary']}\n\n:::openui\n{ws['dsl']}\n:::",
+            "reply": _chat_reply(ws["summary"], ws["dsl"], ui),
             "view": "clinical",
         }
 
     if any(k in low for k in ("fax", "srfax")):
         gen = generate_ui_for_intent(db, "fax_center")
         return {
-            "reply": f"Loaded SRFax HIPAA Fax Console — {gen['subtitle']}\n\n:::openui\n{gen['dsl']}\n:::",
+            "reply": _chat_reply(f"Fax: {gen['subtitle']}", gen["dsl"], ui),
             "view": "fax",
         }
 
     if any(k in low for k in ("email", "gmail", "mail")):
         gen = generate_ui_for_intent(db, "email_center")
         return {
-            "reply": f"Loaded HIPAA Agency Mail — {gen['subtitle']}\n\n:::openui\n{gen['dsl']}\n:::",
+            "reply": _chat_reply(f"Mail: {gen['subtitle']}", gen["dsl"], ui),
             "view": "email",
         }
 
@@ -940,13 +954,22 @@ def synthesize_chat_reply(
             'doc = TextDocument("Quick Care Check-In Script / SMS", "Hello, this is Rachel Vance, RN from Personal Care Agency checking in on your scheduled visit and daily vitals. Please call or text (414) 555-2273 if you need anything.", "Editable voice/SMS template", "VOIP / SMS")',
         ])
         return {
-            "reply": f"Agency VoIP & SMS hub ready ({len(comms)} recent call/SMS events).\n\n:::openui\n{dsl}\n:::",
+            "reply": _chat_reply(f"There are {len(comms)} recent call/SMS events.", dsl, ui),
             "view": "voip",
         }
 
+    if not ui:
+        return {
+            "reply": (
+                "I can help with clients, prior auths, EVV, claims, compliance, forms, "
+                "fax, email, and scheduling. Ask me a question, or say \u201cshow the dashboard\u201d "
+                "if you want the live numbers as cards."
+            ),
+            "view": "chat",
+        }
     ws = synthesize_workspace(db, "executive")
     return {
-        "reply": f"Live Personal Care Agency OS executive briefing — {ws['summary']}\n\n:::openui\n{ws['dsl']}\n:::",
+        "reply": _chat_reply(f"Here\u2019s the live agency briefing — {ws['summary']}", ws["dsl"], True),
         "view": "executive",
     }
 
