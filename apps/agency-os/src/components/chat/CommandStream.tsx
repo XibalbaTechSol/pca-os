@@ -178,6 +178,16 @@ function MarkdownBlock({ text }: { text: string }) {
   return <div className="space-y-2 text-[13px] leading-relaxed text-[#e1e2e8]">{blocks}</div>;
 }
 
+const INTERNAL_LINE = /(did:integrity:|BCC_[A-Z_.]+|integrity_bcc|:::openui|OPENUI\s*$)/;
+function splitInternal(text: string): { clean: string; internal: string[] } {
+  const internal: string[] = [];
+  const clean = text.split(/\r?\n/).filter((line) => {
+    if (INTERNAL_LINE.test(line)) { internal.push(line.trim()); return false; }
+    return true;
+  }).join("\n").trim();
+  return { clean, internal };
+}
+
 function shortStamp(value: string): string {
   const parsed = new Date(value);
   if (Number.isNaN(parsed.getTime())) return value;
@@ -226,7 +236,7 @@ export default function CommandStream({
           <span className="font-mono text-xs text-[#7bd0ff] tabular-nums">NURSE RACHEL AI</span>
           <span className="text-[#88929b]">|</span>
           <span className="truncate text-xs text-[#bec8d2]">
-            GAIA OpenUI Command Stream · DHS 105.17 / EVV / 837P
+            WI Medicaid · DHS 105.17 / EVV / 837P
           </span>
         </div>
         <span className="hidden shrink-0 font-mono text-[11px] text-[#4fdbc8] tabular-nums sm:inline">
@@ -272,46 +282,49 @@ export default function CommandStream({
                   <span className="[font-family:var(--font-serif)] text-xs font-semibold text-[#7bd0ff]">
                     Nurse Rachel AI
                   </span>
-                  {!compact && (
-                  <span className="border border-[#4fdbc8] bg-[#4fdbc8]/15 px-1.5 py-0.5 font-mono text-[10px] text-[#4fdbc8]">
-                    VERIFIED STATUTORY RESPONSE
-                  </span>
-                  )}
-                  {msg.source && (
-                    <span className="border border-[#3e4850] bg-[#1d2024] px-1.5 py-0.5 font-mono text-[10px] text-[#bec8d2]">
-                      {msg.source}
-                    </span>
-                  )}
                   <span className="ml-auto font-mono text-[10px] text-[#88929b] tabular-nums">
                     {shortStamp(msg.timestamp)}
                   </span>
                 </div>
 
-                {segments.map((seg) =>
-                  seg.type === "openui" ? (
-                    /* Per GAIA styling contract: OpenUI renders OUTSIDE bubble wrappers */
-                    <div
-                      key={`${msg.id}-${seg.offset}`}
-                      className={compact ? undefined : "border border-[#4a5560] bg-[#14181d] p-3 text-[#e8edf2] shadow-sm"}
-                    >
-                    <OpenUIRenderer
-                      code={seg.content}
-                      isStreaming={!seg.isComplete}
-                      actionHandlers={actionHandlers}
-                      onSaveArtifact={(code) =>
-                        void saveArtifact("Pinned AI Component", code, msg.content.slice(0, 120))
-                      }
-                    />
+                {segments.map((seg) => {
+                  if (seg.type === "openui") {
+                    const internalHeavy = INTERNAL_LINE.test(seg.content);
+                    const card = (
+                      <OpenUIRenderer
+                        code={seg.content}
+                        isStreaming={!seg.isComplete}
+                        actionHandlers={actionHandlers}
+                        onSaveArtifact={(code) =>
+                          void saveArtifact("Pinned AI Component", code, msg.content.slice(0, 120))
+                        }
+                      />
+                    );
+                    return internalHeavy ? (
+                      <details key={`${msg.id}-${seg.offset}`} className="text-[11px] text-[#88929b]">
+                        <summary className="cursor-pointer select-none">Technical details</summary>
+                        <div className="mt-2">{card}</div>
+                      </details>
+                    ) : (
+                      <div key={`${msg.id}-${seg.offset}`} className={compact ? undefined : "border border-[#4a5560] bg-[#14181d] p-3 text-[#e8edf2] shadow-sm"}>
+                        {card}
+                      </div>
+                    );
+                  }
+                  const { clean, internal } = splitInternal(seg.content);
+                  if (!clean && internal.length === 0) return null;
+                  return (
+                    <div key={`${msg.id}-${seg.offset}`} className={compact ? "rounded-2xl rounded-bl-md bg-white/[0.06] px-3.5 py-2.5 ring-1 ring-white/10" : "border border-[#4a5560] bg-[#171b20] p-4"}>
+                      {clean && <MarkdownBlock text={clean} />}
+                      {internal.length > 0 && (
+                        <details className="mt-1 text-[11px] text-[#88929b]">
+                          <summary className="cursor-pointer select-none">Technical details</summary>
+                          <pre className="mt-1 whitespace-pre-wrap break-all font-mono text-[10px]">{internal.join("\n")}</pre>
+                        </details>
+                      )}
                     </div>
-                  ) : (
-                    <div
-                      key={`${msg.id}-${seg.offset}`}
-                      className={compact ? "rounded-2xl rounded-bl-md bg-white/[0.06] px-3.5 py-2.5 ring-1 ring-white/10" : "border border-[#4a5560] bg-[#171b20] p-4"}
-                    >
-                      <MarkdownBlock text={seg.content} />
-                    </div>
-                  ),
-                )}
+                  );
+                })}
               </div>
             </div>
           );
@@ -320,7 +333,7 @@ export default function CommandStream({
         {chatBusy && (
           <div className="flex items-center gap-2 border border-[#3e4850] bg-[#191c20] px-3 py-2 font-mono text-[11px] text-[#bec8d2]">
             <span className="h-1.5 w-1.5 animate-pulse bg-[#7bd0ff]" />
-            Synthesizing live OpenUI components from agency database...
+            Rachel is thinking…
           </div>
         )}
         <div ref={bottomRef} />
@@ -403,7 +416,7 @@ export default function CommandStream({
               onChange={(e) => setUseHarness(e.target.checked)}
               className="accent-[#7bd0ff]"
             />
-            <span>{compact ? "Harness" : "Route via Nurse Rachel harness (fallback: Live OpenUI)"}</span>
+            <span>{compact ? "Harness" : "Use Rachel harness"}</span>
           </label>
           {!compact && <span className="min-w-0 truncate text-[#88929b]" title="Zero external egress · Local Nurse Rachel harness inference">Zero egress · local harness inference</span>}
         </div>

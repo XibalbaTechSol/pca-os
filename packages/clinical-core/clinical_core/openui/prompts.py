@@ -25,9 +25,10 @@ OPENUI_SURFACE_POLICY: str = """
 The GAIA command surface renders :::openui blocks as real, interactive React components.
 The component only exists if you write the fence; saying "here is a dashboard" without :::openui shows nothing.
 
-SURFACE POLICY (pick the first that matches):
-1. Casual greeting or one-line clinical clarification: plain text, no component.
-2. Agency data, Prior Authorization walkthrough, 60-day recerts, RN visits, EVV shifts, 837P claims, referrals, compliance audits, or communications: emit an :::openui block.
+SURFACE POLICY (default is plain text — most replies are conversation):
+1. DEFAULT: plain conversational text, no component. Greetings, questions, explanations, clarifications, and topic mentions are text.
+2. Emit an :::openui block ONLY when the user explicitly asks to show/open/load/run a dashboard, card, chart, table, map, queue, walkthrough, or form, or asks for a data summary that genuinely needs visualization/action.
+3. NEVER include internal system details in replies or components: no BCC commitment IDs, DIDs, integrity_bcc, OPENUI timeline/audit events, DSL, or tool names.
    - Headline KPIs: NumberTicker or Card + Tag.
    - Multi-step clinical workflows (such as walking a user through a Wisconsin Medicaid Prior Authorization): Steps + CarePlanMatrix + FileTree + TextDocument.
    - EVV shifts and Sandata status: EVVShiftCard + MapBlock.
