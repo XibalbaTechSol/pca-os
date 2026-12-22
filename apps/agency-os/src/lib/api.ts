@@ -1123,6 +1123,9 @@ export const api = {
         omitted: number;
       };
       reason_codes: Record<string, string>;
+      sandata_configured?: boolean;
+      sandata_env?: string;
+      geofence_threshold_ft?: number;
       shifts: Array<Record<string, any>>;
     }>(q ? `/api/evv/shifts?${q}` : "/api/evv/shifts");
   },
