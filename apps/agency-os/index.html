@@ -14,6 +14,19 @@
   </head>
   <body class="bg-[#0b0e12] text-[#e1e2e8] antialiased selection:bg-[#7bd0ff] selection:text-[#00354a]">
     <div id="root"></div>
+    <script>
+      // Pre-paint: restore font/theme before React so UI doesn't flash/reset.
+      try {
+        var fonts = {inter:"'Inter', system-ui, sans-serif","public-sans":"'Public Sans', system-ui, sans-serif","source-sans":"'Source Sans 3', system-ui, sans-serif","ibm-plex":"'IBM Plex Sans', system-ui, sans-serif",atkinson:"'Atkinson Hyperlegible', system-ui, sans-serif"};
+        var stack = fonts[localStorage.getItem("pca-font")] || fonts.inter;
+        document.documentElement.style.setProperty("--pca-font", stack);
+        document.documentElement.style.setProperty("--font-inter", stack);
+        document.documentElement.style.setProperty("--font-serif", stack);
+        var theme = localStorage.getItem("pca_theme");
+        if (["clinical-dark","clinical-light","clinical-mint","clinical-warm"].indexOf(theme) >= 0)
+          document.documentElement.dataset.theme = theme;
+      } catch (e) { /* private mode */ }
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
