@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import AddressAutocompleteInput from "@/components/shared/AddressAutocompleteInput";
+import EvvMap from "./EvvMap";
 import { api } from "@/lib/api";
 import { useAgencyStore } from "@/store/agencyStore";
 
@@ -99,6 +100,9 @@ export default function SandataEvvView() {
 
   // Sandata Batch Aggregator Sync
   const [syncing, setSyncing] = useState(false);
+  const [sandataConfigured, setSandataConfigured] = useState<boolean | null>(null);
+  const [sandataEnv, setSandataEnv] = useState("uat");
+  const [ciAccuracy, setCiAccuracy] = useState<number | null>(null);
   const [lastSyncResult, setLastSyncResult] = useState<Record<string, any> | null>(null);
 
   const loadData = useCallback(async () => {
@@ -121,6 +125,8 @@ export default function SandataEvvView() {
         },
       );
       setReasonCodes(evvRes.reason_codes ?? {});
+      setSandataConfigured(Boolean(evvRes.sandata_configured));
+      setSandataEnv(evvRes.sandata_env ?? "uat");
       setClients(clientRes.clients ?? []);
       setStaff(staffRes.staff ?? []);
     } catch (err) {
@@ -182,6 +188,10 @@ export default function SandataEvvView() {
         lng: Number(ciLng) || -87.892,
         service_code: ciService,
         verification_method: ciMethod,
+        gps_accuracy_m: ciAccuracy ?? undefined,
+        device_id: navigator.userAgent.slice(0, 80),
+        device_platform: navigator.platform,
+        captured_at: new Date().toISOString(),
       });
       pushToast(
         `Clocked in ${res.shift_id} (${res.geofence_status}) via ${ciMethod}.`,
@@ -340,7 +350,7 @@ export default function SandataEvvView() {
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#3e4850] pb-3">
         <div>
           <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#7bd0ff]">
-            Sandata Alt-EVV v3.4 · Visit Maintenance &amp; Caregiver Call Capture
+            Sandata Alt-EVV (WI DHS v2.6 spec) · Visit Maintenance &amp; Caregiver Call Capture
           </div>
           <h1 className="mt-0.5 text-lg font-semibold tracking-tight text-[#e1e2e8]">
             EVV Visit Maintenance &amp; Aggregator Console
@@ -351,9 +361,9 @@ export default function SandataEvvView() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1.5 border border-[#4fdbc8]/50 bg-[#4fdbc8]/10 px-2.5 py-1 font-mono text-[11px] tabular-nums text-[#4fdbc8]">
-            <span className="inline-block h-1.5 w-1.5 bg-[#4fdbc8]" />
-            mTLS v3.4 · 99.4% First-Pass Match
+          <div className={`flex items-center gap-1.5 border px-2.5 py-1 font-mono text-[11px] tabular-nums ${sandataConfigured ? "border-[#4fdbc8]/50 bg-[#4fdbc8]/10 text-[#4fdbc8]" : "border-[#e0b252]/50 bg-[#e0b252]/10 text-[#e0b252]"}`} title="Sandata Alt-EVV uses HTTPS Basic auth + Account header per WI DHS v2.6 spec — not mTLS. First-pass = verified+submitted / all visits on record.">
+            <span className="inline-block h-1.5 w-1.5 bg-current" />
+            {sandataConfigured ? `Sandata ${sandataEnv.toUpperCase()} configured` : "Sandata not configured — transmit disabled"} · First-pass {counts.all ? Math.round(((counts.verified + counts.submitted) / counts.all) * 100) : 0}%
           </div>
           <button
             type="button"
@@ -399,7 +409,7 @@ export default function SandataEvvView() {
             { key: "INCOMPLETE", label: "In Progress", val: counts.incomplete, accent: "text-[#e0b252]" },
             { key: "EXCEPTION", label: "Exceptions", val: counts.exception, accent: "text-[#ffb4ab]" },
             { key: "VERIFIED", label: "Verified (Ready)", val: counts.verified, accent: "text-[#4fdbc8]" },
-            { key: "SUBMITTED", label: "Sandata Synced", val: counts.submitted, accent: "text-[#7bd0ff]" },
+            { key: "SUBMITTED", label: "Submitted", val: counts.submitted, accent: "text-[#7bd0ff]" },
             { key: "OMITTED", label: "Omitted", val: counts.omitted, accent: "text-[#bec8d2]" },
           ] as Array<{ key: VisitFilter; label: string; val: number; accent: string }>
         ).map((card) => (
@@ -695,9 +705,9 @@ export default function SandataEvvView() {
         <div className="border border-[#3e4850] bg-[#1d2024]">
           <div className="flex items-center justify-between border-b border-[#3e4850] bg-[#191c20] px-4 py-2.5">
             <h3 className="text-xs font-semibold tracking-tight text-[#e1e2e8]">
-              Active Sandata Painpoint Safeguards
+              Safeguards — verification status
             </h3>
-            <span className="font-mono text-[11px] tabular-nums text-[#4fdbc8]">5 / 5</span>
+            <span className="font-mono text-[11px] tabular-nums text-[#e0b252]">UNVERIFIED</span>
           </div>
           <ul className="divide-y divide-[#3e4850] text-xs">
             {[
@@ -709,8 +719,8 @@ export default function SandataEvvView() {
             ].map((item) => (
               <li key={item} className="flex items-center justify-between gap-2 px-4 py-2.5">
                 <span className="text-[#e1e2e8]">{item}</span>
-                <span className="border border-[#4fdbc8]/40 bg-[#4fdbc8]/10 px-1.5 py-0.5 font-mono text-[10px] text-[#4fdbc8]">
-                  ACTIVE
+                <span className="border border-[#e0b252]/40 bg-[#e0b252]/10 px-1.5 py-0.5 font-mono text-[10px] text-[#e0b252]">
+                  NOT VERIFIED
                 </span>
               </li>
             ))}
@@ -872,6 +882,31 @@ export default function SandataEvvView() {
                         <div className="mt-0.5 text-[#e1e2e8]">
                           {selectedVisit.duration_minutes != null ? `${selectedVisit.duration_minutes} min` : "Active visit"}
                         </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="border border-[#3e4850] bg-[#1d2024]">
+                    <div className="flex items-center justify-between border-b border-[#3e4850] bg-[#191c20] px-4 py-2.5">
+                      <h2 className="text-sm font-semibold tracking-tight text-[#e1e2e8]">GPS Map &amp; Device Data</h2>
+                      <span className="font-mono text-[10px] text-[#88929b]">{selectedVisit.gps_source === "device" ? "DEVICE-REPORTED" : "LEGACY RECORD — DEMO ACCURACY"}</span>
+                    </div>
+                    <div className="space-y-3 p-4">
+                      <EvvMap visit={selectedVisit} />
+                      <div className="grid grid-cols-2 gap-x-4 gap-y-2 font-mono text-[11px] tabular-nums sm:grid-cols-3">
+                        {[
+                          ["Clock-in lat/lng", selectedVisit.clock_in_lat != null ? `${Number(selectedVisit.clock_in_lat).toFixed(6)}, ${Number(selectedVisit.clock_in_lng).toFixed(6)}` : "—"],
+                          ["Clock-in accuracy", selectedVisit.clock_in_accuracy_m != null ? `±${Math.round(Number(selectedVisit.clock_in_accuracy_m))} m` : "Not reported (demo ±30 m)"],
+                          ["Clock-in time", fmtTime(selectedVisit.start_time)],
+                          ["Clock-out lat/lng", selectedVisit.clock_out_lat != null ? `${Number(selectedVisit.clock_out_lat).toFixed(6)}, ${Number(selectedVisit.clock_out_lng).toFixed(6)}` : "—"],
+                          ["Clock-out accuracy", selectedVisit.clock_out_accuracy_m != null ? `±${Math.round(Number(selectedVisit.clock_out_accuracy_m))} m` : "Not reported"],
+                          ["Clock-out time", fmtTime(selectedVisit.end_time)],
+                          ["Method", selectedVisit.verification_method || "Mobile GPS"],
+                          ["Device", selectedVisit.device_id || "Not recorded (legacy visit)"],
+                          ["Distance / geofence", selectedVisit.distance_ft != null ? `${Math.round(Number(selectedVisit.distance_ft))} ft / ${selectedVisit.geofence_threshold_ft ?? 100} ft` : "Unverifiable"],
+                        ].map(([k, v]) => (
+                          <div key={k}><div className="text-[10px] uppercase tracking-wider text-[#88929b]">{k}</div><div className="mt-0.5 break-words text-[#e1e2e8]">{v}</div></div>
+                        ))}
                       </div>
                     </div>
                   </div>
@@ -1172,6 +1207,17 @@ export default function SandataEvvView() {
                 </div>
               </div>
 
+              <button type="button" className="w-full border border-[#7bd0ff]/60 bg-[#7bd0ff]/10 px-3 py-2 text-xs font-medium text-[#7bd0ff] hover:bg-[#7bd0ff]/20"
+                onClick={() => {
+                  if (!navigator.geolocation) { pushToast("Geolocation unavailable on this device.", "error"); return; }
+                  navigator.geolocation.getCurrentPosition(
+                    (pos) => { setCiLat(String(pos.coords.latitude)); setCiLng(String(pos.coords.longitude)); setCiAccuracy(pos.coords.accuracy); pushToast(`Device GPS captured (±${Math.round(pos.coords.accuracy)} m).`, "success"); },
+                    (err) => pushToast(`GPS failed: ${err.message}`, "error"),
+                    { enableHighAccuracy: true, timeout: 15000 },
+                  );
+                }}>
+                Use this device&apos;s GPS{ciAccuracy != null ? ` (±${Math.round(ciAccuracy)} m)` : ""}
+              </button>
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
