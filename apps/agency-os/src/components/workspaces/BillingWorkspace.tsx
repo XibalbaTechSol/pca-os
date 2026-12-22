@@ -1,359 +1,277 @@
 import {
-  CheckCircle2,
-  Code2,
-  DollarSign,
-  FileCheck2,
-  RefreshCw,
-  Send,
+  AlertTriangle, CheckCircle2, Code2, Download, Eye, FileCheck2,
+  RefreshCw, Search, Send, X,
 } from "lucide-react";
-import { useEffect, useState } from "react";
-import OpenUIRenderer from "@/components/openui/OpenUIRenderer";
+import { useEffect, useMemo, useState } from "react";
+import PdfViewer from "@/components/shared/PdfViewer";
 import { api } from "@/lib/api";
 import type { OpenUIActionHandlers } from "@/lib/openui-actions";
 import { useAgencyStore } from "@/store/agencyStore";
 
-interface BillingWorkspaceProps {
-  actionHandlers: OpenUIActionHandlers;
+type Claim = Record<string, any>;
+
+const money = (v: any) =>
+  `$${Number(v ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+const GUIDANCE: Array<[RegExp, string]> = [
+  [/EVV.*units|units match/i, "Reconcile billed units against linked EVV shifts in EVV Telemetry; correct units or link the missing shifts, then re-scrub."],
+  [/inpatient|DHS 107/i, "Check for a hospital stay overlapping the DOS; personal care is not billable during inpatient days. Verify discharge date before submitting."],
+  [/face-to-face|6407|physician/i, "Obtain/document the physician F2F encounter and signed orders (CMS-485) for this cert period, then re-scrub."],
+  [/prior auth|PA match/i, "Confirm an approved PA/RF covers this DOS and weekly units in ForwardHealth Forms & PA before submitting."],
+];
+
+function statusTone(c: Claim) {
+  const s = `${c.status ?? ""} ${c.scrub_status ?? ""}`.toUpperCase();
+  if (/FAIL|HOLD|DENIED|REJECT/.test(s)) return "border-[#ffb4ab]/50 bg-[#93000a]/30 text-[#ffb4ab]";
+  if (/PASS|PAID|ACCEPT|CLEAN/.test(s)) return "border-[#4fdbc8]/40 bg-[#4fdbc8]/10 text-[#4fdbc8]";
+  if (/INCOMPLETE|REVIEW|UNSCRUBBED|DRAFT/.test(s)) return "border-amber-300/40 bg-amber-300/10 text-amber-200";
+  return "border-[#7bd0ff]/40 bg-[#7bd0ff]/10 text-[#7bd0ff]";
 }
 
-export default function BillingWorkspace({
-  actionHandlers,
-}: BillingWorkspaceProps) {
-  const { dashboard, loadDashboard, saveArtifact, pushToast } = useAgencyStore();
-  const [dsl, setDsl] = useState<string>("");
-  const [rawEdi, setRawEdi] = useState<{ claimId: string; edi: string } | null>(null);
+export default function BillingWorkspace({ actionHandlers: _ }: { actionHandlers: OpenUIActionHandlers }) {
+  const { dashboard, loadDashboard, pushToast } = useAgencyStore();
+  const [claims, setClaims] = useState<Claim[]>([]);
+  const [ch, setCh] = useState<{ configured: boolean; detail: string } | null>(null);
   const [loading, setLoading] = useState(false);
+  const [query, setQuery] = useState("");
+  const [payer, setPayer] = useState("all");
+  const [status, setStatus] = useState("all");
+  const [dosFrom, setDosFrom] = useState("");
+  const [dosTo, setDosTo] = useState("");
+  const [selected, setSelected] = useState<Claim | null>(null);
+  const [detail, setDetail] = useState<Claim | null>(null);
+  const [preview, setPreview] = useState<Claim | null>(null);
+  const [rawEdi, setRawEdi] = useState<{ claimId: string; edi: string } | null>(null);
+  const [busy, setBusy] = useState("");
 
-  const fetchBillingOpenUI = async () => {
+  const refresh = async () => {
     setLoading(true);
     try {
-      const ws = await api.workspace("billing");
-      setDsl(ws.dsl);
-    } finally {
-      setLoading(false);
-    }
+      const [list, statusRes] = await Promise.allSettled([api.listClaims(), api.clearinghouseStatus()]);
+      if (list.status === "fulfilled") setClaims(list.value.claims ?? []);
+      else setClaims(dashboard?.claims ?? []);
+      if (statusRes.status === "fulfilled") setCh(statusRes.value);
+      void loadDashboard();
+    } finally { setLoading(false); }
   };
+  useEffect(() => { void refresh(); /* eslint-disable-next-line */ }, []);
 
-  useEffect(() => {
-    void fetchBillingOpenUI();
-  }, []);
+  const payers = useMemo(() => [...new Set(claims.map((c) => c.payer_name ?? c.payer_id).filter(Boolean))], [claims]);
+  const statuses = useMemo(() => [...new Set(claims.map((c) => c.status).filter(Boolean))], [claims]);
+  const filtered = claims.filter((c) => {
+    const hay = `${c.claim_number} ${c.client_name} ${c.payer_name} ${c.service_code}`.toLowerCase();
+    return (!query || hay.includes(query.toLowerCase()))
+      && (payer === "all" || (c.payer_name ?? c.payer_id) === payer)
+      && (status === "all" || c.status === status)
+      && (!dosFrom || String(c.service_date ?? "") >= dosFrom)
+      && (!dosTo || String(c.service_date ?? "") <= dosTo);
+  });
+  const billed = filtered.reduce((a, c) => a + Number(c.billed_amount ?? 0), 0);
+  const paid = filtered.reduce((a, c) => a + Number(c.paid_amount ?? 0), 0);
+  const clean = filtered.filter((c) => String(c.scrub_status).toUpperCase() === "PASSED").length;
+  const held = filtered.filter((c) => /FAIL|HOLD/.test(`${c.status} ${c.scrub_status}`.toUpperCase())).length;
 
-  const kpis = dashboard?.kpis;
-  const claims = dashboard?.claims ?? [];
-  const cleanCount = kpis?.claims_clean_count ?? 0;
-  const totalCount = kpis?.claims_total_count ?? 0;
-  const evvPct = kpis?.evv_compliance_pct ?? 100;
-  const heldCount = Math.max(totalCount - cleanCount, 0);
+  const openDetail = async (c: Claim) => {
+    setSelected(c); setDetail(null);
+    try { setDetail(await api.getClaim(c.id)); } catch { setDetail(c); }
+  };
+  const act = async (label: string, fn: () => Promise<any>, c: Claim) => {
+    setBusy(label + c.id);
+    try {
+      const res = await fn();
+      if (res?.status === "NOT_CONFIGURED") pushToast("Clearinghouse not configured — nothing was transmitted.", "error");
+      else pushToast(`${label} ${c.claim_number}: ${res?.status ?? res?.scrub_status ?? "done"}`, "success");
+      await refresh(); if (selected?.id === c.id) void openDetail(c);
+    } catch (e) { pushToast(`${label} failed: ${e instanceof Error ? e.message : String(e)}`, "error"); }
+    finally { setBusy(""); }
+  };
+  const findings: any[] = detail?.scrub_errors ?? selected?.scrub_errors ?? [];
+
+  const inputCls = "rounded-lg border border-[#3e4850] bg-[#0b0e12] px-2.5 py-1.5 text-xs text-[#e1e2e8] outline-none focus:border-[#7bd0ff]/60";
+  const btn = "inline-flex items-center gap-1 rounded-md border border-[#3e4850] px-2 py-1 font-mono text-[11px] text-[#bec8d2] transition hover:border-[#7bd0ff]/60 hover:text-[#7bd0ff] disabled:opacity-50";
 
   return (
-    <div className="mx-auto max-w-[1440px] space-y-5 p-5 lg:p-6">
-      {/* Section Header */}
+    <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-5 lg:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#3e4850] pb-3">
         <div>
-          <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#7bd0ff]">
-            Title XIX Medicaid Revenue Cycle · X12 837P Command Center
-          </div>
-          <h1 className="mt-0.5 text-lg font-semibold tracking-tight text-[#e1e2e8]">
-            837P Billing &amp; Claims Scrubber
-          </h1>
+          <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#7bd0ff]">Title XIX Medicaid Revenue Cycle · X12 837P</div>
+          <h1 className="mt-0.5 text-lg font-semibold tracking-tight text-[#e1e2e8]">837P Billing &amp; Claims Scrubber</h1>
         </div>
-        <div className="font-mono text-xs tabular-nums text-[#88929b]">
-          CLEARINGHOUSE: <span className="text-[#e1e2e8]">CLAIM.MD (WI-MMIS)</span>
-        </div>
+        <span className={`rounded-full border px-2.5 py-1 font-mono text-[11px] ${ch?.configured ? "border-[#4fdbc8]/40 bg-[#4fdbc8]/10 text-[#4fdbc8]" : "border-amber-300/40 bg-amber-300/10 text-amber-200"}`}
+          title={ch?.detail}>
+          CLEARINGHOUSE: CLAIM.MD · {ch ? (ch.configured ? "CONFIGURED" : "NOT CONFIGURED — SUBMIT DISABLED") : "CHECKING…"}
+        </span>
       </div>
+      {ch && !ch.configured && (
+        <div className="flex gap-2 rounded-xl border border-amber-300/30 bg-amber-300/5 px-3.5 py-2.5 text-xs text-amber-100">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />{ch.detail}
+        </div>
+      )}
 
-      {/* 4-KPI Sharp Metrics Strip */}
-      <section aria-label="Billing Key Performance Indicators" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="flex flex-col justify-between border border-[#3e4850] bg-[#1d2024] p-4">
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-[11px] uppercase tracking-wider text-[#88929b]">
-              Total 837P Billed
-            </span>
-            <DollarSign className="h-4 w-4 text-[#4fdbc8]" />
+      <section className="grid grid-cols-2 gap-3 xl:grid-cols-5">
+        {[["Billed (filtered)", money(billed)], ["Paid", money(paid)],
+          ["Outstanding / adjustment", money(billed - paid)],
+          ["Clean scrubbed", `${clean} / ${filtered.length}`], ["Holds", String(held)]].map(([k, v]) => (
+          <div key={k} className="rounded-xl border border-[#3e4850] bg-[#1d2024] p-4">
+            <div className="font-mono text-[11px] uppercase tracking-wider text-[#88929b]">{k}</div>
+            <div className="mt-1 font-mono text-xl font-semibold tabular-nums text-[#e1e2e8]">{v}</div>
           </div>
-          <div className="mt-1.5 flex items-baseline justify-between">
-            <span className="font-mono text-xl font-semibold tabular-nums text-[#e1e2e8]">
-              ${(kpis?.claims_total_billed ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-            </span>
-            <span className="font-mono text-[11px] tabular-nums text-[#88929b]">
-              {totalCount} claims
-            </span>
-          </div>
-        </div>
-        <div className="flex flex-col justify-between border border-[#3e4850] bg-[#1d2024] p-4">
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-[11px] uppercase tracking-wider text-[#88929b]">
-              Clean Scrubbed Claims
-            </span>
-            <CheckCircle2 className="h-4 w-4 text-[#7bd0ff]" />
-          </div>
-          <div className="mt-1.5 flex items-baseline justify-between">
-            <span className="font-mono text-xl font-semibold tabular-nums text-[#4fdbc8]">
-              {cleanCount}
-              <span className="ml-1 text-xs font-normal text-[#88929b]">/ {totalCount}</span>
-            </span>
-            <span className="font-mono text-[11px] tabular-nums text-[#4fdbc8]">
-              {totalCount ? `${((cleanCount / totalCount) * 100).toFixed(1)}%` : "0.0%"}
-            </span>
-          </div>
-        </div>
-        <div className="flex flex-col justify-between border border-[#ffb4ab]/80 bg-[#1d2024] p-4">
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-[11px] uppercase tracking-wider text-[#ffb4ab]">
-              Scrubber Holds
-            </span>
-            <FileCheck2 className="h-4 w-4 text-[#ffb4ab]" />
-          </div>
-          <div className="mt-1.5 flex items-baseline justify-between">
-            <span className="font-mono text-xl font-semibold tabular-nums text-[#ffb4ab]">
-              {heldCount}
-            </span>
-            <span className="font-mono text-[11px] tabular-nums text-[#ffb4ab]">
-              DHS 105.17 review
-            </span>
-          </div>
-        </div>
-        <div className="flex flex-col justify-between border border-[#3e4850] bg-[#1d2024] p-4">
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-[11px] uppercase tracking-wider text-[#88929b]">
-              EVV Billable Match
-            </span>
-            <FileCheck2 className="h-4 w-4 text-[#4fdbc8]" />
-          </div>
-          <div className="mt-1.5 flex items-baseline justify-between">
-            <span className="font-mono text-xl font-semibold tabular-nums text-[#4fdbc8]">
-              {evvPct}%
-            </span>
-            <span className="font-mono text-[11px] tabular-nums text-[#88929b]">
-              Sandata keys
-            </span>
-          </div>
-        </div>
+        ))}
       </section>
 
-      {/* Pre-Flight Scrubber Gates Strip */}
-      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="flex items-center justify-between border border-[#3e4850] bg-[#191c20] px-3.5 py-2.5">
-          <span className="text-xs font-medium text-[#bec8d2]">Sandata EVV Keys</span>
-          <span className="border border-[#4fdbc8]/40 bg-[#4fdbc8]/10 px-1.5 py-0.5 font-mono text-xs font-semibold text-[#4fdbc8]">
-            {evvPct >= 95 ? "PASS" : "REVIEW"}
-          </span>
-        </div>
-        <div className="flex items-center justify-between border border-[#3e4850] bg-[#191c20] px-3.5 py-2.5">
-          <span className="text-xs font-medium text-[#bec8d2]">Active 837P Queue</span>
-          <span className="border border-[#4fdbc8]/40 bg-[#4fdbc8]/10 px-1.5 py-0.5 font-mono text-xs font-semibold text-[#4fdbc8]">
-            {totalCount} CLAIMS
-          </span>
-        </div>
-        <div className="flex items-center justify-between border border-[#ffb4ab]/60 bg-[#191c20] px-3.5 py-2.5">
-          <span className="text-xs font-medium text-[#e1e2e8]">Scrubber Holds</span>
-          <span className="border border-[#ffb4ab]/50 bg-[#93000a]/40 px-1.5 py-0.5 font-mono text-xs font-semibold text-[#ffb4ab]">
-            {heldCount} HOLD
-          </span>
-        </div>
-        <div className="flex items-center justify-between border border-[#3e4850] bg-[#191c20] px-3.5 py-2.5">
-          <span className="text-xs font-medium text-[#bec8d2]">NPI / Taxonomy</span>
-          <span className="border border-[#4fdbc8]/40 bg-[#4fdbc8]/10 px-1.5 py-0.5 font-mono text-xs font-semibold text-[#4fdbc8]">
-            PASS
-          </span>
-        </div>
+      <section className="flex flex-wrap items-center gap-2 rounded-xl border border-[#3e4850] bg-[#1d2024] p-3">
+        <label className="relative">
+          <Search className="pointer-events-none absolute left-2 top-2 h-3.5 w-3.5 text-[#88929b]" />
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search claim, client, code…" className={`${inputCls} pl-7`} />
+        </label>
+        <select value={payer} onChange={(e) => setPayer(e.target.value)} className={inputCls} aria-label="Payer filter">
+          <option value="all">All payers</option>{payers.map((p) => <option key={p}>{p}</option>)}
+        </select>
+        <select value={status} onChange={(e) => setStatus(e.target.value)} className={inputCls} aria-label="Status filter">
+          <option value="all">All statuses</option>{statuses.map((s) => <option key={s}>{s}</option>)}
+        </select>
+        <label className="flex items-center gap-1.5 text-[11px] text-[#88929b]">DOS
+          <input type="date" value={dosFrom} onChange={(e) => setDosFrom(e.target.value)} className={inputCls} />
+          <span>–</span>
+          <input type="date" value={dosTo} onChange={(e) => setDosTo(e.target.value)} className={inputCls} />
+        </label>
+        {(query || payer !== "all" || status !== "all" || dosFrom || dosTo) && (
+          <button className={btn} onClick={() => { setQuery(""); setPayer("all"); setStatus("all"); setDosFrom(""); setDosTo(""); }}>Clear filters</button>
+        )}
+        <span className="ml-auto text-xs text-[#88929b]">Showing {filtered.length} of {claims.length} claims</span>
+        <button className={btn} onClick={() => void refresh()}>
+          <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} /> Refresh
+        </button>
       </section>
 
-      {/* Toolbar */}
-      <section className="flex flex-wrap items-center justify-between gap-3 border border-[#3e4850] bg-[#1d2024] p-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="font-mono text-[11px] uppercase tracking-wider text-[#88929b]">
-            DOS Range
-          </span>
-          <div className="flex items-center gap-2 border border-[#3e4850] bg-[#0b0e12] px-2.5 py-1.5">
-            <span className="font-mono text-xs tabular-nums text-[#e1e2e8]">
-              T1019 Personal Care · ForwardHealth
-            </span>
-          </div>
-        </div>
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => {
-              void loadDashboard();
-              void fetchBillingOpenUI();
-            }}
-            className="inline-flex items-center gap-1.5 border border-[#3e4850] bg-[#272a2f] px-3.5 py-1.5 text-xs font-medium text-[#e1e2e8] transition-colors duration-150 hover:border-[#88929b] hover:bg-[#32353a]"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin text-[#7bd0ff]" : ""}`} />
-            Refresh Claims
-          </button>
-        </div>
-      </section>
-
-      {/* Dense Claims Ledger Table */}
-      <section className="overflow-x-auto border border-[#3e4850] bg-[#1d2024]">
+      <section className="overflow-x-auto rounded-xl border border-[#3e4850] bg-[#1d2024]">
         <table className="w-full border-collapse text-left">
-          <thead>
-            <tr className="border-b border-[#3e4850] bg-[#191c20] font-mono text-[11px] uppercase tracking-wider text-[#88929b]">
-              <th className="px-3.5 py-2.5 font-medium">Claim ID</th>
-              <th className="px-3.5 py-2.5 font-medium">Client</th>
-              <th className="px-3.5 py-2.5 font-medium">Payer</th>
-              <th className="px-3.5 py-2.5 font-medium text-right">Units</th>
-              <th className="px-3.5 py-2.5 font-medium text-right">Billed</th>
-              <th className="px-3.5 py-2.5 font-medium">Scrub / Status</th>
-              <th className="px-3.5 py-2.5 text-right font-medium">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[#3e4850] text-[13px]">
-            {claims.length === 0 && (
-              <tr>
-                <td colSpan={7} className="px-3.5 py-10 text-center text-[#88929b]">
-                  No claims in the ledger for this period.
-                </td>
-              </tr>
-            )}
-            {claims.map((c) => (
-              <tr
-                key={c.id}
-                className={
-                  String(c.scrub_status ?? "").toUpperCase().includes("HOLD") ||
-                  String(c.status ?? "").toUpperCase().includes("HOLD")
-                    ? "border-l-2 border-[#ffb4ab] bg-[#93000a]/20 transition-colors duration-100 hover:bg-[#93000a]/30"
-                    : "transition-colors duration-100 hover:bg-[#272a2f]"
-                }
-              >
-                <td className="px-3.5 py-2.5 font-mono text-xs tabular-nums text-[#7bd0ff]">
-                  {c.claim_number ?? c.id}
-                </td>
-                <td className="px-3.5 py-2.5 font-medium text-[#e1e2e8]">{c.client_name}</td>
-                <td className="px-3.5 py-2.5 text-[#bec8d2]">{c.payer_name ?? c.payer_id}</td>
-                <td className="px-3.5 py-2.5 text-right font-mono text-xs tabular-nums text-[#e1e2e8]">
-                  {c.units} <span className="text-[#88929b]">({c.service_code})</span>
-                </td>
-                <td className="px-3.5 py-2.5 text-right font-mono text-xs font-semibold tabular-nums text-[#e1e2e8]">
-                  ${Number(c.billed_amount ?? 0).toFixed(2)}
-                </td>
-                <td className="px-3.5 py-2.5">
-                  <span className="border border-[#7bd0ff]/40 bg-[#7bd0ff]/10 px-1.5 py-0.5 font-mono text-[11px] font-medium text-[#7bd0ff]">
-                    {c.status} · {c.scrub_status}
-                  </span>
-                </td>
-                <td className="px-3.5 py-2.5 text-right">
-                  <div className="inline-flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        try {
-                          const res = await api.scrubClaim(c.id);
-                          pushToast(`Scrubbed ${c.claim_number}: ${res.scrub_status ?? "OK"}`, "success");
-                          void loadDashboard();
-                          void fetchBillingOpenUI();
-                        } catch (err) {
-                          pushToast(`Scrub failed: ${err instanceof Error ? err.message : String(err)}`, "error");
-                        }
-                      }}
-                      className="border border-[#3e4850] px-2 py-0.5 font-mono text-[11px] text-[#bec8d2] transition-colors hover:border-[#7bd0ff]/60 hover:text-[#7bd0ff]"
-                    >
-                      SCRUB
-                    </button>
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        try {
-                          await api.submitClaim(c.id);
-                          pushToast(`Submitted ${c.claim_number} to clearinghouse`, "success");
-                          void loadDashboard();
-                          void fetchBillingOpenUI();
-                        } catch (err) {
-                          pushToast(`Submit failed: ${err instanceof Error ? err.message : String(err)}`, "error");
-                        }
-                      }}
-                      className="inline-flex items-center gap-1 border border-[#7bd0ff] bg-[#7bd0ff]/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#7bd0ff] transition-colors hover:bg-[#7bd0ff]/20"
-                    >
-                      <Send className="h-3 w-3" />
-                      837P
-                    </button>
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        try {
-                          const res = await api.rawClaim837P(c.id);
-                          setRawEdi({
-                            claimId: c.claim_number ?? c.id,
-                            edi: String(res.edi_837p ?? JSON.stringify(res, null, 2)),
-                          });
-                        } catch (err) {
-                          pushToast(`EDI fetch failed: ${err instanceof Error ? err.message : String(err)}`, "error");
-                        }
-                      }}
-                      className="border border-[#3e4850] p-1 text-[#bec8d2] transition-colors hover:border-[#7bd0ff]/60 hover:text-[#7bd0ff]"
-                      title="View Raw X12 837P"
-                    >
-                      <Code2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </td>
-              </tr>
+          <thead><tr className="border-b border-[#3e4850] bg-[#191c20] font-mono text-[11px] uppercase tracking-wider text-[#88929b]">
+            {["Claim", "Client", "Payer", "DOS", "Code / Units", "Billed", "Paid", "Adjustment", "Status", "Actions"].map((h) => (
+              <th key={h} className={`px-3.5 py-2.5 font-medium ${["Billed", "Paid", "Adjustment", "Actions"].includes(h) ? "text-right" : ""}`}>{h}</th>
             ))}
+          </tr></thead>
+          <tbody className="divide-y divide-[#3e4850] text-[13px]">
+            {filtered.length === 0 && <tr><td colSpan={10} className="px-3.5 py-10 text-center text-[#88929b]">No claims match these filters.</td></tr>}
+            {filtered.map((c) => {
+              const adj = Number(c.paid_amount ?? 0) > 0 ? Number(c.billed_amount ?? 0) - Number(c.paid_amount ?? 0) : null;
+              return (
+                <tr key={c.id} onClick={() => void openDetail(c)}
+                  className={`cursor-pointer transition hover:bg-[#272a2f] ${selected?.id === c.id ? "bg-[#7bd0ff]/5" : ""}`}>
+                  <td className="px-3.5 py-2.5 font-mono text-xs text-[#7bd0ff]">{c.claim_number ?? c.id}</td>
+                  <td className="px-3.5 py-2.5 font-medium text-[#e1e2e8]">{c.client_name}</td>
+                  <td className="px-3.5 py-2.5 text-[#bec8d2]">{c.payer_name ?? c.payer_id}</td>
+                  <td className="px-3.5 py-2.5 font-mono text-xs tabular-nums text-[#bec8d2]">{c.service_date ?? "—"}</td>
+                  <td className="px-3.5 py-2.5 font-mono text-xs tabular-nums text-[#e1e2e8]">{c.service_code} · {c.units}u</td>
+                  <td className="px-3.5 py-2.5 text-right font-mono text-xs font-semibold tabular-nums">{money(c.billed_amount)}</td>
+                  <td className="px-3.5 py-2.5 text-right font-mono text-xs tabular-nums">{money(c.paid_amount)}</td>
+                  <td className="px-3.5 py-2.5 text-right font-mono text-xs tabular-nums text-[#88929b]">{adj === null ? "—" : money(adj)}</td>
+                  <td className="px-3.5 py-2.5"><span className={`rounded border px-1.5 py-0.5 font-mono text-[11px] ${statusTone(c)}`}>{c.status} · {c.scrub_status}</span></td>
+                  <td className="px-3.5 py-2.5" onClick={(e) => e.stopPropagation()}>
+                    <div className="flex justify-end gap-1.5">
+                      <button className={btn} title="Preview CMS-1500" onClick={() => setPreview(c)}><Eye className="h-3.5 w-3.5" /></button>
+                      <button className={btn} disabled={!!busy} onClick={() => void act("Scrub", () => api.scrubClaim(c.id), c)}>SCRUB</button>
+                      <a className={btn} title="Export 837P file" href={`/api/billing/claims/${encodeURIComponent(c.id)}/export.837`} download><Download className="h-3.5 w-3.5" />837</a>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </section>
+      <p className="text-[11px] text-[#88929b]">Adjustment = billed − paid where a payment is posted; “—” means no payment/ERA posting yet, not a $0 adjustment. Click a claim for detail, scrubber findings and submission.</p>
 
-      {/* Compact Batch Summary Footer */}
-      <footer className="flex flex-wrap items-center justify-between gap-4 border border-[#3e4850] bg-[#191c20] px-4 py-3">
-        <div className="flex flex-wrap items-center gap-6 font-mono text-xs tabular-nums">
-          <div>
-            <span className="text-[#88929b]">CLAIMS:</span>
-            <span className="ml-1 text-[#e1e2e8]">{totalCount}</span>
-          </div>
-          <div>
-            <span className="text-[#88929b]">EXCLUDED HOLDS:</span>
-            <span className="ml-1 text-[#ffb4ab]">{heldCount}</span>
-          </div>
-          <div>
-            <span className="text-[#88929b]">NET BILLED:</span>
-            <span className="ml-1 font-semibold text-[#4fdbc8]">
-              ${(kpis?.claims_total_billed ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-            </span>
-          </div>
-        </div>
-        <span className="font-mono text-[11px] text-[#88929b]">
-          WI-PCA-44910 · Claim.MD (WI-MMIS)
-        </span>
-      </footer>
-
-      {rawEdi && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0b0e12]/80 p-4">
-          <div className="w-full max-w-2xl border border-[#3e4850] bg-[#1d2024]">
-            <div className="flex items-center justify-between border-b border-[#3e4850] bg-[#191c20] px-4 py-3">
-              <div className="flex items-center gap-2">
-                <Code2 className="h-4 w-4 text-[#7bd0ff]" />
-                <span className="text-sm font-semibold text-[#e1e2e8]">
-                  X12 837P Raw Segment Inspector · {rawEdi.claimId}
+      {selected && (
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/60" onClick={() => setSelected(null)}>
+          <aside className="h-full w-full max-w-xl overflow-y-auto border-l border-[#3e4850] bg-[#14181d] p-5" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <div className="font-mono text-xs text-[#7bd0ff]">{selected.claim_number}</div>
+                <h2 className="text-lg font-semibold text-[#e1e2e8]">{selected.client_name}</h2>
+                <span className={`mt-1 inline-block rounded border px-1.5 py-0.5 font-mono text-[11px] ${statusTone(detail ?? selected)}`}>
+                  {(detail ?? selected).status} · {(detail ?? selected).scrub_status}
                 </span>
               </div>
-              <button
-                type="button"
-                onClick={() => setRawEdi(null)}
-                className="px-2 py-0.5 font-mono text-[11px] text-[#88929b] hover:text-[#e1e2e8]"
-              >
-                CLOSE
-              </button>
+              <button className={btn} onClick={() => setSelected(null)} aria-label="Close claim detail"><X className="h-4 w-4" /></button>
             </div>
-            <pre className="max-h-[60vh] overflow-auto bg-[#0b0e12] p-4 font-mono text-xs leading-relaxed tabular-nums text-[#bec8d2]">
-              {rawEdi.edi}
-            </pre>
+
+            <dl className="mt-5 grid grid-cols-2 gap-3 text-sm">
+              {[["Payer", selected.payer_name ?? selected.payer_id], ["Date of service", selected.service_date],
+                ["Procedure", `${selected.service_code} (T1019 = personal care, 15-min units)`],
+                ["Units × rate", `${selected.units} × ${money(selected.rate)}`],
+                ["Billed", money(selected.billed_amount)], ["Paid", money(selected.paid_amount)],
+                ["Check / EFT", selected.check_number ?? "—"],
+                ["Adjustment", Number(selected.paid_amount ?? 0) > 0 ? money(Number(selected.billed_amount) - Number(selected.paid_amount)) : "— (no payment posted)"],
+              ].map(([k, v]) => (
+                <div key={k} className="rounded-lg border border-[#3e4850] bg-[#1d2024] p-3">
+                  <dt className="font-mono text-[10px] uppercase tracking-wider text-[#88929b]">{k}</dt>
+                  <dd className="mt-0.5 text-[#e1e2e8]">{v ?? "—"}</dd>
+                </div>
+              ))}
+            </dl>
+
+            <h3 className="mt-6 flex items-center gap-2 text-sm font-semibold text-[#e1e2e8]"><FileCheck2 className="h-4 w-4 text-[#7bd0ff]" /> Scrubber findings</h3>
+            {!detail ? <p className="mt-2 text-xs text-[#88929b]">Loading claim detail…</p>
+              : findings.length === 0 ? <p className="mt-2 text-xs text-[#88929b]">Not scrubbed yet — run SCRUB to evaluate this claim.</p>
+              : <ul className="mt-2 space-y-2">{findings.map((f: any, i: number) => {
+                  const guide = GUIDANCE.find(([re]) => re.test(`${f.check} ${f.notes}`))?.[1];
+                  const ok = f.status === "PASSED";
+                  return (
+                    <li key={i} className="rounded-lg border border-[#3e4850] bg-[#1d2024] p-3 text-xs">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-medium text-[#e1e2e8]">{f.check}</span>
+                        <span className={`rounded border px-1.5 py-0.5 font-mono text-[10px] ${ok ? "border-[#4fdbc8]/40 text-[#4fdbc8]" : f.status === "FAILED" ? "border-[#ffb4ab]/50 text-[#ffb4ab]" : "border-amber-300/40 text-amber-200"}`}>{f.status}</span>
+                      </div>
+                      {f.notes && <p className="mt-1 text-[#bec8d2]">{f.notes}</p>}
+                      {guide && !ok && <p className="mt-1.5 text-[#7bd0ff]">Fix: {guide}</p>}
+                    </li>
+                  );
+                })}</ul>}
+
+            <div className="mt-6 flex flex-wrap gap-2">
+              <button className={btn} onClick={() => setPreview(selected)}><Eye className="h-3.5 w-3.5" /> CMS-1500 preview</button>
+              <button className={btn} disabled={!!busy} onClick={() => void act("Scrub", () => api.scrubClaim(selected.id), selected)}>
+                <CheckCircle2 className="h-3.5 w-3.5" /> Run scrubber</button>
+              <a className={btn} href={`/api/billing/claims/${encodeURIComponent(selected.id)}/export.837`} download>
+                <Download className="h-3.5 w-3.5" /> Export 837P</a>
+              <button className={btn} onClick={async () => {
+                try { const r = await api.rawClaim837P(selected.id);
+                  setRawEdi({ claimId: selected.claim_number, edi: String(r.edi_837p ?? "").replace(/~/g, "~\n") });
+                } catch (e) { pushToast(`EDI fetch failed: ${e instanceof Error ? e.message : String(e)}`, "error"); }
+              }}><Code2 className="h-3.5 w-3.5" /> Raw 837P</button>
+              <button className={`${btn} ${ch?.configured ? "border-[#7bd0ff] text-[#7bd0ff]" : ""}`} disabled={!!busy || !ch?.configured}
+                title={ch?.configured ? "Transmit to Claim.MD" : "Claim.MD not configured on server"}
+                onClick={() => void act("Submit", () => api.submitClaim(selected.id), selected)}>
+                <Send className="h-3.5 w-3.5" /> Submit via Claim.MD</button>
+            </div>
+            {!ch?.configured && <p className="mt-2 text-[11px] text-amber-200">Submission disabled until CLAIM_MD_ACCOUNT_KEY is set on Render and ForwardHealth trading-partner approval is confirmed with Claim.MD.</p>}
+          </aside>
+        </div>
+      )}
+
+      {preview && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-4" onClick={() => setPreview(null)}>
+          <div className="w-full max-w-4xl" onClick={(e) => e.stopPropagation()}>
+            <PdfViewer src={`/api/billing/claims/${encodeURIComponent(preview.id)}/cms1500.pdf`}
+              title={`CMS-1500 preview · ${preview.claim_number}`}
+              subtitle="Facsimile generated from stored 837P data — not the official red-ink form"
+              fileName={`${preview.claim_number}-cms1500-preview.pdf`} heightClassName="h-[70dvh]" />
+            <button className={`${btn} mt-2`} onClick={() => setPreview(null)}>Close preview</button>
           </div>
         </div>
       )}
 
-      {/* OpenUI Billing Analytics + Interactive Claim Cards */}
-      {dsl && (
-        <section className="border border-[#3e4850] bg-[#191c20] p-4">
-          <OpenUIRenderer
-            code={dsl}
-            actionHandlers={actionHandlers}
-            onSaveArtifact={(code) =>
-              void saveArtifact("837P Billing & Payer Mix", code, "Billing Workspace")
-            }
-          />
-        </section>
+      {rawEdi && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-4" onClick={() => setRawEdi(null)}>
+          <div className="w-full max-w-2xl rounded-xl border border-[#3e4850] bg-[#1d2024]" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between border-b border-[#3e4850] px-4 py-3">
+              <span className="text-sm font-semibold text-[#e1e2e8]">X12 837P segments · {rawEdi.claimId}</span>
+              <button className={btn} onClick={() => setRawEdi(null)}>CLOSE</button>
+            </div>
+            <pre className="max-h-[60dvh] overflow-auto bg-[#0b0e12] p-4 font-mono text-xs leading-relaxed text-[#bec8d2]">{rawEdi.edi}</pre>
+          </div>
+        </div>
       )}
     </div>
   );

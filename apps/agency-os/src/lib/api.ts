@@ -808,6 +808,14 @@ export const api = {
     request<Record<string, any>>(
       `/api/billing/claims/${encodeURIComponent(claimId)}/raw`,
     ),
+  listClaims: () =>
+    request<{ total: number; claims: Array<Record<string, any>> }>("/api/billing/claims"),
+  getClaim: (claimId: string) =>
+    request<Record<string, any>>(`/api/billing/claims/${encodeURIComponent(claimId)}`),
+  clearinghouseStatus: () =>
+    request<{ provider: string; configured: boolean; status: string; detail: string }>(
+      "/api/billing/clearinghouse-status",
+    ),
   deficiencySweep: () =>
     request<Record<string, any>>("/api/governance/deficiency-sweep", {
       method: "POST",
