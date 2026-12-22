@@ -15,6 +15,7 @@ from __future__ import annotations
 import datetime
 import json
 import logging
+import os
 import sqlite3
 import uuid
 from typing import Any, Dict, Optional
@@ -409,7 +410,9 @@ def openui_chat(payload: OpenUIChatRequest, db: sqlite3.Connection = Depends(get
     # Real inference is the default whenever a provider is configured;
     # the checkbox can still force the harness path (honest NOT_CONFIGURED
     # then falls through to the synthesizer below).
-    if payload.use_harness or harness.model_config()["configured"]:
+    # Real inference whenever ANY backend is available: an OpenAI-compatible
+    # provider OR a live Nurse Rachel Agent Engine.
+    if harness.inference_available(payload.use_harness):
         snap = build_dashboard_snapshot(db)
         ctx = (
             f"{OPENUI_INSTRUCTIONS}\n\n"
@@ -421,7 +424,9 @@ def openui_chat(payload: OpenUIChatRequest, db: sqlite3.Connection = Depends(get
             payload.message,
             ctx,
             client_scope=payload.client_id or "ALL",
-            timeout=35.0,
+            # A reasoning model routinely needs more than 35s; the client
+            # already waits minutes, so bound the backend, not the model.
+            timeout=float(os.environ.get("NURSE_RACHEL_HARNESS_TIMEOUT_S", "120")),
         )
         if harness_res.get("status") == "OK" and harness_res.get("reply"):
             return {
