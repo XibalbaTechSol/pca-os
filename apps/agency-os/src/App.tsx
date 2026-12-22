@@ -137,6 +137,33 @@ const NAV_SECTIONS: Array<{
   },
 ];
 
+
+/** Nurse Rachel widget context: what the user is looking at right now.
+ *  `view_context` is also sent to the backend on every chat (agencyStore),
+ *  so Rachel answers about the current module, not in a vacuum. */
+const RACHEL_CONTEXT: Partial<Record<AgencyView, { label: string; suggestions: string[] }>> = {
+  dashboard: { label: "Agency Dashboard", suggestions: ["What needs my attention today?", "Summarize census & staffing", "Any compliance risks?"] },
+  ehr: { label: "Client Roster", suggestions: ["Who is due for reassessment?", "Check a client's care plan", "Flag expiring authorizations"] },
+  clinical: { label: "Care Plans & e-MAR", suggestions: ["Review this care plan", "60-day summary help", "PCST documentation tips"] },
+  billing: { label: "837P Billing & Claims", suggestions: ["Scrub 837P Medicaid claims & payer mix", "Why was this claim denied?", "ForwardHealth billing rules"] },
+  evv: { label: "Sandata EVV Console", suggestions: ["Show live EVV shifts & geofence", "Fix a missed clock-out", "EVV rounding rules"] },
+  scheduling: { label: "Shift Scheduler & Payroll", suggestions: ["Who can cover this shift?", "Overtime risks this week", "Unfilled shifts"] },
+  calendar: { label: "Nurse Visits Calendar", suggestions: ["Today's RN visits", "Overdue supervisory visits", "Schedule a visit"] },
+  compliance: { label: "Exclusions, RN & ROI", suggestions: ["Run DHS 105.17 readiness check", "Exclusion screening status", "ROI forms expiring"] },
+  audit: { label: "Audit & DQA Compliance", suggestions: ["DQA audit readiness", "Recent deficiencies", "Documentation gaps"] },
+  "referral-intake": { label: "Referrals & Prior Auth", suggestions: ["Walk me through a Prior Auth", "Intake checklist", "MCO referral status"] },
+  "pa-copilot": { label: "AI Prior Auth Copilot", suggestions: ["Draft a PA justification", "Units calculation help", "PA denial appeal"] },
+  forms: { label: "ForwardHealth Forms & PA", suggestions: ["Which form do I need?", "Open F-82009 HIPAA ROI", "Form deadlines"] },
+  esign: { label: "e-Signature & PDFs", suggestions: ["Pending signatures", "Send a document for signing", "Signature compliance"] },
+  email: { label: "Agency Email", suggestions: ["Draft a HIPAA email to an MCO", "Summarize my inbox", "Follow-ups due"] },
+  fax: { label: "HIPAA Fax Center", suggestions: ["Open SRFax queue & cover sheet", "Failed faxes", "Fax a PA packet"] },
+  voip: { label: "Agency VoIP Phone", suggestions: ["Show VoIP calls & SMS", "Telehealth script", "Missed calls"] },
+};
+const RACHEL_DEFAULT_CONTEXT = {
+  label: "WI Medicaid / PCA",
+  suggestions: ["Walk me through a Prior Auth", "Run DHS 105.17 readiness check", "Show live EVV shifts", "Scrub 837P claims"],
+};
+
 const THEME_CYCLE: AgencyTheme[] = [
   "clinical-dark",
   "clinical-light",
@@ -568,42 +595,52 @@ export default function App() {
           </div>
         )}
 
-        {/* Global Floating Generative UI Chat Button & Pop-Up Window */}
+        {/* Nurse Rachel — floating context-aware chat widget */}
         {activeView !== "chat" && (
           <>
             {chatPopupOpen && (
-              <div className="fixed bottom-20 right-5 z-40 flex h-[640px] w-[92vw] max-w-[540px] flex-col overflow-hidden rounded-2xl border border-slate-400/20 bg-[#101820] shadow-2xl">
-                <div className="flex items-center justify-between border-b border-slate-400/15 bg-[#15202b] px-4 py-2.5">
-                  <div className="flex items-center gap-2">
-                    <Sparkles className="h-4 w-4 text-[#0ea5e9]" />
-                    <span className="text-xs font-semibold text-slate-100">
-                      Nurse Rachel AI · Live Generative UI
-                    </span>
+              <div
+                role="dialog"
+                aria-label="Nurse Rachel chat"
+                className="fixed bottom-[5.5rem] right-4 z-40 flex h-[min(560px,calc(100dvh-7rem))] w-[min(384px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl bg-[#0f1720]/95 shadow-2xl shadow-black/50 ring-1 ring-white/10 backdrop-blur-xl sm:right-5"
+              >
+                <div className="flex shrink-0 items-center gap-3 px-4 pb-2 pt-3.5">
+                  <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal-500/15 ring-1 ring-teal-400/40">
+                    <Stethoscope className="h-[18px] w-[18px] text-teal-300" />
+                    <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-[#0f1720]" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold leading-tight text-slate-50">Nurse Rachel</p>
+                    <p className="truncate text-[11px] leading-tight text-teal-300/90">
+                      Viewing: {(RACHEL_CONTEXT[activeView] ?? RACHEL_DEFAULT_CONTEXT).label}
+                    </p>
                   </div>
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setChatPopupOpen(false);
-                        setActiveView("chat");
-                      }}
-                      title="Expand to full screen"
-                      className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-slate-100"
-                    >
-                      <Maximize2 className="h-3.5 w-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setChatPopupOpen(false)}
-                      title="Close chat window"
-                      className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-slate-100"
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => { setChatPopupOpen(false); setActiveView("chat"); }}
+                    title="Open full chat"
+                    aria-label="Open full chat"
+                    className="rounded-full p-2 text-slate-400 transition hover:bg-white/10 hover:text-slate-100"
+                  >
+                    <Maximize2 className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setChatPopupOpen(false)}
+                    title="Close chat"
+                    aria-label="Close chat"
+                    className="rounded-full p-2 text-slate-400 transition hover:bg-white/10 hover:text-slate-100"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
                 </div>
-                <div className="flex-1 overflow-hidden">
-                  <CommandStream actionHandlers={actionHandlers} />
+                <div className="min-h-0 flex-1">
+                  <CommandStream
+                    actionHandlers={actionHandlers}
+                    variant="widget"
+                    contextLabel={(RACHEL_CONTEXT[activeView] ?? RACHEL_DEFAULT_CONTEXT).label}
+                    suggestions={(RACHEL_CONTEXT[activeView] ?? RACHEL_DEFAULT_CONTEXT).suggestions}
+                  />
                 </div>
               </div>
             )}
@@ -611,20 +648,12 @@ export default function App() {
             <button
               type="button"
               onClick={toggleChatPopup}
-              aria-label="Toggle Generative AI Chat"
-              className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-[#C9A84C] px-4 py-3 text-xs font-bold text-[#06101F] shadow-lg ring-1 ring-[#E6CFA0]/50 transition hover:bg-[#E6CFA0]"
+              aria-label={chatPopupOpen ? "Close Nurse Rachel chat" : "Ask Nurse Rachel"}
+              aria-expanded={chatPopupOpen}
+              className="group fixed bottom-5 right-4 z-40 flex h-14 items-center gap-2.5 rounded-full bg-teal-600 pl-4 pr-5 text-sm font-semibold text-white shadow-xl shadow-teal-950/40 ring-1 ring-teal-300/40 transition hover:bg-teal-500 sm:right-5"
             >
-              {chatPopupOpen ? (
-                <>
-                  <X className="h-4 w-4" />
-                  Close AI Chat
-                </>
-              ) : (
-                <>
-                  <MessageSquare className="h-4 w-4" />
-                  Nurse Rachel AI
-                </>
-              )}
+              {chatPopupOpen ? <X className="h-5 w-5" /> : <MessageSquare className="h-5 w-5" />}
+              <span className="hidden sm:inline">{chatPopupOpen ? "Close" : "Ask Rachel"}</span>
             </button>
           </>
         )}

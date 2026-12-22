@@ -8,6 +8,12 @@ import { useAgencyStore } from "@/store/agencyStore";
 
 interface CommandStreamProps {
   actionHandlers: OpenUIActionHandlers;
+  /** "widget" = compact floating panel; "full" = dedicated chat view. */
+  variant?: "widget" | "full";
+  /** Human label for the module the user is currently in (context awareness). */
+  contextLabel?: string;
+  /** Context-aware quick prompts; falls back to the statutory set. */
+  suggestions?: string[];
 }
 
 const QUICK_CHIPS = [
@@ -178,7 +184,14 @@ function shortStamp(value: string): string {
   return parsed.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
 
-export default function CommandStream({ actionHandlers }: CommandStreamProps) {
+export default function CommandStream({
+  actionHandlers,
+  variant = "full",
+  contextLabel,
+  suggestions,
+}: CommandStreamProps) {
+  const compact = variant === "widget";
+  const chips = suggestions?.length ? suggestions : QUICK_CHIPS;
   const {
     messages,
     composerText,
@@ -204,8 +217,9 @@ export default function CommandStream({ actionHandlers }: CommandStreamProps) {
   };
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-[#0b0e12] text-[#e1e2e8]">
-      {/* Thread header */}
+    <div className={`flex h-full min-h-0 flex-col text-[#e1e2e8] ${compact ? "bg-transparent" : "bg-[#0b0e12]"}`}>
+      {/* Thread header (full view only; widget header lives in App) */}
+      {!compact && (
       <div className="flex h-10 shrink-0 items-center justify-between gap-3 border-b border-[#3e4850] bg-[#191c20] px-5">
         <div className="flex min-w-0 items-center gap-2">
           <span className="font-mono text-xs text-[#7bd0ff] tabular-nums">NURSE RACHEL AI</span>
@@ -218,25 +232,26 @@ export default function CommandStream({ actionHandlers }: CommandStreamProps) {
           CONTEXT: WI MEDICAID / PCA
         </span>
       </div>
+      )}
 
       {/* Messages */}
-      <div className="flex-1 space-y-6 overflow-y-auto p-5 lg:p-6">
+      <div className={`flex-1 overflow-y-auto ${compact ? "space-y-3 px-3.5 py-3" : "space-y-6 p-5 lg:p-6"}`}>
         {messages.map((msg) => {
           if (msg.role === "user") {
             return (
-              <div key={msg.id} className="flex max-w-4xl items-start gap-3">
-                <div className="flex h-7 w-7 shrink-0 items-center justify-center border border-[#3e4850] bg-[#272a2f]">
+              <div key={msg.id} className={`flex items-start gap-2.5 ${compact ? "ml-auto max-w-[92%] flex-row-reverse" : "max-w-4xl gap-3"}`}>
+                {!compact && (<div className="flex h-7 w-7 shrink-0 items-center justify-center border border-[#3e4850] bg-[#272a2f]">
                   <User className="h-3.5 w-3.5 text-[#e1e2e8]" />
-                </div>
-                <div className="min-w-0 flex-1 border border-[#3e4850] bg-[#1d2024] p-4">
-                  <div className="mb-1.5 flex items-center justify-between gap-2">
+                </div>)}
+                <div className={compact ? "min-w-0 rounded-2xl rounded-br-md bg-teal-600/90 px-3.5 py-2.5" : "min-w-0 flex-1 border border-[#3e4850] bg-[#1d2024] p-4"}>
+                  {!compact && (<div className="mb-1.5 flex items-center justify-between gap-2">
                     <span className="[font-family:var(--font-serif)] text-xs font-semibold text-[#e1e2e8]">
                       Agency Clinician
                     </span>
                     <span className="shrink-0 font-mono text-[11px] text-[#88929b] tabular-nums">
                       {shortStamp(msg.timestamp)}
                     </span>
-                  </div>
+                  </div>)}
                   <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-[#e1e2e8]">
                     {msg.content}
                   </p>
@@ -247,8 +262,8 @@ export default function CommandStream({ actionHandlers }: CommandStreamProps) {
 
           const segments = parseOpenUISegments(msg.content, false);
           return (
-            <div key={msg.id} className="flex max-w-4xl items-start gap-3">
-              <div className="flex h-7 w-7 shrink-0 items-center justify-center border border-[#7bd0ff] bg-[#7bd0ff]/15">
+            <div key={msg.id} className={`flex items-start ${compact ? "max-w-[96%] gap-2" : "max-w-4xl gap-3"}`}>
+              <div className={compact ? "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-teal-500/15 ring-1 ring-teal-400/40" : "flex h-7 w-7 shrink-0 items-center justify-center border border-[#7bd0ff] bg-[#7bd0ff]/15"}>
                 <Bot className="h-3.5 w-3.5 text-[#7bd0ff]" />
               </div>
               <div className="min-w-0 flex-1 space-y-2">
@@ -256,9 +271,11 @@ export default function CommandStream({ actionHandlers }: CommandStreamProps) {
                   <span className="[font-family:var(--font-serif)] text-xs font-semibold text-[#7bd0ff]">
                     Nurse Rachel AI
                   </span>
+                  {!compact && (
                   <span className="border border-[#4fdbc8] bg-[#4fdbc8]/15 px-1.5 py-0.5 font-mono text-[10px] text-[#4fdbc8]">
                     VERIFIED STATUTORY RESPONSE
                   </span>
+                  )}
                   {msg.source && (
                     <span className="border border-[#3e4850] bg-[#1d2024] px-1.5 py-0.5 font-mono text-[10px] text-[#bec8d2]">
                       {msg.source}
@@ -284,7 +301,7 @@ export default function CommandStream({ actionHandlers }: CommandStreamProps) {
                   ) : (
                     <div
                       key={`${msg.id}-${seg.offset}`}
-                      className="border border-[#3e4850] bg-[#191c20] p-4"
+                      className={compact ? "rounded-2xl rounded-bl-md bg-white/[0.06] px-3.5 py-2.5 ring-1 ring-white/10" : "border border-[#3e4850] bg-[#191c20] p-4"}
                     >
                       <MarkdownBlock text={seg.content} />
                     </div>
@@ -305,17 +322,19 @@ export default function CommandStream({ actionHandlers }: CommandStreamProps) {
       </div>
 
       {/* Quick prompt chips */}
-      <div className="shrink-0 border-t border-[#3e4850] bg-[#191c20] px-4 pt-3">
+      <div className={compact ? "shrink-0 px-3.5 pb-1 pt-2" : "shrink-0 border-t border-[#3e4850] bg-[#191c20] px-4 pt-3"}>
+        {!compact && (
         <div className="mb-2 font-mono text-[10px] uppercase tracking-[0.08em] text-[#88929b]">
           Quick statutory prompts
         </div>
-        <div className="grid gap-1.5 pb-3 sm:grid-cols-2">
-          {QUICK_CHIPS.map((chip) => (
+        )}
+        <div className={compact ? "flex gap-1.5 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" : "grid gap-1.5 pb-3 sm:grid-cols-2"}>
+          {chips.map((chip) => (
             <button
               key={chip}
               type="button"
               onClick={() => void sendChat(chip)}
-              className="border border-[#3e4850] bg-[#1d2024] px-2 py-1.5 text-left text-[11px] leading-snug text-[#bec8d2] transition-colors hover:border-[#7bd0ff] hover:text-[#e1e2e8]"
+              className={compact ? "shrink-0 whitespace-nowrap rounded-full bg-white/[0.06] px-3 py-1.5 text-[11px] text-slate-200 ring-1 ring-white/10 transition hover:bg-teal-500/20 hover:ring-teal-400/40" : "border border-[#3e4850] bg-[#1d2024] px-2 py-1.5 text-left text-[11px] leading-snug text-[#bec8d2] transition-colors hover:border-[#7bd0ff] hover:text-[#e1e2e8]"}
             >
               {chip}
             </button>
@@ -324,15 +343,15 @@ export default function CommandStream({ actionHandlers }: CommandStreamProps) {
       </div>
 
       {/* Composer */}
-      <form onSubmit={handleSubmit} className="shrink-0 border-t border-[#3e4850] bg-[#191c20] p-4">
+      <form onSubmit={handleSubmit} className={compact ? "shrink-0 px-3.5 pb-3 pt-1.5" : "shrink-0 border-t border-[#3e4850] bg-[#191c20] p-4"}>
         <div className="flex items-center gap-2">
-          <div className="flex flex-1 items-center border border-[#3e4850] bg-[#0b0e12] px-3 py-2 focus-within:border-[#7bd0ff]">
+          <div className={compact ? "flex flex-1 items-center rounded-full bg-white/[0.07] px-3.5 py-2 ring-1 ring-white/10 focus-within:ring-teal-400/60" : "flex flex-1 items-center border border-[#3e4850] bg-[#0b0e12] px-3 py-2 focus-within:border-[#7bd0ff]"}>
             <Sparkles className="mr-2 h-3.5 w-3.5 shrink-0 text-[#7bd0ff]" />
             <input
               type="text"
               value={composerText}
               onChange={(e) => setComposerText(e.target.value)}
-              placeholder="Ask Nurse Rachel AI about DHS 105.17, ForwardHealth PA, or EVV rounding..."
+              placeholder={compact ? `Ask Rachel${contextLabel ? ` about ${contextLabel}` : ""}…` : "Ask Nurse Rachel AI about DHS 105.17, ForwardHealth PA, or EVV rounding..."}
               className="w-full border-none bg-transparent p-0 text-[13px] text-[#e1e2e8] placeholder:text-[#88929b] outline-none"
             />
           </div>
@@ -351,13 +370,13 @@ export default function CommandStream({ actionHandlers }: CommandStreamProps) {
           <button
             type="submit"
             disabled={chatBusy || !composerText.trim()}
-            className="flex h-9 shrink-0 items-center gap-1.5 bg-[#7bd0ff] px-4 text-xs font-semibold text-[#00354a] transition-colors hover:bg-[#a7e0ff] disabled:opacity-40"
+            className={compact ? "flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal-500 text-white transition hover:bg-teal-400 disabled:opacity-40" : "flex h-9 shrink-0 items-center gap-1.5 bg-[#7bd0ff] px-4 text-xs font-semibold text-[#00354a] transition-colors hover:bg-[#a7e0ff] disabled:opacity-40"}
           >
             <ArrowUp className="h-4 w-4" />
-            Send
+            {!compact && "Send"}
           </button>
         </div>
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-[#bec8d2]">
+        <div className={compact ? "mt-1.5 flex items-center justify-between gap-2 text-[10px] text-slate-400" : "mt-2 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-[#bec8d2]"}>
           <div className="flex items-center gap-1.5 text-[#4fdbc8]">
             <Lock className="h-3.5 w-3.5" />
             <span>PHI De-Identified</span>
@@ -369,9 +388,9 @@ export default function CommandStream({ actionHandlers }: CommandStreamProps) {
               onChange={(e) => setUseHarness(e.target.checked)}
               className="accent-[#7bd0ff]"
             />
-            <span>Route via Nurse Rachel harness (fallback: Live OpenUI)</span>
+            <span>{compact ? "Harness" : "Route via Nurse Rachel harness (fallback: Live OpenUI)"}</span>
           </label>
-          <span className="min-w-0 truncate text-[#88929b]" title="Zero external egress · Local Nurse Rachel harness inference">Zero egress · local harness inference</span>
+          {!compact && <span className="min-w-0 truncate text-[#88929b]" title="Zero external egress · Local Nurse Rachel harness inference">Zero egress · local harness inference</span>}
         </div>
       </form>
     </div>
