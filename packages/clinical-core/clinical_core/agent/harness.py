@@ -106,6 +106,18 @@ def inference_status() -> Dict[str, Any]:
     }
 
 
+def inference_available(use_harness: bool = False) -> bool:
+    """Whether a real model backend can answer this turn.
+
+    True when the caller explicitly asked for the harness, or when any
+    inference backend is configured -- an OpenAI-compatible provider *or* a
+    live Nurse Rachel Agent Engine. The agent engine check is the reason this
+    exists: routing on ``model_config()`` alone skipped the harness while the
+    engine was running, so chat silently fell back to the synthesizer.
+    """
+    return bool(use_harness or inference_status()["configured"])
+
+
 def _openai_compatible_ask(
     message: str,
     context: str,
