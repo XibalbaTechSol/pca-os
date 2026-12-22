@@ -70,7 +70,7 @@ export function PriorAuthorizationView() {
 // Real fields win (client f2f_date, referral stage/pa_number, explicit due dates).
 // Missing milestone dates are seeded deterministically from the F2F anchor and
 // labeled "seeded" in the UI — never presented as recorded fact.
-type Mile = { label: string; date: Date | null; seeded?: boolean; detail?: string; kind: "intake"|"ia"|"f2f"|"cms485"|"pa"|"cycle"|"expiry" };
+type Mile = { label: string; date: Date | null; seeded?: boolean; detail?: string; kind: "intake" as const|"ia"|"f2f"|"cms485"|"pa"|"cycle"|"expiry" };
 const DAY = 86400000;
 const parseD = (v: any): Date | null => { if (!v) return null; const t = Date.parse(String(v)); return Number.isNaN(t) ? null : new Date(t); };
 const addD = (d: Date, n: number) => new Date(d.getTime() + n * DAY);
@@ -92,7 +92,7 @@ function buildTimeline(c: Row, ref: Row | undefined) {
   while (d.getTime() < Date.now() - 400 * DAY && n < 20) { d = addD(d, 60); n++; }
   for (let i = 0; i < 4; i++) {
     const cd = addD(d, i * 60);
-    cycles.push({ label: `${ordinal(n + i)} 60-day recert / RN supervisory`, date: i === 0 && explicitDue ? explicitDue : cd, seeded: !(i === 0 && explicitDue), kind: "cycle",
+    cycles.push({ label: `${ordinal(n + i)} 60-day recert / RN supervisory`, date: i === 0 && explicitDue ? explicitDue : cd, seeded: !(i === 0 && explicitDue), kind: "cycle" as const,
       detail: cd.getTime() < Date.now() ? "Window passed — confirm visit documented" : "RN supervisory visit + recert readiness" });
   }
   const nextCycle = cycles.find(m => m.date && m.date.getTime() >= Date.now() - DAY) ?? cycles[cycles.length - 1];
@@ -104,7 +104,7 @@ function buildTimeline(c: Row, ref: Row | undefined) {
     { label: "PA submitted", date: paSub, seeded: true, kind: "pa", detail: ref?.pa_number },
     { label: paApprovedReal ? "PA approved" : "PA approval (projected)", date: paApp, seeded: true, kind: "pa", detail: ref?.pa_number ?? "No PA number on referral yet" },
     ...cycles,
-    { label: "PA expires — renewal packet due before", date: paExpiry, seeded: !parseD(c.pa_expiry_date ?? ref?.pa_expiry_date), kind: "expiry", detail: "Start renewal ~30 days ahead" },
+    { label: "PA expires — renewal packet due before", date: paExpiry, seeded: !parseD(c.pa_expiry_date ?? ref?.pa_expiry_date), kind: "expiry" as const, detail: "Start renewal ~30 days ahead" },
   ].sort((a, b) => (a.date?.getTime() ?? 0) - (b.date?.getTime() ?? 0));
   return { miles, nextCycle, paExpiry, paApprovedReal, stage };
 }
