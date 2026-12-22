@@ -1134,6 +1134,10 @@ export const api = {
     lng: number;
     service_code?: string;
     verification_method?: string;
+    gps_accuracy_m?: number;
+    device_id?: string;
+    device_platform?: string;
+    captured_at?: string;
   }) =>
     request<Record<string, any>>("/api/evv/clock-in", {
       method: "POST",

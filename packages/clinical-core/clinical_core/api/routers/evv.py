@@ -26,6 +26,10 @@ class ClockInPayload(BaseModel):
     lng: float = -87.8920
     service_code: str = "T1019"
     verification_method: str = "Mobile GPS"
+    gps_accuracy_m: Optional[float] = None
+    device_id: Optional[str] = None
+    device_platform: Optional[str] = None
+    captured_at: Optional[str] = None
 
 
 class ClockOutPayload(BaseModel):
@@ -35,6 +39,9 @@ class ClockOutPayload(BaseModel):
     adls_completed: List[str] = ["Bathing", "Dressing", "Transfer", "Medication Prompt"]
     notes: Optional[str] = "Shift completed normally."
     client_verified: bool = True
+    gps_accuracy_m: Optional[float] = None
+    device_id: Optional[str] = None
+    captured_at: Optional[str] = None
 
 
 class ReconcilePayload(BaseModel):
@@ -77,6 +84,12 @@ def _ensure_evv_columns(cur: sqlite3.Cursor) -> None:
         ("reconciled_at", "TEXT"),
         ("client_verified", "INTEGER DEFAULT 1"),
         ("is_omitted", "INTEGER DEFAULT 0"),
+        ("clock_in_accuracy_m", "REAL"),
+        ("clock_out_accuracy_m", "REAL"),
+        ("device_id", "TEXT"),
+        ("device_platform", "TEXT"),
+        ("client_lat", "REAL"),
+        ("client_lng", "REAL"),
     ]
     for col_name, col_def in additions:
         if col_name not in cols:
@@ -131,6 +144,8 @@ def _enrich_shift(row: Dict[str, Any]) -> Dict[str, Any]:
     d["verification_method"] = d.get("verification_method") or "Mobile GPS"
     d["client_verified"] = bool(d.get("client_verified", 1))
     d["is_omitted"] = bool(d.get("is_omitted", 0))
+    d["geofence_threshold_ft"] = GEOFENCE_THRESHOLD_FT
+    d["gps_source"] = "device" if d.get("clock_in_accuracy_m") is not None else "demo_accuracy_unreported"
     exceptions = _compute_sandata_exceptions(d)
     d["exceptions"] = exceptions
     if d["is_omitted"]:
@@ -179,6 +194,9 @@ def list_evv_shifts(
                 "total": len(rows),
                 "counts": counts,
                 "reason_codes": SANDATA_REASON_CODES,
+                "sandata_configured": sandata_client.is_configured(),
+                "sandata_env": sandata_client.environment(),
+                "geofence_threshold_ft": GEOFENCE_THRESHOLD_FT,
                 "shifts": rows,
             }
 
@@ -216,6 +234,9 @@ def list_evv_shifts(
         "total": len(rows),
         "counts": counts,
         "reason_codes": SANDATA_REASON_CODES,
+                "sandata_configured": sandata_client.is_configured(),
+                "sandata_env": sandata_client.environment(),
+                "geofence_threshold_ft": GEOFENCE_THRESHOLD_FT,
         "shifts": rows,
     }
 
@@ -269,6 +290,11 @@ def clock_in(payload: ClockInPayload, db: sqlite3.Connection = Depends(get_db)):
             "status": "ACTIVE",
             "sandata_sync_status": "PENDING_CLOCKOUT",
             "verification_method": payload.verification_method,
+            "clock_in_accuracy_m": payload.gps_accuracy_m,
+            "device_id": payload.device_id,
+            "device_platform": payload.device_platform,
+            "client_lat": geocode.get("latitude"),
+            "client_lng": geocode.get("longitude"),
             "created_at": now,
         })
 
@@ -276,13 +302,16 @@ def clock_in(payload: ClockInPayload, db: sqlite3.Connection = Depends(get_db)):
         INSERT INTO evv_shifts
         (id, shift_id, client_id, client_name, caregiver_id, caregiver_name,
          service_code, start_time, clock_in_lat, clock_in_lng, distance_ft,
-         geofence_status, status, sandata_sync_status, verification_method, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         geofence_status, status, sandata_sync_status, verification_method, created_at,
+         clock_in_accuracy_m, device_id, device_platform, client_lat, client_lng)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     """, (
         shift_pk, shift_id, payload.client_id, client["name"],
         payload.caregiver_id, payload.caregiver_name, payload.service_code,
         now, payload.lat, payload.lng, distance_ft, geofence_status,
-        "ACTIVE", "PENDING_CLOCKOUT", payload.verification_method, now
+        "ACTIVE", "PENDING_CLOCKOUT", payload.verification_method, now,
+        payload.gps_accuracy_m, payload.device_id, payload.device_platform,
+        geocode.get("latitude"), geocode.get("longitude")
     ))
     db.commit()
 
@@ -323,6 +352,8 @@ def clock_out(payload: ClockOutPayload, db: sqlite3.Connection = Depends(get_db)
             "units": units,
             "clock_out_lat": payload.lat,
             "clock_out_lng": payload.lng,
+            "clock_out_accuracy_m": payload.gps_accuracy_m,
+            "device_id": payload.device_id,
             "adls_completed_json": json.dumps(payload.adls_completed),
             "adls_completed": payload.adls_completed,
             "notes": payload.notes,
@@ -333,11 +364,11 @@ def clock_out(payload: ClockOutPayload, db: sqlite3.Connection = Depends(get_db)
 
     cur.execute("""
         UPDATE evv_shifts
-        SET end_time = ?, duration_minutes = ?, units = ?, clock_out_lat = ?, clock_out_lng = ?,
+        SET end_time = ?, duration_minutes = ?, units = ?, clock_out_lat = ?, clock_out_lng = ?, clock_out_accuracy_m = ?,
             adls_completed_json = ?, notes = ?, client_verified = ?, status = 'COMPLETED', sandata_sync_status = 'PENDING_SYNC'
         WHERE id = ?
     """, (
-        now, duration_minutes, units, payload.lat, payload.lng,
+        now, duration_minutes, units, payload.lat, payload.lng, payload.gps_accuracy_m,
         json.dumps(payload.adls_completed), payload.notes, 1 if payload.client_verified else 0, shift["id"]
     ))
 

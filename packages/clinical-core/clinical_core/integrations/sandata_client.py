@@ -39,6 +39,14 @@ def _credentials() -> Optional[Dict[str, str]]:
     return {"username": username, "password": password, "account": account}
 
 
+def is_configured() -> bool:
+    return _credentials() is not None
+
+
+def environment() -> str:
+    return os.environ.get("SANDATA_ENV", "uat").lower()
+
+
 def _not_configured() -> Dict[str, Any]:
     return {
         "status": "NOT_CONFIGURED",
