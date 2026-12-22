@@ -545,7 +545,12 @@ def init_db(db_path: Optional[str] = None) -> sqlite3.Connection:
     if row["count"] == 0:
         from clinical_core.db.seed_data import seed_default_data
         seed_default_data(conn)
-        
+
+    # Idempotent top-up: clearly-labeled demo emails for every mail folder,
+    # so existing databases pick them up without a full reseed.
+    from clinical_core.db.seed_data import seed_demo_emails
+    seed_demo_emails(conn)
+
     return conn
 
 def get_db():
