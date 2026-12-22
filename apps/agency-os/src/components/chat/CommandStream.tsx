@@ -1,5 +1,5 @@
-import { ArrowUp, Bot, Lock, Mic, MicOff, Sparkles, User } from "lucide-react";
-import React, { useEffect, useRef } from "react";
+import { ArrowUp, Bot, ChevronDown, ChevronUp, Lock, Mic, MicOff, Sparkles, User } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
 import OpenUIRenderer from "@/components/openui/OpenUIRenderer";
 import { useVoiceDictation } from "@/hooks/useVoiceDictation";
 import type { OpenUIActionHandlers } from "@/lib/openui-actions";
@@ -203,6 +203,7 @@ export default function CommandStream({
     saveArtifact,
   } = useAgencyStore();
   const bottomRef = useRef<HTMLDivElement | null>(null);
+  const [showChips, setShowChips] = useState(true);
   const voice = useVoiceDictation((spoken) =>
     setComposerText(composerText ? `${composerText} ${spoken}` : spoken),
   );
@@ -235,7 +236,7 @@ export default function CommandStream({
       )}
 
       {/* Messages */}
-      <div className={`flex-1 overflow-y-auto ${compact ? "space-y-3 px-3.5 pb-3 pt-4" : "space-y-6 p-5 lg:p-6"}`}>
+      <div className={`min-h-0 flex-1 overflow-y-auto ${compact ? "space-y-3 px-3.5 pb-3 pt-4" : "space-y-5 px-4 py-4 sm:px-6 lg:px-8"}`}>
         {messages.map((msg) => {
           if (msg.role === "user") {
             return (
@@ -322,24 +323,33 @@ export default function CommandStream({
       </div>
 
       {/* Quick prompt chips */}
-      <div className={compact ? "shrink-0 px-3.5 pb-1 pt-2" : "shrink-0 border-t border-[#3e4850] bg-[#191c20] px-4 pt-3"}>
+      <div className={compact ? "shrink-0 px-3.5 pb-1 pt-2" : "shrink-0 border-t border-[#3e4850] bg-[#191c20] px-4 py-2 sm:px-6"}>
         {!compact && (
-        <div className="mb-2 font-mono text-[10px] uppercase tracking-[0.08em] text-[#88929b]">
+        <button
+          type="button"
+          onClick={() => setShowChips((v) => !v)}
+          aria-expanded={showChips}
+          className="mb-1.5 flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.08em] text-[#88929b] transition-colors hover:text-[#e1e2e8]"
+        >
           Quick statutory prompts
-        </div>
+          {showChips ? <ChevronDown className="h-3 w-3" /> : <ChevronUp className="h-3 w-3" />}
+        </button>
         )}
-        <div className={compact ? "flex gap-1.5 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" : "grid gap-1.5 pb-3 sm:grid-cols-2"}>
+        {(compact || showChips) && (
+        <div className="flex gap-1.5 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {chips.map((chip) => (
             <button
               key={chip}
               type="button"
+              title={chip}
               onClick={() => void sendChat(chip)}
-              className={compact ? "max-w-[85%] shrink-0 truncate whitespace-nowrap rounded-full bg-white/[0.06] px-3 py-1.5 text-[11px] text-slate-200 ring-1 ring-white/10 transition hover:bg-teal-500/20 hover:ring-teal-400/40" : "border border-[#3e4850] bg-[#1d2024] px-2 py-1.5 text-left text-[11px] leading-snug text-[#bec8d2] transition-colors hover:border-[#7bd0ff] hover:text-[#e1e2e8]"}
+              className={compact ? "max-w-[85%] shrink-0 truncate whitespace-nowrap rounded-full bg-white/[0.06] px-3 py-1.5 text-[11px] text-slate-200 ring-1 ring-white/10 transition hover:bg-teal-500/20 hover:ring-teal-400/40" : "max-w-[85%] shrink-0 truncate whitespace-nowrap rounded-full border border-[#3e4850] bg-[#1d2024] px-3 py-1.5 text-[11px] text-[#bec8d2] transition-colors hover:border-[#7bd0ff] hover:text-[#e1e2e8] sm:max-w-none"}
             >
               {chip}
             </button>
           ))}
         </div>
+        )}
       </div>
 
       {/* Composer */}
