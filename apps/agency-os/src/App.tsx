@@ -539,7 +539,7 @@ export default function App() {
           {activeView === "referral-intake" && <ReferralIntakeIAView />}
           {activeView === "prior-auth" && <PriorAuthorizationView />}
           {activeView === "sixty-day" && <SixtyDayView />}
-          {activeView === "pcst" && (<><ModuleIntro kind="pcst" /><ReferralIntakeIAView focus="pcst" /></>)}
+          {activeView === "pcst" && (<><ModuleIntro /><ReferralIntakeIAView focus="pcst" /></>)}
           {activeView === "chat" && (
             <div className="flex min-h-0 flex-1 flex-col">
               <CommandStream actionHandlers={actionHandlers} />
