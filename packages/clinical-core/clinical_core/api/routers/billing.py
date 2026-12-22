@@ -339,13 +339,49 @@ def submit_claim(claim_id: str, db: sqlite3.Connection = Depends(get_db)):
     if not claim:
         raise HTTPException(status_code=404, detail="Claim not found")
 
+    # Transmission envelope for the EDI data-movement window: the actual
+    # request that would leave / did leave, with secrets never included.
+    import datetime as _dt
+    edi = claim["edi_837p"] or ""
+    segments = [seg.strip() for seg in edi.replace("\n", "").split("~") if seg.strip()]
+    transmission = {
+        "at": _dt.datetime.now(_dt.timezone.utc).isoformat(),
+        "method": "POST",
+        "endpoint": "https://svc.claim.md/services/upload/ (Claim.MD 837P upload)",
+        "payer_route": "Claim.MD -> Wisconsin ForwardHealth (Title XIX Medicaid)",
+        "content_type": "multipart/form-data (X12 5010 837P file)",
+        "auth": "AccountKey header (value never returned to the browser)",
+        "request": {
+            "claim_number": claim["claim_number"], "client_name": claim["client_name"],
+            "payer": claim["payer_name"] if "payer_name" in claim.keys() else None,
+            "service_code": claim["service_code"], "units": claim["units"],
+            "billed_amount": claim["billed_amount"], "service_date": claim["service_date"],
+            "edi_segment_count": len(segments), "edi_bytes": len(edi.encode()),
+        },
+        "edi_837p": edi,
+        "segments": segments,
+    }
     if str(claim["id"]).startswith("demo-") or str(claim["status"]).startswith("DEMO_"):
+        transmission["mode"] = "MOCK"
+        transmission["response"] = {
+            "status": "DEMO_NOT_TRANSMITTED",
+            "detail": "Simulated only — nothing was transmitted to Claim.MD or ForwardHealth.",
+            "simulated_acknowledgments": [
+                "TA1*000000001*000000001*000101*1200*A*000~ (SIMULATED interchange ack)",
+                "AK1*HC*0001*005010X222A1~ AK9*A*1*1*1~ (SIMULATED 999 accepted)",
+                "277CA claim acknowledgment: SIMULATED accepted for adjudication",
+            ],
+        }
         return {"status": "DEMO_NOT_TRANSMITTED", "claim_id": claim_id,
-                "detail": "Demo/mock claim — submission is simulated only and nothing was transmitted to Claim.MD or ForwardHealth."}
+                "detail": "Demo/mock claim — submission is simulated only and nothing was transmitted to Claim.MD or ForwardHealth.",
+                "transmission": transmission}
     result = claim_md_client.submit_x12_837(claim["edi_837p"])
 
     if result["status"] == "NOT_CONFIGURED":
-        return {**result, "claim_id": claim_id}
+        transmission["mode"] = "NOT_CONFIGURED"
+        transmission["response"] = {"status": "NOT_CONFIGURED",
+            "detail": "CLAIM_MD_ACCOUNT_KEY is not set — request was built but not sent."}
+        return {**result, "claim_id": claim_id, "transmission": transmission}
 
     raw_xml = result.get("raw_body") if result["status"] == "ERROR" else json.dumps(result)
     new_status = "SUBMITTED" if result["status"] == "SUBMITTED" else "SUBMISSION_FAILED"
@@ -357,9 +393,13 @@ def submit_claim(claim_id: str, db: sqlite3.Connection = Depends(get_db)):
     db.commit()
     repository.sync_row(cur, "claims", claim["id"])
 
+    transmission["mode"] = "LIVE"
+    transmission["response"] = {k: result.get(k) for k in
+        ("status", "accepted_count", "error_count", "claims", "errors")}
     return {
         "status": result["status"],
         "claim_id": claim_id,
+        "transmission": transmission,
         "accepted_count": result.get("accepted_count"),
         "error_count": result.get("error_count"),
         "claims": result.get("claims"),
