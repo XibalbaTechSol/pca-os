@@ -135,7 +135,7 @@ export default function FileBrowserView() {
       ? openStaffCrm(f.entity_id)
       : openClientEhr(f.entity_id);
 
-  const navItem = (active: boolean, accent = "#7bd0ff") =>
+  const navItem = (active: boolean) =>
     `flex w-full items-center gap-2.5 rounded-full px-3.5 py-2 text-left text-[13px] transition ${
       active
         ? "font-semibold text-[#0b1117]"
@@ -216,10 +216,7 @@ export default function FileBrowserView() {
               onClick={() =>
                 setSelectedScope({ type: "staff", label: "All PCW & Nurse Files" })
               }
-              className={navItem(
-                selectedScope.type === "staff" && !selectedScope.id,
-                "#4fdbc8",
-              )}
+              className={navItem(selectedScope.type === "staff" && !selectedScope.id)}
               style={navStyle(
                 selectedScope.type === "staff" && !selectedScope.id,
                 "#4fdbc8",
@@ -255,7 +252,7 @@ export default function FileBrowserView() {
                           label: item.name,
                         })
                       }
-                      className={navItem(active, group.accent)}
+                      className={navItem(active)}
                       style={navStyle(active, group.accent)}
                     >
                       <Folder
