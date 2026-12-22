@@ -1,6 +1,7 @@
 import { ArrowRight, CalendarClock, CheckCircle2, Circle, ClipboardCheck, FileText, LayoutGrid, List, Milestone, RefreshCw, Search, ShieldCheck, Sparkles, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useAgencyStore, type AgencyView } from "@/store/agencyStore";
+import { buildClientTimeline as buildTimeline, daysTo, fmtD, parseD, refForClient } from "@/lib/clientTimeline";
 
 type Row = Record<string, any>;
 const card = "border border-[#3e4850] bg-[#1d2024] p-4 text-left transition hover:border-[#7bd0ff]/60 hover:bg-[#272a2f]";
@@ -66,50 +67,8 @@ export function PriorAuthorizationView() {
   </Shell>;
 }
 
-// ---- 60-Day Recerts: dynamic timeline model ----
-// Real fields win (client f2f_date, referral stage/pa_number, explicit due dates).
-// Missing milestone dates are seeded deterministically from the F2F anchor and
-// labeled "seeded" in the UI — never presented as recorded fact.
-type Mile = { label: string; date: Date | null; seeded?: boolean; detail?: string; kind: "intake"|"ia"|"f2f"|"cms485"|"pa"|"cycle"|"expiry" };
-const DAY = 86400000;
-const parseD = (v: any): Date | null => { if (!v) return null; const t = Date.parse(String(v)); return Number.isNaN(t) ? null : new Date(t); };
-const addD = (d: Date, n: number) => new Date(d.getTime() + n * DAY);
-const fmtD = (d: Date | null) => d ? d.toISOString().slice(0, 10) : "—";
-const daysTo = (d: Date | null) => d ? Math.ceil((d.getTime() - Date.now()) / DAY) : null;
-
-function buildTimeline(c: Row, ref: Row | undefined) {
-  const f2f = parseD(c.f2f_date);
-  const anchor = f2f ?? parseD(c.created_at) ?? new Date();
-  const stage = String(ref?.stage ?? "");
-  const paApprovedReal = stage === "pa_approved";
-  const intake = addD(anchor, -21), ia = addD(anchor, -14), cms = addD(anchor, 7);
-  const paSub = addD(anchor, 10), paApp = addD(anchor, 17);
-  const paExpiry = parseD(c.pa_expiry_date ?? c.pa_expires_at ?? ref?.pa_expiry_date) ?? addD(paApp, 182);
-  const explicitDue = parseD(c.next_60_day_due ?? c.sixty_day_due ?? c.recert_due_date ?? c.next_supervisory_visit ?? c.supervisory_due_date);
-  // 60-day cycles from PA approval (seeded anchor when approval date unrecorded)
-  const cycles: Mile[] = [];
-  let n = 1, d = addD(paApp, 60);
-  while (d.getTime() < Date.now() - 400 * DAY && n < 20) { d = addD(d, 60); n++; }
-  for (let i = 0; i < 4; i++) {
-    const cd = addD(d, i * 60);
-    cycles.push({ label: `${ordinal(n + i)} 60-day recert / RN supervisory`, date: i === 0 && explicitDue ? explicitDue : cd, seeded: !(i === 0 && explicitDue), kind: "cycle",
-      detail: cd.getTime() < Date.now() ? "Window passed — confirm visit documented" : "RN supervisory visit + recert readiness" });
-  }
-  const nextCycle = cycles.find(m => m.date && m.date.getTime() >= Date.now() - DAY) ?? cycles[cycles.length - 1];
-  const miles: Mile[] = ([
-    { label: "Referral / intake", date: intake, seeded: true, kind: "intake", detail: c.referral_source ?? ref?.referral_source ? String(c.referral_source ?? ref?.referral_source) : undefined },
-    { label: "Initial assessment (IA / PCST)", date: ia, seeded: true, kind: "ia", detail: ref?.initial_assessment_date && !String(ref.initial_assessment_date).match(/^\d{4}/) ? String(ref.initial_assessment_date) : undefined },
-    { label: "Face-to-face encounter", date: f2f, seeded: !f2f, kind: "f2f", detail: c.f2f_status ? String(c.f2f_status) : undefined },
-    { label: "CMS-485 signed", date: cms, seeded: true, kind: "cms485", detail: "Plan of care certification" },
-    { label: "PA submitted", date: paSub, seeded: true, kind: "pa", detail: ref?.pa_number ? String(ref.pa_number) : undefined },
-    { label: paApprovedReal ? "PA approved" : "PA approval (projected)", date: paApp, seeded: true, kind: "pa", detail: ref?.pa_number ? String(ref.pa_number) : "No PA number on referral yet" },
-    ...cycles,
-    { label: "PA expires — renewal packet due before", date: paExpiry, seeded: !parseD(c.pa_expiry_date ?? ref?.pa_expiry_date), kind: "expiry", detail: "Start renewal ~30 days ahead" },
-  ] as Mile[]).sort((a, b) => (a.date?.getTime() ?? 0) - (b.date?.getTime() ?? 0));
-  return { miles, nextCycle, paExpiry, paApprovedReal, stage };
-}
-function ordinal(n: number) { return n + (["th","st","nd","rd"][(n % 100 > 10 && n % 100 < 14) ? 0 : Math.min(n % 10, 4)] ?? "th"); }
-
+// 60-day timeline model lives in @/lib/clientTimeline (single source of
+// dates shared with the client chart timeline and calendar layer).
 export function SixtyDayView() {
   const [clients, setClients] = useState<Row[]>([]); const [refs, setRefs] = useState<Row[]>([]);
   const [sel, setSel] = useState<Row | null>(null); const [err, setErr] = useState("");
@@ -120,7 +79,7 @@ export function SixtyDayView() {
     fetchRows("/api/referrals", "referrals").then(setRefs).catch(() => {}); };
   useEffect(() => { load(); }, []);
   useEffect(() => { localStorage.setItem("pca-60day-view", view); }, [view]);
-  const refFor = (c: Row) => refs.find(r => r.client_id === c.id) ?? refs.find(r => (r.name ?? "") === (c.name ?? c.full_name));
+  const refFor = (c: Row) => refForClient(refs, c);
   const enriched = useMemo(() => clients.map(c => ({ c, ref: refFor(c), t: buildTimeline(c, refFor(c)) }))
     .sort((a, b) => (a.t.nextCycle.date?.getTime() ?? 0) - (b.t.nextCycle.date?.getTime() ?? 0)), [clients, refs]);
   const bucket = (e: typeof enriched[number]) => { const d = daysTo(e.t.nextCycle.date);
