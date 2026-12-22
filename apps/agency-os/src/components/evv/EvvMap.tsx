@@ -53,9 +53,9 @@ export default function EvvMap({ visit }: { visit: Record<string, any> }) {
         pts.push([homeLat, homeLng]);
       }
       L.marker([inLat, inLng]).addTo(map)
-        .bindPopup(`Clock-in ${visit.start_time || ""}<br/>${inLat.toFixed(6)}, ${inLng.toFixed(6)}<br/>Accuracy: ${accIn != null ? `±${Math.round(accIn)} m (device)` : "not reported — demo ±30 m circle"}`);
+        .bindPopup(`Clock-in ${visit.start_time || ""}<br/>${inLat.toFixed(6)}, ${inLng.toFixed(6)}<br/>Accuracy: ${accIn != null ? `±${Math.round(accIn)} m (device)` : "not reported — ±30 m estimate circle"}`);
       L.circle([inLat, inLng], { radius: accIn ?? 30, color: "#7bd0ff", weight: 2, fillOpacity: 0.18 })
-        .addTo(map).bindTooltip(accIn != null ? `GPS margin of error ±${Math.round(accIn)} m` : "Demo margin of error ±30 m (device accuracy not reported)");
+        .addTo(map).bindTooltip(accIn != null ? `GPS margin of error ±${Math.round(accIn)} m` : "Estimated margin of error ±30 m (device accuracy not reported)");
       pts.push([inLat, inLng]);
       if (hasOut) {
         L.marker([outLat, outLng]).addTo(map)
@@ -81,7 +81,7 @@ export default function EvvMap({ visit }: { visit: Record<string, any> }) {
         <div ref={ref} className="z-0 h-72 w-full border border-[#3e4850]" aria-label="EVV GPS map" />
       )}
       <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[10px] text-[#bec8d2]">
-        <span><span className="text-[#7bd0ff]">●</span> Clock-in pin + accuracy circle {demoAcc ? "(DEMO ±30 m — device did not report accuracy)" : `(±${Math.round(accIn!)} m)`}</span>
+        <span><span className="text-[#7bd0ff]">●</span> Clock-in pin + accuracy circle {demoAcc ? "(±30 m estimate — device did not report accuracy)" : `(±${Math.round(accIn!)} m)`}</span>
         {hasHome ? <span><span className="text-[#4fdbc8]">●</span> Client home + {Math.round(geofenceM / 0.3048)} ft geofence</span>
           : <span className="text-[#e0b252]">Client home coordinates not on record — geofence circle unavailable for legacy visits</span>}
         {hasOut && <span><span className="text-[#e0b252]">●</span> Clock-out</span>}

@@ -114,14 +114,14 @@ export default function BillingWorkspace({ actionHandlers: _ }: { actionHandlers
           [t.mode === "MOCK" ? "Mock transmit" : t.mode === "LIVE" ? "Transmitted" : "Not sent",
            `${t.method} ${t.endpoint} · route: ${t.payer_route}`],
           ["Acknowledgment", t.mode === "MOCK"
-            ? "SIMULATED TA1 + 999 accepted + 277CA accepted (demo — nothing left this system)"
+            ? "SIMULATED TA1 + 999 accepted + 277CA accepted (mock — nothing left this system)"
             : JSON.stringify(t.response ?? {})],
         ];
         setTxLog([]);
         steps.forEach(([event, detail], i) =>
           window.setTimeout(() => setTxLog((prev) => [...prev, { at: new Date().toLocaleTimeString(), event, detail }]), 350 * (i + 1)));
       }
-      if (res?.status === "DEMO_NOT_TRANSMITTED") pushToast("Mock submit only — demo claim, nothing was transmitted.", "success");
+      if (res?.status === "DEMO_NOT_TRANSMITTED") pushToast("Mock submit only — nothing was transmitted.", "success");
       else if (res?.status === "NOT_CONFIGURED") pushToast("Clearinghouse not configured — nothing was transmitted.", "error");
       else pushToast(`${label} ${c.claim_number}: ${res?.status ?? res?.scrub_status ?? "done"}`, "success");
       await refresh(); if (selected?.id === c.id) void openDetail(c);
@@ -145,16 +145,10 @@ export default function BillingWorkspace({ actionHandlers: _ }: { actionHandlers
           CLEARINGHOUSE: CLAIM.MD · {ch ? (ch.configured ? "CONFIGURED" : "NOT CONFIGURED — SUBMIT DISABLED") : "CHECKING…"}
         </span>
       </div>
-      {ch && !ch.configured && (
-        <div className="flex gap-2 rounded-xl border border-amber-300/30 bg-amber-300/5 px-3.5 py-2.5 text-xs text-amber-100">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />{ch.detail}
-        </div>
-      )}
-
-      {claims.some((c) => String(c.status).startsWith("DEMO_")) && (
+      {(claims.some((c) => String(c.status).startsWith("DEMO_")) || (ch && !ch.configured)) && (
         <div className="flex gap-2 rounded-xl border border-amber-300/30 bg-amber-300/5 px-3.5 py-2.5 text-xs text-amber-100">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span><strong>MOCK clearinghouse mode:</strong> DEMO claims show the full pipeline (draft → scrubbed → hold → submitted → paid/denied/appeal) with mock ERA postings. Nothing was transmitted to Claim.MD or ForwardHealth and no payment was received. Real submit stays disabled until CLAIM_MD_ACCOUNT_KEY is set.</span>
+          <span><strong>Mock clearinghouse mode:</strong> seeded claims run the full pipeline (draft → scrubbed → hold → submitted → paid/denied/appeal) with mock ERA postings. Nothing was transmitted to Claim.MD or ForwardHealth and no payment was received.{ch && !ch.configured ? ` ${ch.detail}` : ""}</span>
         </div>
       )}
       <section className="flex flex-wrap gap-1.5" aria-label="Claim pipeline">
@@ -218,10 +212,10 @@ export default function BillingWorkspace({ actionHandlers: _ }: { actionHandlers
                   onKeyDown={(e) => { if (e.key === "Enter") void openDetail(c); }}
                   className={`cursor-pointer transition hover:bg-[#272a2f] focus:bg-[#272a2f] focus:outline-none ${selected?.id === c.id ? "bg-[#7bd0ff]/5" : ""}`}>
                   <td className="px-3.5 py-2.5 font-mono text-xs text-[#7bd0ff]">
-                    <button className="underline decoration-dotted underline-offset-2 hover:text-white" onClick={(e) => { e.stopPropagation(); void openDetail(c); }}>{c.claim_number ?? c.id}</button>
-                    {String(c.status).startsWith("DEMO_") && <span className="ml-1.5 rounded border border-amber-300/40 px-1 py-px text-[9px] text-amber-200">DEMO</span>}</td>
+                    <button className="underline decoration-dotted underline-offset-2 hover:text-white" onClick={(e) => { e.stopPropagation(); void openDetail(c); }}>{String(c.claim_number ?? c.id).replace(/^DEMO-/, "")}</button>
+                    </td>
                   <td className="px-3.5 py-2.5 font-medium text-[#e1e2e8]">{c.client_name}</td>
-                  <td className="px-3.5 py-2.5 text-[#bec8d2]">{c.payer_name ?? c.payer_id}</td>
+                  <td className="px-3.5 py-2.5 text-[#bec8d2]">{String(c.payer_name ?? c.payer_id ?? "").replace(/^\[DEMO\]\s*/i, "")}</td>
                   <td className="px-3.5 py-2.5 font-mono text-xs tabular-nums text-[#bec8d2]">{c.service_date ?? "—"}</td>
                   <td className="px-3.5 py-2.5 font-mono text-xs tabular-nums text-[#e1e2e8]">
                     <button title="Code details" className="rounded border border-[#3e4850] px-1.5 py-0.5 text-[#7bd0ff] hover:border-[#7bd0ff]"
@@ -229,7 +223,7 @@ export default function BillingWorkspace({ actionHandlers: _ }: { actionHandlers
                   <td className="px-3.5 py-2.5 text-right font-mono text-xs font-semibold tabular-nums">{money(c.billed_amount)}</td>
                   <td className="px-3.5 py-2.5 text-right font-mono text-xs tabular-nums">{money(c.paid_amount)}</td>
                   <td className="px-3.5 py-2.5 text-right font-mono text-xs tabular-nums text-[#88929b]">{adj === null ? "—" : money(adj)}</td>
-                  <td className="px-3.5 py-2.5"><span className={`rounded border px-1.5 py-0.5 font-mono text-[11px] ${statusTone(c)}`}>{c.status} · {c.scrub_status}</span></td>
+                  <td className="px-3.5 py-2.5"><span className={`rounded border px-1.5 py-0.5 font-mono text-[11px] ${statusTone(c)}`}>{String(c.status).replace(/^DEMO_/, "")} · {c.scrub_status}</span></td>
                   <td className="px-3.5 py-2.5" onClick={(e) => e.stopPropagation()}>
                     <div className="flex justify-end gap-1.5">
                       <button className={btn} title="Preview CMS-1500" onClick={() => setPreview(c)}><Eye className="h-3.5 w-3.5" /></button>
@@ -254,7 +248,7 @@ export default function BillingWorkspace({ actionHandlers: _ }: { actionHandlers
         </button>
         {ediOpen && (
           <div className="border-t border-[#3e4850]">
-            {!tx ? <p className="px-4 py-4 text-xs text-[#88929b]">No transmission yet this session. Open a claim and choose Mock submit (demo) or Submit via Claim.MD — the actual 837P segments, request JSON and acknowledgment will stream here.</p> : (
+            {!tx ? <p className="px-4 py-4 text-xs text-[#88929b]">No transmission yet this session. Open a claim and choose Mock submit or Submit via Claim.MD — the actual 837P segments, request JSON and acknowledgment will stream here.</p> : (
               <>
                 <div className="flex flex-wrap gap-1.5 px-4 pt-3">
                   {(["timeline", "segments", "request", "response"] as const).map((t) => (
@@ -306,20 +300,19 @@ export default function BillingWorkspace({ actionHandlers: _ }: { actionHandlers
 
       <section className="grid gap-3 xl:grid-cols-2">
         <div className="rounded-xl border border-[#3e4850] bg-[#1d2024] p-4">
-          <h2 className="text-sm font-semibold text-[#e1e2e8]">835 ERA / Remittance {era.some((e) => String(e.id).startsWith("demo-")) && <span className="ml-1 rounded border border-amber-300/40 px-1 py-px font-mono text-[9px] text-amber-200">DEMO</span>}</h2>
+          <h2 className="text-sm font-semibold text-[#e1e2e8]">835 ERA / Remittance</h2>
           {era.length === 0 ? <p className="mt-2 text-xs text-[#88929b]">No remittances posted yet.</p> : (
             <ul className="mt-2 divide-y divide-[#3e4850] text-xs">
               {era.slice(0, 8).map((e) => (
                 <li key={e.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
                   <button title="Remittance detail" className="font-mono text-[#7bd0ff] underline decoration-dotted underline-offset-2 hover:text-white" onClick={() => setEraPopup(e)}>{e.check_eft_number}</button>
-                  <span className="text-[#bec8d2]">{e.payer_name}</span>
+                  <span className="text-[#bec8d2]">{String(e.payer_name ?? "").replace(/^\[DEMO\]\s*/i, "")}</span>
                   <span className="ml-auto font-mono tabular-nums">billed {money(e.billed_amount)} · paid {money(e.paid_amount)} · adj {money(e.adjustment_amount)}</span>
-                  <span className="rounded border border-[#3e4850] px-1.5 py-0.5 font-mono text-[10px] text-[#bec8d2]">{e.status}{e.carc_code ? ` · ${e.carc_code}${e.rarc_code ? "/" + e.rarc_code : ""}` : ""}</span>
+                  <span className="rounded border border-[#3e4850] px-1.5 py-0.5 font-mono text-[10px] text-[#bec8d2]">{String(e.status).replace(/^DEMO_/, "")}{e.carc_code ? ` · ${e.carc_code}${e.rarc_code ? "/" + e.rarc_code : ""}` : ""}</span>
                 </li>
               ))}
             </ul>
           )}
-          <p className="mt-2 text-[11px] text-[#88929b]">DEMO rows are mock remittances — no payment was received.</p>
         </div>
         <div className="rounded-xl border border-[#3e4850] bg-[#1d2024] p-4">
           <div className="flex items-center justify-between gap-2">
@@ -357,7 +350,7 @@ export default function BillingWorkspace({ actionHandlers: _ }: { actionHandlers
             </div>
 
             <dl className="mt-5 grid grid-cols-2 gap-3 text-sm">
-              {[["Payer", selected.payer_name ?? selected.payer_id], ["Date of service", selected.service_date],
+              {[["Payer", String(selected.payer_name ?? selected.payer_id ?? "").replace(/^\[DEMO\]\s*/i, "")], ["Date of service", selected.service_date],
                 ["Procedure", `${selected.service_code} (T1019 = personal care, 15-min units)`],
                 ["Units × rate", `${selected.units} × ${money(selected.rate)}`],
                 ["Billed", money(selected.billed_amount)], ["Paid", money(selected.paid_amount)],
@@ -427,9 +420,9 @@ export default function BillingWorkspace({ actionHandlers: _ }: { actionHandlers
                 } catch (e) { pushToast(`EDI fetch failed: ${e instanceof Error ? e.message : String(e)}`, "error"); }
               }}><Code2 className="h-3.5 w-3.5" /> Raw 837P</button>
               <button className={`${btn} ${ch?.configured ? "border-[#7bd0ff] text-[#7bd0ff]" : ""}`} disabled={!!busy || (!ch?.configured && !String(selected.status).startsWith("DEMO_"))}
-                title={String(selected.status).startsWith("DEMO_") ? "Demo claim — mock submit, nothing transmits" : ch?.configured ? "Transmit to Claim.MD" : "Claim.MD not configured on server"}
+                title={String(selected.status).startsWith("DEMO_") ? "Mock submit — nothing transmits" : ch?.configured ? "Transmit to Claim.MD" : "Claim.MD not configured on server"}
                 onClick={() => void act("Submit", () => api.submitClaim(selected.id), selected)}>
-                <Send className="h-3.5 w-3.5" /> {String(selected.status).startsWith("DEMO_") ? "Mock submit (demo)" : "Submit via Claim.MD"}</button>
+                <Send className="h-3.5 w-3.5" /> {String(selected.status).startsWith("DEMO_") ? "Mock submit" : "Submit via Claim.MD"}</button>
             </div>
             {!ch?.configured && <p className="mt-2 text-[11px] text-amber-200">Submission disabled until CLAIM_MD_ACCOUNT_KEY is set on Render and ForwardHealth trading-partner approval is confirmed with Claim.MD.</p>}
           </aside>
@@ -488,7 +481,7 @@ export default function BillingWorkspace({ actionHandlers: _ }: { actionHandlers
                 {eraPopup.fix && <p className="mt-1 text-[#7bd0ff]">Fix: {eraPopup.fix}</p>}
               </div>
             )}
-            <p className="mt-3 text-[11px] text-[#88929b]">{String(eraPopup.id).startsWith("demo-") ? "DEMO remittance — no payment was received." : `Posted ${eraPopup.posted_at ?? "—"}`}</p>
+            <p className="mt-3 text-[11px] text-[#88929b]">{`Posted ${eraPopup.posted_at ?? "—"}`}</p>
           </div>
         </div>
       )}

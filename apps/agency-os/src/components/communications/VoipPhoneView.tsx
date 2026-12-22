@@ -20,6 +20,10 @@ import EntityNameAutocompleteInput from "@/components/shared/EntityNameAutocompl
 import { api } from "@/lib/api";
 import { useAgencyStore } from "@/store/agencyStore";
 
+/* Seeded demo rows carry [DEMO]/DEMO_ markers in storage; the module banner
+   states demo mode once, so rows display clean. */
+const stripDemo = (s: unknown) => String(s ?? "").replace(/^\[DEMO\]\s*/i, "").replace(/^DEMO[_-]/i, "");
+
 const DIALPAD = [
   { digit: "1", letters: "" },
   { digit: "2", letters: "ABC" },
@@ -207,7 +211,7 @@ export default function VoipPhoneView() {
     <div className="flex h-full min-h-0 flex-col bg-[#0b0e12] text-[#e1e2e8]">
       {/* Demo data notice */}
       <div className="shrink-0 border-b border-amber-400/30 bg-amber-400/10 px-4 py-1.5 text-[11px] text-amber-200 lg:px-6">
-        [DEMO] Mock calls, messages, voicemail, and telehealth sessions are seeded for UI evaluation — not placed, sent, or recorded. VoIP/video provider delivery is unverified unless configured.
+        Demo mode: seeded mock calls, messages, voicemail, and telehealth sessions — not placed, sent, or recorded. VoIP/video provider delivery is unverified unless configured.
       </div>
       {/* SIP/TLS trunk telemetry bar & sharp tabs */}
       <section className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#3e4850] bg-[#1d2024] px-4 py-2.5 lg:px-6">
@@ -421,14 +425,14 @@ export default function VoipPhoneView() {
                             <span className="line-clamp-1">{c.recipient}</span>
                           </td>
                           <td className="px-3 py-2.5 text-[#bec8d2]">
-                            <span className="line-clamp-1">{c.subject}</span>
+                            <span className="line-clamp-1">{stripDemo(c.subject)}</span>
                           </td>
                           <td className="px-3 py-2.5 font-mono text-[11px] text-[#88929b] tabular-nums">
                             {String(c.created_at ?? "").slice(0, 16)}
                           </td>
                           <td className="px-3 py-2.5">
                             <span className="border border-[#4fdbc8]/40 bg-[#4fdbc8]/10 px-1.5 py-0.5 font-mono text-[10px] text-[#4fdbc8]">
-                              {String(c.status ?? "LOGGED").toUpperCase()}
+                              {stripDemo(c.status ?? "LOGGED").toUpperCase()}
                             </span>
                           </td>
                           <td className="px-3 py-2.5 text-right">
@@ -476,7 +480,7 @@ export default function VoipPhoneView() {
                             {String(m.created_at ?? "").slice(0, 16)}
                           </span>
                         </div>
-                        <p className="mt-1 text-[#e1e2e8]">{m.body}</p>
+                        <p className="mt-1 text-[#e1e2e8]">{stripDemo(m.body)}</p>
                       </div>
                     ))
                   )}
@@ -563,7 +567,7 @@ export default function VoipPhoneView() {
                             {c.direction === "INBOUND" ? c.sender : c.recipient}
                           </p>
                           <p className="font-mono text-[10px] text-[#88929b] tabular-nums">
-                            {String(c.created_at ?? "").slice(0, 19)} · {c.status}
+                            {String(c.created_at ?? "").slice(0, 19)} · {stripDemo(c.status)}
                           </p>
                         </div>
                         <div className="flex items-center gap-1.5">
@@ -594,7 +598,7 @@ export default function VoipPhoneView() {
                         src={`/api/comms/voicemail/${encodeURIComponent(c.id)}/audio`}
                         className="h-8 w-full"
                       />
-                      <p className="text-[#bec8d2]">{c.body}</p>
+                      <p className="text-[#bec8d2]">{stripDemo(c.body)}</p>
                     </div>
                   ))
                 )}
@@ -634,12 +638,12 @@ export default function VoipPhoneView() {
                 videoSessions.map((v) => (
                   <div key={String(v.id)} className="space-y-1 border border-[#3e4850] bg-[#191c20] p-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-medium text-[#e1e2e8]">{String(v.subject ?? "Telehealth session")}</span>
+                      <span className="font-medium text-[#e1e2e8]">{stripDemo(v.subject ?? "Telehealth session")}</span>
                       <span className="border border-amber-400/40 bg-amber-400/10 px-1.5 py-0.5 font-mono text-[10px] text-amber-200">
-                        {String(v.status ?? "DEMO").toUpperCase()}
+                        {stripDemo(v.status ?? "SCHEDULED").toUpperCase()}
                       </span>
                     </div>
-                    <p className="text-[#bec8d2]">{String(v.body ?? "")}</p>
+                    <p className="text-[#bec8d2]">{stripDemo(v.body ?? "")}</p>
                     <p className="font-mono text-[11px] text-[#88929b]">
                       {String(v.created_at ?? "").slice(0, 19)} · {String(v.sender ?? "")} → {String(v.recipient ?? "")}
                     </p>

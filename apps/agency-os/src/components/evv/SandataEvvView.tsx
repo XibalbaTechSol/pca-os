@@ -889,14 +889,14 @@ export default function SandataEvvView() {
                   <div className="border border-[#3e4850] bg-[#1d2024]">
                     <div className="flex items-center justify-between border-b border-[#3e4850] bg-[#191c20] px-4 py-2.5">
                       <h2 className="text-sm font-semibold tracking-tight text-[#e1e2e8]">GPS Map &amp; Device Data</h2>
-                      <span className="font-mono text-[10px] text-[#88929b]">{selectedVisit.gps_source === "device" ? "DEVICE-REPORTED" : "LEGACY RECORD — DEMO ACCURACY"}</span>
+                      <span className="font-mono text-[10px] text-[#88929b]">{selectedVisit.gps_source === "device" ? "DEVICE-REPORTED" : "LEGACY RECORD — ACCURACY ESTIMATED"}</span>
                     </div>
                     <div className="space-y-3 p-4">
                       <EvvMap visit={selectedVisit} />
                       <div className="grid grid-cols-2 gap-x-4 gap-y-2 font-mono text-[11px] tabular-nums sm:grid-cols-3">
                         {[
                           ["Clock-in lat/lng", selectedVisit.clock_in_lat != null ? `${Number(selectedVisit.clock_in_lat).toFixed(6)}, ${Number(selectedVisit.clock_in_lng).toFixed(6)}` : "—"],
-                          ["Clock-in accuracy", selectedVisit.clock_in_accuracy_m != null ? `±${Math.round(Number(selectedVisit.clock_in_accuracy_m))} m` : "Not reported (demo ±30 m)"],
+                          ["Clock-in accuracy", selectedVisit.clock_in_accuracy_m != null ? `±${Math.round(Number(selectedVisit.clock_in_accuracy_m))} m` : "Not reported (±30 m estimate)"],
                           ["Clock-in time", fmtTime(selectedVisit.start_time)],
                           ["Clock-out lat/lng", selectedVisit.clock_out_lat != null ? `${Number(selectedVisit.clock_out_lat).toFixed(6)}, ${Number(selectedVisit.clock_out_lng).toFixed(6)}` : "—"],
                           ["Clock-out accuracy", selectedVisit.clock_out_accuracy_m != null ? `±${Math.round(Number(selectedVisit.clock_out_accuracy_m))} m` : "Not reported"],
