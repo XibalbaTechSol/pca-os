@@ -1,5 +1,7 @@
 import {
   ChevronRight,
+  Eye,
+  X,
   ExternalLink,
   FileSignature,
   FileText,
@@ -18,6 +20,7 @@ import {
   Users,
 } from "lucide-react";
 import React, { useCallback, useEffect, useState } from "react";
+import PdfViewer from "@/components/shared/PdfViewer";
 import { api } from "@/lib/api";
 import { useAgencyStore } from "@/store/agencyStore";
 
@@ -46,6 +49,7 @@ export default function FileBrowserView() {
   const [loading, setLoading] = useState(true);
   const [uploadCategory, setUploadCategory] = useState("Clinical Consent");
   const [uploading, setUploading] = useState(false);
+  const [previewFile, setPreviewFile] = useState<Record<string, any> | null>(null);
 
   const loadFiles = useCallback(async () => {
     setLoading(true);
@@ -559,13 +563,22 @@ export default function FileBrowserView() {
                         </button>
                         <div className="flex shrink-0 items-center gap-1">
                           {f.pdf_url && (
-                            <button
-                              type="button"
-                              onClick={() => openSigner(f)}
-                              className="rounded-full bg-[#7bd0ff]/15 px-3 py-1.5 text-[11.5px] font-semibold text-[#7bd0ff] transition hover:bg-[#7bd0ff]/25"
-                            >
-                              e-Sign
-                            </button>
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => setPreviewFile(f)}
+                                className="inline-flex items-center gap-1 rounded-full bg-white/[0.07] px-3 py-1.5 text-[11.5px] font-semibold text-[#c3ccd4] transition hover:bg-white/[0.12] hover:text-white"
+                              >
+                                <Eye className="h-3.5 w-3.5" /> Preview
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => openSigner(f)}
+                                className="rounded-full bg-[#7bd0ff]/15 px-3 py-1.5 text-[11.5px] font-semibold text-[#7bd0ff] transition hover:bg-[#7bd0ff]/25"
+                              >
+                                e-Sign
+                              </button>
+                            </>
                           )}
                           <button
                             type="button"
@@ -653,6 +666,15 @@ export default function FileBrowserView() {
                               <>
                                 <button
                                   type="button"
+                                  onClick={() => setPreviewFile(f)}
+                                  title="Preview PDF"
+                                  aria-label="Preview PDF"
+                                  className="rounded-full p-2 text-[#a9b6c0] transition hover:bg-white/[0.06] hover:text-white"
+                                >
+                                  <Eye className="h-4 w-4" />
+                                </button>
+                                <button
+                                  type="button"
                                   onClick={() => openSigner(f)}
                                   title="Open & e-Sign PDF"
                                   className="inline-flex items-center gap-1.5 rounded-full bg-[#7bd0ff]/15 px-3 py-1.5 text-[11.5px] font-semibold text-[#7bd0ff] transition hover:bg-[#7bd0ff]/25"
@@ -702,6 +724,41 @@ export default function FileBrowserView() {
           </section>
         </div>
       </section>
+
+      {previewFile?.pdf_url && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 backdrop-blur-sm sm:p-6"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Preview ${previewFile.name}`}
+          onClick={() => setPreviewFile(null)}
+        >
+          <div
+            className="flex max-h-full w-full max-w-5xl flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-2 flex items-center justify-between gap-3">
+              <p className="min-w-0 truncate text-[13px] font-semibold text-white" title={previewFile.name}>
+                {previewFile.name}
+              </p>
+              <button
+                type="button"
+                onClick={() => setPreviewFile(null)}
+                aria-label="Close preview"
+                className="shrink-0 rounded-full bg-white/[0.08] p-2 text-[#c3ccd4] transition hover:bg-white/[0.14] hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <PdfViewer
+              src={previewFile.pdf_url}
+              title={previewFile.name}
+              subtitle={`${previewFile.entity_name ?? ""}${previewFile.category ? ` · ${previewFile.category}` : ""}`}
+              heightClassName="h-[72dvh]"
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
