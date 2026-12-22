@@ -488,9 +488,9 @@ export default function SandataEvvView() {
         </button>
       </div>
 
-      {/* Sandata Visit Maintenance Table + Telemetry Sidebar */}
-      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-10">
-      <div className="overflow-x-auto border border-[#3e4850] bg-[#1d2024] lg:col-span-7">
+      {/* Sandata Visit Maintenance Table (full width) + alert/safeguards below */}
+      <div className="flex flex-col gap-5">
+      <div className="w-full overflow-x-auto border border-[#3e4850] bg-[#1d2024]">
         <table className="w-full min-w-[1020px] border-collapse text-left text-xs">
           <thead>
             <tr className="border-b border-[#3e4850] bg-[#191c20] font-mono text-[11px] font-medium uppercase tracking-wider text-[#88929b]">
@@ -658,7 +658,7 @@ export default function SandataEvvView() {
           </tbody>
         </table>
       </div>
-      <aside className="flex flex-col gap-5 lg:col-span-3">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
         {/* Geofence Deviation Alert Card */}
         <div className="border border-[#ffb4ab]/60 bg-[#1d2024]">
           <div className="flex items-center justify-between border-b border-[#ffb4ab]/40 bg-[#93000a]/25 px-4 py-2.5">
@@ -726,7 +726,7 @@ export default function SandataEvvView() {
             ))}
           </ul>
         </div>
-      </aside>
+      </div>
       </div>
 
       {/* Sandata Visit Maintenance Slide-Over Drawer */}
