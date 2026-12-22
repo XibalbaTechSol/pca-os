@@ -65,6 +65,13 @@ export default function EmailCenterView() {
   const [sending, setSending] = useState(false);
 
   const allEmails = dashboard?.emails ?? [];
+  const isDemo = (e: (typeof allEmails)[number]) =>
+    String(e.status ?? "").toUpperCase() === "DEMO" ||
+    String(e.subject ?? "").startsWith("[DEMO]") ||
+    String(e.metadata_json ?? "").includes('"demo": true');
+  const demoCount = allEmails.filter(isDemo).length;
+  const hayOf = (e: (typeof allEmails)[number]) =>
+    `${e.subject ?? ""} ${e.recipient ?? ""} ${e.sender ?? ""} ${e.body ?? ""}`.toLowerCase();
   const filtered = allEmails.filter((e) => {
     const dir = String(e.direction ?? "").toUpperCase();
     const hay = `${e.subject ?? ""} ${e.recipient ?? ""} ${e.sender ?? ""} ${e.body ?? ""}`.toLowerCase();
@@ -153,8 +160,18 @@ export default function EmailCenterView() {
       count: allEmails.filter((e) => e.client_name || String(e.subject ?? "").toLowerCase().includes("hipaa")).length,
       icon: Lock,
     },
-    { id: "mco", label: "MCO / Payers", count: null, icon: ShieldCheck },
-    { id: "physicians", label: "Physicians", count: null, icon: FileText },
+    {
+      id: "mco",
+      label: "MCO / Payers",
+      count: allEmails.filter((e) => ["mco", "medicaid", "care manager", "forwardhealth"].some((k) => hayOf(e).includes(k))).length,
+      icon: ShieldCheck,
+    },
+    {
+      id: "physicians",
+      label: "Physicians",
+      count: allEmails.filter((e) => ["dr.", "md", "physician", "f2f", "485"].some((k) => hayOf(e).includes(k))).length,
+      icon: FileText,
+    },
   ] as const;
 
   const openReply = (from: string, reSubject: string) => {
@@ -255,6 +272,11 @@ export default function EmailCenterView() {
           </div>
         </div>
 
+        {demoCount > 0 && (
+          <div className="shrink-0 border-b border-amber-400/40 bg-amber-400/10 px-3 py-2 text-[11px] leading-snug text-amber-200">
+            Demo data: {demoCount} mock email{demoCount === 1 ? "" : "s"} labeled [DEMO] — not sent or delivered, no real PHI.
+          </div>
+        )}
         <div className="min-h-0 flex-1 divide-y divide-[#3e4850] overflow-y-auto">
           {filtered.length === 0 ? (
             <div className="p-8 text-center text-xs text-[#88929b]">
@@ -282,7 +304,7 @@ export default function EmailCenterView() {
                     <div className="flex min-w-0 items-center gap-1.5">
                       <Lock className="h-3 w-3 shrink-0 text-[#4fdbc8]" />
                       <span className={`truncate text-xs ${readIds[em.id] || em.is_read ? "font-normal text-[#bec8d2]" : "font-semibold text-[#e1e2e8]"}`}>
-                        {em.recipient}
+                        {String(em.direction ?? "").toUpperCase() === "INBOUND" ? em.sender : em.recipient}
                       </span>
                     </div>
                     <div className="flex shrink-0 items-center gap-1.5">
@@ -307,9 +329,15 @@ export default function EmailCenterView() {
                   </div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate text-[11px] text-[#bec8d2]">{em.body}</span>
-                    <span className="shrink-0 border border-[#4fdbc8] bg-[#4fdbc8]/15 px-1.5 py-0.5 font-mono text-[9px] text-[#4fdbc8]">
-                      PHI-linked
-                    </span>
+                    {isDemo(em) ? (
+                      <span className="shrink-0 border border-amber-400/60 bg-amber-400/15 px-1.5 py-0.5 font-mono text-[9px] text-amber-200">
+                        DEMO
+                      </span>
+                    ) : (
+                      <span className="shrink-0 border border-[#4fdbc8] bg-[#4fdbc8]/15 px-1.5 py-0.5 font-mono text-[9px] text-[#4fdbc8]">
+                        PHI-linked
+                      </span>
+                    )}
                   </div>
                 </div>
               );
@@ -331,7 +359,7 @@ export default function EmailCenterView() {
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="flex items-center gap-1 border border-[#4fdbc8] bg-[#4fdbc8]/15 px-2 py-0.5 font-mono text-[10px] text-[#4fdbc8]">
                       <Lock className="h-3 w-3" />
-                      Email log · delivery unverified
+                      {isDemo(selected) ? "DEMO mock email · not sent or delivered" : "Email log · delivery unverified"}
                     </span>
                     <span className="font-mono text-[11px] text-[#88929b] tabular-nums">
                       {String(selected.created_at ?? "").slice(0, 19)}

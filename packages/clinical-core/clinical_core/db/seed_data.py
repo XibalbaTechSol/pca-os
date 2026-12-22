@@ -438,6 +438,118 @@ def seed_default_data(conn: sqlite3.Connection):
     conn.commit()
 
 
+DEMO_EMAIL_NOTICE = "[DEMO DATA — mock email seeded for UI evaluation. Not sent, not delivered, no real PHI.]"
+
+def seed_demo_emails(conn: sqlite3.Connection, commit: bool = True):
+    """Idempotently seed clearly-labeled demo emails covering every folder.
+
+    Top-up (like seed_clinical_notes) so an already-populated production DB
+    picks these up on startup. Fixed ids + INSERT OR IGNORE: reruns never
+    duplicate and never reset a user's read/starred toggles. Status is
+    DEMO (never DELIVERED); metadata flags demo/mock; subjects carry a
+    [DEMO] prefix and bodies carry DEMO_EMAIL_NOTICE. Addresses use
+    .example/.local so nothing looks like a real mailbox.
+    Folder coverage: inbound->Inbox, outbound->Sent, is_read=0->Unread,
+    is_starred=1->Starred, client_name->PHI-linked, MCO/Medicaid/care
+    manager/ForwardHealth keywords->MCO/Payers, Dr./MD/physician/F2F/485
+    keywords->Physicians (matching EmailCenterView filters).
+    """
+    cur = conn.cursor()
+    cols = {r[1] for r in cur.execute("PRAGMA table_info(communications)").fetchall()}
+    if not cols:
+        return
+    for col in ("is_starred", "is_read"):
+        if col not in cols:
+            cur.execute(f"ALTER TABLE communications ADD COLUMN {col} INTEGER DEFAULT 0")
+    now = datetime.datetime.now(datetime.timezone.utc)
+    def ts(hours_ago):
+        return (now - datetime.timedelta(hours=hours_ago)).isoformat()
+    agency = "Agency Clinical Ops <ops@agencyos.local>"
+    # id, direction, client_id, client_name, sender, recipient, subject, body, is_read, is_starred, hours_ago
+    rows = [
+        ("demo-email-01", "INBOUND", "c-arthur", "Arthur Kowalski",
+         "Sarah Lindemann, MCO Care Manager <s.lindemann@mychoicewi.example>", agency,
+         "[DEMO] MCO care coordination: Arthur Kowalski service authorization renewal",
+         "Hello team,\n\nThis is a mock MCO care manager thread. Arthur's Family Care service authorization renews next month; please send the updated plan of care and EVV utilization summary for review.\n\nThanks, Sarah (demo)", 0, 1, 2),
+        ("demo-email-02", "INBOUND", "c-ellie", "Eleanor Jenkins",
+         "Dr. Sarah Chen, MD <s.chen@clinic.example>", agency,
+         "[DEMO] Physician F2F encounter note received — Eleanor Jenkins",
+         "Hello,\n\nMock physician reply: the face-to-face encounter note for Eleanor Jenkins is signed and attached to the chart (demo attachment placeholder). Please proceed with the CMS-485.\n\nDr. Chen (demo)", 0, 1, 5),
+        ("demo-email-03", "INBOUND", "c-maria", "Maria Delgado",
+         "ForwardHealth Provider Services <provider@forwardhealth.example>", agency,
+         "[DEMO] ForwardHealth PA status update — Maria Delgado (mock)",
+         "Mock payer notice: prior authorization for Maria Delgado personal care units is pending clinical review. No action taken; demo data only.", 0, 0, 9),
+        ("demo-email-04", "INBOUND", "c-robert", "Robert Thorne",
+         "David Vance, RN — Inclusa MCO <d.vance@inclusa.example>", agency,
+         "[DEMO] Inclusa MCO: Robert Thorne member-centered plan review",
+         "Hi,\n\nMock MCO thread scheduling Robert Thorne's member-centered plan review. Please confirm RN availability this week.\n\nDavid (demo)", 1, 0, 26),
+        ("demo-email-05", "INBOUND", None, None,
+         "WI DHS Provider Updates <updates@dhs.example>", agency,
+         "[DEMO] DHS 105.17 survey readiness bulletin (mock)",
+         "Mock bulletin: reminder of DHS 105.17 documentation expectations for personal care agencies, including 60-day RN supervisory visits. Demo content, not a real DHS notice.", 0, 0, 30),
+        ("demo-email-06", "INBOUND", "c-arthur", "Arthur Kowalski",
+         "Dr. Robert Chen, MD <r.chen@clinic.example>", agency,
+         "[DEMO] Re: CMS-485 signature — Arthur Kowalski",
+         "Mock physician reply: CMS-485 reviewed; signature pending one clarification on weekly units. Please call the clinic (demo).", 1, 1, 50),
+        ("demo-email-07", "INBOUND", "c-maria", "Maria Delgado",
+         "Maria Delgado family contact <family@delgado.example>", agency,
+         "[DEMO] Family update request — Maria Delgado weekend visits",
+         "Hello,\n\nMock family thread asking to confirm Maria's weekend personal care visit times. Demo data only.", 0, 0, 74),
+        ("demo-email-08", "INBOUND", None, None,
+         "Sandata EVV Support <evv@sandata.example>", agency,
+         "[DEMO] EVV visit maintenance exceptions summary (mock)",
+         "Mock vendor summary: 3 EVV exceptions need reason codes before the billing batch. Demo data only.", 1, 0, 98),
+        ("demo-email-09", "OUTBOUND", "c-arthur", "Arthur Kowalski",
+         agency, "Sarah Lindemann, MCO Care Manager <s.lindemann@mychoicewi.example>",
+         "[DEMO] Care coordination update — Arthur Kowalski (Medicaid personal care)",
+         "Hello Sarah,\n\nMock outbound MCO update: plan of care and EVV summary for Arthur Kowalski are ready for your review.\n\nAgency Clinical Ops (demo — not sent)", 1, 1, 3),
+        ("demo-email-10", "OUTBOUND", "c-ellie", "Eleanor Jenkins",
+         agency, "Dr. Sarah Chen, MD <s.chen@clinic.example>",
+         "[DEMO] Follow-up: signed physician F2F & personal care orders — Eleanor Jenkins",
+         "Hello Dr. Chen,\n\nMock outbound physician follow-up on F2F documentation and CMS-485 signature for Eleanor Jenkins.\n\nAgency Clinical Ops (demo — not sent)", 1, 0, 12),
+        ("demo-email-11", "OUTBOUND", "c-robert", "Robert Thorne",
+         agency, "ForwardHealth PA Unit <pa@forwardhealth.example>",
+         "[DEMO] ForwardHealth PA renewal packet — Robert Thorne (F-11133 + CMS-485)",
+         "Mock outbound payer packet summary for Robert Thorne: PCST F-11133 and CMS-485 enclosed in chart (demo). Not submitted.", 1, 1, 28),
+        ("demo-email-12", "OUTBOUND", "c-maria", "Maria Delgado",
+         agency, "Dr. Gomez, MD <gomez@clinic.example>",
+         "[DEMO] 60-day recertification & CMS-485 renewal — Maria Delgado",
+         "Hello Dr. Gomez,\n\nMock outbound recertification notice for Maria Delgado; RN supervisory visit scheduled.\n\nAgency Clinical Ops (demo — not sent)", 0, 0, 52),
+        ("demo-email-13", "OUTBOUND", None, None,
+         agency, "All PCW Staff <staff@agencyos.local>",
+         "[DEMO] Staff reminder: EVV clock-in and visit notes",
+         "Mock internal reminder: verify GPS clock-in and complete visit notes before end of shift. Demo data only.", 1, 0, 76),
+        ("demo-email-14", "OUTBOUND", "c-ellie", "Eleanor Jenkins",
+         agency, "Inclusa MCO Claims <ltcclaims@inclusa.example>",
+         "[DEMO] MCO claims inquiry — Eleanor Jenkins T1019 units (mock)",
+         "Mock outbound MCO claims inquiry for Eleanor Jenkins personal care units. Demo — not sent.", 0, 0, 100),
+        ("demo-email-15", "OUTBOUND", "c-arthur", "Arthur Kowalski",
+         agency, "Arthur Kowalski family contact <family@kowalski.example>",
+         "[DEMO] Visit schedule confirmation — Arthur Kowalski",
+         "Mock outbound family confirmation of Arthur's visit schedule this week. Demo data only.", 1, 0, 124),
+        ("demo-email-16", "INBOUND", "c-robert", "Robert Thorne",
+         "IRIS Consultant Agency <consultant@iris.example>", agency,
+         "[DEMO] IRIS participant budget update — Robert Thorne (mock)",
+         "Mock IRIS thread: Robert Thorne's participant budget was updated; please align authorized personal care hours. Demo data only.", 1, 1, 148),
+    ]
+    meta = json.dumps({"demo": True, "mock": True, "delivery": "not_sent_demo", "seed": "seed_demo_emails"})
+    cur.executemany(
+        """
+        INSERT OR IGNORE INTO communications
+        (id, channel, direction, client_id, client_name, sender, recipient,
+         subject, body, metadata_json, status, created_at, is_read, is_starred)
+        VALUES (?, 'email', ?, ?, ?, ?, ?, ?, ?, ?, 'DEMO', ?, ?, ?)
+        """,
+        [
+            (r[0], r[1], r[2], r[3], r[4], r[5], r[6],
+             r[7] + "\n\n" + DEMO_EMAIL_NOTICE, meta, ts(r[10]), r[8], r[9])
+            for r in rows
+        ],
+    )
+    if commit:
+        conn.commit()
+
+
 def seed_clinical_notes(conn: sqlite3.Connection, commit: bool = True):
     """Seed clinical_notes independently of seed_default_data, so an
     already-populated database (clients table non-empty) can still pick up
