@@ -26,6 +26,7 @@ import {
   type FormsCatalogItem,
   type SeWiHospital,
 } from "@/lib/api";
+import PdfViewer from "@/components/shared/PdfViewer";
 import { useAgencyStore } from "@/store/agencyStore";
 
 interface CapturedSig {
@@ -1158,13 +1159,15 @@ export default function FormsModuleView() {
                 )}
               </div>
               {selectedFormId && selectedClientId ? (
-                <iframe
-                  title="Live Filled PDF Preview"
+                <PdfViewer
+                  title={`Live Filled PDF Preview (${selectedFormId})`}
+                  subtitle={pdfSeal ? `SHA-256: ${pdfSeal}` : undefined}
                   src={
                     pdfBlobUrl ??
                     `/api/forms/render-live?form_id=${encodeURIComponent(selectedFormId)}&client_id=${encodeURIComponent(selectedClientId)}${selectedFormId === "F-82009" ? `&hospital_id=${encodeURIComponent(selectedHospitalId)}` : ""}`
                   }
-                  className="min-h-[680px] w-full flex-1 rounded-xl border border-[#3e4850] bg-[#e1e2e8]"
+                  className="flex-1"
+                  heightClassName="min-h-[680px] flex-1"
                 />
               ) : (
                 <div className="flex min-h-[680px] flex-1 items-center justify-center border border-dashed border-[#3e4850] text-center text-[11px] text-[#88929b]">

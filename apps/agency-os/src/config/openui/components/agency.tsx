@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
 import type { z } from "zod";
+import PdfViewer from "@/components/shared/PdfViewer";
 import { api } from "@/lib/api";
 import { useAgencyStore } from "@/store/agencyStore";
 import {
@@ -641,14 +642,13 @@ function PdfSignatureViewerView(props: z.infer<typeof pdfSignatureViewerSchema>)
         </div>
       </div>
 
-      {/* Live PDF Viewer Frame */}
-      <div className="overflow-hidden rounded-xl bg-zinc-950">
-        <iframe
-          src={activePdfUrl}
-          title={`${props.formNumber} — ${props.title}`}
-          className="h-[380px] w-full border-0 bg-zinc-900"
-        />
-      </div>
+      {/* Shared PDF viewer (same chrome as Forms, Drive and Fax) */}
+      <PdfViewer
+        src={activePdfUrl}
+        title={`${props.formNumber} — ${props.title}`}
+        subtitle={`Client: ${props.clientName}`}
+        heightClassName="h-[420px] sm:h-[520px]"
+      />
 
       {/* Interactive e-Signature Capture Panel */}
       <div className="mt-3 rounded-xl bg-zinc-900 p-3.5">

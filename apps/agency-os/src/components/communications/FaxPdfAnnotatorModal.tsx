@@ -10,6 +10,7 @@ import {
   X,
 } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
+import PdfViewer from "@/components/shared/PdfViewer";
 import { useAgencyStore } from "@/store/agencyStore";
 
 interface FaxAnnotation {
@@ -285,12 +286,14 @@ export default function FaxPdfAnnotatorModal({
         </div>
 
         {/* PDF Preview + Interactive Annotation Canvas Layer */}
-        <div className="relative flex-1 overflow-hidden bg-zinc-950">
-          <iframe
-            src={pdfUrl}
-            title={`Fax PDF ${fax.id}`}
-            className="h-full w-full border-0"
-          />
+        <PdfViewer
+          src={pdfUrl}
+          title={fax.subject || `Fax PDF ${fax.id}`}
+          subtitle={`Remote: ${fax.recipient} · Status: ${fax.status}`}
+          fileName={`hipaa-fax-${fax.id}.pdf`}
+          className="min-h-0 flex-1 rounded-none border-0"
+          heightClassName="min-h-0 flex-1"
+        >
 
           {/* Interactive Drawing & Click-to-Place Overlay */}
           <canvas
@@ -325,7 +328,7 @@ export default function FaxPdfAnnotatorModal({
               </button>
             </div>
           ))}
-        </div>
+        </PdfViewer>
       </div>
     </div>
   );
