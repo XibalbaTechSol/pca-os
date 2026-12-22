@@ -162,6 +162,7 @@ class StaffUpdatePayload(BaseModel):
     tb_test_status: Optional[str] = None
     cpr_first_aid_status: Optional[str] = None
     status: Optional[str] = None
+    workflow_stage: Optional[str] = Field(None, pattern="^(applied|background|tax|payroll|training|ready)$")
 
 
 def _ensure_staff_contact_cols(cur: sqlite3.Cursor) -> None:
@@ -173,6 +174,8 @@ def _ensure_staff_contact_cols(cur: sqlite3.Cursor) -> None:
         cur.execute("ALTER TABLE staff_roster ADD COLUMN emergency_contact TEXT")
     if "employee_number" not in cols:
         cur.execute("ALTER TABLE staff_roster ADD COLUMN employee_number TEXT")
+    if "workflow_stage" not in cols:
+        cur.execute("ALTER TABLE staff_roster ADD COLUMN workflow_stage TEXT")
     # Backfill unique EMP-YYYY-XXXX numbers for any staff missing one
     cur.execute("SELECT id FROM staff_roster WHERE employee_number IS NULL OR employee_number = ''")
     missing = [r[0] for r in cur.fetchall()]
@@ -197,7 +200,7 @@ def update_staff(staff_id: str, payload: StaffUpdatePayload, db: sqlite3.Connect
         UPDATE staff_roster SET
             name = ?, role = ?, email = ?, phone = ?, address = ?, emergency_contact = ?,
             training_40h_completed = ?, tb_test_status = ?,
-            cpr_first_aid_status = ?, status = ?
+            cpr_first_aid_status = ?, status = ?, workflow_stage = ?
         WHERE id = ?
         """,
         (
@@ -211,6 +214,7 @@ def update_staff(staff_id: str, payload: StaffUpdatePayload, db: sqlite3.Connect
             payload.tb_test_status if payload.tb_test_status is not None else ex.get("tb_test_status", "CLEARED"),
             payload.cpr_first_aid_status if payload.cpr_first_aid_status is not None else ex.get("cpr_first_aid_status", "CURRENT"),
             payload.status if payload.status is not None else ex.get("status", "Active"),
+            payload.workflow_stage if payload.workflow_stage is not None else ex.get("workflow_stage"),
             staff_id,
         ),
     )
