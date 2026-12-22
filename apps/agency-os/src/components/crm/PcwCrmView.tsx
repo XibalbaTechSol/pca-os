@@ -24,6 +24,7 @@ import {
   X,
 } from "lucide-react";
 import React, { useEffect, useState } from "react";
+import PcwKanbanBoard from "@/components/crm/PcwKanbanBoard";
 import PcwOnboardingPanel from "@/components/crm/PcwOnboardingPanel";
 import AddressAutocompleteInput from "@/components/shared/AddressAutocompleteInput";
 import { useVoiceDictation } from "@/hooks/useVoiceDictation";
@@ -57,7 +58,7 @@ export default function PcwCrmView() {
     selectedStaffId,
     openInterofficeRoom,
   } = useAgencyStore();
-  const [tab, setTab] = useState<"pcw" | "onboarding" | "contacts">("pcw");
+  const [tab, setTab] = useState<"workflow" | "pcw" | "onboarding" | "contacts">("workflow");
   const [onboardingStaffId, setOnboardingStaffId] = useState<string>("");
   const [staff, setStaff] = useState<Array<Record<string, any>>>([]);
   const [contacts, setContacts] = useState<Array<Record<string, any>>>([]);
@@ -285,6 +286,15 @@ export default function PcwCrmView() {
           <div className="flex rounded-none border border-[#3e4850] bg-[#0b0e12] p-1 text-xs">
             <button
               type="button"
+              onClick={() => setTab("workflow")}
+              className={`rounded-none px-3 py-1.5 font-medium transition ${
+                tab === "workflow" ? "border border-[#7bd0ff] bg-[#7bd0ff] text-[#00354a]" : "text-[#88929b] hover:text-[#e1e2e8]"
+              }`}
+            >
+              Onboarding Workflow
+            </button>
+            <button
+              type="button"
               onClick={() => setTab("pcw")}
               className={`rounded-none px-3 py-1.5 font-medium transition ${
                 tab === "pcw" ? "border border-[#7bd0ff] bg-[#7bd0ff] text-[#00354a]" : "text-[#88929b] hover:text-[#e1e2e8]"
@@ -407,7 +417,7 @@ export default function PcwCrmView() {
                           type="button"
                           onClick={() => {
                             setOnboardingStaffId(s.id);
-                            setTab("onboarding");
+                            setTab("workflow");
                           }}
                           className="inline-flex items-center gap-1 rounded-none border border-[#7bd0ff]/40 bg-[#7bd0ff]/10 px-2 py-1 font-mono text-[10px] font-semibold text-[#7bd0ff] hover:bg-[#7bd0ff]/20"
                           title={`Open Onboarding Packet for ${s.name}`}
@@ -591,8 +601,16 @@ export default function PcwCrmView() {
             </section>
           </div>
         </div>
-      ) : tab === "onboarding" ? (
+      ) : tab === "workflow" || tab === "onboarding" ? (
         <div className="space-y-4">
+          {tab === "workflow" && (
+            <PcwKanbanBoard
+              staff={staff}
+              selectedStaffId={onboardingStaffId || (staff[0]?.id ?? "")}
+              onSelect={setOnboardingStaffId}
+              onStageMoved={() => void loadAll()}
+            />
+          )}
           <div className="flex flex-wrap items-center gap-3 rounded-none border border-[#3e4850] bg-[#1d2024] p-4 text-xs">
             <span className="font-semibold text-[#e1e2e8]">Select Employee / PCW:</span>
             <select
