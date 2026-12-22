@@ -67,6 +67,7 @@ const LABEL = "font-mono [font-family:var(--font-mono)] uppercase tracking-[0.08
 export default function CortexTelemetryPluginView() {
   const { pushToast } = useAgencyStore();
   const [data, setData] = useState<CortexTelemetryData | null>(null);
+  const [fleetInfo, setFleetInfo] = useState<{ ontology_version?: string; did_class?: string; erc8004?: { token_id: string; chain_id: number; binding_state: string } | null } | null>(null);
   const [loading, setLoading] = useState(false);
   const [selectedNode, setSelectedNode] = useState<GraphNode | null>(null);
   const [filterKind, setFilterKind] = useState<string>("all");
@@ -77,7 +78,14 @@ export default function CortexTelemetryPluginView() {
   const loadTelemetry = async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/nurse-rachel/cortex-telemetry");
+      const [res, fleetRes] = await Promise.all([
+        fetch("/api/nurse-rachel/cortex-telemetry"),
+        fetch("/api/nurse-rachel/fleet"),
+      ]);
+      if (fleetRes.ok) {
+        const f = await fleetRes.json();
+        setFleetInfo({ ontology_version: f.ontology_version, did_class: f.agent?.did_class, erc8004: f.agent?.erc8004 ?? null });
+      }
       if (res.ok) {
         const d: CortexTelemetryData = await res.json();
         setData(d);
@@ -150,6 +158,14 @@ export default function CortexTelemetryPluginView() {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <span className="border border-[#7bd0ff]/60 bg-[#7bd0ff]/10 px-2 py-1 font-mono text-[10px] text-[#7bd0ff] [font-family:var(--font-mono)]">
+            v{fleetInfo?.ontology_version ?? "0.7.0"}{fleetInfo?.did_class ? ` · ${fleetInfo.did_class}` : ""}
+          </span>
+          {fleetInfo?.erc8004 && (
+            <span className="border border-[#4fdbc8]/60 bg-[#4fdbc8]/10 px-2 py-1 font-mono text-[10px] text-[#4fdbc8] [font-family:var(--font-mono)]">
+              ERC-8004 #{fleetInfo.erc8004.token_id} · c{fleetInfo.erc8004.chain_id}
+            </span>
+          )}
           <span className="border border-[#4fdbc8] px-2.5 py-1 font-mono text-[11px] tabular-nums text-[#4fdbc8] [font-family:var(--font-mono)]">
             {(data?.agent_did ?? "did:integrity").slice(0, 26)}…
           </span>

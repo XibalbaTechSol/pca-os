@@ -13,6 +13,46 @@ import {
 import { useEffect, useState, type ReactNode } from "react";
 import { useAgencyStore } from "@/store/agencyStore";
 
+interface Erc8004Identity {
+  registry: string;
+  chain_id: number;
+  token_id: string;
+  binding_state: string;
+  verified_at?: string | null;
+  nft_owner?: string | null;
+  agent_wallet?: string | null;
+  registration_sha256?: string | null;
+}
+
+interface FleetProjectionData {
+  status: string;
+  ontology_version?: string;
+  tenant_id: string;
+  operator_id: string;
+  agent: {
+    did: string;
+    did_class: string;
+    display_name: string;
+    subject_id: string;
+    deployment_scope?: string;
+    erc8004_identities?: Erc8004Identity[];
+    erc8004?: Erc8004Identity | null;
+    erc8004_validation?: { conforms: boolean; shape: string; reasons?: Array<{ message: string }> } | null;
+  };
+  validation?: { conforms: boolean; shape: string; reasons?: Array<{ message: string }> };
+  fleet_agents?: Array<{
+    agent_id: string;
+    did: string;
+    did_class?: string;
+    handle?: string | null;
+    display_name?: string;
+    deployment_scope?: string;
+    erc8004?: Erc8004Identity | null;
+    erc8004_identities?: Erc8004Identity[];
+  }>;
+  fleet_source?: string;
+}
+
 interface IntegrityStatusData {
   connected: boolean;
   status: string;
@@ -22,6 +62,9 @@ interface IntegrityStatusData {
   pending_batch_size?: number;
   agent_did: string;
   agent_public_key?: string;
+  ontology_version?: string;
+  did_class?: string;
+  erc8004?: Erc8004Identity | null;
   bcc_url: string;
   policy_pack?: {
     loaded: boolean;
@@ -85,6 +128,7 @@ function KpiCard({
 export default function IntegrityPilotView() {
   const { pushToast } = useAgencyStore();
   const [data, setData] = useState<IntegrityStatusData | null>(null);
+  const [fleet, setFleet] = useState<FleetProjectionData | null>(null);
   const [loading, setLoading] = useState(false);
   const [flushing, setFlushing] = useState(false);
   const [testingScenario, setTestingScenario] = useState<string | null>(null);
@@ -94,8 +138,12 @@ export default function IntegrityPilotView() {
   const loadIntegrity = async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/nurse-rachel/integrity");
+      const [res, fleetRes] = await Promise.all([
+        fetch("/api/nurse-rachel/integrity"),
+        fetch("/api/nurse-rachel/fleet"),
+      ]);
       if (res.ok) setData(await res.json());
+      if (fleetRes.ok) setFleet(await fleetRes.json());
     } catch (err) {
       pushToast(`Failed to load Integrity telemetry: ${String(err)}`, "error");
     } finally {
@@ -163,6 +211,14 @@ export default function IntegrityPilotView() {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <span className="border border-[#7bd0ff] bg-[#7bd0ff]/10 px-2.5 py-1 font-mono text-[11px] text-[#7bd0ff] [font-family:var(--font-mono)]">
+            ONTOLOGY v{fleet?.ontology_version ?? data?.ontology_version ?? "0.7.0"}
+          </span>
+          {(fleet?.agent?.erc8004 ?? data?.erc8004) && (
+            <span className="border border-[#4fdbc8] bg-[#4fdbc8]/10 px-2.5 py-1 font-mono text-[11px] text-[#4fdbc8] [font-family:var(--font-mono)]">
+              ERC-8004 #{(fleet?.agent?.erc8004 ?? data?.erc8004)?.token_id} · c{(fleet?.agent?.erc8004 ?? data?.erc8004)?.chain_id}
+            </span>
+          )}
           <span className="border border-[#4fdbc8] bg-[#4fdbc8]/10 px-2.5 py-1 font-mono text-[11px] tabular-nums text-[#4fdbc8] [font-family:var(--font-mono)]">
             Nurse Rachel · HIPAA · AIS 0.98 (GREEN)
           </span>
@@ -228,6 +284,121 @@ export default function IntegrityPilotView() {
           icon={<KeyRound className="h-4 w-4 text-[#7bd0ff]" />}
           tone="teal"
         />
+      </section>
+
+      {/* Ontology v0.7 Identity, ERC-8004 Passport & Account Fleet */}
+      <section className="border border-[#3e4850] bg-[#1d2024]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#3e4850] px-4 py-2.5">
+          <div className="flex items-center gap-2">
+            <KeyRound className="h-3.5 w-3.5 text-[#7bd0ff]" />
+            <h2 className="text-sm font-semibold tracking-tight text-[#e1e2e8]">
+              Ontology v{fleet?.ontology_version ?? "0.7.0"} Identity &amp; ERC-8004 Passport Credential
+            </h2>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] [font-family:var(--font-mono)]">
+            {fleet?.tenant_id && (
+              <span className="border border-[#4fdbc8]/50 bg-[#4fdbc8]/10 px-1.5 py-0.5 text-[#4fdbc8]">
+                tenant: {fleet.tenant_id}
+              </span>
+            )}
+            <span className={`border px-1.5 py-0.5 ${fleet?.validation?.conforms ? "border-[#4fdbc8] bg-[#4fdbc8]/10 text-[#4fdbc8]" : "border-[#ffb4ab] bg-[#ffb4ab]/10 text-[#ffb4ab]"}`}>
+              fleet-projection: {fleet?.validation?.conforms ? "CONFORMS" : fleet?.validation ? "VIOLATION" : "PENDING"}
+            </span>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 gap-3 p-4 lg:grid-cols-2 font-mono text-[11px] [font-family:var(--font-mono)]">
+          <div className="space-y-1.5 border border-[#3e4850] bg-[#0b0e12] p-3">
+            <div className={`${LABEL} text-[10px] text-[#88929b]`}>Durable Subject (xb:Subject)</div>
+            <div className="break-all text-[#e1e2e8]">{fleet?.agent?.did ?? data?.agent_did ?? "unavailable"}</div>
+            <div className="flex flex-wrap gap-2 pt-1 text-[10px]">
+              <span className="border border-[#4fdbc8]/40 bg-[#4fdbc8]/10 px-1.5 py-0.5 text-[#4fdbc8]">
+                {fleet?.agent?.did_class ?? data?.did_class ?? "unknown"}
+              </span>
+              {fleet?.agent?.deployment_scope && (
+                <span className="border border-[#3e4850] px-1.5 py-0.5 text-[#bec8d2]">
+                  {fleet.agent.deployment_scope}
+                </span>
+              )}
+              {fleet?.agent?.subject_id && (
+                <span className="border border-[#3e4850] px-1.5 py-0.5 text-[#88929b]">
+                  subject: {fleet.agent.subject_id}
+                </span>
+              )}
+            </div>
+          </div>
+          <div className="space-y-1.5 border border-[#3e4850] bg-[#0b0e12] p-3">
+            <div className={`${LABEL} text-[10px] text-[#88929b]`}>ERC-8004 Passport (xb:Erc8004Identity)</div>
+            {(() => {
+              const cred = fleet?.agent?.erc8004 ?? data?.erc8004;
+              if (!cred) {
+                return <div className="text-[#88929b]">No ERC-8004 passport bound in Oracle for this DID.</div>;
+              }
+              const explorer = cred.chain_id === 84532
+                ? `https://sepolia.basescan.org/token/${cred.registry}?a=${cred.token_id}`
+                : undefined;
+              return (
+                <>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[#7bd0ff] font-semibold">
+                      Token #{cred.token_id} · Chain {cred.chain_id}
+                    </span>
+                    <span className={`border px-1.5 py-0.5 text-[10px] ${
+                      cred.binding_state === "BindingVerified"
+                        ? "border-[#4fdbc8] bg-[#4fdbc8]/10 text-[#4fdbc8]"
+                        : cred.binding_state === "BindingRevoked"
+                          ? "border-[#ffb4ab] bg-[#ffb4ab]/10 text-[#ffb4ab]"
+                          : "border-amber-400/50 bg-amber-400/10 text-amber-300"
+                    }`}>
+                      {cred.binding_state}
+                    </span>
+                  </div>
+                  <div className="truncate text-[10px] text-[#88929b]" title={cred.registry}>Registry: {cred.registry}</div>
+                  <div className="truncate text-[10px] text-[#bec8d2]" title={cred.nft_owner ?? ""}>Custody (nftOwner): {cred.nft_owner ?? "not reported"}</div>
+                  {cred.verified_at && <div className="text-[10px] text-[#88929b]">Verified: {cred.verified_at}</div>}
+                  {explorer && (
+                    <a href={explorer} target="_blank" rel="noreferrer" className="inline-block text-[10px] text-[#7bd0ff] hover:underline">
+                      View on BaseScan →
+                    </a>
+                  )}
+                </>
+              );
+            })()}
+          </div>
+        </div>
+        {(fleet?.fleet_agents?.length ?? 0) > 0 && (
+          <div className="border-t border-[#3e4850] px-4 py-3">
+            <div className={`${LABEL} mb-2 text-[10px] text-[#88929b]`}>
+              Account Fleet Roster ({fleet?.fleet_agents?.length} agents · source: {fleet?.fleet_source})
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-left font-mono text-[11px] [font-family:var(--font-mono)]">
+                <thead>
+                  <tr className="border-b border-[#3e4850] bg-[#191c20] text-[10px] text-[#88929b]">
+                    <th className="px-2 py-1.5">Agent</th>
+                    <th className="px-2 py-1.5">DID / Class</th>
+                    <th className="px-2 py-1.5">Scope</th>
+                    <th className="px-2 py-1.5">ERC-8004 Passport</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#3e4850]">
+                  {(fleet?.fleet_agents ?? []).map((a) => (
+                    <tr key={a.agent_id}>
+                      <td className="px-2 py-1.5 text-[#e1e2e8]">{a.handle || a.display_name || a.agent_id}</td>
+                      <td className="px-2 py-1.5 text-[#88929b]">
+                        <span className="text-[#7bd0ff]">{a.did.slice(0, 20)}…</span>{" "}
+                        <span className="text-[10px] text-[#bec8d2]">{a.did_class}</span>
+                      </td>
+                      <td className="px-2 py-1.5 text-[#bec8d2]">{a.deployment_scope}</td>
+                      <td className="px-2 py-1.5 text-[#4fdbc8]">
+                        {a.erc8004 ? `#${a.erc8004.token_id} · c${a.erc8004.chain_id} (${a.erc8004.binding_state.replace("Binding", "")})` : "none"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
       </section>
 
       {/* Guardrail demonstrator */}
