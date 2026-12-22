@@ -1,6 +1,6 @@
 import {
-  AlertTriangle, CheckCircle2, Code2, Download, Eye, FileCheck2,
-  RefreshCw, Search, Send, X,
+  AlertTriangle, CheckCircle2, ChevronDown, ChevronRight, Code2, Download, Eye, FileCheck2,
+  Radio, RefreshCw, Search, Send, X,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import PdfViewer from "@/components/shared/PdfViewer";
@@ -19,6 +19,19 @@ const GUIDANCE: Array<[RegExp, string]> = [
   [/face-to-face|6407|physician/i, "Obtain/document the physician F2F encounter and signed orders (CMS-485) for this cert period, then re-scrub."],
   [/prior auth|PA match/i, "Confirm an approved PA/RF covers this DOS and weekly units in ForwardHealth Forms & PA before submitting."],
 ];
+
+const SEGMENT_NOTES: Record<string, string> = {
+  ISA: "Interchange envelope header", GS: "Functional group header (837P)",
+  ST: "Transaction set start", BHT: "Beginning of hierarchical transaction",
+  NM1: "Name / identifier (submitter, payer, subscriber, provider)",
+  N3: "Address", N4: "City/state/ZIP", REF: "Reference identification",
+  PER: "Administrative contact", HL: "Hierarchical level", SBR: "Subscriber information",
+  DMG: "Demographics", CLM: "Claim information (amount, place of service)",
+  DTP: "Date/time (service date)", SV1: "Professional service line (code, charge, units)",
+  HI: "Diagnosis codes", SE: "Transaction set trailer", GE: "Functional group trailer",
+  IEA: "Interchange envelope trailer", TA1: "Interchange acknowledgment",
+  AK1: "999 functional group ack", AK9: "999 transaction ack",
+};
 
 function statusTone(c: Claim) {
   const s = `${c.status ?? ""} ${c.scrub_status ?? ""}`.toUpperCase();
@@ -46,6 +59,14 @@ export default function BillingWorkspace({ actionHandlers: _ }: { actionHandlers
   const [era, setEra] = useState<any[]>([]);
   const [codes, setCodes] = useState<any[]>([]);
   const [codeQ, setCodeQ] = useState("");
+  const [codePopup, setCodePopup] = useState<any | null>(null);
+  const [eraPopup, setEraPopup] = useState<any | null>(null);
+  const [ediOpen, setEdiOpen] = useState(false);
+  const [ediTab, setEdiTab] = useState<"timeline" | "segments" | "request" | "response">("timeline");
+  const [txLog, setTxLog] = useState<Array<{ at: string; event: string; detail: string }>>([]);
+  const [tx, setTx] = useState<any | null>(null);
+  const openCode = (code: string) =>
+    setCodePopup(codes.find((c) => c.code === code) ?? { code, description: "Procedure code on this claim", unit: "", wi_medicaid: "Open Coding lookup below for WI Medicaid notes; confirm current ForwardHealth/MCO fee schedule before billing." });
 
   const refresh = async () => {
     setLoading(true);
@@ -84,6 +105,22 @@ export default function BillingWorkspace({ actionHandlers: _ }: { actionHandlers
     setBusy(label + c.id);
     try {
       const res = await fn();
+      if (res?.transmission) {
+        const t = res.transmission; setTx(t); setEdiOpen(true); setEdiTab("timeline");
+        const steps: Array<[string, string]> = [
+          ["Scrubbed", `${c.claim_number} passed local scrubber checks`],
+          ["837P built", `${t.request?.edi_segment_count ?? 0} X12 segments · ${t.request?.edi_bytes ?? 0} bytes · ${t.request?.service_code} × ${t.request?.units}u · ${money(t.request?.billed_amount)}`],
+          ["Envelope sealed", "ISA/GS interchange + functional group headers added"],
+          [t.mode === "MOCK" ? "Mock transmit" : t.mode === "LIVE" ? "Transmitted" : "Not sent",
+           `${t.method} ${t.endpoint} · route: ${t.payer_route}`],
+          ["Acknowledgment", t.mode === "MOCK"
+            ? "SIMULATED TA1 + 999 accepted + 277CA accepted (demo — nothing left this system)"
+            : JSON.stringify(t.response ?? {})],
+        ];
+        setTxLog([]);
+        steps.forEach(([event, detail], i) =>
+          window.setTimeout(() => setTxLog((prev) => [...prev, { at: new Date().toLocaleTimeString(), event, detail }]), 350 * (i + 1)));
+      }
       if (res?.status === "DEMO_NOT_TRANSMITTED") pushToast("Mock submit only — demo claim, nothing was transmitted.", "success");
       else if (res?.status === "NOT_CONFIGURED") pushToast("Clearinghouse not configured — nothing was transmitted.", "error");
       else pushToast(`${label} ${c.claim_number}: ${res?.status ?? res?.scrub_status ?? "done"}`, "success");
@@ -177,14 +214,18 @@ export default function BillingWorkspace({ actionHandlers: _ }: { actionHandlers
             {filtered.map((c) => {
               const adj = Number(c.paid_amount ?? 0) > 0 ? Number(c.billed_amount ?? 0) - Number(c.paid_amount ?? 0) : null;
               return (
-                <tr key={c.id} onClick={() => void openDetail(c)}
-                  className={`cursor-pointer transition hover:bg-[#272a2f] ${selected?.id === c.id ? "bg-[#7bd0ff]/5" : ""}`}>
-                  <td className="px-3.5 py-2.5 font-mono text-xs text-[#7bd0ff]">{c.claim_number ?? c.id}
+                <tr key={c.id} onClick={() => void openDetail(c)} tabIndex={0} title="Click for claim detail drawer"
+                  onKeyDown={(e) => { if (e.key === "Enter") void openDetail(c); }}
+                  className={`cursor-pointer transition hover:bg-[#272a2f] focus:bg-[#272a2f] focus:outline-none ${selected?.id === c.id ? "bg-[#7bd0ff]/5" : ""}`}>
+                  <td className="px-3.5 py-2.5 font-mono text-xs text-[#7bd0ff]">
+                    <button className="underline decoration-dotted underline-offset-2 hover:text-white" onClick={(e) => { e.stopPropagation(); void openDetail(c); }}>{c.claim_number ?? c.id}</button>
                     {String(c.status).startsWith("DEMO_") && <span className="ml-1.5 rounded border border-amber-300/40 px-1 py-px text-[9px] text-amber-200">DEMO</span>}</td>
                   <td className="px-3.5 py-2.5 font-medium text-[#e1e2e8]">{c.client_name}</td>
                   <td className="px-3.5 py-2.5 text-[#bec8d2]">{c.payer_name ?? c.payer_id}</td>
                   <td className="px-3.5 py-2.5 font-mono text-xs tabular-nums text-[#bec8d2]">{c.service_date ?? "—"}</td>
-                  <td className="px-3.5 py-2.5 font-mono text-xs tabular-nums text-[#e1e2e8]">{c.service_code} · {c.units}u</td>
+                  <td className="px-3.5 py-2.5 font-mono text-xs tabular-nums text-[#e1e2e8]">
+                    <button title="Code details" className="rounded border border-[#3e4850] px-1.5 py-0.5 text-[#7bd0ff] hover:border-[#7bd0ff]"
+                      onClick={(e) => { e.stopPropagation(); openCode(c.service_code); }}>{c.service_code}</button> · {c.units}u</td>
                   <td className="px-3.5 py-2.5 text-right font-mono text-xs font-semibold tabular-nums">{money(c.billed_amount)}</td>
                   <td className="px-3.5 py-2.5 text-right font-mono text-xs tabular-nums">{money(c.paid_amount)}</td>
                   <td className="px-3.5 py-2.5 text-right font-mono text-xs tabular-nums text-[#88929b]">{adj === null ? "—" : money(adj)}</td>
@@ -202,6 +243,67 @@ export default function BillingWorkspace({ actionHandlers: _ }: { actionHandlers
           </tbody>
         </table>
       </section>
+      <section className="overflow-hidden rounded-xl border border-[#3e4850] bg-[#10151b]">
+        <button className="flex w-full items-center gap-2 px-4 py-3 text-left" onClick={() => setEdiOpen((v) => !v)} aria-expanded={ediOpen}>
+          {ediOpen ? <ChevronDown className="h-4 w-4 text-[#7bd0ff]" /> : <ChevronRight className="h-4 w-4 text-[#7bd0ff]" />}
+          <Radio className={`h-4 w-4 ${tx ? "text-[#4fdbc8]" : "text-[#88929b]"}`} />
+          <span className="text-sm font-semibold text-[#e1e2e8]">EDI data movement — ForwardHealth 837P transmission</span>
+          <span className="ml-auto font-mono text-[11px] text-[#88929b]">
+            {tx ? `${tx.mode} · ${tx.request?.claim_number ?? ""} · ${String(tx.at ?? "").replace("T", " ").slice(0, 19)} UTC` : "submit a claim to watch the data move"}
+          </span>
+        </button>
+        {ediOpen && (
+          <div className="border-t border-[#3e4850]">
+            {!tx ? <p className="px-4 py-4 text-xs text-[#88929b]">No transmission yet this session. Open a claim and choose Mock submit (demo) or Submit via Claim.MD — the actual 837P segments, request JSON and acknowledgment will stream here.</p> : (
+              <>
+                <div className="flex flex-wrap gap-1.5 px-4 pt-3">
+                  {(["timeline", "segments", "request", "response"] as const).map((t) => (
+                    <button key={t} onClick={() => setEdiTab(t)}
+                      className={`rounded-full border px-2.5 py-1 font-mono text-[11px] capitalize ${ediTab === t ? "border-[#7bd0ff] text-[#7bd0ff]" : "border-[#3e4850] text-[#88929b]"}`}>
+                      {t === "segments" ? "837P segments" : t}
+                    </button>
+                  ))}
+                  <span className="ml-auto text-[11px] text-amber-200">{tx.mode === "MOCK" ? "MOCK — nothing transmitted" : tx.mode}</span>
+                </div>
+                {ediTab === "timeline" && (
+                  <ol className="space-y-0 px-4 py-3">
+                    {txLog.map((e, i) => (
+                      <li key={i} className="flex gap-3 border-l border-[#3e4850] py-2 pl-4 text-xs">
+                        <span className="font-mono text-[#88929b]">{e.at}</span>
+                        <span className="font-semibold text-[#4fdbc8]">{e.event}</span>
+                        <span className="text-[#bec8d2]">{e.detail}</span>
+                      </li>
+                    ))}
+                    {txLog.length === 0 && <li className="py-2 text-xs text-[#88929b]">Building transmission…</li>}
+                  </ol>
+                )}
+                {ediTab === "segments" && (
+                  <div className="max-h-[50dvh] overflow-auto px-4 py-3 font-mono text-xs leading-relaxed">
+                    {(tx.segments ?? []).map((seg: string, i: number) => (
+                      <div key={i} className="flex gap-3 py-0.5">
+                        <span className="w-10 shrink-0 text-[#7bd0ff]">{seg.split("*")[0]}</span>
+                        <span className="break-all text-[#bec8d2]">{seg}~</span>
+                        <span className="hidden shrink-0 text-[#88929b] lg:inline">{SEGMENT_NOTES[seg.split("*")[0]] ?? ""}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {ediTab === "request" && (
+                  <pre className="max-h-[50dvh] overflow-auto px-4 py-3 font-mono text-xs leading-relaxed text-[#bec8d2]">
+                    {JSON.stringify({ method: tx.method, endpoint: tx.endpoint, payer_route: tx.payer_route, content_type: tx.content_type, auth: tx.auth, body: tx.request }, null, 2)}
+                  </pre>
+                )}
+                {ediTab === "response" && (
+                  <pre className="max-h-[50dvh] overflow-auto px-4 py-3 font-mono text-xs leading-relaxed text-[#bec8d2]">
+                    {JSON.stringify(tx.response, null, 2)}
+                  </pre>
+                )}
+              </>
+            )}
+          </div>
+        )}
+      </section>
+
       <section className="grid gap-3 xl:grid-cols-2">
         <div className="rounded-xl border border-[#3e4850] bg-[#1d2024] p-4">
           <h2 className="text-sm font-semibold text-[#e1e2e8]">835 ERA / Remittance {era.some((e) => String(e.id).startsWith("demo-")) && <span className="ml-1 rounded border border-amber-300/40 px-1 py-px font-mono text-[9px] text-amber-200">DEMO</span>}</h2>
@@ -209,7 +311,7 @@ export default function BillingWorkspace({ actionHandlers: _ }: { actionHandlers
             <ul className="mt-2 divide-y divide-[#3e4850] text-xs">
               {era.slice(0, 8).map((e) => (
                 <li key={e.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
-                  <span className="font-mono text-[#7bd0ff]">{e.check_eft_number}</span>
+                  <button title="Remittance detail" className="font-mono text-[#7bd0ff] underline decoration-dotted underline-offset-2 hover:text-white" onClick={() => setEraPopup(e)}>{e.check_eft_number}</button>
                   <span className="text-[#bec8d2]">{e.payer_name}</span>
                   <span className="ml-auto font-mono tabular-nums">billed {money(e.billed_amount)} · paid {money(e.paid_amount)} · adj {money(e.adjustment_amount)}</span>
                   <span className="rounded border border-[#3e4850] px-1.5 py-0.5 font-mono text-[10px] text-[#bec8d2]">{e.status}{e.carc_code ? ` · ${e.carc_code}${e.rarc_code ? "/" + e.rarc_code : ""}` : ""}</span>
@@ -226,8 +328,8 @@ export default function BillingWorkspace({ actionHandlers: _ }: { actionHandlers
           </div>
           <ul className="mt-2 divide-y divide-[#3e4850] text-xs">
             {codes.filter((c) => !codeQ || `${c.code} ${c.description}`.toLowerCase().includes(codeQ.toLowerCase())).map((c) => (
-              <li key={c.code} className="py-2">
-                <span className="font-mono font-semibold text-[#7bd0ff]">{c.code}</span>
+              <li key={c.code} className="cursor-pointer py-2 hover:bg-[#272a2f]" onClick={() => setCodePopup(c)} title="Code details">
+                <span className="font-mono font-semibold text-[#7bd0ff] underline decoration-dotted underline-offset-2">{c.code}</span>
                 <span className="ml-2 text-[#e1e2e8]">{c.description}</span>
                 <span className="ml-2 text-[#88929b]">{c.unit}{c.typical_rate ? ` · ~${money(c.typical_rate)}` : ""}</span>
                 <p className="mt-0.5 text-[#88929b]">{c.wi_medicaid}</p>
@@ -241,7 +343,7 @@ export default function BillingWorkspace({ actionHandlers: _ }: { actionHandlers
       <p className="text-[11px] text-[#88929b]">Adjustment = billed − paid where a payment is posted; “—” means no payment/ERA posting yet, not a $0 adjustment. Click a claim for detail, scrubber findings and submission.</p>
 
       {selected && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/60" onClick={() => setSelected(null)}>
+        <div className="fixed inset-0 z-[80] flex justify-end bg-black/60" onClick={() => setSelected(null)}>
           <aside className="h-full w-full max-w-xl overflow-y-auto border-l border-[#3e4850] bg-[#14181d] p-5" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -335,7 +437,7 @@ export default function BillingWorkspace({ actionHandlers: _ }: { actionHandlers
       )}
 
       {preview && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-4" onClick={() => setPreview(null)}>
+        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/70 p-4" onClick={() => setPreview(null)}>
           <div className="w-full max-w-4xl" onClick={(e) => e.stopPropagation()}>
             <PdfViewer src={`/api/billing/claims/${encodeURIComponent(preview.id)}/cms1500.pdf`}
               title={`CMS-1500 preview · ${preview.claim_number}`}
@@ -346,8 +448,53 @@ export default function BillingWorkspace({ actionHandlers: _ }: { actionHandlers
         </div>
       )}
 
+      {codePopup && (
+        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/70 p-4" onClick={() => setCodePopup(null)}>
+          <div className="w-full max-w-md rounded-2xl border border-[#3e4850] bg-[#14181d] p-5" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-start justify-between">
+              <div><div className="font-mono text-lg font-semibold text-[#7bd0ff]">{codePopup.code}</div>
+              <div className="text-sm text-[#e1e2e8]">{codePopup.description}</div></div>
+              <button className={btn} onClick={() => setCodePopup(null)} aria-label="Close code detail"><X className="h-4 w-4" /></button>
+            </div>
+            <dl className="mt-4 space-y-2 text-xs">
+              <div className="rounded-lg border border-[#3e4850] bg-[#1d2024] p-3"><dt className="font-mono uppercase text-[#88929b]">Unit</dt><dd className="mt-0.5 text-[#e1e2e8]">{codePopup.unit || "—"}{codePopup.typical_rate ? ` · typical ~${money(codePopup.typical_rate)}` : ""}</dd></div>
+              <div className="rounded-lg border border-[#3e4850] bg-[#1d2024] p-3"><dt className="font-mono uppercase text-[#88929b]">WI Medicaid / ForwardHealth</dt><dd className="mt-0.5 text-[#bec8d2]">{codePopup.wi_medicaid || "Confirm current ForwardHealth/MCO fee schedule and PA requirements before billing."}</dd></div>
+              <div className="rounded-lg border border-[#3e4850] bg-[#1d2024] p-3"><dt className="font-mono uppercase text-[#88929b]">On claims</dt>
+                <dd className="mt-0.5 text-[#bec8d2]">{claims.filter((c) => c.service_code === codePopup.code).length} claim(s) · {money(claims.filter((c) => c.service_code === codePopup.code).reduce((a, c) => a + Number(c.billed_amount ?? 0), 0))} billed</dd></div>
+            </dl>
+            <button className={`${btn} mt-4`} onClick={() => { setQuery(codePopup.code); setCodePopup(null); }}>Filter claims to {codePopup.code}</button>
+          </div>
+        </div>
+      )}
+
+      {eraPopup && (
+        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/70 p-4" onClick={() => setEraPopup(null)}>
+          <div className="w-full max-w-md rounded-2xl border border-[#3e4850] bg-[#14181d] p-5" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-start justify-between">
+              <div><div className="font-mono text-sm text-[#7bd0ff]">835 ERA · {eraPopup.check_eft_number}</div>
+              <div className="text-sm text-[#e1e2e8]">{eraPopup.payer_name} · {eraPopup.status}</div></div>
+              <button className={btn} onClick={() => setEraPopup(null)} aria-label="Close remittance detail"><X className="h-4 w-4" /></button>
+            </div>
+            <dl className="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
+              {[["Billed", money(eraPopup.billed_amount)], ["Paid", money(eraPopup.paid_amount)], ["Adjustment", money(eraPopup.adjustment_amount)]].map(([k, v]) => (
+                <div key={k} className="rounded-lg border border-[#3e4850] bg-[#1d2024] p-3">
+                  <dt className="font-mono uppercase text-[#88929b]">{k}</dt><dd className="mt-0.5 font-mono text-[#e1e2e8]">{v}</dd></div>
+              ))}
+            </dl>
+            {(eraPopup.carc_code || eraPopup.rarc_code) && (
+              <div className="mt-3 rounded-lg border border-[#ffb4ab]/40 bg-[#93000a]/20 p-3 text-xs">
+                <div className="font-mono text-[#ffb4ab]">Adjustment / denial {eraPopup.carc_code}{eraPopup.rarc_code ? ` / ${eraPopup.rarc_code}` : ""}</div>
+                <p className="mt-1 text-[#bec8d2]">{eraPopup.carc_description ?? "See denial-code guidance in the claim drawer; correct and resubmit or appeal within ForwardHealth timely-filing limits."}</p>
+                {eraPopup.fix && <p className="mt-1 text-[#7bd0ff]">Fix: {eraPopup.fix}</p>}
+              </div>
+            )}
+            <p className="mt-3 text-[11px] text-[#88929b]">{String(eraPopup.id).startsWith("demo-") ? "DEMO remittance — no payment was received." : `Posted ${eraPopup.posted_at ?? "—"}`}</p>
+          </div>
+        </div>
+      )}
+
       {rawEdi && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-4" onClick={() => setRawEdi(null)}>
+        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/70 p-4" onClick={() => setRawEdi(null)}>
           <div className="w-full max-w-2xl rounded-xl border border-[#3e4850] bg-[#1d2024]" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between border-b border-[#3e4850] px-4 py-3">
               <span className="text-sm font-semibold text-[#e1e2e8]">X12 837P segments · {rawEdi.claimId}</span>
