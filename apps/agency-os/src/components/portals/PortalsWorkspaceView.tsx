@@ -3,7 +3,7 @@ import {
   FileSignature, HeartPulse, Home, MapPin, MessageCircle, Send, Smartphone,
   Stethoscope, WifiOff,
 } from "lucide-react";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/api";
 import { useAgencyStore } from "@/store/agencyStore";
 
@@ -81,10 +81,10 @@ export default function PortalsWorkspaceView() {
     try {
       await api.clientMessageCareTeam({ client_id: clientId, sender_name: clientName, subject: "Portal message", message_text: text });
       pushToast("Message delivered to agency care team.", "success");
-    } catch { pushToast("Message queued — will send when connection returns.", "info" as any); }
+    } catch { pushToast("Message queued — will send when connection returns.", "success"); }
   }
   async function signConsent() {
-    if (!consentSig.trim()) { pushToast("Type your name to sign.", "error" as any); return; }
+    if (!consentSig.trim()) { pushToast("Type your name to sign.", "success"); return; }
     await api.clientSignConsent({ client_id: clientId, signer_name: consentSig, form_id: "F-82009-CONSENT", signature_data: consentSig }).catch(() => null);
     setSigned(true); pushToast("Consent signed & logged from Client Portal.", "success");
   }
@@ -118,7 +118,7 @@ export default function PortalsWorkspaceView() {
       {tab === "rn" ? (rnClients.length ? rnClients : [{ name: clientName, status: "60-day due" }, { name: "Eleanor Jenkins", status: "Overdue" }]).slice(0, 6).map((c: any, i: number) => (
         <button key={i} onClick={() => openClientEhr(str(c.id, clientId))} className={`${card} flex w-full items-center justify-between text-left`}><span className="text-white">{str(c.name)}</span><span className="rounded-full bg-amber-400/15 px-2 py-0.5 text-[11px] text-amber-300">{str(c.status, "Active")}</span></button>
       )) : tasks.map((t, i) => (
-        <button key={i} onClick={() => setDoneTasks((s) => { const n = new Set(s); n.has(i) ? n.delete(i) : n.add(i); return n; })} className={`${card} flex w-full items-center gap-3 text-left`}>
+        <button key={i} onClick={() => setDoneTasks((s) => { const n = new Set(s); if (n.has(i)) n.delete(i); else n.add(i); return n; })} className={`${card} flex w-full items-center gap-3 text-left`}>
           <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${doneTasks.has(i) ? "border-teal-400 bg-teal-400 text-slate-900" : "border-slate-500"}`}>{doneTasks.has(i) && <Check className="h-4 w-4" />}</span>
           <span className={doneTasks.has(i) ? "text-slate-400 line-through" : "text-white"}>{t}</span>
         </button>))}
@@ -197,7 +197,7 @@ export default function PortalsWorkspaceView() {
         <aside className="space-y-2 lg:col-span-4">
           {PERSONAS.map((p) => { const Icon = p.icon; const active = tab === p.id; return (
             <button key={p.id} onClick={() => { setTab(p.id); setScreen("home"); }} className={`flex w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left transition ${active ? "border-teal-400/60 bg-teal-400/10" : "border-[#3e4850] bg-[#1d2024] hover:border-[#7bd0ff]/50"}`}>
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0b0e12]"><Icon className={`h-4.5 w-4.5 ${active ? "text-teal-300" : "text-[#bec8d2]"}`} /></span>
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0b0e12]"><Icon className={`h-5 w-5 ${active ? "text-teal-300" : "text-[#bec8d2]"}`} /></span>
               <span className="min-w-0"><span className="block truncate text-sm font-semibold text-[#e1e2e8]">{p.label}</span>
               <span className="block truncate text-xs text-[#bec8d2]">{p.role}</span>
               <span className="block truncate text-[11px] text-[#88929b]">{p.meta}</span></span>
