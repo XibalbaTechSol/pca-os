@@ -496,7 +496,7 @@ export default function App() {
         {/* Main Clinical Workspace Area */}
         <main
           className={
-            activeView === "chat"
+            (activeView === "chat" || activeView === "email")
               ? "relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-[#0b0e12]"
               : "relative min-w-0 flex-1 overflow-y-auto bg-[#0b1117] pb-24"
           }
@@ -542,7 +542,11 @@ export default function App() {
           {activeView === "pcw-crm" && <PcwCrmView />}
           {activeView === "contacts" && <ContactsPageView />}
           {activeView === "npi" && <NpiRegistryView />}
-          {activeView === "email" && <EmailCenterView />}
+          {activeView === "email" && (
+            <div className="flex min-h-0 flex-1 flex-col">
+              <EmailCenterView />
+            </div>
+          )}
           {activeView === "fax" && <FaxCenterView />}
           {activeView === "voip" && <VoipPhoneView />}
           {activeView === "interoffice" && <InterofficeChatView />}
