@@ -1447,10 +1447,15 @@ export const api = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
-  updateReferralStage: (referralId: string, stage: string, notes?: string) =>
+  updateReferralStage: (referralId: string, stage: string, notes?: string, overrideReason?: string) =>
     request<Record<string, any>>(`/api/referrals/${encodeURIComponent(referralId)}/stage`, {
       method: "PUT",
-      body: JSON.stringify({ stage, notes }),
+      body: JSON.stringify({ stage, notes, override_reason: overrideReason }),
+    }),
+  updateReferralPARecord: (referralId: string, payload: Record<string, any>) =>
+    request<Record<string, any>>(`/api/referrals/${encodeURIComponent(referralId)}/pa-record`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
     }),
   verifyReferral271: (referralId: string) =>
     request<Record<string, any>>(`/api/referrals/${encodeURIComponent(referralId)}/verify-271`, {

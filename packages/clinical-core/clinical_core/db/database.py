@@ -62,6 +62,13 @@ CREATE TABLE IF NOT EXISTS referrals (
     f2f_status TEXT,
     roi_status TEXT,
     pa_number TEXT,
+    pa_status TEXT,
+    pa_submitted_date TEXT,
+    pa_approved_date TEXT,
+    pa_effective_date TEXT,
+    pa_expiry_date TEXT,
+    pa_approved_units INTEGER,
+    pa_approved_hours REAL,
     weekly_hours REAL DEFAULT 0.0,
     weekly_units INTEGER DEFAULT 0,
     assigned_pcw TEXT,
@@ -499,6 +506,11 @@ def init_db(db_path: Optional[str] = None) -> sqlite3.Connection:
     # persisted anywhere -- callers only ever saw a parsed summary string.
     for table, column in [
         ("referrals", "x12_271_raw"),
+        ("referrals", "pa_status"),
+        ("referrals", "pa_submitted_date"),
+        ("referrals", "pa_approved_date"),
+        ("referrals", "pa_effective_date"),
+        ("referrals", "pa_expiry_date"),
         ("claims", "claim_md_raw_response"),
         ("claims", "claim_md_status"),
     ]:
@@ -510,6 +522,11 @@ def init_db(db_path: Optional[str] = None) -> sqlite3.Connection:
 
     # Idempotent migration for existing clinical_notes tables created under
     # either the older SOAP schema or the newer progress-note schema.
+    for _col, _typ in [("pa_approved_units", "INTEGER"), ("pa_approved_hours", "REAL")]:
+        try:
+            conn.execute(f"ALTER TABLE referrals ADD COLUMN {_col} {_typ}"); conn.commit()
+        except sqlite3.OperationalError:
+            pass
     existing_note_cols = {r[1] for r in conn.execute("PRAGMA table_info(clinical_notes)").fetchall()}
     for col_name, col_def in [
         ("client_name", "TEXT NOT NULL DEFAULT ''"),
