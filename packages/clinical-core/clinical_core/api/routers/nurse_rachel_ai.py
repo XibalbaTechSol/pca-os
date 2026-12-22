@@ -201,14 +201,78 @@ def chat(payload: ChatPayload, db: sqlite3.Connection = Depends(get_db)):
     return result
 
 
+_erc8004_cache: Dict[str, tuple[float, Optional[Dict[str, Any]]]] = {}
+
+
+def _fetch_oracle_erc8004(did: str) -> Optional[Dict[str, Any]]:
+    """Fetch verified ERC-8004 passport binding for one DID from the Oracle (60s cache)."""
+    import json as _json
+    import os
+    import time as _time
+    import urllib.parse
+    import urllib.request
+
+    if not did or not did.startswith("did:integrity:"):
+        return None
+    now = _time.monotonic()
+    cached = _erc8004_cache.get(did)
+    if cached is not None and (now - cached[0]) < 60.0:
+        return cached[1]
+    oracle_url = (
+        os.environ.get("INTEGRITY_ORACLE_URL")
+        or os.environ.get("ORACLE_URL")
+        or "https://integrity-oracle.onrender.com"
+    ).rstrip("/")
+    binding: Optional[Dict[str, Any]] = None
+    try:
+        req = urllib.request.Request(
+            f"{oracle_url}/v1/agent/{urllib.parse.quote(did, safe='')}/erc8004",
+            headers={"Accept": "application/json"},
+        )
+        with urllib.request.urlopen(req, timeout=3.0) as resp:
+            if getattr(resp, "status", 200) == 200:
+                payload = _json.loads(resp.read().decode("utf-8"))
+                if isinstance(payload, dict) and payload.get("agent_token_id") is not None:
+                    binding = payload
+    except Exception:
+        binding = None
+    _erc8004_cache[did] = (now, binding)
+    return binding
+
+
+def _fetch_shield_fleet(tenant_id: str) -> tuple[List[Dict[str, Any]], str]:
+    """Fetch the account-scoped fleet from Shield when SHIELD_URL is configured."""
+    import json as _json
+    import os
+    import urllib.parse
+    import urllib.request
+
+    shield_url = (os.environ.get("SHIELD_URL") or "").strip().rstrip("/")
+    shield_token = (os.environ.get("SHIELD_TOKEN") or "").strip()
+    if not shield_url:
+        return [], "SHIELD_URL not configured"
+    headers = {"Accept": "application/json"}
+    if shield_token:
+        headers["Authorization"] = f"Bearer {shield_token}"
+    try:
+        qs = urllib.parse.urlencode({"tenant_id": tenant_id})
+        req = urllib.request.Request(f"{shield_url}/api/shield/agents?{qs}", headers=headers)
+        with urllib.request.urlopen(req, timeout=4.0) as resp:
+            payload = _json.loads(resp.read().decode("utf-8"))
+            agents = payload.get("agents") if isinstance(payload, dict) else []
+            return (agents if isinstance(agents, list) else []), "shield"
+    except Exception as exc:
+        return [], f"shield unavailable: {exc}"
+
+
 @router.get("/fleet")
 def get_fleet_projection():
-    """Project this deployed harness instance into the v0.5 fleet/control ontology.
+    """Project this deployed harness instance into the v0.7 ontology and ERC-8004 model.
 
     One deployed harness instance is one agent. The pca-os backend and each
     kiosk run the same Nurse Rachel harness but are distinct agents with their
     own DIDs, keys and memberships; this endpoint only projects the instance it
-    runs in and never invents the others.
+    runs in and enriches with Oracle ERC-8004 credentials and optional Shield fleet.
     """
     import os
 
@@ -225,19 +289,34 @@ def get_fleet_projection():
         agent_role=os.environ.get("PCA_AGENT_ROLE", "DomainAgent"),
     )
     validation = ontology.validate_fleet_projection(graph)
+    raw_erc = _fetch_oracle_erc8004(ident["agent_id"])
+    norm_erc = ontology.normalize_erc8004_credential(raw_erc, source="oracle") if raw_erc else None
+    erc_validation = (
+        ontology.validate_erc8004_binding(norm_erc, subject_did=ident["agent_id"])
+        if norm_erc is not None
+        else None
+    )
+    fleet_agents, fleet_source = _fetch_shield_fleet(os.environ.get("SHIELD_TENANT_ID") or tenant_id)
     return {
         "status": "OK",
+        "ontology_version": ontology.ontology_version(),
         "agent": {
             "did": ident["agent_id"],
             "did_class": ontology.classify_did(ident["agent_id"]),
             "display_name": "Nurse Rachel",
             "subject_id": os.environ.get("PCA_AGENT_SUBJECT_ID", "pca-os-agency-backend"),
+            "deployment_scope": os.environ.get("PCA_AGENT_DEPLOYMENT_SCOPE", "SharedCloud"),
             "key_store": ident.get("key_store"),
+            "erc8004_identities": [norm_erc] if norm_erc else [],
+            "erc8004": norm_erc,
+            "erc8004_validation": erc_validation,
         },
         "tenant_id": tenant_id,
         "operator_id": operator_id,
         "membership_count": 1,
         "validation": validation,
+        "fleet_agents": fleet_agents,
+        "fleet_source": fleet_source,
     }
 
 
@@ -309,6 +388,11 @@ def get_agent_integrity(limit: int = 25, db: sqlite3.Connection = Depends(get_db
     )
     recent = [dict(r) for r in cur.fetchall()]
     st["recent_commitments"] = recent
+    agent_did = str(st.get("agent_did") or "")
+    st["ontology_version"] = ontology.ontology_version()
+    st["did_class"] = ontology.classify_did(agent_did) if agent_did else None
+    raw_erc = _fetch_oracle_erc8004(agent_did) if agent_did else None
+    st["erc8004"] = ontology.normalize_erc8004_credential(raw_erc, source="oracle") if raw_erc else None
     return st
 
 
