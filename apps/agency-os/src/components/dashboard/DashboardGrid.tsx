@@ -245,7 +245,7 @@ export default function DashboardGrid({
       ) : (
         <div
           ref={gridRef}
-          className="grid items-start"
+          className="grid items-stretch"
           style={{
             gridTemplateColumns: `repeat(${COLS}, minmax(0, 1fr))`,
             gap: GAP,
@@ -260,7 +260,7 @@ export default function DashboardGrid({
               <div
                 key={widget.id}
                 data-widget-id={widget.id}
-                className={`relative min-w-0 ${
+                className={`relative flex min-w-0 flex-col ${
                   editMode
                     ? "outline outline-1 outline-dashed outline-[#7bd0ff]/50"
                     : ""
@@ -321,7 +321,9 @@ export default function DashboardGrid({
                 )}
                 <div
                   className={
-                    isDesktop && size.h ? "h-full overflow-auto" : undefined
+                    isDesktop && size.h
+                      ? "h-full overflow-auto"
+                      : "min-h-0 flex-1 [&>*]:h-full"
                   }
                 >
                   {widget.content}

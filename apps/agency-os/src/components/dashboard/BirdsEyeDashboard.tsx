@@ -20,6 +20,7 @@ import {
 import React, { useState } from "react";
 import { UnitsHoursConverterWidget } from "@/components/ehr/ClientEHRView";
 import DashboardGrid from "@/components/dashboard/DashboardGrid";
+import NurseTasksCard from "@/components/dashboard/NurseTasksCard";
 import GenerativeCanvas from "@/components/generative/GenerativeCanvas";
 import { api } from "@/lib/api";
 import type { OpenUIActionHandlers } from "@/lib/openui-actions";
@@ -40,6 +41,7 @@ export default function BirdsEyeDashboard({
     setActiveView,
     sendChat,
     openPdfSigner,
+    openClientEhr,
     pushToast,
   } = useAgencyStore();
 
@@ -265,7 +267,7 @@ export default function BirdsEyeDashboard({
       meta: `Audit score ${kpis?.dqa_compliance_score ?? 0}%`,
     });
   }
-  const nurseTasks = (dashboard?.esign_queue ?? []).filter((d) => d.status !== "SIGNED").slice(0, 4);
+  const nurseTasks = (dashboard?.esign_queue ?? []).filter((d) => d.status !== "SIGNED").slice(0, 8);
 
   return (
     <div className="mx-auto max-w-[1600px] space-y-4 p-5">
@@ -642,41 +644,12 @@ export default function BirdsEyeDashboard({
             defaultW: 4,
             minW: 3,
             content: (
-              <section className="h-full border border-[#3e4850] bg-[#1d2024]">
-                <div className="flex items-center justify-between border-b border-[#3e4850] bg-[#191c20] px-4 py-3">
-                  <div className="flex items-center gap-2">
-                    <FileSignature className="h-4 w-4 text-[#4fdbc8]" />
-                    <h2 className="text-sm font-semibold tracking-tight text-[#e1e2e8]">Nurse Tasks</h2>
-                  </div>
-                  <span className="font-mono text-[11px] tabular-nums text-[#88929b]">{nurseTasks.length} OPEN</span>
-                </div>
-                <div className="divide-y divide-[#3e4850]">
-                  {nurseTasks.length === 0 ? (
-                    <div className="p-4 font-mono text-[11px] text-[#88929b]">No open signature tasks.</div>
-                  ) : (
-                    nurseTasks.map((doc) => (
-                      <div key={doc.id} className="flex items-start gap-3 p-3.5 transition-colors hover:bg-[#272a2f]">
-                        <span className="mt-0.5 h-3.5 w-3.5 shrink-0 border border-[#3e4850] bg-[#0b0e12]" />
-                        <div className="min-w-0 flex-1">
-                          <div className="truncate text-[13px] font-medium text-[#e1e2e8]">
-                            {doc.form_number} · {doc.title}
-                          </div>
-                          <div className="mt-1 flex items-center justify-between gap-2 font-mono text-[11px] tabular-nums text-[#88929b]">
-                            <span className="truncate">{doc.client_name} · {doc.signer_role}</span>
-                            <button
-                              type="button"
-                              onClick={() => openPdfSigner(doc)}
-                              className="shrink-0 text-[#7bd0ff] hover:underline"
-                            >
-                              SIGN →
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </section>
+              <NurseTasksCard
+                tasks={nurseTasks}
+                onSign={openPdfSigner}
+                onOpenClient={openClientEhr}
+                className="h-full"
+              />
             ),
           },
           {
