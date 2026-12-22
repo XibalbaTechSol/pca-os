@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import React, { useCallback, useEffect, useState } from "react";
 import PdfViewer from "@/components/shared/PdfViewer";
+import PdfThumbnail from "@/components/shared/PdfThumbnail";
 import { api } from "@/lib/api";
 import { useAgencyStore } from "@/store/agencyStore";
 
@@ -510,11 +511,15 @@ export default function FileBrowserView() {
                     key={f.id}
                     className="flex flex-col overflow-hidden rounded-2xl border border-white/[0.07] bg-[#141b23] transition hover:border-[#7bd0ff]/40"
                   >
-                    <div className="flex h-28 items-center justify-center bg-gradient-to-b from-white/[0.05] to-transparent">
-                      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#7bd0ff]/10">
-                        <FileText className="h-7 w-7 text-[#7bd0ff]" />
-                      </span>
-                    </div>
+                    {f.pdf_url ? (
+                      <PdfThumbnail src={f.pdf_url} title={f.name} subtitle={f.category} onOpen={() => setPreviewFile(f)} className="h-44 w-full rounded-none border-0" />
+                    ) : (
+                      <div className="flex h-28 items-center justify-center bg-gradient-to-b from-white/[0.05] to-transparent">
+                        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#7bd0ff]/10">
+                          <FileText className="h-7 w-7 text-[#7bd0ff]" />
+                        </span>
+                      </div>
+                    )}
                     <div className="flex flex-1 flex-col px-4 pb-4 pt-3">
                       <div className="flex items-start gap-2">
                         <h3
@@ -613,7 +618,11 @@ export default function FileBrowserView() {
                       <tr key={f.id} className="transition hover:bg-white/[0.03]">
                         <td className="max-w-[320px] px-5 py-3.5">
                           <div className="flex items-center gap-3">
-                            <FileText className="h-5 w-5 shrink-0 text-[#7bd0ff]" />
+                            {f.pdf_url ? (
+                              <PdfThumbnail src={f.pdf_url} title={f.name} onOpen={() => setPreviewFile(f)} className="h-14 w-11 shrink-0" />
+                            ) : (
+                              <FileText className="h-5 w-5 shrink-0 text-[#7bd0ff]" />
+                            )}
                             <span
                               className="break-words font-medium leading-snug text-white"
                               title={f.name}

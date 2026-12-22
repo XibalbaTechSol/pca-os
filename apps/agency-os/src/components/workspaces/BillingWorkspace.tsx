@@ -4,6 +4,7 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import PdfViewer from "@/components/shared/PdfViewer";
+import PdfThumbnail from "@/components/shared/PdfThumbnail";
 import { api } from "@/lib/api";
 import type { OpenUIActionHandlers } from "@/lib/openui-actions";
 import { useAgencyStore } from "@/store/agencyStore";
@@ -408,6 +409,8 @@ export default function BillingWorkspace({ actionHandlers: _ }: { actionHandlers
                   );
                 })}</ul>}
 
+            <h3 className="mt-6 text-sm font-semibold text-[#e1e2e8]">CMS-1500 — click to expand</h3>
+            <PdfThumbnail src={`/api/billing/claims/${encodeURIComponent(selected.id)}/cms1500.pdf`} title={`CMS-1500 preview · ${selected.claim_number}`} subtitle="Facsimile generated from stored 837P data" fileName={`${selected.claim_number}-cms1500-preview.pdf`} onOpen={() => setPreview(selected)} className="mt-2 h-56 w-full max-w-[220px]" />
             <div className="mt-6 flex flex-wrap gap-2">
               <button className={btn} onClick={() => setPreview(selected)}><Eye className="h-3.5 w-3.5" /> CMS-1500 preview</button>
               <button className={btn} disabled={!!busy} onClick={() => void act("Scrub", () => api.scrubClaim(selected.id), selected)}>

@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
 import FaxPdfAnnotatorModal from "@/components/communications/FaxPdfAnnotatorModal";
+import PdfThumbnail from "@/components/shared/PdfThumbnail";
 import EntityNameAutocompleteInput from "@/components/shared/EntityNameAutocompleteInput";
 import { api } from "@/lib/api";
 import { useAgencyStore } from "@/store/agencyStore";
@@ -334,6 +335,9 @@ export default function FaxCenterView() {
                     key={fx.id}
                     className="cursor-pointer border-l-2 border-transparent px-4 py-4 transition-colors hover:border-[#7bd0ff] hover:bg-white/[0.03] lg:px-5"
                   >
+                    <div className="flex gap-3">
+                      <PdfThumbnail src={`/api/comms/fax/${encodeURIComponent(fx.id)}/pdf`} title={stripDemo(fx.subject) || "Fax document"} onOpen={() => setPreviewFax(fx)} className="h-20 w-16 shrink-0" />
+                      <div className="min-w-0 flex-1">
                     <div className="mb-1 flex items-start justify-between gap-2">
                       <span className="truncate [font-family:var(--font-serif)] text-[13px] font-medium text-[#e1e2e8]">
                         {fx.client_name ?? fx.recipient ?? "SRFax Document"}
@@ -365,6 +369,8 @@ export default function FaxCenterView() {
                         Open {fx.client_name} chart →
                       </button>
                     )}
+                      </div>
+                    </div>
                   </div>
                 );
               })

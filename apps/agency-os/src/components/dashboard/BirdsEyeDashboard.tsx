@@ -21,6 +21,7 @@ import React, { useState } from "react";
 import { UnitsHoursConverterWidget } from "@/components/ehr/ClientEHRView";
 import DashboardGrid from "@/components/dashboard/DashboardGrid";
 import NurseTasksCard from "@/components/dashboard/NurseTasksCard";
+import PdfThumbnail from "@/components/shared/PdfThumbnail";
 import GenerativeCanvas from "@/components/generative/GenerativeCanvas";
 import { api } from "@/lib/api";
 import type { OpenUIActionHandlers } from "@/lib/openui-actions";
@@ -873,7 +874,10 @@ export default function BirdsEyeDashboard({
                       key={doc.id}
                       className="flex items-center justify-between gap-3 border border-[#3e4850] bg-[#0b0e12] px-3 py-2.5"
                     >
-                      <div className="min-w-0">
+                      {(doc as any).pdf_url ? (
+                        <PdfThumbnail src={(doc as any).pdf_url} title={`${doc.form_number} — ${doc.title}`} onOpen={() => openPdfSigner(doc)} className="h-16 w-[52px] shrink-0" />
+                      ) : null}
+                      <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
                           <span className="font-mono text-[11px] font-semibold text-[#7bd0ff]">
                             {doc.form_number}
