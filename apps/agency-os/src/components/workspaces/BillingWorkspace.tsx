@@ -5,6 +5,7 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import PdfViewer from "@/components/shared/PdfViewer";
 import PdfThumbnail from "@/components/shared/PdfThumbnail";
+import { EraAgingSection } from "@/components/operations/EraIncidentsView";
 import { api } from "@/lib/api";
 import type { OpenUIActionHandlers } from "@/lib/openui-actions";
 import { useAgencyStore } from "@/store/agencyStore";
@@ -139,7 +140,7 @@ export default function BillingWorkspace({ actionHandlers: _ }: { actionHandlers
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#3e4850] pb-3">
         <div>
           <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#7bd0ff]">Title XIX Medicaid Revenue Cycle · X12 837P</div>
-          <h1 className="mt-0.5 text-lg font-semibold tracking-tight text-[#e1e2e8]">837P Billing &amp; Claims Scrubber</h1>
+          <h1 className="mt-0.5 text-lg font-semibold tracking-tight text-[#e1e2e8]">837P Billing &amp; Claims · 835 ERA &amp; A/R Aging</h1>
         </div>
         <span className={`rounded-full border px-2.5 py-1 font-mono text-[11px] ${ch?.configured ? "border-[#4fdbc8]/40 bg-[#4fdbc8]/10 text-[#4fdbc8]" : "border-amber-300/40 bg-amber-300/10 text-amber-200"}`}
           title={ch?.detail}>
@@ -333,6 +334,8 @@ export default function BillingWorkspace({ actionHandlers: _ }: { actionHandlers
           <p className="mt-2 text-[11px] text-[#88929b]">Reference only — confirm current ForwardHealth/MCO fee schedule before billing.</p>
         </div>
       </section>
+
+      <EraAgingSection />
 
       <p className="text-[11px] text-[#88929b]">Adjustment = billed − paid where a payment is posted; “—” means no payment/ERA posting yet, not a $0 adjustment. Click a claim for detail, scrubber findings and submission.</p>
 
