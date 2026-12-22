@@ -31,12 +31,13 @@ function Facts({ row }: { row: Record<string, unknown> }) {
   );
 }
 
-export default function ForwardHealthEligibilityView() {
+export default function ForwardHealthEligibilityView({ mode = "eligibility" }: { mode?: "eligibility" | "submitted-pas" }) {
+  const isPas = mode === "submitted-pas";
   const { pushToast, setActiveView, openClientEhr } = useAgencyStore();
   const [data, setData] = useState<ForwardHealthDashboard | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<"all" | "active" | "attention" | "pas">("all");
+  const [filter, setFilter] = useState<"all" | "active" | "attention">("all");
   const [sel, setSel] = useState<Selection | null>(null);
   const [verifying, setVerifying] = useState<string | null>(null);
   const [ediOpen, setEdiOpen] = useState(false);
@@ -97,14 +98,14 @@ export default function ForwardHealthEligibilityView() {
   return (
     <div className="mx-auto h-full min-h-0 w-full max-w-[1480px] space-y-5 overflow-y-auto p-5 pb-24 lg:p-6 lg:pb-24">
       <div>
-        <span className="text-xs font-medium uppercase tracking-wider text-[#00bbff]">ForwardHealth · X12 270/271 · Payer WIMCD</span>
+        <span className="text-xs font-medium uppercase tracking-wider text-[#00bbff]">{isPas ? "ForwardHealth · PA/RF F-11018 · CMS-485" : "ForwardHealth · X12 270/271 · Payer WIMCD"}</span>
         <h1 className="mt-1 flex items-center gap-2 text-2xl font-bold tracking-tight text-zinc-100">
-          <ShieldCheck className="h-6 w-6 text-[#7bd0ff]" />ForwardHealth Eligibility &amp; Submitted PAs
+          <ShieldCheck className="h-6 w-6 text-[#7bd0ff]" />{isPas ? "Submitted Prior Authorizations" : "ForwardHealth Eligibility"}
         </h1>
-        <p className="mt-0.5 text-xs text-zinc-400">270/271 eligibility verification and submitted prior authorizations — its own module, separate from Forms, Referral &amp; Intake, and Prior Authorization.</p>
+        <p className="mt-0.5 text-xs text-zinc-400">{isPas ? "Submitted PA/RF, CMS-485 and PCST packets with status and official PDFs — its own module, separate from ForwardHealth Eligibility and Prior Authorization." : "270/271 eligibility verification — its own module, separate from Submitted PAs, Forms, Referral & Intake, and Prior Authorization."}</p>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#3e4850] bg-[#191c20] p-4 text-xs">
+      {!isPas && (<div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#3e4850] bg-[#191c20] p-4 text-xs">
         <div>
           <strong className="text-[#e1e2e8]">{data?.transport.service ?? "ForwardHealth EDI transport"}</strong>
           <p className="mt-1 font-mono text-[11px] text-[#bec8d2]">
@@ -118,7 +119,7 @@ export default function ForwardHealthEligibilityView() {
           </span>
           <button type="button" className={btn} onClick={() => void load()}><RefreshCw className="h-3.5 w-3.5" />Refresh</button>
         </div>
-      </div>
+      </div>)}
 
       {error && (
         <div className="flex flex-wrap items-center justify-between gap-2 border border-[#e3c27e]/40 bg-[#e3c27e]/5 px-4 py-3 text-xs">
@@ -128,15 +129,20 @@ export default function ForwardHealthEligibilityView() {
       )}
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {([
+        {(isPas ? ([
+          ["Submitted PAs", data?.submitted_prior_auths.length ?? 0, "all", "Show all"],
+          ["Approved", (data?.submitted_prior_auths ?? []).filter((r) => r.status === "APPROVED").length, "all", "Approved on record"],
+          ["Awaiting decision", (data?.submitted_prior_auths ?? []).filter((r) => r.status !== "APPROVED").length, "all", "Not yet approved"],
+          ["Authorized hrs/wk", (data?.submitted_prior_auths ?? []).reduce((n, r) => n + r.weekly_hours, 0).toFixed(1), "all", "T1019 total"],
+        ] as const) : ([
           ["Clients tracked", data?.client_eligibility.length ?? 0, "all", "Show all"],
           ["Active eligible", activeCount, "active", "Filter active"],
           ["Needs attention", attentionCount, "attention", "Filter attention"],
-          ["Submitted PAs", data?.submitted_prior_auths.length ?? 0, "pas", "Jump to PAs"],
-        ] as const).map(([label, value, f, hint]) => (
+          ["Submitted PAs", data?.submitted_prior_auths.length ?? 0, "all", "Open Submitted PAs module"],
+        ] as const)).map(([label, value, f, hint]) => (
           <button key={label} type="button" className={card} onClick={() => {
+            if (!isPas && label === "Submitted PAs") { setActiveView("submitted-pas"); return; }
             setFilter(f);
-            if (f === "pas") document.getElementById("submitted-pas")?.scrollIntoView({ behavior: "smooth" });
           }}>
             <div className="text-xs text-zinc-400">{label}</div>
             <div className="mt-1 text-3xl font-semibold text-zinc-100">{value}</div>
@@ -147,10 +153,11 @@ export default function ForwardHealthEligibilityView() {
 
       <div className="relative max-w-xl">
         <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#bec8d2]" />
-        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search client, MID, PA number, status…"
+        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={isPas ? "Search PA number, client, MID, status…" : "Search client, MID, payer, status…"}
           className="w-full rounded-xl border border-[#3e4850] bg-[#0b0e12] py-2 pl-9 pr-3 text-xs text-[#e1e2e8] outline-none focus:border-[#7bd0ff]" />
       </div>
 
+      {!isPas && (<>
       <section className="rounded-xl border border-[#3e4850] bg-[#191c20] p-5">
         <h2 className="mb-1 font-headline text-sm font-semibold text-[#e1e2e8]">ForwardHealth Client Eligibility (X12 270 / 271)</h2>
         <p className="mb-3 text-[11px] text-zinc-500">Click any row for details. Verify runs the 270/271 check and streams the EDI data movement below. Showing {elig.length} of {data?.client_eligibility.length ?? 0}.</p>
@@ -232,7 +239,9 @@ export default function ForwardHealthEligibilityView() {
         )}
       </section>
 
-      <section id="submitted-pas" className="rounded-xl border border-[#3e4850] bg-[#191c20] p-5">
+      </>)}
+
+      {isPas && (<section id="submitted-pas" className="rounded-xl border border-[#3e4850] bg-[#191c20] p-5">
         <h2 className="mb-1 font-headline text-sm font-semibold text-[#e1e2e8]">Submitted ForwardHealth Prior Authorizations (PA/RF F-11018 · CMS-485 · PCST)</h2>
         <p className="mb-3 text-[11px] text-zinc-500">Click any row for details; PDF thumbnails expand to the full viewer. Showing {pas.length} of {data?.submitted_prior_auths.length ?? 0}.</p>
         <div className="overflow-x-auto">
@@ -266,7 +275,7 @@ export default function ForwardHealthEligibilityView() {
             </tbody>
           </table>
         </div>
-      </section>
+      </section>)}
 
       {sel && (
         <div className="fixed inset-0 z-[80] flex justify-end bg-black/50" onClick={() => setSel(null)}>
@@ -295,7 +304,7 @@ export default function ForwardHealthEligibilityView() {
             <div className="mt-4">
               <button type="button" className={btn} onClick={() => openClientEhr(sel.row.client_id)}>Open client chart<ArrowRight className="h-3.5 w-3.5" /></button>
             </div>
-            {nav([["prior-auth", "Prior Authorization"], ["forms", "Forms & PA packet"], ["referral-intake", "Referral & Intake"], ["billing", "837P Billing"]])}
+            {nav(isPas ? [["forwardhealth-eligibility", "ForwardHealth Eligibility"], ["prior-auth", "Prior Authorization"], ["forms", "Forms & PA packet"], ["billing", "837P Billing"]] : [["submitted-pas", "Submitted PAs"], ["prior-auth", "Prior Authorization"], ["forms", "Forms & PA packet"], ["referral-intake", "Referral & Intake"], ["billing", "837P Billing"]])}
           </aside>
         </div>
       )}
