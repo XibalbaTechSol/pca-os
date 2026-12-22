@@ -368,7 +368,7 @@ export default function IntegrityPilotView() {
         {(fleet?.fleet_agents?.length ?? 0) > 0 && (
           <div className="border-t border-[#3e4850] px-4 py-3">
             <div className={`${LABEL} mb-2 text-[10px] text-[#88929b]`}>
-              Account Fleet Roster ({fleet?.fleet_agents?.length} agents · source: {fleet?.fleet_source})
+              PCA OS Fleet Roster ({fleet?.fleet_agents?.length} agents · source: {fleet?.fleet_source})
             </div>
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left font-mono text-[11px] [font-family:var(--font-mono)]">

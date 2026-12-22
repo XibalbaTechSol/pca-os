@@ -240,8 +240,74 @@ def _fetch_oracle_erc8004(did: str) -> Optional[Dict[str, Any]]:
     return binding
 
 
+def _is_pca_fleet_agent(agent: Dict[str, Any], local_did: str, subject_id: str) -> bool:
+    """True only for agents that belong to PCA OS itself.
+
+    Shield's tenant fleet is account-wide (workstation/dev agents from other
+    UIs and devices); PCA OS must not surface those. An agent is PCA-scoped
+    when it is this deployed harness instance, the Nurse Rachel subject, the
+    PCA backend subject, or explicitly allowlisted via
+    PCA_FLEET_AGENT_HANDLES (comma-separated handles/agent ids).
+    """
+    import os
+
+    if not isinstance(agent, dict):
+        return False
+    did = str(agent.get("did") or agent.get("agent_id") or "")
+    if local_did and did == local_did:
+        return True
+    handle = str(agent.get("handle") or "").strip().lower()
+    agent_id = str(agent.get("agent_id") or "").strip().lower()
+    display = str(agent.get("display_name") or "").strip().lower()
+    agent_subject = str(agent.get("subject_id") or "").strip().lower()
+    if handle in {"nurse.rachel", "nurse-rachel", "nurse-rachel-clinical"}:
+        return True
+    if agent_id in {"nurse.rachel", "nurse-rachel", "nurse-rachel-clinical"}:
+        return True
+    if subject_id and agent_subject == subject_id.strip().lower():
+        return True
+    if agent_subject in {"pca-os-agency-backend", "nurse-rachel", "nurse.rachel"}:
+        return True
+    if display in {"nurse rachel", "nurse rachel ai"}:
+        return True
+    allow = {
+        h.strip().lower()
+        for h in (os.environ.get("PCA_FLEET_AGENT_HANDLES") or "").split(",")
+        if h.strip()
+    }
+    return bool(allow & {handle, agent_id})
+
+
+def _scope_pca_fleet(
+    agents: List[Dict[str, Any]], local_agent: Dict[str, Any], subject_id: str
+) -> List[Dict[str, Any]]:
+    """Filter a Shield account fleet down to PCA OS agents, local first."""
+    local_did = str(local_agent.get("did") or "")
+    scoped = [a for a in agents if _is_pca_fleet_agent(a, local_did, subject_id)]
+    if not any(str(a.get("did") or a.get("agent_id") or "") == local_did for a in scoped):
+        scoped.insert(
+            0,
+            {
+                "agent_id": local_did,
+                "did": local_did,
+                "did_class": local_agent.get("did_class"),
+                "handle": subject_id,
+                "display_name": "Nurse Rachel (PCA OS backend)",
+                "subject_id": subject_id,
+                "deployment_scope": local_agent.get("deployment_scope"),
+                "erc8004": local_agent.get("erc8004"),
+                "erc8004_identities": local_agent.get("erc8004_identities") or [],
+            },
+        )
+    return scoped
+
+
 def _fetch_shield_fleet(tenant_id: str) -> tuple[List[Dict[str, Any]], str]:
-    """Fetch the account-scoped fleet from Shield when SHIELD_URL is configured."""
+    """Fetch the account-scoped fleet from Shield when SHIELD_URL is configured.
+
+    Callers must scope the result with _scope_pca_fleet before returning it;
+    the raw Shield fleet spans other UIs/devices and is not PCA OS's fleet.
+    """
     import json as _json
     import os
     import urllib.parse
@@ -296,27 +362,35 @@ def get_fleet_projection():
         if norm_erc is not None
         else None
     )
-    fleet_agents, fleet_source = _fetch_shield_fleet(os.environ.get("SHIELD_TENANT_ID") or tenant_id)
+    subject_id = os.environ.get("PCA_AGENT_SUBJECT_ID", "pca-os-agency-backend")
+    local_agent = {
+        "did": ident["agent_id"],
+        "did_class": ontology.classify_did(ident["agent_id"]),
+        "display_name": "Nurse Rachel",
+        "subject_id": subject_id,
+        "deployment_scope": os.environ.get("PCA_AGENT_DEPLOYMENT_SCOPE", "SharedCloud"),
+        "key_store": ident.get("key_store"),
+        "erc8004_identities": [norm_erc] if norm_erc else [],
+        "erc8004": norm_erc,
+        "erc8004_validation": erc_validation,
+    }
+    shield_agents, shield_source = _fetch_shield_fleet(
+        os.environ.get("SHIELD_TENANT_ID") or tenant_id
+    )
+    # PCA OS fleet = PCA agents only. Shield's account fleet also contains
+    # workstation/dev agents from other UIs; never surface those here.
+    fleet_agents = _scope_pca_fleet(shield_agents, local_agent, subject_id)
     return {
         "status": "OK",
         "ontology_version": ontology.ontology_version(),
-        "agent": {
-            "did": ident["agent_id"],
-            "did_class": ontology.classify_did(ident["agent_id"]),
-            "display_name": "Nurse Rachel",
-            "subject_id": os.environ.get("PCA_AGENT_SUBJECT_ID", "pca-os-agency-backend"),
-            "deployment_scope": os.environ.get("PCA_AGENT_DEPLOYMENT_SCOPE", "SharedCloud"),
-            "key_store": ident.get("key_store"),
-            "erc8004_identities": [norm_erc] if norm_erc else [],
-            "erc8004": norm_erc,
-            "erc8004_validation": erc_validation,
-        },
+        "agent": local_agent,
         "tenant_id": tenant_id,
         "operator_id": operator_id,
-        "membership_count": 1,
+        "membership_count": len(fleet_agents),
         "validation": validation,
         "fleet_agents": fleet_agents,
-        "fleet_source": fleet_source,
+        "fleet_source": f"pca-os (scoped from {shield_source})",
+        "fleet_scope": "pca-os",
     }
 
 
