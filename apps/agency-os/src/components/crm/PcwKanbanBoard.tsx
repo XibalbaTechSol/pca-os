@@ -143,7 +143,7 @@ export default function PcwKanbanBoard({
           body,
         });
         pushToast(
-          `Signature request logged for ${selected.name} by email — delivery unverified until SMTP is configured (demo).`,
+          `Signature request logged for ${selected.name} by email — delivery unverified until SMTP is configured.`,
           "success",
         );
       } else {
@@ -397,7 +397,7 @@ export default function PcwKanbanBoard({
           </ol>
           <p className="mt-3 text-[10px] text-slate-500">
             Email signature requests are logged in the email module; delivery is
-            unverified until a BAA-covered SMTP provider is configured (demo).
+            unverified until a BAA-covered SMTP provider is configured.
             Companion-app requests land in the PCW's interoffice DM inbox.
             Complete or verify each item in the onboarding packet below.
           </p>

@@ -15,6 +15,11 @@ import EntityNameAutocompleteInput from "@/components/shared/EntityNameAutocompl
 import { api } from "@/lib/api";
 import { useAgencyStore } from "@/store/agencyStore";
 
+
+/* Seeded demo rows carry [DEMO]/DEMO_ markers in storage; the module banner
+   states demo mode once, so rows display clean. */
+const stripDemo = (s: unknown) => String(s ?? "").replace(/^\[DEMO\]\s*/i, "").replace(/^DEMO[_-]/i, "");
+
 const EMAIL_TEMPLATES = [
   {
     label: "MCO Care Coordination",
@@ -274,7 +279,7 @@ export default function EmailCenterView() {
 
         {demoCount > 0 && (
           <div className="shrink-0 border-b border-amber-400/40 bg-amber-400/10 px-3 py-2 text-[11px] leading-snug text-amber-200">
-            Demo data: {demoCount} mock email{demoCount === 1 ? "" : "s"} labeled [DEMO] — not sent or delivered, no real PHI.
+            Demo mode: {demoCount} seeded mock email{demoCount === 1 ? "" : "s"} — not sent or delivered, no real PHI.
           </div>
         )}
         <div className="min-h-0 flex-1 divide-y divide-[#3e4850] overflow-y-auto">
@@ -325,19 +330,13 @@ export default function EmailCenterView() {
                     </div>
                   </div>
                   <div className="mb-1 truncate text-xs font-medium text-[#7bd0ff]">
-                    {em.subject}
+                    {stripDemo(em.subject)}
                   </div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate text-[11px] text-[#bec8d2]">{em.body}</span>
-                    {isDemo(em) ? (
-                      <span className="shrink-0 border border-amber-400/60 bg-amber-400/15 px-1.5 py-0.5 font-mono text-[9px] text-amber-200">
-                        DEMO
-                      </span>
-                    ) : (
-                      <span className="shrink-0 border border-[#4fdbc8] bg-[#4fdbc8]/15 px-1.5 py-0.5 font-mono text-[9px] text-[#4fdbc8]">
-                        PHI-linked
-                      </span>
-                    )}
+                    <span className="shrink-0 border border-[#4fdbc8] bg-[#4fdbc8]/15 px-1.5 py-0.5 font-mono text-[9px] text-[#4fdbc8]">
+                      PHI-linked
+                    </span>
                   </div>
                 </div>
               );
@@ -354,12 +353,12 @@ export default function EmailCenterView() {
               <div className="mb-3 flex items-start justify-between gap-4">
                 <div className="min-w-0">
                   <h2 className="mb-1.5 break-words [font-family:var(--font-serif)] text-lg font-semibold leading-snug tracking-tight text-[#e1e2e8]">
-                    {selected.subject}
+                    {stripDemo(selected.subject)}
                   </h2>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="flex items-center gap-1 border border-[#4fdbc8] bg-[#4fdbc8]/15 px-2 py-0.5 font-mono text-[10px] text-[#4fdbc8]">
                       <Lock className="h-3 w-3" />
-                      {isDemo(selected) ? "DEMO mock email · not sent or delivered" : "Email log · delivery unverified"}
+                      Email log · delivery unverified
                     </span>
                     <span className="font-mono text-[11px] text-[#88929b] tabular-nums">
                       {String(selected.created_at ?? "").slice(0, 19)}

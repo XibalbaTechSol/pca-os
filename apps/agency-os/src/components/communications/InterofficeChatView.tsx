@@ -17,6 +17,10 @@ import { useVoiceDictation } from "@/hooks/useVoiceDictation";
 import { api } from "@/lib/api";
 import { useAgencyStore } from "@/store/agencyStore";
 
+/* Seeded demo rows carry [DEMO]/DEMO_ markers in storage; the module banner
+   states demo mode once, so rows display clean. */
+const stripDemo = (s: unknown) => String(s ?? "").replace(/^\[DEMO\]\s*/i, "").replace(/^DEMO[_-]/i, "");
+
 interface ChannelRoom {
   id: string;
   name: string;
@@ -229,7 +233,7 @@ export default function InterofficeChatView() {
             </h1>
           </div>
           <p className="mt-0.5 text-[11px] text-[#88929b]">
-            HIPAA internal channels &amp; staff DMs · [DEMO] mock team messages seeded for UI evaluation
+            HIPAA internal channels &amp; staff DMs · Demo mode: seeded mock team messages
           </p>
           <div className="mt-2.5">
             <label className="font-mono text-[10px] uppercase tracking-wider text-[#88929b]">
@@ -475,7 +479,7 @@ export default function InterofficeChatView() {
                             : "border-[#3e4850] bg-[#1d2024]"
                     }`}
                   >
-                    <p className="whitespace-pre-wrap">{m.body}</p>
+                    <p className="whitespace-pre-wrap">{stripDemo(m.body)}</p>
                     {m.client_id && (
                       <div className="mt-2 border-t border-[#3e4850] pt-2">
                         <button
