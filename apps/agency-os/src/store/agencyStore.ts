@@ -26,6 +26,7 @@ export type AgencyView =
   | "sixty-day"
   | "pcst"
   | "forwardhealth-eligibility"
+  | "submitted-pas"
   | "chat"
   | "calendar"
   | "ehr"
