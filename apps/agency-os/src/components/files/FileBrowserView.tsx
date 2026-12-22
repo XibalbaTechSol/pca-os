@@ -115,7 +115,7 @@ export default function FileBrowserView() {
   async function handleDelete(docId: string, name: string) {
     try {
       await api.deleteVaultFile(docId);
-      pushToast(`Deleted "${name}" from Agency Drive`, "info");
+      pushToast(`Deleted "${name}" from Drive`, "info");
       await loadFiles();
     } catch (err) {
       pushToast(`Delete failed: ${String(err)}`, "error");
@@ -131,7 +131,7 @@ export default function FileBrowserView() {
       client_name: f.entity_name,
       signer_role: f.entity_type === "staff" ? "PCW / Staff" : "Client / RN",
       pdf_url: f.pdf_url,
-      source: f.source || "Agency Drive",
+      source: f.source || "Drive",
       status: "PENDING",
     });
 
@@ -185,10 +185,10 @@ export default function FileBrowserView() {
             </span>
             <div className="min-w-0">
               <h1 className="truncate text-[15px] font-semibold tracking-tight">
-                Agency Drive
+                Drive
               </h1>
               <p className="truncate text-[11px] text-[#8b98a3]">
-                Client EHR &amp; staff HR packets
+                Storage — signed &amp; created docs auto-filed
               </p>
             </div>
           </div>
@@ -297,7 +297,7 @@ export default function FileBrowserView() {
                     : "text-[#a9b6c0] hover:text-white"
                 }`}
               >
-                Agency Drive
+                Drive
               </button>
               {selectedScope.type && (
                 <>
@@ -342,8 +342,8 @@ export default function FileBrowserView() {
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search in Agency Drive"
-                aria-label="Search in Agency Drive"
+                placeholder="Search Drive — name, client, PCW, folder…"
+                aria-label="Search Drive"
                 className="w-full rounded-full border border-transparent bg-white/[0.07] py-2.5 pl-11 pr-4 text-[13px] text-white outline-none transition placeholder:text-[#8b98a3] focus:border-[#7bd0ff]/60 focus:bg-white/[0.09]"
               />
             </div>
@@ -490,7 +490,7 @@ export default function FileBrowserView() {
 
             {loading ? (
               <div className="py-16 text-center text-[13px] text-[#8b98a3]">
-                Loading Agency Drive…
+                Loading Drive…
               </div>
             ) : files.length === 0 ? (
               <div className="flex flex-col items-center rounded-3xl border border-dashed border-white/10 px-6 py-16 text-center">
@@ -544,6 +544,12 @@ export default function FileBrowserView() {
                         <span className="rounded-full bg-white/[0.07] px-2.5 py-1 text-[11px] font-medium text-[#c3ccd4]">
                           {f.category}
                         </span>
+                        {f.folder_path && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#7bd0ff]/10 px-2.5 py-1 text-[11px] font-medium text-[#7bd0ff]" title={f.folder_path}>
+                            <Folder className="h-3 w-3" /> {String(f.folder_path).split("/").slice(-1)[0]}
+                            {f.auto_filed ? " · auto-filed" : ""}
+                          </span>
+                        )}
                         {hasHash(f) ? (
                           <span
                             className="inline-flex items-center gap-1 rounded-full bg-[#4fdbc8]/10 px-2.5 py-1 text-[11px] font-medium text-[#4fdbc8]"

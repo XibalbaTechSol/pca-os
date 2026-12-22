@@ -15,6 +15,7 @@ from clinical_core.db.repository import MONGO_UNAVAILABLE
 from clinical_core.models import FillablePDFFormType, ESignatureRecord
 from clinical_core.pdf_engine import PDFFormBuilder
 from clinical_core.security import phi_crypto
+from clinical_core import drive as drive_core
 
 router = APIRouter(prefix="/api/vault", tags=["Document Vault & Cryptographic Ledger"])
 
@@ -66,7 +67,7 @@ def browse_all_files(
     search: Optional[str] = None,
     db: sqlite3.Connection = Depends(get_db),
 ):
-    """Unified Client & PCW File Browser aggregating Vault documents, e-Sign PDFs, and PCW Onboarding packets."""
+    """Drive (Storage): clients, PCWs, agency — auto-filed signed/created documents plus uploads."""
     cur = db.cursor()
     files: List[Dict[str, Any]] = []
 
@@ -99,6 +100,8 @@ def browse_all_files(
             "mime_type": d["mime_type"] or "application/pdf",
             "pdf_url": f"/api/vault/documents/{d['id']}/pdf",
             "deletable": True,
+            "folder_path": meta.get("folder_path") or drive_core.folder_path(etype, d["client_name"] or d["client_id"], d["doc_type"], d["name"], d["source"]),
+            "auto_filed": bool(meta.get("auto_filed")),
             "created_at": d["created_at"],
         })
 
@@ -127,6 +130,8 @@ def browse_all_files(
                 "mime_type": "application/pdf",
                 "pdf_url": None,
                 "deletable": False,
+                "folder_path": drive_core.folder_path("staff", d.get("staff_name") or d["staff_id"], d["category"], d["title"], "PCW Onboarding"),
+                "auto_filed": True,
                 "created_at": d.get("signed_at") or d["updated_at"],
             })
     except Exception:
@@ -144,6 +149,8 @@ def browse_all_files(
             if ql in (f["name"] or "").lower()
             or ql in (f["entity_name"] or "").lower()
             or ql in (f["category"] or "").lower()
+            or ql in (f.get("folder_path") or "").lower()
+            or ql in (f.get("source") or "").lower()
         ]
 
     # Folder lists
@@ -157,6 +164,7 @@ def browse_all_files(
         "files": files,
         "client_folders": client_folders,
         "staff_folders": staff_folders,
+        "taxonomy": drive_core.TAXONOMY,
     }
 
 
@@ -248,7 +256,7 @@ def upload_document(payload: VaultUploadPayload, db: sqlite3.Connection = Depend
     """, (
         doc_id, payload.client_id, client_name, payload.title, payload.category,
         payload.source, file_hash, payload.file_size_bytes, "application/pdf",
-        json.dumps({"entity_type": payload.entity_type, "hash_basis": hash_basis, "sealed_by": "Agency Vault"}),
+        json.dumps({"entity_type": payload.entity_type, "hash_basis": hash_basis, "sealed_by": "Drive", "folder_path": drive_core.folder_path(payload.entity_type, client_name, payload.category, payload.title, payload.source)}),
         _encrypt_file_data(payload.file_data_base64), now
     ))
     db.commit()
@@ -261,6 +269,7 @@ def upload_document(payload: VaultUploadPayload, db: sqlite3.Connection = Depend
         "category": payload.category,
         "sha256_hash": file_hash,
         "client_name": client_name,
+        "folder_path": drive_core.folder_path(payload.entity_type, client_name, payload.category, payload.title, payload.source),
         "sealed_at": now
     }
 

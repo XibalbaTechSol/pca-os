@@ -11,6 +11,7 @@ from clinical_core.db.database import get_db
 from clinical_core.db import repository
 from clinical_core.db.repository import MONGO_UNAVAILABLE
 from clinical_core.integrations import claim_md_client
+from clinical_core import drive as drive_core
 
 router = APIRouter(prefix="/api/billing", tags=["Billing & Claims"])
 
@@ -550,8 +551,19 @@ def claim_cms1500_pdf(claim_id: str, db: sqlite3.Connection = Depends(get_db)):
     field("Scrub status", claim.get("scrub_status"))
     c.showPage()
     c.save()
+    pdf_bytes = buf.getvalue()
+    # Auto-file the generated claim PDF into the client's Drive folder.
+    try:
+        drive_core.auto_file(
+            db, title=f"{claim.get('claim_number', claim_id)} CMS-1500 preview.pdf",
+            category="Billing & Claims", source="837P Billing & Claims",
+            source_ref=f"claim:{claim_id}:cms1500", entity_type="client",
+            entity_id=claim.get("client_id"), entity_name=claim.get("client_name"),
+            pdf_bytes=pdf_bytes, metadata={"claim_id": claim_id})
+    except Exception:
+        pass
     return Response(
-        content=buf.getvalue(), media_type="application/pdf",
+        content=pdf_bytes, media_type="application/pdf",
         headers={"Content-Disposition": f'inline; filename="{claim.get("claim_number", claim_id)}-cms1500-preview.pdf"'},
     )
 

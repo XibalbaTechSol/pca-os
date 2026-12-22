@@ -22,6 +22,7 @@ from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
 from clinical_core.db.database import get_db
+from clinical_core import drive as drive_core
 
 router = APIRouter(prefix="/api/envelopes", tags=["E-Sign Envelopes"])
 
@@ -357,6 +358,18 @@ def sign(token: str, payload: SignIn, request: Request, db: sqlite3.Connection =
         db.execute("UPDATE esign_envelopes SET status='COMPLETED', completed_at=?, seal_hash=? WHERE id=?",
                    (now, seal, env["id"]))
         _audit(db, env["id"], "COMPLETED_SEALED", "system", f"seal sha256:{seal[:16]}…")
+        # Auto-file the signed envelope + certificate reference into Drive.
+        try:
+            drive_core.auto_file(
+                db, title=f"{env.get('doc_title') or env['title']} (signed envelope)",
+                category="Signed Documents", source="E-Sign Envelopes",
+                source_ref=f"envelope:{env['id']}:completed",
+                entity_name=env.get("client_name"),
+                metadata={"envelope_id": env["id"], "seal_hash": seal,
+                          "doc_url": env.get("doc_url"),
+                          "certificate_url": f"/api/envelopes/{env['id']}/certificate.pdf"})
+        except Exception:
+            pass
     else:
         db.execute("UPDATE esign_envelopes SET status='IN_PROGRESS' WHERE id=?", (env["id"],))
     db.commit()
