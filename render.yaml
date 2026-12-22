@@ -70,6 +70,12 @@ services:
         sync: false
       - key: NURSE_RACHEL_DB_PATH
         value: /data/db/clinical_core.db
+      # Ed25519 identity of the Nurse Rachel harness (its DID is
+      # sha256 of the public key). Keep it on the persistent disk: the
+      # default ~/.integrity path is ephemeral inside a Render container,
+      # so a deploy would otherwise generate a new DID.
+      - key: NURSE_RACHEL_DID_DIR
+        value: /data/integrity/did/nurse-rachel
       - key: PCA_BACKUP_DIR
         value: /data/backups
       # MongoDB Atlas (Clinical Dark UI catalog + Nurse Rachel agent memory)
