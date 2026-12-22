@@ -406,7 +406,10 @@ def openui_chat(payload: OpenUIChatRequest, db: sqlite3.Connection = Depends(get
             detail=f"Blocked by Integrity Protocol BCC policy: {bcc.get('reason') or 'UNAUTHORIZED'}",
         )
 
-    if payload.use_harness:
+    # Real inference is the default whenever a provider is configured;
+    # the checkbox can still force the harness path (honest NOT_CONFIGURED
+    # then falls through to the synthesizer below).
+    if payload.use_harness or harness.model_config()["configured"]:
         snap = build_dashboard_snapshot(db)
         ctx = (
             f"{OPENUI_INSTRUCTIONS}\n\n"
@@ -425,6 +428,7 @@ def openui_chat(payload: OpenUIChatRequest, db: sqlite3.Connection = Depends(get
                 "status": "OK",
                 "source": "nurse-rachel-harness",
                 "reply": harness_res["reply"],
+                "inference": harness.inference_status(),
                 "integrity": bcc,
             }
 
@@ -432,6 +436,7 @@ def openui_chat(payload: OpenUIChatRequest, db: sqlite3.Connection = Depends(get
     return {
         "status": "OK",
         "source": "live-db-synthesizer",
+        "inference": harness.inference_status(),
         "reply": synth["reply"],
         "view": synth.get("view"),
         "integrity": bcc,
@@ -815,6 +820,7 @@ def dispatch_automated_reminders(db: sqlite3.Connection = Depends(get_db)):
 @router.get("/prompt")
 def get_prompt_meta():
     return {
+        "inference": harness.inference_status(),
         "generated_chars": len(OPENUI_COMPONENT_PROMPT),
         "total_chars": len(OPENUI_INSTRUCTIONS),
         "loaded": len(OPENUI_COMPONENT_PROMPT) > 0,

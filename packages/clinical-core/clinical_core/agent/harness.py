@@ -42,6 +42,70 @@ def _digest(value: str) -> str:
     return "0x" + hashlib.sha256(value.encode("utf-8")).hexdigest()
 
 
+# OpenAI-compatible provider presets, checked in order after the explicit
+# NURSE_RACHEL_MODEL_* settings. Setting any one API key below on the
+# deployment is enough to enable real inference; no code change needed.
+_PROVIDER_PRESETS = (
+    # (env key, base url, default model)
+    ("OPENAI_API_KEY", "https://api.openai.com", "gpt-4o-mini"),
+    ("GEMINI_API_KEY", "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-2.0-flash"),
+    ("GOOGLE_API_KEY", "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-2.0-flash"),
+    ("GROQ_API_KEY", "https://api.groq.com/openai", "llama-3.3-70b-versatile"),
+    ("XAI_API_KEY", "https://api.x.ai", "grok-2-latest"),
+)
+
+
+def model_config() -> Dict[str, Any]:
+    """Resolve the configured model backend from the environment.
+
+    Returns provider/base_url/model and whether an API key is present.
+    Never returns the key itself.
+    """
+    base_url = os.environ.get("NURSE_RACHEL_MODEL_URL", "").rstrip("/")
+    if base_url:
+        return {
+            "configured": True,
+            "provider": "custom-openai-compatible",
+            "base_url": base_url,
+            "model": os.environ.get("NURSE_RACHEL_MODEL", "nurse-rachel"),
+            "api_key_present": bool(os.environ.get("NURSE_RACHEL_MODEL_API_KEY")),
+            "api_key": os.environ.get("NURSE_RACHEL_MODEL_API_KEY", ""),
+        }
+    for env_key, preset_url, preset_model in _PROVIDER_PRESETS:
+        key = os.environ.get(env_key, "")
+        if key:
+            return {
+                "configured": True,
+                "provider": env_key.removesuffix("_API_KEY").lower(),
+                "base_url": preset_url,
+                "model": os.environ.get("NURSE_RACHEL_MODEL", preset_model),
+                "api_key_present": True,
+                "api_key": key,
+            }
+    return {"configured": False, "provider": None, "base_url": None,
+            "model": None, "api_key_present": False, "api_key": ""}
+
+
+def inference_status() -> Dict[str, Any]:
+    """Honest, secret-free inference status for API/UI display."""
+    cfg = model_config()
+    engine = agent_engine.check_health()
+    return {
+        "configured": bool(cfg["configured"] or engine.get("online")),
+        "provider": cfg["provider"],
+        "model": cfg["model"],
+        "agent_engine_online": bool(engine.get("online")),
+        "detail": (
+            "Real LLM inference configured."
+            if cfg["configured"] or engine.get("online")
+            else "No LLM provider configured: set OPENAI_API_KEY, "
+                 "GEMINI_API_KEY, GROQ_API_KEY, or NURSE_RACHEL_MODEL_URL "
+                 "(+ NURSE_RACHEL_MODEL_API_KEY) on the deployment. "
+                 "Replies fall back to the live-DB synthesizer."
+        ),
+    }
+
+
 def _openai_compatible_ask(
     message: str,
     context: str,
@@ -49,19 +113,16 @@ def _openai_compatible_ask(
     timeout: float,
 ) -> Dict[str, Any]:
     """Call a configured OpenAI-compatible chat endpoint."""
-    base_url = os.environ.get("NURSE_RACHEL_MODEL_URL", "").rstrip("/")
-    if not base_url:
+    cfg = model_config()
+    if not cfg["configured"]:
         return {
             "status": "NOT_CONFIGURED",
             "backend": HARNESS_ID,
-            "detail": (
-                "Nurse Rachel Agent Engine is unreachable and "
-                "NURSE_RACHEL_MODEL_URL is not set."
-            ),
+            "detail": inference_status()["detail"],
         }
-
-    model = os.environ.get("NURSE_RACHEL_MODEL", "nurse-rachel")
-    api_key = os.environ.get("NURSE_RACHEL_MODEL_API_KEY", "")
+    base_url = cfg["base_url"]
+    model = cfg["model"]
+    api_key = cfg["api_key"]
     user_content = f"{message}\n\n[Context]\n{context}" if context else message
     body = {
         "model": model,
@@ -229,7 +290,8 @@ def status() -> Dict[str, Any]:
         "harness": HARNESS_ID,
         "layers": {
             "model_engine": agent_engine.check_health(),
-            "local_model_configured": bool(os.environ.get("NURSE_RACHEL_MODEL_URL")),
+            "local_model_configured": model_config()["configured"],
+            "inference": inference_status(),
             "super_cortex": {
                 "configured": super_cortex.is_configured(),
                 "url": super_cortex.get_url() or None,

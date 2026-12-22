@@ -418,7 +418,7 @@ export default function CommandStream({
             />
             <span>{compact ? "Harness" : "Use Rachel harness"}</span>
           </label>
-          {!compact && <span className="min-w-0 truncate text-[#88929b]" title="Zero external egress · Local Nurse Rachel harness inference">Zero egress · local harness inference</span>}
+          {!compact && <span className="min-w-0 truncate text-[#88929b]" title="Replies use the configured LLM provider when set; otherwise the live-DB synthesizer. Check /api/openui/prompt for inference status.">Inference: provider if configured · else live-DB synthesizer</span>}
         </div>
       </form>
     </div>
