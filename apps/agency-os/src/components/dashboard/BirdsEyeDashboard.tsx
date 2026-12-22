@@ -21,6 +21,7 @@ import React, { useState } from "react";
 import { UnitsHoursConverterWidget } from "@/components/ehr/ClientEHRView";
 import DashboardGrid from "@/components/dashboard/DashboardGrid";
 import NurseTasksCard from "@/components/dashboard/NurseTasksCard";
+import { buildModuleWidgets } from "@/components/dashboard/ModuleWidgets";
 import PdfThumbnail from "@/components/shared/PdfThumbnail";
 import GenerativeCanvas from "@/components/generative/GenerativeCanvas";
 import { api } from "@/lib/api";
@@ -37,6 +38,7 @@ export default function BirdsEyeDashboard({
   const {
     dashboard,
     dashboardLoading,
+    artifacts,
     loadDashboard,
     loadPAWalkthrough,
     setActiveView,
@@ -1326,6 +1328,14 @@ export default function BirdsEyeDashboard({
               <UnitsHoursConverterWidget />
             ),
           },
+          // One configurable widget per nav module (derived from
+          // NAV_MODULES; movable/resizable/show-hide via DashboardGrid,
+          // click navigates to the module).
+          ...buildModuleWidgets({
+            dashboard,
+            artifactsCount: artifacts.length,
+            onNavigate: setActiveView,
+          }),
         ]}
       />
     </div>
