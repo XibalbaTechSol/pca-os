@@ -737,6 +737,21 @@ def resolve_claim(
 # =============================================================================
 
 
+def _emit_shield_telemetry(**fields: Any) -> None:
+    """Best-effort Shield decision export to Super-Cortex.
+
+    Telemetry must never change a clinical decision or take the agent down, so
+    the import and the call are both guarded; cortex_telemetry itself never
+    raises.
+    """
+    try:
+        from clinical_core.integrations.cortex_telemetry import emit_shield_decision
+
+        emit_shield_decision(**fields)
+    except Exception:
+        pass
+
+
 def _shield_dev_bypass_enabled() -> bool:
     """Whether the Shield gate is bypassed for local development.
 
@@ -805,6 +820,16 @@ def shield_evaluate_clinical_action(
             "%s was NOT evaluated against the policy pack",
             event_class,
         )
+        _emit_shield_telemetry(
+            event_class=event_class,
+            effect="PERMIT",
+            allowed=True,
+            reason_code="DEV_BYPASS",
+            control_id="nurse-rachel-wi-medicaid",
+            severity="warning",
+            obligations=["DEV_ONLY_NOT_A_COMPLIANCE_DECISION", "LOG_FOR_AUDIT"],
+            backend="dev_bypass",
+        )
         return json.dumps(
             {
                 "decision": {
@@ -849,6 +874,16 @@ def shield_evaluate_clinical_action(
         "POST", "/api/shield/nurse-rachel/evaluate", payload
     )
     if "error" in result:
+        _emit_shield_telemetry(
+            event_class=event_class,
+            effect="DENY",
+            allowed=False,
+            reason_code="SHIELD_BACKEND_UNAVAILABLE",
+            control_id="nurse-rachel-wi-medicaid",
+            severity="critical",
+            obligations=["HALT_EXECUTION", "NOTIFY_SUPERVISING_RN"],
+            backend="cloud",
+        )
         return json.dumps(
             {
                 "error": result["error"],
@@ -868,6 +903,22 @@ def shield_evaluate_clinical_action(
             },
             indent=2,
         )
+    decision = result.get("decision") or {}
+    reward = result.get("ais_reward") or {}
+    receipt = result.get("receipt") or {}
+    _emit_shield_telemetry(
+        event_class=event_class,
+        effect=str(decision.get("effect") or "DENY"),
+        allowed=bool(decision.get("allowed")),
+        reason_code=str(decision.get("reason_code") or "UNKNOWN"),
+        control_id=str(decision.get("control_id") or "nurse-rachel-wi-medicaid"),
+        severity=str(decision.get("severity") or "info"),
+        pack_hash=str(decision.get("pack_hash") or ""),
+        receipt_hash=str(receipt.get("receipt_hash") or decision.get("receipt_hash") or ""),
+        ais_score_1000=reward.get("ais_score_1000"),
+        obligations=list(decision.get("obligations") or []),
+        backend="cloud",
+    )
     return json.dumps(result, indent=2)
 
 

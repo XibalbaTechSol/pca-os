@@ -172,6 +172,20 @@ services:
         value: https://xibalba-shield.onrender.com
       - key: SHIELD_ADMIN_TOKEN
         sync: false
+      # Super-Cortex telemetry. The runner SDK already exports OTLP traces when
+      # OTEL_EXPORTER_OTLP_ENDPOINT is set; BCC/Shield metadata logs go through
+      # clinical_core.integrations.cortex_telemetry. Headers/token are tenant
+      # API keys (sc_live_...) set in the dashboard, never here.
+      - key: OTEL_EXPORTER_OTLP_ENDPOINT
+        value: https://cortex-managed-pilot.onrender.com
+      - key: OTEL_EXPORTER_OTLP_HEADERS
+        sync: false
+      - key: XIBALBA_CORTEX_URL
+        value: https://cortex-managed-pilot.onrender.com
+      - key: XIBALBA_CORTEX_TOKEN
+        sync: false
+      - key: XIBALBA_CORTEX_SCOPE
+        value: agent:nurse-rachel
 
   # ------------------------------------------------------ tool execution runtime
   - type: pserv
@@ -208,3 +222,13 @@ services:
         value: https://xibalba-shield.onrender.com
       - key: SHIELD_ADMIN_TOKEN
         sync: false
+      - key: OTEL_EXPORTER_OTLP_ENDPOINT
+        value: https://cortex-managed-pilot.onrender.com
+      - key: OTEL_EXPORTER_OTLP_HEADERS
+        sync: false
+      - key: XIBALBA_CORTEX_URL
+        value: https://cortex-managed-pilot.onrender.com
+      - key: XIBALBA_CORTEX_TOKEN
+        sync: false
+      - key: XIBALBA_CORTEX_SCOPE
+        value: agent:nurse-rachel
