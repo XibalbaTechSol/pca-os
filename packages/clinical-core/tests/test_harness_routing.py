@@ -42,6 +42,7 @@ def test_explicit_harness_request_always_routes(monkeypatch) -> None:
 
 def test_model_ask_falls_back_when_the_engine_fails(monkeypatch) -> None:
     """An online-but-slow engine must not turn into a failed turn."""
+    monkeypatch.setenv("NURSE_RACHEL_HARNESS_FALLBACK", "1")
     monkeypatch.setattr(harness.agent_engine, "check_health", lambda: {"online": True})
     monkeypatch.setattr(
         harness.agent_engine, "ask", lambda *a, **k: {"status": "TIMEOUT", "backend": "agent_engine"}
@@ -80,3 +81,16 @@ def test_model_ask_reports_the_engine_failure_when_no_time_is_left(monkeypatch) 
         harness, "_openai_compatible_ask", lambda *a, **k: pytest.fail("no time left to retry")
     )
     assert harness._model_ask("hi", "", session_id=None, user_id=None, timeout=4)["status"] == "TIMEOUT"
+
+
+def test_fallback_can_be_turned_off(monkeypatch) -> None:
+    """NURSE_RACHEL_HARNESS_FALLBACK=0 keeps the engine's honest failure."""
+    monkeypatch.setenv("NURSE_RACHEL_HARNESS_FALLBACK", "0")
+    monkeypatch.setattr(harness.agent_engine, "check_health", lambda: {"online": True})
+    monkeypatch.setattr(
+        harness.agent_engine, "ask", lambda *a, **k: {"status": "TIMEOUT", "backend": "agent_engine"}
+    )
+    monkeypatch.setattr(
+        harness, "_openai_compatible_ask", lambda *a, **k: pytest.fail("fallback is off")
+    )
+    assert harness._model_ask("hi", "", session_id=None, user_id=None, timeout=30)["status"] == "TIMEOUT"

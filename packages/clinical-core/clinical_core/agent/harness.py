@@ -202,7 +202,12 @@ def _model_ask(
         # reply). Fall through to the direct endpoint with whatever time is
         # left, so one slow backend cannot turn into a failed turn.
         remaining = timeout - (time.monotonic() - started)
-        if remaining < 5:
+        fallback_enabled = os.environ.get(
+            "NURSE_RACHEL_HARNESS_FALLBACK", "1"
+        ).strip().lower() not in {"0", "false", "no", "off"}
+        if not fallback_enabled or remaining < 5:
+            # Return the engine's own result: with the fallback off, a
+            # failure is reported honestly instead of being retried.
             return result
         timeout = remaining
     return _openai_compatible_ask(message, context, timeout=timeout)
