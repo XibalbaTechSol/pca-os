@@ -258,7 +258,7 @@ export function buildModuleWidgets({
     const Icon = mod.icon;
     return {
       id: `module-${mod.id}`,
-      title: `Module · ${mod.label}`,
+      title: mod.full ?? mod.label,
       defaultW: 3,
       minW: 2,
       content: (

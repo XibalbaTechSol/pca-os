@@ -575,7 +575,7 @@ export default function BirdsEyeDashboard({
           },
           {
             id: "evv",
-            title: "Recent EVV Exceptions",
+            title: "EVV Exceptions",
             defaultW: 8,
             minW: 4,
             content: (
@@ -657,7 +657,7 @@ export default function BirdsEyeDashboard({
           },
           {
             id: "generative",
-            title: "Generative OpenUI Stage",
+            title: "OpenUI",
             defaultW: 12,
             minW: 6,
             content: (
@@ -669,7 +669,7 @@ export default function BirdsEyeDashboard({
           },
           {
             id: "prior-auth",
-            title: "Prior Authorizations",
+            title: "Prior Auth",
             defaultW: 6,
             minW: 4,
             content: (
@@ -846,7 +846,7 @@ export default function BirdsEyeDashboard({
           },
           {
             id: "esign",
-            title: "e-Signature Queue",
+            title: "e-Sign Queue",
             defaultW: 6,
             minW: 4,
             content: (
@@ -914,7 +914,7 @@ export default function BirdsEyeDashboard({
           },
           {
             id: "autofill",
-            title: "Auto-Fill Forms & Medical Records",
+            title: "Auto-Fill & Records",
             defaultW: 6,
             minW: 4,
             content: (
@@ -1051,7 +1051,7 @@ export default function BirdsEyeDashboard({
           },
           {
             id: "referrals",
-            title: "Referrals & New Clients",
+            title: "Referrals",
             defaultW: 6,
             minW: 4,
             content: (
@@ -1165,7 +1165,7 @@ export default function BirdsEyeDashboard({
           },
           {
             id: "comms",
-            title: "Email & Fax Communications",
+            title: "Email & Fax",
             defaultW: 6,
             minW: 4,
             content: (
