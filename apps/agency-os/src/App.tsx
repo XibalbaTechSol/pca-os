@@ -131,7 +131,8 @@ const NAV_SECTIONS: Array<{
       { id: "era-incidents", label: "835 ERA & Incidents", icon: Receipt },
       { id: "audit", label: "Audit & DQA Compliance", icon: ShieldCheck },
       { id: "compliance", label: "Exclusions, RN & ROI", icon: BadgeCheck },
-      { id: "forms", label: "ForwardHealth Forms & PA", icon: ClipboardCheck },
+      { id: "fh-forms", label: "ForwardHealth Forms", icon: ClipboardCheck },
+      { id: "forms", label: "Forms Studio & Hospital ROIs", icon: ClipboardCheck },
       { id: "esign", label: "e-Signature & PDFs", icon: FileSignature },
       { id: "files", label: "Client & PCW Files", icon: FolderOpen },
       { id: "system-admin", label: "System Admin & Logs", icon: Server },
@@ -161,7 +162,8 @@ const RACHEL_CONTEXT: Partial<Record<AgencyView, { label: string; suggestions: s
   pcst: { label: "PCST (F-11133)", suggestions: ["PCST documentation tips", "ADL scoring help", "T1019 units calculation"] },
   "pa-copilot": { label: "PA Copilot", suggestions: ["Draft a PA justification", "Units calculation help", "PA denial appeal"] },
   "forwardhealth-eligibility": { label: "ForwardHealth Eligibility & Submitted PAs", suggestions: ["Who needs 271 verification?", "Submitted PA status", "T1019 coverage check"] },
-  forms: { label: "ForwardHealth Forms & PA", suggestions: ["Which form do I need?", "Open F-82009 HIPAA ROI", "Form deadlines"] },
+  "fh-forms": { label: "ForwardHealth Forms", suggestions: ["Which form do I need?", "Show fillable forms", "Open F-82009 HIPAA ROI"] },
+  forms: { label: "Forms Studio & Hospital ROIs", suggestions: ["Which form do I need?", "Open F-82009 HIPAA ROI", "Form deadlines"] },
   esign: { label: "e-Signature & PDFs", suggestions: ["Pending signatures", "Send a document for signing", "Signature compliance"] },
   email: { label: "Agency Email", suggestions: ["Draft a HIPAA email to an MCO", "Summarize my inbox", "Follow-ups due"] },
   fax: { label: "HIPAA Fax Center", suggestions: ["Open SRFax queue & cover sheet", "Failed faxes", "Fax a PA packet"] },
@@ -504,7 +506,7 @@ export default function App() {
         {/* Main Clinical Workspace Area */}
         <main
           className={
-            (activeView === "chat" || activeView === "email" || activeView === "fax" || activeView === "files" || activeView === "forms" || activeView === "calendar" || activeView === "billing" || activeView === "forwardhealth-eligibility")
+            (activeView === "chat" || activeView === "email" || activeView === "fax" || activeView === "files" || activeView === "forms" || activeView === "fh-forms" || activeView === "calendar" || activeView === "billing" || activeView === "forwardhealth-eligibility")
               ? "relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-[#0b0e12]"
               : "relative min-w-0 flex-1 overflow-y-auto bg-[#0b1117] pb-24"
           }
@@ -573,6 +575,11 @@ export default function App() {
           {activeView === "files" && (
             <div className="flex min-h-0 flex-1 flex-col">
               <FileBrowserView />
+            </div>
+          )}
+          {activeView === "fh-forms" && (
+            <div className="flex min-h-0 flex-1 flex-col">
+              <FormsModuleView catalogOnly />
             </div>
           )}
           {activeView === "forms" && (

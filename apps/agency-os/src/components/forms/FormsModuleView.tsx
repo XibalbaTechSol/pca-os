@@ -81,7 +81,8 @@ function groupStudioFields(fields: Record<string, string>) {
   return order.filter((t) => groups.has(t)).map((t) => ({ title: t, entries: groups.get(t)! }));
 }
 
-export default function FormsModuleView() {
+export default function FormsModuleView({ catalogOnly = false }: { catalogOnly?: boolean }) {
+  // catalogOnly: dedicated ForwardHealth Forms module — catalog directly, no top tabs.
   const { dashboard, loadDashboard, pushToast, setActiveView } = useAgencyStore();
   const [activeTab, setActiveTab] = useState<ModuleTab>("catalog");
 
@@ -487,7 +488,7 @@ export default function FormsModuleView() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-headline text-lg font-semibold tracking-tight text-[#e1e2e8]">
-            Official Forms, Autofill Studio &amp; ForwardHealth PA Hub
+            {catalogOnly ? "ForwardHealth Forms" : "Official Forms, Autofill Studio & ForwardHealth PA Hub"}
           </h1>
           <p className="mt-0.5 text-xs text-[#bec8d2]">
             Statutory AcroForm library, multi-party e-signature chain and ForwardHealth eligibility workspace.
@@ -554,7 +555,12 @@ export default function FormsModuleView() {
         ))}
       </section>
 
-      {/* Module Tabs */}
+      {catalogOnly && activeTab !== "catalog" && (
+        <button type="button" onClick={() => setActiveTab("catalog")} className="inline-flex items-center gap-2 rounded-full border border-[#3e4850] bg-[#1d2024] px-3 py-1.5 text-xs font-medium text-[#7bd0ff] hover:bg-[#272a2f]">
+          ← All ForwardHealth Forms
+        </button>
+      )}
+      {!catalogOnly && (
       <div className="flex flex-wrap gap-1 border-b border-[#3e4850]">
         {[
           { id: "catalog" as ModuleTab, label: `All ForwardHealth Forms (${catalog.length})`, icon: FileText },
@@ -580,7 +586,7 @@ export default function FormsModuleView() {
           );
         })}
       </div>
-
+      )}
       {/* TAB 1: ALL FORWARDHEALTH FORMS CATALOG */}
       {activeTab === "catalog" && (
         <div className="space-y-4">
@@ -673,15 +679,16 @@ export default function FormsModuleView() {
             catalogView === "list" ? (
             <div className="overflow-hidden rounded-2xl border border-[#3e4850] bg-[#1d2024]">
               <div className="hidden grid-cols-[150px_minmax(0,1fr)_150px_150px_auto] gap-3 border-b border-[#3e4850] bg-[#191c20] px-4 py-2.5 font-mono text-[10px] uppercase tracking-wider text-[#88929b] lg:grid">
-                <span>Form</span><span>Title</span><span>Category</span><span>Status</span><span className="text-right">Actions</span>
+                <span>Preview</span><span>Form</span><span>Title</span><span>Category</span><span>Status</span><span className="text-right">Actions</span>
               </div>
               {filteredCatalog.map((form) => (
                 <div
                   key={form.id}
-                  className={`grid grid-cols-1 gap-3 border-b border-[#3e4850]/70 px-4 py-3.5 transition-colors last:border-b-0 hover:bg-[#272a2f]/60 lg:grid-cols-[150px_minmax(0,1fr)_150px_150px_auto] lg:items-center ${
+                  className={`grid grid-cols-1 gap-3 border-b border-[#3e4850]/70 px-4 py-3.5 transition-colors last:border-b-0 hover:bg-[#272a2f]/60 lg:grid-cols-[76px_150px_minmax(0,1fr)_150px_150px_auto] lg:items-center ${
                     selectedFormId === form.formNumber ? "bg-[#7bd0ff]/5" : ""
                   }`}
                 >
+                  <PdfThumbnail src={`/api/forms/template/${encodeURIComponent(form.formNumber)}/pdf`} title={`${form.formNumber} — ${form.title}`} subtitle={form.category} className="h-20 w-16" />
                   <div>
                     <span className="inline-block rounded-lg border border-[#3e4850] bg-[#0b0e12] px-2 py-0.5 font-mono text-xs font-bold text-[#7bd0ff]">{form.formNumber}</span>
                     <div className="mt-1 text-[11px] text-[#88929b]">Rev. {form.revisionDate}</div>
