@@ -1,5 +1,5 @@
 import { ArrowRight, CalendarClock, ClipboardCheck, FileText, RefreshCw, ShieldCheck, Sparkles, X } from "lucide-react";
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useAgencyStore, type AgencyView } from "@/store/agencyStore";
 
 type Row = Record<string, any>;
@@ -92,7 +92,7 @@ export function SixtyDayView() {
   </Shell>;
 }
 
-export function ModuleIntro({ kind }: { kind: "pcst" }) {
+export function ModuleIntro(_props: { kind: "pcst" }) {
   return <div className="mx-auto max-w-[1440px] px-5 pt-5 lg:px-6">
     <span className="text-xs font-medium uppercase tracking-wider text-[#00bbff]">PCST · Form F-11133</span>
     <h1 className="mt-1 flex items-center gap-2 text-2xl font-bold text-zinc-100"><FileText className="h-6 w-6 text-[#7bd0ff]"/>Personal Care Screening Tool (PCST)</h1>
