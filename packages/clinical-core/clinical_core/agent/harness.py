@@ -21,6 +21,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import time
 import urllib.error
 import urllib.request
 from typing import Any, Dict, Optional
@@ -183,14 +184,27 @@ def _model_ask(
     user_id: Optional[str],
     timeout: float,
 ) -> Dict[str, Any]:
+    started = time.monotonic()
     if agent_engine.check_health().get("online"):
-        return agent_engine.ask(
+        # Reserve at least half the budget for the direct endpoint: a slow
+        # engine must not be able to consume the whole turn.
+        engine_timeout = min(timeout, max(10.0, timeout * 0.5))
+        result = agent_engine.ask(
             message,
             module_context=context,
             session_id=session_id,
             user_id=user_id,
-            timeout=timeout,
+            timeout=engine_timeout,
         )
+        if result.get("status") == "OK" and result.get("reply"):
+            return result
+        # The engine is online but did not answer (timeout, error, empty
+        # reply). Fall through to the direct endpoint with whatever time is
+        # left, so one slow backend cannot turn into a failed turn.
+        remaining = timeout - (time.monotonic() - started)
+        if remaining < 5:
+            return result
+        timeout = remaining
     return _openai_compatible_ask(message, context, timeout=timeout)
 
 
