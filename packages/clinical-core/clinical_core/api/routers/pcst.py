@@ -104,24 +104,89 @@ def submit_pcst_screen(payload: PCSTSubmissionPayload, db: sqlite3.Connection = 
     }
 
 
-@router.post("/{screen_id}/transfer")
-def transfer_pcst_to_state(screen_id: str, db: sqlite3.Connection = Depends(get_db)):
-    """Simulate Playwright-based robotic transfer of PCST F-11133 into ForwardHealth Portal."""
+GATEWAY_URL = "https://hssgateway.dhs.wisconsin.gov/"
+FSIA_URL = "https://fsia.wisconsin.gov/"
+
+
+@router.get("/gateway/status")
+def gateway_status():
+    """Honest automation status. No server-side browser session exists.
+
+    Security model: WAMS credentials and the authenticated state session
+    never touch this server. Playwright runs only as a local companion on
+    the screener's workstation, headed, with manual sign-in. This endpoint
+    therefore reports server automation as disabled by design, not broken.
+    """
+    return {
+        "gateway_url": GATEWAY_URL,
+        "fsia_url": FSIA_URL,
+        "server_playwright": "disabled_by_design",
+        "reason": (
+            "WAMS sign-in is manual and local-only. The server never receives "
+            "credentials, cookies, or storage_state, and never submits or "
+            "releases a screen."
+        ),
+        "companion": "tools/pcst_gateway_assist.py",
+        "human_gates": ["WAMS sign-in", "field review", "final submit/release click"],
+    }
+
+
+@router.post("/{screen_id}/automation-plan")
+def automation_plan(screen_id: str, db: sqlite3.Connection = Depends(get_db)):
+    """Build a credential-free fill plan for the local Playwright companion.
+
+    The plan carries only the already-recorded local screen values the
+    screener prepared in PCA OS. It contains no credentials, no session
+    material, and no instruction to submit: the companion pauses for manual
+    WAMS sign-in, fills only after on-screen confirmation, and stops before
+    any submit/release action.
+    """
     cur = db.cursor()
     cur.execute("SELECT * FROM pcst_screens WHERE id = ?", (screen_id,))
     screen = cur.fetchone()
     if not screen:
         raise HTTPException(status_code=404, detail="PCST screen not found")
-
-    now = datetime.datetime.now(datetime.timezone.utc).isoformat()
-    cur.execute("UPDATE pcst_screens SET status = 'ForwardHealth_Transferred' WHERE id = ?", (screen_id,))
-    db.commit()
-
+    data = dict(screen)
+    fields = [
+        {"key": k, "label": k.replace("_", " ").title(), "value": data.get(k)}
+        for k in (
+            "client_name", "screener_name", "screen_date",
+            "bathing_score", "dressing_score", "toileting_score",
+            "mobility_score", "transfer_score", "eating_score", "mots_hours",
+        )
+    ]
     return {
-        "status": "SUCCESS",
+        "plan_version": 1,
         "screen_id": screen_id,
-        "state_confirmation_number": f"FH-PCST-{datetime.datetime.now().strftime('%Y%m%d%H%M')}",
-        "portal": "ForwardHealth Interchange Portal",
-        "units_authorized": screen["total_weekly_units"],
-        "transferred_at": now
+        "gateway_url": GATEWAY_URL,
+        "fsia_url": FSIA_URL,
+        "generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "fields": fields,
+        "answers": json.loads(data["answers_json"]) if data.get("answers_json") else {},
+        "expected_totals": {
+            "total_weekly_hours": data.get("total_weekly_hours"),
+            "total_weekly_units": data.get("total_weekly_units"),
+            "note": "Local estimate only; FSIA allocation is authoritative.",
+        },
+        "human_gates": ["WAMS sign-in", "field review", "final submit/release click"],
+        "contains_credentials": False,
+        "auto_submit": False,
     }
+
+
+@router.post("/{screen_id}/transfer")
+def transfer_pcst_to_state(screen_id: str, db: sqlite3.Connection = Depends(get_db)):
+    """No server-side transfer exists; refuse instead of fabricating one."""
+    cur = db.cursor()
+    cur.execute("SELECT id FROM pcst_screens WHERE id = ?", (screen_id,))
+    if not cur.fetchone():
+        raise HTTPException(status_code=404, detail="PCST screen not found")
+    raise HTTPException(
+        status_code=409,
+        detail=(
+            "NOT_TRANSFERRED: PCA OS does not submit PCST screens to the state. "
+            "Use the Human Services System Gateway / FSIA with manual WAMS "
+            "sign-in, optionally assisted by tools/pcst_gateway_assist.py, "
+            "and record the real confirmation after release."
+        ),
+    )
