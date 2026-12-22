@@ -1,0 +1,8 @@
+# Atlas Agent Engine monorepo root.
+# Declares each agent in this repository by name and path. The CLI detects
+# this file (an `agents` list instead of an `entrypoint`) and packages the
+# repository root as the build context, so agents can depend on shared
+# packages such as packages/clinical-core.
+agents:
+  - name: nurse-rachel
+    path: apps/nurse-rachel-agent
