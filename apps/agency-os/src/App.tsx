@@ -343,7 +343,7 @@ export default function App() {
       mode={theme === "clinical-dark" ? "dark" : "light"}
       darkTheme={pcaOpenUITheme}
     >
-      <div className="flex h-screen w-screen overflow-hidden bg-[#0b1117] text-slate-100">
+      <div className="flex h-dvh w-full overflow-hidden bg-[#0b1117] text-slate-100">
         {/* Clinical Precision Left Rail */}
         <aside
           className={`flex shrink-0 flex-col border-r border-[#3e4850] bg-[#191c20] transition-all duration-200 ${
@@ -494,7 +494,13 @@ export default function App() {
         </aside>
 
         {/* Main Clinical Workspace Area */}
-        <main className="relative flex-1 overflow-y-auto bg-[#0b1117] pb-24">
+        <main
+          className={
+            activeView === "chat"
+              ? "relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-[#0b0e12]"
+              : "relative min-w-0 flex-1 overflow-y-auto bg-[#0b1117] pb-24"
+          }
+        >
           {activeView === "dashboard" && (
             <BirdsEyeDashboard actionHandlers={actionHandlers} />
           )}
@@ -527,7 +533,9 @@ export default function App() {
           )}
           {activeView === "referral-intake" && <ReferralIntakeIAView />}
           {activeView === "chat" && (
-            <CommandStream actionHandlers={actionHandlers} />
+            <div className="flex min-h-0 flex-1 flex-col">
+              <CommandStream actionHandlers={actionHandlers} />
+            </div>
           )}
           {activeView === "calendar" && <NurseCalendarView />}
           {activeView === "ehr" && <ClientEHRView />}
