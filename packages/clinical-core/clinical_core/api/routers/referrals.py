@@ -32,7 +32,7 @@ class ReferralCreatePayload(BaseModel):
     notes: Optional[str] = None
 
     # Referral Source / Hospital Discharge Planner
-    referral_source: str = "Hospital Discharge Planner"
+    referral_source: str = ""
     referrer_name: Optional[str] = None
     referrer_role: Optional[str] = "Discharge Planner / Case Manager"
     referrer_phone: Optional[str] = None
@@ -53,9 +53,10 @@ class ReferralCreatePayload(BaseModel):
     emergency_contact_email: Optional[str] = None
 
     # Care Team & Estimate
-    assigned_rn: Optional[str] = "Patricia Nolan, RN"
-    assigned_pcw: Optional[str] = "Unassigned"
-    weekly_hours: float = 24.0
+    assigned_rn: Optional[str] = None
+    assigned_pcw: Optional[str] = None
+    weekly_hours: float = 0.0
+    allow_duplicate: bool = False
     stage: str = "referral"
 
 
@@ -178,6 +179,62 @@ def _upsert_auto_contact(
 class StageTransitionPayload(BaseModel):
     stage: str = Field(..., pattern="^(referral|verify_271|rn_assessment|f2f_roi|pa_compile|pa_approved)$")
     notes: Optional[str] = None
+    override_reason: Optional[str] = None
+    actor: Optional[str] = None
+
+
+class PARecordPayload(BaseModel):
+    pa_number: Optional[str] = None
+    pa_status: Optional[str] = None
+    pa_submitted_date: Optional[str] = None
+    pa_approved_date: Optional[str] = None
+    pa_effective_date: Optional[str] = None
+    pa_expiry_date: Optional[str] = None
+    pa_approved_units: Optional[int] = Field(None, ge=0)
+    pa_approved_hours: Optional[float] = Field(None, ge=0)
+    actor: Optional[str] = None
+
+
+STAGE_ORDER = ["referral", "verify_271", "rn_assessment", "f2f_roi", "pa_compile", "pa_approved"]
+
+
+def _audit(cur, actor, action, ref_id, details, now):
+    try:
+        cur.execute(
+            "INSERT INTO audit_logs (id, timestamp, actor, action, resource_type, resource_id, details_json) VALUES (?,?,?,?,?,?,?)",
+            (f"aud-{uuid.uuid4().hex[:12]}", now, actor or "agency-ui", action, "referral", ref_id, json.dumps(details)),
+        )
+    except Exception:
+        pass
+
+
+def _gate_missing(ref, target):
+    missing = []
+    idx = STAGE_ORDER.index(target)
+    mid = (ref["medicaid_id"] or "").strip() if "medicaid_id" in ref.keys() else ""
+    elig = (ref["insurance_271_status"] or "") if "insurance_271_status" in ref.keys() else ""
+    if idx >= 1 and not (len(mid) == 10 and mid.isdigit() and ref["dob"]):
+        missing.append("10-digit Medicaid ID and DOB on file")
+    if idx >= 2 and "VERIFIED" not in elig.upper() or (idx >= 2 and "INACTIVE" in elig.upper()):
+        if "10-digit Medicaid ID and DOB on file" not in missing:
+            missing.append("eligibility verified active (271)")
+    if idx >= 3 and not ref["initial_assessment_date"]:
+        missing.append("RN initial assessment completed")
+    if idx >= 4:
+        f2f = (ref["f2f_status"] or "").lower(); roi = (ref["roi_status"] or "").lower()
+        if "verified" not in f2f:
+            missing.append("face-to-face verified")
+        if not any(k in roi for k in ("generated", "signed", "complete")):
+            missing.append("ROI generated or signed")
+    if idx >= 5:
+        keys = ref.keys()
+        if not (ref["pa_number"] or "").strip() or (ref["pa_number"] or "").strip().lower() == "drafting":
+            missing.append("PA authorization number recorded")
+        if "pa_expiry_date" in keys and not ref["pa_expiry_date"]:
+            missing.append("PA expiry date recorded")
+        if "pa_approved_units" in keys and not ref["pa_approved_units"]:
+            missing.append("approved units recorded")
+    return missing
 
 
 @router.get("")
@@ -189,14 +246,18 @@ def list_referrals(stage: Optional[str] = None, db: sqlite3.Connection = Depends
         sort=[("created_at", -1)],
     )
     if docs is not None:
-        return {"total": len(docs), "referrals": docs}
+        counts = {st: sum(1 for d in docs if d.get("stage") == st) for st in STAGE_ORDER}
+        counts["other"] = len(docs) - sum(counts.values())
+        return {"total": len(docs), "referrals": docs, "stage_counts": counts}
     cur = db.cursor()
     if stage:
         cur.execute("SELECT * FROM referrals WHERE stage = ? ORDER BY created_at DESC", (stage,))
     else:
         cur.execute("SELECT * FROM referrals ORDER BY created_at DESC")
     rows = [dict(r) for r in cur.fetchall()]
-    return {"total": len(rows), "referrals": rows}
+    counts = {st: sum(1 for r in rows if r.get("stage") == st) for st in STAGE_ORDER}
+    counts["other"] = len(rows) - sum(counts.values())
+    return {"total": len(rows), "referrals": rows, "stage_counts": counts}
 
 
 @router.get("/{referral_id}")
@@ -218,6 +279,35 @@ def get_referral(referral_id: str, db: sqlite3.Connection = Depends(get_db)):
 @router.post("", status_code=201)
 def create_referral(payload: ReferralCreatePayload, db: sqlite3.Connection = Depends(get_db)):
     """Create a new referral intake record, initialize the Client EHR chart, and auto-create & link Directory Contacts."""
+    payload.name = payload.name.strip()
+    if payload.medicaid_id:
+        payload.medicaid_id = payload.medicaid_id.strip()
+        if not (len(payload.medicaid_id) == 10 and payload.medicaid_id.isdigit()):
+            raise HTTPException(status_code=422, detail="Medicaid ID must be exactly 10 digits, or leave it blank until known.")
+    if payload.dob:
+        try:
+            dob_d = datetime.date.fromisoformat(payload.dob)
+        except ValueError:
+            raise HTTPException(status_code=422, detail="Date of birth must be a valid date (YYYY-MM-DD).")
+        if dob_d >= datetime.date.today():
+            raise HTTPException(status_code=422, detail="Date of birth must be in the past.")
+    if payload.phone and len([c for c in payload.phone if c.isdigit()]) < 10:
+        raise HTTPException(status_code=422, detail="Phone number looks incomplete — enter 10 digits or leave blank.")
+    if not payload.allow_duplicate:
+        cur0 = db.cursor()
+        dup = None
+        if payload.medicaid_id:
+            cur0.execute("SELECT id, name, stage FROM referrals WHERE medicaid_id = ? LIMIT 1", (payload.medicaid_id,))
+            dup = cur0.fetchone()
+        if dup is None and payload.dob:
+            cur0.execute("SELECT id, name, stage FROM referrals WHERE lower(name) = lower(?) AND dob = ? LIMIT 1", (payload.name, payload.dob))
+            dup = cur0.fetchone()
+        if dup is not None:
+            raise HTTPException(status_code=409, detail={
+                "code": "POSSIBLE_DUPLICATE",
+                "message": f"A referral already exists for {dup['name']} (stage: {dup['stage']}). Confirm this is a separate referral to continue.",
+                "existing_referral_id": dup["id"],
+            })
     slug = "".join(ch if ch.isalnum() else "-" for ch in payload.name.lower()).strip("-")[:14] or "client"
     suffix = uuid.uuid4().hex[:4]
     ref_id = f"kb-{slug}-{suffix}"
@@ -225,7 +315,7 @@ def create_referral(payload: ReferralCreatePayload, db: sqlite3.Connection = Dep
     now = datetime.datetime.now(datetime.timezone.utc).isoformat()
     weekly_units = int(round(payload.weekly_hours * 4))
 
-    physician_str = payload.physician_name or "Dr. Robert Chen, MD"
+    physician_str = payload.physician_name or ""
     if payload.physician_npi:
         physician_str = f"{physician_str} (NPI {payload.physician_npi})"
     if payload.physician_clinic:
@@ -255,20 +345,20 @@ def create_referral(payload: ReferralCreatePayload, db: sqlite3.Connection = Dep
             ref_id,
             client_id,
             payload.name,
-            payload.dob or "1950-01-01",
-            payload.medicaid_id or "4490000000",
-            payload.phone or "(414) 555-0100",
+            payload.dob or None,
+            payload.medicaid_id or None,
+            payload.phone or None,
             payload.referral_source,
             payload.stage,
             "Pending 270/271 Run",
             "Unscheduled",
             "Due within 30d of Discharge",
             "ROI Needed",
-            "Drafting",
+            None,
             payload.weekly_hours,
             weekly_units,
-            payload.assigned_pcw or "Unassigned",
-            payload.assigned_rn or "Patricia Nolan, RN",
+            payload.assigned_pcw or None,
+            payload.assigned_rn or None,
             now,
             now,
         ),
@@ -286,16 +376,16 @@ def create_referral(payload: ReferralCreatePayload, db: sqlite3.Connection = Dep
         (
             client_id,
             payload.name,
-            payload.dob or "1950-01-01",
-            payload.medicaid_id or "4490000000",
-            payload.phone or "(414) 555-0100",
-            payload.address or "Milwaukee, WI",
+            payload.dob or None,
+            payload.medicaid_id or None,
+            payload.phone or None,
+            payload.address or "",
             emerg_str,
             physician_str,
             payload.payer_id or "FWD-T19",
             payload.payer_name or "ForwardHealth Title XIX Personal Care",
-            payload.assigned_pcw or "Unassigned",
-            payload.assigned_rn or "Patricia Nolan, RN",
+            payload.assigned_pcw or None,
+            payload.assigned_rn or None,
             "Intake",
             payload.program or "T19 Personal Care (PCA)",
             payload.referral_source,
@@ -665,11 +755,54 @@ def transition_stage(referral_id: str, payload: StageTransitionPayload, db: sqli
         raise HTTPException(status_code=404, detail="Referral not found")
 
     now = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    from_stage = ref["stage"]
+    forward = STAGE_ORDER.index(payload.stage) > STAGE_ORDER.index(from_stage) if from_stage in STAGE_ORDER else True
+    missing = _gate_missing(ref, payload.stage) if forward else []
+    if missing and not (payload.override_reason or "").strip():
+        raise HTTPException(status_code=422, detail={
+            "code": "STAGE_GATE",
+            "message": "This move needs: " + "; ".join(missing) + ". Provide an override reason to move anyway (recorded in the audit log).",
+            "missing": missing, "from_stage": from_stage, "to_stage": payload.stage,
+        })
     cur.execute("UPDATE referrals SET stage = ?, updated_at = ? WHERE id = ?", (payload.stage, now, referral_id))
+    _audit(cur, payload.actor, "referral.stage_override" if missing else "referral.stage_change", referral_id,
+           {"from": from_stage, "to": payload.stage, "missing": missing,
+            "override_reason": (payload.override_reason or "").strip() or None, "notes": payload.notes}, now)
     db.commit()
     repository.sync_row(cur, "referrals", referral_id)
+    return {"status": "SUCCESS", "id": referral_id, "from_stage": from_stage, "new_stage": payload.stage,
+            "overridden": bool(missing), "missing": missing, "updated_at": now}
 
-    return {"status": "SUCCESS", "id": referral_id, "new_stage": payload.stage, "updated_at": now}
+
+@router.patch("/{referral_id}/pa-record")
+def update_pa_record(referral_id: str, payload: PARecordPayload, db: sqlite3.Connection = Depends(get_db)):
+    cur = db.cursor()
+    cur.execute("SELECT * FROM referrals WHERE id = ?", (referral_id,))
+    ref = cur.fetchone()
+    if not ref:
+        raise HTTPException(status_code=404, detail="Referral not found")
+    dates = {}
+    for f in ("pa_submitted_date", "pa_approved_date", "pa_effective_date", "pa_expiry_date"):
+        v = getattr(payload, f)
+        if v:
+            try:
+                dates[f] = datetime.date.fromisoformat(v)
+            except ValueError:
+                raise HTTPException(status_code=422, detail=f"{f} must be a valid date (YYYY-MM-DD).")
+    eff = dates.get("pa_effective_date") or (datetime.date.fromisoformat(ref["pa_effective_date"]) if ref["pa_effective_date"] else None)
+    exp = dates.get("pa_expiry_date") or (datetime.date.fromisoformat(ref["pa_expiry_date"]) if ref["pa_expiry_date"] else None)
+    if eff and exp and exp <= eff:
+        raise HTTPException(status_code=422, detail="PA expiry date must be after the effective date.")
+    now = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    fields = {k: v for k, v in payload.model_dump(exclude={"actor"}).items() if v is not None}
+    if fields:
+        cur.execute(f"UPDATE referrals SET {', '.join(k + ' = ?' for k in fields)}, updated_at = ? WHERE id = ?",
+                    (*fields.values(), now, referral_id))
+        _audit(cur, payload.actor, "referral.pa_record_update", referral_id, fields, now)
+        db.commit()
+        repository.sync_row(cur, "referrals", referral_id)
+    cur.execute("SELECT * FROM referrals WHERE id = ?", (referral_id,))
+    return {"status": "SUCCESS", "referral": dict(cur.fetchone()), "updated_at": now}
 
 
 @router.post("/{referral_id}/verify-271")

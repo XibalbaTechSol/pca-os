@@ -20,14 +20,30 @@ function Drawer({ title, onClose, children }: any) {
       <button aria-label="Close" onClick={onClose} className="text-zinc-400 hover:text-white"><X className="h-5 w-5"/></button></div>{children}</aside></div>;
 }
 function Facts({ row }: { row: Row }) {
-  const entries = Object.entries(row).filter(([,v])=>v!==null&&v!==undefined&&v!==""&&typeof v!=="object").slice(0,24);
+  const entries = Object.entries(row).filter(([k,v])=>v!==null&&v!==undefined&&v!==""&&typeof v!=="object"&&k!=="x12_271_raw").slice(0,28);
+  const show = (k: string, v: any) => k === "medicaid_id" ? maskMid(v)
+    : k.endsWith("_at") ? fmtChicago(v)
+    : ["stage","pa_status","f2f_status","roi_status"].includes(k) ? humanize(v) : String(v);
   return <dl className="space-y-2">{entries.map(([k,v])=><div key={k} className="flex justify-between gap-4 border-b border-[#2b3138] pb-2 text-xs">
-    <dt className="capitalize text-zinc-500">{k.replaceAll("_"," ")}</dt><dd className="text-right text-zinc-200">{String(v)}</dd></div>)}</dl>;
+    <dt className="text-zinc-500">{PA_LABELS[k] ?? humanize(k)}</dt><dd className="text-right text-zinc-200">{show(k,v)}</dd></div>)}</dl>;
 }
 function NavButtons({ items }: { items: Array<[AgencyView,string]> }) {
   const setActiveView = useAgencyStore(s=>s.setActiveView);
   return <div className="mt-4 flex flex-wrap gap-2">{items.map(([v,l])=><button key={v} className={btn} onClick={()=>setActiveView(v)}>{l}<ArrowRight className="h-3.5 w-3.5"/></button>)}</div>;
 }
+const humanize = (v: any) => !v ? "Not recorded" : String(v).replaceAll("_", " ").replace(/\b\w/g, (c: string) => c.toUpperCase());
+const maskMid = (mid: any) => { const d = String(mid ?? "").replace(/\D/g, ""); return d.length >= 4 ? `•••${d.slice(-4)}` : "—"; };
+const fmtChicago = (iso: any) => { if (!iso) return "—"; const t = Date.parse(iso);
+  return Number.isNaN(t) ? String(iso) : new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago",
+    month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" }).format(new Date(t)); };
+const daysUntil = (iso: any) => { if (!iso) return null; const t = Date.parse(iso);
+  return Number.isNaN(t) ? null : Math.ceil((t - Date.now()) / 86400000); };
+const PA_LABELS: Record<string,string> = { pa_number:"Authorization #", pa_status:"PA status",
+  pa_submitted_date:"Submitted", pa_approved_date:"Approved", pa_effective_date:"Effective",
+  pa_expiry_date:"Expires", pa_approved_units:"Approved units/wk", pa_approved_hours:"Approved hrs/wk",
+  medicaid_id:"Medicaid ID", insurance_271_status:"Eligibility (271)", f2f_status:"Face-to-face",
+  roi_status:"Release of information", weekly_hours:"Assessed hrs/wk", weekly_units:"Assessed units/wk",
+  assigned_rn:"Assigned RN", created_at:"Received", stage:"Stage" };
 async function fetchRows(url: string, key: string): Promise<Row[]> {
   const r = await fetch(url); if(!r.ok) throw new Error(`${url} ${r.status}`);
   const d = await r.json(); return Array.isArray(d) ? d : (d[key] ?? d.items ?? []);
@@ -35,31 +51,75 @@ async function fetchRows(url: string, key: string): Promise<Row[]> {
 
 export function PriorAuthorizationView() {
   const [rows,setRows]=useState<Row[]>([]); const [sel,setSel]=useState<Row|null>(null);
-  const [filter,setFilter]=useState("pa"); const [q,setQ]=useState(""); const [err,setErr]=useState("");
-  const load=()=>fetchRows("/api/referrals","referrals").then(setRows).catch(e=>setErr(String(e)));
+  const [filter,setFilter]=useState("needs"); const [err,setErr]=useState("");
+  const [loading,setLoading]=useState(true); const [q,setQ]=useState(""); const [sort,setSort]=useState("expiry");
+  const [paForm,setPaForm]=useState<Row>({}); const [saving,setSaving]=useState(false); const [saveMsg,setSaveMsg]=useState("");
+  const load=()=>{ setLoading(true);
+    fetchRows("/api/referrals","referrals").then(r=>{setRows(r); setErr("");})
+      .catch(e=>setErr(String(e))).finally(()=>setLoading(false)); };
   useEffect(()=>{load();},[]);
-  const blockers=(r:Row)=>[["Eligibility verified",/VERIFIED.*Active/i.test(r.insurance_271_status??"")],["F2F verified",/verified/i.test(r.f2f_status??"")&&!/not verified/i.test(r.f2f_status??"")],["ROI signed",/signed|complete|received/i.test(r.roi_status??"")],["Hours scored",Number(r.weekly_hours)>0],["RN assigned",!!r.assigned_rn]].filter(([,ok])=>!ok).map(([l])=>l as string);
-  const shown=useMemo(()=>rows.filter(r=>(filter==="all"||(filter==="pa"?["pa_compile","pa_approved"].includes(r.stage):r.stage===filter))&&(!q||JSON.stringify(r).toLowerCase().includes(q.toLowerCase())))
-    .sort((a,b)=>String(a.created_at??"").localeCompare(String(b.created_at??""))),[rows,filter,q]);
-  const counts={compile:rows.filter(r=>r.stage==="pa_compile").length,approved:rows.filter(r=>r.stage==="pa_approved").length,total:rows.length};
+  useEffect(()=>{ if(sel) setPaForm({ pa_number: sel.pa_number??"", pa_status: sel.pa_status??"",
+    pa_submitted_date: sel.pa_submitted_date??"", pa_approved_date: sel.pa_approved_date??"",
+    pa_effective_date: sel.pa_effective_date??"", pa_expiry_date: sel.pa_expiry_date??"",
+    pa_approved_units: sel.pa_approved_units??"", pa_approved_hours: sel.pa_approved_hours??"" }); setSaveMsg(""); },[sel?.id]);
+  const expiryDays=(r:Row)=>daysUntil(r.pa_expiry_date);
+  const needsAction=(r:Row)=> r.stage==="pa_compile"
+    || (r.stage==="pa_approved" && (!r.pa_number || !r.pa_expiry_date || !r.pa_approved_units
+        || (expiryDays(r)??999) <= 45));
+  const shown=useMemo(()=>{ let out=rows.filter(r=>
+      (filter==="all" ? true : filter==="needs" ? needsAction(r) : r.stage===filter)
+      && (!q || [r.name,r.medicaid_id,r.pa_number,r.assigned_rn].filter(Boolean)
+            .some(v=>String(v).toLowerCase().includes(q.toLowerCase()))));
+    out=[...out].sort((a,b)=> sort==="name" ? String(a.name??"").localeCompare(String(b.name??""))
+      : sort==="oldest" ? String(a.created_at??"").localeCompare(String(b.created_at??""))
+      : (expiryDays(a)??9999)-(expiryDays(b)??9999));
+    return out; },[rows,filter,q,sort]);
+  const counts={needs:rows.filter(needsAction).length,compile:rows.filter(r=>r.stage==="pa_compile").length,
+    approved:rows.filter(r=>r.stage==="pa_approved").length,total:rows.length};
+const other=counts.total-counts.compile-counts.approved;
+  const savePa=async()=>{ if(!sel) return; setSaving(true); setSaveMsg("");
+    const payload:Row={}; for(const [k,v] of Object.entries(paForm))
+      if(v!==""&&v!==null) payload[k]=(k==="pa_approved_units"||k==="pa_approved_hours")?Number(v):v;
+    try{ const r=await fetch(`/api/referrals/${encodeURIComponent(sel.id)}/pa-record`,
+      {method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+      const d=await r.json().catch(()=>null);
+      if(!r.ok) throw new Error(typeof d?.detail==="string"?d.detail:`HTTP ${r.status}`);
+      setSel(d.referral); setSaveMsg("PA record saved."); load();
+    }catch(e:any){ setSaveMsg(`Could not save: ${e?.message??e}`); } finally{ setSaving(false); } };
+  const expiryBadge=(r:Row)=>{ const d=expiryDays(r);
+    if(r.stage!=="pa_approved") return null;
+    if(!r.pa_expiry_date) return <span className="bg-amber-500/15 px-2 py-0.5 text-[11px] text-amber-300">Expiry not recorded</span>;
+    if(d!==null&&d<0) return <span className="bg-red-500/15 px-2 py-0.5 text-[11px] text-red-300">PA expired {-d}d ago</span>;
+    if(d!==null&&d<=45) return <span className="bg-amber-500/15 px-2 py-0.5 text-[11px] text-amber-300">Expires in {d}d</span>;
+    return <span className="bg-emerald-500/15 px-2 py-0.5 text-[11px] text-emerald-300">Expires {r.pa_expiry_date}</span>; };
   return <Shell eyebrow="Prior Authorization" title="Prior Authorization" sub="ForwardHealth PA compile, submission readiness, and approvals — separate from referral intake and the PA Copilot.">
-    {err&&<p className="border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-200">Could not load referrals: {err}</p>}
-    <div className="grid gap-3 sm:grid-cols-3">
-      {[["PA compile",counts.compile,"pa_compile"],["PA approved",counts.approved,"pa_approved"],["All referrals",counts.total,"all"]].map(([l,v,f]:any)=>
-        <button key={l} className={card} onClick={()=>setFilter(f)}><div className="text-xs text-zinc-400">{l}</div><div className="mt-1 text-3xl font-semibold text-zinc-100">{v}</div><div className="mt-1 text-[11px] text-[#7bd0ff]">Filter queue →</div></button>)}
+    {err&&<p role="alert" className="border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-200">Could not load referrals: {err}</p>}
+    {loading&&<p role="status" className="border border-[#3e4850] bg-[#191c20] p-3 text-xs text-zinc-300">Loading PA queue…</p>}
+    <div className="grid gap-3 sm:grid-cols-4">
+      {[["Needs action",counts.needs,"needs"],["PA compile",counts.compile,"pa_compile"],["PA approved",counts.approved,"pa_approved"],["All referrals",counts.total,"all"]].map(([l,v,f]:any)=>
+        <button key={l} className={`${card} ${filter===f?"border-[#7bd0ff]/70":""}`} onClick={()=>setFilter(f)}><div className="text-xs text-zinc-400">{l}</div><div className="mt-1 text-3xl font-semibold text-zinc-100">{v}</div><div className="mt-1 text-[11px] text-[#7bd0ff]">Filter queue →</div></button>)}
     </div>
-    <div className="flex flex-wrap gap-2"><button className={btn} onClick={load}><RefreshCw className="h-3.5 w-3.5"/>Refresh</button>
+    <p className="text-[11px] text-zinc-500">Count check: {counts.compile} compiling + {counts.approved} approved + {other} earlier in pipeline = {counts.total} total.</p>
+    <div className="flex flex-wrap items-center gap-2">
+      <label className="inline-flex items-center gap-2 border border-[#3e4850] bg-[#191c20] px-3 py-2 text-xs text-zinc-400">
+        <Search className="h-3.5 w-3.5"/><input value={q} onChange={e=>setQ(e.target.value)} placeholder="Search name, MID, auth #, RN"
+          className="w-52 bg-transparent text-zinc-100 outline-none placeholder:text-zinc-500"/></label>
+      <label className="inline-flex items-center gap-2 border border-[#3e4850] bg-[#191c20] px-3 py-2 text-xs text-zinc-400">Sort
+        <select value={sort} onChange={e=>setSort(e.target.value)} className="bg-transparent text-zinc-100 outline-none">
+          <option value="expiry">PA expiry soonest</option><option value="oldest">Oldest referral</option><option value="name">Name</option>
+        </select></label>
+      <button className={btn} onClick={load}><RefreshCw className="h-3.5 w-3.5"/>Refresh</button>
       <NavButtons items={[["pa-copilot","Open PA Copilot"],["forms","Forms & PA packet"],["referral-intake","Referral & Intake"],["pcst","PCST scoring"]]}/></div>
-    <label className="flex items-center gap-2 border border-[#3e4850] bg-[#0b0e12] px-3 py-2"><Search className="h-4 w-4 text-zinc-500"/><input value={q} onChange={e=>setQ(e.target.value)} placeholder="Search name, Medicaid ID, RN…" className="w-full bg-transparent text-xs text-zinc-100 outline-none"/></label>
-    <section className="space-y-2"><h2 className="text-sm font-semibold text-zinc-200">PA queue ({shown.length})</h2>
-      {shown.length===0&&<p className="border border-[#3e4850] bg-[#191c20] p-4 text-xs text-zinc-400">No referrals are in PA compile/approved right now. Switch to All referrals or advance a referral from Referral &amp; Intake.</p>}
+    <section className="space-y-2"><h2 className="text-sm font-semibold text-zinc-200">PA queue ({shown.length} of {rows.length})</h2>
+      {!loading&&shown.length===0&&<p className="border border-[#3e4850] bg-[#191c20] p-4 text-xs text-zinc-400">Nothing needs PA action right now. Switch to All referrals or clear search.</p>}
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{shown.map(r=>
         <button key={r.id} className={card} onClick={()=>setSel(r)}>
           <div className="flex justify-between gap-2"><span className="font-medium text-zinc-100">{r.name??"Unnamed referral"}</span>
-          <span className="bg-orange-500/15 px-2 py-0.5 text-[11px] text-orange-300">{String(r.stage??"unknown").replaceAll("_"," ")}</span></div>
-          <p className="mt-2 text-xs text-zinc-400">{r.weekly_hours?`${r.weekly_hours} hrs/wk · ${r.weekly_units??"—"} T1019 units`:"Hours/units not scored yet"} · RN {r.assigned_rn??"unassigned"}</p>
-          <p className="mt-1 text-[11px] text-zinc-500">271: {r.insurance_271_status??"unknown"} · F2F: {r.f2f_status??"unknown"} · ROI: {r.roi_status??"unknown"}</p>
-          {blockers(r).length? <p className="mt-2 text-[11px] font-medium text-amber-300">Blocked: {blockers(r).join(" · ")}</p> : <p className="mt-2 text-[11px] font-medium text-emerald-300">Ready to submit — packet checks pass</p>}
+          <span className="bg-orange-500/15 px-2 py-0.5 text-[11px] text-orange-300">{humanize(r.stage)}</span></div>
+          <p className="mt-1 text-[11px] text-zinc-500">MID {maskMid(r.medicaid_id)} · Received {fmtChicago(r.created_at)}</p>
+          <p className="mt-2 text-xs text-zinc-400">{r.pa_approved_units?`Approved ${r.pa_approved_units} units/wk${r.pa_approved_hours?` (${r.pa_approved_hours} hrs)`:""}`:r.weekly_hours?`Assessed ${r.weekly_hours} hrs/wk · ${r.weekly_units??"—"} T1019 units`:"Hours/units not scored yet"} · RN {r.assigned_rn??"unassigned"}</p>
+          <p className="mt-1 text-[11px] text-zinc-500">Auth #: {r.pa_number??"not recorded"} · Eligibility: {humanize(r.insurance_271_status)} · Face-to-face: {humanize(r.f2f_status)} · ROI: {humanize(r.roi_status)}</p>
+          <div className="mt-2 flex flex-wrap gap-1.5">{expiryBadge(r)}</div>
           <span className="mt-3 inline-flex items-center gap-1 text-xs text-[#7bd0ff]">Open PA details <ArrowRight className="h-3.5 w-3.5"/></span>
         </button>)}</div></section>
     <section className="grid gap-3 md:grid-cols-3">
@@ -67,9 +127,20 @@ export function PriorAuthorizationView() {
       <div key={t} className={card}><ClipboardCheck className="mb-2 h-5 w-5 text-[#7bd0ff]"/><h3 className="text-sm font-semibold text-zinc-100">{t}</h3><p className="mt-1 text-xs text-zinc-400">{d}</p></div>)}
     </section>
     {sel&&<Drawer title={sel.name??"Prior authorization"} onClose={()=>setSel(null)}>
-      <div className="mb-4 border border-[#3e4850] bg-[#191c20] p-3"><div className="text-xs font-semibold text-zinc-200">Submission readiness</div>
-      {blockers(sel).length? <ul className="mt-2 space-y-1 text-xs text-amber-200">{blockers(sel).map(b=><li key={b}>☐ {b}</li>)}</ul>
-      : <p className="mt-2 text-xs text-emerald-300">✓ Eligibility, F2F, ROI, scored hours, and RN assignment on record. Still confirm CMS-485/PCST signatures in Forms before submitting.</p>}</div>
+      <div className="mb-3 flex flex-wrap gap-1.5">{expiryBadge(sel)}</div>
+      <h3 className="mb-2 text-sm font-semibold text-zinc-100">PA record</h3>
+      <div className="grid grid-cols-2 gap-2 text-xs">
+        {([["pa_number","Authorization #","text"],["pa_status","PA status","text"],
+           ["pa_submitted_date","Submitted","date"],["pa_approved_date","Approved","date"],
+           ["pa_effective_date","Effective","date"],["pa_expiry_date","Expires","date"],
+           ["pa_approved_units","Approved units/wk","number"],["pa_approved_hours","Approved hrs/wk","number"]] as const).map(([k,l,t])=>
+          <label key={k} className="block"><span className="mb-1 block text-zinc-500">{l}</span>
+            <input type={t} value={paForm[k]??""} onChange={e=>setPaForm({...paForm,[k]:e.target.value})}
+              className="w-full border border-[#3e4850] bg-[#0b0e12] px-2 py-1.5 text-zinc-100 outline-none focus:border-[#7bd0ff]/60"/></label>)}
+      </div>
+      <button className={`${btn} mt-3`} disabled={saving} onClick={savePa}>{saving?"Saving…":"Save PA record"}</button>
+      {saveMsg&&<p role="status" className="mt-2 text-xs text-zinc-300">{saveMsg}</p>}
+      <h3 className="mb-2 mt-5 text-sm font-semibold text-zinc-100">Referral facts</h3>
       <Facts row={sel}/>
       <NavButtons items={[["pa-copilot","Draft with PA Copilot"],["forms","Open Forms & PA"],["pcst","Review PCST"],["referral-intake","Back to intake"]]}/></Drawer>}
   </Shell>;
