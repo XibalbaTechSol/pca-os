@@ -46,6 +46,15 @@ _MULTICODEC_ED25519_PUB = bytes([0xED, 0x01])
 _B58_ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 _LOCK = threading.Lock()
 _identity_cache: Optional[tuple[Ed25519PrivateKey, str, str]] = None
+# Where the cached key came from and which v2 role it holds, for
+# get_agent_identity(). None for the legacy standalone key.
+_identity_key_path: Optional[str] = None
+_identity_role: Optional[str] = None
+
+# v2 subject identity: one public document plus per-role private keys.
+V2_DID_ENV = "NURSE_RACHEL_AGENT_DID_PATH"
+V2_ROLE_ENV = "NURSE_RACHEL_SUBJECT_ROLE"
+DEFAULT_V2_DID_PATH = "~/.integrity/agents/nurse-rachel/agent.did.json"
 _mongo_client_override: Optional[Any] = None
 logger = logging.getLogger("clinical_core.integrity")
 
@@ -56,8 +65,10 @@ def set_mongo_client_for_testing(client: Optional[Any]) -> None:
 
 
 def reset_identity_cache_for_testing() -> None:
-    global _identity_cache
+    global _identity_cache, _identity_key_path, _identity_role
     _identity_cache = None
+    _identity_key_path = None
+    _identity_role = None
 
 
 def _b58encode(data: bytes) -> str:
@@ -158,6 +169,61 @@ def _store_identity(coll, priv: Ed25519PrivateKey, secret: bytes) -> tuple[Ed255
     return priv, did, pub
 
 
+def _resolve_v2_subject_identity() -> Optional[tuple[Ed25519PrivateKey, str, str, Path, str]]:
+    """Resolve the agent's v2 subject identity from its document, if usable.
+
+    Returns ``(private_key, subject_did, public_key_multibase, pem_path, role)``.
+    The subject DID from the document is the principal's, not a hash of the
+    signing key, so BCC commitments are attributed to the agent's v2 identity.
+    Private keys are found by matching the document's public key against PEMs
+    under the document's profile root and the shared profile store -- never by
+    guessing a filename. Returns None when no document/key pair is usable, so
+    callers fall back to the legacy standalone key.
+    """
+    doc_path = Path(os.path.expanduser(os.environ.get(V2_DID_ENV, DEFAULT_V2_DID_PATH)))
+    if not doc_path.is_file():
+        return None
+    try:
+        doc = json.loads(doc_path.read_text(encoding="utf-8"))
+        if int(doc.get("did_file_version") or 0) != 2:
+            return None
+        subject = str(doc.get("subject") or "")
+        keys = (doc.get("document") or {}).get("keys") or []
+        if not subject or not keys:
+            return None
+        requested_role = os.environ.get(V2_ROLE_ENV, "subject")
+        record = next((k for k in keys if k.get("role") == requested_role), None)
+        if record is None:
+            record = next((k for k in keys if k.get("role") == "subject"), None)
+        if record is None:
+            return None
+        target = str(record.get("public_key_multibase") or "")
+        if not target:
+            return None
+        roots = [Path(os.path.expanduser(str(doc.get("profile_root") or "")))]
+        roots.append(Path.home() / ".integrity" / "did" / "profiles")
+        roots.append(KEY_DIR)
+        for root in roots:
+            if not str(root) or not root.exists():
+                continue
+            for pem in sorted(root.rglob("*.pem")):
+                try:
+                    candidate = serialization.load_pem_private_key(pem.read_bytes(), password=None)
+                except Exception:
+                    continue
+                if not isinstance(candidate, Ed25519PrivateKey):
+                    continue
+                raw_pub = candidate.public_key().public_bytes(
+                    encoding=serialization.Encoding.Raw,
+                    format=serialization.PublicFormat.Raw,
+                )
+                if "z" + _b58encode(_MULTICODEC_ED25519_PUB + raw_pub) == target:
+                    return candidate, subject, target, pem, str(record.get("role") or requested_role)
+    except Exception:
+        return None
+    return None
+
+
 def _load_or_create_identity() -> tuple[Ed25519PrivateKey, str, str]:
     """Load Nurse Rachel's Ed25519 key from durable custody, or create it once.
 
@@ -165,12 +231,20 @@ def _load_or_create_identity() -> tuple[Ed25519PrivateKey, str, str]:
     a kiosk/offline fallback. Production never silently generates an identity
     that would be lost on the next restart.
     """
-    global _identity_cache
+    global _identity_cache, _identity_key_path, _identity_role
     if _identity_cache is not None:
         return _identity_cache
 
     with _LOCK:
         if _identity_cache is not None:
+            return _identity_cache
+        # v2 subject identity wins when a document and its role key exist:
+        # its DID is the agent principal, not a hash of the signing key.
+        v2 = _resolve_v2_subject_identity()
+        if v2 is not None:
+            priv, did, pub, pem_path, role = v2
+            _identity_key_path, _identity_role = str(pem_path), role
+            _identity_cache = (priv, did, pub)
             return _identity_cache
         coll = _identity_collection()
         secret = _key_secret()
@@ -352,7 +426,8 @@ def get_agent_identity() -> Dict[str, str]:
         "agent_public_key": pub_mb,
         "did_class": "DidClassSubject" if did.startswith("did:integrity:agent:") else "DidClassKey",
         "key_store": "mongodb" if durable else "file",
-        "key_path": str(KEY_PATH),
+        "key_path": _identity_key_path or str(KEY_PATH),
+        **({"key_role": _identity_role} if _identity_role else {}),
         "bcc_url": BCC_BASE_URL,
     }
 
