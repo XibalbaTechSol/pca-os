@@ -247,6 +247,9 @@ export default function FaxCenterView() {
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-[#0b0e12] text-[#e1e2e8]">
+      <div className="shrink-0 border-b border-amber-400/30 bg-amber-400/10 px-4 py-1.5 text-[11px] text-amber-200 lg:px-6">
+        [DEMO] Mock inbound/outbound faxes are seeded for UI evaluation — not transmitted or received. SRFax delivery is unverified unless configured.
+      </div>
       {/* Sub-navigation bar */}
       <div className="flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-[#2c353e] bg-[#141a21] px-4 py-2 lg:px-6">
         <div className="flex h-full items-center gap-1 overflow-x-auto">
