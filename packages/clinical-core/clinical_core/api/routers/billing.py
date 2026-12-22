@@ -381,3 +381,125 @@ def get_claim_raw_documents(claim_id: str, db: sqlite3.Connection = Depends(get_
     if doc is None:
         raise HTTPException(status_code=404, detail="Claim not found")
     return {f: doc.get(f) for f in fields}
+
+
+@router.get("/clearinghouse-status")
+def clearinghouse_status():
+    """Honest Claim.MD configuration state (never exposes the key)."""
+    import os
+    configured = bool(os.environ.get("CLAIM_MD_ACCOUNT_KEY"))
+    return {
+        "provider": "Claim.MD",
+        "configured": configured,
+        "status": "CONFIGURED" if configured else "NOT_CONFIGURED",
+        "detail": (
+            "CLAIM_MD_ACCOUNT_KEY is set; 837P submission will transmit to Claim.MD. "
+            "ForwardHealth trading-partner approval still needs confirmation with Claim.MD support."
+            if configured else
+            "CLAIM_MD_ACCOUNT_KEY is not set on the server. Claims can be scrubbed, previewed "
+            "and exported as 837P files, but Submit will not transmit anywhere."
+        ),
+    }
+
+
+def _claim_row(claim_id: str, db: sqlite3.Connection) -> Dict[str, Any]:
+    doc = repository.find_one("claims", {"$or": [{"id": claim_id}, {"claim_number": claim_id}]})
+    if doc is MONGO_UNAVAILABLE:
+        cur = db.cursor()
+        cur.execute("SELECT * FROM claims WHERE id = ? OR claim_number = ?", (claim_id, claim_id))
+        row = cur.fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="Claim not found")
+        return dict(row)
+    if doc is None:
+        raise HTTPException(status_code=404, detail="Claim not found")
+    return doc
+
+
+@router.get("/claims/{claim_id}/export.837")
+def export_claim_837(claim_id: str, db: sqlite3.Connection = Depends(get_db)):
+    """Download the stored X12 837P interchange for this claim."""
+    from fastapi.responses import Response
+    claim = _claim_row(claim_id, db)
+    edi = claim.get("edi_837p") or ""
+    if not edi:
+        raise HTTPException(status_code=404, detail="No 837P EDI stored for this claim")
+    # One segment per line for human inspection; segment terminator preserved.
+    body = edi.replace("~", "~\n")
+    return Response(
+        content=body, media_type="application/edi-x12",
+        headers={"Content-Disposition": f'attachment; filename="{claim.get("claim_number", claim_id)}.837"'},
+    )
+
+
+@router.get("/claims/{claim_id}/cms1500.pdf")
+def claim_cms1500_pdf(claim_id: str, db: sqlite3.Connection = Depends(get_db)):
+    """CMS-1500-style claim form facsimile generated from stored claim data.
+
+    This is a readable preview of what the 837P carries -- NOT the official
+    red-ink CMS-1500 form and not a submittable paper claim.
+    """
+    import io
+    from fastapi.responses import Response
+    from reportlab.lib.pagesizes import letter
+    from reportlab.lib.units import inch
+    from reportlab.pdfgen import canvas
+
+    claim = _claim_row(claim_id, db)
+    cur = db.cursor()
+    client = {}
+    try:
+        cur.execute("SELECT * FROM clients WHERE id = ?", (claim.get("client_id"),))
+        row = cur.fetchone()
+        client = dict(row) if row else {}
+    except Exception:
+        client = {}
+
+    buf = io.BytesIO()
+    c = canvas.Canvas(buf, pagesize=letter)
+    W, H = letter
+    y = H - 0.6 * inch
+    def line(text, size=10, bold=False, dy=16, x=0.7 * inch):
+        nonlocal y
+        c.setFont("Helvetica-Bold" if bold else "Helvetica", size)
+        c.drawString(x, y, str(text)[:110])
+        y -= dy
+    def field(label, value):
+        line(f"{label}:  {value if value not in (None, '') else '—'}", 10, dy=18)
+
+    line("CMS-1500 HEALTH INSURANCE CLAIM FORM — PREVIEW FACSIMILE", 13, True, 20)
+    line("Generated from stored 837P claim data. Not the official red-ink form; not for paper submission.", 8, dy=26)
+    field("1. Insurance type", "Medicaid (Title XIX)")
+    field("1a. Insured's I.D. number", client.get("medicaid_id"))
+    field("2. Patient's name", claim.get("client_name"))
+    field("3. Patient's birth date", client.get("dob") or client.get("date_of_birth"))
+    field("4. Insured's name", claim.get("client_name"))
+    field("5. Patient's address", client.get("address"))
+    field("9. Other insured", "—")
+    field("11. Insured's policy/group", claim.get("payer_id"))
+    field("11c. Insurance plan name", claim.get("payer_name"))
+    y -= 6
+    line("24. Service line", 11, True, 20)
+    field("24A. Date(s) of service", claim.get("service_date"))
+    field("24B. Place of service", "12 (Home)")
+    field("24D. Procedure code", claim.get("service_code"))
+    field("24F. Charges", f"${float(claim.get('billed_amount') or 0):,.2f}")
+    field("24G. Units", claim.get("units"))
+    field("24J. Rendering provider", "Personal Care Agency (see 837P NM1*82)")
+    y -= 6
+    line("Totals & billing provider", 11, True, 20)
+    field("28. Total charge", f"${float(claim.get('billed_amount') or 0):,.2f}")
+    field("29. Amount paid", f"${float(claim.get('paid_amount') or 0):,.2f}")
+    paid = float(claim.get("paid_amount") or 0)
+    billed = float(claim.get("billed_amount") or 0)
+    field("Balance / adjustment (billed − paid)", f"${billed - paid:,.2f}" if paid else "— (no payment posted)")
+    field("31. Signature / date", f"Electronic 837P · claim {claim.get('claim_number')} · status {claim.get('status')}")
+    field("32. Service facility", "Client home (POS 12)")
+    field("33. Billing provider", "Heritage Health Services LLC / Personal Care Agency OS")
+    field("Scrub status", claim.get("scrub_status"))
+    c.showPage()
+    c.save()
+    return Response(
+        content=buf.getvalue(), media_type="application/pdf",
+        headers={"Content-Disposition": f'inline; filename="{claim.get("claim_number", claim_id)}-cms1500-preview.pdf"'},
+    )
