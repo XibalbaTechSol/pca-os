@@ -36,14 +36,14 @@ body,
   margin: 0;
   background-color: var(--clinical-canvas);
   color: var(--clinical-ink);
-  font-family: var(--font-inter);
+  font-family: var(--pca-font, var(--font-inter));
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
 h1,
 h2,
 h3 {
-  font-family: var(--font-serif);
+  font-family: var(--pca-font, var(--font-serif));
   letter-spacing: -0.01em;
 }
 

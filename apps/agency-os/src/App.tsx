@@ -13,7 +13,7 @@ import {
   UserRound,
   X,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import SystemAdminView from "@/components/admin/SystemAdminView";
 import ArtifactsView from "@/components/artifacts/ArtifactsView";
 import SessionAuthModal, { type AuthUser } from "@/components/auth/SessionAuthModal";
@@ -57,7 +57,7 @@ import OpenUIWorkspaceView from "@/components/workspaces/OpenUIWorkspaceView";
 import { pcaOpenUITheme } from "@/config/openui/theme";
 import { installGlobalUiAuditLogger } from "@/lib/auditLogger";
 import type { OpenUIActionHandlers } from "@/lib/openui-actions";
-import { type AgencyTheme, type AgencyView, useAgencyStore } from "@/store/agencyStore";
+import { type AgencyTheme, type AgencyView, useAgencyStore, viewFromHash } from "@/store/agencyStore";
 import { NAV_SECTIONS } from "@/lib/navModules";
 
 
@@ -163,13 +163,39 @@ export default function App() {
     }
     const stack = FONT_OPTIONS.find((f) => f.id === fontId)?.stack ?? FONT_OPTIONS[0].stack;
     document.documentElement.style.setProperty("--pca-font", stack);
+    document.documentElement.style.setProperty("--font-inter", stack);
+    document.documentElement.style.setProperty("--font-serif", stack);
     document.body.style.fontFamily = stack;
-    localStorage.setItem("pca-font", fontId);
+    try { localStorage.setItem("pca-font", fontId); } catch { /* private mode */ }
   }, [fontId]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
+
+  // Hash routing: back/forward + deep links restore the module.
+  useEffect(() => {
+    const onHash = () => { const v = viewFromHash(); if (v && v !== activeView) setActiveView(v); };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, [activeView, setActiveView]);
+
+  // Keep visited modules mounted (hidden) so filters/tabs/drafts/scroll
+  // survive navigating away and back instead of resetting on unmount.
+  const [visitedViews, setVisitedViews] = useState<ReadonlySet<string>>(() => new Set([activeView]));
+  useEffect(() => {
+    setVisitedViews((prev) => (prev.has(activeView) ? prev : new Set(prev).add(activeView)));
+  }, [activeView]);
+  const mainRef = useRef<HTMLElement | null>(null);
+  const scrollByView = useRef<Record<string, number>>({});
+  const prevViewRef = useRef(activeView);
+  useEffect(() => {
+    const el = mainRef.current;
+    if (el && prevViewRef.current !== activeView) {
+      el.scrollTop = scrollByView.current[activeView] ?? 0;
+    }
+    prevViewRef.current = activeView;
+  }, [activeView]);
 
   useEffect(() => {
     // Check live HttpOnly session cookie or saved Bearer token
@@ -271,7 +297,8 @@ export default function App() {
           }}
           onAuthenticated={(user) => {
             setAuthUser(user);
-            setActiveView("dashboard");
+            // Keep the persisted/deep-linked module instead of resetting.
+            setActiveView(viewFromHash() ?? activeView);
           }}
         />
       );
@@ -459,21 +486,32 @@ export default function App() {
 
         {/* Main Clinical Workspace Area */}
         <main
+          ref={mainRef}
+          onScroll={(e) => { scrollByView.current[activeView] = e.currentTarget.scrollTop; }}
           className={
             (activeView === "chat" || activeView === "email" || activeView === "fax" || activeView === "files" || activeView === "forms" || activeView === "fh-forms" || activeView === "release-of-information" || activeView === "calendar" || activeView === "billing" || activeView === "forwardhealth-eligibility" || activeView === "submitted-pas")
               ? "relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-[#0b0e12]"
               : "relative min-w-0 flex-1 overflow-y-auto bg-[#0b1117] pb-24"
           }
         >
-          {activeView === "dashboard" && (
+          {(visitedViews.has("dashboard") || activeView === "dashboard") && (
+            <div className={activeView === "dashboard" ? "contents" : "hidden"} aria-hidden={activeView !== "dashboard"}>
             <BirdsEyeDashboard actionHandlers={actionHandlers} />
+            </div>
           )}
-          {activeView === "generative-ui" && (
+          {(visitedViews.has("generative-ui") || activeView === "generative-ui") && (
+            <div className={activeView === "generative-ui" ? "contents" : "hidden"} aria-hidden={activeView !== "generative-ui"}>
             <GenerativeUIStudioView actionHandlers={actionHandlers} />
+            </div>
           )}
-          {activeView === "integrity-pilot" && <IntegrityPilotView />}
-          {activeView === "cortex-telemetry" && <CortexTelemetryPluginView />}
-          {activeView === "workflows" && (
+          {(visitedViews.has("integrity-pilot") || activeView === "integrity-pilot") && (
+            <div className={activeView === "integrity-pilot" ? "contents" : "hidden"} aria-hidden={activeView !== "integrity-pilot"}><IntegrityPilotView /></div>
+          )}
+          {(visitedViews.has("cortex-telemetry") || activeView === "cortex-telemetry") && (
+            <div className={activeView === "cortex-telemetry" ? "contents" : "hidden"} aria-hidden={activeView !== "cortex-telemetry"}><CortexTelemetryPluginView /></div>
+          )}
+          {(visitedViews.has("workflows") || activeView === "workflows") && (
+            <div className={activeView === "workflows" ? "contents" : "hidden"} aria-hidden={activeView !== "workflows"}>
             <div className="mx-auto max-w-[1440px] space-y-4 p-5 lg:p-6">
               <div>
                 <span className="text-xs font-medium uppercase tracking-wider text-[#00bbff]">
@@ -491,98 +529,167 @@ export default function App() {
                 externalTrigger={{ intent: "referrals", seq: 1 }}
               />
             </div>
+            </div>
           )}
-          {activeView === "pa-copilot" && (
+          {(visitedViews.has("pa-copilot") || activeView === "pa-copilot") && (
+            <div className={activeView === "pa-copilot" ? "contents" : "hidden"} aria-hidden={activeView !== "pa-copilot"}>
             <PriorAuthCopilot actionHandlers={actionHandlers} />
+            </div>
           )}
-          {activeView === "referral-intake" && <ReferralIntakeIAView />}
-          {activeView === "prior-auth" && <PriorAuthorizationView />}
-          {activeView === "sixty-day" && <SixtyDayView />}
-          {activeView === "pcst" && (
+          {(visitedViews.has("referral-intake") || activeView === "referral-intake") && (
+            <div className={activeView === "referral-intake" ? "contents" : "hidden"} aria-hidden={activeView !== "referral-intake"}><ReferralIntakeIAView /></div>
+          )}
+          {(visitedViews.has("prior-auth") || activeView === "prior-auth") && (
+            <div className={activeView === "prior-auth" ? "contents" : "hidden"} aria-hidden={activeView !== "prior-auth"}><PriorAuthorizationView /></div>
+          )}
+          {(visitedViews.has("sixty-day") || activeView === "sixty-day") && (
+            <div className={activeView === "sixty-day" ? "contents" : "hidden"} aria-hidden={activeView !== "sixty-day"}><SixtyDayView /></div>
+          )}
+          {(visitedViews.has("pcst") || activeView === "pcst") && (
+            <div className={activeView === "pcst" ? "contents" : "hidden"} aria-hidden={activeView !== "pcst"}>
             <div className="flex min-h-0 flex-1 flex-col">
               <ModuleIntro />
               <PcstModuleView localWorkspace={<ReferralIntakeIAView focus="pcst" />} />
             </div>
+            </div>
           )}
-          {activeView === "forwardhealth-eligibility" && (
+          {(visitedViews.has("forwardhealth-eligibility") || activeView === "forwardhealth-eligibility") && (
+            <div className={activeView === "forwardhealth-eligibility" ? "contents" : "hidden"} aria-hidden={activeView !== "forwardhealth-eligibility"}>
             <div className="flex min-h-0 flex-1 flex-col">
               <ForwardHealthEligibilityView mode="eligibility" />
             </div>
+            </div>
           )}
-          {activeView === "submitted-pas" && (
+          {(visitedViews.has("submitted-pas") || activeView === "submitted-pas") && (
+            <div className={activeView === "submitted-pas" ? "contents" : "hidden"} aria-hidden={activeView !== "submitted-pas"}>
             <div className="flex min-h-0 flex-1 flex-col">
               <ForwardHealthEligibilityView mode="submitted-pas" />
             </div>
+            </div>
           )}
-          {activeView === "chat" && (
+          {(visitedViews.has("chat") || activeView === "chat") && (
+            <div className={activeView === "chat" ? "contents" : "hidden"} aria-hidden={activeView !== "chat"}>
             <div className="flex min-h-0 flex-1 flex-col">
               <CommandStream actionHandlers={actionHandlers} />
             </div>
+            </div>
           )}
-          {activeView === "calendar" && <NurseCalendarView />}
-          {activeView === "ehr" && <ClientEHRView />}
-          {activeView === "pcw-crm" && <PcwCrmView />}
-          {activeView === "contacts" && <ContactsPageView />}
-          {activeView === "npi" && <NpiRegistryView />}
-          {activeView === "email" && (
+          {(visitedViews.has("calendar") || activeView === "calendar") && (
+            <div className={activeView === "calendar" ? "contents" : "hidden"} aria-hidden={activeView !== "calendar"}><NurseCalendarView /></div>
+          )}
+          {(visitedViews.has("ehr") || activeView === "ehr") && (
+            <div className={activeView === "ehr" ? "contents" : "hidden"} aria-hidden={activeView !== "ehr"}><ClientEHRView /></div>
+          )}
+          {(visitedViews.has("pcw-crm") || activeView === "pcw-crm") && (
+            <div className={activeView === "pcw-crm" ? "contents" : "hidden"} aria-hidden={activeView !== "pcw-crm"}><PcwCrmView /></div>
+          )}
+          {(visitedViews.has("contacts") || activeView === "contacts") && (
+            <div className={activeView === "contacts" ? "contents" : "hidden"} aria-hidden={activeView !== "contacts"}><ContactsPageView /></div>
+          )}
+          {(visitedViews.has("npi") || activeView === "npi") && (
+            <div className={activeView === "npi" ? "contents" : "hidden"} aria-hidden={activeView !== "npi"}><NpiRegistryView /></div>
+          )}
+          {(visitedViews.has("email") || activeView === "email") && (
+            <div className={activeView === "email" ? "contents" : "hidden"} aria-hidden={activeView !== "email"}>
             <div className="flex min-h-0 flex-1 flex-col">
               <EmailCenterView />
             </div>
+            </div>
           )}
-          {activeView === "fax" && (
+          {(visitedViews.has("fax") || activeView === "fax") && (
+            <div className={activeView === "fax" ? "contents" : "hidden"} aria-hidden={activeView !== "fax"}>
             <div className="flex min-h-0 flex-1 flex-col">
               <FaxCenterView />
             </div>
+            </div>
           )}
-          {activeView === "voip" && <VoipPhoneView />}
-          {activeView === "interoffice" && <InterofficeChatView />}
-          {activeView === "files" && (
+          {(visitedViews.has("voip") || activeView === "voip") && (
+            <div className={activeView === "voip" ? "contents" : "hidden"} aria-hidden={activeView !== "voip"}><VoipPhoneView /></div>
+          )}
+          {(visitedViews.has("interoffice") || activeView === "interoffice") && (
+            <div className={activeView === "interoffice" ? "contents" : "hidden"} aria-hidden={activeView !== "interoffice"}><InterofficeChatView /></div>
+          )}
+          {(visitedViews.has("files") || activeView === "files") && (
+            <div className={activeView === "files" ? "contents" : "hidden"} aria-hidden={activeView !== "files"}>
             <div className="flex min-h-0 flex-1 flex-col">
               <FileBrowserView />
             </div>
+            </div>
           )}
-          {activeView === "fh-forms" && (
+          {(visitedViews.has("fh-forms") || activeView === "fh-forms") && (
+            <div className={activeView === "fh-forms" ? "contents" : "hidden"} aria-hidden={activeView !== "fh-forms"}>
             <div className="flex min-h-0 flex-1 flex-col">
               <FormsModuleView catalogOnly />
             </div>
+            </div>
           )}
-          {activeView === "forms" && (
+          {(visitedViews.has("forms") || activeView === "forms") && (
+            <div className={activeView === "forms" ? "contents" : "hidden"} aria-hidden={activeView !== "forms"}>
             <div className="flex min-h-0 flex-1 flex-col">
               <FormsModuleView />
             </div>
+            </div>
           )}
-          {activeView === "release-of-information" && (
+          {(visitedViews.has("release-of-information") || activeView === "release-of-information") && (
+            <div className={activeView === "release-of-information" ? "contents" : "hidden"} aria-hidden={activeView !== "release-of-information"}>
             <div className="flex min-h-0 flex-1 flex-col">
               <FormsModuleView roiOnly />
             </div>
+            </div>
           )}
-          {activeView === "esign" && (
+          {(visitedViews.has("esign") || activeView === "esign") && (
+            <div className={activeView === "esign" ? "contents" : "hidden"} aria-hidden={activeView !== "esign"}>
             <ESignCenterView actionHandlers={actionHandlers} />
+            </div>
           )}
-          {activeView === "billing" && (
+          {(visitedViews.has("billing") || activeView === "billing") && (
+            <div className={activeView === "billing" ? "contents" : "hidden"} aria-hidden={activeView !== "billing"}>
             <BillingWorkspace actionHandlers={actionHandlers} />
+            </div>
           )}
-          {activeView === "scheduling" && <SchedulingPayrollView />}
-          {activeView === "incidents-grievances" && <IncidentsGrievancesView />}
-          {activeView === "care-maximizer" && <CareMaximizerView />}
-          {activeView === "audit" && (
+          {(visitedViews.has("scheduling") || activeView === "scheduling") && (
+            <div className={activeView === "scheduling" ? "contents" : "hidden"} aria-hidden={activeView !== "scheduling"}><SchedulingPayrollView /></div>
+          )}
+          {(visitedViews.has("incidents-grievances") || activeView === "incidents-grievances") && (
+            <div className={activeView === "incidents-grievances" ? "contents" : "hidden"} aria-hidden={activeView !== "incidents-grievances"}><IncidentsGrievancesView /></div>
+          )}
+          {(visitedViews.has("care-maximizer") || activeView === "care-maximizer") && (
+            <div className={activeView === "care-maximizer" ? "contents" : "hidden"} aria-hidden={activeView !== "care-maximizer"}><CareMaximizerView /></div>
+          )}
+          {(visitedViews.has("audit") || activeView === "audit") && (
+            <div className={activeView === "audit" ? "contents" : "hidden"} aria-hidden={activeView !== "audit"}>
             <AuditWorkspace actionHandlers={actionHandlers} />
+            </div>
           )}
-          {activeView === "compliance" && <ComplianceHubView />}
-          {activeView === "evv" && <SandataEvvView />}
-          {activeView === "portals" && <PortalsWorkspaceView />}
-          {activeView === "system-admin" && <SystemAdminView />}
-          {activeView === "clinical" && (
+          {(visitedViews.has("compliance") || activeView === "compliance") && (
+            <div className={activeView === "compliance" ? "contents" : "hidden"} aria-hidden={activeView !== "compliance"}><ComplianceHubView /></div>
+          )}
+          {(visitedViews.has("evv") || activeView === "evv") && (
+            <div className={activeView === "evv" ? "contents" : "hidden"} aria-hidden={activeView !== "evv"}><SandataEvvView /></div>
+          )}
+          {(visitedViews.has("portals") || activeView === "portals") && (
+            <div className={activeView === "portals" ? "contents" : "hidden"} aria-hidden={activeView !== "portals"}><PortalsWorkspaceView /></div>
+          )}
+          {(visitedViews.has("system-admin") || activeView === "system-admin") && (
+            <div className={activeView === "system-admin" ? "contents" : "hidden"} aria-hidden={activeView !== "system-admin"}><SystemAdminView /></div>
+          )}
+          {(visitedViews.has("clinical") || activeView === "clinical") && (
+            <div className={activeView === "clinical" ? "contents" : "hidden"} aria-hidden={activeView !== "clinical"}>
             <OpenUIWorkspaceView
-              view={activeView}
+              view="clinical"
               actionHandlers={actionHandlers}
             />
+            </div>
           )}
-          {activeView === "artifacts" && (
+          {(visitedViews.has("artifacts") || activeView === "artifacts") && (
+            <div className={activeView === "artifacts" ? "contents" : "hidden"} aria-hidden={activeView !== "artifacts"}>
             <ArtifactsView actionHandlers={actionHandlers} />
+            </div>
           )}
-          {activeView === "playground" && (
+          {(visitedViews.has("playground") || activeView === "playground") && (
+            <div className={activeView === "playground" ? "contents" : "hidden"} aria-hidden={activeView !== "playground"}>
             <OpenUIPlayground actionHandlers={actionHandlers} />
+            </div>
           )}
         </main>
 
