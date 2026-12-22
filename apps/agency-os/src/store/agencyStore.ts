@@ -25,6 +25,7 @@ export type AgencyView =
   | "pa-copilot"
   | "sixty-day"
   | "pcst"
+  | "forwardhealth-eligibility"
   | "chat"
   | "calendar"
   | "ehr"

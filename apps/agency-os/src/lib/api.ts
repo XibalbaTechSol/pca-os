@@ -588,6 +588,14 @@ export const api = {
       eligibility_status: string;
       x12_270_preview: string;
       summary: Record<string, unknown>;
+      transmission?: {
+        mode: string;
+        simulated: boolean;
+        steps: Array<{ label: string; detail: string }>;
+        request: Record<string, unknown>;
+        response: Record<string, unknown>;
+        segments: Array<{ segment: string; label: string }>;
+      };
       verified_at: string;
     }>(`/api/forms/forwardhealth/verify-eligibility/${encodeURIComponent(clientId)}`, {
       method: "POST",

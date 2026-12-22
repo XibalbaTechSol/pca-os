@@ -59,6 +59,7 @@ import ESignCenterView from "@/components/esign/ESignCenterView";
 import SandataEvvView from "@/components/evv/SandataEvvView";
 import FileBrowserView from "@/components/files/FileBrowserView";
 import FormsModuleView from "@/components/forms/FormsModuleView";
+import ForwardHealthEligibilityView from "@/components/eligibility/ForwardHealthEligibilityView";
 import ReferralIntakeIAView from "@/components/intake/ReferralIntakeIAView";
 import GenerativeCanvas from "@/components/generative/GenerativeCanvas";
 import GenerativeUIStudioView from "@/components/generative/GenerativeUIStudioView";
@@ -96,6 +97,7 @@ const NAV_SECTIONS: Array<{
       { id: "pa-copilot", label: "PA Copilot", icon: Sparkles },
       { id: "sixty-day", label: "60-Day Recerts & Supervisory", icon: CalendarClock },
       { id: "pcst", label: "PCST (F-11133)", icon: FileSignature },
+      { id: "forwardhealth-eligibility", label: "ForwardHealth Eligibility & PAs", icon: ShieldCheck },
       { id: "care-maximizer", label: "Care Maximizer & 271", icon: Calculator },
       { id: "ehr", label: "Client Roster", icon: HeartPulse },
       { id: "clinical", label: "Care Plans & e-MAR", icon: Stethoscope },
@@ -158,6 +160,7 @@ const RACHEL_CONTEXT: Partial<Record<AgencyView, { label: string; suggestions: s
   "sixty-day": { label: "60-Day Recerts & Supervisory", suggestions: ["Who is due for a 60-day visit?", "Overdue supervisory visits", "Recert checklist"] },
   pcst: { label: "PCST (F-11133)", suggestions: ["PCST documentation tips", "ADL scoring help", "T1019 units calculation"] },
   "pa-copilot": { label: "PA Copilot", suggestions: ["Draft a PA justification", "Units calculation help", "PA denial appeal"] },
+  "forwardhealth-eligibility": { label: "ForwardHealth Eligibility & Submitted PAs", suggestions: ["Who needs 271 verification?", "Submitted PA status", "T1019 coverage check"] },
   forms: { label: "ForwardHealth Forms & PA", suggestions: ["Which form do I need?", "Open F-82009 HIPAA ROI", "Form deadlines"] },
   esign: { label: "e-Signature & PDFs", suggestions: ["Pending signatures", "Send a document for signing", "Signature compliance"] },
   email: { label: "Agency Email", suggestions: ["Draft a HIPAA email to an MCO", "Summarize my inbox", "Follow-ups due"] },
@@ -501,7 +504,7 @@ export default function App() {
         {/* Main Clinical Workspace Area */}
         <main
           className={
-            (activeView === "chat" || activeView === "email" || activeView === "fax" || activeView === "files" || activeView === "forms" || activeView === "calendar" || activeView === "billing")
+            (activeView === "chat" || activeView === "email" || activeView === "fax" || activeView === "files" || activeView === "forms" || activeView === "calendar" || activeView === "billing" || activeView === "forwardhealth-eligibility")
               ? "relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-[#0b0e12]"
               : "relative min-w-0 flex-1 overflow-y-auto bg-[#0b1117] pb-24"
           }
@@ -540,6 +543,11 @@ export default function App() {
           {activeView === "prior-auth" && <PriorAuthorizationView />}
           {activeView === "sixty-day" && <SixtyDayView />}
           {activeView === "pcst" && (<><ModuleIntro /><ReferralIntakeIAView focus="pcst" /></>)}
+          {activeView === "forwardhealth-eligibility" && (
+            <div className="flex min-h-0 flex-1 flex-col">
+              <ForwardHealthEligibilityView />
+            </div>
+          )}
           {activeView === "chat" && (
             <div className="flex min-h-0 flex-1 flex-col">
               <CommandStream actionHandlers={actionHandlers} />
