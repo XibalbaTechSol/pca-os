@@ -546,6 +546,16 @@ def commit_intent(
         },
     )
 
+    # Mirror the commitment envelope into Super-Cortex so the Integrity Console
+    # sees BCC decisions beside Shield telemetry. Best-effort and PHI-free:
+    # cortex_telemetry exports metadata only and never raises.
+    try:
+        from clinical_core.integrations.cortex_telemetry import emit_bcc_commitment
+
+        emit_bcc_commitment(outcome)
+    except Exception:
+        pass
+
     return outcome
 
 
