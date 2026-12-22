@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import datetime
 import json
+import re
 import sqlite3
 from typing import Any, Dict, List, Optional
 
@@ -834,6 +835,27 @@ def _wants_generative_ui(low: str) -> bool:
     Plain conversation and topic mentions stay text."""
     return any(k in low for k in _UI_INTENT)
 
+
+# Conversational turns carry no topic keyword, so they are matched on the whole
+# normalized message. Exact matching keeps "great, now show the dashboard"
+# routed by its topic instead of being treated as a bare acknowledgement.
+_CONVERSATIONAL_GREETING = {
+    "hi", "hello", "hey", "howdy", "good morning", "good afternoon", "good evening",
+}
+_CONVERSATIONAL_ACK = {
+    "great", "ok", "okay", "k", "thanks", "thank you", "got it", "nice", "perfect",
+    "sounds good", "cool", "good", "awesome", "yes", "yep", "yeah", "that works",
+}
+_CONVERSATIONAL_MORE = {
+    "tell me more", "more", "details", "expand", "go on", "continue", "elaborate",
+    "what else", "and", "why", "how so", "more detail", "more details",
+}
+
+
+def _normalize_chat(message: str) -> str:
+    """Lowercase, strip punctuation and collapse whitespace for exact matching."""
+    return " ".join(re.sub(r"[^a-z0-9 ]+", " ", (message or "").lower()).split())
+
 def _chat_reply(text: str, dsl: str, ui: bool) -> str:
     return f"{text}\n\n:::openui\n{dsl}\n:::" if ui else text
 
@@ -845,6 +867,50 @@ def synthesize_chat_reply(
     """Synthesize a real, DB-grounded OpenUI chat reply for Nurse Rachel AI."""
     low = message.lower()
     ui = _wants_generative_ui(low)
+    normalized = _normalize_chat(message)
+
+    # Conversational turns first: without this, "ok"/"great"/"tell me more" match
+    # no topic keyword and every one of them returns the same canned menu.
+    if normalized in _CONVERSATIONAL_GREETING:
+        k = build_dashboard_snapshot(db)["kpis"]
+        return {
+            "reply": (
+                f"Hello - I'm Nurse Rachel, your agency copilot. Live right now: "
+                f"{k['new_clients_count']} active clients, {k['referrals_open_count']} open referrals, "
+                f"{k['evv_compliance_pct']}% EVV compliance, ${k['claims_total_billed']:,.2f} billed. "
+                "Ask me about a client, prior authorizations, EVV, claims, compliance or forms."
+            ),
+            "view": "chat",
+        }
+
+    if normalized in _CONVERSATIONAL_ACK:
+        k = build_dashboard_snapshot(db)["kpis"]
+        pending = []
+        if k["prior_auths_pending"]:
+            pending.append(f"{k['prior_auths_pending']} pending prior authorization(s)")
+        if k["sixty_day_due_soon"]:
+            pending.append(f"{k['sixty_day_due_soon']} 60-day RN recert(s) due soon")
+        if k["evv_compliance_pct"] < 100:
+            pending.append(f"EVV compliance at {k['evv_compliance_pct']}%")
+        if k["open_deficiencies"]:
+            pending.append(f"{k['open_deficiencies']} open DQA deficiency(ies)")
+        board = "; ".join(pending) or "nothing overdue"
+        return {
+            "reply": f"Good. Still on the board: {board}. Want me to open any of those?",
+            "view": "chat",
+        }
+
+    if normalized in _CONVERSATIONAL_MORE:
+        ws = synthesize_workspace(db, "executive")
+        return {
+            "reply": _chat_reply(
+                f"Here is the full briefing with the detail behind each number: {ws['summary']}\n\n"
+                "Tell me which area to drill into - clinical, EVV, billing or compliance - and I'll open it.",
+                ws["dsl"],
+                True,
+            ),
+            "view": "executive",
+        }
 
     if any(k in low for k in ("pdf", "e-sign", "esign", "sign ", "signature", "f-82009", "cms-485", "autofill", "fill form")):
         cur = db.cursor()
@@ -959,11 +1025,13 @@ def synthesize_chat_reply(
         }
 
     if not ui:
+        k = build_dashboard_snapshot(db)["kpis"]
         return {
             "reply": (
-                "I can help with clients, prior auths, EVV, claims, compliance, forms, "
-                "fax, email, and scheduling. Ask me a question, or say \u201cshow the dashboard\u201d "
-                "if you want the live numbers as cards."
+                f"I can help with clients, prior auths, EVV, claims, compliance, forms, "
+                f"fax, email, and scheduling. Right now: {k['new_clients_count']} active clients, "
+                f"{k['referrals_open_count']} open referrals, {k['evv_compliance_pct']}% EVV compliance. "
+                "Ask about one of them, or say \u201cshow the dashboard\u201d for the live numbers as cards."
             ),
             "view": "chat",
         }
