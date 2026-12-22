@@ -76,6 +76,10 @@ services:
         value: mdb_store_agent_nurse_rachel_local
       - key: LLM_API_KEY
         sync: false
+      - key: LLM_BASE_URL
+        value: https://api.tokenlab.amd.com/v1
+      - key: LLM_MODEL
+        value: DeepSeek-V4.1-Flash
       - key: VOYAGE_API_KEY
         sync: false
 
@@ -112,6 +116,10 @@ services:
         sync: false
       - key: LLM_API_KEY
         sync: false
+      - key: LLM_BASE_URL
+        value: https://api.tokenlab.amd.com/v1
+      - key: LLM_MODEL
+        value: DeepSeek-V4.1-Flash
       - key: MEMORY_CONFIG_YAML
         value: |
           background_extraction:
@@ -168,6 +176,10 @@ services:
         value: "1"
       - key: LLM_API_KEY
         sync: false
+      - key: LLM_BASE_URL
+        value: https://api.tokenlab.amd.com/v1
+      - key: LLM_MODEL
+        value: DeepSeek-V4.1-Flash
       - key: VOYAGE_API_KEY
         sync: false
       - key: SHIELD_BACKEND_URL
@@ -220,6 +232,10 @@ services:
         value: "1"
       - key: LLM_API_KEY
         sync: false
+      - key: LLM_BASE_URL
+        value: https://api.tokenlab.amd.com/v1
+      - key: LLM_MODEL
+        value: DeepSeek-V4.1-Flash
       - key: VOYAGE_API_KEY
         sync: false
       - key: SHIELD_BACKEND_URL
