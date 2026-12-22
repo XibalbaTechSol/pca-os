@@ -43,6 +43,7 @@ export default function VoipPhoneView() {
   const [tab, setTab] = useState<"calls" | "messages" | "voicemail" | "video">("calls");
   const [calls, setCalls] = useState<Array<Record<string, any>>>([]);
   const [messages, setMessages] = useState<Array<Record<string, any>>>([]);
+  const [videoSessions, setVideoSessions] = useState<Array<Record<string, any>>>([]);
   const [loading, setLoading] = useState(false);
 
   // Dialpad state (Google Voice style)
@@ -72,12 +73,14 @@ export default function VoipPhoneView() {
   const loadLogs = async () => {
     setLoading(true);
     try {
-      const [vRes, sRes] = await Promise.all([
+      const [vRes, sRes, vidRes] = await Promise.all([
         api.getCommsLogs("voice"),
         api.getCommsLogs("sms"),
+        api.getCommsLogs("video"),
       ]);
       setCalls(vRes.communications ?? []);
       setMessages(sRes.communications ?? []);
+      setVideoSessions(vidRes.communications ?? []);
     } finally {
       setLoading(false);
     }
@@ -197,11 +200,15 @@ export default function VoipPhoneView() {
     { id: "calls" as const, label: `Calls (${calls.length})`, icon: Phone },
     { id: "messages" as const, label: `Messages (${messages.length})`, icon: MessageSquare },
     { id: "voicemail" as const, label: "Voicemail", icon: Voicemail },
-    { id: "video" as const, label: "Telehealth", icon: Video },
+    { id: "video" as const, label: `Telehealth (${videoSessions.length})`, icon: Video },
   ];
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-[#0b0e12] text-[#e1e2e8]">
+      {/* Demo data notice */}
+      <div className="shrink-0 border-b border-amber-400/30 bg-amber-400/10 px-4 py-1.5 text-[11px] text-amber-200 lg:px-6">
+        [DEMO] Mock calls, messages, voicemail, and telehealth sessions are seeded for UI evaluation — not placed, sent, or recorded. VoIP/video provider delivery is unverified unless configured.
+      </div>
       {/* SIP/TLS trunk telemetry bar & sharp tabs */}
       <section className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#3e4850] bg-[#1d2024] px-4 py-2.5 lg:px-6">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-1 font-mono text-xs tabular-nums">
@@ -617,6 +624,27 @@ export default function VoipPhoneView() {
                   <p className="text-[#bec8d2]">{videoRoom.session_type}</p>
                   <p className="break-all font-mono text-[#7bd0ff]">{videoRoom.session_url}</p>
                 </div>
+              )}
+              <div className="pt-2 font-semibold uppercase tracking-wider text-[#bec8d2]">
+                Sessions ({videoSessions.length})
+              </div>
+              {videoSessions.length === 0 ? (
+                <p className="text-[#88929b]">No telehealth sessions logged yet.</p>
+              ) : (
+                videoSessions.map((v) => (
+                  <div key={String(v.id)} className="space-y-1 border border-[#3e4850] bg-[#191c20] p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-medium text-[#e1e2e8]">{String(v.subject ?? "Telehealth session")}</span>
+                      <span className="border border-amber-400/40 bg-amber-400/10 px-1.5 py-0.5 font-mono text-[10px] text-amber-200">
+                        {String(v.status ?? "DEMO").toUpperCase()}
+                      </span>
+                    </div>
+                    <p className="text-[#bec8d2]">{String(v.body ?? "")}</p>
+                    <p className="font-mono text-[11px] text-[#88929b]">
+                      {String(v.created_at ?? "").slice(0, 19)} · {String(v.sender ?? "")} → {String(v.recipient ?? "")}
+                    </p>
+                  </div>
+                ))
               )}
             </div>
           )}

@@ -229,7 +229,7 @@ export default function InterofficeChatView() {
             </h1>
           </div>
           <p className="mt-0.5 text-[11px] text-[#88929b]">
-            HIPAA internal channels &amp; staff DMs
+            HIPAA internal channels &amp; staff DMs · [DEMO] mock team messages seeded for UI evaluation
           </p>
           <div className="mt-2.5">
             <label className="font-mono text-[10px] uppercase tracking-wider text-[#88929b]">
