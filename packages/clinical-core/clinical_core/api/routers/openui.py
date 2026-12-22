@@ -407,11 +407,10 @@ def openui_chat(payload: OpenUIChatRequest, db: sqlite3.Connection = Depends(get
             detail=f"Blocked by Integrity Protocol BCC policy: {bcc.get('reason') or 'UNAUTHORIZED'}",
         )
 
-    # Real inference is the default whenever a provider is configured;
-    # the checkbox can still force the harness path (honest NOT_CONFIGURED
-    # then falls through to the synthesizer below).
     # Real inference whenever ANY backend is available: an OpenAI-compatible
-    # provider OR a live Nurse Rachel Agent Engine.
+    # provider OR a live Nurse Rachel Agent Engine. The checkbox can still
+    # force the harness path.
+    inference = harness.inference_status()
     if harness.inference_available(payload.use_harness):
         snap = build_dashboard_snapshot(db)
         ctx = (
@@ -436,6 +435,16 @@ def openui_chat(payload: OpenUIChatRequest, db: sqlite3.Connection = Depends(get
                 "inference": harness.inference_status(),
                 "integrity": bcc,
             }
+        logger.warning(
+            "Nurse Rachel harness did not answer (%s: %s); using the live-DB synthesizer",
+            harness_res.get("status"),
+            harness_res.get("detail") or harness_res.get("backend"),
+        )
+    else:
+        logger.warning(
+            "Nurse Rachel inference is not configured (%s); using the live-DB synthesizer",
+            inference.get("detail"),
+        )
 
     synth = synthesize_chat_reply(db, payload.message, payload.client_id)
     return {
