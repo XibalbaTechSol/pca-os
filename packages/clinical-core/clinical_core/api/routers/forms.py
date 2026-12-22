@@ -655,6 +655,21 @@ def get_forwardhealth_eligibility_and_pa_dashboard(db: sqlite3.Connection = Depe
         if f.get("client_id"):
             forms_by_client.setdefault(f["client_id"], []).append(f)
 
+    vault_docs = _read_table("vault_documents", "created_at", -1)
+    elig_pdf_by_client: Dict[str, Dict[str, Any]] = {}
+    for doc in vault_docs:
+        hay = f"{doc.get('doc_type') or ''} {doc.get('source') or ''} {doc.get('name') or ''}".lower()
+        if doc.get("client_id") and "eligib" in hay and doc["client_id"] not in elig_pdf_by_client:
+            try:
+                meta = json.loads(doc.get("metadata_json") or "{}")
+            except Exception:
+                meta = {}
+            elig_pdf_by_client[doc["client_id"]] = {
+                "document_id": doc["id"], "title": doc.get("name"),
+                "folder_path": meta.get("folder_path"),
+                "pdf_url": f"/api/vault/documents/{doc['id']}/pdf",
+                "created_at": doc.get("created_at"),
+            }
     claim_md_configured = bool(os.environ.get("CLAIM_MD_ACCOUNT_KEY"))
     eligibility_rows = []
     submitted_pas = []
@@ -682,6 +697,7 @@ def get_forwardhealth_eligibility_and_pa_dashboard(db: sqlite3.Connection = Depe
                 "f2f_status": c.get("f2f_status") or "Pending",
                 "assigned_rn": c.get("assigned_rn") or "",
                 "last_checked": (ref or {}).get("updated_at") or c.get("updated_at"),
+                "saved_eligibility_pdf": elig_pdf_by_client.get(cid),
             }
         )
 
@@ -725,8 +741,117 @@ def get_forwardhealth_eligibility_and_pa_dashboard(db: sqlite3.Connection = Depe
     }
 
 
+
+class EligibilityPdfSavePayload(BaseModel):
+    eligibility_status: str
+    transport_mode: str = "X12_270_SANDBOX_FALLBACK"
+    verified_at: Optional[str] = None
+    summary: Dict[str, Any] = Field(default_factory=dict)
+    segments: List[Dict[str, Any]] = Field(default_factory=list)
+
+
+def _eligibility_pdf_bytes(client: Dict[str, Any], *, eligibility_status: str,
+                           transport_mode: str, verified_at: str,
+                           summary: Dict[str, Any], segments: List[Dict[str, Any]]) -> bytes:
+    """Render the 270/271 verification as a chart-ready PDF.
+
+    Sandbox results are labeled on the document itself so a saved PDF can
+    never pass as a live ForwardHealth verification.
+    """
+    import io
+    import textwrap
+    from reportlab.lib.pagesizes import letter
+    from reportlab.lib.units import inch
+    from reportlab.pdfgen import canvas
+
+    simulated = transport_mode != "LIVE_CLAIM_MD"
+    buf = io.BytesIO()
+    c = canvas.Canvas(buf, pagesize=letter)
+    width, height = letter
+    y = height - 0.75 * inch
+
+    def line(text: str, size: int = 10, bold: bool = False, gap: int = 15) -> None:
+        nonlocal y
+        if y < 0.75 * inch:
+            c.showPage(); y = height - 0.75 * inch
+        c.setFont("Helvetica-Bold" if bold else "Helvetica", size)
+        for part in textwrap.wrap(str(text), width=100) or [""]:
+            c.drawString(0.75 * inch, y, part); y -= gap
+
+    line("ForwardHealth Eligibility Verification (X12 270/271)", 15, True, 20)
+    if simulated:
+        line("SANDBOX SIMULATED 271 — NOT VERIFIED LIVE. Nothing was transmitted to "
+             "Claim.MD or ForwardHealth (CLAIM_MD_ACCOUNT_KEY unset). Do not rely on "
+             "this document as proof of coverage.", 10, True, 14)
+    else:
+        line("Live 271 received via Claim.MD.", 10, True, 14)
+    y -= 6
+    for label, value in [
+        ("Client", client.get("name")), ("ForwardHealth MID", client.get("medicaid_id")),
+        ("Date of birth", client.get("dob")), ("Payer", client.get("payer_name") or "ForwardHealth Title XIX"),
+        ("Program", client.get("program") or "T19 Personal Care (PCA)"),
+        ("Eligibility status", eligibility_status), ("Transport mode", transport_mode),
+        ("Verified at (UTC)", verified_at),
+    ]:
+        line(f"{label}: {value or '—'}")
+    y -= 6
+    line("271 summary", 12, True, 17)
+    if summary:
+        for key, value in summary.items():
+            line(f"{key}: {json.dumps(value, default=str) if not isinstance(value, str) else value}", 9, False, 13)
+    else:
+        line("No summary returned.", 9)
+    if segments:
+        y -= 6
+        line("X12 270 inquiry segments", 12, True, 17)
+        for seg in segments:
+            line(f"{seg.get('label', '')}: {seg.get('segment', '')}~", 7.5, False, 10)
+    y -= 6
+    line("Coverage confirmation does not by itself authorize hours; prior authorization "
+         "governs authorized units.", 9, False, 13)
+    c.showPage(); c.save()
+    return buf.getvalue()
+
+
+def _save_eligibility_pdf(db: sqlite3.Connection, client: Dict[str, Any], *,
+                          eligibility_status: str, transport_mode: str,
+                          verified_at: str, summary: Dict[str, Any],
+                          segments: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """Auto-file the verification PDF in Drive + the client chart (vault)."""
+    pdf = _eligibility_pdf_bytes(
+        client, eligibility_status=eligibility_status, transport_mode=transport_mode,
+        verified_at=verified_at, summary=summary, segments=segments)
+    date_part = str(verified_at)[:10]
+    title = f"ForwardHealth Eligibility 270-271 — {client.get('name')} — {date_part}.pdf"
+    filed = drive_core.auto_file(
+        db, title=title, category="Eligibility & Prior Auth",
+        source="ForwardHealth 270/271 Eligibility",
+        source_ref=f"eligibility:{client.get('id')}:{verified_at}",
+        entity_type="client", entity_id=str(client.get("id")),
+        entity_name=client.get("name"), pdf_bytes=pdf,
+        metadata={"eligibility_status": eligibility_status,
+                  "transport_mode": transport_mode, "verified_at": verified_at,
+                  "simulated": transport_mode != "LIVE_CLAIM_MD",
+                  "chart_document": True})
+    return {**filed, "title": title,
+            "pdf_url": f"/api/vault/documents/{filed['document_id']}/pdf"}
+
+
+@router.post("/forwardhealth/eligibility-pdf/{client_id}")
+def save_forwardhealth_eligibility_pdf(client_id: str, payload: EligibilityPdfSavePayload,
+                                       db: sqlite3.Connection = Depends(get_db)):
+    """Save a completed 270/271 verification as a PDF to Drive + client chart."""
+    client = _load_client_ehr_context(db, client_id)["client"]
+    verified_at = payload.verified_at or datetime.datetime.now(datetime.timezone.utc).isoformat()
+    saved = _save_eligibility_pdf(
+        db, client, eligibility_status=payload.eligibility_status,
+        transport_mode=payload.transport_mode, verified_at=verified_at,
+        summary=payload.summary, segments=payload.segments)
+    return {"status": "SAVED", "client_id": client_id, "saved_pdf": saved}
+
 @router.post("/forwardhealth/verify-eligibility/{client_id}")
-def verify_forwardhealth_eligibility(client_id: str, db: sqlite3.Connection = Depends(get_db)):
+def verify_forwardhealth_eligibility(client_id: str, save_pdf: bool = False,
+                                     db: sqlite3.Connection = Depends(get_db)):
     """Execute X12 270/271 ForwardHealth eligibility check via Claim.MD (with X12 5010 fallback when key unset)."""
     from clinical_core.integrations import claim_md_client
     from clinical_core.integrations.forwardhealth_edi import EDI270EligibilityInquiry, EDI271EligibilityResponse
@@ -806,8 +931,14 @@ def verify_forwardhealth_eligibility(client_id: str, db: sqlite3.Connection = De
                      "simulated": simulated, "summary": summary, "verified_at": now},
         "segments": segments,
     }
+    saved_pdf = None
+    if save_pdf:
+        saved_pdf = _save_eligibility_pdf(
+            db, c, eligibility_status=elig_label, transport_mode=transport_mode,
+            verified_at=now, summary=summary, segments=segments)
     return {
         "status": "VERIFIED",
+        "saved_pdf": saved_pdf,
         "client_id": client_id,
         "client_name": c["name"],
         "medicaid_id": c.get("medicaid_id"),
