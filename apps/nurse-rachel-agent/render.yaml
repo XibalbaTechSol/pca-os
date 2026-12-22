@@ -1,0 +1,254 @@
+# Render Blueprint for the Nurse Rachel Agent Engine stack.
+#
+# Mirrors the local `agentengine dev up` topology with MongoDB Atlas as the
+# database:
+#
+#   nurse-rachel-ui   (web, public)   playground UI -> OE
+#   nurse-rachel-oe   (private)       orchestration engine (LLM routing, memory gateway)
+#   nurse-rachel-mem  (private)       memory server (Voyage embeddings, extraction)
+#   nurse-rachel-aer  (private)       agent execution runtime (LangGraph)
+#   nurse-rachel-tool (private)       tool execution runtime
+#
+# Secrets marked `sync: false` are set in the Render dashboard, never here.
+# This is a separate Blueprint from the repo-root render.yaml (the PCA-OS web
+# app): create it in Render with this file as the Blueprint path.
+# dockerContext for the agent services is the repository root.
+
+services:
+  # ---------------------------------------------------------------- playground
+  - type: web
+    name: nurse-rachel-ui
+    runtime: image
+    image:
+      url: ghcr.io/mongodb/agent-engine-client-libraries/playground-ui:0.1.130
+    plan: starter
+    region: oregon
+    envVars:
+      - key: PORT
+        value: "3000"
+      - key: OE_PROXY_TARGET
+        value: http://nurse-rachel-oe:8000
+      - key: AER_URL
+        value: http://nurse-rachel-aer:8001
+      - key: TOOL_URL
+        value: http://nurse-rachel-tool:8002
+      - key: ORG_ID
+        value: "000000000000000000000001"
+      - key: APP_ID
+        value: 96a6967fa2a2fc1743213b80
+      - key: PROJECT_ID
+        value: 3e1ee6a65762cc3974009b71
+      - key: AGENTIC_MEMORY_ENABLED
+        value: "true"
+
+  # ------------------------------------------------------- orchestration engine
+  - type: pserv
+    name: nurse-rachel-oe
+    runtime: image
+    image:
+      url: ghcr.io/mongodb/agent-engine-client-libraries/orchestration-engine:0.11.19
+    plan: starter
+    region: oregon
+    envVars:
+      - key: AER_URL
+        value: http://nurse-rachel-aer:8001
+      - key: TOOL_URL
+        value: http://nurse-rachel-tool:8002
+      - key: OE_URL
+        value: http://nurse-rachel-oe:8000
+      - key: OE_HTTP_PORT
+        value: "8000"
+      - key: OE_GRPC_PORT
+        value: "50051"
+      - key: OE_ALLOW_PLAINTEXT_RUNNER_TRANSPORT
+        value: "true"
+      - key: MEMORY_SERVER_URL
+        value: http://nurse-rachel-mem:8081
+      - key: ORG_ID
+        value: "000000000000000000000001"
+      - key: PROJECT_ID
+        value: 3e1ee6a65762cc3974009b71
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DATABASE
+        value: agent_nurse_rachel_local
+      - key: MDB_AGENTIC_STORE_DB
+        value: mdb_store_agent_nurse_rachel_local
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_BASE_URL
+        value: https://api.tokenlab.amd.com/v1
+      - key: LLM_MODEL
+        value: DeepSeek-V4.1-Flash
+      - key: VOYAGE_API_KEY
+        sync: false
+
+  # ------------------------------------------------------------- memory server
+  - type: pserv
+    name: nurse-rachel-mem
+    runtime: image
+    image:
+      url: ghcr.io/mongodb/agent-engine-client-libraries/memory-server:0.11.19
+    plan: starter
+    region: oregon
+    dockerCommand: >-
+      sh -c 'mkdir -p /etc/agentic/memory-config &&
+      printf "%s" "$MEMORY_CONFIG_YAML" > /etc/agentic/memory-config/memory-config.yaml &&
+      if [ -f main.py ]; then exec python3 main.py; else exec python3 main.pyc; fi'
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGOMEM_DB_NAME
+        value: mdb_memory_nurse_rachel
+      - key: MONGOMEM_CONFIG_FILE
+        value: /etc/agentic/memory-config/memory-config.yaml
+      - key: ORG_ID
+        value: "000000000000000000000001"
+      - key: APP_ID
+        value: 96a6967fa2a2fc1743213b80
+      - key: PROJECT_ID
+        value: 3e1ee6a65762cc3974009b71
+      - key: APP_HOST
+        value: 0.0.0.0
+      - key: AGENTIC_DEV_MODES
+        value: memory-server
+      - key: VOYAGE_API_KEY
+        sync: false
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_BASE_URL
+        value: https://api.tokenlab.amd.com/v1
+      - key: LLM_MODEL
+        value: DeepSeek-V4.1-Flash
+      - key: MEMORY_CONFIG_YAML
+        value: |
+          background_extraction:
+              snapshot:
+                  max_messages: 20
+                  stale_minutes: 1
+          extraction:
+              enabled:
+                  - semantic
+                  - episodic
+                  - taxonomic
+                  - procedural
+          extraction_llm:
+              api_key_secret: LLM_API_KEY
+              auth_header: authorization
+              base_url: https://api.tokenlab.amd.com/v1
+              model: DeepSeek-V4.1-Flash
+              provider: openai
+          log_level: info
+          short_term:
+              embed_on_write: false
+          voyage:
+              dimension: 1024
+              model: voyage-4-large
+
+  # ------------------------------------------------- agent execution runtime
+  - type: pserv
+    name: nurse-rachel-aer
+    runtime: docker
+    dockerfilePath: ./apps/nurse-rachel-agent/Dockerfile.render
+    dockerContext: .
+    plan: starter
+    region: oregon
+    envVars:
+      - key: RUNNER_MODE
+        value: aer
+      - key: PYDANTIC_DISABLE_PLUGINS
+        value: "1"
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DATABASE
+        value: agent_nurse_rachel_local
+      - key: MDB_AGENTIC_STORE_DB
+        value: mdb_store_agent_nurse_rachel_local
+      - key: OE_URL
+        value: http://nurse-rachel-oe:8000
+      - key: ORG_ID
+        value: "000000000000000000000001"
+      - key: APP_ID
+        value: 96a6967fa2a2fc1743213b80
+      - key: PROJECT_ID
+        value: 3e1ee6a65762cc3974009b71
+      - key: AGENTIC_WORKLOAD_ALLOW_PLAINTEXT_SERVING
+        value: "1"
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_BASE_URL
+        value: https://api.tokenlab.amd.com/v1
+      - key: LLM_MODEL
+        value: DeepSeek-V4.1-Flash
+      - key: VOYAGE_API_KEY
+        sync: false
+      - key: SHIELD_BACKEND_URL
+        value: https://xibalba-shield.onrender.com
+      - key: SHIELD_ADMIN_TOKEN
+        sync: false
+      # Super-Cortex telemetry. The runner SDK already exports OTLP traces when
+      # OTEL_EXPORTER_OTLP_ENDPOINT is set; BCC/Shield metadata logs go through
+      # clinical_core.integrations.cortex_telemetry. Headers/token are tenant
+      # API keys (sc_live_...) set in the dashboard, never here.
+      - key: OTEL_EXPORTER_OTLP_ENDPOINT
+        value: https://cortex-managed-pilot.onrender.com
+      - key: OTEL_EXPORTER_OTLP_HEADERS
+        sync: false
+      - key: XIBALBA_CORTEX_URL
+        value: https://cortex-managed-pilot.onrender.com
+      - key: XIBALBA_CORTEX_TOKEN
+        sync: false
+      - key: XIBALBA_CORTEX_SCOPE
+        value: agent:nurse-rachel
+
+  # ------------------------------------------------------ tool execution runtime
+  - type: pserv
+    name: nurse-rachel-tool
+    runtime: docker
+    dockerfilePath: ./apps/nurse-rachel-agent/Dockerfile.render
+    dockerContext: .
+    plan: starter
+    region: oregon
+    envVars:
+      - key: RUNNER_MODE
+        value: tool
+      - key: PYDANTIC_DISABLE_PLUGINS
+        value: "1"
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DATABASE
+        value: agent_nurse_rachel_local
+      - key: MDB_AGENTIC_STORE_DB
+        value: mdb_store_agent_nurse_rachel_local
+      - key: OE_URL
+        value: http://nurse-rachel-oe:8000
+      - key: ORG_ID
+        value: "000000000000000000000001"
+      - key: APP_ID
+        value: 96a6967fa2a2fc1743213b80
+      - key: PROJECT_ID
+        value: 3e1ee6a65762cc3974009b71
+      - key: AGENTIC_WORKLOAD_ALLOW_PLAINTEXT_SERVING
+        value: "1"
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_BASE_URL
+        value: https://api.tokenlab.amd.com/v1
+      - key: LLM_MODEL
+        value: DeepSeek-V4.1-Flash
+      - key: VOYAGE_API_KEY
+        sync: false
+      - key: SHIELD_BACKEND_URL
+        value: https://xibalba-shield.onrender.com
+      - key: SHIELD_ADMIN_TOKEN
+        sync: false
+      - key: OTEL_EXPORTER_OTLP_ENDPOINT
+        value: https://cortex-managed-pilot.onrender.com
+      - key: OTEL_EXPORTER_OTLP_HEADERS
+        sync: false
+      - key: XIBALBA_CORTEX_URL
+        value: https://cortex-managed-pilot.onrender.com
+      - key: XIBALBA_CORTEX_TOKEN
+        sync: false
+      - key: XIBALBA_CORTEX_SCOPE
+        value: agent:nurse-rachel

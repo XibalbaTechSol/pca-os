@@ -1,0 +1,44 @@
+# syntax=docker/dockerfile:1
+# Render deployment image for the Nurse Rachel Agent Engine workspace.
+# Mirrors the platform's runner-base layout: the SDK runtime comes from the
+# runner-base image, the agent workspace is installed with uv from uv.lock.
+#
+# Build context: the pca-os repository root.
+#   docker build -f apps/nurse-rachel-agent/Dockerfile.render .
+ARG RUNNER_BASE_REPOSITORY=ghcr.io/mongodb/agent-engine-client-libraries/runner-base
+ARG RUNNER_BASE_TAG=0.1.130
+FROM ${RUNNER_BASE_REPOSITORY}:${RUNNER_BASE_TAG}
+
+ENV UV_EXCLUDE_NEWER="7 days"
+
+# Compatibility requirement for published runner-base images built before the
+# framework adapter declared the detector directly.
+RUN set -e; \
+    whl_files=$(ls /opt/agent-engine-runner-shared/dist/*.whl 2>/dev/null) || { \
+        echo "ERROR: no .whl files found in /opt/agent-engine-runner-shared/dist/" >&2; \
+        exit 1; \
+    }; \
+    uv pip install --system \
+        "opentelemetry-resourcedetector-gcp>=1.12.0a0,<2,!=1.13.0" \
+        "opentelemetry-api!=1.46.0" \
+        $whl_files
+
+WORKDIR /app
+
+# Workspace sources: the agent and the shared clinical-core package it depends on.
+COPY packages/clinical-core ./packages/clinical-core
+COPY apps/nurse-rachel-agent ./apps/nurse-rachel-agent
+
+WORKDIR /app/apps/nurse-rachel-agent
+
+# Install the agent environment. No lockfile is committed (the template
+# gitignores uv.lock and the platform resolves its own pinned versions), so
+# this resolves at image build time.
+RUN uv sync --no-dev
+
+# RUNNER_MODE (aer|tool) selects which runtime role this container serves.
+ENV RUNNER_MODE=aer
+ENV APP_HOST=0.0.0.0
+ENV LOG_DIR=/tmp/agentengine-logs
+
+CMD ["sh", "-c", "exec .venv/bin/python -m agent_nurse_rachel.main"]
