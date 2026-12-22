@@ -94,6 +94,10 @@ def get_claim(claim_id: str, db: sqlite3.Connection = Depends(get_db)):
     else:
         data = doc
     data["scrub_errors"] = json.loads(data["scrub_errors_json"]) if data.get("scrub_errors_json") else []
+    try:
+        data["demo_metadata"] = json.loads(data["demo_metadata_json"]) if data.get("demo_metadata_json") else None
+    except Exception:
+        data["demo_metadata"] = None
     return data
 
 
@@ -335,6 +339,9 @@ def submit_claim(claim_id: str, db: sqlite3.Connection = Depends(get_db)):
     if not claim:
         raise HTTPException(status_code=404, detail="Claim not found")
 
+    if str(claim["id"]).startswith("demo-") or str(claim["status"]).startswith("DEMO_"):
+        return {"status": "DEMO_NOT_TRANSMITTED", "claim_id": claim_id,
+                "detail": "Demo/mock claim — submission is simulated only and nothing was transmitted to Claim.MD or ForwardHealth."}
     result = claim_md_client.submit_x12_837(claim["edi_837p"])
 
     if result["status"] == "NOT_CONFIGURED":
@@ -390,6 +397,10 @@ def clearinghouse_status():
     configured = bool(os.environ.get("CLAIM_MD_ACCOUNT_KEY"))
     return {
         "provider": "Claim.MD",
+        "mock_mode": not configured,
+        "mock_detail": ("MOCK clearinghouse mode: demo claims show the full pipeline "
+                        "(submitted/ack/ERA/denial/appeal) without transmitting anything. "
+                        "Real submission stays disabled until CLAIM_MD_ACCOUNT_KEY is set."),
         "configured": configured,
         "status": "CONFIGURED" if configured else "NOT_CONFIGURED",
         "detail": (
@@ -503,3 +514,88 @@ def claim_cms1500_pdf(claim_id: str, db: sqlite3.Connection = Depends(get_db)):
         content=buf.getvalue(), media_type="application/pdf",
         headers={"Content-Disposition": f'inline; filename="{claim.get("claim_number", claim_id)}-cms1500-preview.pdf"'},
     )
+
+
+# ---------------------------------------------------------------------------
+# Coding lookup, denial codes, ERA/remittance (demo-aware)
+# ---------------------------------------------------------------------------
+
+CODING_CATALOG = [
+    {"code": "T1019", "system": "HCPCS", "description": "Personal care services, per 15 minutes",
+     "unit": "15 min", "wi_medicaid": "Primary WI Medicaid personal care code (Title XIX); EVV required.",
+     "typical_rate": 5.84},
+    {"code": "S5125", "system": "HCPCS", "description": "Attendant care services, per 15 minutes",
+     "unit": "15 min", "wi_medicaid": "Used by some MCO/Family Care programs; verify payer contract.",
+     "typical_rate": 5.84},
+    {"code": "T1004", "system": "HCPCS", "description": "Services of a qualified nursing aide, per 15 minutes",
+     "unit": "15 min", "wi_medicaid": "Nurse aide services; check ForwardHealth provider handbook.",
+     "typical_rate": None},
+    {"code": "G0156", "system": "HCPCS", "description": "Home health aide services, per 15 minutes",
+     "unit": "15 min", "wi_medicaid": "Home health benefit; distinct from personal care T1019.",
+     "typical_rate": None},
+    {"code": "T1020", "system": "HCPCS", "description": "Personal care services, per diem",
+     "unit": "per diem", "wi_medicaid": "Per-diem variant; WI personal care normally bills T1019 units.",
+     "typical_rate": None},
+    {"code": "S5130", "system": "HCPCS", "description": "Homemaker service, NOS, per 15 minutes",
+     "unit": "15 min", "wi_medicaid": "Homemaker tasks only; not a substitute for personal care.",
+     "typical_rate": None},
+]
+
+DENIAL_CODES = [
+    {"carc": "CO-16", "rarc": "N657", "meaning": "Claim lacks information needed for adjudication.",
+     "fix": "Attach missing documentation (orders/F2F/CMS-485), correct, resubmit."},
+    {"carc": "CO-29", "rarc": "N30", "meaning": "Time limit for filing has expired.",
+     "fix": "Appeal with proof of timely filing (999 ack, clearinghouse report)."},
+    {"carc": "CO-45", "rarc": None, "meaning": "Charge exceeds fee schedule/maximum allowable.",
+     "fix": "Contractual adjustment; verify contracted rate, no patient billing."},
+    {"carc": "CO-97", "rarc": "M15", "meaning": "Payment included in allowance for another service.",
+     "fix": "Check duplicate DOS/units; corrected claim (frequency 7) if distinct."},
+    {"carc": "CO-197", "rarc": "N54", "meaning": "Precertification/authorization absent.",
+     "fix": "Obtain retro auth if allowed or confirm PA covers DOS/units, then rebill."},
+    {"carc": "CO-18", "rarc": None, "meaning": "Exact duplicate claim/service.",
+     "fix": "Void the duplicate; rebill only with corrected units/DOS if needed."},
+    {"carc": "CO-109", "rarc": "N105", "meaning": "Claim not covered by this payer/contractor.",
+     "fix": "Verify eligibility (270/271) and bill the correct payer/MCO."},
+    {"carc": "PR-1", "rarc": None, "meaning": "Deductible amount (patient responsibility).",
+     "fix": "Post to patient ledger per payer contract; Medicaid cost-share rules apply."},
+]
+
+
+@router.get("/coding-lookup")
+def coding_lookup(q: str = ""):
+    """HCPCS coding lookup for personal-care billing (reference data)."""
+    ql = q.strip().lower()
+    codes = [c for c in CODING_CATALOG
+             if not ql or ql in c["code"].lower() or ql in c["description"].lower()]
+    return {"total": len(codes), "codes": codes,
+            "note": "Reference only — confirm current ForwardHealth/MCO fee schedule and handbook before billing."}
+
+
+@router.get("/denial-codes")
+def denial_codes():
+    """Common CARC/RARC denial codes with fix guidance."""
+    return {"total": len(DENIAL_CODES), "codes": DENIAL_CODES}
+
+
+@router.get("/era")
+def list_era_remittances(db: sqlite3.Connection = Depends(get_db)):
+    """835 ERA/remittance postings (demo rows are labeled DEMO_*)."""
+    cur = db.cursor()
+    cur.execute(
+        """CREATE TABLE IF NOT EXISTS era_remittances (
+            id TEXT PRIMARY KEY, claim_id TEXT NOT NULL, payer_name TEXT NOT NULL,
+            check_eft_number TEXT NOT NULL, billed_amount REAL NOT NULL,
+            paid_amount REAL NOT NULL, adjustment_amount REAL NOT NULL DEFAULT 0.0,
+            carc_code TEXT, rarc_code TEXT, status TEXT NOT NULL DEFAULT 'POSTED',
+            posted_at TEXT NOT NULL)"""
+    )
+    db.commit()
+    docs = repository.find_docs("era_remittances", {}, sort=[("posted_at", -1)])
+    if docs is not None:
+        rows = docs
+    else:
+        cur.execute("SELECT * FROM era_remittances ORDER BY posted_at DESC")
+        rows = [dict(r) for r in cur.fetchall()]
+    return {"total": len(rows), "remittances": rows,
+            "demo": any(str(r.get("id", "")).startswith("demo-") for r in rows),
+            "note": "DEMO_* rows are mock remittances — no payment was received."}

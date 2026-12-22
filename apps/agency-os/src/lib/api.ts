@@ -812,6 +812,12 @@ export const api = {
     request<{ total: number; claims: Array<Record<string, any>> }>("/api/billing/claims"),
   getClaim: (claimId: string) =>
     request<Record<string, any>>(`/api/billing/claims/${encodeURIComponent(claimId)}`),
+  billingEra: () =>
+    request<{ total: number; remittances: Array<Record<string, any>>; demo: boolean }>("/api/billing/era"),
+  codingLookup: (q = "") =>
+    request<{ total: number; codes: Array<Record<string, any>> }>(`/api/billing/coding-lookup?q=${encodeURIComponent(q)}`),
+  denialCodes: () =>
+    request<{ total: number; codes: Array<Record<string, any>> }>("/api/billing/denial-codes"),
   clearinghouseStatus: () =>
     request<{ provider: string; configured: boolean; status: string; detail: string }>(
       "/api/billing/clearinghouse-status",

@@ -43,11 +43,16 @@ export default function BillingWorkspace({ actionHandlers: _ }: { actionHandlers
   const [preview, setPreview] = useState<Claim | null>(null);
   const [rawEdi, setRawEdi] = useState<{ claimId: string; edi: string } | null>(null);
   const [busy, setBusy] = useState("");
+  const [era, setEra] = useState<any[]>([]);
+  const [codes, setCodes] = useState<any[]>([]);
+  const [codeQ, setCodeQ] = useState("");
 
   const refresh = async () => {
     setLoading(true);
     try {
-      const [list, statusRes] = await Promise.allSettled([api.listClaims(), api.clearinghouseStatus()]);
+      const [list, statusRes, eraRes, codeRes] = await Promise.allSettled([api.listClaims(), api.clearinghouseStatus(), api.billingEra(), api.codingLookup()]);
+      if (eraRes.status === "fulfilled") setEra(eraRes.value.remittances ?? []);
+      if (codeRes.status === "fulfilled") setCodes(codeRes.value.codes ?? []);
       if (list.status === "fulfilled") setClaims(list.value.claims ?? []);
       else setClaims(dashboard?.claims ?? []);
       if (statusRes.status === "fulfilled") setCh(statusRes.value);
@@ -79,7 +84,8 @@ export default function BillingWorkspace({ actionHandlers: _ }: { actionHandlers
     setBusy(label + c.id);
     try {
       const res = await fn();
-      if (res?.status === "NOT_CONFIGURED") pushToast("Clearinghouse not configured — nothing was transmitted.", "error");
+      if (res?.status === "DEMO_NOT_TRANSMITTED") pushToast("Mock submit only — demo claim, nothing was transmitted.", "success");
+      else if (res?.status === "NOT_CONFIGURED") pushToast("Clearinghouse not configured — nothing was transmitted.", "error");
       else pushToast(`${label} ${c.claim_number}: ${res?.status ?? res?.scrub_status ?? "done"}`, "success");
       await refresh(); if (selected?.id === c.id) void openDetail(c);
     } catch (e) { pushToast(`${label} failed: ${e instanceof Error ? e.message : String(e)}`, "error"); }
@@ -107,6 +113,21 @@ export default function BillingWorkspace({ actionHandlers: _ }: { actionHandlers
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />{ch.detail}
         </div>
       )}
+
+      {claims.some((c) => String(c.status).startsWith("DEMO_")) && (
+        <div className="flex gap-2 rounded-xl border border-amber-300/30 bg-amber-300/5 px-3.5 py-2.5 text-xs text-amber-100">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span><strong>MOCK clearinghouse mode:</strong> DEMO claims show the full pipeline (draft → scrubbed → hold → submitted → paid/denied/appeal) with mock ERA postings. Nothing was transmitted to Claim.MD or ForwardHealth and no payment was received. Real submit stays disabled until CLAIM_MD_ACCOUNT_KEY is set.</span>
+        </div>
+      )}
+      <section className="flex flex-wrap gap-1.5" aria-label="Claim pipeline">
+        {["all", "DEMO_DRAFT", "DEMO_SCRUBBED", "DEMO_HOLD", "DEMO_SUBMITTED", "DEMO_PAID", "DEMO_DENIED", "DEMO_APPEAL"].map((st) => (
+          <button key={st} onClick={() => setStatus(st)}
+            className={`rounded-full border px-2.5 py-1 font-mono text-[11px] ${status === st ? "border-[#7bd0ff] text-[#7bd0ff]" : "border-[#3e4850] text-[#88929b] hover:text-[#e1e2e8]"}`}>
+            {st === "all" ? `All (${claims.length})` : `${st.replace("DEMO_", "")} (${claims.filter((c) => c.status === st).length})`}
+          </button>
+        ))}
+      </section>
 
       <section className="grid grid-cols-2 gap-3 xl:grid-cols-5">
         {[["Billed (filtered)", money(billed)], ["Paid", money(paid)],
@@ -158,7 +179,8 @@ export default function BillingWorkspace({ actionHandlers: _ }: { actionHandlers
               return (
                 <tr key={c.id} onClick={() => void openDetail(c)}
                   className={`cursor-pointer transition hover:bg-[#272a2f] ${selected?.id === c.id ? "bg-[#7bd0ff]/5" : ""}`}>
-                  <td className="px-3.5 py-2.5 font-mono text-xs text-[#7bd0ff]">{c.claim_number ?? c.id}</td>
+                  <td className="px-3.5 py-2.5 font-mono text-xs text-[#7bd0ff]">{c.claim_number ?? c.id}
+                    {String(c.status).startsWith("DEMO_") && <span className="ml-1.5 rounded border border-amber-300/40 px-1 py-px text-[9px] text-amber-200">DEMO</span>}</td>
                   <td className="px-3.5 py-2.5 font-medium text-[#e1e2e8]">{c.client_name}</td>
                   <td className="px-3.5 py-2.5 text-[#bec8d2]">{c.payer_name ?? c.payer_id}</td>
                   <td className="px-3.5 py-2.5 font-mono text-xs tabular-nums text-[#bec8d2]">{c.service_date ?? "—"}</td>
@@ -180,6 +202,42 @@ export default function BillingWorkspace({ actionHandlers: _ }: { actionHandlers
           </tbody>
         </table>
       </section>
+      <section className="grid gap-3 xl:grid-cols-2">
+        <div className="rounded-xl border border-[#3e4850] bg-[#1d2024] p-4">
+          <h2 className="text-sm font-semibold text-[#e1e2e8]">835 ERA / Remittance {era.some((e) => String(e.id).startsWith("demo-")) && <span className="ml-1 rounded border border-amber-300/40 px-1 py-px font-mono text-[9px] text-amber-200">DEMO</span>}</h2>
+          {era.length === 0 ? <p className="mt-2 text-xs text-[#88929b]">No remittances posted yet.</p> : (
+            <ul className="mt-2 divide-y divide-[#3e4850] text-xs">
+              {era.slice(0, 8).map((e) => (
+                <li key={e.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
+                  <span className="font-mono text-[#7bd0ff]">{e.check_eft_number}</span>
+                  <span className="text-[#bec8d2]">{e.payer_name}</span>
+                  <span className="ml-auto font-mono tabular-nums">billed {money(e.billed_amount)} · paid {money(e.paid_amount)} · adj {money(e.adjustment_amount)}</span>
+                  <span className="rounded border border-[#3e4850] px-1.5 py-0.5 font-mono text-[10px] text-[#bec8d2]">{e.status}{e.carc_code ? ` · ${e.carc_code}${e.rarc_code ? "/" + e.rarc_code : ""}` : ""}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="mt-2 text-[11px] text-[#88929b]">DEMO rows are mock remittances — no payment was received.</p>
+        </div>
+        <div className="rounded-xl border border-[#3e4850] bg-[#1d2024] p-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold text-[#e1e2e8]">Coding lookup</h2>
+            <input value={codeQ} onChange={(e) => setCodeQ(e.target.value)} placeholder="Search T1019, attendant…" className={inputCls} aria-label="Coding lookup search" />
+          </div>
+          <ul className="mt-2 divide-y divide-[#3e4850] text-xs">
+            {codes.filter((c) => !codeQ || `${c.code} ${c.description}`.toLowerCase().includes(codeQ.toLowerCase())).map((c) => (
+              <li key={c.code} className="py-2">
+                <span className="font-mono font-semibold text-[#7bd0ff]">{c.code}</span>
+                <span className="ml-2 text-[#e1e2e8]">{c.description}</span>
+                <span className="ml-2 text-[#88929b]">{c.unit}{c.typical_rate ? ` · ~${money(c.typical_rate)}` : ""}</span>
+                <p className="mt-0.5 text-[#88929b]">{c.wi_medicaid}</p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-[11px] text-[#88929b]">Reference only — confirm current ForwardHealth/MCO fee schedule before billing.</p>
+        </div>
+      </section>
+
       <p className="text-[11px] text-[#88929b]">Adjustment = billed − paid where a payment is posted; “—” means no payment/ERA posting yet, not a $0 adjustment. Click a claim for detail, scrubber findings and submission.</p>
 
       {selected && (
@@ -211,6 +269,32 @@ export default function BillingWorkspace({ actionHandlers: _ }: { actionHandlers
               ))}
             </dl>
 
+            {detail?.demo_metadata && (
+              <>
+                <div className="mt-5 flex gap-2 rounded-lg border border-amber-300/30 bg-amber-300/5 px-3 py-2 text-xs text-amber-100">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />{detail.demo_metadata.notice} Clearinghouse: {detail.demo_metadata.clearinghouse}.
+                </div>
+                {detail.demo_metadata.denial && (
+                  <div className="mt-3 rounded-lg border border-[#ffb4ab]/40 bg-[#93000a]/20 p-3 text-xs">
+                    <div className="font-mono text-[#ffb4ab]">Denial {detail.demo_metadata.denial.carc}{detail.demo_metadata.denial.rarc ? ` / ${detail.demo_metadata.denial.rarc}` : ""}</div>
+                    <p className="mt-1 text-[#bec8d2]">{detail.demo_metadata.denial.description}</p>
+                    <p className="mt-1 text-[#7bd0ff]">Fix: {detail.demo_metadata.denial.fix}</p>
+                  </div>
+                )}
+                <h3 className="mt-6 text-sm font-semibold text-[#e1e2e8]">Claim timeline</h3>
+                <ol className="mt-2 space-y-0 border-l border-[#3e4850] pl-4">
+                  {(detail.demo_metadata.timeline ?? []).map((t: any, i: number) => (
+                    <li key={i} className="relative py-1.5 text-xs">
+                      <span className="absolute -left-[21px] top-2.5 h-2 w-2 rounded-full bg-[#7bd0ff]" />
+                      <span className="font-mono uppercase text-[#88929b]">{t.event}</span>
+                      <span className="ml-2 text-[#e1e2e8]">{t.label}</span>
+                      <span className="ml-2 font-mono text-[10px] text-[#88929b]">{String(t.at ?? "").slice(0, 10)}</span>
+                    </li>
+                  ))}
+                </ol>
+              </>
+            )}
+
             <h3 className="mt-6 flex items-center gap-2 text-sm font-semibold text-[#e1e2e8]"><FileCheck2 className="h-4 w-4 text-[#7bd0ff]" /> Scrubber findings</h3>
             {!detail ? <p className="mt-2 text-xs text-[#88929b]">Loading claim detail…</p>
               : findings.length === 0 ? <p className="mt-2 text-xs text-[#88929b]">Not scrubbed yet — run SCRUB to evaluate this claim.</p>
@@ -240,10 +324,10 @@ export default function BillingWorkspace({ actionHandlers: _ }: { actionHandlers
                   setRawEdi({ claimId: selected.claim_number, edi: String(r.edi_837p ?? "").replace(/~/g, "~\n") });
                 } catch (e) { pushToast(`EDI fetch failed: ${e instanceof Error ? e.message : String(e)}`, "error"); }
               }}><Code2 className="h-3.5 w-3.5" /> Raw 837P</button>
-              <button className={`${btn} ${ch?.configured ? "border-[#7bd0ff] text-[#7bd0ff]" : ""}`} disabled={!!busy || !ch?.configured}
-                title={ch?.configured ? "Transmit to Claim.MD" : "Claim.MD not configured on server"}
+              <button className={`${btn} ${ch?.configured ? "border-[#7bd0ff] text-[#7bd0ff]" : ""}`} disabled={!!busy || (!ch?.configured && !String(selected.status).startsWith("DEMO_"))}
+                title={String(selected.status).startsWith("DEMO_") ? "Demo claim — mock submit, nothing transmits" : ch?.configured ? "Transmit to Claim.MD" : "Claim.MD not configured on server"}
                 onClick={() => void act("Submit", () => api.submitClaim(selected.id), selected)}>
-                <Send className="h-3.5 w-3.5" /> Submit via Claim.MD</button>
+                <Send className="h-3.5 w-3.5" /> {String(selected.status).startsWith("DEMO_") ? "Mock submit (demo)" : "Submit via Claim.MD"}</button>
             </div>
             {!ch?.configured && <p className="mt-2 text-[11px] text-amber-200">Submission disabled until CLAIM_MD_ACCOUNT_KEY is set on Render and ForwardHealth trading-partner approval is confirmed with Claim.MD.</p>}
           </aside>
