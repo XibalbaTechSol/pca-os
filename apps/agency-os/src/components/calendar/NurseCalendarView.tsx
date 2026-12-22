@@ -157,8 +157,13 @@ function buildRecertTimeline(c: Row, ref: Row | undefined) {
 type RecertEvent = { id: string; client: Row; name: string; iso: string; label: string; seeded: boolean;
   miles: Mile[]; nextCycle: Mile; paExpiry: Date | null };
 async function fetchRows(url: string, key: string): Promise<Row[]> {
-  const r = await fetch(url); if (!r.ok) throw new Error(`${url} ${r.status}`);
-  const d = await r.json(); return Array.isArray(d) ? d : (d[key] ?? d.items ?? []);
+  // Use the typed client for known endpoints so auth/CSRF headers are applied.
+  if (url === "/api/ehr/clients") return (await api.getEhrClients()).clients ?? [];
+  if (url === "/api/referrals") return (await api.listReferrals()).referrals ?? [];
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`${url} ${r.status}`);
+  const d = await r.json();
+  return Array.isArray(d) ? d : (d[key] ?? d.items ?? []);
 }
 
 const inputCls =
@@ -174,15 +179,17 @@ export default function NurseCalendarView() {
   const [hiddenClinicians, setHiddenClinicians] = useState<Record<string, boolean>>({});
   const [createOpen, setCreateOpen] = useState(false);
   const [selectedVisit, setSelectedVisit] = useState<NurseVisitSchedule | null>(null);
-  const [show60, setShow60] = useState<boolean>(() => localStorage.getItem("pca-cal-60day-layer") !== "off");
+  const [show60, setShow60] = useState<boolean>(() => {
+    try { return localStorage.getItem("pca-cal-60day-layer") !== "off"; } catch { return true; }
+  });
   const [recertClients, setRecertClients] = useState<Row[]>([]);
   const [recertRefs, setRecertRefs] = useState<Row[]>([]);
   const [selectedRecert, setSelectedRecert] = useState<RecertEvent | null>(null);
-  useEffect(() => { localStorage.setItem("pca-cal-60day-layer", show60 ? "on" : "off"); }, [show60]);
+  useEffect(() => { try { localStorage.setItem("pca-cal-60day-layer", show60 ? "on" : "off"); } catch { /* storage blocked */ } }, [show60]);
   useEffect(() => {
-    fetchRows("/api/ehr/clients", "clients").then(setRecertClients).catch(() => {});
-    fetchRows("/api/referrals", "referrals").then(setRecertRefs).catch(() => {});
-  }, []);
+    fetchRows("/api/ehr/clients", "clients").then(setRecertClients).catch((e) => pushToast(`60-day layer clients failed: ${String(e)}`, "error"));
+    fetchRows("/api/referrals", "referrals").then(setRecertRefs).catch((e) => pushToast(`60-day layer referrals failed: ${String(e)}`, "error"));
+  }, [pushToast]);
   const recertEvents = useMemo<RecertEvent[]>(() => recertClients.flatMap((c) => {
     const ref = recertRefs.find(r => r.client_id === c.id) ?? recertRefs.find(r => (r.name ?? "") === (c.name ?? c.full_name));
     const t = buildRecertTimeline(c, ref);
@@ -264,11 +271,15 @@ export default function NurseCalendarView() {
   };
 
   const completeVisit = async (v: NurseVisitSchedule) => {
-    await api.completeCalendarVisit(v.id);
-    pushToast(`Completed RN visit for ${v.client_name}`, "success");
-    setSelectedVisit(null);
-    void loadCalendar();
-    void loadDashboard();
+    try {
+      await api.completeCalendarVisit(v.id);
+      pushToast(`Completed RN visit for ${v.client_name}`, "success");
+      setSelectedVisit(null);
+      void loadCalendar();
+      void loadDashboard();
+    } catch (err) {
+      pushToast(`Could not complete visit: ${err instanceof Error ? err.message : String(err)}`, "error");
+    }
   };
 
   const handleScheduleVisit = async (e: React.FormEvent) => {
@@ -384,10 +395,23 @@ export default function NurseCalendarView() {
     setCursorDate(next);
   };
 
+  const agendaStart = useMemo(() => {
+    const d = new Date(cursorDate);
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }, [cursorDate]);
+  const agendaEnd = useMemo(() => {
+    const d = new Date(agendaStart);
+    d.setDate(d.getDate() + 6);
+    return d;
+  }, [agendaStart]);
+
   const headerTitle =
     viewMode === "week"
       ? `${weekDays[0].date.toLocaleDateString(undefined, { month: "short", day: "numeric" })} – ${weekDays[6].date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}`
-      : cursorDate.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+      : viewMode === "agenda"
+        ? `${agendaStart.toLocaleDateString(undefined, { month: "short", day: "numeric" })} – ${agendaEnd.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}`
+        : cursorDate.toLocaleDateString(undefined, { month: "long", year: "numeric" });
 
   const completedCount = visits.filter((v) => v.status === "COMPLETED").length;
   const pendingCount = visits.filter(
@@ -412,8 +436,12 @@ export default function NurseCalendarView() {
     const ensure = (iso: string) => groups.get(iso) ?? groups.set(iso, { visits: [], recerts: [] }).get(iso)!;
     for (const v of filteredVisits) ensure(v.scheduled_date).visits.push(v);
     if (show60) for (const e of recertEvents) ensure(e.iso).recerts.push(e);
-    return [...groups.entries()].sort(([a], [b]) => a.localeCompare(b));
-  }, [filteredVisits, recertEvents, show60]);
+    const start = toIso(agendaStart);
+    const end = toIso(agendaEnd);
+    return [...groups.entries()]
+      .filter(([iso]) => iso >= start && iso <= end)
+      .sort(([a], [b]) => a.localeCompare(b));
+  }, [filteredVisits, recertEvents, show60, agendaStart, agendaEnd]);
 
   const eventChip = (v: NurseVisitSchedule, compact = false) => (
     <button
@@ -768,32 +796,28 @@ export default function NurseCalendarView() {
                     return (
                       <div
                         key={cell.iso}
-                        role="button"
-                        tabIndex={0}
-                        aria-label={`Schedule visit on ${cell.iso}`}
-                        onClick={() => {
-                          setCursorDate(cell.date);
-                          openCreate(cell.iso);
-                        }}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter") openCreate(cell.iso);
-                        }}
-                        className={`min-h-[92px] cursor-pointer border-b border-r border-[#3e4850]/70 p-1.5 transition sm:min-h-[112px] ${
+                        className={`min-h-[92px] border-b border-r border-[#3e4850]/70 p-1.5 transition sm:min-h-[112px] ${
                           cell.outside ? "bg-[#0b0e12]" : "bg-[#101318] hover:bg-[#191c20]"
                         } ${isToday ? "bg-[#7bd0ff]/[0.06]" : ""}`}
                       >
                         <div className="mb-1 flex justify-center sm:justify-start sm:pl-0.5">
-                          <span
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setCursorDate(cell.date);
+                              openCreate(cell.iso);
+                            }}
+                            aria-label={`Schedule visit on ${cell.iso}`}
                             className={`flex h-6 w-6 items-center justify-center rounded-full text-xs tabular-nums ${
                               isToday
                                 ? "bg-[#7bd0ff] font-semibold text-[#00354a]"
                                 : cell.outside
                                   ? "text-[#88929b]/50"
                                   : "text-[#bec8d2]"
-                            }`}
+                            } hover:ring-1 hover:ring-[#7bd0ff]/60`}
                           >
                             {cell.date.getDate()}
-                          </span>
+                          </button>
                         </div>
                         <div className={cell.outside ? "opacity-50" : ""}>
                           {dayRecerts.slice(0, 3).map(recertChip)}

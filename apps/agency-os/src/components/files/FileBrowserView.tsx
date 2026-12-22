@@ -52,8 +52,10 @@ export default function FileBrowserView() {
   const [uploading, setUploading] = useState(false);
   const [previewFile, setPreviewFile] = useState<Record<string, any> | null>(null);
 
+  const [loadError, setLoadError] = useState<string | null>(null);
   const loadFiles = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       const res = await api.browseVaultFiles(
         selectedScope.type,
@@ -64,6 +66,8 @@ export default function FileBrowserView() {
       setClientFolders(res.client_folders ?? []);
       setStaffFolders(res.staff_folders ?? []);
     } catch (err) {
+      setFiles([]);
+      setLoadError(err instanceof Error ? err.message : String(err));
       pushToast(`Failed to load files: ${String(err)}`, "error");
     } finally {
       setLoading(false);
@@ -81,7 +85,12 @@ export default function FileBrowserView() {
     const targetId =
       selectedScope.id ||
       (targetType === "staff" ? staffFolders[0]?.id : clientFolders[0]?.id) ||
-      "c-arthur";
+      "";
+    if (!targetId) {
+      pushToast(`No ${targetType} folder available for this upload. Select a folder first.`, "error");
+      e.target.value = "";
+      return;
+    }
 
     setUploading(true);
     const reader = new FileReader();
@@ -113,6 +122,7 @@ export default function FileBrowserView() {
   };
 
   async function handleDelete(docId: string, name: string) {
+    if (!window.confirm(`Permanently delete "${name}" from the Drive? This cannot be undone.`)) return;
     try {
       await api.deleteVaultFile(docId);
       pushToast(`Deleted "${name}" from Drive`, "info");
@@ -496,13 +506,20 @@ export default function FileBrowserView() {
               <div className="flex flex-col items-center rounded-3xl border border-dashed border-white/10 px-6 py-16 text-center">
                 <FolderOpen className="h-10 w-10 text-[#55636e]" />
                 <p className="mt-3 text-[14px] font-medium text-white">
-                  {search.trim() ? "No matching documents" : "This folder is empty"}
+                  {loadError ? "Could not load this folder" : search.trim() ? "No matching documents" : "This folder is empty"}
                 </p>
                 <p className="mt-1 max-w-sm text-[12.5px] leading-relaxed text-[#8b98a3]">
-                  {search.trim()
-                    ? "Try a different name, client, or category."
-                    : "Upload a document above and it will appear here with its category and hash record."}
+                  {loadError
+                    ? loadError
+                    : search.trim()
+                      ? "Try a different name, client, or category."
+                      : "Upload a document above and it will appear here with its category and hash record."}
                 </p>
+                {loadError && (
+                  <button type="button" onClick={() => void loadFiles()} className="mt-3 rounded-full border border-white/15 px-3 py-1 text-[12px] text-[#7bd0ff] hover:bg-white/[0.06]">
+                    Retry
+                  </button>
+                )}
               </div>
             ) : viewMode === "grid" ? (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">

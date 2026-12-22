@@ -57,9 +57,13 @@ export function EraAgingSection() {
   async function handlePostEra(e: React.FormEvent) {
     e.preventDefault();
     if (!eraForm.claim_id) return;
-    await api.postEraRemittance(eraForm);
-    pushToast(`Posted 835 ERA for claim ${eraForm.claim_id}`, "success");
-    await loadAll();
+    try {
+      await api.postEraRemittance(eraForm);
+      pushToast(`Posted 835 ERA for claim ${eraForm.claim_id}`, "success");
+      await loadAll();
+    } catch (err) {
+      pushToast(`835 ERA post failed: ${err instanceof Error ? err.message : String(err)}`, "error");
+    }
   }
 
   return (
@@ -230,10 +234,14 @@ export default function IncidentsGrievancesView() {
   async function handleCreateIncident(e: React.FormEvent) {
     e.preventDefault();
     if (!incForm.description.trim()) return;
-    await api.createIncident(incForm);
-    setIncForm((f) => ({ ...f, description: "", immediate_action: "" }));
-    pushToast("Incident logged with 24-hour RN/DHS escalation timer & synced to Client EHR.", "success");
-    await loadAll();
+    try {
+      await api.createIncident(incForm);
+      setIncForm((f) => ({ ...f, description: "", immediate_action: "" }));
+      pushToast("Incident logged with 24-hour RN/DHS escalation timer & synced to Client EHR.", "success");
+      await loadAll();
+    } catch (err) {
+      pushToast(`Incident not logged: ${err instanceof Error ? err.message : String(err)}`, "error");
+    }
   }
 
   return (
@@ -286,9 +294,13 @@ export default function IncidentsGrievancesView() {
                       <button
                         type="button"
                         onClick={async () => {
-                          await api.resolveIncident(inc.id);
-                          pushToast(`Closed incident ${inc.id}`, "success");
-                          await loadAll();
+                          try {
+                            await api.resolveIncident(inc.id);
+                            pushToast(`Closed incident ${inc.id}`, "success");
+                            await loadAll();
+                          } catch (err) {
+                            pushToast(`Could not close incident: ${err instanceof Error ? err.message : String(err)}`, "error");
+                          }
                         }}
                         className="inline-flex items-center gap-1 border border-[#4fdbc8]/50 bg-[#4fdbc8]/10 px-2.5 py-1 text-[10px] font-semibold uppercase text-[#4fdbc8]"
                       >

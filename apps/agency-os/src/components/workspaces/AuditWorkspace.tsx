@@ -19,12 +19,16 @@ export default function AuditWorkspace({ actionHandlers }: AuditWorkspaceProps) 
   const { dashboard, loadDashboard, saveArtifact, pushToast } = useAgencyStore();
   const [dsl, setDsl] = useState("");
   const [busy, setBusy] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const loadComplianceOpenUI = async () => {
     setBusy(true);
+    setLoadError(null);
     try {
       const ws = await api.workspace("compliance");
       setDsl(ws.dsl);
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : String(err));
     } finally {
       setBusy(false);
     }
@@ -88,7 +92,7 @@ export default function AuditWorkspace({ actionHandlers }: AuditWorkspaceProps) 
           <span className="text-xs font-medium uppercase tracking-wider text-emerald-400">
             Wisconsin DHS 105.17 · DQA Survey & OIG/SAM Governance
           </span>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-zinc-100">
+          <h1 className="mt-1 text-lg font-semibold tracking-tight text-[#e1e2e8]">
             Compliance Audit & Cryptographic Trail
           </h1>
         </div>
@@ -109,7 +113,7 @@ export default function AuditWorkspace({ actionHandlers }: AuditWorkspaceProps) 
             onClick={() => void generateBinder()}
             className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-800 px-3.5 py-2 text-xs font-medium text-zinc-100 hover:bg-zinc-700"
           >
-            <FileArchive className="h-3.5 w-3.5 text-[#00bbff]" />
+            <FileArchive className="h-3.5 w-3.5 text-[#7bd0ff]" />
             Generate DQA Binder
           </button>
           <button
@@ -126,7 +130,7 @@ export default function AuditWorkspace({ actionHandlers }: AuditWorkspaceProps) 
             onClick={() => void loadComplianceOpenUI()}
             className="rounded-xl bg-zinc-800 p-2 text-zinc-400 hover:text-zinc-100"
           >
-            <RefreshCw className={`h-4 w-4 ${busy ? "animate-spin text-[#00bbff]" : ""}`} />
+            <RefreshCw className={`h-4 w-4 ${busy ? "animate-spin text-[#7bd0ff]" : ""}`} />
           </button>
         </div>
       </div>
@@ -160,6 +164,14 @@ export default function AuditWorkspace({ actionHandlers }: AuditWorkspaceProps) 
       </section>
 
       {/* OpenUI Compliance Gauge + Sealed Binder FileTree + Audit Timeline */}
+      {loadError && (
+        <section className="flex items-center justify-between gap-3 rounded-2xl bg-rose-950/30 p-4 text-xs text-rose-200 ring-1 ring-rose-500/30">
+          <span>Compliance surface failed to load: {loadError}</span>
+          <button type="button" onClick={() => void loadComplianceOpenUI()} className="rounded-lg border border-rose-400/40 px-2.5 py-1 font-mono text-[11px] hover:bg-rose-500/15">
+            Retry
+          </button>
+        </section>
+      )}
       {dsl && (
         <section className="rounded-2xl bg-zinc-900/60 p-4">
           <OpenUIRenderer

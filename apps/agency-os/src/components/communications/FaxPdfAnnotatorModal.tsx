@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
 import PdfViewer from "@/components/shared/PdfViewer";
+import { api } from "@/lib/api";
 import { useAgencyStore } from "@/store/agencyStore";
 
 interface FaxAnnotation {
@@ -51,8 +52,7 @@ export default function FaxPdfAnnotatorModal({
 
   useEffect(() => {
     if (!fax?.id) return;
-    fetch(`/api/comms/fax/${encodeURIComponent(fax.id)}/annotations`)
-      .then((r) => (r.ok ? r.json() : null))
+    api.getFaxAnnotations(fax.id)
       .then((data) => {
         if (data?.annotations) setAnnotations(data.annotations);
         if (data?.drawing_data_url && canvasRef.current) {
@@ -156,16 +156,11 @@ export default function FaxPdfAnnotatorModal({
     setSaving(true);
     try {
       const drawingDataUrl = canvasRef.current?.toDataURL("image/png");
-      const res = await fetch(`/api/comms/fax/${encodeURIComponent(fax.id)}/annotations`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          annotations,
-          drawing_data_url: drawingDataUrl,
-          actor: "Agency Admin",
-        }),
+      await api.saveFaxAnnotations(fax.id, {
+        annotations,
+        drawing_data_url: drawingDataUrl,
+        actor: "Agency Admin",
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       setPdfVersion((v) => v + 1);
       pushToast(`Saved ${annotations.length} annotation(s) & updated HIPAA Fax PDF.`, "success");
     } catch (err) {

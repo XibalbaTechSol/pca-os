@@ -250,9 +250,7 @@ export default function ReferralIntakeIAView({ focus = "referral" }: { focus?: "
   const fetchReferrals = async () => {
     setLoadingRefs(true);
     try {
-      const res = await fetch("/api/referrals");
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
+      const data = await api.listReferrals();
       const rows: ReferralRow[] = data.referrals || [];
       setReferrals(rows);
       setStageCounts(data.stage_counts ?? null);
@@ -265,10 +263,10 @@ export default function ReferralIntakeIAView({ focus = "referral" }: { focus?: "
 
   useEffect(() => {
     void fetchReferrals();
-    fetch("/api/forms/se-wi-hospitals")
-      .then((r) => (r.ok ? r.json() : { hospitals: [] }))
+    api
+      .seWiHospitals()
       .then((d) => setHospitals(d.hospitals || []))
-      .catch(() => {});
+      .catch((err) => pushToast(`Could not load hospital directory: ${err instanceof Error ? err.message : String(err)}`, "error"));
   }, []);
 
   const activeReferral = referrals.find((r) => r.id === selectedRefId) ?? referrals[0] ?? null;
@@ -1368,10 +1366,18 @@ export default function ReferralIntakeIAView({ focus = "referral" }: { focus?: "
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#88929b]">SpO2 / Weight</label>
+                  <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#88929b]">SpO2</label>
                   <input
-                    value={`${iaForm.spo2} · ${iaForm.weight}`}
+                    value={iaForm.spo2}
                     onChange={(e) => setIaForm({ ...iaForm, spo2: e.target.value })}
+                    className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-1.5 text-[#e1e2e8]"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#88929b]">Weight</label>
+                  <input
+                    value={iaForm.weight}
+                    onChange={(e) => setIaForm({ ...iaForm, weight: e.target.value })}
                     className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-1.5 text-[#e1e2e8]"
                   />
                 </div>

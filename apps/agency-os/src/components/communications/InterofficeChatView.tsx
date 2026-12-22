@@ -109,12 +109,20 @@ export default function InterofficeChatView() {
     }
   }, [pushToast]);
 
+  // Debounce free-text search so each keystroke doesn't refetch the thread.
+  const [debouncedSearch, setDebouncedSearch] = useState(search);
+  useEffect(() => {
+    const t = window.setTimeout(() => setDebouncedSearch(search), 250);
+    return () => window.clearTimeout(t);
+  }, [search]);
+
   const loadMessages = useCallback(async () => {
     setLoading(true);
+    setMessages([]);
     try {
       const res = await api.getInterofficeMessages(
         activeRoomId,
-        search.trim() || undefined,
+        debouncedSearch.trim() || undefined,
         pinnedOnly,
       );
       setMessages(res.messages ?? []);
@@ -123,7 +131,7 @@ export default function InterofficeChatView() {
     } finally {
       setLoading(false);
     }
-  }, [activeRoomId, search, pinnedOnly, pushToast]);
+  }, [activeRoomId, debouncedSearch, pinnedOnly, pushToast]);
 
   useEffect(() => {
     void loadRooms();

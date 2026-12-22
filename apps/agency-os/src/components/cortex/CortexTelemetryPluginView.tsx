@@ -10,6 +10,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import React, { useEffect, useState } from "react";
+import { api } from "@/lib/api";
 import { useAgencyStore } from "@/store/agencyStore";
 
 interface GraphNode {
@@ -78,20 +79,14 @@ export default function CortexTelemetryPluginView() {
   const loadTelemetry = async () => {
     setLoading(true);
     try {
-      const [res, fleetRes] = await Promise.all([
-        fetch("/api/nurse-rachel/cortex-telemetry"),
-        fetch("/api/nurse-rachel/fleet"),
+      const [d, f] = await Promise.all([
+        api.getCortexTelemetry() as Promise<CortexTelemetryData>,
+        api.getFleetProjection(),
       ]);
-      if (fleetRes.ok) {
-        const f = await fleetRes.json();
-        setFleetInfo({ ontology_version: f.ontology_version, did_class: f.agent?.did_class, erc8004: f.agent?.erc8004 ?? null });
-      }
-      if (res.ok) {
-        const d: CortexTelemetryData = await res.json();
-        setData(d);
-        if (!selectedNode && (d.graph?.nodes?.length ?? 0) > 0) {
-          setSelectedNode(d.graph.nodes[0]);
-        }
+      setFleetInfo({ ontology_version: f.ontology_version, did_class: f.agent?.did_class, erc8004: f.agent?.erc8004 ?? null });
+      setData(d);
+      if (!selectedNode && (d.graph?.nodes?.length ?? 0) > 0) {
+        setSelectedNode(d.graph.nodes[0]);
       }
     } catch (err) {
       pushToast(`Cortex telemetry error: ${String(err)}`, "error");
@@ -109,13 +104,7 @@ export default function CortexTelemetryPluginView() {
     if (!thought.trim()) return;
     setSubmitting(true);
     try {
-      const res = await fetch("/api/nurse-rachel/cortex-telemetry/note", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ thought, category }),
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const out = await res.json();
+      const out = await api.recordCortexNote({ thought, category });
       setThought("");
       pushToast(
         `Signed telemetry note committed (${out.integrity?.status ?? "COMMITTED"})`,

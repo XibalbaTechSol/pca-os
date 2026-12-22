@@ -26,6 +26,7 @@ import { useVoiceDictation } from "@/hooks/useVoiceDictation";
 import { api } from "@/lib/api";
 import { initials } from "@/lib/format";
 import { useAgencyStore } from "@/store/agencyStore";
+import { AGENCY_NAME } from "@/config/agency";
 
 const CATEGORIES = ["All", "Physician", "Payer", "Hospital", "Regulatory", "Caregiver"];
 const LABEL_COLORS: Record<string, string> = {
@@ -91,8 +92,10 @@ export default function ContactsPageView() {
     setNoteBody((prev) => (prev ? `${prev} ${spoken}` : spoken)),
   );
 
+  const [loadError, setLoadError] = useState<string | null>(null);
   const loadContacts = async (cat?: string, lbl?: string) => {
     setLoading(true);
+    setLoadError(null);
     try {
       const cVal = cat !== undefined ? cat : categoryFilter;
       const lVal = lbl !== undefined ? lbl : labelFilter;
@@ -107,6 +110,8 @@ export default function ContactsPageView() {
       if (list.length > 0 && !selectedId) {
         setSelectedId(list[0].id);
       }
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : String(err));
     } finally {
       setLoading(false);
     }
@@ -192,25 +197,28 @@ export default function ContactsPageView() {
       resolvedId = t.id;
       targetName = t.name;
     }
-    await api.addContactLink(selected.id, {
-      target_type: linkType,
-      target_id: resolvedId,
-      target_name: targetName,
-      relationship: linkRel,
-    });
-    pushToast(`Linked ${selected.name} → ${targetName}`, "success");
-    setLinkTargetId("");
-    void loadContacts();
+    try {
+      await api.addContactLink(selected.id, {
+        target_type: linkType,
+        target_id: resolvedId,
+        target_name: targetName,
+        relationship: linkRel,
+      });
+      pushToast(`Linked ${selected.name} → ${targetName}`, "success");
+      setLinkTargetId("");
+      void loadContacts();
+    } catch (err) {
+      pushToast(`Add link failed: ${err instanceof Error ? err.message : String(err)}`, "error");
+    }
   };
 
   return (
     <div className="mx-auto max-w-[1440px] space-y-4 p-5 lg:p-6">
       {/* Header */}
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#3e4850] pb-4">
-        <div>
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#3e4850] pb-4">        <div>
           <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.08em] text-[#88929b]">
             <Building2 className="h-3.5 w-3.5 text-[#7bd0ff]" />
-            Contact Management · Lakeshore Health Services · WI-PCA-44910
+            Contact Management · {AGENCY_NAME} · WI-PCA-44910
           </div>
           <h1 className="mt-1 font-serif text-lg font-semibold tracking-tight text-[#e1e2e8]">
             Contacts Directory
@@ -243,6 +251,15 @@ export default function ContactsPageView() {
           </button>
         </div>
       </div>
+
+      {loadError && (
+        <div className="flex items-center justify-between gap-3 border border-rose-400/30 bg-rose-950/20 px-3 py-2 text-xs text-rose-200">
+          <span>Could not load contacts: {loadError}</span>
+          <button type="button" onClick={() => void loadContacts()} className="border border-rose-400/40 px-2 py-0.5 font-mono text-[10px] hover:bg-rose-500/15">
+            Retry
+          </button>
+        </div>
+      )}
 
       {/* 3-Pane Insightly Contacts Workspace */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
@@ -442,12 +459,16 @@ export default function ContactsPageView() {
                   <button
                     type="button"
                     onClick={async () => {
-                      const res = await api.initiateCall({
-                        recipient_phone: selected.phone || "(414) 555-0140",
-                        recipient_name: selected.name,
-                        call_reason: `Contacts 360 Call — ${selected.category}`,
-                      });
-                      pushToast(`VoIP call logged with ${selected.name} (${res.call_id})`, "success");
+                      try {
+                        const res = await api.initiateCall({
+                          recipient_phone: selected.phone || "(414) 555-0140",
+                          recipient_name: selected.name,
+                          call_reason: `Contacts 360 Call — ${selected.category}`,
+                        });
+                        pushToast(`VoIP call logged with ${selected.name} (${res.call_id})`, "success");
+                      } catch (err) {
+                        pushToast(`Call failed: ${err instanceof Error ? err.message : String(err)}`, "error");
+                      }
                     }}
                     className="inline-flex items-center gap-1 rounded-none border border-[#3e4850] bg-[#272a2f] px-2.5 py-1.5 font-medium text-[#4fdbc8] hover:border-[#7bd0ff] hover:bg-[#3e4850]"
                   >
@@ -457,13 +478,17 @@ export default function ContactsPageView() {
                   <button
                     type="button"
                     onClick={async () => {
-                      await api.sendEmail({
-                        recipient: selected.email || "contact@agencyos.local",
-                        recipient_name: selected.name,
-                        subject: `[HIPAA] Care Coordination — ${selected.name}`,
-                        body: `Direct HIPAA email from Contacts 360 View.`,
-                      });
-                      pushToast(`HIPAA email sent to ${selected.name}`, "success");
+                      try {
+                        await api.sendEmail({
+                          recipient: selected.email || "contact@agencyos.local",
+                          recipient_name: selected.name,
+                          subject: `[HIPAA] Care Coordination — ${selected.name}`,
+                          body: `Direct HIPAA email from Contacts 360 View.`,
+                        });
+                        pushToast(`HIPAA email sent to ${selected.name}`, "success");
+                      } catch (err) {
+                        pushToast(`Send email failed: ${err instanceof Error ? err.message : String(err)}`, "error");
+                      }
                     }}
                     className="inline-flex items-center gap-1 rounded-none border border-[#3e4850] bg-[#272a2f] px-2.5 py-1.5 font-medium text-[#7bd0ff] hover:border-[#7bd0ff] hover:bg-[#3e4850]"
                   >
@@ -473,13 +498,17 @@ export default function ContactsPageView() {
                   <button
                     type="button"
                     onClick={async () => {
-                      const res = await api.sendFax({
-                        recipient_name: selected.name,
-                        recipient_fax: selected.fax || "414-555-0148",
-                        subject: `HIPAA Clinical Fax — ${selected.name}`,
-                        body: `SRFax transmission from Contacts 360 View.`,
-                      });
-                      pushToast(`SRFax HIPAA fax (${res.status}) queued`, "success");
+                      try {
+                        const res = await api.sendFax({
+                          recipient_name: selected.name,
+                          recipient_fax: selected.fax || "414-555-0148",
+                          subject: `HIPAA Clinical Fax — ${selected.name}`,
+                          body: `SRFax transmission from Contacts 360 View.`,
+                        });
+                        pushToast(`SRFax HIPAA fax (${res.status}) queued`, "success");
+                      } catch (err) {
+                        pushToast(`Send fax failed: ${err instanceof Error ? err.message : String(err)}`, "error");
+                      }
                     }}
                     className="inline-flex items-center gap-1 rounded-none border border-[#3e4850] bg-[#272a2f] px-2.5 py-1.5 font-medium text-[#d9b877] hover:border-[#7bd0ff] hover:bg-[#3e4850]"
                   >
@@ -489,10 +518,14 @@ export default function ContactsPageView() {
                   <button
                     type="button"
                     onClick={async () => {
-                      await api.deleteContact(selected.id);
-                      setSelectedId(null);
-                      pushToast(`Deleted ${selected.name}`, "info");
-                      void loadContacts();
+                      try {
+                        await api.deleteContact(selected.id);
+                        setSelectedId(null);
+                        pushToast(`Deleted ${selected.name}`, "info");
+                        void loadContacts();
+                      } catch (err) {
+                        pushToast(`Delete contact failed: ${err instanceof Error ? err.message : String(err)}`, "error");
+                      }
                     }}
                     className="rounded-none bg-[#0b0e12] p-1.5 text-[#88929b] hover:text-[#ffb4ab]"
                     aria-label={`Delete contact ${selected.name}`}
@@ -521,7 +554,7 @@ export default function ContactsPageView() {
                   {(selected.labels ?? []).map((l: any) => (
                     <span key={l.label} className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-semibold ${LABEL_COLORS[l.color] ?? LABEL_COLORS.cyan}`}>
                       #{l.label}
-                      <button type="button" onClick={async () => { await api.removeContactLabel(selected.id, l.label); void loadContacts(); }}>
+                      <button type="button" onClick={async () => { try { await api.removeContactLabel(selected.id, l.label); void loadContacts(); } catch (err) { pushToast(`Remove label failed: ${err instanceof Error ? err.message : String(err)}`, "error"); } }}>
                         <X className="h-2.5 w-2.5" />
                       </button>
                     </span>
@@ -540,9 +573,13 @@ export default function ContactsPageView() {
                     type="button"
                     onClick={async () => {
                       if (!labelInput.trim()) return;
-                      await api.addContactLabel(selected.id, labelInput.trim(), labelColor);
-                      setLabelInput("");
-                      void loadContacts();
+                      try {
+                        await api.addContactLabel(selected.id, labelInput.trim(), labelColor);
+                        setLabelInput("");
+                        void loadContacts();
+                      } catch (err) {
+                        pushToast(`Add label failed: ${err instanceof Error ? err.message : String(err)}`, "error");
+                      }
                     }}
                     className="rounded-none border border-[#7bd0ff] bg-[#7bd0ff] px-3 py-1.5 font-semibold text-[#00354a]"
                   >
@@ -571,7 +608,7 @@ export default function ContactsPageView() {
                       >
                         <span className="uppercase text-[#88929b]">{lk.target_type}:</span> <strong>{lk.target_name}</strong> ({lk.relationship})
                       </button>
-                      <button type="button" onClick={async () => { await api.removeContactLink(selected.id, lk.id); void loadContacts(); }} className="text-[#88929b] hover:text-[#ffb4ab]" aria-label={`Remove link ${lk.target_name ?? lk.id}`} title={`Remove link ${lk.target_name ?? lk.id}`}>
+                      <button type="button" onClick={async () => { try { await api.removeContactLink(selected.id, lk.id); void loadContacts(); } catch (err) { pushToast(`Remove link failed: ${err instanceof Error ? err.message : String(err)}`, "error"); } }} className="text-[#88929b] hover:text-[#ffb4ab]" aria-label={`Remove link ${lk.target_name ?? lk.id}`} title={`Remove link ${lk.target_name ?? lk.id}`}>
                         <X className="h-3 w-3" />
                       </button>
                     </span>
@@ -622,14 +659,18 @@ export default function ContactsPageView() {
                     type="button"
                     onClick={async () => {
                       if (!noteBody.trim()) return;
-                      await api.addContactNote(selected.id, {
-                        title: noteTitle.trim() || noteCat,
-                        category: noteCat,
-                        body: noteBody.trim(),
-                      });
-                      setNoteTitle("");
-                      setNoteBody("");
-                      void loadContacts();
+                      try {
+                        await api.addContactNote(selected.id, {
+                          title: noteTitle.trim() || noteCat,
+                          category: noteCat,
+                          body: noteBody.trim(),
+                        });
+                        setNoteTitle("");
+                        setNoteBody("");
+                        void loadContacts();
+                      } catch (err) {
+                        pushToast(`Add note failed: ${err instanceof Error ? err.message : String(err)}`, "error");
+                      }
                     }}
                     className="inline-flex items-center gap-1 rounded-none border border-[#7bd0ff] bg-[#7bd0ff] px-3 py-1.5 font-semibold text-[#00354a]"
                   >
@@ -647,8 +688,8 @@ export default function ContactsPageView() {
                           <span className="rounded bg-[#7bd0ff]/10 px-1.5 py-0.5 text-[9px] text-[#7bd0ff]">{n.category}</span>
                         </div>
                         <div className="flex items-center gap-1">
-                          <button type="button" onClick={async () => { await api.toggleContactNotePin(selected.id, n.id); void loadContacts(); }} className="text-[#88929b] hover:text-[#7bd0ff]"><Pin className="h-3 w-3" /></button>
-                          <button type="button" onClick={async () => { await api.deleteContactNote(selected.id, n.id); void loadContacts(); }} className="text-[#88929b] hover:text-[#ffb4ab]"><Trash2 className="h-3 w-3" /></button>
+                          <button type="button" onClick={async () => { try { await api.toggleContactNotePin(selected.id, n.id); void loadContacts(); } catch (err) { pushToast(`Pin note failed: ${err instanceof Error ? err.message : String(err)}`, "error"); } }} className="text-[#88929b] hover:text-[#7bd0ff]"><Pin className="h-3 w-3" /></button>
+                          <button type="button" onClick={async () => { try { await api.deleteContactNote(selected.id, n.id); void loadContacts(); } catch (err) { pushToast(`Delete note failed: ${err instanceof Error ? err.message : String(err)}`, "error"); } }} className="text-[#88929b] hover:text-[#ffb4ab]"><Trash2 className="h-3 w-3" /></button>
                         </div>
                       </div>
                       <p className="mt-1 text-[#bec8d2]">{n.body}</p>

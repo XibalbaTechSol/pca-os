@@ -11,7 +11,7 @@ interface ArtifactsViewProps {
 const LABEL = "font-mono [font-family:var(--font-mono)] uppercase tracking-[0.08em]";
 
 export default function ArtifactsView({ actionHandlers }: ArtifactsViewProps) {
-  const { artifacts, loadArtifacts, deleteArtifact } = useAgencyStore();
+  const { artifacts, artifactsLoading, artifactsError, loadArtifacts, deleteArtifact } = useAgencyStore();
 
   useEffect(() => {
     void loadArtifacts();
@@ -33,7 +33,7 @@ export default function ArtifactsView({ actionHandlers }: ArtifactsViewProps) {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="border border-[#4fdbc8] px-2.5 py-1 font-mono text-[11px] tabular-nums text-[#4fdbc8] [font-family:var(--font-mono)]">
-            Nurse Rachel · HIPAA · AIS 0.98 (GREEN)
+            Nurse Rachel · HIPAA
           </span>
           <span className={`${LABEL} border border-[#3e4850] bg-[#1d2024] px-2.5 py-1 text-[10px] text-[#bec8d2]`}>
             {artifacts.length} SAVED
@@ -49,7 +49,19 @@ export default function ArtifactsView({ actionHandlers }: ArtifactsViewProps) {
         <span className={`${LABEL} text-[10px] text-[#88929b]`}>SHA-256 · ED25519 SEALED</span>
       </div>
 
-      {artifacts.length === 0 ? (
+      {artifactsError && (
+        <div className="flex items-center justify-between gap-3 border border-[#ffb4ab]/30 bg-[#93000a]/20 px-4 py-2 text-xs text-[#ffb4ab]">
+          <span>Saved artifacts failed to load: {artifactsError}</span>
+          <button type="button" onClick={() => void loadArtifacts()} className="border border-[#ffb4ab]/40 px-2 py-0.5 font-mono text-[10px] hover:bg-[#ffb4ab]/10">
+            Retry
+          </button>
+        </div>
+      )}
+      {artifactsLoading && artifacts.length === 0 ? (
+        <div className="flex flex-1 items-center justify-center border border-[#3e4850] bg-[#1d2024] p-12 text-xs text-[#88929b]">
+          Loading pinned artifacts…
+        </div>
+      ) : artifacts.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center border border-[#3e4850] bg-[#1d2024] p-12 text-center">
           <span className="flex h-10 w-10 items-center justify-center border border-[#3e4850] bg-[#0b0e12]">
             <Bookmark className="h-5 w-5 text-[#88929b]" />

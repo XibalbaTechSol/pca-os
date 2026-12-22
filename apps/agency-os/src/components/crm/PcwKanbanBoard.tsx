@@ -72,20 +72,24 @@ export default function PcwKanbanBoard({
 }) {
   const { pushToast, openInterofficeRoom } = useAgencyStore();
   const [packets, setPackets] = useState<Record<string, Packet>>({});
+  const [packetErrors, setPacketErrors] = useState<Record<string, string>>({});
   const [dragId, setDragId] = useState<string>("");
   const [dropStage, setDropStage] = useState<string>("");
   const [sending, setSending] = useState<string>("");
 
   const loadPackets = useCallback(async () => {
+    const errors: Record<string, string> = {};
     const entries = await Promise.all(
       staff.map(async (s) => {
         try {
           return [s.id, await api.getStaffOnboarding(s.id)] as const;
-        } catch {
+        } catch (err) {
+          errors[s.id] = err instanceof Error ? err.message : String(err);
           return [s.id, undefined] as const;
         }
       }),
     );
+    setPacketErrors(errors);
     setPackets(
       Object.fromEntries(entries.filter(([, p]) => p)) as Record<string, Packet>,
     );
@@ -172,11 +176,11 @@ export default function PcwKanbanBoard({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-slate-400/15 bg-[#0b1117] p-4">
-        <h2 className="text-sm font-bold text-slate-100">
+      <div className="rounded-none border border-[#3e4850] bg-[#0b1117] p-4">
+        <h2 className="text-sm font-bold text-[#e1e2e8]">
           W-2 Onboarding Workflow — start to finish
         </h2>
-        <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
+        <p className="mt-1 text-[11px] leading-relaxed text-[#88929b]">
           Drag a card (or use the arrows) as each PCW clears a stage. Stage is
           saved on the server. Click a card to see exactly what to do next;
           forms, background checks, ACH and payroll items stay in the packet
@@ -201,21 +205,21 @@ export default function PcwKanbanBoard({
                 setDropStage("");
                 if (s) void moveStage(s, stage.id);
               }}
-              className={`min-h-[180px] rounded-2xl border p-3 transition ${
+              className={`min-h-[180px] rounded-none border p-3 transition ${
                 dropStage === stage.id
-                  ? "border-sky-400/60 bg-sky-400/5"
-                  : "border-slate-400/15 bg-[#0b1117]"
+                  ? "border-[#7bd0ff]/40 bg-[#7bd0ff]/5"
+                  : "border-[#3e4850] bg-[#0b1117]"
               }`}
             >
               <header className="mb-1 flex items-center justify-between">
-                <h3 className="text-[11px] font-bold uppercase tracking-wider text-sky-300">
+                <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#7bd0ff]">
                   {stageIdx + 1}. {stage.label}
                 </h3>
-                <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-300">
+                <span className="rounded-none bg-[#272a2f] px-2 py-0.5 text-[10px] font-semibold text-[#bec8d2]">
                   {cards.length}
                 </span>
               </header>
-              <p className="mb-3 text-[10px] leading-snug text-slate-500">{stage.hint}</p>
+              <p className="mb-3 text-[10px] leading-snug text-[#88929b]">{stage.hint}</p>
               <div className="space-y-2">
                 {cards.map((s) => {
                   const packet = packets[s.id];
@@ -230,28 +234,32 @@ export default function PcwKanbanBoard({
                       }}
                       onDragEnd={() => setDragId("")}
                       onClick={() => onSelect(s.id)}
-                      className={`cursor-pointer rounded-xl border bg-[#101820] p-3 transition hover:border-sky-400/50 ${
-                        selected?.id === s.id ? "border-sky-400/70" : "border-slate-400/15"
+                      className={`cursor-pointer rounded-none border bg-[#101820] p-3 transition hover:border-[#7bd0ff]/40 ${
+                        selected?.id === s.id ? "border-[#7bd0ff]/50" : "border-[#3e4850]"
                       }`}
                     >
                       <div className="flex items-start gap-1.5">
-                        <GripVertical className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-600" />
+                        <GripVertical className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#88929b]" />
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-xs font-semibold text-slate-100">{s.name}</p>
-                          <p className="truncate text-[10px] text-slate-400">
+                          <p className="truncate text-xs font-semibold text-[#e1e2e8]">{s.name}</p>
+                          <p className="truncate text-[10px] text-[#88929b]">
                             {s.role} · {s.employee_number || "EMP-PENDING"}
                           </p>
                         </div>
                       </div>
-                      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-800">
+                      <div className="mt-2 h-1.5 overflow-hidden rounded-none bg-[#272a2f]">
                         <div
-                          className={`h-full ${pct === 100 ? "bg-emerald-400" : "bg-sky-400"}`}
+                          className={`h-full ${pct === 100 ? "bg-[#4fdbc8]" : "bg-[#7bd0ff]"}`}
                           style={{ width: `${pct}%` }}
                         />
                       </div>
-                      <div className="mt-1.5 flex items-center justify-between text-[10px] text-slate-400">
+                      <div className="mt-1.5 flex items-center justify-between text-[10px] text-[#88929b]">
                         <span>
-                          {packet ? `${packet.completed_count}/${packet.required_count} items · ${pct}%` : "Loading packet…"}
+                          {packet
+                            ? `${packet.completed_count}/${packet.required_count} items · ${pct}%`
+                            : packetErrors[s.id]
+                              ? "Packet unavailable — retry"
+                              : "Loading packet…"}
                         </span>
                         <span className="flex gap-1">
                           <button
@@ -262,7 +270,7 @@ export default function PcwKanbanBoard({
                               e.stopPropagation();
                               void moveStage(s, PCW_STAGES[stageIdx - 1].id);
                             }}
-                            className="rounded bg-slate-800 p-1 text-slate-300 hover:bg-slate-700 disabled:opacity-30"
+                            className="rounded bg-[#272a2f] p-1 text-[#bec8d2] hover:bg-[#272a2f] disabled:opacity-30"
                           >
                             <ArrowLeft className="h-3 w-3" />
                           </button>
@@ -274,7 +282,7 @@ export default function PcwKanbanBoard({
                               e.stopPropagation();
                               void moveStage(s, PCW_STAGES[stageIdx + 1].id);
                             }}
-                            className="rounded bg-slate-800 p-1 text-slate-300 hover:bg-slate-700 disabled:opacity-30"
+                            className="rounded bg-[#272a2f] p-1 text-[#bec8d2] hover:bg-[#272a2f] disabled:opacity-30"
                           >
                             <ArrowRight className="h-3 w-3" />
                           </button>
@@ -284,7 +292,7 @@ export default function PcwKanbanBoard({
                   );
                 })}
                 {cards.length === 0 && (
-                  <p className="rounded-lg border border-dashed border-slate-400/15 px-2 py-4 text-center text-[10px] text-slate-600">
+                  <p className="rounded-none border border-dashed border-[#3e4850] px-2 py-4 text-center text-[10px] text-[#88929b]">
                     Drop PCWs here
                   </p>
                 )}
@@ -295,15 +303,15 @@ export default function PcwKanbanBoard({
       </div>
 
       {selected && (
-        <section className="rounded-2xl border border-sky-400/25 bg-[#0b1117] p-4">
+        <section className="rounded-none border border-[#7bd0ff]/25 bg-[#0b1117] p-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h3 className="text-sm font-bold text-slate-100">
+              <h3 className="text-sm font-bold text-[#e1e2e8]">
                 Next steps for {selected.name}
               </h3>
-              <p className="mt-0.5 text-[11px] text-slate-400">
+              <p className="mt-0.5 text-[11px] text-[#88929b]">
                 Stage:{" "}
-                <strong className="text-sky-300">
+                <strong className="text-[#7bd0ff]">
                   {PCW_STAGES.find((st) => st.id === stageOf(selected))?.label}
                 </strong>{" "}
                 · {selectedPacket?.completed_count ?? 0}/
@@ -316,7 +324,7 @@ export default function PcwKanbanBoard({
                   type="button"
                   disabled={!!sending}
                   onClick={() => void sendForSignature("email")}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-3 py-2 text-[11px] font-semibold text-slate-950 hover:bg-sky-400 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-none bg-[#7bd0ff] px-3 py-2 text-[11px] font-semibold text-[#00354a] hover:bg-[#7bd0ff] disabled:opacity-50"
                 >
                   <Mail className="h-3.5 w-3.5" />
                   {sending.startsWith("email") ? "Sending…" : `Email ${nextItem.form_code} for signature`}
@@ -325,7 +333,7 @@ export default function PcwKanbanBoard({
                   type="button"
                   disabled={!!sending}
                   onClick={() => void sendForSignature("companion")}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-400/40 bg-emerald-400/10 px-3 py-2 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-400/20 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-none border border-[#4fdbc8]/40 bg-[#4fdbc8]/10 px-3 py-2 text-[11px] font-semibold text-[#4fdbc8] hover:bg-[#4fdbc8]/20 disabled:opacity-50"
                 >
                   <Smartphone className="h-3.5 w-3.5" />
                   {sending.startsWith("companion") ? "Sending…" : "Send to companion app"}
@@ -333,13 +341,13 @@ export default function PcwKanbanBoard({
                 <button
                   type="button"
                   onClick={() => openInterofficeRoom(`dm:${selected.id}`)}
-                  className="inline-flex items-center gap-1 rounded-xl bg-slate-800 px-3 py-2 text-[11px] font-semibold text-slate-200 hover:bg-slate-700"
+                  className="inline-flex items-center gap-1 rounded-none bg-[#272a2f] px-3 py-2 text-[11px] font-semibold text-[#e1e2e8] hover:bg-[#272a2f]"
                 >
                   Open DM <ChevronRight className="h-3.5 w-3.5" />
                 </button>
               </div>
             ) : (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1.5 text-[11px] font-semibold text-emerald-300 ring-1 ring-emerald-500/30">
+              <span className="inline-flex items-center gap-1.5 rounded-none bg-[#4fdbc8]/15 px-3 py-1.5 text-[11px] font-semibold text-[#4fdbc8] ring-1 ring-[#4fdbc8]/30">
                 <CheckCircle2 className="h-3.5 w-3.5" /> Ready for dispatch
               </span>
             )}
@@ -360,32 +368,32 @@ export default function PcwKanbanBoard({
               return (
                 <li
                   key={stage.id}
-                  className={`rounded-xl border p-3 ${
+                  className={`rounded-none border p-3 ${
                     stageOf(selected) === stage.id
-                      ? "border-sky-400/50 bg-sky-400/5"
-                      : "border-slate-400/10 bg-[#101820]"
+                      ? "border-[#7bd0ff]/40 bg-[#7bd0ff]/5"
+                      : "border-[#3e4850] bg-[#101820]"
                   }`}
                 >
-                  <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-100">
+                  <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#e1e2e8]">
                     {done ? (
-                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+                      <CheckCircle2 className="h-3.5 w-3.5 text-[#4fdbc8]" />
                     ) : (
                       <Circle className="h-3.5 w-3.5 text-amber-400" />
                     )}
                     {stage.label}
                   </div>
-                  <p className="mt-1 text-[10px] leading-snug text-slate-400">{stage.hint}</p>
+                  <p className="mt-1 text-[10px] leading-snug text-[#88929b]">{stage.hint}</p>
                   {items.length > 0 && (
                     <ul className="mt-2 space-y-1">
                       {items.map((i) => (
-                        <li key={i.item_key} className="flex items-center gap-1.5 text-[10px] text-slate-300">
+                        <li key={i.item_key} className="flex items-center gap-1.5 text-[10px] text-[#bec8d2]">
                           {["VERIFIED", "SIGNED"].includes(i.status) ? (
-                            <CheckCircle2 className="h-3 w-3 shrink-0 text-emerald-400" />
+                            <CheckCircle2 className="h-3 w-3 shrink-0 text-[#4fdbc8]" />
                           ) : (
-                            <Circle className="h-3 w-3 shrink-0 text-slate-600" />
+                            <Circle className="h-3 w-3 shrink-0 text-[#88929b]" />
                           )}
                           <span className="truncate">
-                            {i.title} <span className="text-slate-500">({i.form_code} · {i.status})</span>
+                            {i.title} <span className="text-[#88929b]">({i.form_code} · {i.status})</span>
                           </span>
                         </li>
                       ))}
@@ -395,7 +403,7 @@ export default function PcwKanbanBoard({
               );
             })}
           </ol>
-          <p className="mt-3 text-[10px] text-slate-500">
+          <p className="mt-3 text-[10px] text-[#88929b]">
             Email signature requests are logged in the email module; delivery is
             unverified until a BAA-covered SMTP provider is configured.
             Companion-app requests land in the PCW's interoffice DM inbox.

@@ -9,9 +9,11 @@ interface SignInPageProps {
 }
 
 export default function SignInPage({
+  initialMode = "login",
   onBack,
   onAuthenticated,
 }: SignInPageProps) {
+  const isSignup = initialMode === "signup";
   const [role, setRole] = useState<"ADMIN" | "RN_SUPERVISOR" | "BILLING" | "PCW">("RN_SUPERVISOR");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -155,10 +157,12 @@ export default function SignInPage({
               </div>
             </div>
             <h1 className="mt-5 text-2xl font-semibold tracking-tight text-[#e1e2e8]">
-              Sign in to Clinical Agency OS
+              {isSignup ? "Create your Clinical Agency OS account" : "Sign in to Clinical Agency OS"}
             </h1>
             <p className="mt-1 max-w-md text-[13px] leading-relaxed text-[#bec8d2]">
-              Authenticate with your enterprise identity provider and select your active clinical role.
+              {isSignup
+                ? "Choose your identity provider and the clinical role you will operate under. Access is granted by your agency administrator."
+                : "Authenticate with your enterprise identity provider and select your active clinical role."}
             </p>
           </div>
 

@@ -721,6 +721,7 @@ export const api = {
   sendEmail: (payload: {
     recipient: string;
     recipient_name?: string;
+    cc?: string;
     subject: string;
     body: string;
     client_id?: string;
@@ -731,6 +732,7 @@ export const api = {
       body: JSON.stringify({
         recipient_email: payload.recipient,
         recipient_name: payload.recipient_name || payload.recipient,
+        cc_email: payload.cc?.trim() || undefined,
         subject: payload.subject,
         body: payload.body,
         client_id: payload.client_id,
@@ -780,6 +782,72 @@ export const api = {
       `/api/comms/voice/call/${encodeURIComponent(callId)}/end`,
       { method: "POST", body: JSON.stringify({ duration_seconds: durationSeconds, notes }) },
     ),
+  getFaxAnnotations: (faxId: string) =>
+    request<{ fax_id: string; annotations: any[]; drawing_data_url?: string | null; updated_at?: string }>(
+      `/api/comms/fax/${encodeURIComponent(faxId)}/annotations`,
+    ),
+  saveFaxAnnotations: (
+    faxId: string,
+    payload: { annotations: any[]; drawing_data_url?: string; actor?: string },
+  ) =>
+    request<Record<string, any>>(`/api/comms/fax/${encodeURIComponent(faxId)}/annotations`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  uploadVoicemail: (payload: {
+    caller_name: string;
+    caller_phone?: string;
+    client_id?: string;
+    transcript?: string;
+    audio_base64: string;
+    mime_type?: string;
+  }) =>
+    request<{ status: string; id: string; audio_url: string }>("/api/comms/voicemail/upload", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  listPcstScreens: () => request<{ screens: Array<Record<string, any>> }>("/api/pcst"),
+  pcstAutomationPlan: (screenId: string) =>
+    request<Record<string, any>>(`/api/pcst/${encodeURIComponent(screenId)}/automation-plan`, {
+      method: "POST",
+      body: "{}",
+    }),
+  getIntegrityStatus: () => request<Record<string, any>>("/api/nurse-rachel/integrity"),
+  getFleetProjection: () => request<Record<string, any>>("/api/nurse-rachel/fleet"),
+  getCortexTelemetry: () => request<Record<string, any>>("/api/nurse-rachel/cortex-telemetry"),
+  recordCortexNote: (payload: { thought: string; category: string }) =>
+    request<Record<string, any>>("/api/nurse-rachel/cortex-telemetry/note", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  getDataFabric: () => request<Record<string, any>>("/api/openui/data-fabric"),
+  omniGenerate: (payload: {
+    prompt: string;
+    selected_tables?: string[];
+    limit?: number;
+  }) =>
+    request<Record<string, any>>("/api/openui/omni-generate", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  getMongoMirror: () => request<Record<string, any>>("/api/system/mongo-mirror"),
+  runMongoMirror: () =>
+    request<Record<string, any>>("/api/system/mongo-mirror", { method: "POST", body: "{}" }),
+  restoreFromMongo: () =>
+    request<Record<string, any>>("/api/system/mongo-restore", {
+      method: "POST",
+      body: JSON.stringify({ confirm: "RESTORE_FROM_MONGODB" }),
+    }),
+  flushIntegrityAnchor: () =>
+    request<Record<string, any>>("/api/nurse-rachel/integrity/anchor-flush", {
+      method: "POST",
+      body: "{}",
+    }),
+  testGuardrail: (scenario: string) =>
+    request<Record<string, any>>("/api/nurse-rachel/integrity/guardrail-test", {
+      method: "POST",
+      body: JSON.stringify({ scenario }),
+    }),
   toggleCommStar: (commId: string) =>
     request<{ status: string; id: string; is_starred: boolean }>(
       `/api/comms/${encodeURIComponent(commId)}/star`,
@@ -840,10 +908,15 @@ export const api = {
       method: "POST",
       body: JSON.stringify(shiftId ? { shift_ids: [shiftId] } : {}),
     }),
-  clockOutShift: (shiftId: string) =>
+  clockOutShift: (shiftId: string, location: { lat: number; lng: number; accuracy?: number }) =>
     request<Record<string, any>>("/api/evv/clock-out", {
       method: "POST",
-      body: JSON.stringify({ shift_id: shiftId, lat: 43.0389, lng: -87.9065 }),
+      body: JSON.stringify({
+        shift_id: shiftId,
+        lat: location.lat,
+        lng: location.lng,
+        gps_accuracy_m: location.accuracy,
+      }),
     }),
   scrubClaim: (claimId: string) =>
     request<Record<string, any>>(
@@ -1207,6 +1280,7 @@ export const api = {
     shift_id: string;
     lat: number;
     lng: number;
+    gps_accuracy_m?: number;
     adls_completed: string[];
     notes?: string;
     client_verified?: boolean;

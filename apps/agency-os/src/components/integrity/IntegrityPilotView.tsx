@@ -11,6 +11,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
+import { api } from "@/lib/api";
 import { useAgencyStore } from "@/store/agencyStore";
 
 interface Erc8004Identity {
@@ -138,12 +139,12 @@ export default function IntegrityPilotView() {
   const loadIntegrity = async () => {
     setLoading(true);
     try {
-      const [res, fleetRes] = await Promise.all([
-        fetch("/api/nurse-rachel/integrity"),
-        fetch("/api/nurse-rachel/fleet"),
+      const [status, fleetProjection] = await Promise.all([
+        api.getIntegrityStatus(),
+        api.getFleetProjection(),
       ]);
-      if (res.ok) setData(await res.json());
-      if (fleetRes.ok) setFleet(await fleetRes.json());
+      setData(status as IntegrityStatusData);
+      setFleet(fleetProjection as FleetProjectionData);
     } catch (err) {
       pushToast(`Failed to load Integrity telemetry: ${String(err)}`, "error");
     } finally {
@@ -158,8 +159,7 @@ export default function IntegrityPilotView() {
   const handleAnchorFlush = async () => {
     setFlushing(true);
     try {
-      const res = await fetch("/api/nurse-rachel/integrity/anchor-flush", { method: "POST" });
-      const body = await res.json();
+      const body = await api.flushIntegrityAnchor();
       setLastFlush(body);
       pushToast(`Merkle anchor flush: ${body.status}`, body.status === "ANCHORED" ? "success" : "info");
       await loadIntegrity();
@@ -173,12 +173,7 @@ export default function IntegrityPilotView() {
   const runGuardrail = async (scenario: string) => {
     setTestingScenario(scenario);
     try {
-      const res = await fetch("/api/nurse-rachel/integrity/guardrail-test", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ scenario }),
-      });
-      const body = await res.json();
+      const body = await api.testGuardrail(scenario);
       setLastGuardrail(body);
       pushToast(
         `Policy Pack (${body.control}): ${body.decision} · BCC ${body.bcc_receipt?.status}`,
@@ -220,7 +215,7 @@ export default function IntegrityPilotView() {
             </span>
           )}
           <span className="border border-[#4fdbc8] bg-[#4fdbc8]/10 px-2.5 py-1 font-mono text-[11px] tabular-nums text-[#4fdbc8] [font-family:var(--font-mono)]">
-            Nurse Rachel · HIPAA · AIS 0.98 (GREEN)
+            Nurse Rachel · HIPAA
           </span>
           <button
             type="button"

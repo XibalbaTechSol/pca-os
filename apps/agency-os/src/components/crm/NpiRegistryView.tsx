@@ -16,7 +16,8 @@ import { useAgencyStore } from "@/store/agencyStore";
 
 export default function NpiRegistryView() {
   const { dashboard, loadDashboard, pushToast } = useAgencyStore();
-  const [npiInput, setNpiInput] = useState("1487920184");
+  const [npiInput, setNpiInput] = useState("");
+  const [nppesStatus, setNppesStatus] = useState<"idle" | "connected" | "error">("idle");
   const [searchQuery, setSearchQuery] = useState("");
   const [searchState, setSearchState] = useState("WI");
   const [selectedClientId, setSelectedClientId] = useState("");
@@ -63,11 +64,13 @@ export default function NpiRegistryView() {
     try {
       if (digits.length === 10 && digits.length === raw.replace(/[\s-]/g, "").length) {
         const rec = await api.lookupNpi(digits);
+        setNppesStatus("connected");
         setLookupResult(rec);
         pushToast(`Verified NPI ${digits}: ${rec.provider_name}`, "success");
       } else if (raw.length >= 2) {
         // Smart name lookup fallback!
         const res = await api.searchNpi(raw, searchState.trim());
+        setNppesStatus("connected");
         const list = res.results ?? [];
         setSearchResults(list);
         if (list.length > 0) {
@@ -103,6 +106,7 @@ export default function NpiRegistryView() {
         pushToast(`No providers found for "${q}" in ${searchState || "All States"}`, "info");
       }
     } catch (err) {
+      setNppesStatus("error");
       pushToast(`NPI search failed: ${err instanceof Error ? err.message : String(err)}`, "error");
     } finally {
       setBusy(false);
@@ -286,8 +290,10 @@ export default function NpiRegistryView() {
       <section className="flex flex-wrap items-center justify-between gap-4 border border-[#3e4850] bg-[#1d2024] px-4 py-2.5">
         <div className="flex flex-wrap items-center gap-5">
           <div className="flex items-center gap-2">
-            <span className="inline-block h-2 w-2 bg-[#4fdbc8]" />
-            <span className="font-mono text-xs text-[#4fdbc8] tabular-nums">NPPES v2.1 API: CONNECTED</span>
+            <span className={`inline-block h-2 w-2 ${nppesStatus === "error" ? "bg-[#ffb4ab]" : nppesStatus === "connected" ? "bg-[#4fdbc8]" : "bg-[#88929b]"}`} />
+            <span className={`font-mono text-xs tabular-nums ${nppesStatus === "error" ? "text-[#ffb4ab]" : nppesStatus === "connected" ? "text-[#4fdbc8]" : "text-[#88929b]"}`}>
+              NPPES v2.1 API: {nppesStatus === "error" ? "UNREACHABLE" : nppesStatus === "connected" ? "CONNECTED" : "READY"}
+            </span>
           </div>
           <div className="h-3.5 w-px bg-[#3e4850]" />
           <div className="font-mono text-xs text-[#e1e2e8] tabular-nums">
@@ -398,7 +404,9 @@ export default function NpiRegistryView() {
             <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#4fdbc8]">
               Verified NPPES Provider Match
             </p>
-            <span className="font-mono text-[10px] text-[#88929b] tabular-nums">LUHN VALID</span>
+            <span className={`font-mono text-[10px] tabular-nums ${lookupResult.luhn_valid === false ? "text-[#ffb4ab]" : "text-[#88929b]"}`}>
+              {lookupResult.luhn_valid === false ? "LUHN INVALID" : "LUHN VALID"}
+            </span>
           </div>
           <div className="p-3">
             {renderProviderCard(lookupResult)}

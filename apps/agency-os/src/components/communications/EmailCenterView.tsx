@@ -63,6 +63,7 @@ export default function EmailCenterView() {
   const [composeOpen, setComposeOpen] = useState(false);
   const [recipient, setRecipient] = useState("");
   const [ccRecipient, setCcRecipient] = useState("");
+  const [quickFill, setQuickFill] = useState("");
   const [clientId, setClientId] = useState("");
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
@@ -115,6 +116,7 @@ export default function EmailCenterView() {
         : subject.trim();
       await api.sendEmail({
         recipient: recipient.trim(),
+        cc: ccRecipient.trim() || undefined,
         subject: finalSubject,
         body: body.trim() || subject.trim(),
         client_id: cl?.id,
@@ -122,6 +124,7 @@ export default function EmailCenterView() {
       });
       pushToast(`Email logged for ${recipient.trim()} — delivery not verified`, "success");
       setRecipient("");
+      setCcRecipient("");
       setSubject("");
       setBody("");
       setComposeOpen(false);
@@ -183,6 +186,14 @@ export default function EmailCenterView() {
     setRecipient(from);
     setSubject(`Re: ${reSubject}`);
     setComposeOpen(true);
+  };
+  /** Reply to the other party: inbound → sender, outbound → recipient. */
+  const replyAddress = (m: Record<string, any>): string => {
+    const raw = String(
+      (m.direction === "OUTBOUND" ? m.recipient : m.sender) ?? m.sender ?? "",
+    );
+    const email = raw.match(/<([^>]+)>/)?.[1] ?? raw;
+    return email.trim();
   };
 
   return (
@@ -367,7 +378,7 @@ export default function EmailCenterView() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => openReply(String(selected.sender ?? ""), selected.subject)}
+                  onClick={() => openReply(replyAddress(selected), selected.subject)}
                   className="flex shrink-0 items-center gap-1.5 border border-[#3e4850] bg-[#1d2024] px-2.5 py-1.5 text-xs text-[#bec8d2] transition-colors hover:border-[#7bd0ff] hover:text-[#e1e2e8]"
                 >
                   <Send className="h-3.5 w-3.5" />
@@ -413,7 +424,7 @@ export default function EmailCenterView() {
                 </span>
                 <button
                   type="button"
-                  onClick={() => openReply(String(selected.sender ?? ""), selected.subject)}
+                  onClick={() => openReply(replyAddress(selected), selected.subject)}
                   className="flex items-center gap-1.5 bg-[#7bd0ff] px-3 py-1.5 [font-family:var(--font-serif)] text-xs font-semibold text-[#00354a] transition-colors hover:bg-[#a7e0ff]"
                 >
                   <Send className="h-3.5 w-3.5" />
@@ -464,11 +475,12 @@ export default function EmailCenterView() {
               ))}
             </div>
             <EntityNameAutocompleteInput
-              value=""
-              onChange={() => {}}
+              value={quickFill}
+              onChange={setQuickFill}
               onSelectEntity={(ent) => {
                 if (ent.email) setRecipient(ent.email);
                 if (ent.entity_type === "client") setClientId(ent.id);
+                setQuickFill("");
               }}
               placeholder="Quick-fill To: type client, PCW, or physician name..."
               className={FIELD_CLASS}

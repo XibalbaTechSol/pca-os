@@ -1,6 +1,7 @@
 import { ArrowRight, CalendarClock, CheckCircle2, Circle, ClipboardCheck, FileText, LayoutGrid, List, Milestone, RefreshCw, Search, ShieldCheck, Sparkles, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useAgencyStore, type AgencyView } from "@/store/agencyStore";
+import { api } from "@/lib/api";
 import { buildClientTimeline as buildTimeline, daysTo, fmtD, parseD, refForClient } from "@/lib/clientTimeline";
 
 type Row = Record<string, any>;
@@ -9,9 +10,9 @@ const btn = "inline-flex items-center gap-1.5 border border-[#3e4850] bg-[#272a2
 
 function Shell({ eyebrow, title, sub, children }: any) {
   return <div className="mx-auto max-w-[1440px] space-y-4 p-5 lg:p-6">
-    <div><span className="text-xs font-medium uppercase tracking-wider text-[#00bbff]">{eyebrow}</span>
-    <h1 className="mt-1 text-2xl font-bold tracking-tight text-zinc-100">{title}</h1>
-    <p className="mt-0.5 text-xs text-zinc-400">{sub}</p></div>{children}</div>;
+    <div><span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#7bd0ff]">{eyebrow}</span>
+    <h1 className="mt-1 text-lg font-semibold tracking-tight text-[#e1e2e8]">{title}</h1>
+    <p className="mt-0.5 text-xs text-[#88929b]">{sub}</p></div>{children}</div>;
 }
 function Drawer({ title, onClose, children }: any) {
   return <div className="fixed inset-0 z-[80] flex justify-end bg-black/50" onClick={onClose}>
@@ -45,8 +46,19 @@ const PA_LABELS: Record<string,string> = { pa_number:"Authorization #", pa_statu
   roi_status:"Release of information", weekly_hours:"Assessed hrs/wk", weekly_units:"Assessed units/wk",
   assigned_rn:"Assigned RN", created_at:"Received", stage:"Stage" };
 async function fetchRows(url: string, key: string): Promise<Row[]> {
-  const r = await fetch(url); if(!r.ok) throw new Error(`${url} ${r.status}`);
-  const d = await r.json(); return Array.isArray(d) ? d : (d[key] ?? d.items ?? []);
+  // Route through the typed client so auth/CSRF headers and error handling match the rest of the app.
+  if (url === "/api/referrals") {
+    const d = await api.listReferrals();
+    return d.referrals ?? [];
+  }
+  if (url === "/api/ehr/clients") {
+    const d = await api.getEhrClients();
+    return d.clients ?? [];
+  }
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`${url} ${r.status}`);
+  const d = await r.json();
+  return Array.isArray(d) ? d : (d[key] ?? d.items ?? []);
 }
 
 export function PriorAuthorizationView() {
@@ -151,13 +163,15 @@ const other=counts.total-counts.compile-counts.approved;
 export function SixtyDayView() {
   const [clients, setClients] = useState<Row[]>([]); const [refs, setRefs] = useState<Row[]>([]);
   const [sel, setSel] = useState<Row | null>(null); const [err, setErr] = useState("");
-  const [view, setView] = useState<"cards"|"list"|"timeline">(() => (localStorage.getItem("pca-60day-view") as any) || "cards");
+  const [view, setView] = useState<"cards"|"list"|"timeline">(() => {
+    try { return (localStorage.getItem("pca-60day-view") as any) || "cards"; } catch { return "cards"; }
+  });
   const [q, setQ] = useState(""); const [filter, setFilter] = useState("all");
   const load = () => { setErr("");
     fetchRows("/api/ehr/clients", "clients").then(setClients).catch(e => setErr(String(e)));
-    fetchRows("/api/referrals", "referrals").then(setRefs).catch(() => {}); };
+    fetchRows("/api/referrals", "referrals").then(setRefs).catch(e => setErr(String(e))); };
   useEffect(() => { load(); }, []);
-  useEffect(() => { localStorage.setItem("pca-60day-view", view); }, [view]);
+  useEffect(() => { try { localStorage.setItem("pca-60day-view", view); } catch { /* storage blocked */ } }, [view]);
   const refFor = (c: Row) => refForClient(refs, c);
   const enriched = useMemo(() => clients.map(c => ({ c, ref: refFor(c), t: buildTimeline(c, refFor(c)) }))
     .sort((a, b) => (a.t.nextCycle.date?.getTime() ?? 0) - (b.t.nextCycle.date?.getTime() ?? 0)), [clients, refs]);
@@ -264,7 +278,7 @@ export function SixtyDayView() {
 
 export function ModuleIntro() {
   return <div className="mx-auto max-w-[1440px] px-5 pt-5 lg:px-6">
-    <span className="text-xs font-medium uppercase tracking-wider text-[#00bbff]">PCST · Form F-11133</span>
+    <span className="text-xs font-medium uppercase tracking-wider text-[#7bd0ff]">PCST · Form F-11133</span>
     <h1 className="mt-1 flex items-center gap-2 text-2xl font-bold text-zinc-100"><FileText className="h-6 w-6 text-[#7bd0ff]"/>Personal Care Screening Tool (PCST)</h1>
     <p className="mt-0.5 flex items-center gap-1 text-xs text-zinc-400"><ShieldCheck className="h-3.5 w-3.5"/>ADL scoring → T1019 hours/units → CMS-485, PCST &amp; PA/RF auto-fill. <Sparkles className="h-3.5 w-3.5"/>Use PA Copilot for justification drafting.</p>
   </div>;
