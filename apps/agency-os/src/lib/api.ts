@@ -525,6 +525,25 @@ export const api = {
       "/api/openui/esign/complete",
       { method: "POST", body: JSON.stringify(payload) },
     ),
+  listEnvelopes: () => request<{ total: number; envelopes: Array<Record<string, unknown>> }>("/api/envelopes"),
+  createEnvelope: (payload: { title: string; doc_title?: string; doc_url?: string; client_name?: string; sender?: string }) =>
+    request<Record<string, unknown>>("/api/envelopes", { method: "POST", body: JSON.stringify(payload) }),
+  getEnvelope: (id: string) => request<Record<string, unknown>>(`/api/envelopes/${encodeURIComponent(id)}`),
+  prepareEnvelope: (id: string, payload: { recipients: unknown[]; fields: unknown[]; annotations: unknown[] }) =>
+    request<Record<string, unknown>>(`/api/envelopes/${encodeURIComponent(id)}/prepare`, { method: "PUT", body: JSON.stringify(payload) }),
+  sendEnvelope: (id: string) =>
+    request<Record<string, unknown>>(`/api/envelopes/${encodeURIComponent(id)}/send`, { method: "POST", body: "{}" }),
+  remindEnvelope: (id: string) =>
+    request<{ reminded: number; delivery: string }>(`/api/envelopes/${encodeURIComponent(id)}/remind`, { method: "POST", body: "{}" }),
+  voidEnvelope: (id: string, reason: string) =>
+    request<Record<string, unknown>>(`/api/envelopes/${encodeURIComponent(id)}/void`, { method: "POST", body: JSON.stringify({ reason }) }),
+  signerView: (token: string) => request<Record<string, unknown>>(`/api/envelopes/sign/${encodeURIComponent(token)}`),
+  signEnvelope: (token: string, payload: { consent: boolean; signer_name: string; field_values: Record<string, string>; signature_data?: string }) =>
+    request<Record<string, unknown>>(`/api/envelopes/sign/${encodeURIComponent(token)}`, { method: "POST", body: JSON.stringify(payload) }),
+  declineEnvelope: (token: string, reason: string) =>
+    request<{ status: string }>(`/api/envelopes/sign/${encodeURIComponent(token)}/decline`, { method: "POST", body: JSON.stringify({ reason }) }),
+  verifyEnvelopeAudit: (id: string) =>
+    request<{ chain_valid: boolean; entries: number; seal_hash?: string }>(`/api/envelopes/${encodeURIComponent(id)}/audit/verify`),
   requestMedicalRecords: (payload: {
     client_id: string;
     client_name: string;

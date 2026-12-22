@@ -34,6 +34,7 @@ from clinical_core.api.routers import (
     crm,
     vault,
     roi_esign,
+    envelopes,
     contacts,
     communications,
     billing,
@@ -132,6 +133,7 @@ PUBLIC_API_PATHS = (
     "/api/auth/oauth/",
     "/api/roi-esign/verify/",
     "/api/roi-esign/sign/",
+    "/api/envelopes/sign/",
 )
 
 
@@ -282,6 +284,7 @@ app.include_router(ehr.router)
 app.include_router(crm.router)
 app.include_router(vault.router)
 app.include_router(roi_esign.router)
+app.include_router(envelopes.router)
 app.include_router(contacts.router)
 app.include_router(communications.router)
 app.include_router(billing.router)

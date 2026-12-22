@@ -1,5 +1,6 @@
 import { CheckCircle2, FileSignature, FileText, RefreshCw } from "lucide-react";
 import { useState } from "react";
+import EnvelopeCenter from "@/components/esign/EnvelopeCenter";
 import OpenUIRenderer from "@/components/openui/OpenUIRenderer";
 import { api, type ESignItem } from "@/lib/api";
 import type { OpenUIActionHandlers } from "@/lib/openui-actions";
@@ -106,7 +107,7 @@ export default function ESignCenterView({
             e-Signature &amp; Auto-Fill PDF Center
           </h1>
           <p className="mt-0.5 text-xs text-[#bec8d2]">
-            ESIGN / UETA &amp; WI DHS cryptographic document sealing · queue, auto-fill and signer workspace.
+            ESIGN / UETA consent model · tamper-evident seal + audit · queue, envelopes, auto-fill and signer workspace.
           </p>
         </div>
         <button
@@ -131,7 +132,7 @@ export default function ESignCenterView({
           {
             label: "Signed & Vaulted",
             value: String(queue.filter((d) => d.status === "SIGNED").length),
-            hint: "ED25519 SEALED",
+            hint: "SHA-256 SEALED",
             tone: "text-[#4fdbc8]",
           },
           {
@@ -195,6 +196,13 @@ export default function ESignCenterView({
           {filling ? "Filling..." : "Populate & Load Signer"}
         </button>
       </section>
+
+      <EnvelopeCenter
+        docUrl={activeDoc?.pdf_url}
+        docTitle={activeDoc ? `${activeDoc.form_number} ${activeDoc.title}` : undefined}
+        clientName={activeDoc?.client_name}
+        pushToast={pushToast}
+      />
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         {/* Document Queue */}
