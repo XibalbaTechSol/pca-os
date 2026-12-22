@@ -92,19 +92,19 @@ function buildTimeline(c: Row, ref: Row | undefined) {
   while (d.getTime() < Date.now() - 400 * DAY && n < 20) { d = addD(d, 60); n++; }
   for (let i = 0; i < 4; i++) {
     const cd = addD(d, i * 60);
-    cycles.push({ label: `${ordinal(n + i)} 60-day recert / RN supervisory`, date: i === 0 && explicitDue ? explicitDue : cd, seeded: !(i === 0 && explicitDue), kind: "cycle",
+    cycles.push({ label: `${ordinal(n + i)} 60-day recert / RN supervisory`, date: i === 0 && explicitDue ? explicitDue : cd, seeded: !(i === 0 && explicitDue), kind: "cycle" as const,
       detail: cd.getTime() < Date.now() ? "Window passed — confirm visit documented" : "RN supervisory visit + recert readiness" });
   }
   const nextCycle = cycles.find(m => m.date && m.date.getTime() >= Date.now() - DAY) ?? cycles[cycles.length - 1];
   const miles: Mile[] = ([
-    { label: "Referral / intake", date: intake, seeded: true, kind: "intake", detail: c.referral_source ?? ref?.referral_source ? String(c.referral_source ?? ref?.referral_source) : undefined },
-    { label: "Initial assessment (IA / PCST)", date: ia, seeded: true, kind: "ia", detail: ref?.initial_assessment_date && !String(ref.initial_assessment_date).match(/^\d{4}/) ? String(ref.initial_assessment_date) : undefined },
-    { label: "Face-to-face encounter", date: f2f, seeded: !f2f, kind: "f2f", detail: c.f2f_status ? String(c.f2f_status) : undefined },
-    { label: "CMS-485 signed", date: cms, seeded: true, kind: "cms485", detail: "Plan of care certification" },
-    { label: "PA submitted", date: paSub, seeded: true, kind: "pa", detail: ref?.pa_number ? String(ref.pa_number) : undefined },
-    { label: paApprovedReal ? "PA approved" : "PA approval (projected)", date: paApp, seeded: true, kind: "pa", detail: ref?.pa_number ? String(ref.pa_number) : "No PA number on referral yet" },
+    { label: "Referral / intake", date: intake, seeded: true, kind: "intake" as const, detail: c.referral_source ?? ref?.referral_source ? String(c.referral_source ?? ref?.referral_source) : undefined },
+    { label: "Initial assessment (IA / PCST)", date: ia, seeded: true, kind: "ia" as const, detail: ref?.initial_assessment_date && !String(ref.initial_assessment_date).match(/^\d{4}/) ? String(ref.initial_assessment_date) : undefined },
+    { label: "Face-to-face encounter", date: f2f, seeded: !f2f, kind: "f2f" as const, detail: c.f2f_status ? String(c.f2f_status) : undefined },
+    { label: "CMS-485 signed", date: cms, seeded: true, kind: "cms485" as const, detail: "Plan of care certification" },
+    { label: "PA submitted", date: paSub, seeded: true, kind: "pa" as const, detail: ref?.pa_number ? String(ref.pa_number) : undefined },
+    { label: paApprovedReal ? "PA approved" : "PA approval (projected)", date: paApp, seeded: true, kind: "pa" as const, detail: ref?.pa_number ? String(ref.pa_number) : "No PA number on referral yet" },
     ...cycles,
-    { label: "PA expires — renewal packet due before", date: paExpiry, seeded: !parseD(c.pa_expiry_date ?? ref?.pa_expiry_date), kind: "expiry", detail: "Start renewal ~30 days ahead" },
+    { label: "PA expires — renewal packet due before", date: paExpiry, seeded: !parseD(c.pa_expiry_date ?? ref?.pa_expiry_date), kind: "expiry" as const, detail: "Start renewal ~30 days ahead" },
   ] as Mile[]).sort((a, b) => (a.date?.getTime() ?? 0) - (b.date?.getTime() ?? 0));
   return { miles, nextCycle, paExpiry, paApprovedReal, stage };
 }
