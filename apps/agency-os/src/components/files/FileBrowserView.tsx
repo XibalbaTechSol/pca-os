@@ -21,28 +21,29 @@ import React, { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { useAgencyStore } from "@/store/agencyStore";
 
+type Scope = { type?: "client" | "staff"; id?: string; label: string };
+
+function hasHash(f: Record<string, any>) {
+  return Boolean(f.file_hash) && f.file_hash !== "pending-signature";
+}
+
 export default function FileBrowserView() {
-  const {
-    pushToast,
-    openClientEhr,
-    openStaffCrm,
-    openPdfSigner,
-    setActiveView,
-  } = useAgencyStore();
+  const { pushToast, openClientEhr, openStaffCrm, openPdfSigner, setActiveView } =
+    useAgencyStore();
 
   const [files, setFiles] = useState<Array<Record<string, any>>>([]);
-  const [clientFolders, setClientFolders] = useState<Array<{ id: string; name: string; medicaid_id?: string }>>([]);
-  const [staffFolders, setStaffFolders] = useState<Array<{ id: string; name: string; role?: string }>>([]);
-  const [selectedScope, setSelectedScope] = useState<{
-    type?: "client" | "staff";
-    id?: string;
-    label: string;
-  }>({ label: "All Agency Files" });
+  const [clientFolders, setClientFolders] = useState<
+    Array<{ id: string; name: string; medicaid_id?: string }>
+  >([]);
+  const [staffFolders, setStaffFolders] = useState<
+    Array<{ id: string; name: string; role?: string }>
+  >([]);
+  const [selectedScope, setSelectedScope] = useState<Scope>({
+    label: "All Agency Files",
+  });
   const [search, setSearch] = useState("");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [loading, setLoading] = useState(true);
-
-  // Upload state
   const [uploadCategory, setUploadCategory] = useState("Clinical Consent");
   const [uploading, setUploading] = useState(false);
 
@@ -91,7 +92,10 @@ export default function FileBrowserView() {
           file_size_bytes: file.size || 45000,
           file_data_base64: b64,
         });
-        pushToast(`Uploaded & SHA-256 sealed "${file.name}" to ${selectedScope.label}`, "success");
+        pushToast(
+          `Uploaded "${file.name}" to ${selectedScope.label} — SHA-256 of file contents recorded`,
+          "success",
+        );
         await loadFiles();
       } catch (err) {
         pushToast(`Upload failed: ${String(err)}`, "error");
@@ -106,151 +110,290 @@ export default function FileBrowserView() {
   async function handleDelete(docId: string, name: string) {
     try {
       await api.deleteVaultFile(docId);
-      pushToast(`Deleted "${name}" from Document Vault`, "info");
+      pushToast(`Deleted "${name}" from Agency Drive`, "info");
       await loadFiles();
     } catch (err) {
       pushToast(`Delete failed: ${String(err)}`, "error");
     }
   }
 
+  const openSigner = (f: Record<string, any>) =>
+    openPdfSigner({
+      id: f.id,
+      title: f.name,
+      form_number: f.category || "PDF",
+      client_id: f.entity_id,
+      client_name: f.entity_name,
+      signer_role: f.entity_type === "staff" ? "PCW / Staff" : "Client / RN",
+      pdf_url: f.pdf_url,
+      source: f.source || "Agency Drive",
+      status: "PENDING",
+    });
+
+  const openEntity = (f: Record<string, any>) =>
+    f.entity_type === "staff"
+      ? openStaffCrm(f.entity_id)
+      : openClientEhr(f.entity_id);
+
+  const navItem = (active: boolean, accent = "#7bd0ff") =>
+    `flex w-full items-center gap-2.5 rounded-full px-3.5 py-2 text-left text-[13px] transition ${
+      active
+        ? "font-semibold text-[#0b1117]"
+        : "text-[#c3ccd4] hover:bg-white/[0.06] hover:text-white"
+    }`;
+  const navStyle = (active: boolean, accent = "#7bd0ff") =>
+    active ? { backgroundColor: accent } : undefined;
+
+  const quickFolders = (
+    selectedScope.type === "staff"
+      ? staffFolders.map((s) => ({ type: "staff" as const, id: s.id, name: s.name, sub: s.role || "PCW / Nurse" }))
+      : selectedScope.type === "client"
+        ? clientFolders.map((c) => ({ type: "client" as const, id: c.id, name: c.name, sub: "Client EHR" }))
+        : [
+            ...clientFolders.map((c) => ({ type: "client" as const, id: c.id, name: c.name, sub: "Client EHR" })),
+            ...staffFolders.map((s) => ({ type: "staff" as const, id: s.id, name: s.name, sub: s.role || "PCW / Nurse" })),
+          ]
+  );
+
+  const stats = [
+    { label: "Documents in view", value: files.length, icon: FileText, color: "#7bd0ff" },
+    {
+      label: "Hash recorded",
+      value: files.filter(hasHash).length,
+      icon: ShieldCheck,
+      color: "#4fdbc8",
+      title:
+        "Documents with a SHA-256 hash on record. New uploads hash the file contents; older records may hash upload metadata. Hashes are stored in the vault, not anchored on-chain.",
+    },
+    { label: "Client folders", value: clientFolders.length, icon: HeartPulse, color: "#7bd0ff" },
+    { label: "PCW / Nurse folders", value: staffFolders.length, icon: Users, color: "#4fdbc8" },
+  ];
+
   return (
-    <div className="flex h-full min-h-[calc(100vh-1rem)] bg-[#0b0e12] text-[#e1e2e8]">
-      {/* Left Folder Tree: Clients & PCWs/Staff */}
-      <aside className="flex w-72 shrink-0 flex-col border-r border-[#3e4850] bg-[#191c20]">
-        <div className="border-b border-[#3e4850] px-4 py-3.5">
-          <div className="flex items-center gap-2">
-            <FolderOpen className="h-4 w-4 text-[#7bd0ff]" />
-            <h1 className="font-serif text-sm font-semibold tracking-tight text-[#e1e2e8]">
-              Client & PCW File Browser
-            </h1>
+    <div className="flex h-full min-h-0 bg-[#0b1117] text-[#e6ebef]">
+      {/* Folder rail */}
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-white/[0.07] bg-[#10161d] md:flex lg:w-72">
+        <div className="px-5 pb-3 pt-5">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#7bd0ff]/15">
+              <HardDrive className="h-5 w-5 text-[#7bd0ff]" />
+            </span>
+            <div className="min-w-0">
+              <h1 className="truncate text-[15px] font-semibold tracking-tight">
+                Agency Drive
+              </h1>
+              <p className="truncate text-[11px] text-[#8b98a3]">
+                Client EHR &amp; staff HR packets
+              </p>
+            </div>
           </div>
-          <p className="mt-0.5 text-[11px] text-[#88929b]">
-            HIPAA SHA-256 Vault · EHR & HR packets
-          </p>
         </div>
 
-        <div className="flex-1 space-y-4 overflow-y-auto px-3 py-3 text-xs">
-          <div className="space-y-0.5">
+        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-3 pb-5">
+          <nav className="space-y-0.5" aria-label="Drive scopes">
             <button
               type="button"
               onClick={() => setSelectedScope({ label: "All Agency Files" })}
-              className={`flex w-full items-center gap-2 rounded-none px-2.5 py-2 font-medium transition ${
-                !selectedScope.type && !selectedScope.id
-                  ? "bg-[#7bd0ff]/10 text-[#7bd0ff] border border-[#7bd0ff]/40"
-                  : "text-[#bec8d2] hover:bg-[#272a2f]"
-              }`}
+              className={navItem(!selectedScope.type && !selectedScope.id)}
+              style={navStyle(!selectedScope.type && !selectedScope.id)}
             >
-              <Folder className="h-3.5 w-3.5 text-[#7bd0ff]" />
-              All Agency Files
+              <Folder className="h-4 w-4 shrink-0" /> All Agency Files
             </button>
             <button
               type="button"
-              onClick={() => setSelectedScope({ type: "client", label: "All Client Files" })}
-              className={`flex w-full items-center gap-2 rounded-none px-2.5 py-2 font-medium transition ${
-                selectedScope.type === "client" && !selectedScope.id
-                  ? "bg-[#7bd0ff]/10 text-[#7bd0ff] border border-[#7bd0ff]/40"
-                  : "text-[#bec8d2] hover:bg-[#272a2f]"
-              }`}
+              onClick={() =>
+                setSelectedScope({ type: "client", label: "All Client Files" })
+              }
+              className={navItem(selectedScope.type === "client" && !selectedScope.id)}
+              style={navStyle(selectedScope.type === "client" && !selectedScope.id)}
             >
-              <HeartPulse className="h-3.5 w-3.5 text-[#7bd0ff]" />
-              All Client Folders ({clientFolders.length})
+              <HeartPulse className="h-4 w-4 shrink-0" />
+              <span className="flex-1">Client Folders</span>
+              <span className="text-[11px] opacity-70">{clientFolders.length}</span>
             </button>
             <button
               type="button"
-              onClick={() => setSelectedScope({ type: "staff", label: "All PCW & Nurse Files" })}
-              className={`flex w-full items-center gap-2 rounded-none px-2.5 py-2 font-medium transition ${
-                selectedScope.type === "staff" && !selectedScope.id
-                  ? "bg-[#7bd0ff]/10 text-[#7bd0ff] border border-[#7bd0ff]/40"
-                  : "text-[#bec8d2] hover:bg-[#272a2f]"
-              }`}
+              onClick={() =>
+                setSelectedScope({ type: "staff", label: "All PCW & Nurse Files" })
+              }
+              className={navItem(
+                selectedScope.type === "staff" && !selectedScope.id,
+                "#4fdbc8",
+              )}
+              style={navStyle(
+                selectedScope.type === "staff" && !selectedScope.id,
+                "#4fdbc8",
+              )}
             >
-              <Users className="h-3.5 w-3.5 text-[#4fdbc8]" />
-              All PCW & Nurse Folders ({staffFolders.length})
+              <Users className="h-4 w-4 shrink-0" />
+              <span className="flex-1">PCW &amp; Nurse Folders</span>
+              <span className="text-[11px] opacity-70">{staffFolders.length}</span>
             </button>
-          </div>
+          </nav>
 
-          {/* Client Folders */}
-          <div>
-            <div className="mb-1 px-2 text-[10px] font-semibold uppercase tracking-wider text-[#88929b]">
-              Client EHR Folders
+          {[
+            { title: "Client EHR folders", type: "client" as const, items: clientFolders, accent: "#7bd0ff" },
+            { title: "PCW & Nurse HR folders", type: "staff" as const, items: staffFolders, accent: "#4fdbc8" },
+          ].map((group) => (
+            <div key={group.type}>
+              <div className="mb-1.5 px-3.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#71808c]">
+                {group.title}
+              </div>
+              <div className="space-y-0.5">
+                {group.items.map((item) => {
+                  const active =
+                    selectedScope.type === group.type && selectedScope.id === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      title={item.name}
+                      onClick={() =>
+                        setSelectedScope({
+                          type: group.type,
+                          id: item.id,
+                          label: item.name,
+                        })
+                      }
+                      className={navItem(active, group.accent)}
+                      style={navStyle(active, group.accent)}
+                    >
+                      <Folder
+                        className="h-4 w-4 shrink-0"
+                        style={active ? undefined : { color: group.accent }}
+                      />
+                      <span className="min-w-0 flex-1 break-words leading-snug">
+                        {item.name}
+                      </span>
+                    </button>
+                  );
+                })}
+                {group.items.length === 0 && (
+                  <p className="px-3.5 py-1 text-[12px] text-[#71808c]">No folders yet</p>
+                )}
+              </div>
             </div>
-            <div className="space-y-0.5">
-              {clientFolders.map((c) => {
-                const active = selectedScope.type === "client" && selectedScope.id === c.id;
-                return (
-                  <button
-                    key={c.id}
-                    type="button"
-                    onClick={() =>
-                      setSelectedScope({ type: "client", id: c.id, label: c.name })
-                    }
-                    className={`flex w-full items-center justify-between rounded-none px-2.5 py-1.5 text-left transition ${
-                      active
-                        ? "bg-[#7bd0ff]/10 font-semibold text-[#7bd0ff]"
-                        : "text-[#bec8d2] hover:bg-[#272a2f]"
-                    }`}
-                  >
-                    <span className="flex items-center gap-2 truncate">
-                      <Folder className="h-3.5 w-3.5 shrink-0 text-[#7bd0ff]/80" />
-                      <span className="truncate">{c.name}</span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* PCW & Staff Folders */}
-          <div>
-            <div className="mb-1 px-2 text-[10px] font-semibold uppercase tracking-wider text-[#88929b]">
-              PCW & Nurse HR Folders
-            </div>
-            <div className="space-y-0.5">
-              {staffFolders.map((s) => {
-                const active = selectedScope.type === "staff" && selectedScope.id === s.id;
-                return (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onClick={() =>
-                      setSelectedScope({ type: "staff", id: s.id, label: s.name })
-                    }
-                    className={`flex w-full items-center justify-between rounded-none px-2.5 py-1.5 text-left transition ${
-                      active
-                        ? "bg-[#4fdbc8]/10 font-semibold text-[#4fdbc8]"
-                        : "text-[#bec8d2] hover:bg-[#272a2f]"
-                    }`}
-                  >
-                    <span className="flex items-center gap-2 truncate">
-                      <Folder className="h-3.5 w-3.5 shrink-0 text-[#4fdbc8]/80" />
-                      <span className="truncate">{s.name}</span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          ))}
         </div>
       </aside>
 
-      {/* Main File Explorer Pane */}
-      <section className="flex flex-1 flex-col overflow-hidden p-5">
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-3 border-b border-[#3e4850] pb-4">
-          <div>
-            <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.08em] text-[#88929b]">
-              <FolderOpen className="h-3.5 w-3.5 text-[#7bd0ff]" />
-              Document Vault · HIPAA SHA-256 · {selectedScope.type === "staff" ? "PCW / HR Folder" : selectedScope.type === "client" ? "Client EHR Folder" : "Root"}
+      {/* Main pane */}
+      <section className="flex min-w-0 flex-1 flex-col">
+        {/* Toolbar: breadcrumb + search + actions */}
+        <header className="shrink-0 border-b border-white/[0.07] px-4 pb-4 pt-5 sm:px-6">
+          <div className="flex flex-wrap items-center gap-3">
+            <nav
+              aria-label="Breadcrumb"
+              className="flex min-w-0 flex-1 items-center gap-1 text-[15px]"
+            >
+              <button
+                type="button"
+                onClick={() => setSelectedScope({ label: "All Agency Files" })}
+                className={`shrink-0 rounded-full px-2 py-1 transition hover:bg-white/[0.06] ${
+                  !selectedScope.type
+                    ? "font-semibold text-white"
+                    : "text-[#a9b6c0] hover:text-white"
+                }`}
+              >
+                Agency Drive
+              </button>
+              {selectedScope.type && (
+                <>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-[#55636e]" />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSelectedScope({
+                        type: selectedScope.type,
+                        label:
+                          selectedScope.type === "staff"
+                            ? "All PCW & Nurse Files"
+                            : "All Client Files",
+                      })
+                    }
+                    className={`shrink-0 rounded-full px-2 py-1 transition hover:bg-white/[0.06] ${
+                      !selectedScope.id
+                        ? "font-semibold text-white"
+                        : "text-[#a9b6c0] hover:text-white"
+                    }`}
+                  >
+                    {selectedScope.type === "staff" ? "PCWs & Nurses" : "Clients"}
+                  </button>
+                </>
+              )}
+              {selectedScope.id && (
+                <>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-[#55636e]" />
+                  <span
+                    className="min-w-0 truncate px-1 font-semibold text-white"
+                    title={selectedScope.label}
+                  >
+                    {selectedScope.label}
+                  </span>
+                </>
+              )}
+            </nav>
+
+            <div className="relative order-3 w-full sm:order-none sm:w-72 lg:w-80">
+              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b98a3]" />
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search in Agency Drive"
+                aria-label="Search in Agency Drive"
+                className="w-full rounded-full border border-transparent bg-white/[0.07] py-2.5 pl-11 pr-4 text-[13px] text-white outline-none transition placeholder:text-[#8b98a3] focus:border-[#7bd0ff]/60 focus:bg-white/[0.09]"
+              />
             </div>
-            <h2 className="mt-1 font-serif text-lg font-semibold tracking-tight text-[#e1e2e8]">
-              {selectedScope.label}
-            </h2>
+
+            <div
+              className="flex shrink-0 rounded-full border border-white/10 p-0.5"
+              role="group"
+              aria-label="View mode"
+            >
+              {(
+                [
+                  { mode: "grid" as const, icon: LayoutGrid, label: "Grid view" },
+                  { mode: "list" as const, icon: List, label: "List view" },
+                ]
+              ).map(({ mode, icon: Icon, label }) => (
+                <button
+                  key={mode}
+                  type="button"
+                  aria-pressed={viewMode === mode}
+                  aria-label={label}
+                  title={label}
+                  onClick={() => setViewMode(mode)}
+                  className={`rounded-full p-2 transition ${
+                    viewMode === mode
+                      ? "bg-[#7bd0ff]/20 text-[#7bd0ff]"
+                      : "text-[#8b98a3] hover:text-white"
+                  }`}
+                >
+                  <Icon className="h-4 w-4" />
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => void loadFiles()}
+              aria-label="Refresh"
+              title="Refresh"
+              className="shrink-0 rounded-full p-2.5 text-[#a9b6c0] transition hover:bg-white/[0.06] hover:text-white"
+            >
+              <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin text-[#7bd0ff]" : ""}`} />
+            </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 text-xs">
+          <div className="mt-4 flex flex-wrap items-center gap-2.5">
+            <label className="text-[12px] text-[#8b98a3]" htmlFor="drive-upload-category">
+              Upload category
+            </label>
             <select
+              id="drive-upload-category"
               value={uploadCategory}
               onChange={(e) => setUploadCategory(e.target.value)}
-              className="rounded-none border border-[#3e4850] bg-[#0b0e12] px-2.5 py-1.5 text-xs text-[#e1e2e8] outline-none focus:border-[#7bd0ff]"
+              className="rounded-full border border-white/10 bg-[#141b23] px-3.5 py-2 text-[13px] text-white outline-none transition focus:border-[#7bd0ff]/60"
             >
               <option value="Clinical Consent">Clinical Consent / F2F</option>
               <option value="Prior Auth">Prior Auth / CMS-485</option>
@@ -259,9 +402,9 @@ export default function FileBrowserView() {
               <option value="Background Check">WI BID / Background Check</option>
               <option value="Lab / Physician Order">Lab / Physician Order</option>
             </select>
-            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-none border border-[#7bd0ff] bg-[#7bd0ff] px-3 py-1.5 text-xs font-semibold text-[#00354a] hover:bg-[#a7e0ff]">
-              <Upload className="h-3.5 w-3.5" />
-              {uploading ? "Sealing..." : "Upload File"}
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#7bd0ff] px-4 py-2 text-[13px] font-semibold text-[#06222f] shadow-sm transition hover:bg-[#a7e0ff]">
+              <Upload className="h-4 w-4" />
+              {uploading ? "Uploading…" : "Upload file"}
               <input
                 type="file"
                 accept=".pdf,.png,.jpg,.jpeg,.doc,.docx,.txt"
@@ -269,384 +412,298 @@ export default function FileBrowserView() {
                 className="hidden"
               />
             </label>
-            <button
-              type="button"
-              onClick={() => void loadFiles()}
-              className="rounded-none border border-[#3e4850] bg-[#272a2f] p-1.5 text-[#bec8d2] hover:border-[#7bd0ff] hover:text-[#e1e2e8]"
-            >
-              <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin text-[#7bd0ff]" : ""}`} />
-            </button>
-          </div>
-        </div>
-
-        {/* Integrity KPI strip */}
-        <section className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <div className="flex flex-col justify-between border border-[#3e4850] bg-[#1d2024] p-3.5">
-            <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-[#88929b]">
-              <span>Sealed Records</span>
-              <ShieldCheck className="h-4 w-4 text-[#7bd0ff]" />
-            </div>
-            <div className="mt-2 font-mono text-xl font-semibold text-[#e1e2e8] tabular-nums">{files.length}</div>
-          </div>
-          <div className="flex flex-col justify-between border border-[#3e4850] bg-[#1d2024] p-3.5">
-            <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-[#88929b]">
-              <span>SHA-256 Anchored</span>
-              <HardDrive className="h-4 w-4 text-[#7bd0ff]" />
-            </div>
-            <div className="mt-2 font-mono text-xl font-semibold text-[#e1e2e8] tabular-nums">
-              {files.filter((f) => f.file_hash).length}
-            </div>
-          </div>
-          <div className="flex flex-col justify-between border border-[#3e4850] bg-[#1d2024] p-3.5">
-            <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-[#88929b]">
-              <span>Client Folders</span>
-              <HeartPulse className="h-4 w-4 text-[#4fdbc8]" />
-            </div>
-            <div className="mt-2 font-mono text-xl font-semibold text-[#4fdbc8] tabular-nums">{clientFolders.length}</div>
-          </div>
-          <div className="flex flex-col justify-between border border-[#3e4850] bg-[#1d2024] p-3.5">
-            <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-[#88929b]">
-              <span>PCW / Nurse Folders</span>
-              <Users className="h-4 w-4 text-[#4fdbc8]" />
-            </div>
-            <div className="mt-2 font-mono text-xl font-semibold text-[#4fdbc8] tabular-nums">{staffFolders.length}</div>
-          </div>
-        </section>
-
-        {/* Google Drive-Inspired Top Search & View Mode Bar */}
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 text-xs text-[#88929b]">
-            <HardDrive className="h-3.5 w-3.5 text-[#7bd0ff]" />
-            <button
-              type="button"
-              onClick={() => setSelectedScope({ label: "All Agency Files" })}
-              className="hover:text-[#7bd0ff]"
-            >
-              Agency Drive
-            </button>
-            {selectedScope.type && (
-              <>
-                <ChevronRight className="h-3.5 w-3.5 text-[#3e4850]" />
-                <button
-                  type="button"
-                  onClick={() =>
-                    setSelectedScope({
-                      type: selectedScope.type,
-                      label:
-                        selectedScope.type === "staff"
-                          ? "All PCW & Nurse Files"
-                          : "All Client Files",
-                    })
-                  }
-                  className="hover:text-[#7bd0ff]"
-                >
-                  {selectedScope.type === "staff" ? "PCWs & Nurses" : "Clients"}
-                </button>
-              </>
-            )}
-            {selectedScope.id && (
-              <>
-                <ChevronRight className="h-3.5 w-3.5 text-[#3e4850]" />
-                <span className="font-semibold text-[#e1e2e8]">{selectedScope.label}</span>
-              </>
-            )}
+            <span className="text-[12px] text-[#71808c]">
+              Uploads go to {selectedScope.label}; file contents are encrypted at
+              rest and a SHA-256 hash is recorded.
+            </span>
           </div>
 
-          <div className="flex items-center gap-2">
-            <div className="relative w-64">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#88929b]" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search in Agency Drive..."
-                className="w-full rounded-none border border-[#3e4850] bg-[#191c20] py-1.5 pl-9 pr-3 text-xs text-[#e1e2e8] outline-none focus:border-[#7bd0ff]"
-              />
-            </div>
-            <div className="flex rounded-none border border-[#3e4850] bg-[#191c20] p-0.5">
-              <button
-                type="button"
-                onClick={() => setViewMode("grid")}
-                title="Grid view (Drive Cards)"
-                className={`rounded-none p-1.5 ${viewMode === "grid" ? "bg-[#7bd0ff]/15 text-[#7bd0ff]" : "text-[#88929b] hover:text-[#e1e2e8]"}`}
-              >
-                <LayoutGrid className="h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode("list")}
-                title="List view"
-                className={`rounded-none p-1.5 ${viewMode === "list" ? "bg-[#7bd0ff]/15 text-[#7bd0ff]" : "text-[#88929b] hover:text-[#e1e2e8]"}`}
-              >
-                <List className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Google Drive-Style Quick Folder Cards when at root */}
-        {!selectedScope.id && (
-          <div className="mb-4">
-            <div className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-[#88929b]">
-              Folders
-            </div>
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
-              {(selectedScope.type === "staff"
-                ? staffFolders.slice(0, 5).map((s) => ({ type: "staff" as const, id: s.id, name: s.name }))
-                : selectedScope.type === "client"
-                  ? clientFolders.slice(0, 5).map((c) => ({ type: "client" as const, id: c.id, name: c.name }))
-                  : [
-                      ...clientFolders.slice(0, 3).map((c) => ({ type: "client" as const, id: c.id, name: c.name })),
-                      ...staffFolders.slice(0, 2).map((s) => ({ type: "staff" as const, id: s.id, name: s.name })),
-                    ]
-              ).map((fld) => (
-                <button
-                  key={`${fld.type}-${fld.id}`}
-                  type="button"
-                  onClick={() =>
-                    setSelectedScope({ type: fld.type, id: fld.id, label: fld.name })
-                  }
-                  className="flex items-center gap-2.5 rounded-none border border-[#3e4850] bg-[#191c20] px-3 py-2.5 text-left text-xs font-medium text-[#e1e2e8] transition hover:border-[#7bd0ff]/50 hover:bg-[#272a2f]"
-                >
-                  <Folder
-                    className={`h-4 w-4 shrink-0 ${
-                      fld.type === "staff" ? "text-[#4fdbc8]" : "text-[#7bd0ff]"
-                    }`}
-                  />
-                  <span className="truncate">{fld.name}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Drive Grid View or Table List View */}
-        {viewMode === "grid" ? (
-          <div className="flex-1 overflow-auto">
-            {loading ? (
-              <div className="py-12 text-center text-xs text-[#88929b]">
-                Loading Agency Drive files...
+          {/* Slim stat strip */}
+          <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-2">
+            {stats.map((s) => (
+              <div key={s.label} className="flex items-baseline gap-2" title={s.title}>
+                <s.icon className="h-4 w-4 translate-y-0.5" style={{ color: s.color }} />
+                <dd className="text-[15px] font-semibold tabular-nums text-white">
+                  {s.value}
+                </dd>
+                <dt className="text-[12px] text-[#8b98a3]">{s.label}</dt>
               </div>
-            ) : files.length === 0 ? (
-              <div className="rounded-none border border-dashed border-[#3e4850] p-10 text-center text-xs text-[#88929b]">
-                No files in this folder yet. Click <strong>Upload File</strong> above to add a document.
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {files.map((f) => (
-                  <div
-                    key={f.id}
-                    className="flex flex-col justify-between rounded-none border border-[#3e4850] bg-[#191c20] p-3.5 transition hover:border-[#7bd0ff]/50"
+            ))}
+          </dl>
+        </header>
+
+        {/* Scrolling content */}
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6">
+          {!selectedScope.id && quickFolders.length > 0 && (
+            <section aria-label="Folders" className="mb-7">
+              <h2 className="mb-3 text-[13px] font-semibold text-[#c3ccd4]">Folders</h2>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+                {quickFolders.map((fld) => (
+                  <button
+                    key={`${fld.type}-${fld.id}`}
+                    type="button"
+                    title={fld.name}
+                    onClick={() =>
+                      setSelectedScope({ type: fld.type, id: fld.id, label: fld.name })
+                    }
+                    className="group flex items-center gap-3.5 rounded-2xl border border-white/[0.07] bg-[#141b23] px-4 py-3.5 text-left transition hover:border-[#7bd0ff]/40 hover:bg-[#18222c]"
                   >
-                    <div>
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <FileText className="h-4 w-4 shrink-0 text-[#7bd0ff]" />
-                          <span className="truncate text-xs font-semibold text-[#e1e2e8]">
-                            {f.name}
-                          </span>
-                        </div>
-                        {f.deletable && (
-                          <button
-                            type="button"
-                            onClick={() => void handleDelete(f.id, f.name)}
-                            className="text-[#88929b] hover:text-[#ffb4ab]"
-                            title="Delete"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
-                        )}
-                      </div>
-                      <div className="mt-2.5 flex items-center justify-between rounded-none bg-[#0b0e12] px-2.5 py-3">
-                        <span className="rounded bg-[#272a2f] px-2 py-0.5 text-[10px] font-medium text-[#bec8d2]">
-                          {f.category}
-                        </span>
-                        <span className="inline-flex items-center gap-1 font-mono text-[9px] text-[#4fdbc8]">
-                          <ShieldCheck className="h-3 w-3" />
-                          SHA-256
-                        </span>
-                      </div>
-                    </div>
-                    <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#3e4850] pt-2.5 text-[11px]">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          f.entity_type === "staff"
-                            ? openStaffCrm(f.entity_id)
-                            : openClientEhr(f.entity_id)
-                        }
-                        className="truncate font-medium text-[#7bd0ff] hover:underline"
-                      >
-                        {f.entity_name}
-                      </button>
-                      <div className="flex items-center gap-1">
-                        {f.pdf_url && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              openPdfSigner({
-                                id: f.id,
-                                title: f.name,
-                                form_number: f.category || "PDF",
-                                client_id: f.entity_id,
-                                client_name: f.entity_name,
-                                signer_role: f.entity_type === "staff" ? "PCW / Staff" : "Client / RN",
-                                pdf_url: f.pdf_url,
-                                source: f.source || "Agency Drive",
-                                status: "PENDING",
-                              })
-                            }
-                            className="rounded bg-[#7bd0ff]/10 px-2 py-0.5 text-[10px] font-semibold text-[#7bd0ff] hover:bg-[#7bd0ff]/20"
-                          >
-                            e-Sign
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => setActiveView("fax")}
-                          className="rounded bg-[#272a2f] p-1 text-[#bec8d2] hover:text-[#4fdbc8]"
-                          title="Fax"
-                        >
-                          <Printer className="h-3 w-3" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
+                    <span
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+                      style={{
+                        backgroundColor:
+                          fld.type === "staff"
+                            ? "rgba(79,219,200,0.12)"
+                            : "rgba(123,208,255,0.12)",
+                      }}
+                    >
+                      <Folder
+                        className="h-5 w-5"
+                        style={{ color: fld.type === "staff" ? "#4fdbc8" : "#7bd0ff" }}
+                      />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block break-words text-[13.5px] font-medium leading-snug text-white">
+                        {fld.name}
+                      </span>
+                      <span className="mt-0.5 block text-[11.5px] text-[#8b98a3]">
+                        {fld.sub}
+                      </span>
+                    </span>
+                  </button>
                 ))}
               </div>
-            )}
-          </div>
-        ) : (
-        <div className="flex-1 overflow-auto rounded-none border border-[#3e4850] bg-[#191c20]">
-          <table className="w-full min-w-[820px] border-collapse text-left text-xs">
-            <thead>
-              <tr className="border-b border-[#3e4850] bg-[#191c20] font-mono text-[10px] uppercase tracking-wider text-[#88929b]">
-                <th className="px-4 py-3">Document Name</th>
-                <th className="px-4 py-3">Associated Client / PCW</th>
-                <th className="px-4 py-3">Category & Source</th>
-                <th className="px-4 py-3">SHA-256 Integrity</th>
-                <th className="px-4 py-3">Date</th>
-                <th className="px-4 py-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#3e4850]">
-              {loading ? (
-                <tr>
-                  <td colSpan={6} className="px-4 py-10 text-center text-[#88929b]">
-                    Loading encrypted agency files...
-                  </td>
-                </tr>
-              ) : files.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="px-4 py-10 text-center text-[#88929b]">
-                    No files in this folder yet. Click Upload File above to add a document.
-                  </td>
-                </tr>
-              ) : (
-                files.map((f) => (
-                  <tr key={f.id} className="transition hover:bg-[#272a2f]/60">
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-2">
-                        <FileText className="h-4 w-4 shrink-0 text-[#7bd0ff]" />
-                        <span className="font-semibold text-[#e1e2e8]">{f.name}</span>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          f.entity_type === "staff"
-                            ? openStaffCrm(f.entity_id)
-                            : openClientEhr(f.entity_id)
-                        }
-                        className="inline-flex items-center gap-1 font-medium text-[#7bd0ff] hover:underline"
-                      >
-                        {f.entity_type === "staff" ? (
-                          <Users className="h-3 w-3 text-[#4fdbc8]" />
-                        ) : (
-                          <HeartPulse className="h-3 w-3 text-[#7bd0ff]" />
-                        )}
-                        {f.entity_name}
-                      </button>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className="rounded bg-[#272a2f] px-2 py-0.5 text-[10px] font-medium text-[#e1e2e8]">
-                        {f.category}
+            </section>
+          )}
+
+          <section aria-label="Files">
+            <h2 className="mb-3 text-[13px] font-semibold text-[#c3ccd4]">
+              {search.trim() ? `Results for “${search.trim()}”` : "Files"}
+              {!loading && (
+                <span className="ml-2 font-normal text-[#71808c]">
+                  {files.length} {files.length === 1 ? "document" : "documents"}
+                </span>
+              )}
+            </h2>
+
+            {loading ? (
+              <div className="py-16 text-center text-[13px] text-[#8b98a3]">
+                Loading Agency Drive…
+              </div>
+            ) : files.length === 0 ? (
+              <div className="flex flex-col items-center rounded-3xl border border-dashed border-white/10 px-6 py-16 text-center">
+                <FolderOpen className="h-10 w-10 text-[#55636e]" />
+                <p className="mt-3 text-[14px] font-medium text-white">
+                  {search.trim() ? "No matching documents" : "This folder is empty"}
+                </p>
+                <p className="mt-1 max-w-sm text-[12.5px] leading-relaxed text-[#8b98a3]">
+                  {search.trim()
+                    ? "Try a different name, client, or category."
+                    : "Upload a document above and it will appear here with its category and hash record."}
+                </p>
+              </div>
+            ) : viewMode === "grid" ? (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+                {files.map((f) => (
+                  <article
+                    key={f.id}
+                    className="flex flex-col overflow-hidden rounded-2xl border border-white/[0.07] bg-[#141b23] transition hover:border-[#7bd0ff]/40"
+                  >
+                    <div className="flex h-28 items-center justify-center bg-gradient-to-b from-white/[0.05] to-transparent">
+                      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#7bd0ff]/10">
+                        <FileText className="h-7 w-7 text-[#7bd0ff]" />
                       </span>
-                      <div className="mt-0.5 text-[10px] text-[#88929b]">{f.source}</div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[#4fdbc8]">
-                        <ShieldCheck className="h-3 w-3" />
-                        {String(f.file_hash || "").slice(0, 18)}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-[11px] text-[#88929b]">
-                      {f.created_at ? String(f.created_at).slice(0, 10) : "—"}
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="flex items-center justify-end gap-1.5">
-                        {f.pdf_url && (
-                          <>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                openPdfSigner({
-                                  id: f.id,
-                                  title: f.name,
-                                  form_number: f.category || "PDF",
-                                  client_id: f.entity_id,
-                                  client_name: f.entity_name,
-                                  signer_role: f.entity_type === "staff" ? "PCW / Staff" : "Client / RN",
-                                  pdf_url: f.pdf_url,
-                                  source: f.source || "Agency Drive",
-                                  status: "PENDING",
-                                })
-                              }
-                              title="Open & e-Sign PDF"
-                              className="inline-flex items-center gap-1 rounded-none bg-[#7bd0ff]/10 px-2 py-1 text-[10px] font-semibold text-[#7bd0ff] hover:bg-[#7bd0ff]/20"
-                            >
-                              <FileSignature className="h-3 w-3" />
-                              e-Sign
-                            </button>
-                            <a
-                              href={f.pdf_url}
-                              target="_blank"
-                              rel="noreferrer"
-                              title="Open PDF in new tab"
-                              className="rounded-none bg-[#272a2f] p-1.5 text-[#bec8d2] hover:text-[#7bd0ff]"
-                            >
-                              <ExternalLink className="h-3.5 w-3.5" />
-                            </a>
-                          </>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => setActiveView("fax")}
-                          title="Fax Document"
-                          className="rounded-none bg-[#272a2f] p-1.5 text-[#bec8d2] hover:text-[#4fdbc8]"
+                    </div>
+                    <div className="flex flex-1 flex-col px-4 pb-4 pt-3">
+                      <div className="flex items-start gap-2">
+                        <h3
+                          className="min-w-0 flex-1 break-words text-[13.5px] font-medium leading-snug text-white"
+                          title={f.name}
                         >
-                          <Printer className="h-3.5 w-3.5" />
-                        </button>
+                          {f.name}
+                        </h3>
                         {f.deletable && (
                           <button
                             type="button"
                             onClick={() => void handleDelete(f.id, f.name)}
-                            title="Delete file"
-                            className="rounded-none bg-[#272a2f] p-1.5 text-[#88929b] hover:text-[#ffb4ab]"
+                            className="shrink-0 rounded-full p-1.5 text-[#8b98a3] transition hover:bg-white/[0.06] hover:text-[#ffb4ab]"
+                            title={`Delete ${f.name}`}
+                            aria-label={`Delete ${f.name}`}
                           >
-                            <Trash2 className="h-3.5 w-3.5" />
+                            <Trash2 className="h-4 w-4" />
                           </button>
                         )}
                       </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                        <span className="rounded-full bg-white/[0.07] px-2.5 py-1 text-[11px] font-medium text-[#c3ccd4]">
+                          {f.category}
+                        </span>
+                        {hasHash(f) ? (
+                          <span
+                            className="inline-flex items-center gap-1 rounded-full bg-[#4fdbc8]/10 px-2.5 py-1 text-[11px] font-medium text-[#4fdbc8]"
+                            title={`SHA-256 on record: ${f.file_hash}`}
+                          >
+                            <ShieldCheck className="h-3 w-3" /> Hash recorded
+                          </span>
+                        ) : (
+                          <span className="rounded-full bg-white/[0.05] px-2.5 py-1 text-[11px] text-[#8b98a3]">
+                            Awaiting signature
+                          </span>
+                        )}
+                      </div>
+                      <div className="mt-auto flex items-center justify-between gap-2 pt-4">
+                        <button
+                          type="button"
+                          onClick={() => openEntity(f)}
+                          title={f.entity_name}
+                          className="min-w-0 break-words text-left text-[12.5px] font-medium leading-snug text-[#7bd0ff] hover:underline"
+                        >
+                          {f.entity_name}
+                        </button>
+                        <div className="flex shrink-0 items-center gap-1">
+                          {f.pdf_url && (
+                            <button
+                              type="button"
+                              onClick={() => openSigner(f)}
+                              className="rounded-full bg-[#7bd0ff]/15 px-3 py-1.5 text-[11.5px] font-semibold text-[#7bd0ff] transition hover:bg-[#7bd0ff]/25"
+                            >
+                              e-Sign
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setActiveView("fax")}
+                            className="rounded-full p-2 text-[#a9b6c0] transition hover:bg-white/[0.06] hover:text-[#4fdbc8]"
+                            title="Fax document"
+                            aria-label="Fax document"
+                          >
+                            <Printer className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <div className="overflow-x-auto rounded-2xl border border-white/[0.07] bg-[#11181f]">
+                <table className="w-full min-w-[860px] border-collapse text-left text-[13px]">
+                  <thead>
+                    <tr className="border-b border-white/[0.07] text-[11px] uppercase tracking-[0.08em] text-[#71808c]">
+                      <th className="px-5 py-3.5 font-semibold">Name</th>
+                      <th className="px-5 py-3.5 font-semibold">Client / PCW</th>
+                      <th className="px-5 py-3.5 font-semibold">Category</th>
+                      <th className="px-5 py-3.5 font-semibold">Hash record</th>
+                      <th className="px-5 py-3.5 font-semibold">Date</th>
+                      <th className="px-5 py-3.5 text-right font-semibold">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/[0.05]">
+                    {files.map((f) => (
+                      <tr key={f.id} className="transition hover:bg-white/[0.03]">
+                        <td className="max-w-[320px] px-5 py-3.5">
+                          <div className="flex items-center gap-3">
+                            <FileText className="h-5 w-5 shrink-0 text-[#7bd0ff]" />
+                            <span
+                              className="break-words font-medium leading-snug text-white"
+                              title={f.name}
+                            >
+                              {f.name}
+                            </span>
+                          </div>
+                        </td>
+                        <td className="px-5 py-3.5">
+                          <button
+                            type="button"
+                            onClick={() => openEntity(f)}
+                            className="inline-flex items-center gap-1.5 font-medium text-[#7bd0ff] hover:underline"
+                          >
+                            {f.entity_type === "staff" ? (
+                              <Users className="h-3.5 w-3.5 text-[#4fdbc8]" />
+                            ) : (
+                              <HeartPulse className="h-3.5 w-3.5 text-[#7bd0ff]" />
+                            )}
+                            {f.entity_name}
+                          </button>
+                        </td>
+                        <td className="px-5 py-3.5">
+                          <span className="rounded-full bg-white/[0.07] px-2.5 py-1 text-[11px] font-medium text-[#c3ccd4]">
+                            {f.category}
+                          </span>
+                          <div className="mt-1 text-[11px] text-[#71808c]">{f.source}</div>
+                        </td>
+                        <td className="px-5 py-3.5">
+                          {hasHash(f) ? (
+                            <span
+                              className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#4fdbc8]"
+                              title={f.file_hash}
+                            >
+                              <ShieldCheck className="h-3.5 w-3.5" />
+                              {String(f.file_hash).replace(/^sha256:/, "").slice(0, 12)}…
+                            </span>
+                          ) : (
+                            <span className="text-[11.5px] text-[#8b98a3]">
+                              Awaiting signature
+                            </span>
+                          )}
+                        </td>
+                        <td className="whitespace-nowrap px-5 py-3.5 text-[12px] text-[#8b98a3]">
+                          {f.created_at ? String(f.created_at).slice(0, 10) : "—"}
+                        </td>
+                        <td className="px-5 py-3.5">
+                          <div className="flex items-center justify-end gap-1">
+                            {f.pdf_url && (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => openSigner(f)}
+                                  title="Open & e-Sign PDF"
+                                  className="inline-flex items-center gap-1.5 rounded-full bg-[#7bd0ff]/15 px-3 py-1.5 text-[11.5px] font-semibold text-[#7bd0ff] transition hover:bg-[#7bd0ff]/25"
+                                >
+                                  <FileSignature className="h-3.5 w-3.5" /> e-Sign
+                                </button>
+                                <a
+                                  href={f.pdf_url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  title="Open PDF in new tab"
+                                  aria-label="Open PDF in new tab"
+                                  className="rounded-full p-2 text-[#a9b6c0] transition hover:bg-white/[0.06] hover:text-[#7bd0ff]"
+                                >
+                                  <ExternalLink className="h-4 w-4" />
+                                </a>
+                              </>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => setActiveView("fax")}
+                              title="Fax document"
+                              aria-label="Fax document"
+                              className="rounded-full p-2 text-[#a9b6c0] transition hover:bg-white/[0.06] hover:text-[#4fdbc8]"
+                            >
+                              <Printer className="h-4 w-4" />
+                            </button>
+                            {f.deletable && (
+                              <button
+                                type="button"
+                                onClick={() => void handleDelete(f.id, f.name)}
+                                title={`Delete ${f.name}`}
+                                aria-label={`Delete ${f.name}`}
+                                className="rounded-full p-2 text-[#8b98a3] transition hover:bg-white/[0.06] hover:text-[#ffb4ab]"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
         </div>
-        )}
       </section>
     </div>
   );

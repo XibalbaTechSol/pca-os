@@ -211,7 +211,7 @@ def get_document(doc_id: str, db: sqlite3.Connection = Depends(get_db)):
 
 @router.post("/upload", status_code=201)
 def upload_document(payload: VaultUploadPayload, db: sqlite3.Connection = Depends(get_db)):
-    """Upload and seal a new clinical file with SHA-256 cryptographic verification."""
+    """Upload a clinical file; record SHA-256 of its contents (metadata hash if no bytes)."""
     cur = db.cursor()
     if payload.entity_type == "staff":
         cur.execute("SELECT name FROM staff_roster WHERE id = ?", (payload.client_id,))
@@ -224,8 +224,21 @@ def upload_document(payload: VaultUploadPayload, db: sqlite3.Connection = Depend
 
     now = datetime.datetime.now(datetime.timezone.utc).isoformat()
     doc_id = f"vault-doc-{datetime.datetime.now().strftime('%M%S%f')[:8]}"
-    raw_hash_seed = f"{payload.title}:{payload.category}:{payload.client_id}:{now}"
-    file_hash = _seal(raw_hash_seed)
+    # Hash the actual file contents when provided so the recorded SHA-256
+    # verifies the document itself. Metadata-only uploads (no bytes) fall
+    # back to a metadata hash, labeled as such in metadata_json.
+    hash_basis = "metadata"
+    file_hash = None
+    if payload.file_data_base64:
+        try:
+            raw_bytes = base64.b64decode(payload.file_data_base64, validate=True)
+        except Exception:  # noqa: BLE001 - tolerate non-base64 text payloads
+            raw_bytes = payload.file_data_base64.encode("utf-8")
+        file_hash = "sha256:" + hashlib.sha256(raw_bytes).hexdigest()
+        hash_basis = "file_contents"
+    if file_hash is None:
+        raw_hash_seed = f"{payload.title}:{payload.category}:{payload.client_id}:{now}"
+        file_hash = _seal(raw_hash_seed)
 
     cur.execute("""
         INSERT INTO vault_documents
@@ -235,7 +248,7 @@ def upload_document(payload: VaultUploadPayload, db: sqlite3.Connection = Depend
     """, (
         doc_id, payload.client_id, client_name, payload.title, payload.category,
         payload.source, file_hash, payload.file_size_bytes, "application/pdf",
-        json.dumps({"verified": True, "entity_type": payload.entity_type, "sealed_by": "Agency Vault"}),
+        json.dumps({"entity_type": payload.entity_type, "hash_basis": hash_basis, "sealed_by": "Agency Vault"}),
         _encrypt_file_data(payload.file_data_base64), now
     ))
     db.commit()
