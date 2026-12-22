@@ -165,30 +165,30 @@ export default function ReferralIntakeIAView({ focus = "referral" }: { focus?: "
   // Stage 1: New Client Referral Form (Auto-Creates Contacts)
   const [refForm, setRefForm] = useState({
     name: "",
-    dob: "1948-05-14",
+    dob: "",
     medicaid_id: "",
-    phone: "(414) 555-0190",
-    address: "2410 N Farwell Ave, Milwaukee, WI 53211",
+    phone: "",
+    address: "",
     payer_id: "FWD-T19",
     payer_name: "ForwardHealth Title XIX Personal Care",
-    primary_icd10: "M19.90 Primary generalized osteoarthritis",
-    referral_source: "Froedtert Hospital — Discharge Planning",
+    primary_icd10: "",
+    referral_source: "",
     referrer_name: "",
     referrer_role: "Hospital Discharge Planner",
-    referrer_phone: "(414) 805-2909",
-    referrer_fax: "(414) 805-2960",
+    referrer_phone: "",
+    referrer_fax: "",
     referrer_email: "",
     physician_name: "",
     physician_npi: "",
-    physician_clinic: "Aurora Medical Group — Milwaukee",
-    physician_phone: "(414) 555-0142",
-    physician_fax: "(414) 555-0144",
+    physician_clinic: "",
+    physician_phone: "",
+    physician_fax: "",
     emergency_contact_name: "",
-    emergency_contact_relationship: "Daughter / DPOA-HC",
-    emergency_contact_phone: "(414) 555-0199",
+    emergency_contact_relationship: "",
+    emergency_contact_phone: "",
     emergency_contact_email: "",
     assigned_rn: "Patricia Nolan, RN, BSN",
-    weekly_hours: 28,
+    weekly_hours: 0,
     notes: "",
   });
   const [submittingRef, setSubmittingRef] = useState(false);
@@ -197,7 +197,7 @@ export default function ReferralIntakeIAView({ focus = "referral" }: { focus?: "
   // Stage 2: Intake Clearance
   const [intakeHospitalId, setIntakeHospitalId] = useState("froedtert-mke");
   const [intakeF2fDate, setIntakeF2fDate] = useState(new Date().toISOString().slice(0, 10));
-  const [intakeF2fStatus, setIntakeF2fStatus] = useState("Verified (ACA § 6407 30-Day Window)");
+  const [intakeF2fStatus, setIntakeF2fStatus] = useState("Not verified");
   const [intakeLoading, setIntakeLoading] = useState(false);
   const [verifying271, setVerifying271] = useState(false);
   const [intakeForms, setIntakeForms] = useState<Array<{ form_id: string; form_number: string; title: string; pdf_url?: string }>>([]);
@@ -207,21 +207,21 @@ export default function ReferralIntakeIAView({ focus = "referral" }: { focus?: "
     assessor_rn: "Patricia Nolan, RN, BSN",
     assessment_date: new Date().toISOString().slice(0, 10),
     f2f_date: new Date().toISOString().slice(0, 10),
-    bathing_score: 3,
-    dressing_score: 2,
-    toileting_score: 2,
-    transfer_score: 2,
-    mobility_score: 2,
-    eating_score: 1,
-    mots_hours: 2.5,
-    bp: "128/76 mmHg",
-    hr: "72 bpm",
-    spo2: "98%",
-    weight: "168 lbs",
-    primary_icd10: "M19.90 Primary generalized osteoarthritis",
-    secondary_icd10: "I10 Essential hypertension",
-    medications_summary: "Eliquis 5mg BID; Lisinopril 10mg daily; Metformin 500mg BID",
-    safety_hazards: "Fall precautions, gait belt mandatory for transfers, shower bench, non-skid footwear",
+    bathing_score: 0,
+    dressing_score: 0,
+    toileting_score: 0,
+    transfer_score: 0,
+    mobility_score: 0,
+    eating_score: 0,
+    mots_hours: 0,
+    bp: "",
+    hr: "",
+    spo2: "",
+    weight: "",
+    primary_icd10: "",
+    secondary_icd10: "",
+    medications_summary: "",
+    safety_hazards: "",
     clinical_narrative: "",
   });
   const [submittingIa, setSubmittingIa] = useState(false);
@@ -267,6 +267,7 @@ export default function ReferralIntakeIAView({ focus = "referral" }: { focus?: "
   const needsEligibility = referrals.filter(
     (r) => !/VERIFIED.*Active Coverage/i.test(r.insurance_271_status ?? ""),
   ).length;
+  const stuck = referrals.filter((r) => r.stage !== "pa_approved" && (daysInPipeline(r) ?? 0) >= 3);
   const eligibility = eligibilityReading(activeReferral);
 
   // Live DHS 107.112 PCST preview calculation
@@ -286,6 +287,17 @@ export default function ReferralIntakeIAView({ focus = "referral" }: { focus?: "
       pushToast("Please enter the referred client's full legal name.", "error");
       return;
     }
+    if (!refForm.dob) { pushToast("Date of birth is required — eligibility and duplicate checks depend on it.", "error"); return; }
+    if (!refForm.phone.trim() && !refForm.referrer_phone.trim()) { pushToast("Add a client or referrer phone so intake can follow up today.", "error"); return; }
+    const mid = refForm.medicaid_id.replace(/\D/g, "");
+    if (mid && mid.length !== 10) { pushToast("ForwardHealth Medicaid ID must be 10 digits (or leave blank until known).", "error"); return; }
+    const npi = refForm.physician_npi.replace(/\D/g, "");
+    if (npi && npi.length !== 10) { pushToast("Physician NPI must be 10 digits (or leave blank).", "error"); return; }
+    const dup = referrals.find((r) => (mid && (r.medicaid_id ?? "").replace(/\D/g, "") === mid) ||
+      (r.name.trim().toLowerCase() === refForm.name.trim().toLowerCase() && r.dob === refForm.dob));
+    if (dup && !window.confirm(`Possible duplicate: ${dup.name} is already in ${stageLabel(dup.stage)}. Create another referral anyway?`)) {
+      openReferral(dup); return;
+    }
     setSubmittingRef(true);
     try {
       const res = await fetch("/api/referrals", {
@@ -297,6 +309,7 @@ export default function ReferralIntakeIAView({ focus = "referral" }: { focus?: "
       const data = await res.json();
       setAutoContacts(data.auto_created_contacts || []);
       setSelectedRefId(data.id);
+      setRefForm((f) => ({ ...f, name: "", dob: "", medicaid_id: "", phone: "", address: "", primary_icd10: "", referrer_name: "", referrer_phone: "", referrer_fax: "", referrer_email: "", physician_name: "", physician_npi: "", emergency_contact_name: "", emergency_contact_phone: "", emergency_contact_email: "", notes: "" }));
       pushToast(
         `Referral created for ${refForm.name} — ${data.auto_created_contacts_count} directory contact(s) auto-created & linked!`,
         "success",
@@ -337,6 +350,7 @@ export default function ReferralIntakeIAView({ focus = "referral" }: { focus?: "
 
   const handleCompleteIntake = async () => {
     if (!activeReferral) return;
+    if (!intakeF2fDate || /not verified/i.test(intakeF2fStatus)) { pushToast("Record the actual F2F date and verification before clearing intake — do not clear on an assumed window.", "error"); return; }
     setIntakeLoading(true);
     try {
       const res = await fetch(`/api/referrals/${encodeURIComponent(activeReferral.id)}/intake-complete`, {
@@ -369,6 +383,8 @@ export default function ReferralIntakeIAView({ focus = "referral" }: { focus?: "
 
   const handleCompleteIA = async () => {
     if (!activeReferral) return;
+    if (!iaForm.primary_icd10.trim() || !iaForm.clinical_narrative.trim()) { pushToast("IA needs a primary diagnosis and clinical narrative before it can support a PA.", "error"); return; }
+    if (calcWeeklyHours <= 0) { pushToast("Score the ADLs first — zero hours cannot support a PA request.", "error"); return; }
     setSubmittingIa(true);
     try {
       const res = await fetch(
@@ -445,7 +461,7 @@ export default function ReferralIntakeIAView({ focus = "referral" }: { focus?: "
         </p>
         <p className="flex items-center justify-between text-[10px] text-[#88929b]">
           <span className="truncate">{nextStepFor(r).title}</span>
-          {days !== null && <span className="shrink-0 font-mono">{days}d</span>}
+          {days !== null && <span className={`shrink-0 font-mono ${days >= 7 ? "font-bold text-rose-300" : days >= 3 ? "font-semibold text-amber-300" : ""}`} title={days >= 3 ? "Aging: follow up today" : "Days in pipeline"}>{days}d{days >= 3 ? " ⚠" : ""}</span>}
         </p>
         <p className="flex items-center gap-0.5 text-[10px] font-semibold text-[#7bd0ff]">
           Open details <ChevronRight className="h-3 w-3" />
@@ -565,6 +581,11 @@ export default function ReferralIntakeIAView({ focus = "referral" }: { focus?: "
         ))}
       </section>
 
+      {stuck.length > 0 && (
+        <button type="button" onClick={() => openReferral(stuck[0])} className="w-full border border-amber-500/40 bg-amber-500/10 p-3 text-left text-xs text-amber-200">
+          <strong>{stuck.length} referral{stuck.length === 1 ? "" : "s"} aging ≥3 days</strong> — oldest: {stuck[0].name} ({daysInPipeline(stuck[0])}d, {stageLabel(stuck[0].stage)}). Click to work the oldest first; discharge referrals go cold fast.
+        </button>
+      )}
       {/* Journey: intake -> eligibility -> assessment -> PA -> admit. Click a stage to filter. */}
       <section aria-label="Referral journey" className="border border-[#3e4850] bg-[#191c20] p-3">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -1317,6 +1338,19 @@ export default function ReferralIntakeIAView({ focus = "referral" }: { focus?: "
                     className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-1.5 text-[#e1e2e8]"
                   />
                 </div>
+              </div>
+
+              <div>
+                <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#88929b]">Clinical narrative * — why personal care, what happens without it</label>
+                <textarea rows={4} value={iaForm.clinical_narrative} onChange={(e) => setIaForm({ ...iaForm, clinical_narrative: e.target.value })}
+                  placeholder="Functional limits observed in the home, fall/skin/nutrition risk, informal supports and their limits, tasks the PCW must do…"
+                  className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-2 text-[#e1e2e8]" />
+              </div>
+              <div>
+                <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#88929b]">Safety hazards in the home</label>
+                <input value={iaForm.safety_hazards} onChange={(e) => setIaForm({ ...iaForm, safety_hazards: e.target.value })}
+                  placeholder="Stairs, rugs, pets, smoking/oxygen, transfer equipment…"
+                  className="w-full rounded-none border border-[#3e4850] bg-[#0b0e12] px-3 py-1.5 text-[#e1e2e8]" />
               </div>
 
               <div className="flex flex-wrap justify-end gap-2 border-t border-[#3e4850] pt-3">
