@@ -352,6 +352,162 @@ def mongo_health() -> Dict[str, Any]:
         }
 
 
+
+# Index registry for the clinical collections. Until now only the agent
+# collections (seed_default_agents) and agency_users had indexes, so every
+# clinical list/detail query -- clients by name, referrals by stage, claims
+# and EVV shifts by client, vault documents by client, audit logs by seq --
+# was a collection scan (Atlas query-targeting scanned/returned >> 1).
+# Keys mirror the actual router query/sort patterns; names are stable so
+# re-running is idempotent. Non-unique throughout: mirrored SQLite rows can
+# legitimately repeat an ``id`` during dual-write reconciliation, and a
+# unique index that fails to build would leave the collection unindexed.
+CLINICAL_INDEXES: Dict[str, List[List[Any]]] = {
+    "clients": [
+        [("id", ASCENDING)],
+        [("name", ASCENDING)],
+        [("status", ASCENDING), ("name", ASCENDING)],
+        [("medicaid_id", ASCENDING)],
+        [("assigned_rn", ASCENDING)],
+        [("assigned_pcw", ASCENDING)],
+    ],
+    "referrals": [
+        [("id", ASCENDING)],
+        [("stage", ASCENDING), ("created_at", DESCENDING)],
+        [("created_at", DESCENDING)],
+        [("medicaid_id", ASCENDING)],
+        [("client_id", ASCENDING)],
+    ],
+    "care_plans": [[("id", ASCENDING)], [("client_id", ASCENDING)]],
+    "pcst_screens": [[("id", ASCENDING)], [("client_id", ASCENDING)]],
+    "clinical_notes": [
+        [("id", ASCENDING)],
+        [("client_id", ASCENDING), ("pinned", DESCENDING), ("created_at", DESCENDING)],
+    ],
+    "forms": [
+        [("id", ASCENDING)],
+        [("client_id", ASCENDING), ("created_at", DESCENDING)],
+        [("created_at", DESCENDING)],
+        [("status", ASCENDING), ("created_at", DESCENDING)],
+    ],
+    "evv_shifts": [
+        [("id", ASCENDING)],
+        [("client_id", ASCENDING), ("start_time", ASCENDING)],
+        [("caregiver_id", ASCENDING), ("start_time", ASCENDING)],
+        [("status", ASCENDING), ("start_time", ASCENDING)],
+        [("start_time", ASCENDING)],
+    ],
+    "claims": [
+        [("id", ASCENDING)],
+        [("claim_number", ASCENDING)],
+        [("client_id", ASCENDING), ("created_at", DESCENDING)],
+        [("status", ASCENDING), ("created_at", DESCENDING)],
+        [("created_at", DESCENDING)],
+    ],
+    "vault_documents": [
+        [("id", ASCENDING)],
+        [("client_id", ASCENDING), ("created_at", DESCENDING)],
+        [("created_at", DESCENDING)],
+        [("doc_type", ASCENDING), ("created_at", DESCENDING)],
+        [("file_hash", ASCENDING)],
+    ],
+    "roi_esign_requests": [
+        [("id", ASCENDING)],
+        [("client_id", ASCENDING), ("created_at", DESCENDING)],
+        [("status", ASCENDING), ("created_at", DESCENDING)],
+    ],
+    "contacts": [
+        [("id", ASCENDING)],
+        [("name", ASCENDING)],
+        [("category", ASCENDING), ("name", ASCENDING)],
+        [("client_id", ASCENDING)],
+    ],
+    "contact_labels": [[("contact_id", ASCENDING), ("label", ASCENDING)]],
+    "contact_links": [[("contact_id", ASCENDING), ("created_at", DESCENDING)]],
+    "communications": [
+        [("id", ASCENDING)],
+        [("client_id", ASCENDING), ("created_at", DESCENDING)],
+        [("channel", ASCENDING), ("created_at", DESCENDING)],
+        [("created_at", DESCENDING)],
+    ],
+    "interoffice_messages": [
+        [("id", ASCENDING)],
+        [("created_at", DESCENDING)],
+        [("channel", ASCENDING), ("created_at", DESCENDING)],
+    ],
+    "fax_cover_pages": [[("id", ASCENDING)], [("created_at", DESCENDING)]],
+    "background_clearances": [[("id", ASCENDING)], [("staff_id", ASCENDING)]],
+    "staff_roster": [
+        [("id", ASCENDING)],
+        [("name", ASCENDING)],
+        [("status", ASCENDING), ("name", ASCENDING)],
+    ],
+    "pcw_onboarding_items": [[("staff_id", ASCENDING)], [("id", ASCENDING)]],
+    "audit_logs": [
+        [("id", ASCENDING)],
+        [("seq", ASCENDING)],
+        [("timestamp", DESCENDING)],
+        [("action", ASCENDING), ("timestamp", DESCENDING)],
+    ],
+    "payer_contracts": [[("id", ASCENDING)], [("code", ASCENDING)]],
+    "nurse_rachel_chat_log": [
+        [("id", ASCENDING)],
+        [("created_at", DESCENDING)],
+    ],
+    "calendar_sessions": [
+        [("id", ASCENDING)],
+        [("client_id", ASCENDING)],
+        [("provider_id", ASCENDING)],
+    ],
+    "nurse_visit_schedules": [
+        [("id", ASCENDING)],
+        [("client_id", ASCENDING), ("scheduled_date", ASCENDING)],
+        [("scheduled_date", ASCENDING), ("scheduled_time", ASCENDING)],
+    ],
+    "openui_artifacts": [[("id", ASCENDING)], [("updated_at", DESCENDING)]],
+    "reminder_settings": [[("id", ASCENDING)]],
+    "ui_screens": [[("group", ASCENDING), ("order", ASCENDING)], [("id", ASCENDING)]],
+    "integrity_outbox": [
+        [("status", ASCENDING), ("created_at", ASCENDING)],
+    ],
+    "agent_identities": [[("id", ASCENDING)]],
+}
+
+
+def _index_name(collection: str, keys: List[Any]) -> str:
+    parts = [collection] + [
+        f"{field}_{'desc' if direction == DESCENDING else 'asc'}"
+        for field, direction in keys
+    ]
+    return "idx_" + "_".join(parts).replace(".", "_")[:120]
+
+
+def ensure_clinical_indexes(db: Database) -> Dict[str, Any]:
+    """Create the clinical-collection indexes (idempotent, fail-soft).
+
+    Called from ``init_mongo_from_sqlite`` on every startup; ``create_index``
+    with the same name/keys is a no-op when the index already exists. One
+    failing index is logged and skipped rather than blocking startup or the
+    remaining indexes.
+    """
+    import logging
+
+    logger = logging.getLogger(__name__)
+    created: List[str] = []
+    failed: List[str] = []
+    for collection, index_list in CLINICAL_INDEXES.items():
+        for keys in index_list:
+            name = _index_name(collection, keys)
+            try:
+                db[collection].create_index(keys, name=name)
+            except Exception as exc:  # noqa: BLE001 - startup must stay up
+                failed.append(name)
+                logger.warning("could not ensure index %s: %s", name, exc)
+            else:
+                created.append(name)
+    return {"created": created, "failed": failed}
+
+
 def seed_default_agents(db: Database) -> None:
     """Idempotently ensure default Nurse Rachel agents & initial context memories exist."""
     now = utcnow_iso()
@@ -382,6 +538,7 @@ def init_mongo_from_sqlite(sqlite_conn: Optional[sqlite3.Connection] = None) -> 
     seeded: Dict[str, int] = {}
     try:
         seed_default_agents(db)
+        ensure_clinical_indexes(db)
 
         if sqlite_conn is not None:
             cur = sqlite_conn.cursor()

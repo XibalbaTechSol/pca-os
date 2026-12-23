@@ -862,7 +862,10 @@ def _mongo_table_meta() -> Optional[tuple[list[Dict[str, Any]], int]]:
         total_rows = 0
         for name in sorted(mdb.list_collection_names()):
             coll = mdb[name]
-            count = int(coll.count_documents({}))
+            # estimated_document_count reads collection metadata; an exact
+            # count_documents({}) scans every document in every collection
+            # (a direct contributor to Atlas's scanned/returned ratio).
+            count = int(coll.estimated_document_count())
             sample = coll.find_one({}) or {}
             columns = [key for key in sample.keys() if key != "_id"]
             total_rows += count
