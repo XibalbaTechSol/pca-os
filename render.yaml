@@ -46,7 +46,7 @@ services:
       - key: SHIELD_REQUIRED
         value: "1"
       - key: SUPER_CORTEX_URL
-        sync: false
+        value: https://cortex-managed-pilot.onrender.com
       - key: SUPER_CORTEX_API_KEY
         sync: false
       # v0.6 identity: one deployed harness instance is one agent.

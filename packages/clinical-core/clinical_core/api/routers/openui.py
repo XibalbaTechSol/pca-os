@@ -56,11 +56,20 @@ class OpenUIGenerateRequest(BaseModel):
     params: Optional[Dict[str, Any]] = None
 
 
+class ChatHistoryItem(BaseModel):
+    role: str
+    content: str
+
+
 class OpenUIChatRequest(BaseModel):
     message: str = Field(..., min_length=1)
     client_id: Optional[str] = None
     view_context: Optional[str] = None
-    use_harness: bool = False
+    # Default ON: when a provider/engine is configured the harness answers;
+    # the synthesizer is only the no-provider / harness-failure fallback.
+    use_harness: bool = True
+    history: list[ChatHistoryItem] = Field(default_factory=list)
+    session_id: Optional[str] = None
 
 
 class PAAdvanceRequest(BaseModel):
@@ -414,6 +423,11 @@ def openui_chat(payload: OpenUIChatRequest, db: sqlite3.Connection = Depends(get
     if harness.inference_available(payload.use_harness):
         snap = build_dashboard_snapshot(db)
         ctx = (
+            "Answer the user's message directly first, using the conversation "
+            "history for follow-ups (e.g. recalling a nonce or prior detail). "
+            "Agency KPI context below is background only: cite it only when "
+            "relevant to the question, never as a substitute answer, and do "
+            "not emit OpenUI cards for plain conversation.\n\n"
             f"{OPENUI_INSTRUCTIONS}\n\n"
             f"LIVE AGENCY KPIs (REAL SQLITE DATA — DO NOT FABRICATE):\n"
             f"{json.dumps(snap['kpis'])}\n"
@@ -422,6 +436,8 @@ def openui_chat(payload: OpenUIChatRequest, db: sqlite3.Connection = Depends(get
         harness_res = harness.ask(
             payload.message,
             ctx,
+            history=[h.model_dump() for h in payload.history[-20:]],
+            session_id=payload.session_id,
             client_scope=payload.client_id or "ALL",
             # A reasoning model routinely needs more than 35s; the client
             # already waits minutes, so bound the backend, not the model.
@@ -433,6 +449,8 @@ def openui_chat(payload: OpenUIChatRequest, db: sqlite3.Connection = Depends(get
                 "source": "nurse-rachel-harness",
                 "reply": harness_res["reply"],
                 "inference": harness.inference_status(),
+                "layers": harness_res.get("layers") or {},
+                "memory_write": (harness_res.get("layers") or {}).get("memory_write"),
                 "integrity": bcc,
             }
         logger.warning(
@@ -451,6 +469,8 @@ def openui_chat(payload: OpenUIChatRequest, db: sqlite3.Connection = Depends(get
         "status": "OK",
         "source": "live-db-synthesizer",
         "inference": harness.inference_status(),
+        "layers": {},
+        "memory_write": {"status": "NOT_ATTEMPTED", "detail": "Synthesizer fallback does not write Super-Cortex memory."},
         "reply": synth["reply"],
         "view": synth.get("view"),
         "integrity": bcc,

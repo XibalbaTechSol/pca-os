@@ -62,6 +62,8 @@ export interface ChatMessage {
   content: string;
   source?: string;
   timestamp: string;
+  inferenceLabel?: string;
+  memoryLabel?: string;
 }
 
 export interface ToastNotice {
@@ -140,6 +142,29 @@ function stored(key: string): string | null {
 function persist(key: string, value: string) {
   try { localStorage.setItem(key, value); } catch { /* private mode */ }
 }
+const WELCOME: ChatMessage = {
+  id: "welcome-1", role: "assistant", source: "agency-os",
+  timestamp: new Date().toISOString(),
+  content: "Welcome to **Personal Care Agency OS** on GAIA OpenUI. Ask me to walk through a **Wisconsin Medicaid Prior Authorization**, open a **PDF with live e-signature**, run a **DHS 105.17 DQA deficiency sweep**, or scrub **837P claims**.",
+};
+function initialMessages(): ChatMessage[] {
+  try {
+    const raw = stored("pca-rachel-messages");
+    if (raw) {
+      const parsed = JSON.parse(raw) as ChatMessage[];
+      if (Array.isArray(parsed) && parsed.length) return parsed.slice(-100);
+    }
+  } catch { /* ignore */ }
+  return [WELCOME];
+}
+function persistMessages(messages: ChatMessage[]) {
+  persist("pca-rachel-messages", JSON.stringify(messages.slice(-100)));
+}
+function chatSessionId(): string {
+  let id = stored("pca-rachel-session");
+  if (!id) { id = `rachel-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`; persist("pca-rachel-session", id); }
+  return id;
+}
 /** Hash route (#/billing) wins, then last view, then dashboard. */
 export function viewFromHash(): AgencyView | null {
   if (typeof window === "undefined") return null;
@@ -172,19 +197,11 @@ export const useAgencyStore = create<AgencyState>((set, get) => ({
   artifacts: [],
   artifactsLoading: false,
   artifactsError: null,
-  messages: [
-    {
-      id: "welcome-1",
-      role: "assistant",
-      source: "agency-os",
-      timestamp: new Date().toISOString(),
-      content:
-        "Welcome to **Personal Care Agency OS** on GAIA OpenUI. Ask me to walk through a **Wisconsin Medicaid Prior Authorization**, open a **PDF with live e-signature**, run a **DHS 105.17 DQA deficiency sweep**, or scrub **837P claims**.",
-    },
-  ],
+  messages: initialMessages(),
   composerText: "",
   chatBusy: false,
-  useHarness: false,
+  // Default ON (persisted): live provider answers; synthesizer is fallback only.
+  useHarness: stored("pca-rachel-harness") !== "0",
   chatPopupOpen: false,
   selectedEhrClientId: null,
   selectedStaffId: null,
@@ -232,7 +249,7 @@ export const useAgencyStore = create<AgencyState>((set, get) => ({
     set((s) => ({
       composerText: s.composerText ? `${s.composerText} ${text}` : text,
     })),
-  setUseHarness: (enabled) => set({ useHarness: enabled }),
+  setUseHarness: (enabled) => { persist("pca-rachel-harness", enabled ? "1" : "0"); set({ useHarness: enabled }); },
   openPdfSigner: (doc) => set({ activePdfDoc: doc }),
 
   pushToast: (text, tone = "info") => {
@@ -352,12 +369,20 @@ export const useAgencyStore = create<AgencyState>((set, get) => ({
       content: text,
       timestamp: new Date().toISOString(),
     };
-    set((s) => ({
-      messages: [...s.messages, userMsg],
-      composerText: "",
-      chatBusy: true,
-      activeView: s.chatPopupOpen ? s.activeView : (persistView("chat"), "chat" as AgencyView),
-    }));
+    const history = get().messages
+      .filter((m) => m.id !== "welcome-1")
+      .slice(-20)
+      .map((m) => ({ role: m.role, content: m.content }));
+    set((s) => {
+      const messages = [...s.messages, userMsg];
+      persistMessages(messages);
+      return {
+        messages,
+        composerText: "",
+        chatBusy: true,
+        activeView: s.chatPopupOpen ? s.activeView : (persistView("chat"), "chat" as AgencyView),
+      };
+    });
 
     try {
       const res = await api.chat({
@@ -365,19 +390,32 @@ export const useAgencyStore = create<AgencyState>((set, get) => ({
         client_id: clientId,
         view_context: get().activeView,
         use_harness: get().useHarness,
+        history,
+        session_id: chatSessionId(),
       });
+      const mw = res.memory_write?.status;
       const assistantMsg: ChatMessage = {
         id: `a-${Date.now()}`,
         role: "assistant",
         content: res.reply,
         source: res.source,
         timestamp: new Date().toISOString(),
+        inferenceLabel: res.source === "nurse-rachel-harness"
+          ? `Live LLM${res.inference?.model ? ` · ${res.inference.model}` : ""}`
+          : "Live-DB synthesizer (fallback)",
+        memoryLabel: mw === "OK" ? "Memory saved to Super-Cortex"
+          : mw === "NOT_CONFIGURED" ? "Memory not configured (Super-Cortex key needed)"
+          : mw ? `Memory: ${mw}` : undefined,
       };
-      set((s) => ({
-        messages: [...s.messages, assistantMsg],
-        chatBusy: false,
-        ...(res.pa_walkthrough ? { paWalkthrough: res.pa_walkthrough } : {}),
-      }));
+      set((s) => {
+        const messages = [...s.messages, assistantMsg];
+        persistMessages(messages);
+        return {
+          messages,
+          chatBusy: false,
+          ...(res.pa_walkthrough ? { paWalkthrough: res.pa_walkthrough } : {}),
+        };
+      });
     } catch (err) {
       set((s) => ({
         messages: [

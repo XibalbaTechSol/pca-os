@@ -119,11 +119,24 @@ def inference_available(use_harness: bool = False) -> bool:
     return bool(use_harness or inference_status()["configured"])
 
 
+def _clean_history(history) -> list:
+    out = []
+    for item in (history or [])[-20:]:
+        if not isinstance(item, dict):
+            continue
+        role = item.get("role")
+        content = str(item.get("content") or "").strip()
+        if role in ("user", "assistant") and content:
+            out.append({"role": role, "content": content[:4000]})
+    return out
+
+
 def _openai_compatible_ask(
     message: str,
     context: str,
     *,
     timeout: float,
+    history=None,
 ) -> Dict[str, Any]:
     """Call a configured OpenAI-compatible chat endpoint."""
     cfg = model_config()
@@ -141,6 +154,7 @@ def _openai_compatible_ask(
         "model": model,
         "messages": [
             {"role": "system", "content": _SYSTEM_PROMPT},
+            *_clean_history(history),
             {"role": "user", "content": user_content},
         ],
     }
@@ -183,15 +197,21 @@ def _model_ask(
     session_id: Optional[str],
     user_id: Optional[str],
     timeout: float,
+    history=None,
 ) -> Dict[str, Any]:
     started = time.monotonic()
     if agent_engine.check_health().get("online"):
         # Reserve at least half the budget for the direct endpoint: a slow
         # engine must not be able to consume the whole turn.
         engine_timeout = min(timeout, max(10.0, timeout * 0.5))
+        hist = _clean_history(history)
+        engine_context = context
+        if hist:
+            transcript = "\n".join(f"{h['role']}: {h['content']}" for h in hist)
+            engine_context = f"[Conversation history]\n{transcript}\n\n{context}"
         result = agent_engine.ask(
             message,
-            module_context=context,
+            module_context=engine_context,
             session_id=session_id,
             user_id=user_id,
             timeout=engine_timeout,
@@ -210,7 +230,7 @@ def _model_ask(
             # failure is reported honestly instead of being retried.
             return result
         timeout = remaining
-    return _openai_compatible_ask(message, context, timeout=timeout)
+    return _openai_compatible_ask(message, context, timeout=timeout, history=history)
 
 
 def ask(
@@ -222,6 +242,7 @@ def ask(
     agent_id: str = "nurse-rachel-clinical",
     client_scope: str = "ALL",
     timeout: float = 180.0,
+    history=None,
 ) -> Dict[str, Any]:
     """Run one Nurse Rachel turn through the full harness."""
     layers: Dict[str, Any] = {}
@@ -273,6 +294,7 @@ def ask(
         session_id=session_id,
         user_id=user_id,
         timeout=timeout,
+        history=history,
     )
     layers["model"] = {
         "status": result.get("status"),
