@@ -499,6 +499,8 @@ export const api = {
     client_id?: string;
     view_context?: string;
     use_harness?: boolean;
+    history?: Array<{ role: "user" | "assistant"; content: string }>;
+    session_id?: string;
   }) =>
     request<{
       status: string;
@@ -506,6 +508,9 @@ export const api = {
       reply: string;
       view?: string;
       pa_walkthrough?: PAWalkthrough;
+      inference?: { configured?: boolean; provider?: string | null; model?: string | null; detail?: string };
+      layers?: Record<string, any>;
+      memory_write?: { status?: string; memory_id?: string; detail?: string } | null;
     }>("/api/openui/chat", { method: "POST", body: JSON.stringify(payload) }),
   listArtifacts: () => request<{ artifacts: OpenUIArtifact[] }>("/api/openui/artifacts"),
   createArtifact: (payload: {

@@ -49,7 +49,7 @@ def test_model_ask_falls_back_when_the_engine_fails(monkeypatch) -> None:
     )
     seen = {}
 
-    def fake_direct(message, context, *, timeout):
+    def fake_direct(message, context, *, timeout, history=None):
         seen["timeout"] = timeout
         return {"status": "OK", "reply": "direct answer", "backend": "local-model"}
 
@@ -94,3 +94,16 @@ def test_fallback_can_be_turned_off(monkeypatch) -> None:
         harness, "_openai_compatible_ask", lambda *a, **k: pytest.fail("fallback is off")
     )
     assert harness._model_ask("hi", "", session_id=None, user_id=None, timeout=30)["status"] == "TIMEOUT"
+
+
+def test_clean_history_keeps_nonce_turns() -> None:
+    hist = harness._clean_history([
+        {"role": "user", "content": "Nonce test: BANANA"},
+        {"role": "assistant", "content": "ok"},
+        {"role": "system", "content": "drop"},
+        {"role": "user", "content": ""},
+    ])
+    assert hist == [
+        {"role": "user", "content": "Nonce test: BANANA"},
+        {"role": "assistant", "content": "ok"},
+    ]

@@ -282,6 +282,12 @@ export default function CommandStream({
                   <span className="[font-family:var(--font-serif)] text-xs font-semibold text-[#7bd0ff]">
                     Nurse Rachel AI
                   </span>
+                  {msg.inferenceLabel && (
+                    <span className="rounded-full bg-white/[0.06] px-2 py-0.5 font-mono text-[10px] text-[#4fdbc8] ring-1 ring-white/10">{msg.inferenceLabel}</span>
+                  )}
+                  {msg.memoryLabel && (
+                    <span className="rounded-full bg-white/[0.06] px-2 py-0.5 font-mono text-[10px] text-[#bec8d2] ring-1 ring-white/10">{msg.memoryLabel}</span>
+                  )}
                   <span className="ml-auto font-mono text-[10px] text-[#88929b] tabular-nums">
                     {shortStamp(msg.timestamp)}
                   </span>
@@ -424,7 +430,7 @@ export default function CommandStream({
             />
             <span>{compact ? "Harness" : "Use Rachel harness"}</span>
           </label>
-          {!compact && <span className="min-w-0 truncate text-[#88929b]" title="Replies use the configured LLM provider when set; otherwise the live-DB synthesizer. Check /api/openui/prompt for inference status.">Inference: provider if configured · else live-DB synthesizer</span>}
+          {!compact && <span className="min-w-0 truncate text-[#88929b]" title="Harness on = configured LLM provider answers with conversation history; synthesizer only if provider unavailable.">{useHarness ? "Inference: live LLM harness (history on)" : "Inference: synthesizer only (harness off)"}</span>}
         </div>
       </form>
     </div>
