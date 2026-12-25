@@ -210,6 +210,9 @@ def test_model_unavailable_returns_honest_status_without_a_reply(monkeypatch):
 
 
 def test_harness_propagates_agent_engine_unavailable(monkeypatch):
+    # Fallback defaults on since #99; with it off the engine's own failure
+    # status is what the turn must report.
+    monkeypatch.setenv("NURSE_RACHEL_HARNESS_FALLBACK", "0")
     monkeypatch.setattr(agent_engine, "check_health", lambda: {"online": True})
     monkeypatch.setattr(
         agent_engine,

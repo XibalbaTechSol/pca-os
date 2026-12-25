@@ -63,6 +63,10 @@ def model_config() -> Dict[str, Any]:
     Never returns the key itself.
     """
     base_url = os.environ.get("NURSE_RACHEL_MODEL_URL", "").rstrip("/")
+    # The harness appends /v1/chat/completions itself; a base URL copied
+    # from an SDK-style config (…/v1) would duplicate the segment.
+    if base_url.endswith("/v1"):
+        base_url = base_url[: -len("/v1")].rstrip("/")
     if base_url:
         return {
             "configured": True,
