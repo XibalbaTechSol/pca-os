@@ -191,8 +191,12 @@ def _resolve_v2_subject_identity() -> Optional[tuple[Ed25519PrivateKey, str, str
         keys = (doc.get("document") or {}).get("keys") or []
         if not subject or not keys:
             return None
-        requested_role = os.environ.get(V2_ROLE_ENV, "subject")
+        # BCC commitments must carry an authorize-role key: the middleware
+        # binds subject DIDs to the authorize keys in the subject document.
+        requested_role = os.environ.get(V2_ROLE_ENV, "authorize")
         record = next((k for k in keys if k.get("role") == requested_role), None)
+        if record is None:
+            record = next((k for k in keys if k.get("role") == "authorize"), None)
         if record is None:
             record = next((k for k in keys if k.get("role") == "subject"), None)
         if record is None:
