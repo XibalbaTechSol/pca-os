@@ -29,6 +29,18 @@ make build-frontend   # typecheck + production build
 
 Spec: [SPECIFICATION.md](SPECIFICATION.md) · Plan: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) · Contributing: [CONTRIBUTING.md](CONTRIBUTING.md) · Security: [SECURITY.md](SECURITY.md) · License: [MIT](LICENSE) (third-party material: [NOTICE.md](NOTICE.md))
 
+## Abstract
+
+Nurse Rachel (PCA OS) is an operating system for licensed personal care
+agencies and home-health providers in Medicaid long-term care: EVV capture
+with statutory billing rules, a longitudinal EHR, agency CRM and caregiver
+matching, omnichannel communications (eFax, telehealth, care-circle chat),
+fillable government forms, and a regulatory RAG engine — governed by the
+Integrity Protocol through a custom harness (AIS throttling, in-process
+Shield policy gating, Super-Cortex memory, BCC commitments). It is a pilot
+system: regulatory certification gates are owner-held (see Status above),
+and cross-product authority remains with integrity-core.
+
 ## 1. Executive Overview: The Complete Agency Operating System
 
 In Medicaid Long-Term Care (LTC) programs (e.g., Wisconsin Family Care, IRIS, Title XIX / T19, and Medicaid Purchase Plan / MAPP), personal care agencies struggle with legacy Electronic Visit Verification (EVV) solutions like Sandata Mobile Connect (SMC). Frontline caregivers experience app crashes, GPS lock failures in high-rises, unbillable visit exceptions, and checkbox fatigue from manually checking dozens of ADL boxes every shift. Meanwhile, supervising Registered Nurses (RNs) spend up to 40% of their time chasing physician signatures on CMS-485 orders, tracking 60-day visit deadlines, and managing fragmented EHR and CRM silos.
@@ -148,7 +160,7 @@ flowchart TD
 
 ---
 
-## 4. Current Features (Implemented & Verified)
+## 4. Features — Implemented (complete)
 
 ### A. Modular Electronic Health Record (EHR)
 - **Patient Chart & Demographics:** Comprehensive clinical records with Wisconsin Medicaid ID, emergency contacts, attending MD, supervising RN, and Advance Directives (DNR, Living Will, POLST).
@@ -179,7 +191,7 @@ flowchart TD
 ### C. 21st Century Cures Act & Sandata Alternate EVV v3.4
 - **Six Statutory Parameters:** Service code (`T1019-U1`), client Medicaid ID, worker ID, date, GPS geofence coordinates, start/end timestamps.
 - **Federal 8-Minute Billing Rule:** Deterministic unit calculation (e.g. 8-22 min = 1 unit; 23-37 min = 2 units; 120 min = 8 units).
-- **Aggregator Client:** OAuth2 token management, batch visit transmission, and deterministic claim-matching keys (`CLM_...`).
+- **Aggregator Client:** OAuth2 token management, batch visit transmission, and deterministic claim-matching keys (`CLM_...`). (Sandata certification of the transmission path is owner-gated — see Status above.)
 - **CMS Reason Codes:** Audit logging of visit maintenance events using standard CMS codes (`RC01` through `RC06`).
 
 ### D. Omnichannel Communications & Inpatient Hold Sentinel
@@ -279,12 +291,23 @@ flowchart TD
 
 ---
 
-## 5. Planned Roadmap (Upcoming Releases)
+## 5. Features — In progress & planned
 
 Delivered in the production pilot and now part of §4: MongoDB Atlas persistence,
-the Nurse Rachel harness with native Shield, shared ontology v0.6, server-side
+the Nurse Rachel harness with native Shield, shared ontology v0.7, server-side
 RBAC with session revocation/CSRF/rate limiting, PHI field encryption,
 hash-chained audit logging, kiosk caregiver identity and the offline mutation queue.
+
+### In progress
+
+- **Phase 5 — Automated prior-authorization claim generator:** ForwardHealth
+  Portal integration and EHR/PCST cross-referencing for authorization packages.
+- **Pilot follow-ups** (`IMPLEMENTATION_PLAN.md` Remaining): UAT findings
+  (referral stage transitions, PA claim-scrub rules, denied-ERA incidents,
+  offline-sync replay dedupe, day-50/day-61 flags), remaining SQLite-first
+  reads (fax annotation/PDF/voicemail, OpenUI synthesizer surfaces), MFA
+  enforcement verification, staff access scoping to assigned clients, and
+  kiosk queue replay limits.
 
 Still planned:
 
@@ -324,6 +347,26 @@ All interface workflows were originally generated using Google Stitch MCP under 
 | **Live Web App Runtime Cockpit** | `/home/xibalba/Pictures/nurse_rachel_kiosk_live.png` | 1920 × 1080 | Live Chromium capture of the running client-web application on `http://localhost:5173/`. |
 
 ---
+
+## Repository layout & configuration
+
+| Path | Contents |
+|---|---|
+| `packages/clinical-core` | FastAPI clinical core: routers, Nurse Rachel harness, stores |
+| `apps/agency` | `nurse-rachel-agency` Python package (agent profiles/tools) |
+| `apps/agency-os` | React admin UI (Vite) |
+| `apps/client-web` | React kiosk / field client |
+| `apps/nurse-rachel-agent` | Nurse Rachel agent engine service |
+| `docs/forwardhealth-forms` | ForwardHealth form PDFs (reference data; see `NOTICE.md`) |
+| `vendor/wheels` | Pinned wheels for the Docker build (see its README) |
+
+Configuration: copy `.env.production.example` to `.env` (never commit a real
+`.env`); deployment is blueprinted in `render.yaml` with the shared Auth0
+tenant. Key runtime knobs include `PCA_REQUIRE_AUTH`, `PCA_SERVE_SPA`,
+`NURSE_RACHEL_DB_PATH`, `PCA_BACKUP_DIR`, and the MongoDB connection settings
+used by clinical-core — see `.env.production.example`, `render.yaml`, and the
+Dockerfile. Dependency pins must move together: the `xibalba-ontology` git
+pin and the vendored Docker wheel are the same rev (v0.7.0, `06f5f56`).
 
 ## 7. Verification & Automated Testing
 
