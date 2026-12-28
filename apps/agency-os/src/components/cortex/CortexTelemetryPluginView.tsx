@@ -148,7 +148,7 @@ export default function CortexTelemetryPluginView() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="border border-[#7bd0ff]/60 bg-[#7bd0ff]/10 px-2 py-1 font-mono text-[10px] text-[#7bd0ff] [font-family:var(--font-mono)]">
-            v{fleetInfo?.ontology_version ?? "0.7.0"}{fleetInfo?.did_class ? ` · ${fleetInfo.did_class}` : ""}
+            v{fleetInfo?.ontology_version ?? "0.8.0"}{fleetInfo?.did_class ? ` · ${fleetInfo.did_class}` : ""}
           </span>
           {fleetInfo?.erc8004 && (
             <span className="border border-[#4fdbc8]/60 bg-[#4fdbc8]/10 px-2 py-1 font-mono text-[10px] text-[#4fdbc8] [font-family:var(--font-mono)]">

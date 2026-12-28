@@ -1,4 +1,4 @@
-"""v0.5 fleet/control projection: identity is classified, never promoted."""
+"""v0.8 fleet/control projection: identity is classified, never promoted."""
 
 from rdflib import Literal
 from rdflib.namespace import RDF
@@ -34,7 +34,7 @@ def test_duplicate_membership_is_rejected():
     graph.add((duplicate, RDF.type, XB.FleetMembership))
     graph.add((duplicate, XB.memberAgent, agent))
     graph.add((duplicate, XB.memberOf, tenant))
-    graph.add((duplicate, XB.registrationState, XB.Registered))
+    graph.add((duplicate, XB.registrationState, XB.RegistrationStateRegistered))
     graph.add((duplicate, XB.observedOn, Literal("local")))
     graph.add((duplicate, XB.assertedBy, Literal("local-control-plane")))
 

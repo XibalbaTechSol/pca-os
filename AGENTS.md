@@ -40,7 +40,7 @@ npm run typecheck && npm run test && npm run build && npm run openui:check
 
 - `xibalba-ontology`: root `pyproject.toml` git pin and
   `vendor/wheels/xibalba_ontology-*.whl` (installed by the Dockerfile) must
-  be the **same rev** (v0.7.0, `06f5f56`). Rebuild the wheel per
+  be the **same rev** (v0.8.0, `abc9605`). Rebuild the wheel per
   `vendor/wheels/README.md` whenever the pin moves.
 - `xibalba-shield` / `integrity-sdk`: vendored-wheel pins in root
   `pyproject.toml`; rebuild from the owning repos' `main`.

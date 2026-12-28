@@ -333,7 +333,7 @@ def _fetch_shield_fleet(tenant_id: str) -> tuple[List[Dict[str, Any]], str]:
 
 @router.get("/fleet")
 def get_fleet_projection():
-    """Project this deployed harness instance into the v0.7 ontology and ERC-8004 model.
+    """Project this deployed harness instance into the v0.8.0 ontology and ERC-8004 model.
 
     One deployed harness instance is one agent. The pca-os backend and each
     kiosk run the same Nurse Rachel harness but are distinct agents with their
