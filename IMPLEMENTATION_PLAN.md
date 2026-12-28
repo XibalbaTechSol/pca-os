@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document tracks completed milestones and upcoming development phases for **PCA OS (Nurse Rachel)** (`personal-care-agency-os`), consolidating pilot specifications and production engineering roadmaps into a single source of truth.
+This document tracks completed milestones and upcoming development phases for **PCA OS (Nurse Rachel)** (`pca-os`), consolidating pilot specifications and production engineering roadmaps into a single source of truth.
 
 ---
 

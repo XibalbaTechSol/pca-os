@@ -34,7 +34,7 @@ COPY --from=frontend-builder /build/apps/agency-os/dist ./apps/agency-os/dist
 
 RUN uv pip install --system --no-cache \
         ./vendor/wheels/xibalba_auth0-0.1.0-py3-none-any.whl \
-        ./vendor/wheels/xibalba_ontology-0.6.0-py3-none-any.whl \
+        ./vendor/wheels/xibalba_ontology-0.7.0-py3-none-any.whl \
         ./vendor/wheels/integrity_sdk-0.1.0-py3-none-any.whl \
         ./vendor/wheels/xibalba_shield-0.0.1-py3-none-any.whl \
     && uv pip install --system --no-cache -e ./packages/clinical-core fastapi uvicorn pydantic reportlab pypdf python-multipart httpx cryptography pillow
