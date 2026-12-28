@@ -7,3 +7,19 @@
 data
 apps/agency-os/dist
 apps/client-web/dist
+
+# Standards round-2 base additions.
+.github
+venv
+**/venv
+**/*.py[cod]
+node_modules
+.env
+.env.*
+!.env.example
+!.env.production.example
+.claude
+.DS_Store
+*.egg-info
+*.log
+**/*.log

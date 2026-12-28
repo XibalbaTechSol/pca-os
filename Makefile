@@ -1,4 +1,4 @@
-.PHONY: help setup test check test-frontend build-frontend
+.PHONY: help setup test check test-frontend build-frontend check-pins
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-16s %s\n", $$1, $$2}'
@@ -17,3 +17,6 @@ test-frontend: ## Install and test apps/agency-os (vitest)
 
 build-frontend: ## Typecheck and build apps/agency-os
 	cd apps/agency-os && npm ci && npm run typecheck && npm run build
+
+check-pins: ## Verify shared dependency pins agree across this repo
+	python3 scripts/check_pins.py
