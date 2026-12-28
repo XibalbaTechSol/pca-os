@@ -3,7 +3,7 @@
 **Autonomous Personal Care Sentinel & Modular Agency Operating System**  
 *Enterprise AI platform for licensed Personal Care Agencies (PCAs) and Home Health providers — designed for the compliance regimes of the 21st Century Cures Act § 12006, Wisconsin Admin. Code § DHS 105.17, and Sandata Alternate EVV v3.4, and governed by Integrity Protocol via closed-loop Agent Integrity Score (AIS) feedback.*
 
-[![License](https://img.shields.io/badge/License-Proprietary%20--%20Xibalba%20Solutions-blue.svg)](LICENSE)
+[![CI](https://github.com/XibalbaTechSol/pca-os/actions/workflows/ci.yml/badge.svg)](https://github.com/XibalbaTechSol/pca-os/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-brightgreen.svg)](https://www.python.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.5-blue.svg)](https://www.typescriptlang.org/)
 [![React 18](https://img.shields.io/badge/React-18.3-61dafb.svg)](https://react.dev/)
@@ -13,6 +13,21 @@
 ---
 
 > **Status:** Nurse Rachel is a pilot system in active development. Capability descriptions below describe what the code does today. Regulatory *certification* status (Sandata Alternate EVV approval, Cures Act § 12006 attestation, DHS 105.17 survey readiness) is an owner-held gate and is **not** claimed as achieved. HIPAA-aligned engineering controls (Auth0 identity, server-side RBAC, audit logging, encryption) are implemented; the software by itself is not a HIPAA certification. Cross-product authority boundaries are defined in [integrity-core's ecosystem authority](https://github.com/XibalbaTechSol/integrity-core/blob/main/docs/ecosystem/ECOSYSTEM.md).
+
+## Quick start for developers
+
+Prerequisites: Python 3.12+ with [uv](https://docs.astral.sh/uv/), Node 22 (web apps).
+
+```bash
+git clone https://github.com/XibalbaTechSol/pca-os.git
+cd pca-os
+make setup            # uv sync --all-packages --extra dev (+ httpx, mirrors CI)
+make test             # backend: .venv/bin/pytest -q
+make test-frontend    # apps/agency-os: npm ci && npm run test (vitest)
+make build-frontend   # typecheck + production build
+```
+
+Spec: [SPECIFICATION.md](SPECIFICATION.md) · Plan: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) · Contributing: [CONTRIBUTING.md](CONTRIBUTING.md) · Security: [SECURITY.md](SECURITY.md) · License: [MIT](LICENSE) (third-party material: [NOTICE.md](NOTICE.md))
 
 ## 1. Executive Overview: The Complete Agency Operating System
 
@@ -345,5 +360,5 @@ See `.env.production.example` for the full variable list and `render.yaml` for t
 
 ## 8. License & Intellectual Property
 
-Copyright © 2026 Xibalba Solutions LLC. All rights reserved.  
+Copyright © 2026 Xibalba Solutions LLC. Released under the [MIT License](LICENSE); third-party material is covered by [NOTICE.md](NOTICE.md).  
 Constructed as the enterprise healthcare demonstration pilot for the **Integrity Protocol** and **Xibalba Shield** architecture.
