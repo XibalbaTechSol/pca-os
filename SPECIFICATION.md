@@ -37,7 +37,7 @@ PCA OS operates as an offline-resilient, modular, dual-engine enterprise operati
 |   MongoDB Atlas: users, sessions, clinical collections, audit log, agent memory  |
 |   SQLite working store + continuous Atlas mirror + encrypted Cortex snapshots    |
 |   Hash-chained audit ledger · Ed25519 agent identity · BCC receipts              |
-|   Shared ontology (xibalba-ontology v0.6): Subject → Identity → Principal       |
+|   Shared ontology (xibalba-ontology v0.7): Subject → Identity → Principal       |
 |   → AgentInstance → FleetMembership, validated by SHACL gates                    |
 +---------------------------------------------------------------------------------+
 ```
@@ -86,9 +86,33 @@ PCA OS enforces mandatory compliance controls directly into code execution paths
 - Integrity commits are Ed25519-signed with RFC 8785 canonical JSON. An unreachable middleware never yields an authorized decision: signed intents queue and replay verbatim.
 
 ### 3.4 Shared ontology
-- pca-os projects into `xibalba-ontology` v0.6: durable `Subject`, rotating `Identity`, tenant `FleetMembership`, authority `Principal`, running `AgentInstance`.
+- pca-os projects into `xibalba-ontology` v0.7: durable `Subject`, rotating `Identity`, tenant `FleetMembership`, authority `Principal`, running `AgentInstance`. (Git pin `06f5f56` and the vendored Docker wheel are the same rev — see `vendor/wheels/README.md`.)
 - Validated gates include `clinical-encounter`, `memory-record`, `memory-share`, `otel-span`, `fleet-projection`, `scope-identity`, `namespace-scope`, `action-proposal`, `authority-grant` and `agent-registration`.
 - BCC means **Bounded Context Constraints**, the pre-effect gate; the signed span/receipt chain is lineage.
+
+### 3.5 External integrations (summary)
+
+Most external surfaces are portal-, EDI-, or vendor-gated — there is no single
+integration API. The full evidence matrix (2026-11-09 research, mostly PARTIAL
+verification) is archived at
+`docs/archive/2026-12/superpowers/specs/2026-11-09-external-api-access-matrix.md`;
+confirm load-bearing details against primary sources before building to it.
+Load-bearing corrections from that research:
+
+- **PCST (F-11133): no API exists.** Generate/pre-fill the form for ForwardHealth
+  secure Provider Portal upload (tenant portal account); do not design a "transmit" path.
+- **ForwardHealth PA:** electronic 278 EDI path has existed since 2012 (companion
+  guide P-00293); 270/271 eligibility and 837P billing run through trading-partner
+  enrollment (Form F-13043) or a clearinghouse — WI clearinghouse support is an
+  open owner decision, not a researched fact.
+- **Sandata Alt-EVV:** vendor certification cannot start cold — a real pilot agency
+  must sponsor first (agency applies naming Nurse Rachel; ~3 months first-time
+  certification). REST JSON API (Basic auth + Account header), UAT credentials
+  issued during implementation.
+- **HR/payroll:** E-Verify is optional in Wisconsin (no private-employer mandate);
+  SSA EWR web service is closed to new users (BSO file upload instead); IRS 1099
+  via IRIS A2A (TCC + ATS testing), payroll returns via MeF reporting-agent rules
+  (Form 8655 per client).
 
 ### 3.5 Security controls
 - AES-256-GCM field encryption for PHI at rest (HKDF from `PCA_PHI_KEY`), fail-closed in production.
