@@ -124,6 +124,7 @@ app.add_middleware(
 
 PUBLIC_API_PATHS = (
     "/api/health",
+    "/api/healthz",
     "/api/system/ui-screens",
     "/api/system/mongo-status",
     "/api/auth/logout",
@@ -228,6 +229,7 @@ async def hipaa_user_action_audit_middleware(request: Request, call_next):
         and path != "/api/system/audit-logs/client-event"
         and path != "/api/system/audit-logs"
         and path != "/api/health"
+        and path != "/api/healthz"
         and (method in ("POST", "PUT", "PATCH", "DELETE") or path.startswith(PHI_READ_PREFIXES))
     )
     if should_log:
@@ -313,6 +315,7 @@ app.include_router(scheduling_payroll.router)
 app.include_router(era_incidents.router)
 
 
+@app.get("/api/healthz")
 @app.get("/api/health")
 def api_health():
     """Root API health check including live MongoDB Atlas status."""

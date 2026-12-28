@@ -42,6 +42,7 @@ CLIENT_ALLOWED_PREFIXES: tuple[str, ...] = (
     "/api/auth/logout",
     "/api/auth/session",
     "/api/health",
+    "/api/healthz",
 )
 
 #: Everything else under /api requires a staff role.
