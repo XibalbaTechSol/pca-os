@@ -116,7 +116,6 @@ def _parse_x12_271_summary(x12_271_text: str) -> Dict[str, Any]:
         })
 
     has_active = any(s["meaning"] == "ACTIVE_COVERAGE" for s in parsed_segments)
-    has_inactive_only = parsed_segments and not has_active
 
     aaa_errors = re.findall(r"AAA\*([^~]+)~", x12_271_text)  # request rejection/error segments
 

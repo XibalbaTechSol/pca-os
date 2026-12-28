@@ -3,7 +3,7 @@
 import hashlib
 import json
 import datetime
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 import sqlite3
@@ -263,8 +263,6 @@ def get_hr_compliance_summary(db: sqlite3.Connection = Depends(get_db)):
     }
 
 
-import hashlib
-import json
 
 PCW_ONBOARDING_TEMPLATE = [
     ("wi_bid_f82064", "background_check", "WI Caregiver Background Information Disclosure (BID)", "DHS F-82064", 1),

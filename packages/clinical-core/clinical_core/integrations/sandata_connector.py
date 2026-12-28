@@ -9,10 +9,14 @@ Implements the official Wisconsin DHS Sandata Alternate EVV interface:
 
 import hashlib
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional
+from typing import List, Optional
 from pydantic import BaseModel, Field
 
-from clinical_core.models import SandataAltEVVVisit, CMSReasonCode, RecipientVerificationMethod
+from clinical_core.models import CMSReasonCode, RecipientVerificationMethod, SandataAltEVVVisit
+
+# CMSReasonCode / RecipientVerificationMethod are re-exported:
+# agency tests import them from this module.
+__all__ = ["CMSReasonCode", "RecipientVerificationMethod"]
 
 
 class SandataAuthToken(BaseModel):

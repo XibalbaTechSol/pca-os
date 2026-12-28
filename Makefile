@@ -1,4 +1,4 @@
-.PHONY: help setup test check test-frontend build-frontend check-pins
+.PHONY: help setup test check test-frontend build-frontend check-pins lint
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-16s %s\n", $$1, $$2}'
@@ -10,7 +10,10 @@ setup: ## Install Python dependencies (mirrors CI)
 test: ## Run backend test suite
 	.venv/bin/pytest -q
 
-check: test ## CI-equivalent gate (no repo-root Python linter configured yet)
+lint: ## Run Ruff (config: ruff.toml)
+	uv run --extra dev ruff check .
+
+check: lint test ## CI-equivalent Python gate (lint + tests; frontend: build-frontend)
 
 test-frontend: ## Install and test apps/agency-os (vitest)
 	cd apps/agency-os && npm ci && npm run test

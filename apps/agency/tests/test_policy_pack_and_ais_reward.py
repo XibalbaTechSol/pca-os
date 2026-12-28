@@ -120,7 +120,7 @@ async def test_nurse_rachel_agent_hipaa_and_policy_pack_compliance_audit(tmp_pat
     """End-to-End HIPAA & Wisconsin Medicaid Policy Pack Compliance Audit for NurseRachelAgent."""
     from datetime import datetime, timezone
     import json
-    from clinical_core.models import ADLCategory, AssistanceLevel, TriageUrgency
+    from clinical_core.models import ADLCategory, AssistanceLevel
     from nurse_rachel_client.agent import NurseRachelAgent
     from nurse_rachel_client.governor import ActionSpaceZone
     from nurse_rachel_client.vault import PatientVault

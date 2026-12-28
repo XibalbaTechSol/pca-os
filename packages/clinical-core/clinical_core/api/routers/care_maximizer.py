@@ -1,9 +1,7 @@
 """Care Maximizer / TurboTax-Style Prior Auth Engine Router."""
 
-import json
-import datetime
-from typing import Any, Dict, List, Optional
-from fastapi import APIRouter, Depends, HTTPException
+from typing import Optional
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 import sqlite3
 

@@ -53,7 +53,7 @@ class CRMService:
         """List all leads, optionally filtered by intake stage."""
         leads = list(self._leads.values())
         if stage:
-            leads = [l for l in leads if l.stage == stage]
+            leads = [item for item in leads if item.stage == stage]
         return sorted(leads, key=lambda x: x.created_at, reverse=True)
 
     def transition_lead_stage(

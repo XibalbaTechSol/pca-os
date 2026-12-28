@@ -279,7 +279,7 @@ WISCONSIN_NPI_REGISTRY: Dict[str, Dict[str, Any]] = {
         "medicaid_enrolled": True,
         "notes": "Clinical Director & Supervising RN for Personal Care Services.",
     },
-};
+}
 
 
 def _validate_npi_luhn(npi_str: str) -> bool:

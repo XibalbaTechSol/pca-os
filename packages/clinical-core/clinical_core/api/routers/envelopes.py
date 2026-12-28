@@ -93,7 +93,8 @@ def _detail(db, envelope_id):
     env = db.execute("SELECT * FROM esign_envelopes WHERE id=?", (envelope_id,)).fetchone()
     if not env:
         raise HTTPException(404, "Envelope not found")
-    q = lambda sql: [dict(r) for r in db.execute(sql, (envelope_id,)).fetchall()]
+    def q(sql):
+        return [dict(r) for r in db.execute(sql, (envelope_id,)).fetchall()]
     return {
         **dict(env),
         "recipients": q("SELECT * FROM esign_recipients WHERE envelope_id=? ORDER BY sign_order"),
@@ -422,7 +423,8 @@ def certificate(envelope_id: str, db: sqlite3.Connection = Depends(get_db)):
         c.drawString(0.75 * inch, y, str(text)[:110])
         y -= dy
         if y < inch:
-            c.showPage(); y = 10.4 * inch
+            c.showPage()
+            y = 10.4 * inch
     line("Certificate of Completion — Personal Care Agency OS", 24, 15, True)
     line(f"Envelope: {env['id']}  ·  {env['title']}", 18, 11, True)
     line(f"Document: {env.get('doc_title') or env.get('doc_url') or '—'}")
@@ -445,6 +447,7 @@ def certificate(envelope_id: str, db: sqlite3.Connection = Depends(get_db)):
         line(f"    hash {(a.get('entry_hash') or '')[:32]}…", 13, 7)
     line("ESIGN/UETA intent-and-consent model; no third-party PKI certificate. "
          "Verify chain via /api/envelopes/{id}/audit/verify.", 16, 8)
-    c.showPage(); c.save()
+    c.showPage()
+    c.save()
     return Response(buf.getvalue(), media_type="application/pdf",
                     headers={"Content-Disposition": f'attachment; filename="certificate-{envelope_id}.pdf"'})

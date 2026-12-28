@@ -7,10 +7,8 @@ Embeds statutory knowledge from:
 4. Wisconsin ForwardHealth Provider Handbook (Personal Care & Medicaid Purchase Plan - MAPP)
 """
 
-import math
-from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 
 class RegulatoryCitation(BaseModel):

@@ -1,9 +1,7 @@
 """Unit tests for Modular EHR & CRM engines in Nurse Rachel."""
 
-import pytest
 from datetime import datetime, timezone
 
-from nurse_rachel_agency.tools.agency_tools import AgencyTools
 from clinical_core.ehr import (
     AdvanceDirectiveType,
     AllergyRecord,

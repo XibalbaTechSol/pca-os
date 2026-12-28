@@ -22,7 +22,7 @@ import os
 import urllib.error
 import urllib.parse
 import urllib.request
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 
 SRFAX_ENDPOINT = "https://secure.srfax.com/SRF_SecWebSvc.php"
 

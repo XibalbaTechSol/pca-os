@@ -13,7 +13,7 @@ import json
 import urllib.error
 import urllib.parse
 import urllib.request
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 
 ICD10_API_BASE = "https://clinicaltables.nlm.nih.gov/api/icd10cm/v3/search"
 

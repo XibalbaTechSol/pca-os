@@ -1,6 +1,6 @@
 """Agency coordinator bridge linking the Nurse Rachel harness with the client fleet."""
 
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict
 from nurse_rachel_agency.tools.agency_tools import AgencyTools, CoSignRequest
 
 

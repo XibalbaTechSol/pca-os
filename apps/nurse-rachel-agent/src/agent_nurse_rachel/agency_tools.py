@@ -11,7 +11,6 @@ from clinical_core.models import (
     AssistanceLevel,
     TriageUrgency,
     EVVVisitRecord,
-    SupervisoryVisitRecord,
     AgencyConfig,
     AgencyPreset,
     SupervisoryVisitDossier,
@@ -52,29 +51,16 @@ from clinical_core.ehr import (
     EHRChart,
     EHRService,
     SOAPNote,
-    DiagnosisRecord,
-    DiagnosisSeverity,
-    MedicationOrder,
-    AllergyRecord,
     ClinicalIncidentReport,
-    IncidentType,
-    WoundAssessmentRecord,
-    WoundStaging,
 )
 from clinical_core.crm import (
     CRMService,
     ReferralLead,
     ReferralLeadStage,
-    CRMReferralSourceType,
-    PayerProgram,
-    CaregiverProfile,
     CaregiverSkill,
     FamilyCommunicationLogEntry,
-    FamilyCommunicationChannel,
-    FamilyCommunicationDirection,
 )
 from clinical_core.integrations import (
-    WisconsinMedicaidProgram,
     WisconsinForwardHealthVerificationReport,
     WisconsinForwardHealthConnector,
 )

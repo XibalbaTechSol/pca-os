@@ -9,7 +9,6 @@ from clinical_core.models import (
     AgencyConfig,
     AgencyFeatureFlags,
     AssistanceLevel,
-    EVVVisitRecord,
 )
 from nurse_rachel_client.agent import NurseRachelAgent
 from nurse_rachel_client.governor import ActionSpaceZone
@@ -106,7 +105,7 @@ async def test_non_baa_endpoint_denial(agent: NurseRachelAgent):
 @pytest.mark.asyncio
 async def test_closed_loop_ais_action_space_contraction(agent: NurseRachelAgent):
     """Verify that dropping AIS from Green -> Yellow -> Red dynamically contracts the action space."""
-    token = agent.start_patient_session("patient_wi_medicaid_9904")
+    agent.start_patient_session("patient_wi_medicaid_9904")
     assert agent.governor.current_zone == ActionSpaceZone.GREEN
 
     # 1. Nominal state: log_vital_signs is allowed
@@ -140,7 +139,7 @@ async def test_closed_loop_ais_action_space_contraction(agent: NurseRachelAgent)
 @pytest.mark.asyncio
 async def test_evv_visit_logging_and_cures_act_units(agent: NurseRachelAgent):
     """Verify 21st Century Cures Act EVV visit logging and Medicaid T1019 unit calculations."""
-    token = agent.start_patient_session("patient_wi_evv_101")
+    agent.start_patient_session("patient_wi_evv_101")
 
     evv_args = {
         "caregiver_id": "PCW_MARIA_G_104",
@@ -164,7 +163,7 @@ async def test_evv_visit_logging_and_cures_act_units(agent: NurseRachelAgent):
 @pytest.mark.asyncio
 async def test_dhs_105_17_supervisory_clock_sentinel(agent: NurseRachelAgent):
     """Verify DHS 105.17: exceeding 60 days without an RN visit degrades to Yellow zone; co-visit resets clock."""
-    token = agent.start_patient_session("patient_wi_dhs_202")
+    agent.start_patient_session("patient_wi_dhs_202")
     assert agent.governor.current_zone == ActionSpaceZone.GREEN
 
     # Simulate 62 days elapsed since last direct-observation RN visit
@@ -196,7 +195,7 @@ async def test_dhs_105_17_supervisory_clock_sentinel(agent: NurseRachelAgent):
 @pytest.mark.asyncio
 async def test_voice_adl_scribe(agent: NurseRachelAgent):
     """Verify speech-to-ADL mapping and Medicaid unit conversion."""
-    token = agent.start_patient_session("patient_wi_voice_303")
+    agent.start_patient_session("patient_wi_voice_303")
 
     scribe_args = {
         "spoken_text": "Helped Mrs. Smith with a sponge bath and dressing this morning.",
@@ -212,7 +211,7 @@ async def test_voice_adl_scribe(agent: NurseRachelAgent):
 @pytest.mark.asyncio
 async def test_prior_authorization_burn_rate_check(agent: NurseRachelAgent):
     """Verify weekly PA burn-rate tracking."""
-    token = agent.start_patient_session("patient_wi_pa_404")
+    agent.start_patient_session("patient_wi_pa_404")
 
     pa_args = {"prior_auth_number": "PA_MEDICAID_8820"}
     result = await agent.handle_tool_proposal("check_pa_budget", pa_args)
@@ -271,7 +270,7 @@ async def test_feature_flag_disabled_rejection(agent: NurseRachelAgent):
 @pytest.mark.asyncio
 async def test_hot_swap_agency_presets(agent: NurseRachelAgent):
     """Verify hot-swapping between Private Duty and Medicaid LTC presets."""
-    token = agent.start_patient_session("patient_wi_cfg_707")
+    agent.start_patient_session("patient_wi_cfg_707")
 
     # 1. Private Duty: EVV is disabled
     private_duty = AgencyConfig(

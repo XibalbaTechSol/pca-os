@@ -14,7 +14,7 @@ import sqlite3
 import uuid
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
 from clinical_core.db.database import get_db
@@ -562,7 +562,7 @@ def get_cortex_telemetry(limit: int = 30, db: sqlite3.Connection = Depends(get_d
             "label": "Nurse Rachel DID",
             "kind": "agent_hub",
             "hash": did,
-            "summary": f"Isolated Ed25519 Agent · Heritage Health Services LLC",
+            "summary": "Isolated Ed25519 Agent · Heritage Health Services LLC",
             "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         }
     ]

@@ -5,7 +5,7 @@ import json
 import shutil
 import datetime
 import uuid
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 import sqlite3

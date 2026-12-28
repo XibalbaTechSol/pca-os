@@ -2,9 +2,8 @@
 
 import json
 import datetime
-from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 import sqlite3
 
 from clinical_core.api.security import client_scope_allows

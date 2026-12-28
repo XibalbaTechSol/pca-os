@@ -1,7 +1,6 @@
 """Omnichannel Communications Router (Fax, Email, Voice, Video, Messaging)."""
 
 import json
-import hashlib
 import base64
 import datetime
 from typing import Any, Dict, List, Optional
@@ -11,7 +10,7 @@ import sqlite3
 
 from clinical_core.db.database import get_db
 from clinical_core.db import repository
-from clinical_core.db.mongodb import get_mongo_db, is_mongo_available, serialize_docs, utcnow_iso
+from clinical_core.db.mongodb import get_mongo_db, is_mongo_available, serialize_docs
 from clinical_core.integrations import srfax_client
 from clinical_core import drive as drive_core
 

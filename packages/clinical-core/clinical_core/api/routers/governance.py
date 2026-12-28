@@ -3,9 +3,7 @@
 import json
 import hashlib
 import datetime
-from typing import Any, Dict, List, Optional
-from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
+from fastapi import APIRouter, Depends
 import sqlite3
 
 from clinical_core.db.database import get_db

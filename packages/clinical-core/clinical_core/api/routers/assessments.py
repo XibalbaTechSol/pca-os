@@ -6,7 +6,7 @@ and standardized Goal Banks with Short Term Objectives (STOs).
 
 from typing import Any, Dict, List, Optional
 import datetime
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Query
 from pydantic import BaseModel, Field
 
 router = APIRouter(prefix="/api/assessments", tags=["Assessments & Goal Banks"])

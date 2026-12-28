@@ -9,9 +9,8 @@ Generates encrypted single-use URLs for mobile/web browser signing:
 import hmac
 import hashlib
 import time
-from datetime import datetime, timezone
-from typing import Any, Dict, Optional, Tuple
-from pydantic import BaseModel, Field
+from typing import Optional, Tuple
+from pydantic import BaseModel
 
 
 class MagicLinkToken(BaseModel):

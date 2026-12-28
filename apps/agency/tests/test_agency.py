@@ -1,8 +1,7 @@
 """Tests for Nurse Rachel Agency administrative bridge and tools."""
 
-import pytest
 from nurse_rachel_agency.bridge import AgencyCoordinator
-from nurse_rachel_agency.tools.agency_tools import AgencyTools, CoSignRequest
+from nurse_rachel_agency.tools.agency_tools import AgencyTools
 
 
 def test_agency_overview():

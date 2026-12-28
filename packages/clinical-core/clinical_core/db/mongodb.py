@@ -8,7 +8,6 @@ Never logs or returns `MONGODB_URI` credentials.
 from __future__ import annotations
 
 import datetime
-import json
 import os
 import sqlite3
 from pathlib import Path

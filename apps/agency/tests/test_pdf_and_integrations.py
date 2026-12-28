@@ -5,10 +5,8 @@ from datetime import datetime, timezone
 
 from clinical_core.models import (
     FillablePDFFormType,
-    FillablePDFDocument,
     ESignatureRecord,
     SandataAltEVVVisit,
-    CMSReasonCode,
     RecipientVerificationMethod,
 )
 from clinical_core.pdf_engine import PDFFormBuilder

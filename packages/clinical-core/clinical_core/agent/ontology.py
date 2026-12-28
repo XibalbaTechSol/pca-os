@@ -15,7 +15,7 @@ from typing import Any, Dict, Optional
 
 from rdflib import Graph, Literal, URIRef
 from rdflib.namespace import RDF, XSD
-from xibalba_ontology import GuardrailViolation, validate
+from xibalba_ontology import validate
 from xibalba_ontology.adapters import (
     did_class_for_did,
     encounter_to_graph,

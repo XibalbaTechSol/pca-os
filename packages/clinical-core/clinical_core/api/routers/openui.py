@@ -345,7 +345,7 @@ def advance_pa_step(payload: PAAdvanceRequest, db: sqlite3.Connection = Depends(
     elif step == "autofill_pa":
         from clinical_core.api.routers.forms import AutofillRequestPayload, autofill_form
 
-        created_nums: List[str] = []
+        created_nums: list[str] = []
         for fn in ("F-11018", "F-11133", "F-11136", "F-11134", "CMS-485"):
             try:
                 autofill_form(AutofillRequestPayload(form_id=fn, client_id=cid), db)

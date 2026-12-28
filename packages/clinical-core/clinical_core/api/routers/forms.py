@@ -1,6 +1,5 @@
 """Official State, ForwardHealth, CMS-485, SE WI Hospital ROI & PFMS IRIS Forms Router."""
 
-import base64
 import datetime
 import hashlib
 import json
@@ -9,7 +8,7 @@ import uuid
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
 from clinical_core.api.security import require_roles
@@ -773,10 +772,12 @@ def _eligibility_pdf_bytes(client: Dict[str, Any], *, eligibility_status: str,
     def line(text: str, size: int = 10, bold: bool = False, gap: int = 15) -> None:
         nonlocal y
         if y < 0.75 * inch:
-            c.showPage(); y = height - 0.75 * inch
+            c.showPage()
+            y = height - 0.75 * inch
         c.setFont("Helvetica-Bold" if bold else "Helvetica", size)
         for part in textwrap.wrap(str(text), width=100) or [""]:
-            c.drawString(0.75 * inch, y, part); y -= gap
+            c.drawString(0.75 * inch, y, part)
+            y -= gap
 
     line("ForwardHealth Eligibility Verification (X12 270/271)", 15, True, 20)
     if simulated:
@@ -809,7 +810,8 @@ def _eligibility_pdf_bytes(client: Dict[str, Any], *, eligibility_status: str,
     y -= 6
     line("Coverage confirmation does not by itself authorize hours; prior authorization "
          "governs authorized units.", 9, False, 13)
-    c.showPage(); c.save()
+    c.showPage()
+    c.save()
     return buf.getvalue()
 
 

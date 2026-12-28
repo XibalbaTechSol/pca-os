@@ -1,7 +1,7 @@
 """Closed-loop AIS governor for Nurse Rachel Client with DHS 105.17 Supervisory Sentinel."""
 
 from enum import Enum
-from typing import Dict, List, Optional, Set
+from typing import Dict, List, Set
 
 
 class ActionSpaceZone(str, Enum):
