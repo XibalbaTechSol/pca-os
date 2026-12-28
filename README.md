@@ -3,7 +3,7 @@
 **Autonomous Personal Care Sentinel & Modular Agency Operating System**  
 *Enterprise AI platform for licensed Personal Care Agencies (PCAs) and Home Health providers — designed for the compliance regimes of the 21st Century Cures Act § 12006, Wisconsin Admin. Code § DHS 105.17, and Sandata Alternate EVV v3.4, and governed by Integrity Protocol via closed-loop Agent Integrity Score (AIS) feedback.*
 
-[![License](https://img.shields.io/badge/License-Proprietary%20--%20Xibalba%20Solutions-blue.svg)](LICENSE)
+[![CI](https://github.com/XibalbaTechSol/pca-os/actions/workflows/ci.yml/badge.svg)](https://github.com/XibalbaTechSol/pca-os/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-brightgreen.svg)](https://www.python.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.5-blue.svg)](https://www.typescriptlang.org/)
 [![React 18](https://img.shields.io/badge/React-18.3-61dafb.svg)](https://react.dev/)
@@ -13,6 +13,33 @@
 ---
 
 > **Status:** Nurse Rachel is a pilot system in active development. Capability descriptions below describe what the code does today. Regulatory *certification* status (Sandata Alternate EVV approval, Cures Act § 12006 attestation, DHS 105.17 survey readiness) is an owner-held gate and is **not** claimed as achieved. HIPAA-aligned engineering controls (Auth0 identity, server-side RBAC, audit logging, encryption) are implemented; the software by itself is not a HIPAA certification. Cross-product authority boundaries are defined in [integrity-core's ecosystem authority](https://github.com/XibalbaTechSol/integrity-core/blob/main/docs/ecosystem/ECOSYSTEM.md).
+
+## Quick start for developers
+
+Prerequisites: Python 3.12+ with [uv](https://docs.astral.sh/uv/), Node 22 (web apps).
+
+```bash
+git clone https://github.com/XibalbaTechSol/pca-os.git
+cd pca-os
+make setup            # uv sync --all-packages --extra dev (+ httpx, mirrors CI)
+make test             # backend: .venv/bin/pytest -q
+make test-frontend    # apps/agency-os: npm ci && npm run test (vitest)
+make build-frontend   # typecheck + production build
+```
+
+Spec: [SPECIFICATION.md](SPECIFICATION.md) · Plan: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) · Contributing: [CONTRIBUTING.md](CONTRIBUTING.md) · Security: [SECURITY.md](SECURITY.md) · License: [MIT](LICENSE) (third-party material: [NOTICE.md](NOTICE.md))
+
+## Abstract
+
+Nurse Rachel (PCA OS) is an operating system for licensed personal care
+agencies and home-health providers in Medicaid long-term care: EVV capture
+with statutory billing rules, a longitudinal EHR, agency CRM and caregiver
+matching, omnichannel communications (eFax, telehealth, care-circle chat),
+fillable government forms, and a regulatory RAG engine — governed by the
+Integrity Protocol through a custom harness (AIS throttling, in-process
+Shield policy gating, Super-Cortex memory, BCC commitments). It is a pilot
+system: regulatory certification gates are owner-held (see Status above),
+and cross-product authority remains with integrity-core.
 
 ## 1. Executive Overview: The Complete Agency Operating System
 
@@ -133,7 +160,7 @@ flowchart TD
 
 ---
 
-## 4. Current Features (Implemented & Verified)
+## 4. Features — Implemented (complete)
 
 ### A. Modular Electronic Health Record (EHR)
 - **Patient Chart & Demographics:** Comprehensive clinical records with Wisconsin Medicaid ID, emergency contacts, attending MD, supervising RN, and Advance Directives (DNR, Living Will, POLST).
@@ -164,7 +191,7 @@ flowchart TD
 ### C. 21st Century Cures Act & Sandata Alternate EVV v3.4
 - **Six Statutory Parameters:** Service code (`T1019-U1`), client Medicaid ID, worker ID, date, GPS geofence coordinates, start/end timestamps.
 - **Federal 8-Minute Billing Rule:** Deterministic unit calculation (e.g. 8-22 min = 1 unit; 23-37 min = 2 units; 120 min = 8 units).
-- **Aggregator Client:** OAuth2 token management, batch visit transmission, and deterministic claim-matching keys (`CLM_...`).
+- **Aggregator Client:** OAuth2 token management, batch visit transmission, and deterministic claim-matching keys (`CLM_...`). (Sandata certification of the transmission path is owner-gated — see Status above.)
 - **CMS Reason Codes:** Audit logging of visit maintenance events using standard CMS codes (`RC01` through `RC06`).
 
 ### D. Omnichannel Communications & Inpatient Hold Sentinel
@@ -264,12 +291,23 @@ flowchart TD
 
 ---
 
-## 5. Planned Roadmap (Upcoming Releases)
+## 5. Features — In progress & planned
 
 Delivered in the production pilot and now part of §4: MongoDB Atlas persistence,
-the Nurse Rachel harness with native Shield, shared ontology v0.6, server-side
+the Nurse Rachel harness with native Shield, shared ontology v0.7, server-side
 RBAC with session revocation/CSRF/rate limiting, PHI field encryption,
 hash-chained audit logging, kiosk caregiver identity and the offline mutation queue.
+
+### In progress
+
+- **Phase 5 — Automated prior-authorization claim generator:** ForwardHealth
+  Portal integration and EHR/PCST cross-referencing for authorization packages.
+- **Pilot follow-ups** (`IMPLEMENTATION_PLAN.md` Remaining): UAT findings
+  (referral stage transitions, PA claim-scrub rules, denied-ERA incidents,
+  offline-sync replay dedupe, day-50/day-61 flags), remaining SQLite-first
+  reads (fax annotation/PDF/voicemail, OpenUI synthesizer surfaces), MFA
+  enforcement verification, staff access scoping to assigned clients, and
+  kiosk queue replay limits.
 
 Still planned:
 
@@ -310,6 +348,26 @@ All interface workflows were originally generated using Google Stitch MCP under 
 
 ---
 
+## Repository layout & configuration
+
+| Path | Contents |
+|---|---|
+| `packages/clinical-core` | FastAPI clinical core: routers, Nurse Rachel harness, stores |
+| `apps/agency` | `nurse-rachel-agency` Python package (agent profiles/tools) |
+| `apps/agency-os` | React admin UI (Vite) |
+| `apps/client-web` | React kiosk / field client |
+| `apps/nurse-rachel-agent` | Nurse Rachel agent engine service |
+| `docs/forwardhealth-forms` | ForwardHealth form PDFs (reference data; see `NOTICE.md`) |
+| `vendor/wheels` | Pinned wheels for the Docker build (see its README) |
+
+Configuration: copy `.env.production.example` to `.env` (never commit a real
+`.env`); deployment is blueprinted in `render.yaml` with the shared Auth0
+tenant. Key runtime knobs include `PCA_REQUIRE_AUTH`, `PCA_SERVE_SPA`,
+`NURSE_RACHEL_DB_PATH`, `PCA_BACKUP_DIR`, and the MongoDB connection settings
+used by clinical-core — see `.env.production.example`, `render.yaml`, and the
+Dockerfile. Dependency pins must move together: the `xibalba-ontology` git
+pin and the vendored Docker wheel are the same rev (v0.7.0, `06f5f56`).
+
 ## 7. Verification & Automated Testing
 
 ### Full Pytest Unit Test Suite
@@ -345,5 +403,5 @@ See `.env.production.example` for the full variable list and `render.yaml` for t
 
 ## 8. License & Intellectual Property
 
-Copyright © 2026 Xibalba Solutions LLC. All rights reserved.  
+Copyright © 2026 Xibalba Solutions LLC. Released under the [MIT License](LICENSE); third-party material is covered by [NOTICE.md](NOTICE.md).  
 Constructed as the enterprise healthcare demonstration pilot for the **Integrity Protocol** and **Xibalba Shield** architecture.
