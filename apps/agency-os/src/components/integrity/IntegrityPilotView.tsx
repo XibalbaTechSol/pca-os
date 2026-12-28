@@ -207,7 +207,7 @@ export default function IntegrityPilotView() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="border border-[#7bd0ff] bg-[#7bd0ff]/10 px-2.5 py-1 font-mono text-[11px] text-[#7bd0ff] [font-family:var(--font-mono)]">
-            ONTOLOGY v{fleet?.ontology_version ?? data?.ontology_version ?? "0.7.0"}
+            ONTOLOGY v{fleet?.ontology_version ?? data?.ontology_version ?? "0.8.0"}
           </span>
           {(fleet?.agent?.erc8004 ?? data?.erc8004) && (
             <span className="border border-[#4fdbc8] bg-[#4fdbc8]/10 px-2.5 py-1 font-mono text-[11px] text-[#4fdbc8] [font-family:var(--font-mono)]">
@@ -281,13 +281,13 @@ export default function IntegrityPilotView() {
         />
       </section>
 
-      {/* Ontology v0.7 Identity, ERC-8004 Passport & Account Fleet */}
+      {/* Ontology v0.8 Identity, ERC-8004 Passport & Account Fleet */}
       <section className="border border-[#3e4850] bg-[#1d2024]">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#3e4850] px-4 py-2.5">
           <div className="flex items-center gap-2">
             <KeyRound className="h-3.5 w-3.5 text-[#7bd0ff]" />
             <h2 className="text-sm font-semibold tracking-tight text-[#e1e2e8]">
-              Ontology v{fleet?.ontology_version ?? "0.7.0"} Identity &amp; ERC-8004 Passport Credential
+              Ontology v{fleet?.ontology_version ?? "0.8.0"} Identity &amp; ERC-8004 Passport Credential
             </h2>
           </div>
           <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] [font-family:var(--font-mono)]">

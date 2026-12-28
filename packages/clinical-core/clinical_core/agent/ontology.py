@@ -1,10 +1,12 @@
 """Shared Integrity Protocol ontology gates for Nurse Rachel.
 
 Maps pca-os records onto the ``xb:`` vocabulary and validates them with the
-SHACL shapes shipped by ``xibalba-ontology``. The ontology is the shared
-contract across Shield, Cortex, Console and pca-os; this adapter only
-translates, it never invents missing data. A missing field is reported as a
-violation rather than defaulted into a passing graph.
+SHACL shapes shipped by ``xibalba-ontology`` v0.8. The ontology is the shared
+contract across Shield, Cortex, Console and pca-os; this module keeps the
+pca-os record shapes and the ``validate_*`` wrappers, and delegates the RDF
+projection to the canonical ``xibalba_ontology.adapters`` (the one place the
+projection lives in v0.8). It never invents missing data: a missing field is
+reported as a violation rather than defaulted into a passing graph.
 """
 
 from __future__ import annotations
@@ -14,7 +16,15 @@ from typing import Any, Dict, Optional
 from rdflib import Graph, Literal, URIRef
 from rdflib.namespace import RDF, XSD
 from xibalba_ontology import GuardrailViolation, validate
-from xibalba_ontology.namespaces import PROV, XB, XBI
+from xibalba_ontology.adapters import (
+    did_class_for_did,
+    encounter_to_graph,
+    erc8004_to_graph,
+    membership_to_graph,
+    memory_to_graph,
+    tenant_uri,
+)
+from xibalba_ontology.namespaces import XB, XBI
 
 DEFAULT_POLICY_PACK = "nurse-rachel-wi-medicaid"
 
@@ -24,41 +34,53 @@ def _iri(prefix: str, value: str) -> URIRef:
     return XBI[f"{prefix}/{safe}"]
 
 
-def encounter_graph(encounter: Dict[str, Any]) -> Graph:
-    """Translate a clinical encounter record into an ``xb:`` RDF graph."""
-    graph = Graph()
-    enc = _iri("encounter", encounter.get("id") or "unspecified")
-
-    graph.add((enc, RDF.type, XB.Encounter))
-
-    client_id = str(encounter.get("client_id") or "").strip()
-    if client_id:
-        patient = _iri("client", client_id)
-        graph.add((patient, RDF.type, XB.Patient))
-        graph.add((enc, XB.encounterPatient, patient))
-
-    consent_basis = str(encounter.get("consent_basis") or "").strip()
-    if consent_basis:
-        consent = _iri("consent", consent_basis)
-        graph.add((consent, RDF.type, XB.Consent))
-        graph.add((enc, XB.consentBasis, consent))
-
-    pack_id = str(encounter.get("policy_pack") or DEFAULT_POLICY_PACK).strip()
-    policy_pack = _iri("policy-pack", pack_id)
-    graph.add((policy_pack, RDF.type, XB.PolicyPack))
-    graph.add((enc, XB.governedBy, policy_pack))
-
-    started_at = encounter.get("started_at")
-    if started_at:
-        graph.add((enc, PROV.startedAtTime, Literal(str(started_at), datatype=XSD.dateTime)))
-    ended_at = encounter.get("ended_at")
-    if ended_at:
-        graph.add((enc, PROV.endedAtTime, Literal(str(ended_at), datatype=XSD.dateTime)))
-
-    return graph
+def _present(value) -> bool:
+    return value is not None and str(value).strip() != ""
 
 
-def validate_clinical_encounter(encounter: Dict[str, Any]) -> Dict[str, Any]:
+def encounter_graph(encounter: dict) -> Graph:
+    """Translate a clinical encounter record into an ``xb:`` RDF graph.
+
+    Delegates to the canonical ``encounter_to_graph`` adapter, mapping the
+    pca-os field names (``client_id`` / ``consent_basis``) onto the adapter's
+    (``patient_id`` / ``consent_id``). The default policy pack is pca-os
+    policy, kept here: an encounter without an explicit pack is governed by
+    ``nurse-rachel-wi-medicaid``.
+    """
+    payload: dict = {"id": encounter.get("id") or "unspecified"}
+
+    patient = (
+        encounter.get("client_id")
+        or encounter.get("patient_id")
+        or encounter.get("patient")
+    )
+    if _present(patient):
+        payload["patient_id"] = patient
+
+    consent = (
+        encounter.get("consent_basis")
+        or encounter.get("consent_id")
+        or encounter.get("consent")
+    )
+    if _present(consent):
+        payload["consent_id"] = consent
+
+    pack = encounter.get("policy_pack") or encounter.get("pack")
+    payload["policy_pack"] = pack if _present(pack) else DEFAULT_POLICY_PACK
+
+    if encounter.get("started_at"):
+        payload["started_at"] = encounter["started_at"]
+    if encounter.get("ended_at"):
+        payload["ended_at"] = encounter["ended_at"]
+    if encounter.get("practitioner"):
+        payload["practitioner"] = encounter["practitioner"]
+    if encounter.get("encounter_type"):
+        payload["encounter_type"] = encounter["encounter_type"]
+
+    return encounter_to_graph(payload)
+
+
+def validate_clinical_encounter(encounter: dict) -> dict:
     """Validate one encounter against the shared ``clinical-encounter`` shape."""
     result = validate(encounter_graph(encounter), "clinical-encounter")
     return {
@@ -68,55 +90,60 @@ def validate_clinical_encounter(encounter: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def assert_clinical_encounter(encounter: Dict[str, Any]) -> None:
+def assert_clinical_encounter(encounter: dict) -> None:
     """Raise the ontology's own ``GuardrailViolation`` when the gate fails."""
     validate(encounter_graph(encounter), "clinical-encounter", raise_on_fail=True)
 
 
-def memory_record_graph(record: Dict[str, Any]) -> Graph:
+# Values the canonical memory adapter recognises for each axis / type. The
+# adapter substitutes a default individual for a missing or unrecognised
+# value; the pca-os gate must not invent data, so a defaulted axis is
+# stripped back off below and the shape reports it missing instead.
+_MEMORY_TYPES = {"semantic", "episodic", "procedural", "taxonomic", "thought"}
+_EPISTEMIC = {
+    "fact", "inference", "assumption", "belief", "preference", "goal",
+    "observation", "event", "rule", "decision",
+}
+_LIFECYCLE = {"active", "superseded", "contradicted", "quarantined", "forgotten"}
+_VISIBILITY = {"private", "namespace", "tenant", "shared", "public"}
+
+
+def _axis_key(value) -> str:
+    return str(value or "").strip().lower().replace("-", "_")
+
+
+def memory_record_graph(record: dict) -> Graph:
     """Translate a durable memory record onto the five ontology axes."""
-    graph = Graph()
-    mem = _iri("memory", record.get("id") or "unspecified")
-    graph.add((mem, RDF.type, XB.MemoryRecord))
+    payload = dict(record)
+    if not _present(payload.get("id")):
+        payload["id"] = "unspecified"
 
-    memory_classes = {
-        "semantic": XB.SemanticMemory,
-        "episodic": XB.EpisodicMemory,
-        "procedural": XB.ProceduralMemory,
-        "taxonomic": XB.TaxonomicMemory,
-        "thought": XB.Thought,
-    }
-    memory_class = memory_classes.get(str(record.get("memory_type") or "").lower())
-    if memory_class is not None:
-        graph.add((mem, RDF.type, memory_class))
-
-    def _state(prefix: str, value: Any) -> Optional[URIRef]:
-        raw = str(value or "").strip()
-        if not raw:
-            return None
-        return XB[f"{prefix}{raw[:1].upper()}{raw[1:]}".replace("_", "")]
-
-    for prop, prefix, field in (
-        (XB.epistemicClass, "Epistemic", "epistemic_class"),
-        (XB.lifecycleStatus, "Lifecycle", "lifecycle_status"),
-        (XB.visibilityScope, "Visibility", "visibility"),
-    ):
-        state = _state(prefix, record.get(field))
-        if state is not None:
-            graph.add((mem, prop, state))
-
-    if record.get("namespace_id"):
-        graph.add((mem, XB.inNamespace, _iri("namespace", record["namespace_id"])))
-    if record.get("tenant_id"):
-        tenant = _iri("tenant", record["tenant_id"])
-        graph.add((tenant, RDF.type, XB.Tenant))
-        graph.add((mem, XB.ownedBy, tenant))
-    if record.get("content_hash"):
-        graph.add((mem, XB.contentHash, Literal(str(record["content_hash"]))))
+    graph = memory_to_graph(payload)
+    node = next(graph.subjects(RDF.type, XB.MemoryRecord), None)
+    if node is not None:
+        if _axis_key(record.get("memory_type") or record.get("memoryType")) not in _MEMORY_TYPES:
+            graph.remove((node, RDF.type, XB.SemanticMemory))
+        epistemic = (
+            record.get("epistemic_class")
+            or record.get("epistemicClass")
+            or record.get("kind")
+        )
+        if _axis_key(epistemic) not in _EPISTEMIC:
+            graph.remove((node, XB.epistemicClass, None))
+        lifecycle = record.get("lifecycle_status") or record.get("lifecycleStatus")
+        if _axis_key(lifecycle) not in _LIFECYCLE:
+            graph.remove((node, XB.lifecycleStatus, None))
+        visibility = (
+            record.get("visibility")
+            or record.get("visibility_scope")
+            or record.get("visibilityScope")
+        )
+        if _axis_key(visibility) not in _VISIBILITY:
+            graph.remove((node, XB.visibilityScope, None))
     return graph
 
 
-def validate_memory_record(record: Dict[str, Any]) -> Dict[str, Any]:
+def validate_memory_record(record: dict) -> Dict[str, Any]:
     """Validate a durable memory record against ``memory-record``."""
     result = validate(memory_record_graph(record), "memory-record")
     return {
@@ -127,7 +154,7 @@ def validate_memory_record(record: Dict[str, Any]) -> Dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# v0.5 fleet / control projection
+# v0.8 fleet / control projection
 # ---------------------------------------------------------------------------
 
 SUBJECT_DID_PREFIX = "did:integrity:agent:"
@@ -136,14 +163,16 @@ SUBJECT_DID_PREFIX = "did:integrity:agent:"
 def classify_did(did: str) -> str:
     """Return the honest DID class: ``DidClassSubject`` or ``DidClassKey``.
 
-    A key-derived ``did:integrity:<64 hex>`` never survives rotation, so it is
-    never promoted to a durable subject.
+    Delegates to the canonical ``did_class_for_did`` and returns the local
+    name (the public pca-os contract callers serialise). A key-derived
+    ``did:integrity:<64 hex>`` never survives rotation, so it is never
+    promoted to a durable subject.
     """
-    return "DidClassSubject" if str(did).startswith(SUBJECT_DID_PREFIX) else "DidClassKey"
+    return str(did_class_for_did(did)).rsplit("#", 1)[-1]
 
 
 def ontology_version() -> str:
-    """Return the installed ``xibalba-ontology`` version (e.g. ``0.7.0``)."""
+    """Return the installed ``xibalba-ontology`` version (e.g. ``0.8.0``)."""
     from xibalba_ontology.namespaces import ONTOLOGY_VERSION
 
     return ONTOLOGY_VERSION
@@ -203,66 +232,92 @@ def normalize_erc8004_credential(raw: Optional[Dict[str, Any]], *, source: str =
     }
 
 
-def erc8004_binding_graph(binding: Dict[str, Any], *, subject_did: str) -> Graph:
-    """Project an ERC-8004 passport credential onto the v0.7 ``erc8004-binding`` graph."""
-    import hashlib
+def _as_int(value) -> Optional[int]:
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
 
-    graph = Graph()
-    subj_key = hashlib.sha256(str(subject_did).strip().encode("utf-8")).hexdigest()[:16]
-    subject_node = XBI[f"subject/{subj_key}"]
-    graph.add((subject_node, RDF.type, XB.Subject))
+
+def erc8004_binding_graph(binding: Dict[str, Any], *, subject_did: str) -> Graph:
+    """Project an ERC-8004 passport credential onto the v0.8 ``erc8004-binding`` graph.
+
+    Delegates to the canonical ``erc8004_to_graph`` adapter. pca-os keeps its
+    field aliases (``registry_address`` / ``agent_token_id`` / ``*_address``)
+    and its binding-state vocabulary (``stale`` / ``transfer_conflict``),
+    normalised here before the adapter sees them. An agent IS its subject in
+    v0.8, so the adapter's subject node is the DID agent; explicit
+    ``xb:Subject`` / ``xb:BindingState`` typing is added because this gate
+    validates with ``inference="none"``.
+    """
+    payload: Dict[str, Any] = {}
 
     registry = str(
         binding.get("registry")
+        or binding.get("erc8004_registry")
         or binding.get("identity_registry_address")
         or binding.get("registry_address")
         or ""
     ).strip()
+    if registry:
+        payload["registry"] = registry
+
     chain_id = binding.get("chain_id")
+    chain_int = _as_int(chain_id) if _present(chain_id) else None
+    if chain_int is not None:
+        payload["chain_id"] = chain_int
+
     token_id = binding.get("token_id")
     if token_id is None:
         token_id = binding.get("agent_token_id")
-
-    ident_key = hashlib.sha256(f"{registry.lower()}:{chain_id}:{token_id}:{subject_did}".encode("utf-8")).hexdigest()[:16]
-    ident_node = XBI[f"erc8004/{ident_key}"]
-    graph.add((ident_node, RDF.type, XB.Erc8004Identity))
-    graph.add((ident_node, XB.hasSubject, subject_node))
-    if registry:
-        graph.add((ident_node, XB.erc8004Registry, Literal(registry, datatype=XSD.string)))
-    if chain_id is not None and str(chain_id).strip() != "":
-        try:
-            graph.add((ident_node, XB.chainId, Literal(int(chain_id), datatype=XSD.nonNegativeInteger)))
-        except (TypeError, ValueError):
-            graph.add((ident_node, XB.chainId, Literal(str(chain_id), datatype=XSD.string)))
-    if token_id is not None and str(token_id).strip() != "":
-        try:
-            graph.add((ident_node, XB.erc8004TokenId, Literal(int(token_id), datatype=XSD.nonNegativeInteger)))
-        except (TypeError, ValueError):
-            graph.add((ident_node, XB.erc8004TokenId, Literal(str(token_id), datatype=XSD.string)))
+    if token_id is None:
+        token_id = binding.get("erc8004_token_id")
+    token_int = _as_int(token_id) if _present(token_id) else None
+    if token_int is not None:
+        payload["token_id"] = token_int
 
     raw_state = str(binding.get("binding_state") or binding.get("binding_status") or "").strip().lower()
-    state_name = _BINDING_STATE_MAP.get(raw_state)
+    state_name = _BINDING_STATE_MAP.get(raw_state.rsplit("#", 1)[-1].rsplit("/", 1)[-1])
     if state_name:
-        state_node = XB[state_name]
-        graph.add((state_node, RDF.type, XB.BindingState))
-        graph.add((ident_node, XB.bindingState, state_node))
-    if binding.get("verified_at"):
-        graph.add((ident_node, XB.verifiedAt, Literal(str(binding["verified_at"]).strip(), datatype=XSD.dateTime)))
+        payload["binding_state"] = state_name
+
+    if _present(binding.get("verified_at")):
+        payload["verified_at"] = str(binding["verified_at"]).strip()
     nft_owner = binding.get("nft_owner") or binding.get("nft_owner_address")
-    if nft_owner:
-        graph.add((ident_node, XB.nftOwner, Literal(str(nft_owner).strip(), datatype=XSD.string)))
+    if _present(nft_owner):
+        payload["nft_owner"] = str(nft_owner).strip()
     agent_wallet = binding.get("agent_wallet") or binding.get("agent_wallet_address")
-    if agent_wallet:
-        graph.add((ident_node, XB.agentWallet, Literal(str(agent_wallet).strip(), datatype=XSD.string)))
-    if binding.get("registration_uri"):
-        graph.add((ident_node, XB.registrationUri, Literal(str(binding["registration_uri"]).strip(), datatype=XSD.string)))
-    if binding.get("registration_sha256"):
-        graph.add((ident_node, XB.registrationSha256, Literal(str(binding["registration_sha256"]).strip(), datatype=XSD.string)))
+    if _present(agent_wallet):
+        payload["agent_wallet"] = str(agent_wallet).strip()
+    if _present(binding.get("registration_uri")):
+        payload["registration_uri"] = str(binding["registration_uri"]).strip()
+    if _present(binding.get("registration_sha256")):
+        payload["registration_sha256"] = str(binding["registration_sha256"]).strip()
+
+    graph = erc8004_to_graph(payload, subject_did=subject_did)
+
+    ident = next(graph.subjects(RDF.type, XB.Erc8004Identity), None)
+    if ident is not None:
+        for subj in graph.objects(ident, XB.hasSubject):
+            graph.add((subj, RDF.type, XB.Subject))
+        if state_name:
+            for state in graph.objects(ident, XB.bindingState):
+                graph.add((state, RDF.type, XB.BindingState))
+        else:
+            # The adapter defaults a missing state to pending; the gate must
+            # report a missing state instead of inventing one.
+            graph.remove((ident, XB.bindingState, None))
+        # Non-numeric chain/token ids fail the shape gracefully (as before)
+        # rather than raising inside the canonical adapter's int() cast.
+        if _present(chain_id) and chain_int is None:
+            graph.add((ident, XB.chainId, Literal(str(chain_id), datatype=XSD.string)))
+        if _present(token_id) and token_int is None:
+            graph.add((ident, XB.erc8004TokenId, Literal(str(token_id), datatype=XSD.string)))
     return graph
 
 
 def validate_erc8004_binding(binding: Dict[str, Any], *, subject_did: str) -> Dict[str, Any]:
-    """Validate one ERC-8004 binding against the v0.7 ``erc8004-binding`` shape."""
+    """Validate one ERC-8004 binding against the v0.8 ``erc8004-binding`` shape."""
     result = validate(erc8004_binding_graph(binding, subject_did=subject_did), "erc8004-binding", inference="none")
     return {
         "conforms": result.conforms,
@@ -270,6 +325,16 @@ def validate_erc8004_binding(binding: Dict[str, Any], *, subject_did: str) -> Di
         "ontology_version": ontology_version(),
         "reasons": result.reasons(),
     }
+
+
+def _local_name(value) -> str:
+    """Strip a full IRI / ``xb:`` URIRef down to its local name, if any."""
+    if isinstance(value, URIRef):
+        return str(value).rsplit("#", 1)[-1].rsplit("/", 1)[-1]
+    text = str(value or "").strip()
+    if text.startswith(("http://", "https://")):
+        return text.rsplit("#", 1)[-1].rsplit("/", 1)[-1]
+    return text
 
 
 def fleet_membership_graph(
@@ -289,62 +354,48 @@ def fleet_membership_graph(
     agent_role: str = "DomainAgent",
     synthetic: bool = False,
 ) -> Graph:
-    """Project one pca-os agent into the v0.6 subject/identity/principal model.
+    """Project one pca-os agent into the v0.8 fleet model, via ``membership_to_graph``.
 
     One deployed harness instance is one agent: ``harness`` names the shared
-    software, while the subject, credential, principal, host and deployment
-    scope belong to this instance. Two instances of the same harness are two
-    agents.
+    software, while the credential, principal, host and deployment scope
+    belong to this instance. In v0.8 the agent IS its subject (its DID IRI is
+    the agent node), so ``subject_id`` is retained only as the fallback label
+    for a DID-less projection and no longer mints a separate subject node.
+    Tenancy is expressed only by the ``xb:FleetMembership`` the canonical
+    adapter emits. Two instances of the same harness are two agents.
     """
-    graph = Graph()
-    agent = _iri("agent", subject_id)
-    subject = _iri("subject", subject_id)
-    identity = _iri("identity", agent_did)
     principal = _iri("principal", operator_id)
-    tenant = _iri("tenant", tenant_id)
-    host = _iri("host", host_name)
-    instance = _iri("instance", f"{subject_id}-{host_name}")
-    membership = _iri("membership", f"{subject_id}-{tenant_id}")
+    reg_state = _local_name(registration_state)
+    live_state = _local_name(liveness_state)
+    if live_state.lower().startswith("liveness"):
+        live_state = live_state[len("Liveness"):]
 
-    # Who is the durable actor?
-    graph.add((agent, RDF.type, XB.Agent))
-    graph.add((agent, XB.hasSubject, subject))
-    graph.add((agent, XB.activeIdentity, identity))
-    graph.add((agent, XB.currentDid, Literal(str(agent_did))))
-    graph.add((agent, XB.displayName, Literal(agent_name)))
-    graph.add((agent, XB.harness, XB[f"{harness}Harness"]))
-    graph.add((agent, XB.agentRole, XB[f"{agent_role}Role"]))
-    graph.add((agent, XB.synthetic, Literal(bool(synthetic))))
-    graph.add((subject, RDF.type, XB.Subject))
-
-    # What proves it right now? A credential, not an identity.
-    graph.add((identity, RDF.type, XB.Identity))
-    graph.add((identity, XB.hasSubject, subject))
-    graph.add((identity, XB.identityDid, Literal(str(agent_did))))
-    graph.add((identity, XB.didClass, XB[classify_did(agent_did)]))
-
-    # Under whose authority?
+    agent_payload: Dict[str, Any] = {
+        "did": agent_did,
+        "id": subject_id,
+        "display_name": agent_name,
+        # A URIRef principal: the adapter links it via xb:controlledBy as-is,
+        # instead of typing a bare operator name as a second agent.
+        "operator": principal,
+        "harness": harness,
+        "agent_role": agent_role,
+        "synthetic": synthetic,
+        "host_name": host_name,
+        "deployment_scope": deployment_scope,
+        "registration_state": reg_state,
+        "liveness_state": live_state,
+    }
+    graph = membership_to_graph(
+        [agent_payload],
+        tenant=tenant_id,
+        surface=observed_on,
+        state=reg_state,
+        asserted_by=asserted_by,
+    )
+    # The canonical membership adapter links the tenant without typing it;
+    # type both nodes explicitly so the graph is self-describing.
+    graph.add((tenant_uri(tenant_id), RDF.type, XB.Tenant))
     graph.add((principal, RDF.type, XB.Principal))
-    graph.add((agent, XB.controlledBy, principal))
-
-    # What is running? Placement belongs to the instance, not the agent.
-    graph.add((host, RDF.type, XB.Host))
-    graph.add((host, XB.hostName, Literal(host_name)))
-    graph.add((instance, RDF.type, XB.AgentInstance))
-    graph.add((instance, XB.instanceOf, agent))
-    graph.add((instance, XB.runsOn, host))
-    graph.add((instance, XB.deploymentScope, XB[deployment_scope]))
-
-    # Where does it serve? Membership is the only agent<->tenant relation.
-    graph.add((tenant, RDF.type, XB.Tenant))
-    graph.add((membership, RDF.type, XB.FleetMembership))
-    graph.add((membership, XB.memberAgent, agent))
-    graph.add((membership, XB.memberOf, tenant))
-    graph.add((membership, XB.registrationState, XB[registration_state]))
-    graph.add((membership, XB.observedOn, Literal(observed_on)))
-    graph.add((membership, XB.assertedBy, Literal(asserted_by)))
-    if liveness_state:
-        graph.add((membership, XB.livenessState, XB[f"Liveness{liveness_state}"]))
     return graph
 
 
