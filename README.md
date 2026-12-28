@@ -403,5 +403,5 @@ See `.env.production.example` for the full variable list and `render.yaml` for t
 
 ## 8. License & Intellectual Property
 
-Copyright © 2026 Xibalba Solutions LLC. Released under the [MIT License](LICENSE); third-party material is covered by [NOTICE.md](NOTICE.md).  
+Copyright © 2026 Xibalba Solutions. Released under the [MIT License](LICENSE); third-party material is covered by [NOTICE.md](NOTICE.md).  
 Constructed as the enterprise healthcare demonstration pilot for the **Integrity Protocol** and **Xibalba Shield** architecture.

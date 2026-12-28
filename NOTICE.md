@@ -2,7 +2,7 @@
 
 This repository's original code is licensed under the MIT License (see
 `LICENSE`). The following bundled material is **not** licensed by Xibalba
-Solutions LLC under MIT:
+Solutions under MIT:
 
 - `docs/forwardhealth-forms/` — Wisconsin ForwardHealth / DHS government form
   PDFs. Copyright and terms remain with the issuing agencies; included as
