@@ -4,7 +4,7 @@ import json
 import uuid
 import datetime
 from typing import Any, Dict, List, Optional
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 import sqlite3
 
@@ -221,7 +221,8 @@ def _gate_missing(ref, target):
     if idx >= 3 and not ref["initial_assessment_date"]:
         missing.append("RN initial assessment completed")
     if idx >= 4:
-        f2f = (ref["f2f_status"] or "").lower(); roi = (ref["roi_status"] or "").lower()
+        f2f = (ref["f2f_status"] or "").lower()
+        roi = (ref["roi_status"] or "").lower()
         if "verified" not in f2f:
             missing.append("face-to-face verified")
         if not any(k in roi for k in ("generated", "signed", "complete")):

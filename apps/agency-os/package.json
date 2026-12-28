@@ -2,6 +2,9 @@
   "name": "pca-agency-os",
   "private": true,
   "version": "0.1.0",
+  "engines": {
+    "node": ">=22"
+  },
   "type": "module",
   "description": "Personal Care Agency OS: OpenUI generative operating surface (adapted from GAIA's OpenUI system)",
   "scripts": {

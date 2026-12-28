@@ -6,11 +6,9 @@ Stores database by default in <repo>/data/clinical_core.db
 """
 
 import os
-import json
 import sqlite3
-import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Optional
 
 _REPO_DATA_DB = str(Path(__file__).resolve().parents[4] / "data" / "clinical_core.db")
 DEFAULT_DB_PATH = os.environ.get("NURSE_RACHEL_DB_PATH", _REPO_DATA_DB)
@@ -524,7 +522,8 @@ def init_db(db_path: Optional[str] = None) -> sqlite3.Connection:
     # either the older SOAP schema or the newer progress-note schema.
     for _col, _typ in [("pa_approved_units", "INTEGER"), ("pa_approved_hours", "REAL")]:
         try:
-            conn.execute(f"ALTER TABLE referrals ADD COLUMN {_col} {_typ}"); conn.commit()
+            conn.execute(f"ALTER TABLE referrals ADD COLUMN {_col} {_typ}")
+            conn.commit()
         except sqlite3.OperationalError:
             pass
     existing_note_cols = {r[1] for r in conn.execute("PRAGMA table_info(clinical_notes)").fetchall()}

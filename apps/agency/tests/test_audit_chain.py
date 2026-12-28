@@ -5,7 +5,6 @@ import sqlite3
 import threading
 
 import mongomock
-import pytest
 
 from clinical_core.db.audit_store import (
     GENESIS_HASH,

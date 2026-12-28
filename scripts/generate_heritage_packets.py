@@ -368,6 +368,9 @@ def main() -> None:
     build_client_intake_packet(client_pdf)
     build_pcw_onboarding_packet(pcw_pdf)
 
+    # Mirror dirs beyond primary were retired with the prototype tree
+    # (8cd7277); primary is the only target today.
+    targets = [primary]
     for d in targets[1:]:
         d.mkdir(parents=True, exist_ok=True)
         shutil.copy2(client_pdf, d / client_pdf.name)

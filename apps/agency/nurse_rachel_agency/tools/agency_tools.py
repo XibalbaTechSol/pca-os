@@ -10,7 +10,6 @@ from clinical_core.models import (
     ADLCategory,
     AssistanceLevel,
     EVVVisitRecord,
-    SupervisoryVisitRecord,
     AgencyConfig,
     AgencyPreset,
     SupervisoryVisitDossier,
@@ -51,29 +50,16 @@ from clinical_core.ehr import (
     EHRChart,
     EHRService,
     SOAPNote,
-    DiagnosisRecord,
-    DiagnosisSeverity,
-    MedicationOrder,
-    AllergyRecord,
     ClinicalIncidentReport,
-    IncidentType,
-    WoundAssessmentRecord,
-    WoundStaging,
 )
 from clinical_core.crm import (
     CRMService,
     ReferralLead,
     ReferralLeadStage,
-    CRMReferralSourceType,
-    PayerProgram,
-    CaregiverProfile,
     CaregiverSkill,
     FamilyCommunicationLogEntry,
-    FamilyCommunicationChannel,
-    FamilyCommunicationDirection,
 )
 from clinical_core.integrations import (
-    WisconsinMedicaidProgram,
     WisconsinForwardHealthVerificationReport,
     WisconsinForwardHealthConnector,
 )
@@ -672,7 +658,7 @@ class AgencyTools:
         import hashlib
         provider = AuthProvider.AUTH0
         email = auth_request.get("email", "rachel@lakeshorehealth.org")
-        domain = email.split("@")[1] if "@" in email else None
+        email.split("@")[1] if "@" in email else None
         
         token = hashlib.sha256(f"{email}|{provider.value}|{datetime.now()}".encode()).hexdigest()
 

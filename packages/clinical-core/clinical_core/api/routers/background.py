@@ -1,9 +1,7 @@
 """Caregiver Background Checks & Regulatory Clearances Router."""
 
-import json
 import datetime
-from typing import Any, Dict, List, Optional
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 import sqlite3
 

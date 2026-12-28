@@ -2,7 +2,6 @@
 and Track 3 (State DQA Survey & Annual Audit Packet Exporter).
 """
 
-import pytest
 import hashlib
 from datetime import datetime, timezone
 from clinical_core.integrations.sandata_connector import (

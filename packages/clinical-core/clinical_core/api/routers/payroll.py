@@ -6,8 +6,8 @@ IRS Standard Mileage Reimbursement at $0.67/mi), and overtime logic (1.5x over 4
 
 from typing import Any, Dict, List, Optional
 import datetime
-from fastapi import APIRouter, HTTPException, Query
-from pydantic import BaseModel, Field
+from fastapi import APIRouter, Query
+from pydantic import BaseModel
 
 router = APIRouter(prefix="/api/payroll", tags=["Payroll & Timesheets"])
 

@@ -31,7 +31,7 @@ from fastapi import APIRouter, Cookie, Depends, Header, HTTPException, Query, Re
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 
-from xibalba_auth0 import Auth0Error, Auth0Verifier
+from xibalba_auth0 import DEFAULT_AUTH0_CLIENT_ID, DEFAULT_AUTH0_DOMAIN, Auth0Error, Auth0Verifier
 
 from clinical_core.db import mongodb as _mongo
 from clinical_core.db.database import get_connection, get_db
@@ -706,7 +706,6 @@ def oauth_authorize(
         next_url = parsed_next.path + (f"?{parsed_next.query}" if parsed_next.query else "")
     else:
         next_url = "/"
-    assigned_role = "PCW"
     code_verifier, code_challenge = _pkce_pair()
     nonce = secrets.token_hex(16)
     state = _sign_token({

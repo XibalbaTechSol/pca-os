@@ -13,7 +13,7 @@ from typing import Any, Dict, Optional
 
 from rdflib import Graph, Literal, URIRef
 from rdflib.namespace import RDF, XSD
-from xibalba_ontology import GuardrailViolation, validate
+from xibalba_ontology import validate
 from xibalba_ontology.namespaces import PROV, XB, XBI
 
 DEFAULT_POLICY_PACK = "nurse-rachel-wi-medicaid"

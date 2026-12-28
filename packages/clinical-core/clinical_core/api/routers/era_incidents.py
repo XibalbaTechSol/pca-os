@@ -3,9 +3,9 @@
 import datetime
 import sqlite3
 import uuid
-from typing import Any, Dict, List, Optional
+from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
 from clinical_core.db.database import get_db

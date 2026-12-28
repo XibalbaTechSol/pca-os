@@ -35,7 +35,7 @@ clinical-core = { path = "../../packages/clinical-core" }
 [dependency-groups]
 dev = [
     "pyright>=1.1.390",
-    "ruff>=0.1.0",
+    "ruff>=0.17.0,<0.18.0",
 ]
 
 [tool.ruff]

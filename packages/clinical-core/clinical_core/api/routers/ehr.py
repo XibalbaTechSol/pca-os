@@ -1,7 +1,6 @@
 """Electronic Health Record (EHR) & e-MAR Router."""
 
 import json
-import hashlib
 import datetime
 import difflib
 from typing import Any, Dict, List, Optional

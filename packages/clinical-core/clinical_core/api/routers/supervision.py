@@ -4,9 +4,9 @@ Calculates BACB / RBT 5% supervision ratios, tracks Wisconsin DHS 105.17 RN 60-d
 and runs automated QA audits for signature attestation, notes, and credentials.
 """
 
-from typing import Any, Dict, List, Optional
+from typing import Optional
 import datetime
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
 router = APIRouter(prefix="/api/qa", tags=["Supervision & QA Center"])

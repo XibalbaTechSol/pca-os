@@ -282,7 +282,7 @@ def create_contact(payload: ContactCreatePayload, db: sqlite3.Connection = Depen
         "email": payload.email,
         "address": payload.address,
         "notes": payload.notes,
-        "labels": [l.strip() for l in (payload.labels or []) if l.strip()],
+        "labels": [item.strip() for item in (payload.labels or []) if item.strip()],
         "created_at": now,
     }
 

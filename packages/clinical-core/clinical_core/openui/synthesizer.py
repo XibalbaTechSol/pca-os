@@ -726,12 +726,12 @@ def synthesize_workspace(db: sqlite3.Connection, view: str) -> Dict[str, Any]:
         ] or [{"path": "DHS-105.17-Binder.pdf", "type": "file", "description": "Agency Compliance Binder", "status": "verified"}]
         tl_items = [
             {
-                "time": str(l.get("timestamp") or "")[:16],
-                "title": f"{l.get('action')} ({l.get('resource_type')})",
-                "actor": l.get("actor") or "System",
+                "time": str(item.get("timestamp") or "")[:16],
+                "title": f"{item.get('action')} ({item.get('resource_type')})",
+                "actor": item.get("actor") or "System",
                 "status": "success",
             }
-            for l in logs
+            for item in logs
         ] or [{"time": "Today", "title": "DHS 105.17 Baseline Verified", "actor": "Governance Engine", "status": "success"}]
         dsl = "\n".join([
             "root = Stack([g1, ft, tl], \"column\", \"m\")",
@@ -795,12 +795,12 @@ def synthesize_workspace(db: sqlite3.Connection, view: str) -> Dict[str, Any]:
 
     tl_items = [
         {
-            "time": str(l.get("timestamp") or "")[:16],
-            "title": f"{l.get('action')} — {l.get('resource_type')}",
-            "actor": l.get("actor") or "Agency OS",
+            "time": str(item.get("timestamp") or "")[:16],
+            "title": f"{item.get('action')} — {item.get('resource_type')}",
+            "actor": item.get("actor") or "Agency OS",
             "status": "success",
         }
-        for l in logs
+        for item in logs
     ] or [{"time": "Live", "title": "Agency OS telemetry connected", "actor": "Clinical Core", "status": "success"}]
 
     dsl = "\n".join([
@@ -1073,7 +1073,7 @@ def generate_ui_for_intent(
             "params": {"client_id": wt["client_id"], "form_number": "F-11018"},
         })
         opts.append({
-            "label": f"Open F-82009 HIPAA ROI PDF & Sign",
+            "label": "Open F-82009 HIPAA ROI PDF & Sign",
             "description": "Capture client/guardian electronic signature",
             "intent": "pdf_sign",
             "params": {"client_id": wt["client_id"], "form_number": "F-82009"},

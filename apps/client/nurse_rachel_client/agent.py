@@ -1,9 +1,6 @@
 """Nurse Rachel Agent: Complete on-device agent coordinating patient session and triage."""
 
-from typing import Any, Dict, List, Optional
-from datetime import datetime, timezone
-import hashlib
-import json
+from typing import Any, Dict, Optional
 
 from clinical_core.models import AgencyConfig
 from nurse_rachel_client.governor import AISGovernor, ActionSpaceZone

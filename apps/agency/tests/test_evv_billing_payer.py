@@ -1,18 +1,14 @@
 """Unit tests for EVV Kalman jitter suppression, EDI 837P claim scrubbing, and Wisconsin MCO payer contracts."""
 
-import pytest
-from datetime import datetime, timezone
 from clinical_core.integrations.sandata_connector import (
     SandataAltEVVConnector,
     SandataAltEVVVisit,
-    CMSReasonCode,
     RecipientVerificationMethod,
 )
 from clinical_core.integrations.forwardhealth_edi import (
     WisconsinMedicaidProgram,
     EDI270EligibilityInquiry,
     EDI271EligibilityResponse,
-    WisconsinForwardHealthConnector,
 )
 
 
@@ -93,8 +89,6 @@ def test_edi_270_271_transaction_generation():
 def test_x12_837p_professional_claim_segments():
     """Verify 837P professional claim generation segments for Personal Care (T1019:U1)."""
     claim_id = "CLM-2026-9045"
-    provider_npi = "1942008811"
-    member_mid = "4490112940"
     units = 110
     rate = 5.84
     amount = round(units * rate, 2)

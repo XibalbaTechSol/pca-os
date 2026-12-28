@@ -30,7 +30,6 @@ from reportlab.platypus import (
 )
 from xml.sax.saxutils import escape as xml_escape
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.pdfgen import canvas
 
 from clinical_core.models import (
     FillablePDFDocument,
@@ -941,7 +940,7 @@ class PDFFormBuilder:
         styles = getSampleStyleSheet()
         title_s = ParagraphStyle("CertT", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=12, leading=15, textColor=colors.HexColor("#0f172a"), alignment=1)
         sub_s = ParagraphStyle("CertS", parent=styles["Normal"], fontName="Helvetica", fontSize=8, leading=10, textColor=colors.HexColor("#475569"), alignment=1)
-        lbl_s = ParagraphStyle("CertL", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=8.5, leading=11, textColor=colors.HexColor("#1e293b"))
+        ParagraphStyle("CertL", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=8.5, leading=11, textColor=colors.HexColor("#1e293b"))
         val_s = ParagraphStyle("CertV", parent=styles["Normal"], fontName="Helvetica", fontSize=8, leading=10.5, textColor=colors.HexColor("#334155"))
         script_s = ParagraphStyle("CertSc", parent=styles["Normal"], fontName="Times-BoldItalic", fontSize=13, leading=15, textColor=colors.HexColor("#0f2c59"))
         ok_s = ParagraphStyle("CertOk", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=7.5, leading=10, textColor=colors.HexColor("#047857"))
@@ -950,7 +949,7 @@ class PDFFormBuilder:
             Paragraph("ELECTRONIC SIGNATURE &amp; CRYPTOGRAPHIC SEAL CERTIFICATE", title_s),
             Spacer(1, 3),
             Paragraph(
-                f"ESIGN Act (15 U.S.C. &sect; 7001) &bull; Wisconsin UETA (Wis. Stat. Ch. 137) &bull; HIPAA 45 CFR &sect; 164.312",
+                "ESIGN Act (15 U.S.C. &sect; 7001) &bull; Wisconsin UETA (Wis. Stat. Ch. 137) &bull; HIPAA 45 CFR &sect; 164.312",
                 sub_s,
             ),
             Spacer(1, 10),

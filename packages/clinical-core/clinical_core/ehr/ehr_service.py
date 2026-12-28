@@ -11,7 +11,6 @@ from typing import Any, Dict, List, Optional
 
 from clinical_core.ehr.models import (
     ClinicalIncidentReport,
-    DiagnosisRecord,
     EHRChart,
     MedicationOrder,
     SOAPNote,
