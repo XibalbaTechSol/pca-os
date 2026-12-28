@@ -61,7 +61,7 @@ In Medicaid Long-Term Care (LTC) programs (e.g., Wisconsin Family Care, IRIS, Ti
 9. **MongoDB Atlas Persistence:** Users, sessions, audit logs, clinical collections and Nurse Rachel agent memory are stored in MongoDB Atlas as the durable system of record, with SQLite kept as the offline working store and a continuous mirror between them.
 10. **Nurse Rachel Agent Harness:** A custom harness (`clinical_core.agent.harness`) composes Shield policy gating, Super-Cortex memory, the model backend and Integrity BCC commitments around every turn. Hermes is no longer part of the runtime.
 11. **Native Xibalba Shield Enforcement:** Shield's Nurse Rachel policy pack is evaluated in-process on the device running the agent (with the shared Shield cloud for fleet/policy), then falls back to the cloud gate over HTTP.
-12. **Shared Integrity Ontology:** pca-os projects into `xibalba-ontology` v0.7 (`Subject → Identity → Principal → AgentInstance → FleetMembership`), validating fleet, encounter, memory and namespace records against shared SHACL gates. The git pin (`06f5f56` in root `pyproject.toml`) and the vendored Docker wheel are the same rev — see `vendor/wheels/README.md`.
+12. **Shared Integrity Ontology:** pca-os projects into `xibalba-ontology` v0.8.0 (`Agent` — an agent *is* its subject — → `Identity` credential → `Principal` → `AgentInstance` → `FleetMembership`, the only tenancy relation), validating fleet, encounter, memory and namespace records against shared SHACL gates via the canonical `xibalba_ontology.adapters`. The git pin (`v0.8.0`/`abc9605` in root `pyproject.toml`) and the vendored Docker wheel are the same rev — see `vendor/wheels/README.md`.
 
 ---
 
@@ -276,7 +276,7 @@ flowchart TD
 - **Super-Cortex API:** telemetry and memory come from the deployed Cortex service, with the local `provenance.db` read only as a development fallback.
 
 ### O. Shared Ontology & Fleet Identity
-- **Vocabulary:** `xibalba-ontology` v0.6 separates the five questions v0.5 conflated: durable `xb:Subject`, rotating `xb:Identity`, tenant `xb:FleetMembership`, authority `xb:Principal`, and running `xb:AgentInstance`.
+- **Vocabulary:** `xibalba-ontology` v0.8.0 separates the questions earlier versions conflated: an `xb:Agent` *is* its `xb:Subject`, the rotating `xb:Identity` credential proves it, tenant `xb:FleetMembership` is the only agent↔tenant relation, authority `xb:Principal`, and running `xb:AgentInstance`.
 - **Honest DID classes:** `did:integrity:agent:...` is a `DidClassSubject`; a key-derived `did:integrity:<64 hex>` is a `DidClassKey` and is never promoted.
 - **Validated gates:** `clinical-encounter`, `memory-record`, `memory-share`, `otel-span`, `fleet-projection`, `scope-identity`, `namespace-scope`, `action-proposal`, `authority-grant`, `agent-registration`.
 - **Fleet projection:** `GET /api/nurse-rachel/fleet` projects the running instance and validates it; shared Shield cloud is `SharedCloud`, kiosks are `DedicatedLocal`.
@@ -294,7 +294,7 @@ flowchart TD
 ## 5. Features — In progress & planned
 
 Delivered in the production pilot and now part of §4: MongoDB Atlas persistence,
-the Nurse Rachel harness with native Shield, shared ontology v0.7, server-side
+the Nurse Rachel harness with native Shield, shared ontology v0.8.0, server-side
 RBAC with session revocation/CSRF/rate limiting, PHI field encryption,
 hash-chained audit logging, kiosk caregiver identity and the offline mutation queue.
 
@@ -366,7 +366,7 @@ tenant. Key runtime knobs include `PCA_REQUIRE_AUTH`, `PCA_SERVE_SPA`,
 `NURSE_RACHEL_DB_PATH`, `PCA_BACKUP_DIR`, and the MongoDB connection settings
 used by clinical-core — see `.env.production.example`, `render.yaml`, and the
 Dockerfile. Dependency pins must move together: the `xibalba-ontology` git
-pin and the vendored Docker wheel are the same rev (v0.7.0, `06f5f56`).
+pin and the vendored Docker wheel are the same rev (v0.8.0, `abc9605`).
 
 ## 7. Verification & Automated Testing
 

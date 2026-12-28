@@ -37,7 +37,7 @@ PCA OS operates as an offline-resilient, modular, dual-engine enterprise operati
 |   MongoDB Atlas: users, sessions, clinical collections, audit log, agent memory  |
 |   SQLite working store + continuous Atlas mirror + encrypted Cortex snapshots    |
 |   Hash-chained audit ledger · Ed25519 agent identity · BCC receipts              |
-|   Shared ontology (xibalba-ontology v0.7): Subject → Identity → Principal       |
+|   Shared ontology (xibalba-ontology v0.8.0): Agent(=Subject) → Identity → Principal       |
 |   → AgentInstance → FleetMembership, validated by SHACL gates                    |
 +---------------------------------------------------------------------------------+
 ```
@@ -86,7 +86,7 @@ PCA OS enforces mandatory compliance controls directly into code execution paths
 - Integrity commits are Ed25519-signed with RFC 8785 canonical JSON. An unreachable middleware never yields an authorized decision: signed intents queue and replay verbatim.
 
 ### 3.4 Shared ontology
-- pca-os projects into `xibalba-ontology` v0.7: durable `Subject`, rotating `Identity`, tenant `FleetMembership`, authority `Principal`, running `AgentInstance`. (Git pin `06f5f56` and the vendored Docker wheel are the same rev — see `vendor/wheels/README.md`.)
+- pca-os projects into `xibalba-ontology` v0.8.0: an `Agent` *is* its `Subject`, rotating `Identity` credential, tenant `FleetMembership` (the only tenancy relation), authority `Principal`, running `AgentInstance`. (Git pin `v0.8.0`/`abc9605` and the vendored Docker wheel are the same rev — see `vendor/wheels/README.md`.)
 - Validated gates include `clinical-encounter`, `memory-record`, `memory-share`, `otel-span`, `fleet-projection`, `scope-identity`, `namespace-scope`, `action-proposal`, `authority-grant` and `agent-registration`.
 - BCC means **Bounded Context Constraints**, the pre-effect gate; the signed span/receipt chain is lineage.
 
