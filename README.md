@@ -1,7 +1,7 @@
 # Nurse Rachel
 
 **Autonomous Personal Care Sentinel & Modular Agency Operating System**  
-*Enterprise AI platform for licensed Personal Care Agencies (PCAs) and Home Health providers — certified under the 21st Century Cures Act § 12006, Wisconsin Admin. Code § DHS 105.17, Sandata Alternate EVV v3.4, and governed by Integrity Protocol via closed-loop Agent Integrity Score (AIS) feedback.*
+*Enterprise AI platform for licensed Personal Care Agencies (PCAs) and Home Health providers — designed for the compliance regimes of the 21st Century Cures Act § 12006, Wisconsin Admin. Code § DHS 105.17, and Sandata Alternate EVV v3.4, and governed by Integrity Protocol via closed-loop Agent Integrity Score (AIS) feedback.*
 
 [![License](https://img.shields.io/badge/License-Proprietary%20--%20Xibalba%20Solutions-blue.svg)](LICENSE)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-brightgreen.svg)](https://www.python.org/)
@@ -12,13 +12,15 @@
 
 ---
 
+> **Status:** Nurse Rachel is a pilot system in active development. Capability descriptions below describe what the code does today. Regulatory *certification* status (Sandata Alternate EVV approval, Cures Act § 12006 attestation, DHS 105.17 survey readiness) is an owner-held gate and is **not** claimed as achieved. HIPAA-aligned engineering controls (Auth0 identity, server-side RBAC, audit logging, encryption) are implemented; the software by itself is not a HIPAA certification. Cross-product authority boundaries are defined in [integrity-core's ecosystem authority](https://github.com/XibalbaTechSol/integrity-core/blob/main/docs/ecosystem/ECOSYSTEM.md).
+
 ## 1. Executive Overview: The Complete Agency Operating System
 
 In Medicaid Long-Term Care (LTC) programs (e.g., Wisconsin Family Care, IRIS, Title XIX / T19, and Medicaid Purchase Plan / MAPP), personal care agencies struggle with legacy Electronic Visit Verification (EVV) solutions like Sandata Mobile Connect (SMC). Frontline caregivers experience app crashes, GPS lock failures in high-rises, unbillable visit exceptions, and checkbox fatigue from manually checking dozens of ADL boxes every shift. Meanwhile, supervising Registered Nurses (RNs) spend up to 40% of their time chasing physician signatures on CMS-485 orders, tracking 60-day visit deadlines, and managing fragmented EHR and CRM silos.
 
 **Nurse Rachel** unifies EVV, EHR, CRM, Omnichannel Communications, Regulatory RAG, and State Billing into an **offline-resilient, modular, dual-engine healthcare operating system**:
 1. **Zero-Drift In-Home Physical Kiosk Anchor:** Dedicated client-facing kiosks running Engine B with local Ed25519 cryptographic assertions (`did:integrity:...`) eliminate GPS drift and manual timesheet maintenance.
-2. **21st Century Cures Act & Sandata Alternate EVV v3.4:** Captures all 6 statutory parameters, calculates standard 15-minute `T1019` units via the federal 8-minute rule, generates deterministic 837P claim-matching keys (`CLM_...`), and transmits directly into state aggregators in certified `VERIFIED` status.
+2. **21st Century Cures Act & Sandata Alternate EVV v3.4:** Captures all 6 statutory parameters, calculates standard 15-minute `T1019` units via the federal 8-minute rule, generates deterministic 837P claim-matching keys (`CLM_...`), and produces aggregator-ready EVV records for state aggregators (`VERIFIED` is the internal record status, not a Sandata certification).
 3. **Modular Integrated Clinical EHR:** Longitudinal patient chart tracking active ICD-10 diagnoses (e.g. M19.90, I10, E11.9), active medications with high-risk anticoagulant/insulin alert monitors, RN signed SOAP notes with cryptographic seals (`SIG_SOAP_...`), wound care progression tracking (Sacrum Stage 2), and clinical incident/fall logging with Wisconsin DHS 105 reporting triggers.
 4. **Modular Integrated Agency CRM & Caregiver Matcher:** End-to-end prospective client intake pipeline (Kanban funnel across 6 stages), real-time Haversine GPS proximity and skill-based caregiver dispatch matching (CBRF, CPR, WI DOJ Background Check Cleared, Hoyer transfer, Dementia), and family engagement logging with sentiment analysis.
 5. **Omnichannel Communications & Document Processing Hub:**
@@ -32,7 +34,7 @@ In Medicaid Long-Term Care (LTC) programs (e.g., Wisconsin Family Care, IRIS, Ti
 9. **MongoDB Atlas Persistence:** Users, sessions, audit logs, clinical collections and Nurse Rachel agent memory are stored in MongoDB Atlas as the durable system of record, with SQLite kept as the offline working store and a continuous mirror between them.
 10. **Nurse Rachel Agent Harness:** A custom harness (`clinical_core.agent.harness`) composes Shield policy gating, Super-Cortex memory, the model backend and Integrity BCC commitments around every turn. Hermes is no longer part of the runtime.
 11. **Native Xibalba Shield Enforcement:** Shield's Nurse Rachel policy pack is evaluated in-process on the device running the agent (with the shared Shield cloud for fleet/policy), then falls back to the cloud gate over HTTP.
-12. **Shared Integrity Ontology:** pca-os projects into `xibalba-ontology` v0.6 (`Subject → Identity → Principal → AgentInstance → FleetMembership`), validating fleet, encounter, memory and namespace records against shared SHACL gates.
+12. **Shared Integrity Ontology:** pca-os projects into `xibalba-ontology` v0.7 (`Subject → Identity → Principal → AgentInstance → FleetMembership`), validating fleet, encounter, memory and namespace records against shared SHACL gates. The git pin (`06f5f56` in root `pyproject.toml`) and the vendored Docker wheel are the same rev — see `vendor/wheels/README.md`.
 
 ---
 

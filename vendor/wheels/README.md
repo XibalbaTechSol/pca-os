@@ -7,7 +7,7 @@ public package index has to be installed from a wheel here.
 | Wheel | Source | Pinned at |
 |---|---|---|
 | `xibalba_auth0-0.1.0` | `XibalbaTechSol/xibalba-auth0` | `cb5fd23ef6ce6c11841a424ada276adb5e3b16e1` |
-| `xibalba_ontology-0.6.0` | `XibalbaTechSol/xibalba-ontology` | `e7d5d41de34b1e8a8b23317738d05ccb32b1e844` (v0.6.0) |
+| `xibalba_ontology-0.7.0` | `XibalbaTechSol/xibalba-ontology` | `06f5f565076f81287dd537f59698a436f269989a` (v0.7.0; same rev as the root `pyproject.toml` git pin) |
 | `integrity_sdk-0.1.0` | `XibalbaTechSol/integrity-core` → `integrity-sdk/` | `origin/main` at build time |
 | `xibalba_shield-0.0.1` | `XibalbaTechSol/xibalba-shield` | `8cb9a23c079664206eac0f1e63207532f6086ff3` |
 

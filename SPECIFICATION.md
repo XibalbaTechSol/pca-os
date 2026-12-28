@@ -2,7 +2,7 @@
 ## System Specification (v2.0)
 
 **Document Version:** 2.1.0-PROD-SPEC  
-**Repository Anchor:** `personal-care-agency-os`  
+**Repository Anchor:** `pca-os`  
 **Ecosystem Role:** Healthcare Enterprise Operating System governed by Integrity Protocol and Xibalba Shield  
 **Target Domain:** Licensed Personal Care Agencies (PCAs) & Home Health Providers (21st Century Cures Act § 12006, Wisconsin Admin. Code § DHS 105.17 & 107.112, Sandata Alternate EVV v3.4)
 
