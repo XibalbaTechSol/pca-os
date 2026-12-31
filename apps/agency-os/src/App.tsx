@@ -219,6 +219,12 @@ export default function App() {
   useEffect(() => {
     const checkSession = async () => {
       const hash = window.location.hash || "";
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("auth0_error") || params.get("error")) {
+        setPublicScreen("signin");
+        setAuthChecked(true);
+        return;
+      }
       if (hash.includes("access_token=") || hash.includes("id_token=") || hash.includes("error=")) {
         setPublicScreen("signin");
         setAuthChecked(true);
@@ -231,6 +237,9 @@ export default function App() {
         const res = await fetch("/api/auth/me", { credentials: "include", headers });
         if (res.ok) {
           const user = await res.json();
+          if (params.get("auth0") === "complete") {
+            window.history.replaceState(null, "", window.location.pathname + window.location.hash);
+          }
           setAuthUser(user);
         } else {
           localStorage.removeItem("pca_auth_token");
