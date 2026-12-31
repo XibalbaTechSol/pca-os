@@ -1718,4 +1718,239 @@ export const api = {
     request<Record<string, any>>(`/api/revenue-safety/incidents/${encodeURIComponent(incidentId)}/resolve`, {
       method: "POST",
     }),
+
+  // Assessments & Goal Banks
+  listAssessments: (clientId?: string) =>
+    request<{ status: string; count: number; assessments: Array<Record<string, any>> }>(
+      clientId && clientId !== "all"
+        ? `/api/assessments?client_id=${encodeURIComponent(clientId)}`
+        : "/api/assessments",
+    ),
+  createAssessment: (payload: {
+    client_id: string;
+    client_name: string;
+    assessment_type?: string;
+    assessor_name?: string;
+    date_conducted: string;
+    goals?: Array<Record<string, any>>;
+  }) =>
+    request<{ status: string; assessment: Record<string, any>; message: string }>(
+      "/api/assessments",
+      { method: "POST", body: JSON.stringify(payload) },
+    ),
+  listGoalBanks: (category?: string) =>
+    request<{ status: string; count: number; goal_banks: Array<Record<string, any>> }>(
+      category
+        ? `/api/assessments/goal-banks?category=${encodeURIComponent(category)}`
+        : "/api/assessments/goal-banks",
+    ),
+
+  // Supervision & QA Center
+  getSupervisionRatios: () =>
+    request<{
+      status: string;
+      overall_agency_ratio_pct: number;
+      is_agency_compliant: boolean;
+      supervisees: Array<Record<string, any>>;
+    }>("/api/qa/supervision-ratios"),
+  getQaAuditChecklist: () =>
+    request<{
+      status: string;
+      timestamp: string;
+      summary: { total_audited_encounters: number; flagged_issues: number; clean_encounters_pct: number };
+      flags: Array<Record<string, any>>;
+    }>("/api/qa/audit-checklist"),
+
+  // Background Clearances & WI DOJ BID Gate
+  listBackgroundClearances: () =>
+    request<{ total: number; clearances: Array<Record<string, any>> }>("/api/background/clearances"),
+  orderBidCheck: (payload: { staff_name: string; role?: string; dob?: string; ssn_last4?: string }) =>
+    request<Record<string, any>>("/api/background/order-bid", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  // Split-Rate Payroll Timesheets & CSV Export
+  listPayrollTimesheets: (period?: string) =>
+    request<{
+      status: string;
+      period: string;
+      summary: { total_workers: number; total_combined_hours: number; total_gross_payroll: number };
+      timesheets: Array<Record<string, any>>;
+    }>(period ? `/api/payroll/timesheets?period=${encodeURIComponent(period)}` : "/api/payroll/timesheets"),
+  approvePayrollTimesheets: (timesheetIds: string[], approverName = "Administrator") =>
+    request<{ status: string; approved_count: number; approved_ids: string[]; message: string }>(
+      "/api/payroll/approve",
+      {
+        method: "POST",
+        body: JSON.stringify({ timesheet_ids: timesheetIds, approver_name: approverName }),
+      },
+    ),
+  payrollExportCsvUrl: () => "/api/operations/payroll/export.csv",
+
+  // Calendar Sessions & Driving Time Calculator
+  listCalendarSessions: (params?: { date?: string; provider_id?: string; client_id?: string }) => {
+    const qs = new URLSearchParams();
+    if (params?.date) qs.set("date", params.date);
+    if (params?.provider_id) qs.set("provider_id", params.provider_id);
+    if (params?.client_id) qs.set("client_id", params.client_id);
+    const q = qs.toString();
+    return request<{ status: string; source?: string; count: number; sessions: Array<Record<string, any>> }>(
+      q ? `/api/calendar/sessions?${q}` : "/api/calendar/sessions",
+    );
+  },
+  createCalendarSession: (payload: {
+    client_id: string;
+    client_name: string;
+    provider_id: string;
+    provider_name: string;
+    service_code?: string;
+    date: string;
+    start_time: string;
+    end_time: string;
+    duration_mins?: number;
+    location: string;
+    adls?: string[];
+  }) =>
+    request<{ status: string; session: Record<string, any>; message: string }>(
+      "/api/calendar/sessions",
+      { method: "POST", body: JSON.stringify(payload) },
+    ),
+  cancelCalendarSession: (
+    sessionId: string,
+    payload: { reason_code: string; notes?: string; billable_hours_retained?: number },
+  ) =>
+    request<{ status: string; session_id: string; reason_code: string; message: string }>(
+      `/api/calendar/sessions/${encodeURIComponent(sessionId)}/cancel`,
+      { method: "POST", body: JSON.stringify(payload) },
+    ),
+  calculateDrivingTime: (origin: string, destination: string) =>
+    request<{
+      origin: string;
+      destination: string;
+      estimated_duration_mins: number;
+      estimated_distance_miles: number;
+      buffer_suggested_mins: number;
+      provider_reimbursement: number;
+    }>(
+      `/api/calendar/driving-time?origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}`,
+    ),
+
+  // Governance, Audit Chain Verification & Mongo Status
+  getGovernanceStatus: () => request<Record<string, any>>("/api/governance/status"),
+  verifyAuditLogChain: () => request<Record<string, any>>("/api/system/audit-logs/verify"),
+  getMongoStatus: () => request<Record<string, any>>("/api/system/mongo-status"),
+
+  // Vault Integrity, EHR Similarity, Billing KPIs/Shifts, PCST Gateway, NPI Verify, Licensure & Fax Status
+  verifyVaultIntegrity: (clientId?: string) =>
+    request<{
+      status: string;
+      files_checked: number;
+      checksum_anomalies: number;
+      integrity_ratio: number;
+      ledger_state: string;
+      verified_at: string;
+    }>(
+      clientId
+        ? `/api/vault/verify-integrity?client_id=${encodeURIComponent(clientId)}`
+        : "/api/vault/verify-integrity",
+      { method: "POST" },
+    ),
+  getEhrSimilarityReport: (threshold = 0.82) =>
+    request<Record<string, any>>(`/api/ehr/reports/similarity?threshold=${threshold}`),
+  getBillingKpis: () => request<Record<string, any>>("/api/billing/kpis"),
+  listBillableShifts: (clientId?: string) =>
+    request<{ total: number; shifts: Array<Record<string, any>> }>(
+      clientId
+        ? `/api/billing/billable-shifts?client_id=${encodeURIComponent(clientId)}`
+        : "/api/billing/billable-shifts",
+    ),
+  createClaim: (payload: {
+    client_id: string;
+    payer_id?: string;
+    evv_shift_ids?: string[];
+    service_date?: string;
+    service_code?: string;
+    units?: number;
+    rate?: number;
+  }) =>
+    request<Record<string, any>>("/api/billing/claims", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  getPcstGatewayStatus: () =>
+    request<{
+      gateway_url: string;
+      fsia_url: string;
+      server_playwright: string;
+      reason: string;
+      companion: string;
+      human_gates: string[];
+    }>("/api/pcst/gateway/status"),
+  verifyNpi: (npi: string) =>
+    request<{
+      npi: string;
+      is_valid_format: boolean;
+      is_luhn_valid: boolean;
+      in_wisconsin_registry: boolean;
+      provider_name: string | null;
+      status: string;
+    }>(`/api/npi/verify?npi=${encodeURIComponent(npi)}`, { method: "POST" }),
+  getStaffLicensure: (staffId: string) =>
+    request<Record<string, any>>(`/api/licensure/staff/${encodeURIComponent(staffId)}`),
+  getFaxStatus: (faxDetailsId: string) =>
+    request<Record<string, any>>(`/api/comms/fax/status/${encodeURIComponent(faxDetailsId)}`),
+
+  // Persistent AI Agents & Context Memory (MongoDB Atlas)
+  listPersistentAgents: () =>
+    request<{
+      status: string;
+      database: string;
+      total: number;
+      agents: Array<Record<string, any>>;
+      agent_engine_atlas?: Record<string, any>;
+    }>("/api/agents"),
+  listAgentSessions: (agentId: string, clientScope?: string) => {
+    const qs = clientScope ? `?client_scope=${encodeURIComponent(clientScope)}` : "";
+    return request<{ status: string; agent_id: string; total: number; sessions: Array<Record<string, any>> }>(
+      `/api/agents/${encodeURIComponent(agentId)}/sessions${qs}`,
+    );
+  },
+  getAgentSession: (agentId: string, sessionId: string) =>
+    request<{
+      status: string;
+      agent_id: string;
+      session_id: string;
+      session: Record<string, any> | null;
+      total_messages: number;
+      messages: Array<Record<string, any>>;
+    }>(`/api/agents/${encodeURIComponent(agentId)}/sessions/${encodeURIComponent(sessionId)}`),
+  listAgentContext: (agentId: string, clientScope = "ALL") =>
+    request<{
+      status: string;
+      agent_id: string;
+      access_boundary: string;
+      client_scope: string;
+      total: number;
+      memories: Array<Record<string, any>>;
+    }>(`/api/agents/${encodeURIComponent(agentId)}/context?client_scope=${encodeURIComponent(clientScope)}`),
+  createAgentContext: (
+    agentId: string,
+    payload: {
+      title: string;
+      content: string;
+      client_scope?: string;
+      category?: string;
+      importance?: string;
+    },
+  ) =>
+    request<{ status: string; database: string; memory: Record<string, any> }>(
+      `/api/agents/${encodeURIComponent(agentId)}/context`,
+      { method: "POST", body: JSON.stringify(payload) },
+    ),
+  deleteAgentContext: (agentId: string, memoryId: string) =>
+    request<{ status: string; agent_id: string; id: string }>(
+      `/api/agents/${encodeURIComponent(agentId)}/context/${encodeURIComponent(memoryId)}`,
+      { method: "DELETE" },
+    ),
 };

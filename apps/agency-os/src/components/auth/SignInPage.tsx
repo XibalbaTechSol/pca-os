@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, LockKeyhole, ShieldCheck } from "lucide-react";
+import { Activity, ArrowLeft, LockKeyhole, ShieldCheck } from "lucide-react";
 import type { AuthUser } from "@/components/auth/SessionAuthModal";
+import { StatusPill, ThemeToggle } from "@/components/ui/ClinicalStates";
+import { useAgencyStore } from "@/store/agencyStore";
 
 interface SignInPageProps {
   initialMode?: "login" | "signup";
@@ -13,6 +15,9 @@ export default function SignInPage({
   onBack,
   onAuthenticated,
 }: SignInPageProps) {
+  const theme = useAgencyStore((s) => s.theme);
+  const setTheme = useAgencyStore((s) => s.setTheme);
+
   const isSignup = initialMode === "signup";
   const [role, setRole] = useState<"ADMIN" | "RN_SUPERVISOR" | "BILLING" | "PCW">("RN_SUPERVISOR");
   const [busy, setBusy] = useState(false);
@@ -20,9 +25,6 @@ export default function SignInPage({
   const [providers, setProviders] = useState({ google: true, github: true });
 
   useEffect(() => {
-    // Auth0 callback completion: backend set the HttpOnly session cookie and
-    // redirected back here (?auth0=complete / ?auth0_error=...). Confirm via
-    // GET /api/auth/me before entering the app.
     const params = new URLSearchParams(window.location.search);
     if (params.get("auth0") === "complete" || params.get("auth0_error")) {
       const failed = !!params.get("auth0_error");
@@ -62,217 +64,250 @@ export default function SignInPage({
   };
 
   const roleOptions = [
-    { id: "ADMIN" as const, label: "Administrator", meta: "SYS-ADMIN · FULL RBAC" },
-    { id: "RN_SUPERVISOR" as const, label: "RN Supervisor", meta: "DHS 105.17 · CLINICAL" },
-    { id: "BILLING" as const, label: "Billing", meta: "X12 837P · EDI CLAIMS" },
-    { id: "PCW" as const, label: "PCW", meta: "EVV · FIELD CARE" },
+    { id: "ADMIN" as const, label: "Administrator", meta: "Agency & RBAC" },
+    { id: "RN_SUPERVISOR" as const, label: "RN Supervisor", meta: "Clinical & PCST" },
+    { id: "BILLING" as const, label: "Billing", meta: "837P & Prior Auth" },
+    { id: "PCW" as const, label: "PCW", meta: "EVV & Field Care" },
   ];
 
-  const providers2 = [
+  const providerButtons = [
     providers.google && {
-      id: "google",
+      id: "google" as const,
       glyph: "G",
       label: "Continue with Google Workspace",
-      meta: "OIDC · SAML 2.0",
+      meta: "OIDC",
     },
     providers.github && {
-      id: "github",
+      id: "github" as const,
       glyph: "GH",
-      label: "Continue with GitHub Enterprise",
-      meta: "ORG-SSO",
+      label: "Continue with GitHub",
+      meta: "SSO",
     },
     {
-      id: "auth0",
+      id: "auth0" as const,
       glyph: "✉",
-      label: "Continue with Auth0 Email",
-      meta: "MFA REQUIRED",
+      label: "Continue with Email (Auth0)",
+      meta: "Hosted Login",
     },
   ].filter(Boolean) as Array<{ id: "google" | "github" | "auth0"; glyph: string; label: string; meta: string }>;
 
   const posture = [
     {
       title: "HttpOnly Session Cookies",
-      badge: "ENFORCED",
-      body: "Tokens are stored exclusively in Secure, HttpOnly, SameSite=Strict cookies. Client-side JS has zero access to bearer credentials.",
+      badge: "Active",
+      body: "Session tokens are stored in Secure, HttpOnly cookies with CSRF protection on mutations.",
     },
     {
-      title: "RBAC Enforcement",
-      badge: "LEAST PRIVILEGE",
-      body: "Role-based access control scopes e-MAR, EVV, and X12 EDI endpoints per DHS 105.17 supervisory boundaries.",
+      title: "Server-Side RBAC",
+      badge: "Least Privilege",
+      body: "API routes enforce role boundaries across clinical EHR, EVV, billing, and administration.",
     },
     {
-      title: "HIPAA Audit Logging",
-      badge: "ED25519 SEALED",
-      body: "Every authentication event, role switch, and PHI read/write is immutably logged to Integrity Core with SHA-256 chain integrity.",
+      title: "Hash-Chained Audit Log",
+      badge: "Tamper-Evident",
+      body: "Authentication events, mutations, and PHI reads are recorded to the agency audit store.",
     },
   ];
 
   return (
-    <main className="flex min-h-screen w-full flex-col bg-[#0b0e12] text-[#e1e2e8]">
-      <header className="flex h-14 shrink-0 items-center justify-between border-b border-[#3e4850] bg-[#191c20] px-4">
-        <div className="flex items-center gap-3">
-          <div
-            aria-label="Personal Care Agency OS geometric square mark"
-            className="flex h-7 w-7 items-center justify-center border border-[#7bd0ff] bg-[#7bd0ff]/15"
+    <main
+      className="flex min-h-screen w-full flex-col transition-colors duration-200"
+      style={{ backgroundColor: "var(--pca-canvas)", color: "var(--pca-ink)" }}
+    >
+      <header
+        className="pca-glass flex h-16 shrink-0 items-center justify-between border-b px-5 lg:px-8"
+        style={{ borderColor: "var(--pca-border)" }}
+      >
+        <div className="flex items-center gap-2.5">
+          <span
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-white"
+            style={{ backgroundColor: "var(--pca-accent)" }}
           >
-            <div className="h-3 w-3 bg-[#7bd0ff]" />
-          </div>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold tracking-tight">Personal Care Agency OS</p>
-            <p className="truncate font-mono text-[10px] tabular-nums text-[#bec8d2]">
-              AUTH-GATEWAY · WI-PCA-44910
+            <Activity className="h-4 w-4" />
+          </span>
+          <div className="leading-tight">
+            <p className="text-[15px] font-semibold tracking-tight">PCA OS</p>
+            <p className="text-[10px] font-medium" style={{ color: "var(--pca-subtle)" }}>
+              Auth0 Identity Gateway
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-3">
-          <span className="hidden border border-[#4fdbc8]/50 bg-[#4fdbc8]/10 px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-[#4fdbc8] sm:inline">
-            Nurse Rachel · HIPAA · AIS 0.98 (GREEN)
-          </span>
+        <div className="flex items-center gap-2.5">
+          <ThemeToggle theme={theme} onChange={setTheme} compact />
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-1.5 border border-[#3e4850] bg-[#1d2024] px-3 py-1.5 text-xs font-medium text-[#bec8d2] transition-colors hover:bg-[#272a2f] hover:text-[#e1e2e8]"
+            className="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors hover:bg-[var(--pca-hover)]"
+            style={{
+              backgroundColor: "var(--pca-surface)",
+              borderColor: "var(--pca-border-strong)",
+              color: "var(--pca-ink)",
+            }}
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Back to Overview
+            Back
           </button>
         </div>
       </header>
 
-      <div className="mx-auto grid w-full max-w-6xl flex-1 grid-cols-1 gap-6 px-6 py-10 lg:grid-cols-2">
-        {/* Operator sign-in panel */}
-        <section className="flex flex-col border border-[#3e4850] bg-[#1d2024]">
-          <div className="border-b border-[#3e4850] p-6">
-            <div className="flex items-center gap-3">
-              <span className="flex h-7 w-7 items-center justify-center border border-[#7bd0ff] bg-[#7bd0ff]/15">
-                <LockKeyhole className="h-3.5 w-3.5 text-[#7bd0ff]" />
-              </span>
-              <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#7bd0ff]">
-                  Secure operator access
-                </p>
-                <p className="font-mono text-[10px] text-[#88929b]">
-                  AUTH-GATEWAY · TLS 1.3 · FIPS 140-3
-                </p>
-              </div>
-            </div>
-            <h1 className="mt-5 text-2xl font-semibold tracking-tight text-[#e1e2e8]">
-              {isSignup ? "Create your Clinical Agency OS account" : "Sign in to Clinical Agency OS"}
-            </h1>
-            <p className="mt-1 max-w-md text-[13px] leading-relaxed text-[#bec8d2]">
-              {isSignup
-                ? "Choose your identity provider and the clinical role you will operate under. Access is granted by your agency administrator."
-                : "Authenticate with your enterprise identity provider and select your active clinical role."}
-            </p>
-          </div>
-
-          <div className="flex flex-col divide-y divide-[#3e4850]">
-            {providers2.map((provider) => (
-              <a
-                key={provider.id}
-                id={provider.id === "auth0" ? undefined : `${provider.id}-sso-login-btn`}
-                href={oauthHref(provider.id)}
-                className="group flex items-center justify-between gap-3 px-6 py-3.5 transition-colors hover:bg-[#272a2f]"
-              >
-                <span className="flex min-w-0 items-center gap-3">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center border border-[#3e4850] bg-[#0b0e12] font-mono text-[10px] font-semibold text-[#7bd0ff]">
-                    {provider.glyph}
-                  </span>
-                  <span className="truncate text-[13px] font-medium text-[#e1e2e8]">{provider.label}</span>
+      <div className="mx-auto flex w-full max-w-5xl flex-1 items-center px-5 py-10">
+        <div className="grid w-full grid-cols-1 gap-6 lg:grid-cols-12">
+          {/* Sign-In Card */}
+          <section className="pca-surface flex flex-col overflow-hidden rounded-[26px] lg:col-span-7">
+            <div className="border-b p-7" style={{ borderColor: "var(--pca-border)" }}>
+              <div className="flex items-center gap-2.5">
+                <span
+                  className="flex h-9 w-9 items-center justify-center rounded-xl"
+                  style={{ backgroundColor: "var(--pca-accent-soft)", color: "var(--pca-accent)" }}
+                >
+                  <LockKeyhole className="h-4 w-4" />
                 </span>
-                <span className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-[#88929b]">
-                  {busy && provider.id === "auth0" ? "AUTHENTICATING…" : provider.meta}
-                </span>
-              </a>
-            ))}
-          </div>
-
-          <div className="border-t border-[#3e4850] p-6">
-            <div className="mb-2.5 flex items-center justify-between">
-              <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#88929b]">
-                Operator role context
-              </p>
-              <p className="font-mono text-[10px] uppercase text-[#4fdbc8]">
-                Active: {roleOptions.find((r) => r.id === role)?.label}
-              </p>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              {roleOptions.map((option) => {
-                const active = role === option.id;
-                return (
-                  <button
-                    key={option.id}
-                    type="button"
-                    onClick={() => setRole(option.id)}
-                    aria-pressed={active}
-                    className={`border px-3 py-2.5 text-left transition-colors ${
-                      active
-                        ? "border-[#7bd0ff] bg-[#7bd0ff]/10"
-                        : "border-[#3e4850] bg-[#0b0e12] hover:bg-[#272a2f]"
-                    }`}
-                  >
-                    <span className={`block text-[13px] font-medium ${active ? "text-[#7bd0ff]" : "text-[#e1e2e8]"}`}>
-                      {option.label}
-                    </span>
-                    <span className="mt-0.5 block font-mono text-[9.5px] uppercase tracking-wider text-[#88929b]">
-                      {option.meta}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {error && (
-              <div
-                role="alert"
-                className="mt-4 border border-[#ffb4ab]/40 bg-[#93000a]/25 px-3.5 py-2.5 text-xs text-[#ffb4ab]"
-              >
-                {error}
+                <StatusPill tone="info" dot>
+                  Secure Operator Access
+                </StatusPill>
               </div>
-            )}
-          </div>
-
-          <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-[#3e4850] px-6 py-3 font-mono text-[10px] uppercase tracking-wider text-[#88929b]">
-            <span>Node: WI-PCA-44910-AUTH-01</span>
-            <span>Session TTL: 12h · Idle lock: 15m</span>
-          </div>
-        </section>
-
-        {/* HIPAA & security posture */}
-        <aside className="flex flex-col border border-[#3e4850] bg-[#1d2024]">
-          <div className="flex items-center justify-between border-b border-[#3e4850] p-6">
-            <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#4fdbc8]">
-                HIPAA &amp; security posture
+              <h1 className="mt-4 text-2xl font-semibold tracking-tight" style={{ color: "var(--pca-ink)" }}>
+                {isSignup ? "Create your PCA OS account" : "Sign in to PCA OS"}
+              </h1>
+              <p className="mt-1.5 text-[13px] leading-relaxed" style={{ color: "var(--pca-muted)" }}>
+                {isSignup
+                  ? "Select your requested role and continue with Auth0 to provision your operator session."
+                  : "Choose your active clinical role and authenticate with your identity provider."}
               </p>
-              <h2 className="mt-2 text-lg font-semibold text-[#e1e2e8]">Zero-Trust Clinical Session Controls</h2>
             </div>
-            <ShieldCheck className="h-5 w-5 shrink-0 text-[#4fdbc8]" />
-          </div>
-          <p className="border-b border-[#3e4850] px-6 py-4 text-[13px] leading-relaxed text-[#bec8d2]">
-            All operator sessions are cryptographically bound to your selected role and agency tenant
-            before PHI access is granted.
-          </p>
-          <div className="flex flex-col divide-y divide-[#3e4850]">
-            {posture.map((item) => (
-              <div key={item.title} className="px-6 py-4">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-[13px] font-semibold text-[#e1e2e8]">{item.title}</p>
-                  <span className="shrink-0 font-mono text-[9.5px] uppercase tracking-wider text-[#4fdbc8]">
-                    {item.badge}
+
+            <div className="space-y-2.5 p-7 pb-4">
+              {providerButtons.map((provider) => (
+                <a
+                  key={provider.id}
+                  id={provider.id === "auth0" ? undefined : `${provider.id}-sso-login-btn`}
+                  href={oauthHref(provider.id)}
+                  className="flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 transition-all hover:bg-[var(--pca-hover)]"
+                  style={{
+                    backgroundColor: "var(--pca-inset)",
+                    borderColor: "var(--pca-border-strong)",
+                  }}
+                >
+                  <span className="flex min-w-0 items-center gap-3">
+                    <span
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg font-mono text-[11px] font-semibold"
+                      style={{ backgroundColor: "var(--pca-surface)", color: "var(--pca-accent)", boxShadow: "var(--pca-shadow-sm)" }}
+                    >
+                      {provider.glyph}
+                    </span>
+                    <span className="truncate text-[13px] font-semibold" style={{ color: "var(--pca-ink)" }}>
+                      {provider.label}
+                    </span>
                   </span>
+                  <span className="shrink-0 font-mono text-[10px] font-medium uppercase tracking-wider" style={{ color: "var(--pca-subtle)" }}>
+                    {busy && provider.id === "auth0" ? "Checking…" : provider.meta}
+                  </span>
+                </a>
+              ))}
+            </div>
+
+            <div className="px-7 pb-7 pt-2">
+              <div className="mb-2.5 flex items-center justify-between">
+                <p className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--pca-subtle)" }}>
+                  Requested Role Context
+                </p>
+                <span className="text-[11px] font-semibold" style={{ color: "var(--pca-teal)" }}>
+                  {roleOptions.find((r) => r.id === role)?.label}
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-2.5">
+                {roleOptions.map((option) => {
+                  const active = role === option.id;
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      onClick={() => setRole(option.id)}
+                      aria-pressed={active}
+                      className="rounded-2xl border px-3.5 py-2.5 text-left transition-all"
+                      style={
+                        active
+                          ? {
+                              borderColor: "var(--pca-accent)",
+                              backgroundColor: "var(--pca-accent-soft)",
+                            }
+                          : {
+                              borderColor: "var(--pca-border)",
+                              backgroundColor: "var(--pca-surface)",
+                            }
+                      }
+                    >
+                      <span
+                        className="block text-[13px] font-semibold"
+                        style={{ color: active ? "var(--pca-accent)" : "var(--pca-ink)" }}
+                      >
+                        {option.label}
+                      </span>
+                      <span className="mt-0.5 block text-[11px]" style={{ color: "var(--pca-subtle)" }}>
+                        {option.meta}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {error && (
+                <div
+                  role="alert"
+                  className="mt-4 rounded-xl border px-3.5 py-2.5 text-xs font-medium"
+                  style={{
+                    backgroundColor: "var(--pca-danger-soft)",
+                    borderColor: "rgba(220,38,38,0.25)",
+                    color: "var(--pca-danger)",
+                  }}
+                >
+                  {error}
                 </div>
-                <p className="mt-1 text-xs leading-relaxed text-[#bec8d2]">{item.body}</p>
+              )}
+            </div>
+          </section>
+
+          {/* Security Posture Panel */}
+          <aside className="pca-surface flex flex-col overflow-hidden rounded-[26px] lg:col-span-5">
+            <div className="flex items-start justify-between gap-3 border-b p-7" style={{ borderColor: "var(--pca-border)" }}>
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--pca-teal)" }}>
+                  Session Controls
+                </p>
+                <h2 className="mt-1 text-lg font-semibold tracking-tight" style={{ color: "var(--pca-ink)" }}>
+                  HIPAA-Aligned Security Posture
+                </h2>
               </div>
-            ))}
-          </div>
-          <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-[#3e4850] px-6 py-3 font-mono text-[10px] uppercase tracking-wider text-[#88929b]">
-            <span>
-              Integrity Core audit stream <span className="text-[#4fdbc8]">online · 0.98 AIS</span>
-            </span>
-            <span>45 CFR § 164.312(b) · compliant</span>
-          </div>
-        </aside>
+              <ShieldCheck className="h-5 w-5 shrink-0" style={{ color: "var(--pca-teal)" }} />
+            </div>
+
+            <div className="flex-1 space-y-3 p-6">
+              {posture.map((item) => (
+                <div
+                  key={item.title}
+                  className="rounded-2xl border p-4"
+                  style={{ backgroundColor: "var(--pca-inset)", borderColor: "var(--pca-border)" }}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-[13px] font-semibold" style={{ color: "var(--pca-ink)" }}>{item.title}</p>
+                    <StatusPill tone="success">{item.badge}</StatusPill>
+                  </div>
+                  <p className="mt-1.5 text-xs leading-relaxed" style={{ color: "var(--pca-muted)" }}>
+                    {item.body}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            <div
+              className="flex items-center justify-between border-t px-6 py-3.5 text-[11px]"
+              style={{ borderColor: "var(--pca-border)", color: "var(--pca-subtle)" }}
+            >
+              <span>Idle timeout enforced</span>
+              <span className="font-mono">45 CFR § 164.312</span>
+            </div>
+          </aside>
+        </div>
       </div>
     </main>
   );

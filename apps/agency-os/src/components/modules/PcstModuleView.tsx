@@ -38,8 +38,10 @@ function AssistPanel() {
   const [plan, setPlan] = useState<unknown>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [gwStatus, setGwStatus] = useState<{ server_playwright: string; companion: string } | null>(null);
 
   useEffect(() => {
+    api.getPcstGatewayStatus().then((s) => setGwStatus(s)).catch(() => setGwStatus(null));
     (api.listPcstScreens() as Promise<{ screens: Screen[] }>)
       .then((d) => {
         setScreens(d.screens ?? []);
@@ -78,6 +80,11 @@ function AssistPanel() {
           Playwright assists on <span className="font-semibold">your workstation only</span>: you sign in to WAMS
           yourself, confirm each field, and click submit/release yourself. PCA OS never receives your password or
           state session, and never submits a screen for you.
+          {gwStatus && (
+            <span className="ml-2 inline-block rounded-full border border-[#4fdbc8]/40 px-2 py-0.5 font-mono text-[10px] uppercase">
+              Server: {gwStatus.server_playwright.replaceAll("_", " ")} · {gwStatus.companion}
+            </span>
+          )}
         </p>
       </div>
 

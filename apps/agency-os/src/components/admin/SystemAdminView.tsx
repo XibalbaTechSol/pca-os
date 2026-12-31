@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import React, { useCallback, useEffect, useState } from "react";
 import AddressAutocompleteInput from "@/components/shared/AddressAutocompleteInput";
+import { EmptyState, ModalDialog, SlideOverDrawer, StatusPill } from "@/components/ui/ClinicalStates";
 import { api } from "@/lib/api";
 import { useAgencyStore } from "@/store/agencyStore";
 
@@ -22,7 +23,17 @@ const INPUT_CLS =
 
 export default function SystemAdminView() {
   const { pushToast } = useAgencyStore();
-  const [tab, setTab] = useState<"settings" | "integrations" | "users" | "audit">("integrations");
+  const [tab, setTab] = useState<"settings" | "integrations" | "users" | "audit" | "agents">("integrations");
+  const [mongoStatus, setMongoStatus] = useState<Record<string, any> | null>(null);
+  const [auditVerify, setAuditVerify] = useState<Record<string, any> | null>(null);
+  const [agents, setAgents] = useState<Array<Record<string, any>>>([]);
+  const [agentsError, setAgentsError] = useState<string | null>(null);
+  const [selectedAgentId, setSelectedAgentId] = useState<string>("");
+  const [agentSessions, setAgentSessions] = useState<Array<Record<string, any>>>([]);
+  const [agentMemories, setAgentMemories] = useState<Array<Record<string, any>>>([]);
+  const [sessionDrawer, setSessionDrawer] = useState<{ sessionId: string; messages: Array<Record<string, any>> } | null>(null);
+  const [memoryModalOpen, setMemoryModalOpen] = useState(false);
+  const [memForm, setMemForm] = useState({ title: "", content: "", category: "clinical_note", importance: "normal", client_scope: "ALL" });
   const [stats, setStats] = useState<Record<string, any> | null>(null);
   const [auditLogs, setAuditLogs] = useState<Array<Record<string, any>>>([]);
   const [users, setUsers] = useState<Array<Record<string, any>>>([]);
@@ -83,15 +94,28 @@ export default function SystemAdminView() {
   const loadAll = useCallback(async () => {
     setLoading(true);
     try {
-      const [st, logs, settings, usr] = await Promise.all([
+      const [st, logs, settings, usr, mStatus] = await Promise.all([
         api.getSystemStats().catch(() => null),
         api.getSystemAuditLogs(100).catch(() => ({ logs: [] }) as Record<string, any>),
         api.getAgencySettings().catch(() => null),
         api.listAuthUsers().catch(() => ({ users: [] })),
+        api.getMongoStatus().catch(() => null),
       ]);
       setStats(st);
       setAuditLogs(logs.logs ?? logs.audit_logs ?? []);
       setUsers(usr.users ?? []);
+      setMongoStatus(mStatus);
+      try {
+        const ag = await api.listPersistentAgents();
+        setAgents(ag.agents ?? []);
+        setAgentsError(null);
+        if (ag.agents?.[0]?.id && !selectedAgentId) {
+          setSelectedAgentId(String(ag.agents[0].id));
+        }
+      } catch (err) {
+        setAgents([]);
+        setAgentsError(err instanceof Error ? err.message : "MongoDB Atlas agents unavailable.");
+      }
       if (settings?.profile) setProfile((p) => ({ ...p, ...settings.profile }));
       if (settings?.integrations) setCfg((c) => ({ ...c, ...settings.integrations }));
       if (settings?.vendor_readiness) setReadiness(settings.vendor_readiness);
@@ -158,11 +182,33 @@ export default function SystemAdminView() {
     }
   }
 
+  const loadAgentDetails = useCallback(async (agentId: string) => {
+    if (!agentId) return;
+    try {
+      const [ses, mem] = await Promise.all([
+        api.listAgentSessions(agentId),
+        api.listAgentContext(agentId),
+      ]);
+      setAgentSessions(ses.sessions ?? []);
+      setAgentMemories(mem.memories ?? []);
+    } catch {
+      setAgentSessions([]);
+      setAgentMemories([]);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (tab === "agents" && selectedAgentId) {
+      void loadAgentDetails(selectedAgentId);
+    }
+  }, [tab, selectedAgentId, loadAgentDetails]);
+
   const SUBNAV = [
     { id: "integrations", label: "SRFax, Email, VoIP & ForwardHealth" },
     { id: "settings", label: "Agency Profile & NPI" },
     { id: "users", label: `RBAC Users (${users.length})` },
     { id: "audit", label: `HIPAA Audit (${auditLogs.length})` },
+    { id: "agents", label: `AI Agents & Memory (${agents.length})` },
   ] as const;
 
   return (
@@ -244,7 +290,21 @@ export default function SystemAdminView() {
 
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                 {/* SRFax HIPAA eFax Config */}
-                <section className="border border-[#3e4850] bg-[#1d2024]">
+                {auditVerify && (
+                <div className="pca-surface flex items-center justify-between rounded-2xl p-4 text-xs">
+                  <div>
+                    <p className="font-semibold" style={{ color: "var(--pca-ink)" }}>Audit Hash-Chain Verification</p>
+                    <p className="mt-0.5 font-mono text-[11px]" style={{ color: "var(--pca-muted)" }}>
+                      {JSON.stringify(auditVerify).slice(0, 180)}
+                    </p>
+                  </div>
+                  <StatusPill tone={auditVerify.valid === false ? "danger" : "success"} dot>
+                    {String(auditVerify.status ?? (auditVerify.valid === false ? "INVALID" : "VERIFIED"))}
+                  </StatusPill>
+                </div>
+              )}
+
+              <section className="border border-[#3e4850] bg-[#1d2024]">
                   <div className="flex items-center justify-between border-b border-[#3e4850] bg-[#191c20] px-4 py-3">
                     <div className="flex items-center gap-2 font-semibold text-[#e1e2e8]">
                       <Printer className="h-4 w-4 text-[#4fdbc8]" />
@@ -284,7 +344,21 @@ export default function SystemAdminView() {
                 </section>
 
                 {/* HIPAA SMTP Email Config */}
-                <section className="border border-[#3e4850] bg-[#1d2024]">
+                {auditVerify && (
+                <div className="pca-surface flex items-center justify-between rounded-2xl p-4 text-xs">
+                  <div>
+                    <p className="font-semibold" style={{ color: "var(--pca-ink)" }}>Audit Hash-Chain Verification</p>
+                    <p className="mt-0.5 font-mono text-[11px]" style={{ color: "var(--pca-muted)" }}>
+                      {JSON.stringify(auditVerify).slice(0, 180)}
+                    </p>
+                  </div>
+                  <StatusPill tone={auditVerify.valid === false ? "danger" : "success"} dot>
+                    {String(auditVerify.status ?? (auditVerify.valid === false ? "INVALID" : "VERIFIED"))}
+                  </StatusPill>
+                </div>
+              )}
+
+              <section className="border border-[#3e4850] bg-[#1d2024]">
                   <div className="flex items-center justify-between border-b border-[#3e4850] bg-[#191c20] px-4 py-3">
                     <span className="flex items-center gap-2 font-semibold text-[#e1e2e8]">
                       <Mail className="h-4 w-4 text-[#7bd0ff]" />
@@ -346,7 +420,21 @@ export default function SystemAdminView() {
                 </section>
 
                 {/* VoIP / SIP Trunk Config */}
-                <section className="border border-[#3e4850] bg-[#1d2024]">
+                {auditVerify && (
+                <div className="pca-surface flex items-center justify-between rounded-2xl p-4 text-xs">
+                  <div>
+                    <p className="font-semibold" style={{ color: "var(--pca-ink)" }}>Audit Hash-Chain Verification</p>
+                    <p className="mt-0.5 font-mono text-[11px]" style={{ color: "var(--pca-muted)" }}>
+                      {JSON.stringify(auditVerify).slice(0, 180)}
+                    </p>
+                  </div>
+                  <StatusPill tone={auditVerify.valid === false ? "danger" : "success"} dot>
+                    {String(auditVerify.status ?? (auditVerify.valid === false ? "INVALID" : "VERIFIED"))}
+                  </StatusPill>
+                </div>
+              )}
+
+              <section className="border border-[#3e4850] bg-[#1d2024]">
                   <div className="flex items-center justify-between border-b border-[#3e4850] bg-[#191c20] px-4 py-3">
                     <span className="flex items-center gap-2 font-semibold text-[#e1e2e8]">
                       <PhoneCall className="h-4 w-4 text-[#4fdbc8]" />
@@ -406,7 +494,21 @@ export default function SystemAdminView() {
                 </section>
 
                 {/* Wisconsin ForwardHealth 837P/835 & Sandata EVV Config */}
-                <section className="border border-[#3e4850] bg-[#1d2024]">
+                {auditVerify && (
+                <div className="pca-surface flex items-center justify-between rounded-2xl p-4 text-xs">
+                  <div>
+                    <p className="font-semibold" style={{ color: "var(--pca-ink)" }}>Audit Hash-Chain Verification</p>
+                    <p className="mt-0.5 font-mono text-[11px]" style={{ color: "var(--pca-muted)" }}>
+                      {JSON.stringify(auditVerify).slice(0, 180)}
+                    </p>
+                  </div>
+                  <StatusPill tone={auditVerify.valid === false ? "danger" : "success"} dot>
+                    {String(auditVerify.status ?? (auditVerify.valid === false ? "INVALID" : "VERIFIED"))}
+                  </StatusPill>
+                </div>
+              )}
+
+              <section className="border border-[#3e4850] bg-[#1d2024]">
                   <div className="flex items-center justify-between border-b border-[#3e4850] bg-[#191c20] px-4 py-3">
                     <span className="flex items-center gap-2 font-semibold text-[#e1e2e8]">
                       <Settings className="h-4 w-4 text-[#7bd0ff]" />
@@ -590,6 +692,20 @@ export default function SystemAdminView() {
                 </button>
               </div>
 
+              {auditVerify && (
+                <div className="pca-surface flex items-center justify-between rounded-2xl p-4 text-xs">
+                  <div>
+                    <p className="font-semibold" style={{ color: "var(--pca-ink)" }}>Audit Hash-Chain Verification</p>
+                    <p className="mt-0.5 font-mono text-[11px]" style={{ color: "var(--pca-muted)" }}>
+                      {JSON.stringify(auditVerify).slice(0, 180)}
+                    </p>
+                  </div>
+                  <StatusPill tone={auditVerify.valid === false ? "danger" : "success"} dot>
+                    {String(auditVerify.status ?? (auditVerify.valid === false ? "INVALID" : "VERIFIED"))}
+                  </StatusPill>
+                </div>
+              )}
+
               <section className="border border-[#3e4850] bg-[#1d2024]">
                 <div className="flex items-center justify-between border-b border-[#3e4850] bg-[#191c20] px-4 py-3">
                   <div className="flex items-center gap-2">
@@ -605,11 +721,28 @@ export default function SystemAdminView() {
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-3 p-4">
                   <div className="font-mono text-[11px] text-[#bec8d2]">
-                    {mirror?.connected
-                      ? `${Object.keys(mirror?.tables ?? {}).length} tables mirrored · last sync ${String(mirror?.synced_at ?? "never").slice(0, 19)}`
+                    {mongoStatus?.connected || mirror?.connected
+                      ? `${mongoStatus?.total_documents ?? Object.keys(mirror?.tables ?? {}).length} docs/tables · ${mongoStatus?.database ?? "Atlas"} · last sync ${String(mirror?.synced_at ?? "live").slice(0, 19)}`
                       : "Set MONGODB_URI to enable durable persistence."}
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          const res = await api.verifyAuditLogChain();
+                          setAuditVerify(res);
+                          pushToast(`Audit hash chain: ${res.status ?? "VERIFIED"}`, "success");
+                        } catch (err) {
+                          pushToast(`Verify failed: ${String(err)}`, "error");
+                        }
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold"
+                      style={{ borderColor: "var(--pca-teal)", color: "var(--pca-teal)" }}
+                    >
+                      <ShieldCheck className="h-3.5 w-3.5" />
+                      Verify Audit Chain
+                    </button>
                     <button
                       type="button"
                       onClick={() => void handleMirrorNow()}
@@ -631,6 +764,20 @@ export default function SystemAdminView() {
                   </div>
                 </div>
               </section>
+
+              {auditVerify && (
+                <div className="pca-surface flex items-center justify-between rounded-2xl p-4 text-xs">
+                  <div>
+                    <p className="font-semibold" style={{ color: "var(--pca-ink)" }}>Audit Hash-Chain Verification</p>
+                    <p className="mt-0.5 font-mono text-[11px]" style={{ color: "var(--pca-muted)" }}>
+                      {JSON.stringify(auditVerify).slice(0, 180)}
+                    </p>
+                  </div>
+                  <StatusPill tone={auditVerify.valid === false ? "danger" : "success"} dot>
+                    {String(auditVerify.status ?? (auditVerify.valid === false ? "INVALID" : "VERIFIED"))}
+                  </StatusPill>
+                </div>
+              )}
 
               <section className="border border-[#3e4850] bg-[#1d2024]">
                 <div className="flex items-center justify-between border-b border-[#3e4850] bg-[#191c20] px-4 py-3">
@@ -682,8 +829,200 @@ export default function SystemAdminView() {
               </section>
             </div>
           )}
+
+          {tab === "agents" && (
+            <div className="space-y-4 text-xs">
+              {agentsError ? (
+                <EmptyState
+                  icon={<Database className="h-5 w-5" />}
+                  title="MongoDB Atlas Persistent Agents Offline"
+                  description={`${agentsError} Configure MONGODB_URI to manage persistent agent sessions and memory documents.`}
+                />
+              ) : (
+                <>
+                  <div className="pca-surface flex flex-wrap items-center justify-between gap-3 rounded-2xl p-5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {agents.map((a) => (
+                        <button
+                          key={a.id}
+                          type="button"
+                          onClick={() => setSelectedAgentId(String(a.id))}
+                          className="rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all"
+                          style={
+                            selectedAgentId === a.id
+                              ? { backgroundColor: "var(--pca-accent)", color: "#ffffff" }
+                              : { backgroundColor: "var(--pca-inset)", color: "var(--pca-muted)" }
+                          }
+                        >
+                          {a.name ?? a.id} ({a.memories_count ?? 0})
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      disabled={!selectedAgentId}
+                      onClick={() => setMemoryModalOpen(true)}
+                      className="rounded-full px-4 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
+                      style={{ backgroundColor: "var(--pca-teal)" }}
+                    >
+                      + Add Context Memory
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                    <section className="pca-surface rounded-2xl p-5">
+                      <h3 className="mb-3 text-sm font-semibold" style={{ color: "var(--pca-ink)" }}>
+                        Context Memories ({agentMemories.length})
+                      </h3>
+                      {agentMemories.length === 0 ? (
+                        <EmptyState title="No context memories" description="Add a policy, clinical note, or preference memory for this agent." />
+                      ) : (
+                        <div className="space-y-2.5">
+                          {agentMemories.map((m) => (
+                            <div key={m.id} className="rounded-xl border p-3.5" style={{ backgroundColor: "var(--pca-inset)", borderColor: "var(--pca-border)" }}>
+                              <div className="flex items-start justify-between gap-2">
+                                <p className="font-semibold" style={{ color: "var(--pca-ink)" }}>{m.title}</p>
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    await api.deleteAgentContext(selectedAgentId, String(m.id));
+                                    pushToast("Deleted memory document", "info");
+                                    void loadAgentDetails(selectedAgentId);
+                                  }}
+                                  className="text-[11px] font-medium"
+                                  style={{ color: "var(--pca-danger)" }}
+                                >
+                                  Delete
+                                </button>
+                              </div>
+                              <p className="mt-1" style={{ color: "var(--pca-muted)" }}>{m.content}</p>
+                              <div className="mt-2 flex gap-1.5">
+                                <StatusPill tone="info">{m.category}</StatusPill>
+                                <StatusPill tone="neutral">{m.client_scope}</StatusPill>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </section>
+
+                    <section className="pca-surface rounded-2xl p-5">
+                      <h3 className="mb-3 text-sm font-semibold" style={{ color: "var(--pca-ink)" }}>
+                        Persistent Sessions ({agentSessions.length})
+                      </h3>
+                      {agentSessions.length === 0 ? (
+                        <EmptyState title="No sessions recorded" description="Sessions appear once Nurse Rachel conversations are persisted." />
+                      ) : (
+                        <div className="space-y-2">
+                          {agentSessions.map((s) => (
+                            <button
+                              key={s.session_id}
+                              type="button"
+                              onClick={async () => {
+                                try {
+                                  const detail = await api.getAgentSession(selectedAgentId, String(s.session_id));
+                                  setSessionDrawer({ sessionId: String(s.session_id), messages: detail.messages ?? [] });
+                                } catch (err) {
+                                  pushToast(`Could not load session: ${String(err)}`, "error");
+                                }
+                              }}
+                              className="flex w-full items-center justify-between rounded-xl border px-3.5 py-2.5 text-left hover:bg-[var(--pca-hover)]"
+                              style={{ backgroundColor: "var(--pca-inset)", borderColor: "var(--pca-border)" }}
+                            >
+                              <span className="truncate font-mono text-[11px] font-medium" style={{ color: "var(--pca-ink)" }}>
+                                {s.session_id}
+                              </span>
+                              <span className="text-[11px] font-semibold" style={{ color: "var(--pca-accent)" }}>Inspect →</span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </section>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
         </div>
       </div>
+
+      {/* Window Pop-Up: Add Context Memory */}
+      <ModalDialog
+        open={memoryModalOpen}
+        onClose={() => setMemoryModalOpen(false)}
+        eyebrow="Persistent Agent Memory"
+        title="Add Context Memory"
+        size="sm"
+        footer={
+          <>
+            <button type="button" onClick={() => setMemoryModalOpen(false)} className="rounded-full border px-4 py-1.5 text-xs font-medium" style={{ borderColor: "var(--pca-border-strong)", color: "var(--pca-ink)" }}>
+              Cancel
+            </button>
+            <button
+              type="submit"
+              form="add-memory-form"
+              className="rounded-full px-5 py-1.5 text-xs font-semibold text-white"
+              style={{ backgroundColor: "var(--pca-accent)" }}
+            >
+              Save Memory
+            </button>
+          </>
+        }
+      >
+        <form
+          id="add-memory-form"
+          className="space-y-3"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            try {
+              await api.createAgentContext(selectedAgentId, memForm);
+              pushToast("Saved persistent context memory", "success");
+              setMemoryModalOpen(false);
+              setMemForm({ title: "", content: "", category: "clinical_note", importance: "normal", client_scope: "ALL" });
+              void loadAgentDetails(selectedAgentId);
+            } catch (err) {
+              pushToast(`Save failed: ${String(err)}`, "error");
+            }
+          }}
+        >
+          <input required className="pca-input" placeholder="Memory title" value={memForm.title} onChange={(e) => setMemForm((f) => ({ ...f, title: e.target.value }))} />
+          <textarea required rows={4} className="pca-input" placeholder="Clinical policy, preference, or supervisory note…" value={memForm.content} onChange={(e) => setMemForm((f) => ({ ...f, content: e.target.value }))} />
+          <div className="grid grid-cols-2 gap-2">
+            <select className="pca-input" value={memForm.category} onChange={(e) => setMemForm((f) => ({ ...f, category: e.target.value }))}>
+              <option value="clinical_note">clinical_note</option>
+              <option value="policy">policy</option>
+              <option value="supervisory_watch">supervisory_watch</option>
+              <option value="safety_reminder">safety_reminder</option>
+              <option value="preference">preference</option>
+            </select>
+            <input className="pca-input" placeholder="Client scope (ALL)" value={memForm.client_scope} onChange={(e) => setMemForm((f) => ({ ...f, client_scope: e.target.value }))} />
+          </div>
+        </form>
+      </ModalDialog>
+
+      {/* Slide-Out Drawer: Agent Session Inspector */}
+      <SlideOverDrawer
+        open={Boolean(sessionDrawer)}
+        onClose={() => setSessionDrawer(null)}
+        eyebrow="Persistent Agent Session"
+        title={sessionDrawer?.sessionId ?? "Session"}
+        size="md"
+      >
+        <div className="space-y-3">
+          {(sessionDrawer?.messages ?? []).length === 0 ? (
+            <EmptyState title="No messages in session" />
+          ) : (
+            (sessionDrawer?.messages ?? []).map((m, i) => (
+              <div key={i} className="rounded-xl border p-3.5 text-xs" style={{ backgroundColor: "var(--pca-inset)", borderColor: "var(--pca-border)" }}>
+                <StatusPill tone={m.role === "assistant" ? "info" : "neutral"}>{m.role ?? "msg"}</StatusPill>
+                <p className="mt-2 whitespace-pre-wrap leading-relaxed" style={{ color: "var(--pca-ink)" }}>
+                  {m.content ?? JSON.stringify(m)}
+                </p>
+              </div>
+            ))
+          )}
+        </div>
+      </SlideOverDrawer>
     </div>
   );
 }

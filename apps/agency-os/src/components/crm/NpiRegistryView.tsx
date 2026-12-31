@@ -220,6 +220,25 @@ export default function NpiRegistryView() {
           </button>
           <button
             type="button"
+            onClick={async () => {
+              try {
+                const res = await api.verifyNpi(String(p.npi));
+                pushToast(
+                  `NPI ${res.npi}: ${res.status} (Luhn: ${res.is_luhn_valid ? "PASS" : "FAIL"})`,
+                  res.is_luhn_valid ? "success" : "error",
+                );
+              } catch (err) {
+                pushToast(`Verify failed: ${String(err)}`, "error");
+              }
+            }}
+            className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors hover:bg-[var(--pca-hover)]"
+            style={{ borderColor: "var(--pca-border-strong)", color: "var(--pca-accent)" }}
+          >
+            <BadgeCheck className="h-3.5 w-3.5" />
+            Verify Luhn
+          </button>
+          <button
+            type="button"
             onClick={() => void addDoctorToCrm(p, true)}
             className="inline-flex items-center gap-1.5 rounded-none border border-[#3e4850] bg-[#272a2f] px-3 py-1.5 font-medium text-[#4fdbc8] hover:border-[#4fdbc8]"
           >

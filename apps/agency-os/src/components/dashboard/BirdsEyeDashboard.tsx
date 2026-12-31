@@ -24,6 +24,7 @@ import NurseTasksCard from "@/components/dashboard/NurseTasksCard";
 import { buildModuleWidgets } from "@/components/dashboard/ModuleWidgets";
 import PdfThumbnail from "@/components/shared/PdfThumbnail";
 import GenerativeCanvas from "@/components/generative/GenerativeCanvas";
+import { SlideOverDrawer } from "@/components/ui/ClinicalStates";
 import { api } from "@/lib/api";
 import type { OpenUIActionHandlers } from "@/lib/openui-actions";
 import { useAgencyStore } from "@/store/agencyStore";
@@ -63,6 +64,8 @@ export default function BirdsEyeDashboard({
   const [clinicalTab, setClinicalTab] = useState<"60day" | "rn">("60day");
   const [intakeTab, setIntakeTab] = useState<"referrals" | "clients">("referrals");
   const [recordsTab, setRecordsTab] = useState<"autofill" | "records">("autofill");
+  const [quickDrawerOpen, setQuickDrawerOpen] = useState(false);
+  const [quickDrawerTab, setQuickDrawerTab] = useState<"email" | "fax" | "autofill" | "records">("email");
 
   // Email quick-send state
   const [emailTo, setEmailTo] = useState("");
@@ -332,9 +335,27 @@ export default function BirdsEyeDashboard({
           </form>
           <button
             type="button"
+            onClick={() => setQuickDrawerOpen(true)}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors hover:bg-[var(--pca-hover)]"
+            style={{
+              backgroundColor: "var(--pca-surface)",
+              borderColor: "var(--pca-border-strong)",
+              color: "var(--pca-accent)",
+            }}
+          >
+            <Send className="h-3.5 w-3.5" />
+            Quick Dispatch
+          </button>
+          <button
+            type="button"
             onClick={() => void loadDashboard()}
             title="Refresh live telemetry"
-            className="border border-[#3e4850] bg-[#1d2024] p-2.5 text-[#bec8d2] transition hover:border-[#88929b] hover:text-[#e1e2e8]"
+            className="rounded-full border p-2.5 transition hover:bg-[var(--pca-hover)]"
+            style={{
+              backgroundColor: "var(--pca-surface)",
+              borderColor: "var(--pca-border-strong)",
+              color: "var(--pca-muted)",
+            }}
           >
             <RefreshCw className={`h-4 w-4 ${dashboardLoading ? "animate-spin text-[#7bd0ff]" : ""}`} />
           </button>
@@ -1373,6 +1394,110 @@ export default function BirdsEyeDashboard({
           }),
         ]}
       />
+
+      {/* Quick Clinical Dispatch Slide-Out Drawer */}
+      <SlideOverDrawer
+        open={quickDrawerOpen}
+        onClose={() => setQuickDrawerOpen(false)}
+        eyebrow="Agency Quick Actions"
+        title="Quick Clinical Dispatch"
+        subtitle="Send encrypted mail, HIPAA fax, autofill state PDFs, or request medical records."
+        size="md"
+      >
+        <div className="mb-4 flex flex-wrap gap-1.5">
+          {([
+            ["email", "Email"],
+            ["fax", "HIPAA Fax"],
+            ["autofill", "Autofill PDF"],
+            ["records", "Medical Records"],
+          ] as const).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setQuickDrawerTab(id)}
+              className="rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all"
+              style={
+                quickDrawerTab === id
+                  ? { backgroundColor: "var(--pca-accent)", color: "#ffffff" }
+                  : { backgroundColor: "var(--pca-inset)", color: "var(--pca-muted)" }
+              }
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {quickDrawerTab === "email" && (
+          <form onSubmit={(e) => void handleSendEmail(e)} className="space-y-3">
+            <input required type="email" value={emailTo} onChange={(e) => setEmailTo(e.target.value)} placeholder="Recipient email" className="pca-input" />
+            <input required value={emailSubject} onChange={(e) => setEmailSubject(e.target.value)} placeholder="Subject" className="pca-input" />
+            <textarea rows={4} value={emailBody} onChange={(e) => setEmailBody(e.target.value)} placeholder="Encrypted message body…" className="pca-input" />
+            <button type="submit" disabled={sendingComm} className="w-full rounded-full py-2.5 text-xs font-semibold text-white disabled:opacity-50" style={{ backgroundColor: "var(--pca-accent)" }}>
+              {sendingComm ? "Sending…" : "Send HIPAA Email"}
+            </button>
+          </form>
+        )}
+
+        {quickDrawerTab === "fax" && (
+          <form onSubmit={(e) => void handleSendFax(e)} className="space-y-3">
+            <input required value={faxRecipient} onChange={(e) => setFaxRecipient(e.target.value)} placeholder="Recipient / Clinic Name" className="pca-input" />
+            <input required value={faxNumber} onChange={(e) => setFaxNumber(e.target.value)} placeholder="Fax Number" className="pca-input" />
+            <input value={faxSubject} onChange={(e) => setFaxSubject(e.target.value)} placeholder="Cover Sheet Subject" className="pca-input" />
+            <textarea rows={4} value={faxBody} onChange={(e) => setFaxBody(e.target.value)} placeholder="Cover page notes…" className="pca-input" />
+            <button type="submit" disabled={sendingComm} className="w-full rounded-full py-2.5 text-xs font-semibold text-white disabled:opacity-50" style={{ backgroundColor: "var(--pca-teal)" }}>
+              {sendingComm ? "Queueing…" : "Queue SRFax Transmission"}
+            </button>
+          </form>
+        )}
+
+        {quickDrawerTab === "autofill" && (
+          <div className="space-y-3">
+            <div>
+              <label className="mb-1 block text-[11px] font-semibold" style={{ color: "var(--pca-muted)" }}>Form Template</label>
+              <select value={selectedForm} onChange={(e) => setSelectedForm(e.target.value)} className="pca-input">
+                {(dashboard?.fillable_forms ?? []).map((f) => (
+                  <option key={f.form_number} value={f.form_number}>
+                    {f.form_number} — {f.title}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-semibold" style={{ color: "var(--pca-muted)" }}>Client</label>
+              <select value={selectedClientId} onChange={(e) => setSelectedClientId(e.target.value)} className="pca-input">
+                {(dashboard?.new_clients ?? []).map((c) => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
+              </select>
+            </div>
+            <button
+              type="button"
+              disabled={autofilling}
+              onClick={() => void handleAutofillPdf()}
+              className="w-full rounded-full py-2.5 text-xs font-semibold text-white disabled:opacity-50"
+              style={{ backgroundColor: "var(--pca-accent)" }}
+            >
+              {autofilling ? "Populating PDF…" : "Autofill & Open Signer"}
+            </button>
+          </div>
+        )}
+
+        {quickDrawerTab === "records" && (
+          <form onSubmit={(e) => void handleRequestMedicalRecords(e)} className="space-y-3">
+            <select value={selectedClientId} onChange={(e) => setSelectedClientId(e.target.value)} className="pca-input">
+              {(dashboard?.new_clients ?? []).map((c) => (
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+            </select>
+            <input required value={medRecProvider} onChange={(e) => setMedRecProvider(e.target.value)} placeholder="Hospital / HIM Department" className="pca-input" />
+            <input required value={medRecFax} onChange={(e) => setMedRecFax(e.target.value)} placeholder="HIM Fax Number" className="pca-input" />
+            <input value={medRecType} onChange={(e) => setMedRecType(e.target.value)} placeholder="Requested Records" className="pca-input" />
+            <button type="submit" disabled={requestingRec} className="w-full rounded-full py-2.5 text-xs font-semibold text-white disabled:opacity-50" style={{ backgroundColor: "var(--pca-teal)" }}>
+              {requestingRec ? "Submitting…" : "Send F-82009 ROI Request"}
+            </button>
+          </form>
+        )}
+      </SlideOverDrawer>
     </div>
   );
 }

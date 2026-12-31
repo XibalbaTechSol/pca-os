@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import PdfViewer from "@/components/shared/PdfViewer";
 import PdfThumbnail from "@/components/shared/PdfThumbnail";
 import { EraAgingSection } from "@/components/operations/EraIncidentsView";
+import { EmptyState, SlideOverDrawer, StatusPill } from "@/components/ui/ClinicalStates";
 import { api } from "@/lib/api";
 import type { OpenUIActionHandlers } from "@/lib/openui-actions";
 import { useAgencyStore } from "@/store/agencyStore";
@@ -68,14 +69,26 @@ export default function BillingWorkspace({ actionHandlers: _ }: { actionHandlers
   const [ediTab, setEdiTab] = useState<"timeline" | "segments" | "request" | "response">("timeline");
   const [txLog, setTxLog] = useState<Array<{ at: string; event: string; detail: string }>>([]);
   const [tx, setTx] = useState<any | null>(null);
+  const [billingKpis, setBillingKpis] = useState<Record<string, any> | null>(null);
+  const [billableShifts, setBillableShifts] = useState<Array<Record<string, any>>>([]);
+  const [shiftsDrawerOpen, setShiftsDrawerOpen] = useState(false);
   const openCode = (code: string) =>
     setCodePopup(codes.find((c) => c.code === code) ?? { code, description: "Procedure code on this claim", unit: "", wi_medicaid: "Open Coding lookup below for WI Medicaid notes; confirm current ForwardHealth/MCO fee schedule before billing." });
 
   const refresh = async () => {
     setLoading(true);
     try {
-      const [list, statusRes, eraRes, codeRes] = await Promise.allSettled([api.listClaims(), api.clearinghouseStatus(), api.billingEra(), api.codingLookup()]);
+      const [list, statusRes, eraRes, codeRes, kpiRes, shiftsRes] = await Promise.allSettled([
+        api.listClaims(),
+        api.clearinghouseStatus(),
+        api.billingEra(),
+        api.codingLookup(),
+        api.getBillingKpis(),
+        api.listBillableShifts(),
+      ]);
       const errors: string[] = [];
+      if (kpiRes.status === "fulfilled") setBillingKpis(kpiRes.value);
+      if (shiftsRes.status === "fulfilled") setBillableShifts(shiftsRes.value.shifts ?? []);
       if (eraRes.status === "fulfilled") setEra(eraRes.value.remittances ?? []);
       else errors.push(`ERA remittances: ${eraRes.reason instanceof Error ? eraRes.reason.message : String(eraRes.reason)}`);
       if (codeRes.status === "fulfilled") setCodes(codeRes.value.codes ?? []);
@@ -151,10 +164,21 @@ export default function BillingWorkspace({ actionHandlers: _ }: { actionHandlers
           <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#7bd0ff]">Title XIX Medicaid Revenue Cycle · X12 837P</div>
           <h1 className="mt-0.5 text-lg font-semibold tracking-tight text-[#e1e2e8]">837P Billing &amp; Claims · 835 ERA &amp; A/R Aging</h1>
         </div>
-        <span className={`rounded-full border px-2.5 py-1 font-mono text-[11px] ${ch?.configured ? "border-[#4fdbc8]/40 bg-[#4fdbc8]/10 text-[#4fdbc8]" : "border-amber-300/40 bg-amber-300/10 text-amber-200"}`}
-          title={ch?.detail}>
-          CLEARINGHOUSE: CLAIM.MD · {ch ? (ch.configured ? "CONFIGURED" : "NOT CONFIGURED — SUBMIT DISABLED") : "CHECKING…"}
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShiftsDrawerOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-white transition-opacity hover:opacity-90"
+            style={{ backgroundColor: "var(--pca-accent)" }}
+          >
+            <FileCheck2 className="h-3.5 w-3.5" />
+            Ready-to-Bill Shifts ({billableShifts.length})
+          </button>
+          <span className={`rounded-full border px-2.5 py-1 font-mono text-[11px] ${ch?.configured ? "border-[#4fdbc8]/40 bg-[#4fdbc8]/10 text-[#4fdbc8]" : "border-amber-300/40 bg-amber-300/10 text-amber-200"}`}
+            title={ch?.detail}>
+            CLEARINGHOUSE: CLAIM.MD · {ch ? (ch.configured ? "CONFIGURED" : "NOT CONFIGURED — SUBMIT DISABLED") : "CHECKING…"}
+          </span>
+        </div>
       </div>
       {refreshErrors.length > 0 && (
         <div className="flex items-start justify-between gap-3 rounded-xl border border-rose-400/30 bg-rose-950/20 px-3.5 py-2.5 text-xs text-rose-200">
@@ -187,7 +211,7 @@ export default function BillingWorkspace({ actionHandlers: _ }: { actionHandlers
       <section className="grid grid-cols-2 gap-3 xl:grid-cols-5">
         {[["Billed (filtered)", money(billed)], ["Paid", money(paid)],
           ["Outstanding / adjustment", money(billed - paid)],
-          ["Clean scrubbed", `${clean} / ${filtered.length}`], ["Holds", String(held)]].map(([k, v]) => (
+          ["Clean scrubbed", billingKpis?.clean_claim_first_pass_pct != null ? `${billingKpis.clean_claim_first_pass_pct}%` : `${clean} / ${filtered.length}`], ["Holds", String(held)]].map(([k, v]) => (
           <div key={k} className="rounded-xl border border-[#3e4850] bg-[#1d2024] p-4">
             <div className="font-mono text-[11px] uppercase tracking-wider text-[#88929b]">{k}</div>
             <div className="mt-1 font-mono text-xl font-semibold tabular-nums text-[#e1e2e8]">{v}</div>
@@ -525,6 +549,70 @@ export default function BillingWorkspace({ actionHandlers: _ }: { actionHandlers
           </div>
         </div>
       )}
+      {/* Slide-Out Drawer: Ready-to-Bill Verified EVV Shifts */}
+      <SlideOverDrawer
+        open={shiftsDrawerOpen}
+        onClose={() => setShiftsDrawerOpen(false)}
+        eyebrow="EVV → 837P Revenue Feed"
+        title="Ready-to-Bill Completed EVV Shifts"
+        subtitle="Completed visits not yet attached to an 837P claim."
+        size="lg"
+        badge={<StatusPill tone="info" dot>{billableShifts.length} shifts</StatusPill>}
+      >
+        {billableShifts.length === 0 ? (
+          <EmptyState
+            icon={<FileCheck2 className="h-5 w-5" />}
+            title="No unbilled completed EVV shifts"
+            description="Completed EVV visits with no claim attached will appear here for 1-click claim generation."
+          />
+        ) : (
+          <div className="space-y-2.5">
+            {billableShifts.map((s) => (
+              <div
+                key={s.id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 text-xs"
+                style={{ backgroundColor: "var(--pca-inset)", borderColor: "var(--pca-border)" }}
+              >
+                <div className="min-w-0">
+                  <p className="font-semibold" style={{ color: "var(--pca-ink)" }}>
+                    {s.client_name ?? s.client_id}
+                  </p>
+                  <p className="mt-0.5 font-mono text-[11px]" style={{ color: "var(--pca-muted)" }}>
+                    {String(s.start_time ?? "").slice(0, 16)} · {s.caregiver_name ?? "PCW"} · {s.service_code ?? "T1019"} ({s.units ?? 0}u)
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={!!busy}
+                  onClick={async () => {
+                    setBusy(`gen-${s.id}`);
+                    try {
+                      await api.createClaim({
+                        client_id: s.client_id,
+                        payer_id: s.payer_id ?? "FWD-T19",
+                        evv_shift_ids: [String(s.id)],
+                        service_code: s.service_code ?? "T1019",
+                        units: Math.max(1, Number(s.units ?? 16)),
+                        service_date: String(s.start_time ?? new Date().toISOString()).slice(0, 10),
+                      });
+                      pushToast(`Generated 837P draft claim from shift ${s.id}`, "success");
+                      await refresh();
+                    } catch (e) {
+                      pushToast(`Claim generation failed: ${e instanceof Error ? e.message : String(e)}`, "error");
+                    } finally {
+                      setBusy("");
+                    }
+                  }}
+                  className="rounded-full px-3.5 py-1.5 text-[11px] font-semibold text-white disabled:opacity-50"
+                  style={{ backgroundColor: "var(--pca-accent)" }}
+                >
+                  Generate Claim
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </SlideOverDrawer>
     </div>
   );
 }
