@@ -1,157 +1,282 @@
 import {
+  Activity,
   ArrowRight,
+  CalendarClock,
+  Check,
   CheckCircle2,
+  ClipboardList,
   DollarSign,
   FileSignature,
   HeartPulse,
   Lock,
+  MapPin,
+  Minus,
   Phone,
   ShieldCheck,
+  Sparkles,
+  Users,
   Workflow,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { ModalDialog, StatusPill, ThemeToggle } from "@/components/ui/ClinicalStates";
 import { api } from "@/lib/api";
+import { useAgencyStore, type AgencyTheme } from "@/store/agencyStore";
 
-interface LandingPageProps {
+export interface LandingPageProps {
   onSignIn: () => void;
   onSignUp: () => void;
+  theme?: AgencyTheme;
+  onSetTheme?: (theme: AgencyTheme) => void;
 }
 
 type PlatformStatus = "checking" | "online" | "unreachable";
+type ShowcaseTab = "command" | "ehr" | "evv" | "billing";
+type ModuleCategory = "Care & Clinical" | "Workforce & Field" | "Revenue & EVV" | "Forms & Comms" | "Governance & AI";
 
-const STATS = [
-  { value: "32", label: "Integrated Agency Modules" },
-  { value: "126", label: "Official ForwardHealth & CMS PDFs" },
-  { value: "6,914", label: "Fillable AcroForm Fields" },
-  { value: "12", label: "SE WI Hospital HIPAA ROIs" },
-  { value: "Ed25519", label: "Signed AI Action Receipts" },
+interface ModuleItem {
+  name: string;
+  tag: string;
+  summary: string;
+  capabilities: string[];
+}
+
+const SHOWCASE_TABS: Array<{ id: ShowcaseTab; label: string; subtitle: string }> = [
+  { id: "command", label: "Operations Command", subtitle: "Real-time census, 60-day clocks & alerts" },
+  { id: "ehr", label: "EHR & Assessments", subtitle: "Longitudinal charts, goals & e-MAR" },
+  { id: "evv", label: "EVV & Dispatch", subtitle: "Geofence verification & shift board" },
+  { id: "billing", label: "Billing & Prior Auth", subtitle: "X12 270/271, 837P scrub & 835 ERA" },
 ];
 
-const PILLARS = [
+const BENTO_PILLARS = [
   {
     icon: Workflow,
-    tag: "INTAKE & ASSESSMENT",
-    title: "Referral, Intake & RN Initial Assessment (IA)",
+    tag: "Intake & Assessments",
+    title: "Referrals to RN Initial Assessments in one flow.",
     description:
-      "Capture hospital discharge or family referrals and automatically generate linked 360° Directory Contacts (Referral Source, Ordering MD, Family/DPOA, Hospital HIM). Complete intake clearance, 60-day recert tracking, and Wis. Admin. Code § DHS 107.112 PCST (F-11133) T1019 weekly unit calculations in one guided workflow.",
-    bullets: [
-      "Auto-creates & links 4 Directory Contacts per referral",
-      "Built-in PCST F-11133 scoring & 15-min T1019 unit calculator",
-      "Automated 60-day RN supervisory & recertification reminders",
-    ],
+      "Convert hospital discharges or family referrals into linked 360° care contacts, run clinical assessments with standardized goal banks, and calculate T1019 weekly units from PCST (F-11133).",
+    chips: ["360° Auto-Contacts", "Goal Bank STOs", "60-Day Clocks"],
   },
   {
     icon: FileSignature,
-    tag: "OFFICIAL FORMS & E-SIGN",
-    title: "126 ForwardHealth PDFs, CMS-485 & Fillable Packets",
+    tag: "Forms & e-Signature",
+    title: "Stop re-keying state PDFs by hand.",
     description:
-      "Stop manually typing the same demographics into state PDFs. One click autofills PA/RF (F-11018), PCST (F-11133), PA/PCA Addendum (F-11136), CMS-485 with dual RN Box 18 & Physician Box 19 ESIGN, the 33-page PFMS IRIS PHW packet (364 fields), and Heritage-branded fillable Client Intake (56 fields) & PCW Onboarding (48 fields) PDFs.",
-    bullets: [
-      "SHA-256 tamper-evident sealing with Page 2 ESIGN Certificate",
-      "12 Southeastern Wisconsin Hospital HIPAA ROI templates (F-82009)",
-      "Download blank fillable AcroForms or EHR-populated sealed PDFs",
-    ],
+      "Autofill official ForwardHealth and CMS-485 packets directly from the chart, collect remote signatures via tokenized links, and seal documents with SHA-256 tamper-evident records.",
+    chips: ["126 State Forms", "CMS-485 Dual Sign", "SHA-256 Sealed"],
   },
   {
     icon: HeartPulse,
-    tag: "CLINICAL & WORKFORCE",
-    title: "Client EHR, PCW Workforce CRM & Master Scheduling",
+    tag: "Clinical EHR",
+    title: "Charts built for personal care, not hospitals.",
     description:
-      "Manage active personal care charts—vitals, clinical notes, eMAR, diagnoses, and care plans—side by side with your Personal Care Worker roster. Track 40-hour training, TB/CPR clearances, I-9/W-4/WT-4, DHS 12 Background Information Disclosures (BID), and OIG/SAM exclusion sweeps.",
-    bullets: [
-      "Full Client EHR with medication & fall-precaution tracking",
-      "Automated OIG LEIE & SAM.gov caregiver exclusion sweeps",
-      "Master PCW Shift Scheduler with one-click payroll export",
-    ],
+      "Track ADLs, vitals, diagnoses, medications, care plans, and RN supervisory notes alongside automated cloned-note similarity checks and 60-day reassessment reminders.",
+    chips: ["Vitals & e-MAR", "Similarity QA", "Client Timeline"],
+  },
+  {
+    icon: Users,
+    tag: "Workforce & Payroll",
+    title: "Onboard, clear, schedule, and pay caregivers.",
+    description:
+      "Manage PCW onboarding checklists, DHS 12 BID orders, OIG/SAM exclusion sweeps, shift scheduling with drive-time buffers, and split-rate payroll exports with mileage.",
+    chips: ["BID F-00180 Gate", "Drive-Time Buffer", "Split-Rate Payroll"],
   },
   {
     icon: DollarSign,
-    tag: "REVENUE CYCLE & EVV",
-    title: "Sandata EVV, 837P Claims, 835 ERA & 270/271 Eligibility",
+    tag: "EVV & Revenue Cycle",
+    title: "Close the loop from home visit to clean claim.",
     description:
-      "Close the loop from home visit to reimbursement. Verify real-time ForwardHealth eligibility via Claim.MD X12 270/271, reconcile 21st Century Cures Act Sandata EVV visits, scrub 837P Medicaid claims before submission, and track 835 ERA remittance and A/R aging.",
-    bullets: [
-      "Sandata EVV visit maintenance & exception resolution console",
-      "Automated 837P claims scrubber & 835 ERA remittance posting",
-      "Care Maximizer & AI Prior Auth Copilot for unit optimization",
-    ],
+      "Verify eligibility with X12 270/271, resolve Sandata EVV geofence exceptions with CMS reason codes, scrub 837P claims from verified shifts, and post 835 ERA remittances.",
+    chips: ["Alt-EVV Queue", "837P Scrubber", "835 ERA & A/R"],
   },
   {
-    icon: Phone,
-    tag: "HIPAA COMMUNICATIONS",
-    title: "Unified eFax, HIPAA Mail, VoIP Softphone & Team Chat",
+    icon: Sparkles,
+    tag: "Comms & Governed AI",
+    title: "HIPAA-bounded messaging and Nurse Rachel AI.",
     description:
-      "Keep all PHI inside one audited boundary. Send physician orders via SRFax HIPAA eFax with custom cover pages, coordinate over encrypted Agency Mail and VoIP/SMS with RN Telehealth rooms, message staff in Interoffice Chat, and store signed records in the SHA-256 Document Vault.",
-    bullets: [
-      "Direct SRFax HIPAA eFax with PDF annotation & status polling",
-      "Live CMS NPPES v2.1 NPI Registry lookup & 1-click physician import",
-      "SHA-256 audited Client EHR & PCW HR folder vault",
-    ],
-  },
-  {
-    icon: ShieldCheck,
-    tag: "GOVERNED AI & PROVENANCE",
-    title: "Nurse Rachel AI, Generative UI Studio & Integrity Protocol",
-    description:
-      "Query the agency data model and ForwardHealth form catalog through the dedicated Generative UI Studio. Every Nurse Rachel AI action operates under an isolated Ed25519 DID, signing RFC 8785 BCC decision records inspected live in the simplified 2D Super-Cortex Provenance Telemetry view.",
-    bullets: [
-      "All-data Generative UI Studio with live interactive tables & KPIs",
-      "Cryptographic Integrity Protocol guardrails (allow/deny policy packs)",
-      "Real-time 2D Cortex Telemetry provenance graph & hash-chained audit trail",
-    ],
+      "Unify SRFax eFax, encrypted agency mail, VoIP/SMS, and team chat inside one audited workspace. Nurse Rachel operates with policy gating and Ed25519 signed action logs.",
+    chips: ["SRFax + Cover Sheet", "Live NPI Lookup", "Hash-Chained Audit"],
   },
 ];
 
-const MODULE_GROUPS = [
+const COMPARISON_ROWS = [
   {
-    title: "Command & Governed AI",
-    items: [
-      "Agency Operations Dashboard",
-      "Generative UI Studio (37 Tables)",
-      "Integrity Protocol Pilot Console",
-      "Cortex Telemetry (2D Provenance)",
-      "Nurse Rachel AI Copilot",
-      "Saved Artifacts & OpenUI Studio",
-    ],
+    capability: "Referral → Care Plan → Form Autofill",
+    legacy: "Re-keyed across spreadsheets and standalone PDFs",
+    pca: "Single relational record autofills packets & contacts",
   },
   {
-    title: "Intake, Clinical & Care Plans",
-    items: [
-      "Referral, Intake & Initial Assessment",
-      "Intake, 60-Day Recerts & PCST",
-      "AI Prior Auth Copilot",
-      "Client EHR (Vitals, Notes, eMAR)",
-      "Care Plans Matrix & 60-Day Tracking",
-      "Nurse Visits Clinical Calendar",
-    ],
+    capability: "60-Day RN Supervisory Tracking",
+    legacy: "Manual calendar alerts discovered after deadline",
+    pca: "Live Day-60 countdown, escalation drawer & rescue workflow",
   },
   {
-    title: "Workforce, EVV & Revenue Cycle",
-    items: [
-      "PCW Workforce & Provider CRM",
-      "Contacts Directory (360° Links)",
-      "Live CMS NPPES NPI Registry",
-      "Master Shift Scheduler & Payroll",
-      "Sandata EVV Aggregator Console",
-      "837P Billing, 835 ERA & Care Maximizer",
-    ],
+    capability: "EVV Exceptions & Claim Matching",
+    legacy: "Disconnected aggregator exports & manual billing edits",
+    pca: "Verified EVV shifts feed directly into 837P claim scrub queue",
   },
   {
-    title: "Forms, Comms & DQA Compliance",
-    items: [
-      "ForwardHealth Forms & PA Hub (126 PDFs)",
-      "e-Signature & Sealed PDF Center",
-      "SRFax HIPAA eFax & Agency Mail",
-      "Agency VoIP Phone, SMS & Team Chat",
-      "Client & PCW SHA-256 File Vault",
-      "DQA Audit, OIG/SAM Exclusions & RBAC",
-    ],
+    capability: "Caregiver Background & Exclusion Gates",
+    legacy: "Scattered binders and annual spreadsheet sweeps",
+    pca: "Integrated BID F-00180, OIG/SAM sweep & RN licensure dossier",
+  },
+  {
+    capability: "AI Assistant Governance",
+    legacy: "Unbounded chat tools with no clinical audit trail",
+    pca: "Policy-gated harness, RBAC scoping & tamper-evident logs",
   },
 ];
 
-export default function LandingPage({ onSignIn, onSignUp }: LandingPageProps) {
+const MODULE_EXPLORER: Record<ModuleCategory, ModuleItem[]> = {
+  "Care & Clinical": [
+    {
+      name: "Referral & Intake",
+      tag: "Pipeline",
+      summary: "Structured Kanban & list intake from discharge packet to active chart.",
+      capabilities: ["Auto-creates linked care contacts", "271 eligibility & F2F checklist", "Slide-over referral inspector"],
+    },
+    {
+      name: "Client Roster & EHR",
+      tag: "Clinical",
+      summary: "Longitudinal charts with vitals, medications, notes, and milestone timelines.",
+      capabilities: ["MRN generation & allergies", "Pinned RN clinical notes", "Medication & fall-risk tracking"],
+    },
+    {
+      name: "Assessments & Goal Banks",
+      tag: "New",
+      summary: "60-day clinical reassessments with standardized Short Term Objectives.",
+      capabilities: ["Goal Bank protocol library", "Mastery progress tracking", "Modal assessment builder"],
+    },
+    {
+      name: "PCST (F-11133) & Care Plans",
+      tag: "Statutory",
+      summary: "ADL scoring crosswalk to T1019 weekly units and care plan matrices.",
+      capabilities: ["15-minute unit calculations", "Local companion automation plan", "Care-note similarity QA"],
+    },
+  ],
+  "Workforce & Field": [
+    {
+      name: "PCW Workforce CRM",
+      tag: "HR",
+      summary: "Track onboarding milestones, credentials, training hours, and active rosters.",
+      capabilities: ["Kanban onboarding stages", "TB/CPR/40h training status", "Direct chart & dossier links"],
+    },
+    {
+      name: "Scheduling & Split-Rate Payroll",
+      tag: "Ops",
+      summary: "Master shift board, calendar sessions, drive-time estimator, and timesheet approval.",
+      capabilities: ["CMS cancellation reason codes", "IRS mileage & drive-time calc", "One-click payroll CSV export"],
+    },
+    {
+      name: "Sandata EVV Console",
+      tag: "EVV",
+      summary: "Live shift oversight, geofence exception resolution, and visit maintenance logs.",
+      capabilities: ["Geofence map & status feed", "Exception reason-code audit", "Aggregator sync controls"],
+    },
+    {
+      name: "Client, PCW & RN Portals",
+      tag: "Mobile",
+      summary: "Interactive companion previews for families, frontline caregivers, and field RNs.",
+      capabilities: ["Remote consent signing", "Offline punch queue sync", "60-day supervisory form"],
+    },
+  ],
+  "Revenue & EVV": [
+    {
+      name: "ForwardHealth Eligibility (270/271)",
+      tag: "EDI",
+      summary: "Real-time coverage verification and saved eligibility PDF records.",
+      capabilities: ["X12 270/271 check history", "Active coverage status pills", "Linked referral readiness"],
+    },
+    {
+      name: "Prior Authorization & PA Copilot",
+      tag: "PA",
+      summary: "Guided step-by-step PA compile queue, expiry tracking, and justification drafting.",
+      capabilities: ["Expiry countdown badges", "Inline PA record editor", "AI-assisted draft workflow"],
+    },
+    {
+      name: "837P Billing & 835 ERA",
+      tag: "RCM",
+      summary: "Scrubbed Medicaid claims, billable EVV shift queue, and remittance aging.",
+      capabilities: ["Ready-to-bill EVV shifts drawer", "Real scrub pass/fail KPIs", "CMS-1500 & 837 export"],
+    },
+    {
+      name: "Care Maximizer",
+      tag: "Analytics",
+      summary: "Evaluate authorized hours against assessed ADL needs and eligibility rules.",
+      capabilities: ["271 coverage crosswalk", "Unit utilization visibility", "Direct link to PA compile"],
+    },
+  ],
+  "Forms & Comms": [
+    {
+      name: "Forms Studio & State Catalog",
+      tag: "126 PDFs",
+      summary: "Browse, autofill, annotate, and download official ForwardHealth & CMS packets.",
+      capabilities: ["Fillable AcroForm engine", "12 SE WI Hospital ROI templates", "Dual RN / MD signing"],
+    },
+    {
+      name: "e-Signature & SHA-256 Vault",
+      tag: "Audit",
+      summary: "Envelope management, tokenized signing links, and integrity-verified file storage.",
+      capabilities: ["Live vault hash verification", "Auto-filed client/PCW folders", "Signer role tracking"],
+    },
+    {
+      name: "SRFax eFax & HIPAA Email",
+      tag: "Comms",
+      summary: "Outbound clinical faxing with cover pages, annotations, and delivery status polling.",
+      capabilities: ["PDF fax annotator modal", "Live SRFax status checks", "Encrypted email templates"],
+    },
+    {
+      name: "VoIP Phone, SMS & Team Chat",
+      tag: "Care Circle",
+      summary: "Unified clinical phone log, voicemail playback, telehealth rooms, and staff chat.",
+      capabilities: ["Channel-based team chat", "Pinned operational alerts", "Voicemail audio streaming"],
+    },
+  ],
+  "Governance & AI": [
+    {
+      name: "Nurse Rachel AI & Generative UI",
+      tag: "AI",
+      summary: "Context-aware clinical assistant rendering interactive tables, KPIs, and forms.",
+      capabilities: ["Floating context widget", "OpenUI Lang studio", "Saved dashboard artifacts"],
+    },
+    {
+      name: "Compliance, BID Gate & Exclusions",
+      tag: "Safety",
+      summary: "Unified OIG LEIE / SAM.gov sweeps, WI DOJ BID orders, RN licensure, and ROI links.",
+      capabilities: ["BID F-00180 ordering modal", "Per-staff licensure dossier", "Incomplete-check honesty"],
+    },
+    {
+      name: "Audit, DQA Binder & Supervision QA",
+      tag: "QA",
+      summary: "Mock DHS 105.17 sweeps, 5% RN supervision ratios, and 4-part surveyor binders.",
+      capabilities: ["Binder manifest slide-out", "QA flag remediation queue", "Hash-chain verification"],
+    },
+    {
+      name: "System Admin, Agents & Logs",
+      tag: "Platform",
+      summary: "Agency profile, vendor readiness, MongoDB Atlas status, and persistent AI memory.",
+      capabilities: ["Agent session inspector", "Context memory CRUD modal", "Immutable audit trail"],
+    },
+  ],
+};
+
+const CATEGORIES = Object.keys(MODULE_EXPLORER) as ModuleCategory[];
+
+export default function LandingPage({
+  onSignIn,
+  onSignUp,
+  theme: propTheme,
+  onSetTheme: propOnSetTheme,
+}: LandingPageProps) {
+  const storeTheme = useAgencyStore((s) => s.theme);
+  const storeSetTheme = useAgencyStore((s) => s.setTheme);
+  const activeTheme = propTheme ?? storeTheme;
+  const setTheme = propOnSetTheme ?? storeSetTheme;
+
   const [platformStatus, setPlatformStatus] = useState<PlatformStatus>("checking");
   const [modulesActive, setModulesActive] = useState<number | null>(null);
+  const [showcaseTab, setShowcaseTab] = useState<ShowcaseTab>("command");
+  const [moduleCategory, setModuleCategory] = useState<ModuleCategory>("Care & Clinical");
+  const [previewModule, setPreviewModule] = useState<ModuleItem | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -170,397 +295,705 @@ export default function LandingPage({ onSignIn, onSignUp }: LandingPageProps) {
     };
   }, []);
 
-  const statusLabel =
+  const statusText =
     platformStatus === "online"
-      ? `Backend online${modulesActive != null ? ` · ${modulesActive} modules active` : ""}`
+      ? `API Online${modulesActive != null ? ` · ${modulesActive} modules` : ""}`
       : platformStatus === "unreachable"
-        ? "Backend status unavailable"
-        : "Checking backend status…";
+        ? "Status unavailable"
+        : "Checking status…";
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-[#0b0e12] text-[#e1e2e8]">
-      {/* Top Navigation */}
-      <header className="sticky top-0 z-40 border-b border-[#C9A84C]/25 bg-[#06101F]/95 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#0A1F3A] p-1.5 ring-1 ring-[#C9A84C]/45">
-              <img
-                src="/logo-header-light.png"
-                alt="Heritage Health Services"
-                className="h-full w-full object-contain"
-              />
-            </div>
-            <div>
-              <p
-                className="text-base font-bold tracking-tight text-[#FAFAF8]"
-                style={{ fontFamily: "'IBM Plex Sans', 'Inter', sans-serif" }}
-              >
-                Heritage Health Services
+    <div
+      className="min-h-screen w-full overflow-x-hidden transition-colors duration-200"
+      style={{
+        backgroundColor: "var(--pca-canvas)",
+        color: "var(--pca-ink)",
+      }}
+    >
+      {/* Apple Frosted Sticky Navigation */}
+      <header
+        className="pca-glass sticky top-0 z-40 border-b"
+        style={{ borderColor: "var(--pca-border)" }}
+      >
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 lg:px-8">
+          <a href="#top" className="flex items-center gap-2.5">
+            <span
+              className="flex h-9 w-9 items-center justify-center rounded-xl text-white shadow-sm"
+              style={{ backgroundColor: "var(--pca-accent)" }}
+            >
+              <Activity className="h-4 w-4" />
+            </span>
+            <div className="leading-tight">
+              <p className="text-[15px] font-semibold tracking-tight" style={{ color: "var(--pca-ink)" }}>
+                PCA OS
               </p>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#C9A84C]">
-                Personal Care Agency OS · wihhs.com
+              <p className="text-[10px] font-medium" style={{ color: "var(--pca-subtle)" }}>
+                Personal Care Agency Platform
               </p>
             </div>
-          </div>
+          </a>
 
-          <nav className="hidden items-center gap-7 text-xs font-semibold uppercase tracking-wider text-[#CBD5E1] md:flex">
-            <a href="#platform" className="transition hover:text-[#E6CFA0]">
+          <nav
+            aria-label="Landing navigation"
+            className="hidden items-center gap-7 text-[13px] font-medium md:flex"
+            style={{ color: "var(--pca-muted)" }}
+          >
+            <a href="#platform" className="transition-colors hover:text-[var(--pca-ink)]">
               Platform
             </a>
-            <a href="#modules" className="transition hover:text-[#E6CFA0]">
-              32 Modules
+            <a href="#compare" className="transition-colors hover:text-[var(--pca-ink)]">
+              Why PCA OS
             </a>
-            <a href="#security" className="transition hover:text-[#E6CFA0]">
-              HIPAA &amp; Integrity
+            <a href="#modules" className="transition-colors hover:text-[var(--pca-ink)]">
+              Modules
+            </a>
+            <a href="#security" className="transition-colors hover:text-[var(--pca-ink)]">
+              Security
             </a>
           </nav>
 
           <div className="flex items-center gap-2.5">
+            <ThemeToggle theme={activeTheme} onChange={setTheme} compact />
             <button
               type="button"
               onClick={onSignIn}
-              className="rounded-lg border border-[#C9A84C]/40 px-4 py-2 text-xs font-semibold text-[#FAFAF8] transition hover:border-[#C9A84C] hover:bg-[#0A1F3A]"
+              className="rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors hover:bg-[var(--pca-hover)]"
+              style={{ color: "var(--pca-ink)" }}
             >
-              Sign in
+              Sign In
             </button>
             <button
               type="button"
               onClick={onSignUp}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#C9A84C] px-4 py-2 text-xs font-bold text-[#06101F] transition hover:bg-[#a7e0ff]"
+              className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13px] font-semibold text-white transition-opacity hover:opacity-90"
+              style={{ backgroundColor: "var(--pca-accent)" }}
             >
-              Create account
+              Get Started
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>
       </header>
 
-      {/* Hero Section */}
-      <section className="relative border-b border-[#C9A84C]/25 bg-[#06101F] text-[#FAFAF8]">
-        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
-            <div className="lg:col-span-7">
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="inline-flex items-center gap-2 rounded-full border border-[#C9A84C]/35 bg-[#0A1F3A] px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#E6CFA0]">
-                  <ShieldCheck className="h-3.5 w-3.5 text-[#C9A84C]" />
-                  Wisconsin Medicaid Title XIX · DHS 105.17 Compliant OS
-                </div>
-                <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#0A1F3A]/70 px-3.5 py-1 text-[11px] font-medium text-[#CBD5E1]">
-                  <span
-                    className={`h-1.5 w-1.5 rounded-full ${
-                      platformStatus === "online"
-                        ? "bg-[#4fdbc8]"
-                        : platformStatus === "unreachable"
-                          ? "bg-[#e3c27e]"
-                          : "animate-pulse bg-[#94A3B8]"
-                    }`}
-                  />
-                  {statusLabel}
-                </div>
-              </div>
-              <h1
-                className="mt-5 text-4xl font-bold leading-tight tracking-tight text-[#FAFAF8] sm:text-5xl lg:text-[3.25rem]"
-                style={{ fontFamily: "'IBM Plex Sans', 'Inter', sans-serif" }}
-              >
-                One Compliant Operating System for Your Personal Care Agency.
-              </h1>
-              <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#CBD5E1] sm:text-lg">
-                Personal Care Agency OS unifies referral intake, RN Initial Assessments, 126
-                official ForwardHealth &amp; CMS-485 fillable PDFs, PCW workforce compliance,
-                Sandata EVV, 837P/835 Medicaid billing, HIPAA communications, and cryptographically
-                governed Nurse Rachel AI into a single platform.
-              </p>
+      {/* Editorial Hero Section */}
+      <section id="top" className="mx-auto max-w-7xl px-5 pb-16 pt-16 sm:pt-24 lg:px-8">
+        <div className="mx-auto max-w-4xl text-center">
+          <div className="mb-6 flex flex-wrap items-center justify-center gap-2">
+            <StatusPill tone="info" dot>
+              All-in-One Operating System for Personal Care Agencies
+            </StatusPill>
+            <StatusPill
+              tone={
+                platformStatus === "online"
+                  ? "success"
+                  : platformStatus === "unreachable"
+                    ? "warning"
+                    : "neutral"
+              }
+              dot
+            >
+              {statusText}
+            </StatusPill>
+          </div>
 
-              <div className="mt-8 flex flex-wrap items-center gap-3.5">
-                <button
-                  type="button"
-                  onClick={onSignIn}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#C9A84C] px-6 py-3.5 text-sm font-bold text-[#06101F] transition hover:bg-[#a7e0ff]"
-                >
-                  Sign In to Agency OS
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={onSignUp}
-                  className="inline-flex items-center gap-2 rounded-xl border border-[#C9A84C]/45 bg-[#0A1F3A] px-6 py-3.5 text-sm font-semibold text-[#FAFAF8] transition hover:border-[#C9A84C]"
-                >
-                  Create Operator Account
-                </button>
-              </div>
+          <h1
+            className="text-4xl font-semibold leading-[1.06] tracking-[-0.035em] sm:text-6xl lg:text-[4.25rem]"
+            style={{ color: "var(--pca-ink)" }}
+          >
+            Every clinical workflow.
+            <br />
+            <span style={{ color: "var(--pca-muted)" }}>One calm, unified OS.</span>
+          </h1>
 
-              <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[#94A3B8]">
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[#C9A84C]" />
-                  Google, GitHub &amp; Email SSO
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[#C9A84C]" />
-                  Role-Based Access (Admin, RN, Billing, PCW)
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[#C9A84C]" />
-                  SHA-256 Sealed PDFs &amp; Audit Logs
+          <p
+            className="mx-auto mt-6 max-w-2xl text-base leading-relaxed sm:text-[18px]"
+            style={{ color: "var(--pca-muted)" }}
+          >
+            PCA OS unifies referral intake, client EHR, clinical assessments, official ForwardHealth
+            &amp; CMS-485 forms, caregiver workforce management, Sandata EVV, 837P/835 billing,
+            HIPAA-aligned communications, and policy-gated AI — designed for clarity in light or dark.
+          </p>
+
+          <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={onSignIn}
+              className="inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:opacity-92"
+              style={{ backgroundColor: "var(--pca-accent)" }}
+            >
+              Sign In to PCA OS
+              <ArrowRight className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={onSignUp}
+              className="inline-flex items-center gap-2 rounded-full border px-7 py-3 text-sm font-semibold transition-colors hover:bg-[var(--pca-hover)]"
+              style={{
+                backgroundColor: "var(--pca-surface)",
+                borderColor: "var(--pca-border-strong)",
+                color: "var(--pca-ink)",
+              }}
+            >
+              Create Operator Account
+            </button>
+          </div>
+
+          <div
+            className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium"
+            style={{ color: "var(--pca-subtle)" }}
+          >
+            <span className="inline-flex items-center gap-1.5">
+              <CheckCircle2 className="h-3.5 w-3.5" style={{ color: "var(--pca-teal)" }} />
+              Auth0 SSO (Google, GitHub, Email)
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <CheckCircle2 className="h-3.5 w-3.5" style={{ color: "var(--pca-teal)" }} />
+              Role-Based Access Controls
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <CheckCircle2 className="h-3.5 w-3.5" style={{ color: "var(--pca-teal)" }} />
+              Light &amp; Dark Clinical Themes
+            </span>
+          </div>
+        </div>
+
+        {/* Interactive Workspace Showcase Frame */}
+        <div className="mx-auto mt-14 max-w-6xl">
+          <div className="mb-4 flex flex-wrap items-center justify-center gap-1.5">
+            <div
+              role="tablist"
+              aria-label="Platform workspace preview"
+              className="inline-flex flex-wrap items-center justify-center gap-1 rounded-full border p-1"
+              style={{
+                backgroundColor: "var(--pca-surface)",
+                borderColor: "var(--pca-border)",
+                boxShadow: "var(--pca-shadow-sm)",
+              }}
+            >
+              {SHOWCASE_TABS.map((t) => {
+                const active = showcaseTab === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setShowcaseTab(t.id)}
+                    className="rounded-full px-4 py-1.5 text-xs font-semibold transition-all"
+                    style={
+                      active
+                        ? {
+                            backgroundColor: "var(--pca-accent)",
+                            color: "#ffffff",
+                          }
+                        : { color: "var(--pca-muted)" }
+                    }
+                  >
+                    {t.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div
+            className="overflow-hidden rounded-[26px] border"
+            style={{
+              backgroundColor: "var(--pca-surface)",
+              borderColor: "var(--pca-border)",
+              boxShadow: "var(--pca-shadow-lg)",
+            }}
+          >
+            {/* Mock window chrome */}
+            <div
+              className="pca-glass flex items-center justify-between border-b px-5 py-3"
+              style={{ borderColor: "var(--pca-border)" }}
+            >
+              <div className="flex items-center gap-2">
+                <span className="h-2.5 w-2.5 rounded-full bg-rose-400/80" />
+                <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
+                <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
+                <span
+                  className="ml-3 text-xs font-medium"
+                  style={{ color: "var(--pca-muted)" }}
+                >
+                  PCA OS — {SHOWCASE_TABS.find((t) => t.id === showcaseTab)?.label}
                 </span>
               </div>
+              <ThemeToggle theme={activeTheme} onChange={setTheme} />
             </div>
 
-            {/* Right Architectural Summary Card */}
-            <div className="lg:col-span-5">
-              <div className="rounded-2xl border border-[#C9A84C]/35 bg-[#0A1F3A] p-6 ">
-                <div className="flex items-center justify-between border-b border-[#C9A84C]/20 pb-4">
-                  <div>
-                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#C9A84C]">
-                      PRODUCT CAPABILITIES
-                    </p>
-                    <h2
-                      className="mt-1 text-lg font-bold text-[#FAFAF8]"
-                      style={{ fontFamily: "'IBM Plex Sans', 'Inter', sans-serif" }}
-                    >
-                      End-to-End Agency Lifecycle
-                    </h2>
+            {/* Interactive preview content */}
+            <div className="p-6 sm:p-8" style={{ backgroundColor: "var(--pca-canvas)" }}>
+              {showcaseTab === "command" && (
+                <div className="space-y-5">
+                  <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+                    {[
+                      { label: "Active Modules", value: "35+", sub: "Unified clinical & ops", tone: "info" as const },
+                      { label: "Official Forms", value: "126", sub: "ForwardHealth & CMS-485", tone: "success" as const },
+                      { label: "Fillable Fields", value: "6,914", sub: "AcroForm auto-population", tone: "neutral" as const },
+                      { label: "Hospital ROIs", value: "12", sub: "SE WI templates ready", tone: "warning" as const },
+                    ].map((k) => (
+                      <div key={k.label} className="pca-surface rounded-2xl p-4">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[11px] font-medium" style={{ color: "var(--pca-subtle)" }}>
+                            {k.label}
+                          </span>
+                          <StatusPill tone={k.tone} dot>{k.label.split(" ")[0]}</StatusPill>
+                        </div>
+                        <p className="mt-2.5 text-3xl font-semibold tabular-nums tracking-tight" style={{ color: "var(--pca-ink)" }}>
+                          {k.value}
+                        </p>
+                        <p className="mt-1 text-[11px]" style={{ color: "var(--pca-muted)" }}>{k.sub}</p>
+                      </div>
+                    ))}
                   </div>
-                  <img
-                    src="/logo-header-light.png"
-                    alt="Heritage Crest"
-                    className="h-9 w-9 object-contain"
-                  />
-                </div>
-
-                <div className="mt-5 space-y-3.5">
-                  {[
-                    {
-                      step: "01",
-                      title: "Referral → Auto-Contacts → RN IA",
-                      sub: "Instant 360° contact creation, PCST F-11133 & T1019 unit sizing",
-                    },
-                    {
-                      step: "02",
-                      title: "1-Click Official Forms & Dual E-Sign",
-                      sub: "CMS-485, F-11018 PA/RF, PFMS IRIS 33p & Heritage Client/PCW PDFs",
-                    },
-                    {
-                      step: "03",
-                      title: "PCW Onboarding, Scheduling & EVV",
-                      sub: "DHS 12 BID, OIG/SAM sweeps, shift dispatch & Sandata EVV sync",
-                    },
-                    {
-                      step: "04",
-                      title: "837P Billing, 835 ERA & 270/271",
-                      sub: "Claim.MD eligibility, claim scrubbing & remittance tracking",
-                    },
-                    {
-                      step: "05",
-                      title: "Nurse Rachel AI + Integrity Protocol",
-                      sub: "Ed25519 signed BCC commitments & 2D Super-Cortex telemetry",
-                    },
-                  ].map((row) => (
-                    <div
-                      key={row.step}
-                      className="flex items-start gap-3 rounded-xl border border-white/10 bg-[#06101F]/70 p-3"
-                    >
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#C9A84C]/15 font-mono text-xs font-bold text-[#E6CFA0]">
-                        {row.step}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-xs font-bold text-[#FAFAF8]">{row.title}</p>
-                        <p className="mt-0.5 text-[11px] text-[#94A3B8]">{row.sub}</p>
+                  <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+                    <div className="pca-surface rounded-2xl p-5 lg:col-span-7">
+                      <p className="text-xs font-semibold" style={{ color: "var(--pca-ink)" }}>
+                        Referral → Admission Lifecycle
+                      </p>
+                      <div className="mt-4 space-y-3">
+                        {[
+                          { label: "Referral Intake & 360° Contacts", pct: 92, color: "var(--pca-accent)" },
+                          { label: "270/271 Eligibility Verification", pct: 78, color: "var(--pca-teal)" },
+                          { label: "RN Initial Assessment & PCST", pct: 64, color: "var(--pca-accent)" },
+                          { label: "CMS-485 Dual e-Sign & Admit", pct: 51, color: "var(--pca-success)" },
+                        ].map((row) => (
+                          <div key={row.label} className="space-y-1">
+                            <div className="flex justify-between text-xs">
+                              <span style={{ color: "var(--pca-muted)" }}>{row.label}</span>
+                              <span className="font-mono font-medium tabular-nums" style={{ color: "var(--pca-ink)" }}>
+                                {row.pct}%
+                              </span>
+                            </div>
+                            <div className="h-2 overflow-hidden rounded-full" style={{ backgroundColor: "var(--pca-inset)" }}>
+                              <div className="h-full rounded-full" style={{ width: `${row.pct}%`, backgroundColor: row.color }} />
+                            </div>
+                          </div>
+                        ))}
                       </div>
                     </div>
-                  ))}
+                    <div className="pca-surface rounded-2xl p-5 lg:col-span-5">
+                      <p className="text-xs font-semibold" style={{ color: "var(--pca-ink)" }}>
+                        Slide-Out Command Alerts
+                      </p>
+                      <div className="mt-3 space-y-2.5">
+                        {[
+                          { title: "60-Day RN Supervisory Clock", meta: "Proactive countdown & rescue drawer", tone: "warning" as const },
+                          { title: "EVV Geofence Exception Queue", meta: "CMS reason-code maintenance log", tone: "danger" as const },
+                          { title: "e-Sign & ROI Packet Ready", meta: "One-click SHA-256 verification", tone: "success" as const },
+                        ].map((a) => (
+                          <div
+                            key={a.title}
+                            className="flex items-start justify-between gap-2 rounded-xl border p-3"
+                            style={{ backgroundColor: "var(--pca-inset)", borderColor: "var(--pca-border)" }}
+                          >
+                            <div>
+                              <p className="text-xs font-semibold" style={{ color: "var(--pca-ink)" }}>{a.title}</p>
+                              <p className="mt-0.5 text-[11px]" style={{ color: "var(--pca-muted)" }}>{a.meta}</p>
+                            </div>
+                            <StatusPill tone={a.tone}>{a.tone}</StatusPill>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
-          </div>
+              )}
 
-          {/* Metrics Strip */}
-          <div className="mt-14 border-t border-[#C9A84C]/20 pt-10">
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-              {STATS.map((s) => (
-                <div key={s.label} className="rounded-xl border border-white/10 bg-[#0A1F3A]/60 p-4">
-                  <p
-                    className="text-2xl font-bold text-[#E6CFA0] sm:text-3xl"
-                    style={{ fontFamily: "'IBM Plex Sans', 'Inter', sans-serif" }}
-                  >
-                    {s.value}
-                  </p>
-                  <p className="mt-1 text-xs font-medium text-[#CBD5E1]">{s.label}</p>
+              {showcaseTab === "ehr" && (
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+                  <div className="pca-surface rounded-2xl p-5 lg:col-span-8">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--pca-accent)" }}>
+                          Illustrative Clinical Workflow
+                        </p>
+                        <h3 className="mt-0.5 text-lg font-semibold" style={{ color: "var(--pca-ink)" }}>
+                          60-Day Reassessment &amp; Goal Bank Progress
+                        </h3>
+                      </div>
+                      <StatusPill tone="success" dot>Active Care Plan</StatusPill>
+                    </div>
+                    <div className="mt-5 space-y-3.5">
+                      {[
+                        { domain: "Mobility & Fall Prevention", obj: "Sit-to-stand transfer with walker (4/5 attempts)", pct: 81 },
+                        { domain: "ADL · Upper Body Dressing", obj: "Adaptive button hook routine (3 consecutive days)", pct: 100 },
+                        { domain: "Cognitive & Safety Routine", obj: "Follow 3-step morning hygiene checklist", pct: 67 },
+                      ].map((g) => (
+                        <div
+                          key={g.domain}
+                          className="rounded-xl border p-3.5"
+                          style={{ backgroundColor: "var(--pca-inset)", borderColor: "var(--pca-border)" }}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-semibold" style={{ color: "var(--pca-ink)" }}>{g.domain}</span>
+                            <span className="font-mono text-xs font-semibold tabular-nums" style={{ color: "var(--pca-teal)" }}>
+                              {g.pct}% target
+                            </span>
+                          </div>
+                          <p className="mt-1 text-[11px]" style={{ color: "var(--pca-muted)" }}>{g.obj}</p>
+                          <div className="mt-2 h-1.5 overflow-hidden rounded-full" style={{ backgroundColor: "var(--pca-surface)" }}>
+                            <div className="h-full rounded-full" style={{ width: `${g.pct}%`, backgroundColor: "var(--pca-teal)" }} />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="pca-surface space-y-3 rounded-2xl p-5 lg:col-span-4">
+                    <p className="text-xs font-semibold" style={{ color: "var(--pca-ink)" }}>Chart Modules Linked</p>
+                    {["Vitals & Trend Log", "Medications & e-MAR", "PCST F-11133 Units", "Cloned-Note Similarity QA", "SHA-256 Document Vault"].map((item) => (
+                      <div key={item} className="flex items-center gap-2.5 rounded-xl border px-3 py-2 text-xs font-medium" style={{ borderColor: "var(--pca-border)", color: "var(--pca-ink)" }}>
+                        <ClipboardList className="h-3.5 w-3.5" style={{ color: "var(--pca-accent)" }} />
+                        {item}
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              ))}
+              )}
+
+              {showcaseTab === "evv" && (
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+                  {[
+                    { icon: MapPin, title: "Geofence & Clock Verification", detail: "Six statutory Cures Act elements captured per visit with exception tracking and CMS reason codes." },
+                    { icon: CalendarClock, title: "Drive-Time & Transit Buffers", detail: "Automatic transit duration, mileage estimate, and IRS standard reimbursement calculation between client homes." },
+                    { icon: DollarSign, title: "Split-Rate Payroll Export", detail: "Separate direct care, driving time, overtime (>40h), and mileage line items with batch approval and CSV export." },
+                  ].map((c) => {
+                    const Icon = c.icon;
+                    return (
+                      <div key={c.title} className="pca-surface rounded-2xl p-5">
+                        <span
+                          className="flex h-10 w-10 items-center justify-center rounded-xl"
+                          style={{ backgroundColor: "var(--pca-accent-soft)", color: "var(--pca-accent)" }}
+                        >
+                          <Icon className="h-5 w-5" />
+                        </span>
+                        <h3 className="mt-4 text-sm font-semibold" style={{ color: "var(--pca-ink)" }}>{c.title}</h3>
+                        <p className="mt-1.5 text-xs leading-relaxed" style={{ color: "var(--pca-muted)" }}>{c.detail}</p>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {showcaseTab === "billing" && (
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+                  <div className="pca-surface rounded-2xl p-5 lg:col-span-5">
+                    <p className="text-xs font-semibold" style={{ color: "var(--pca-ink)" }}>End-to-End Revenue Pipeline</p>
+                    <ol className="mt-4 space-y-3 text-xs">
+                      {[
+                        "Verify ForwardHealth eligibility (X12 270/271)",
+                        "Track Prior Auth compile, submission & expiry",
+                        "Pull verified completed EVV shifts into queue",
+                        "Scrub 837P claims with honest pass/fail reporting",
+                        "Post 835 ERA remittances & monitor A/R aging",
+                      ].map((step, i) => (
+                        <li key={step} className="flex items-center gap-3">
+                          <span
+                            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-[11px] font-semibold"
+                            style={{ backgroundColor: "var(--pca-accent-soft)", color: "var(--pca-accent)" }}
+                          >
+                            {i + 1}
+                          </span>
+                          <span style={{ color: "var(--pca-muted)" }}>{step}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                  <div className="pca-surface rounded-2xl p-5 lg:col-span-7">
+                    <div className="flex items-center justify-between">
+                      <p className="text-xs font-semibold" style={{ color: "var(--pca-ink)" }}>Billable Shifts &amp; Scrubber Status</p>
+                      <StatusPill tone="info">X12 837P · T1019</StatusPill>
+                    </div>
+                    <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                      {[
+                        { label: "Clean-Claim Metric", value: "Live Scrub", desc: "Computed from real claims" },
+                        { label: "EVV Shift Queue", value: "1-Click", desc: "Attach shift to claim" },
+                        { label: "CMS-1500 / 837", value: "Export", desc: "Direct PDF & EDI output" },
+                      ].map((m) => (
+                        <div key={m.label} className="rounded-xl border p-3.5" style={{ backgroundColor: "var(--pca-inset)", borderColor: "var(--pca-border)" }}>
+                          <p className="text-[11px]" style={{ color: "var(--pca-subtle)" }}>{m.label}</p>
+                          <p className="mt-1 text-base font-semibold" style={{ color: "var(--pca-ink)" }}>{m.value}</p>
+                          <p className="mt-0.5 text-[11px]" style={{ color: "var(--pca-muted)" }}>{m.desc}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
-            <p className="mt-3 text-[11px] text-[#94A3B8]">
-              Product capability figures for the current release. Live backend status is reported
-              above and is not a marketing metric.
-            </p>
           </div>
+          <p className="mt-3 text-center text-[11px]" style={{ color: "var(--pca-subtle)" }}>
+            Illustrative product walkthrough above. Capability counts reflect current repository modules; live API status is shown in the hero badge.
+          </p>
         </div>
       </section>
 
-      {/* Detailed Platform Capabilities */}
-      <section id="platform" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-        <div className="max-w-3xl">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#9A7B2C]">
-            WHAT PERSONAL CARE AGENCY OS OFFERS
+      {/* Bento Architecture Grid */}
+      <section id="platform" className="mx-auto max-w-7xl px-5 py-20 lg:px-8">
+        <div className="max-w-2xl">
+          <p className="text-xs font-semibold uppercase tracking-[0.08em]" style={{ color: "var(--pca-accent)" }}>
+            Platform Architecture
           </p>
-          <h2
-            className="mt-2 text-3xl font-bold tracking-tight text-[#e1e2e8] sm:text-4xl"
-            style={{ fontFamily: "'IBM Plex Sans', 'Inter', sans-serif" }}
-          >
-            Built specifically for Wisconsin Medicaid Personal Care operations.
+          <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl" style={{ color: "var(--pca-ink)" }}>
+            Designed around how personal care agencies actually operate.
           </h2>
-          <p className="mt-3 text-base text-[#bec8d2]">
-            Every clinical workflow, statutory form, communication channel, and billing feed is
-            wired into a single relational data fabric—eliminating fragmented spreadsheets, manual
-            PDF re-keying, and DQA audit gaps.
+          <p className="mt-3 text-[15px] leading-relaxed" style={{ color: "var(--pca-muted)" }}>
+            Replace disconnected point tools with one coherent system spanning intake, bedside care,
+            workforce compliance, electronic visit verification, and billing.
           </p>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {PILLARS.map((pillar) => {
+        <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {BENTO_PILLARS.map((pillar) => {
             const Icon = pillar.icon;
             return (
               <article
                 key={pillar.title}
-                className="flex flex-col rounded-2xl border border-[#3e4850] bg-[#1d2024] p-6  transition hover:border-[#C9A84C]/70"
+                className="pca-surface flex flex-col rounded-3xl p-6 transition-all duration-200 hover:-translate-y-0.5"
+                style={{ boxShadow: "var(--pca-shadow-sm)" }}
               >
                 <div className="flex items-center justify-between">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0A1F3A] text-[#E6CFA0]">
+                  <span
+                    className="flex h-11 w-11 items-center justify-center rounded-2xl"
+                    style={{ backgroundColor: "var(--pca-accent-soft)", color: "var(--pca-accent)" }}
+                  >
                     <Icon className="h-5 w-5" />
                   </span>
-                  <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#9A7B2C]">
+                  <span className="text-[11px] font-semibold" style={{ color: "var(--pca-subtle)" }}>
                     {pillar.tag}
                   </span>
                 </div>
-                <h3
-                  className="mt-4 text-lg font-bold text-[#e1e2e8]"
-                  style={{ fontFamily: "'IBM Plex Sans', 'Inter', sans-serif" }}
-                >
+                <h3 className="mt-5 text-lg font-semibold leading-snug tracking-tight" style={{ color: "var(--pca-ink)" }}>
                   {pillar.title}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#bec8d2]">{pillar.description}</p>
-                <ul className="mt-4 space-y-2 border-t border-[#3e4850] pt-4 text-xs text-[#bec8d2]">
-                  {pillar.bullets.map((b) => (
-                    <li key={b} className="flex items-start gap-2">
-                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9A7B2C]" />
-                      <span>{b}</span>
-                    </li>
+                <p className="mt-2.5 flex-1 text-[13px] leading-relaxed" style={{ color: "var(--pca-muted)" }}>
+                  {pillar.description}
+                </p>
+                <div className="mt-5 flex flex-wrap gap-1.5 border-t pt-4" style={{ borderColor: "var(--pca-border)" }}>
+                  {pillar.chips.map((c) => (
+                    <span
+                      key={c}
+                      className="rounded-full px-2.5 py-0.5 text-[11px] font-medium"
+                      style={{ backgroundColor: "var(--pca-inset)", color: "var(--pca-muted)" }}
+                    >
+                      {c}
+                    </span>
                   ))}
-                </ul>
+                </div>
               </article>
             );
           })}
         </div>
       </section>
 
-      {/* Complete 32-Module Architecture */}
-      <section id="modules" className="border-y border-[#3e4850] bg-[#111418] py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="max-w-2xl">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#9A7B2C]">
-                COMPLETE SYSTEM INVENTORY
-              </p>
-              <h2
-                className="mt-2 text-3xl font-bold text-[#e1e2e8]"
-                style={{ fontFamily: "'IBM Plex Sans', 'Inter', sans-serif" }}
-              >
-                Every workspace your agency needs—under one login.
-              </h2>
-            </div>
-            <button
-              type="button"
-              onClick={onSignIn}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#0A1F3A] px-5 py-2.5 text-xs font-bold text-[#FAFAF8] transition hover:bg-[#132D50]"
-            >
-              Sign in to explore all 32 modules
-              <ArrowRight className="h-3.5 w-3.5 text-[#C9A84C]" />
-            </button>
+      {/* Comparison Matrix */}
+      <section
+        id="compare"
+        className="border-y py-20"
+        style={{ backgroundColor: "var(--pca-surface)", borderColor: "var(--pca-border)" }}
+      >
+        <div className="mx-auto max-w-6xl px-5 lg:px-8">
+          <div className="text-center">
+            <p className="text-xs font-semibold uppercase tracking-[0.08em]" style={{ color: "var(--pca-accent)" }}>
+              Why Consolidate
+            </p>
+            <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl" style={{ color: "var(--pca-ink)" }}>
+              PCA OS vs. fragmented agency workflows
+            </h2>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {MODULE_GROUPS.map((group) => (
-              <div
-                key={group.title}
-                className="rounded-2xl border border-[#3e4850] bg-[#1d2024] p-5"
-              >
-                <h3 className="border-b border-[#3e4850] pb-3 text-sm font-bold text-[#e1e2e8]">
-                  {group.title}
-                </h3>
-                <ul className="mt-3.5 space-y-2.5 text-xs text-[#bec8d2]">
-                  {group.items.map((item) => (
-                    <li key={item} className="flex items-center gap-2">
-                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C9A84C]" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
+          <div
+            className="mt-10 overflow-hidden rounded-3xl border"
+            style={{ borderColor: "var(--pca-border)", backgroundColor: "var(--pca-canvas)" }}
+          >
+            <div
+              className="grid grid-cols-1 border-b px-6 py-3.5 text-xs font-semibold uppercase tracking-wider sm:grid-cols-12"
+              style={{ borderColor: "var(--pca-border)", color: "var(--pca-subtle)" }}
+            >
+              <div className="sm:col-span-4">Workflow</div>
+              <div className="hidden sm:col-span-4 sm:block">Traditional Stack</div>
+              <div className="hidden sm:col-span-4 sm:block" style={{ color: "var(--pca-accent)" }}>
+                PCA OS
               </div>
-            ))}
+            </div>
+            <div className="divide-y" style={{ borderColor: "var(--pca-border)" }}>
+              {COMPARISON_ROWS.map((row) => (
+                <div key={row.capability} className="grid grid-cols-1 gap-2 px-6 py-4 text-[13px] sm:grid-cols-12 sm:items-center sm:gap-4">
+                  <div className="font-semibold sm:col-span-4" style={{ color: "var(--pca-ink)" }}>
+                    {row.capability}
+                  </div>
+                  <div className="flex items-start gap-2 sm:col-span-4" style={{ color: "var(--pca-subtle)" }}>
+                    <Minus className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                    <span>{row.legacy}</span>
+                  </div>
+                  <div className="flex items-start gap-2 font-medium sm:col-span-4" style={{ color: "var(--pca-ink)" }}>
+                    <Check className="mt-0.5 h-4 w-4 shrink-0" style={{ color: "var(--pca-teal)" }} />
+                    <span>{row.pca}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* HIPAA Security, RBAC & Integrity Protocol Band */}
-      <section id="security" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-        <div className="rounded-3xl border border-[#C9A84C]/35 bg-[#06101F] p-8 text-[#FAFAF8] sm:p-12">
+      {/* Interactive Module Explorer with Window Pop-Up Preview */}
+      <section id="modules" className="mx-auto max-w-7xl px-5 py-20 lg:px-8">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.08em]" style={{ color: "var(--pca-accent)" }}>
+              Module Explorer
+            </p>
+            <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl" style={{ color: "var(--pca-ink)" }}>
+              Every agency workspace under one login.
+            </h2>
+            <p className="mt-2 text-sm" style={{ color: "var(--pca-muted)" }}>
+              Click any module card to inspect its capabilities before signing in.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onSignIn}
+            className="inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold transition-colors hover:bg-[var(--pca-hover)]"
+            style={{ borderColor: "var(--pca-border-strong)", color: "var(--pca-ink)", backgroundColor: "var(--pca-surface)" }}
+          >
+            Launch Workspace
+            <ArrowRight className="h-3.5 w-3.5" style={{ color: "var(--pca-accent)" }} />
+          </button>
+        </div>
+
+        <div className="mt-8 flex flex-wrap gap-1.5">
+          {CATEGORIES.map((cat) => {
+            const active = moduleCategory === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setModuleCategory(cat)}
+                className="rounded-full px-4 py-1.5 text-xs font-semibold transition-all"
+                style={
+                  active
+                    ? { backgroundColor: "var(--pca-ink)", color: "var(--pca-surface)" }
+                    : {
+                        backgroundColor: "var(--pca-surface)",
+                        color: "var(--pca-muted)",
+                        border: "1px solid var(--pca-border)",
+                      }
+                }
+              >
+                {cat}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {MODULE_EXPLORER[moduleCategory].map((mod) => (
+            <button
+              key={mod.name}
+              type="button"
+              onClick={() => setPreviewModule(mod)}
+              className="pca-surface group flex flex-col rounded-2xl p-5 text-left transition-all duration-150 hover:-translate-y-0.5"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <StatusPill tone={mod.tag === "New" ? "info" : "neutral"}>{mod.tag}</StatusPill>
+                <ArrowRight
+                  className="h-3.5 w-3.5 opacity-40 transition-transform group-hover:translate-x-0.5 group-hover:opacity-100"
+                  style={{ color: "var(--pca-accent)" }}
+                />
+              </div>
+              <h3 className="mt-3.5 text-sm font-semibold" style={{ color: "var(--pca-ink)" }}>
+                {mod.name}
+              </h3>
+              <p className="mt-1.5 flex-1 text-xs leading-relaxed" style={{ color: "var(--pca-muted)" }}>
+                {mod.summary}
+              </p>
+              <span className="mt-3 text-[11px] font-medium" style={{ color: "var(--pca-accent)" }}>
+                Preview capabilities
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Security & RBAC Band (Claims-Disciplined) */}
+      <section id="security" className="mx-auto max-w-7xl px-5 pb-20 lg:px-8">
+        <div
+          className="overflow-hidden rounded-[28px] border p-8 sm:p-12"
+          style={{
+            backgroundColor: "var(--pca-surface)",
+            borderColor: "var(--pca-border)",
+            boxShadow: "var(--pca-shadow-md)",
+          }}
+        >
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#C9A84C]/35 bg-[#0A1F3A] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#E6CFA0]">
-                <Lock className="h-3.5 w-3.5 text-[#C9A84C]" />
-                SOVEREIGN AUTHENTICATION &amp; CRYPTOGRAPHIC GOVERNANCE
-              </div>
-              <h2
-                className="mt-4 text-3xl font-bold text-[#FAFAF8]"
-                style={{ fontFamily: "'IBM Plex Sans', 'Inter', sans-serif" }}
-              >
-                Built for HIPAA audits, DQA surveys, and verifiable AI safety.
+              <StatusPill tone="success" dot>
+                Security &amp; Governance Engineering
+              </StatusPill>
+              <h2 className="mt-4 text-3xl font-semibold tracking-tight" style={{ color: "var(--pca-ink)" }}>
+                Built with HIPAA-aligned controls and auditable AI governance.
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-[#CBD5E1]">
-                Sign in with Google, GitHub, or agency email credentials backed by signed{" "}
-                <code className="rounded bg-[#1d2024]/10 px-1.5 py-0.5 text-xs text-[#E6CFA0]">
+              <p className="mt-3 text-sm leading-relaxed" style={{ color: "var(--pca-muted)" }}>
+                PCA OS is engineered with Auth0 SSO, signed{" "}
+                <code
+                  className="rounded px-1.5 py-0.5 font-mono text-xs"
+                  style={{ backgroundColor: "var(--pca-inset)", color: "var(--pca-ink)" }}
+                >
                   HttpOnly
                 </code>{" "}
-                session cookies and role-based permissions. Every AI clinical query, CMS-485
-                signature, and PHI access event is cryptographically logged and anchored.
+                session cookies, server-side RBAC, CSRF protection, AES-256-GCM field-level PHI
+                encryption, and hash-chained audit logs. Regulatory certification gates (Sandata,
+                Cures Act § 12006, DHS 105.17 survey readiness) are owner-held milestones and are not
+                claimed as achieved.
               </p>
 
               <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {[
-                  { role: "ADMIN", desc: "Full agency & RBAC control" },
-                  { role: "RN_SUPERVISOR", desc: "EHR, IA/PCST & CMS-485 sign" },
-                  { role: "BILLING", desc: "837P, 835 ERA, 270/271 & PA" },
-                  { role: "PCW", desc: "Field EVV, shifts & HR vault" },
+                  { role: "ADMIN", desc: "Agency profile, RBAC & logs" },
+                  { role: "RN_SUPERVISOR", desc: "EHR, PCST & CMS-485 sign" },
+                  { role: "BILLING", desc: "837P, 835 ERA, 271 & PA" },
+                  { role: "PCW", desc: "Field EVV, shifts & vault" },
                 ].map((r) => (
                   <div
                     key={r.role}
-                    className="rounded-xl border border-white/10 bg-[#0A1F3A]/80 p-3"
+                    className="rounded-2xl border p-3.5"
+                    style={{ backgroundColor: "var(--pca-inset)", borderColor: "var(--pca-border)" }}
                   >
-                    <p className="font-mono text-[11px] font-bold text-[#E6CFA0]">{r.role}</p>
-                    <p className="mt-1 text-[11px] text-[#94A3B8]">{r.desc}</p>
+                    <p className="font-mono text-[11px] font-semibold" style={{ color: "var(--pca-accent)" }}>
+                      {r.role}
+                    </p>
+                    <p className="mt-1 text-[11px]" style={{ color: "var(--pca-muted)" }}>{r.desc}</p>
                   </div>
                 ))}
               </div>
             </div>
 
-            <div className="flex flex-col gap-3 rounded-2xl border border-[#C9A84C]/25 bg-[#0A1F3A] p-6 lg:col-span-5">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#C9A84C]">
-                READY TO OPERATE?
-              </p>
-              <h3
-                className="text-2xl font-bold text-[#FAFAF8]"
-                style={{ fontFamily: "'IBM Plex Sans', 'Inter', sans-serif" }}
-              >
-                Access Heritage Health Services OS
+            <div
+              className="rounded-2xl border p-6 lg:col-span-5"
+              style={{ backgroundColor: "var(--pca-canvas)", borderColor: "var(--pca-border)" }}
+            >
+              <div className="flex items-center gap-2">
+                <Lock className="h-4 w-4" style={{ color: "var(--pca-teal)" }} />
+                <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--pca-teal)" }}>
+                  Ready to Operate
+                </span>
+              </div>
+              <h3 className="mt-2.5 text-2xl font-semibold tracking-tight" style={{ color: "var(--pca-ink)" }}>
+                Open PCA OS Workspace
               </h3>
-              <p className="text-xs leading-relaxed text-[#CBD5E1]">
-                Continue with your existing agency account, sign in with Google or GitHub SSO, or
-                create a new operator account to launch the full workspace.
+              <p className="mt-2 text-xs leading-relaxed" style={{ color: "var(--pca-muted)" }}>
+                Sign in with your organization account via Auth0 SSO (Google, GitHub, or email) or
+                create a new operator account.
               </p>
-              <div className="mt-3 flex flex-col gap-2.5">
+              <div className="mt-5 flex flex-col gap-2.5">
                 <button
                   type="button"
                   onClick={onSignIn}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#C9A84C] px-5 py-3 text-sm font-bold text-[#06101F] transition hover:bg-[#a7e0ff]"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+                  style={{ backgroundColor: "var(--pca-accent)" }}
                 >
                   Sign In to Workspace
                   <ArrowRight className="h-4 w-4" />
@@ -568,10 +1001,19 @@ export default function LandingPage({ onSignIn, onSignUp }: LandingPageProps) {
                 <button
                   type="button"
                   onClick={onSignUp}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-[#06101F] px-5 py-3 text-sm font-semibold text-[#FAFAF8] transition hover:border-[#C9A84C]/60"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-sm font-semibold transition-colors hover:bg-[var(--pca-hover)]"
+                  style={{
+                    backgroundColor: "var(--pca-surface)",
+                    borderColor: "var(--pca-border-strong)",
+                    color: "var(--pca-ink)",
+                  }}
                 >
                   Create New Account
                 </button>
+              </div>
+              <div className="mt-4 flex items-center gap-2 text-[11px]" style={{ color: "var(--pca-subtle)" }}>
+                <ShieldCheck className="h-3.5 w-3.5" style={{ color: "var(--pca-teal)" }} />
+                <span>Audit-logged sessions · Role-scoped API access</span>
               </div>
             </div>
           </div>
@@ -579,21 +1021,97 @@ export default function LandingPage({ onSignIn, onSignUp }: LandingPageProps) {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-[#3e4850] bg-[#1d2024] py-8">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 text-xs text-[#88929b] sm:px-6 lg:px-8">
+      <footer
+        className="border-t py-8"
+        style={{ backgroundColor: "var(--pca-surface)", borderColor: "var(--pca-border)" }}
+      >
+        <div
+          className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 text-xs lg:px-8"
+          style={{ color: "var(--pca-subtle)" }}
+        >
           <div className="flex items-center gap-2.5">
-            <img src="/logo-header-dark.png" alt="Heritage Health" className="h-6 w-6 object-contain" />
-            <span className="font-semibold text-[#e1e2e8]">
-              Heritage Health Services LLC · Personal Care Agency OS
+            <span
+              className="flex h-6 w-6 items-center justify-center rounded-lg text-white"
+              style={{ backgroundColor: "var(--pca-accent)" }}
+            >
+              <Activity className="h-3.5 w-3.5" />
             </span>
+            <span className="font-semibold" style={{ color: "var(--pca-ink)" }}>
+              PCA OS
+            </span>
+            <span>· All-in-one platform for personal care agencies</span>
           </div>
-          <div className="flex items-center gap-5">
-            <span>Wisconsin DHS 105.17 &amp; Title XIX Ready</span>
+          <div className="flex flex-wrap items-center gap-4">
+            <span className="inline-flex items-center gap-1.5">
+              <Phone className="h-3 w-3" />
+              HIPAA-aligned engineering controls
+            </span>
             <span>·</span>
-            <span>Powered by Integrity Protocol</span>
+            <span>Pilot system governed by Integrity Protocol</span>
           </div>
         </div>
       </footer>
+
+      {/* Module Preview Window Pop-Up */}
+      <ModalDialog
+        open={Boolean(previewModule)}
+        onClose={() => setPreviewModule(null)}
+        title={previewModule?.name ?? ""}
+        eyebrow={moduleCategory}
+        subtitle={previewModule?.summary}
+        size="md"
+        footer={
+          <>
+            <button
+              type="button"
+              onClick={() => setPreviewModule(null)}
+              className="rounded-full border px-4 py-1.5 text-xs font-medium transition-colors hover:bg-[var(--pca-hover)]"
+              style={{ borderColor: "var(--pca-border-strong)", color: "var(--pca-ink)" }}
+            >
+              Close
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setPreviewModule(null);
+                onSignIn();
+              }}
+              className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold text-white transition-opacity hover:opacity-90"
+              style={{ backgroundColor: "var(--pca-accent)" }}
+            >
+              Sign In to Open
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          </>
+        }
+      >
+        {previewModule && (
+          <div className="space-y-4">
+            <StatusPill tone={previewModule.tag === "New" ? "info" : "success"} dot>
+              {previewModule.tag} Module
+            </StatusPill>
+            <div className="space-y-2.5">
+              <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--pca-subtle)" }}>
+                Included Capabilities
+              </p>
+              {previewModule.capabilities.map((cap) => (
+                <div
+                  key={cap}
+                  className="flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs font-medium"
+                  style={{
+                    backgroundColor: "var(--pca-inset)",
+                    borderColor: "var(--pca-border)",
+                    color: "var(--pca-ink)",
+                  }}
+                >
+                  <CheckCircle2 className="h-4 w-4 shrink-0" style={{ color: "var(--pca-teal)" }} />
+                  <span>{cap}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </ModalDialog>
     </div>
   );
 }

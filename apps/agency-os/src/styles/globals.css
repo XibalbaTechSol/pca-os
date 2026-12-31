@@ -2,36 +2,171 @@
 @import "tailwindcss";
 
 @theme {
-  /* `font-headline` used by module headers; serif stack mirrors h1–h3. */
-  --font-headline: "IBM Plex Sans", "Inter", sans-serif;
+  --font-headline: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
 }
 
-:root {
-  --font-inter: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-serif: "IBM Plex Sans", "Inter", sans-serif;
+/* =========================================================================
+   PCA OS — Apple Clinical Design System (Light & Dark + Mint + Warm)
+   ========================================================================= */
+
+:root,
+:root[data-theme="clinical-light"] {
+  color-scheme: light;
+
+  --font-inter: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-serif: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Clinical Obsidian — Sharp Surgical Dark (Stitch design system) */
-  --obsidian-canvas: #0b0e12;
-  --obsidian-shell: #191c20;
-  --obsidian-surface: #1d2024;
-  --obsidian-elevated: #272a2f;
-  --obsidian-hairline: #3e4850;
-  --obsidian-ink: #e1e2e8;
-  --obsidian-muted: #bec8d2;
-  --obsidian-outline: #88929b;
-  --obsidian-primary: #7bd0ff;
-  --obsidian-teal: #4fdbc8;
-  --obsidian-error: #ffb4ab;
+  /* Apple Clinical Light */
+  --pca-canvas: #f5f5f7;
+  --pca-shell: rgba(255, 255, 255, 0.84);
+  --pca-sidebar: #fbfbfd;
+  --pca-surface: #ffffff;
+  --pca-surface-elevated: #ffffff;
+  --pca-inset: #f2f2f7;
+  --pca-hover: #ebebf0;
+  --pca-border: rgba(15, 23, 42, 0.09);
+  --pca-border-strong: rgba(15, 23, 42, 0.16);
+  --pca-ink: #1d1d1f;
+  --pca-muted: #515154;
+  --pca-subtle: #6e6e73;
+  --pca-accent: #0071e3;
+  --pca-accent-hover: #0077ed;
+  --pca-accent-ink: #ffffff;
+  --pca-accent-soft: rgba(0, 113, 227, 0.1);
+  --pca-teal: #0f766e;
+  --pca-teal-soft: rgba(15, 118, 110, 0.1);
+  --pca-success: #15803d;
+  --pca-success-soft: rgba(21, 128, 61, 0.1);
+  --pca-warning: #b45309;
+  --pca-warning-soft: rgba(180, 83, 9, 0.11);
+  --pca-danger: #c81e1e;
+  --pca-danger-soft: rgba(220, 38, 38, 0.1);
+  --pca-backdrop: rgba(15, 23, 42, 0.32);
+  --pca-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.03);
+  --pca-shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --pca-shadow-lg: 0 24px 64px rgba(15, 23, 42, 0.14), 0 4px 16px rgba(15, 23, 42, 0.06);
 
-  --clinical-canvas: var(--obsidian-canvas);
-  --clinical-rail: var(--obsidian-shell);
-  --clinical-surface: var(--obsidian-surface);
-  --clinical-inset: var(--obsidian-canvas);
-  --clinical-border: var(--obsidian-hairline);
-  --clinical-accent: var(--obsidian-primary);
-  --clinical-ink: var(--obsidian-ink);
-  --clinical-muted: var(--obsidian-muted);
+  /* Legacy alias variables */
+  --obsidian-canvas: var(--pca-inset);
+  --obsidian-shell: var(--pca-sidebar);
+  --obsidian-surface: var(--pca-surface);
+  --obsidian-elevated: var(--pca-hover);
+  --obsidian-hairline: var(--pca-border);
+  --obsidian-ink: var(--pca-ink);
+  --obsidian-muted: var(--pca-muted);
+  --obsidian-outline: var(--pca-subtle);
+  --obsidian-primary: var(--pca-accent);
+  --obsidian-teal: var(--pca-teal);
+  --obsidian-error: var(--pca-danger);
+
+  --clinical-canvas: var(--pca-canvas);
+  --clinical-rail: var(--pca-sidebar);
+  --clinical-surface: var(--pca-surface);
+  --clinical-inset: var(--pca-inset);
+  --clinical-border: var(--pca-border);
+  --clinical-accent: var(--pca-accent);
+  --clinical-ink: var(--pca-ink);
+  --clinical-muted: var(--pca-muted);
+}
+
+:root[data-theme="clinical-dark"] {
+  color-scheme: dark;
+
+  --pca-canvas: #090b0f;
+  --pca-shell: rgba(20, 23, 29, 0.84);
+  --pca-sidebar: #11141a;
+  --pca-surface: #14171d;
+  --pca-surface-elevated: #1c2028;
+  --pca-inset: #0e1116;
+  --pca-hover: #222731;
+  --pca-border: rgba(255, 255, 255, 0.09);
+  --pca-border-strong: rgba(255, 255, 255, 0.16);
+  --pca-ink: #f5f5f7;
+  --pca-muted: #a1a1a6;
+  --pca-subtle: #8e8e93;
+  --pca-accent: #2997ff;
+  --pca-accent-hover: #47a6ff;
+  --pca-accent-ink: #ffffff;
+  --pca-accent-soft: rgba(41, 151, 255, 0.14);
+  --pca-teal: #2dd4bf;
+  --pca-teal-soft: rgba(45, 212, 191, 0.12);
+  --pca-success: #30d158;
+  --pca-success-soft: rgba(48, 209, 88, 0.14);
+  --pca-warning: #ff9f0a;
+  --pca-warning-soft: rgba(255, 159, 10, 0.14);
+  --pca-danger: #ff453a;
+  --pca-danger-soft: rgba(255, 69, 58, 0.14);
+  --pca-backdrop: rgba(0, 0, 0, 0.62);
+  --pca-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --pca-shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --pca-shadow-lg: 0 28px 80px rgba(0, 0, 0, 0.65);
+}
+
+:root[data-theme="clinical-mint"] {
+  color-scheme: light;
+
+  --pca-canvas: #f2f7f5;
+  --pca-shell: rgba(248, 252, 250, 0.86);
+  --pca-sidebar: #f6fbf9;
+  --pca-surface: #ffffff;
+  --pca-surface-elevated: #ffffff;
+  --pca-inset: #e8f1ee;
+  --pca-hover: #dde9e5;
+  --pca-border: rgba(15, 41, 34, 0.1);
+  --pca-border-strong: rgba(15, 41, 34, 0.17);
+  --pca-ink: #102a24;
+  --pca-muted: #3f5e56;
+  --pca-subtle: #5d7b73;
+  --pca-accent: #0d9488;
+  --pca-accent-hover: #0f766e;
+  --pca-accent-ink: #ffffff;
+  --pca-accent-soft: rgba(13, 148, 136, 0.11);
+  --pca-teal: #0f766e;
+  --pca-teal-soft: rgba(15, 118, 110, 0.11);
+  --pca-success: #15803d;
+  --pca-success-soft: rgba(21, 128, 61, 0.1);
+  --pca-warning: #b45309;
+  --pca-warning-soft: rgba(180, 83, 9, 0.11);
+  --pca-danger: #c81e1e;
+  --pca-danger-soft: rgba(220, 38, 38, 0.1);
+  --pca-backdrop: rgba(15, 41, 34, 0.3);
+  --pca-shadow-sm: 0 1px 2px rgba(15, 41, 34, 0.04), 0 1px 3px rgba(15, 41, 34, 0.03);
+  --pca-shadow-md: 0 8px 24px rgba(15, 41, 34, 0.07);
+  --pca-shadow-lg: 0 24px 64px rgba(15, 41, 34, 0.14);
+}
+
+:root[data-theme="clinical-warm"] {
+  color-scheme: light;
+
+  --pca-canvas: #f7f4ef;
+  --pca-shell: rgba(252, 250, 247, 0.86);
+  --pca-sidebar: #fbf9f5;
+  --pca-surface: #ffffff;
+  --pca-surface-elevated: #ffffff;
+  --pca-inset: #efeae2;
+  --pca-hover: #e6e0d6;
+  --pca-border: rgba(28, 25, 23, 0.1);
+  --pca-border-strong: rgba(28, 25, 23, 0.17);
+  --pca-ink: #1c1917;
+  --pca-muted: #57534e;
+  --pca-subtle: #78716c;
+  --pca-accent: #0369a1;
+  --pca-accent-hover: #075985;
+  --pca-accent-ink: #ffffff;
+  --pca-accent-soft: rgba(3, 105, 161, 0.1);
+  --pca-teal: #0f766e;
+  --pca-teal-soft: rgba(15, 118, 110, 0.1);
+  --pca-success: #15803d;
+  --pca-success-soft: rgba(21, 128, 61, 0.1);
+  --pca-warning: #b45309;
+  --pca-warning-soft: rgba(180, 83, 9, 0.11);
+  --pca-danger: #c81e1e;
+  --pca-danger-soft: rgba(220, 38, 38, 0.1);
+  --pca-backdrop: rgba(28, 25, 23, 0.34);
+  --pca-shadow-sm: 0 1px 2px rgba(28, 25, 23, 0.04);
+  --pca-shadow-md: 0 8px 24px rgba(28, 25, 23, 0.08);
+  --pca-shadow-lg: 0 24px 64px rgba(28, 25, 23, 0.14);
 }
 
 html,
@@ -39,27 +174,183 @@ body,
 #root {
   height: 100%;
   margin: 0;
-  background-color: var(--clinical-canvas);
-  color: var(--clinical-ink);
+  background-color: var(--pca-canvas);
+  color: var(--pca-ink);
   font-family: var(--pca-font, var(--font-inter));
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 h1,
 h2,
 h3 {
   font-family: var(--pca-font, var(--font-serif));
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
 }
 
 ::selection {
-  background-color: var(--obsidian-primary);
-  color: #00354a;
+  background-color: var(--pca-accent-soft);
+  color: var(--pca-ink);
 }
 
-/* Clinical Obsidian utility overrides for unified white-label across all modules */
+/* Smooth Apple surface utilities */
+.pca-theme-switching,
+.pca-theme-switching * {
+  transition: none !important;
+}
+
+.pca-surface {
+  background-color: var(--pca-surface);
+  border: 1px solid var(--pca-border);
+  box-shadow: var(--pca-shadow-sm);
+}
+
+.pca-glass {
+  background-color: var(--pca-shell);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+
+.pca-input {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid var(--pca-border-strong);
+  background-color: var(--pca-inset);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--pca-ink);
+  outline: none;
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.pca-input::placeholder {
+  color: var(--pca-subtle);
+}
+
+.pca-input:focus {
+  border-color: var(--pca-accent);
+  background-color: var(--pca-surface);
+  box-shadow: 0 0 0 3px var(--pca-accent-soft);
+}
+
+/* Overlay Animations */
+@keyframes pcaBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pcaDrawerIn {
+  from {
+    transform: translateX(100%);
+    opacity: 0.85;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes pcaModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.pca-animate-backdrop {
+  animation: pcaBackdropIn 180ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.pca-animate-drawer {
+  animation: pcaDrawerIn 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.pca-animate-modal {
+  animation: pcaModalIn 210ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Tabular clinical precision for vitals, units, currency, and MRNs */
+.tabular-nums,
+table td,
+table th {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Refined Apple scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--pca-border-strong);
+  border: 2px solid transparent;
+  background-clip: content-box;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--pca-subtle);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+/* =========================================================================
+   Cohesive Legacy Dark-Class Remapping → Semantic --pca-* Tokens
+   Allows all existing deep modules to inherit Apple Light & Dark seamlessly.
+   NOTE: `.text-white` is intentionally NOT overridden globally so colored
+   primary buttons retain crisp white labels.
+   ========================================================================= */
+
+.bg-\[\#0b0e12\],
+.bg-\[\#0b1117\],
+.bg-\[\#06101F\],
+.bg-\[\#06101f\],
+.bg-\[\#101820\],
+.bg-\[\#101820\]\/90,
+.bg-\[\#101820\]\/50 {
+  background-color: var(--pca-inset) !important;
+}
+
+.bg-\[\#191c20\],
+.bg-\[\#0A1F3A\],
+.bg-\[\#0a1f3a\],
+.bg-\[\#0A1F3A\]\/65,
+.bg-\[\#0A1F3A\]\/80 {
+  background-color: var(--pca-sidebar) !important;
+}
+
+.bg-\[\#1d2024\],
+.bg-\[\#14181d\],
+.bg-\[\#15202b\],
+.bg-\[\#18181b\] {
+  background-color: var(--pca-surface) !important;
+}
+
+.bg-\[\#272a2f\],
+.bg-\[\#132D50\],
+.bg-\[\#132d50\],
+.bg-\[\#132D50\]\/70,
+.hover\:bg-\[\#272a2f\]:hover,
+.hover\:bg-\[\#0D2545\]:hover {
+  background-color: var(--pca-hover) !important;
+}
+
 .bg-zinc-950 {
-  background-color: var(--obsidian-canvas) !important;
+  background-color: var(--pca-inset) !important;
 }
 
 .bg-zinc-900,
@@ -67,408 +358,211 @@ h3 {
 .bg-zinc-900\/80,
 .bg-zinc-900\/70,
 .bg-zinc-900\/60 {
-  background-color: var(--obsidian-canvas) !important;
-  border: 1px solid var(--obsidian-hairline);
+  background-color: var(--pca-inset) !important;
 }
 
 .bg-zinc-800,
 .bg-zinc-800\/90,
 .bg-zinc-800\/80,
-.bg-zinc-800\/70 {
-  background-color: var(--obsidian-surface) !important;
-  border: 1px solid var(--obsidian-hairline);
+.bg-zinc-800\/70,
+.bg-slate-800,
+.bg-slate-800\/80,
+.bg-zinc-700 {
+  background-color: var(--pca-surface) !important;
 }
 
-/* Legacy Heritage navy & gold hex utilities → Clinical Obsidian */
-.bg-\[\#0A1F3A\],
-.bg-\[\#0a1f3a\] {
-  background-color: var(--obsidian-shell) !important;
+.hover\:bg-zinc-700:hover,
+.hover\:bg-zinc-800:hover {
+  background-color: var(--pca-hover) !important;
 }
 
-.bg-\[\#06101F\],
-.bg-\[\#06101f\] {
-  background-color: var(--obsidian-canvas) !important;
-}
-
-.bg-\[\#132D50\],
-.bg-\[\#132d50\],
-.bg-\[\#132D50\]\/70 {
-  background-color: var(--obsidian-elevated) !important;
-}
-
-.bg-\[\#0b1117\] {
-  background-color: var(--obsidian-canvas) !important;
-}
-
-.bg-\[\#101820\] {
-  background-color: var(--obsidian-canvas) !important;
-}
-
-.bg-\[\#15202b\] {
-  background-color: var(--obsidian-surface) !important;
-}
-
-.bg-\[\#18181b\] {
-  background-color: var(--obsidian-surface) !important;
-}
-
-.bg-\[\#C9A84C\],
-.bg-\[\#c9a84c\] {
-  background-color: var(--obsidian-primary) !important;
-  color: #00354a !important;
-}
-
-.text-\[\#C9A84C\],
-.text-\[\#c9a84c\] {
-  color: var(--obsidian-primary) !important;
-}
-
-.text-\[\#E6CFA0\],
-.text-\[\#e6cfa0\],
-.text-\[\#FAFAF8\],
-.text-\[\#fafaf8\] {
-  color: var(--obsidian-ink) !important;
-}
-
+.border-\[\#3e4850\],
+.border-\[\#2b3138\],
+.border-\[\#272a2f\],
+.border-zinc-800,
+.border-zinc-700,
 .border-\[\#C9A84C\]\/25,
 .border-\[\#C9A84C\]\/20,
 .border-\[\#C9A84C\]\/40,
 .border-\[\#c9a84c\] {
-  border-color: var(--obsidian-hairline) !important;
+  border-color: var(--pca-border) !important;
 }
 
-.ring-\[\#C9A84C\]\/40,
-.ring-\[\#C9A84C\]\/50 {
-  --tw-ring-color: var(--obsidian-hairline) !important;
+.divide-\[\#3e4850\] > :not([hidden]) ~ :not([hidden]),
+.divide-\[\#2b3138\] > :not([hidden]) ~ :not([hidden]),
+.divide-zinc-800 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--pca-border) !important;
 }
 
-/* Re-theme legacy cyan accents to Clinical Obsidian ice-cyan */
-.text-\[\#00bbff\] {
-  color: var(--obsidian-primary) !important;
+/* Primary & Secondary Ink */
+.text-\[\#e1e2e8\],
+.text-\[\#e6ebef\],
+.text-\[\#E6CFA0\],
+.text-\[\#e6cfa0\],
+.text-\[\#FAFAF8\],
+.text-\[\#fafaf8\],
+.text-zinc-100,
+.text-zinc-200,
+.text-slate-100,
+.text-slate-200 {
+  color: var(--pca-ink) !important;
 }
 
-.bg-\[\#00bbff\] {
-  background-color: var(--obsidian-primary) !important;
-  color: #00354a !important;
+.text-\[\#bec8d2\],
+.text-\[\#c3ccd4\],
+.text-\[\#a9b6c0\],
+.text-\[\#CBD5E1\],
+.text-zinc-300,
+.text-slate-300 {
+  color: var(--pca-muted) !important;
 }
 
+.text-\[\#88929b\],
+.text-\[\#8b98a3\],
+.text-\[\#94A3B8\],
+.text-zinc-400,
+.text-zinc-500,
+.text-slate-400 {
+  color: var(--pca-subtle) !important;
+}
+
+/* Accent & Status colors */
+.text-\[\#7bd0ff\],
+.text-\[\#00bbff\],
+.text-\[\#C9A84C\],
+.text-\[\#c9a84c\],
+.text-sky-300 {
+  color: var(--pca-accent) !important;
+}
+
+.bg-\[\#7bd0ff\],
+.bg-\[\#00bbff\],
+.bg-\[\#C9A84C\],
+.bg-\[\#c9a84c\] {
+  background-color: var(--pca-accent) !important;
+  color: var(--pca-accent-ink) !important;
+}
+
+.hover\:bg-\[\#a7e0ff\]:hover,
 .hover\:bg-\[\#33c9ff\]:hover {
-  background-color: #a7e0ff !important;
+  background-color: var(--pca-accent-hover) !important;
 }
 
+.bg-\[\#7bd0ff\]\/10,
+.bg-\[\#7bd0ff\]\/15,
+.bg-\[\#00bbff\]\/15,
 .bg-\[\#00364b\],
 .bg-\[\#00364b\]\/50 {
-  background-color: var(--obsidian-elevated) !important;
+  background-color: var(--pca-accent-soft) !important;
 }
 
+.border-\[\#7bd0ff\],
 .border-\[\#00bbff\],
 .ring-\[\#00bbff\] {
-  border-color: var(--obsidian-primary) !important;
-  --tw-ring-color: var(--obsidian-primary) !important;
+  border-color: var(--pca-accent) !important;
+  --tw-ring-color: var(--pca-accent) !important;
 }
 
-.bg-\[\#00bbff\]\/15 {
-  background-color: rgba(123, 208, 255, 0.14) !important;
+.text-\[\#4fdbc8\] {
+  color: var(--pca-teal) !important;
 }
 
-/* Sharp surgical geometry: 0–2px corners everywhere except pills/dots/avatars */
-.rounded,
-.rounded-sm,
-.rounded-md,
-.rounded-lg,
-.rounded-xl,
-.rounded-2xl,
-.rounded-3xl {
-  border-radius: 2px !important;
+.bg-\[\#4fdbc8\]\/10,
+.bg-\[\#4fdbc8\]\/5 {
+  background-color: var(--pca-teal-soft) !important;
 }
 
-/* Hairline clinical scrollbars */
-::-webkit-scrollbar-track {
-  background: var(--obsidian-canvas);
+.border-\[\#4fdbc8\],
+.border-\[\#4fdbc8\]\/60,
+.border-\[\#4fdbc8\]\/50,
+.border-\[\#4fdbc8\]\/40 {
+  border-color: var(--pca-teal) !important;
 }
 
-::-webkit-scrollbar-thumb {
-  background: var(--obsidian-elevated);
-  border-radius: 0;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--obsidian-hairline);
-}
-
-/* Additional legacy slate/navy utilities seen across auth and landing surfaces */
-.bg-\[\#0A1F3A\]\/65,
-.bg-\[\#0A1F3A\]\/80 {
-  background-color: var(--obsidian-shell) !important;
-}
-
-.hover\:bg-\[\#0D2545\]:hover {
-  background-color: var(--obsidian-elevated) !important;
-}
-
-.text-\[\#CBD5E1\],
-.text-\[\#94A3B8\] {
-  color: var(--obsidian-muted) !important;
-}
-
-.border-white\/10,
-.border-white\/15 {
-  border-color: var(--obsidian-hairline) !important;
-}
-
-/* Clinical tabular precision for vitals, units, currency, and MRNs */
-.tabular-nums,
-table td,
-table th {
-  font-variant-numeric: tabular-nums;
-}
-
-/* Crisp clinical scrollbars (colors come from the hairline rules above) */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-/* ============================================================
-   Clinical Light Themes (Daylight / Mint Scrubs / Warm Chart)
-   ============================================================ */
-:root[data-theme="clinical-light"] {
-  --clinical-canvas: #f4f7fb;
-  --clinical-rail: #ffffff;
-  --clinical-surface: #ffffff;
-  --clinical-inset: #eef3f9;
-  --clinical-border: rgba(15, 23, 42, 0.12);
-  --clinical-accent: #0284c7;
-  --clinical-ink: #0f172a;
-  --clinical-muted: #475569;
-}
-
-:root[data-theme="clinical-mint"] {
-  --clinical-canvas: #f0f6f4;
-  --clinical-rail: #f8fcfa;
-  --clinical-surface: #ffffff;
-  --clinical-inset: #e6f1ed;
-  --clinical-border: rgba(15, 41, 34, 0.12);
-  --clinical-accent: #0d9488;
-  --clinical-ink: #0f2922;
-  --clinical-muted: #3f6259;
-}
-
-:root[data-theme="clinical-warm"] {
-  --clinical-canvas: #f7f4ef;
-  --clinical-rail: #fcfaf7;
-  --clinical-surface: #ffffff;
-  --clinical-inset: #efeae2;
-  --clinical-border: rgba(28, 25, 23, 0.12);
-  --clinical-accent: #0369a1;
-  --clinical-ink: #1c1917;
-  --clinical-muted: #57534e;
-}
-
-:root[data-theme="clinical-light"],
-:root[data-theme="clinical-mint"],
-:root[data-theme="clinical-warm"] {
-  color-scheme: light;
-}
-
-:root[data-theme="clinical-light"] body,
-:root[data-theme="clinical-mint"] body,
-:root[data-theme="clinical-warm"] body {
-  background-color: var(--clinical-canvas);
-  color: var(--clinical-ink);
-}
-
-:root[data-theme="clinical-light"] .bg-\[\#0b1117\],
-:root[data-theme="clinical-mint"] .bg-\[\#0b1117\],
-:root[data-theme="clinical-warm"] .bg-\[\#0b1117\] {
-  background-color: var(--clinical-canvas) !important;
-  color: var(--clinical-ink);
-}
-
-:root[data-theme="clinical-light"] .bg-\[\#101820\],
-:root[data-theme="clinical-light"] .bg-\[\#101820\]\/90,
-:root[data-theme="clinical-light"] .bg-\[\#101820\]\/50,
-:root[data-theme="clinical-mint"] .bg-\[\#101820\],
-:root[data-theme="clinical-mint"] .bg-\[\#101820\]\/90,
-:root[data-theme="clinical-mint"] .bg-\[\#101820\]\/50,
-:root[data-theme="clinical-warm"] .bg-\[\#101820\],
-:root[data-theme="clinical-warm"] .bg-\[\#101820\]\/90,
-:root[data-theme="clinical-warm"] .bg-\[\#101820\]\/50 {
-  background-color: var(--clinical-rail) !important;
-  border-color: var(--clinical-border) !important;
-}
-
-:root[data-theme="clinical-light"] .bg-\[\#15202b\],
-:root[data-theme="clinical-mint"] .bg-\[\#15202b\],
-:root[data-theme="clinical-warm"] .bg-\[\#15202b\] {
-  background-color: var(--clinical-inset) !important;
-}
-
-:root[data-theme="clinical-light"] .bg-zinc-950,
-:root[data-theme="clinical-mint"] .bg-zinc-950,
-:root[data-theme="clinical-warm"] .bg-zinc-950 {
-  background-color: var(--clinical-inset) !important;
-}
-
-:root[data-theme="clinical-light"] .bg-slate-800,
-:root[data-theme="clinical-light"] .bg-slate-800\/80,
-:root[data-theme="clinical-light"] .bg-zinc-700,
-:root[data-theme="clinical-mint"] .bg-slate-800,
-:root[data-theme="clinical-mint"] .bg-slate-800\/80,
-:root[data-theme="clinical-mint"] .bg-zinc-700,
-:root[data-theme="clinical-warm"] .bg-slate-800,
-:root[data-theme="clinical-warm"] .bg-slate-800\/80,
-:root[data-theme="clinical-warm"] .bg-zinc-700 {
-  background-color: var(--clinical-inset) !important;
-  color: var(--clinical-ink);
-}
-
-:root[data-theme="clinical-light"] .text-zinc-100,
-:root[data-theme="clinical-light"] .text-slate-100,
-:root[data-theme="clinical-light"] .text-zinc-200,
-:root[data-theme="clinical-light"] .text-slate-200,
-:root[data-theme="clinical-mint"] .text-zinc-100,
-:root[data-theme="clinical-mint"] .text-slate-100,
-:root[data-theme="clinical-mint"] .text-zinc-200,
-:root[data-theme="clinical-mint"] .text-slate-200,
-:root[data-theme="clinical-warm"] .text-zinc-100,
-:root[data-theme="clinical-warm"] .text-slate-100,
-:root[data-theme="clinical-warm"] .text-zinc-200,
-:root[data-theme="clinical-warm"] .text-slate-200 {
-  color: var(--clinical-ink) !important;
-}
-
-:root[data-theme="clinical-light"] .text-zinc-300,
-:root[data-theme="clinical-light"] .text-slate-300,
-:root[data-theme="clinical-light"] .text-zinc-400,
-:root[data-theme="clinical-light"] .text-slate-400,
-:root[data-theme="clinical-mint"] .text-zinc-300,
-:root[data-theme="clinical-mint"] .text-slate-300,
-:root[data-theme="clinical-mint"] .text-zinc-400,
-:root[data-theme="clinical-mint"] .text-slate-400,
-:root[data-theme="clinical-warm"] .text-zinc-300,
-:root[data-theme="clinical-warm"] .text-slate-300,
-:root[data-theme="clinical-warm"] .text-zinc-400,
-:root[data-theme="clinical-warm"] .text-slate-400 {
-  color: var(--clinical-muted) !important;
-}
-
-:root[data-theme="clinical-light"] .text-sky-300,
-:root[data-theme="clinical-light"] .text-\[\#00bbff\],
-:root[data-theme="clinical-mint"] .text-sky-300,
-:root[data-theme="clinical-mint"] .text-\[\#00bbff\],
-:root[data-theme="clinical-warm"] .text-sky-300,
-:root[data-theme="clinical-warm"] .text-\[\#00bbff\] {
-  color: var(--clinical-accent) !important;
-}
-
+/* Light-mode legible semantic badges & text */
 :root[data-theme="clinical-light"] .text-emerald-300,
 :root[data-theme="clinical-light"] .text-emerald-400,
 :root[data-theme="clinical-mint"] .text-emerald-300,
 :root[data-theme="clinical-mint"] .text-emerald-400,
 :root[data-theme="clinical-warm"] .text-emerald-300,
 :root[data-theme="clinical-warm"] .text-emerald-400 {
-  color: #047857 !important;
+  color: #15803d !important;
 }
 
-:root[data-theme="clinical-light"] ::-webkit-scrollbar-thumb,
-:root[data-theme="clinical-mint"] ::-webkit-scrollbar-thumb,
-:root[data-theme="clinical-warm"] ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+:root[data-theme="clinical-light"] .text-amber-200,
+:root[data-theme="clinical-light"] .text-amber-300,
+:root[data-theme="clinical-light"] .text-\[\#e0b252\],
+:root[data-theme="clinical-mint"] .text-amber-200,
+:root[data-theme="clinical-mint"] .text-amber-300,
+:root[data-theme="clinical-mint"] .text-\[\#e0b252\],
+:root[data-theme="clinical-warm"] .text-amber-200,
+:root[data-theme="clinical-warm"] .text-amber-300,
+:root[data-theme="clinical-warm"] .text-\[\#e0b252\] {
+  color: #b45309 !important;
 }
 
-/* ============================================================
-   Clinical Obsidian hex utilities → light theme tokens
-   Views hardcode the dark palette (#1d2024, #191c20, #3e4850 …).
-   Remap those exact utilities so all four themes stay coherent
-   instead of leaving dark cards on a light canvas.
-   ============================================================ */
-:root[data-theme="clinical-light"],
-:root[data-theme="clinical-mint"],
-:root[data-theme="clinical-warm"] {
-  color-scheme: light;
+:root[data-theme="clinical-light"] .text-\[\#ffb4ab\],
+:root[data-theme="clinical-light"] .text-red-300,
+:root[data-theme="clinical-light"] .text-rose-200,
+:root[data-theme="clinical-light"] .text-rose-300,
+:root[data-theme="clinical-mint"] .text-\[\#ffb4ab\],
+:root[data-theme="clinical-mint"] .text-red-300,
+:root[data-theme="clinical-mint"] .text-rose-200,
+:root[data-theme="clinical-mint"] .text-rose-300,
+:root[data-theme="clinical-warm"] .text-\[\#ffb4ab\],
+:root[data-theme="clinical-warm"] .text-red-300,
+:root[data-theme="clinical-warm"] .text-rose-200,
+:root[data-theme="clinical-warm"] .text-rose-300 {
+  color: #b91c1c !important;
 }
 
-:root[data-theme="clinical-light"] .bg-\[\#1d2024\],
-:root[data-theme="clinical-mint"] .bg-\[\#1d2024\],
-:root[data-theme="clinical-warm"] .bg-\[\#1d2024\] {
-  background-color: var(--clinical-surface) !important;
+:root[data-theme="clinical-light"] .bg-\[\#93000a\]\/40,
+:root[data-theme="clinical-light"] .bg-\[\#93000a\]\/25,
+:root[data-theme="clinical-light"] .bg-rose-950\/30,
+:root[data-theme="clinical-mint"] .bg-\[\#93000a\]\/40,
+:root[data-theme="clinical-mint"] .bg-\[\#93000a\]\/25,
+:root[data-theme="clinical-mint"] .bg-rose-950\/30,
+:root[data-theme="clinical-warm"] .bg-\[\#93000a\]\/40,
+:root[data-theme="clinical-warm"] .bg-\[\#93000a\]\/25,
+:root[data-theme="clinical-warm"] .bg-rose-950\/30 {
+  background-color: var(--pca-danger-soft) !important;
 }
 
-:root[data-theme="clinical-light"] .bg-\[\#191c20\],
-:root[data-theme="clinical-mint"] .bg-\[\#191c20\],
-:root[data-theme="clinical-warm"] .bg-\[\#191c20\] {
-  background-color: var(--clinical-rail) !important;
+:root[data-theme="clinical-light"] .text-teal-200,
+:root[data-theme="clinical-light"] .text-teal-300,
+:root[data-theme="clinical-mint"] .text-teal-200,
+:root[data-theme="clinical-mint"] .text-teal-300,
+:root[data-theme="clinical-warm"] .text-teal-200,
+:root[data-theme="clinical-warm"] .text-teal-300 {
+  color: #0f766e !important;
 }
 
-:root[data-theme="clinical-light"] .bg-\[\#272a2f\],
-:root[data-theme="clinical-mint"] .bg-\[\#272a2f\],
-:root[data-theme="clinical-warm"] .bg-\[\#272a2f\] {
-  background-color: var(--clinical-inset) !important;
+:root[data-theme="clinical-light"] .text-orange-300,
+:root[data-theme="clinical-mint"] .text-orange-300,
+:root[data-theme="clinical-warm"] .text-orange-300 {
+  color: #c2410c !important;
 }
 
-:root[data-theme="clinical-light"] .bg-\[\#0b0e12\],
-:root[data-theme="clinical-mint"] .bg-\[\#0b0e12\],
-:root[data-theme="clinical-warm"] .bg-\[\#0b0e12\] {
-  background-color: var(--clinical-canvas) !important;
+:root[data-theme="clinical-light"] .border-\[\#ffb4ab\],
+:root[data-theme="clinical-light"] .border-\[\#ffb4ab\]\/50,
+:root[data-theme="clinical-light"] .border-\[\#ffb4ab\]\/40,
+:root[data-theme="clinical-mint"] .border-\[\#ffb4ab\],
+:root[data-theme="clinical-mint"] .border-\[\#ffb4ab\]\/50,
+:root[data-theme="clinical-mint"] .border-\[\#ffb4ab\]\/40,
+:root[data-theme="clinical-warm"] .border-\[\#ffb4ab\],
+:root[data-theme="clinical-warm"] .border-\[\#ffb4ab\]\/50,
+:root[data-theme="clinical-warm"] .border-\[\#ffb4ab\]\/40 {
+  border-color: rgba(200, 30, 30, 0.35) !important;
 }
 
-:root[data-theme="clinical-light"] .bg-\[\#14181d\],
-:root[data-theme="clinical-mint"] .bg-\[\#14181d\],
-:root[data-theme="clinical-warm"] .bg-\[\#14181d\] {
-  background-color: var(--clinical-surface) !important;
+:root[data-theme="clinical-light"] .border-\[\#e0b252\],
+:root[data-theme="clinical-mint"] .border-\[\#e0b252\],
+:root[data-theme="clinical-warm"] .border-\[\#e0b252\] {
+  border-color: rgba(180, 83, 9, 0.35) !important;
 }
 
-:root[data-theme="clinical-light"] .border-\[\#3e4850\],
-:root[data-theme="clinical-mint"] .border-\[\#3e4850\],
-:root[data-theme="clinical-warm"] .border-\[\#3e4850\] {
-  border-color: var(--clinical-border) !important;
-}
-
-:root[data-theme="clinical-light"] .divide-\[\#3e4850\] > :not([hidden]) ~ :not([hidden]),
-:root[data-theme="clinical-mint"] .divide-\[\#3e4850\] > :not([hidden]) ~ :not([hidden]),
-:root[data-theme="clinical-warm"] .divide-\[\#3e4850\] > :not([hidden]) ~ :not([hidden]) {
-  border-color: var(--clinical-border) !important;
-}
-
-:root[data-theme="clinical-light"] .text-\[\#e1e2e8\],
-:root[data-theme="clinical-light"] .text-\[\#e6ebef\],
-:root[data-theme="clinical-mint"] .text-\[\#e1e2e8\],
-:root[data-theme="clinical-mint"] .text-\[\#e6ebef\],
-:root[data-theme="clinical-warm"] .text-\[\#e1e2e8\],
-:root[data-theme="clinical-warm"] .text-\[\#e6ebef\] {
-  color: var(--clinical-ink) !important;
-}
-
-:root[data-theme="clinical-light"] .text-\[\#bec8d2\],
-:root[data-theme="clinical-light"] .text-\[\#c3ccd4\],
-:root[data-theme="clinical-light"] .text-\[\#a9b6c0\],
-:root[data-theme="clinical-mint"] .text-\[\#bec8d2\],
-:root[data-theme="clinical-mint"] .text-\[\#c3ccd4\],
-:root[data-theme="clinical-mint"] .text-\[\#a9b6c0\],
-:root[data-theme="clinical-warm"] .text-\[\#bec8d2\],
-:root[data-theme="clinical-warm"] .text-\[\#c3ccd4\],
-:root[data-theme="clinical-warm"] .text-\[\#a9b6c0\] {
-  color: var(--clinical-muted) !important;
-}
-
-:root[data-theme="clinical-light"] .text-\[\#88929b\],
-:root[data-theme="clinical-light"] .text-\[\#8b98a3\],
-:root[data-theme="clinical-mint"] .text-\[\#88929b\],
-:root[data-theme="clinical-mint"] .text-\[\#8b98a3\],
-:root[data-theme="clinical-warm"] .text-\[\#88929b\],
-:root[data-theme="clinical-warm"] .text-\[\#8b98a3\] {
-  color: var(--clinical-muted) !important;
-}
-
-:root[data-theme="clinical-light"] .text-\[\#7bd0ff\],
-:root[data-theme="clinical-mint"] .text-\[\#7bd0ff\],
-:root[data-theme="clinical-warm"] .text-\[\#7bd0ff\] {
-  color: var(--clinical-accent) !important;
-}
-
-:root[data-theme="clinical-light"] .text-white,
-:root[data-theme="clinical-mint"] .text-white,
-:root[data-theme="clinical-warm"] .text-white {
-  color: var(--clinical-ink) !important;
+:root[data-theme="clinical-light"] .text-\[\#00354a\],
+:root[data-theme="clinical-mint"] .text-\[\#00354a\],
+:root[data-theme="clinical-warm"] .text-\[\#00354a\] {
+  color: #ffffff !important;
 }

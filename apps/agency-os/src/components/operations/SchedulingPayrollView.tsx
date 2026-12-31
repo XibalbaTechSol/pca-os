@@ -7,6 +7,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import React, { useCallback, useEffect, useState } from "react";
+import { EmptyState, ModalDialog, SlideOverDrawer, StatusPill } from "@/components/ui/ClinicalStates";
 import { api } from "@/lib/api";
 import { useAgencyStore } from "@/store/agencyStore";
 
@@ -28,6 +29,30 @@ export default function SchedulingPayrollView() {
   } | null>(null);
   const [statusFilter, setStatusFilter] = useState("ALL");
 
+  // Calendar sessions, drive-time calculator drawer, cancel modal & split-rate timesheets
+  const [sessions, setSessions] = useState<Array<Record<string, any>>>([]);
+  const [timesheets, setTimesheets] = useState<Array<Record<string, any>>>([]);
+  const [selectedTsIds, setSelectedTsIds] = useState<Set<string>>(() => new Set());
+  const [tsDrawerItem, setTsDrawerItem] = useState<Record<string, any> | null>(null);
+  const [driveDrawerOpen, setDriveDrawerOpen] = useState(false);
+  const [driveOrigin, setDriveOrigin] = useState("1428 N Prospect Ave, Milwaukee, WI 53202");
+  const [driveDest, setDriveDest] = useState("3201 W Wisconsin Ave, Milwaukee, WI 53208");
+  const [driveResult, setDriveResult] = useState<Record<string, any> | null>(null);
+  const [sessionModalOpen, setSessionModalOpen] = useState(false);
+  const [cancelTarget, setCancelTarget] = useState<Record<string, any> | null>(null);
+  const [cancelReason, setCancelReason] = useState("CLIENT_HOSPITALIZED");
+  const [cancelNotes, setCancelNotes] = useState("");
+  const [sessionForm, setSessionForm] = useState({
+    client_id: "c-arthur",
+    client_name: "Arthur Kowalski",
+    provider_id: "w-dana",
+    provider_name: "Dana Whitfield, PCW",
+    date: new Date().toISOString().slice(0, 10),
+    start_time: "09:00",
+    end_time: "12:00",
+    location: "1428 N Prospect Ave, Milwaukee, WI 53202",
+  });
+
   const [newShift, setNewShift] = useState({
     client_id: "",
     staff_id: "",
@@ -41,15 +66,19 @@ export default function SchedulingPayrollView() {
 
   const loadAll = useCallback(async () => {
     try {
-      const [schRes, payRes, staffRes] = await Promise.all([
+      const [schRes, payRes, staffRes, sesRes, tsRes] = await Promise.all([
         api.listSchedule(statusFilter),
         api.getPayrollSummary(),
         api.getStaff(),
+        api.listCalendarSessions().catch(() => ({ status: "ERR", count: 0, sessions: [] })),
+        api.listPayrollTimesheets().catch(() => ({ status: "ERR", period: "", summary: { total_workers: 0, total_combined_hours: 0, total_gross_payroll: 0 }, timesheets: [] })),
       ]);
       setShifts(schRes.shifts ?? []);
       setOpenCount(schRes.open_shifts ?? 0);
       setPayroll(payRes);
       setStaff(staffRes.staff ?? []);
+      setSessions(sesRes.sessions ?? []);
+      setTimesheets(tsRes.timesheets ?? []);
     } catch (err) {
       pushToast(`Operations load error: ${String(err)}`, "error");
     }
@@ -129,6 +158,22 @@ export default function SchedulingPayrollView() {
             }`}
           >
             Payroll Summary
+          </button>
+          <button
+            type="button"
+            onClick={() => setDriveDrawerOpen(true)}
+            className="rounded-full px-3 py-1.5 text-[11px] font-semibold transition-colors hover:bg-[var(--pca-hover)]"
+            style={{ color: "var(--pca-accent)" }}
+          >
+            Drive-Time Calc
+          </button>
+          <button
+            type="button"
+            onClick={() => setSessionModalOpen(true)}
+            className="rounded-full px-3.5 py-1.5 text-[11px] font-semibold text-white"
+            style={{ backgroundColor: "var(--pca-accent)" }}
+          >
+            + Session
           </button>
         </div>
       </div>
@@ -480,6 +525,324 @@ export default function SchedulingPayrollView() {
           </div>
         </section>
       )}
+
+      {/* Split-Rate Timesheets Panel (Payroll Tab) */}
+      {tab === "payroll" && (
+        <section className="pca-surface overflow-hidden rounded-2xl">
+          <div
+            className="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-3.5"
+            style={{ borderColor: "var(--pca-border)" }}
+          >
+            <div>
+              <h2 className="text-sm font-semibold" style={{ color: "var(--pca-ink)" }}>
+                Split-Rate Payroll Timesheets ({timesheets.length})
+              </h2>
+              <p className="text-xs" style={{ color: "var(--pca-muted)" }}>
+                Direct care, driving time, IRS $0.67/mi mileage &amp; overtime approval queue.
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={selectedTsIds.size === 0}
+              onClick={async () => {
+                try {
+                  const res = await api.approvePayrollTimesheets(Array.from(selectedTsIds));
+                  pushToast(res.message, "success");
+                  setSelectedTsIds(new Set());
+                  await loadAll();
+                } catch (err) {
+                  pushToast(`Approval failed: ${String(err)}`, "error");
+                }
+              }}
+              className="rounded-full px-4 py-1.5 text-xs font-semibold text-white transition-opacity disabled:opacity-40"
+              style={{ backgroundColor: "var(--pca-teal)" }}
+            >
+              Approve &amp; Lock ({selectedTsIds.size})
+            </button>
+          </div>
+          <div className="p-5">
+            {timesheets.length === 0 ? (
+              <EmptyState title="No timesheets ready" description="Timesheets appear once verified EVV visits are calculated." />
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="border-b" style={{ borderColor: "var(--pca-border)", color: "var(--pca-subtle)" }}>
+                    <tr>
+                      <th className="py-2 pr-2 font-semibold">Pick</th>
+                      <th className="px-3 py-2 font-semibold">Worker</th>
+                      <th className="px-3 py-2 text-right font-semibold">Direct</th>
+                      <th className="px-3 py-2 text-right font-semibold">Drive</th>
+                      <th className="px-3 py-2 text-right font-semibold">Mileage</th>
+                      <th className="px-3 py-2 text-right font-semibold">Gross Pay</th>
+                      <th className="px-3 py-2 font-semibold">State</th>
+                      <th className="py-2 pl-3 text-right font-semibold">Breakdown</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y" style={{ borderColor: "var(--pca-border)" }}>
+                    {timesheets.map((ts) => {
+                      const checked = selectedTsIds.has(ts.id);
+                      return (
+                        <tr key={ts.id} className="hover:bg-[var(--pca-hover)]">
+                          <td className="py-2.5 pr-2">
+                            <input
+                              type="checkbox"
+                              disabled={Boolean(ts.is_locked)}
+                              checked={checked}
+                              onChange={() =>
+                                setSelectedTsIds((prev) => {
+                                  const next = new Set(prev);
+                                  if (next.has(ts.id)) next.delete(ts.id);
+                                  else next.add(ts.id);
+                                  return next;
+                                })
+                              }
+                            />
+                          </td>
+                          <td className="px-3 py-2.5 font-semibold" style={{ color: "var(--pca-ink)" }}>
+                            {ts.worker_name}
+                            <div className="text-[10px] font-normal" style={{ color: "var(--pca-subtle)" }}>{ts.role} · {ts.period}</div>
+                          </td>
+                          <td className="px-3 py-2.5 text-right font-mono tabular-nums">${Number(ts.direct_pay ?? 0).toFixed(2)}</td>
+                          <td className="px-3 py-2.5 text-right font-mono tabular-nums">${Number(ts.drive_pay ?? 0).toFixed(2)}</td>
+                          <td className="px-3 py-2.5 text-right font-mono tabular-nums">${Number(ts.mileage_reimbursement ?? 0).toFixed(2)}</td>
+                          <td className="px-3 py-2.5 text-right font-mono font-semibold tabular-nums">${Number(ts.total_gross_pay ?? 0).toFixed(2)}</td>
+                          <td className="px-3 py-2.5">
+                            <StatusPill tone={ts.is_locked ? "success" : "warning"}>{ts.is_locked ? "Locked" : "Pending"}</StatusPill>
+                          </td>
+                          <td className="py-2.5 pl-3 text-right">
+                            <button type="button" onClick={() => setTsDrawerItem(ts)} className="font-semibold" style={{ color: "var(--pca-accent)" }}>
+                              Details →
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* Scheduled Care Sessions (Schedule Tab) */}
+      {tab === "schedule" && sessions.length > 0 && (
+        <section className="pca-surface overflow-hidden rounded-2xl">
+          <div className="flex items-center justify-between border-b px-5 py-3.5" style={{ borderColor: "var(--pca-border)" }}>
+            <h2 className="text-sm font-semibold" style={{ color: "var(--pca-ink)" }}>
+              Scheduled Care Sessions ({sessions.length})
+            </h2>
+            <span className="text-xs" style={{ color: "var(--pca-subtle)" }}>Conflict &amp; CMS cancellation tracking</span>
+          </div>
+          <div className="grid grid-cols-1 gap-3 p-5 md:grid-cols-2 lg:grid-cols-3">
+            {sessions.map((s) => (
+              <div key={s.id} className="rounded-2xl border p-4 text-xs" style={{ backgroundColor: "var(--pca-inset)", borderColor: "var(--pca-border)" }}>
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="font-semibold" style={{ color: "var(--pca-ink)" }}>{s.client_name}</p>
+                    <p className="text-[11px]" style={{ color: "var(--pca-muted)" }}>{s.provider_name}</p>
+                  </div>
+                  <StatusPill tone={s.status === "CANCELLED" ? "danger" : s.status === "COMPLETED" ? "success" : "info"}>
+                    {s.status}
+                  </StatusPill>
+                </div>
+                <p className="mt-2 font-mono text-[11px]" style={{ color: "var(--pca-muted)" }}>
+                  {s.date} · {s.start_time}–{s.end_time} · {s.drive_time_mins}m buffer
+                </p>
+                {s.status !== "CANCELLED" && s.status !== "COMPLETED" && (
+                  <button
+                    type="button"
+                    onClick={() => setCancelTarget(s)}
+                    className="mt-2.5 text-[11px] font-semibold"
+                    style={{ color: "var(--pca-danger)" }}
+                  >
+                    Cancel with CMS reason code
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Slide-Out Drawer: Driving Time & Transit Buffer Calculator */}
+      <SlideOverDrawer
+        open={driveDrawerOpen}
+        onClose={() => setDriveDrawerOpen(false)}
+        eyebrow="Transit Estimator"
+        title="Drive-Time & Mileage Calculator"
+        subtitle="Estimate travel buffer and IRS standard mileage reimbursement between consecutive visits."
+        size="sm"
+      >
+        <form
+          className="space-y-3"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            try {
+              const res = await api.calculateDrivingTime(driveOrigin, driveDest);
+              setDriveResult(res);
+            } catch (err) {
+              pushToast(`Drive-time calc failed: ${String(err)}`, "error");
+            }
+          }}
+        >
+          <div>
+            <label className="mb-1 block text-[11px] font-semibold" style={{ color: "var(--pca-muted)" }}>Origin Address</label>
+            <input className="pca-input" value={driveOrigin} onChange={(e) => setDriveOrigin(e.target.value)} required />
+          </div>
+          <div>
+            <label className="mb-1 block text-[11px] font-semibold" style={{ color: "var(--pca-muted)" }}>Destination Address</label>
+            <input className="pca-input" value={driveDest} onChange={(e) => setDriveDest(e.target.value)} required />
+          </div>
+          <button type="submit" className="w-full rounded-full py-2 text-xs font-semibold text-white" style={{ backgroundColor: "var(--pca-accent)" }}>
+            Calculate Transit &amp; Mileage
+          </button>
+        </form>
+        {driveResult && (
+          <div className="mt-5 grid grid-cols-2 gap-3 text-xs">
+            {[
+              ["Duration", `${driveResult.estimated_duration_mins} min`],
+              ["Suggested Buffer", `${driveResult.buffer_suggested_mins} min`],
+              ["Distance", `${driveResult.estimated_distance_miles} mi`],
+              ["Mileage Payout", `$${Number(driveResult.provider_reimbursement).toFixed(2)}`],
+            ].map(([k, v]) => (
+              <div key={k} className="rounded-xl border p-3" style={{ backgroundColor: "var(--pca-inset)", borderColor: "var(--pca-border)" }}>
+                <p className="text-[10px]" style={{ color: "var(--pca-subtle)" }}>{k}</p>
+                <p className="mt-0.5 text-base font-semibold tabular-nums" style={{ color: "var(--pca-ink)" }}>{v}</p>
+              </div>
+            ))}
+          </div>
+        )}
+      </SlideOverDrawer>
+
+      {/* Slide-Out Drawer: Worker Timesheet Breakdown */}
+      <SlideOverDrawer
+        open={Boolean(tsDrawerItem)}
+        onClose={() => setTsDrawerItem(null)}
+        eyebrow="Payroll Breakdown"
+        title={tsDrawerItem?.worker_name ?? "Timesheet"}
+        subtitle={tsDrawerItem?.period}
+        size="sm"
+        badge={tsDrawerItem && <StatusPill tone={tsDrawerItem.is_locked ? "success" : "warning"}>{tsDrawerItem.is_locked ? "Locked" : "Pending"}</StatusPill>}
+      >
+        {tsDrawerItem && (
+          <dl className="divide-y text-xs" style={{ borderColor: "var(--pca-border)" }}>
+            {[
+              ["Direct Care Hours", `${tsDrawerItem.direct_care_hours} hrs @ $${tsDrawerItem.direct_rate}/hr`],
+              ["Direct Care Pay", `$${Number(tsDrawerItem.direct_pay).toFixed(2)}`],
+              ["Driving Hours", `${tsDrawerItem.driving_hours} hrs @ $${tsDrawerItem.driving_rate}/hr`],
+              ["Driving Pay", `$${Number(tsDrawerItem.drive_pay).toFixed(2)}`],
+              ["Mileage", `${tsDrawerItem.mileage_miles} mi @ $${tsDrawerItem.mileage_rate}/mi`],
+              ["Mileage Reimbursement", `$${Number(tsDrawerItem.mileage_reimbursement).toFixed(2)}`],
+              ["Overtime Pay", `$${Number(tsDrawerItem.overtime_pay).toFixed(2)}`],
+              ["Total Gross Pay", `$${Number(tsDrawerItem.total_gross_pay).toFixed(2)}`],
+            ].map(([k, v]) => (
+              <div key={k} className="flex justify-between gap-4 py-2.5" style={{ borderColor: "var(--pca-border)" }}>
+                <dt style={{ color: "var(--pca-subtle)" }}>{k}</dt>
+                <dd className="font-mono font-semibold tabular-nums" style={{ color: "var(--pca-ink)" }}>{v}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </SlideOverDrawer>
+
+      {/* Window Pop-Up: Schedule New Session */}
+      <ModalDialog
+        open={sessionModalOpen}
+        onClose={() => setSessionModalOpen(false)}
+        eyebrow="Calendar Dispatch"
+        title="Schedule New Care Session"
+        subtitle="Creates a session with overlap detection and automated transit buffer."
+        size="md"
+        footer={
+          <>
+            <button type="button" onClick={() => setSessionModalOpen(false)} className="rounded-full border px-4 py-1.5 text-xs font-medium" style={{ borderColor: "var(--pca-border-strong)", color: "var(--pca-ink)" }}>
+              Cancel
+            </button>
+            <button type="submit" form="new-session-form" className="rounded-full px-5 py-1.5 text-xs font-semibold text-white" style={{ backgroundColor: "var(--pca-accent)" }}>
+              Create Session
+            </button>
+          </>
+        }
+      >
+        <form
+          id="new-session-form"
+          className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            try {
+              const res = await api.createCalendarSession(sessionForm);
+              pushToast(res.message, "success");
+              setSessionModalOpen(false);
+              await loadAll();
+            } catch (err) {
+              pushToast(`Session failed: ${err instanceof Error ? err.message : String(err)}`, "error");
+            }
+          }}
+        >
+          <input className="pca-input" placeholder="Client Name" value={sessionForm.client_name} onChange={(e) => setSessionForm((f) => ({ ...f, client_name: e.target.value }))} required />
+          <input className="pca-input" placeholder="Provider Name" value={sessionForm.provider_name} onChange={(e) => setSessionForm((f) => ({ ...f, provider_name: e.target.value }))} required />
+          <input type="date" className="pca-input" value={sessionForm.date} onChange={(e) => setSessionForm((f) => ({ ...f, date: e.target.value }))} required />
+          <div className="grid grid-cols-2 gap-2">
+            <input type="time" className="pca-input" value={sessionForm.start_time} onChange={(e) => setSessionForm((f) => ({ ...f, start_time: e.target.value }))} required />
+            <input type="time" className="pca-input" value={sessionForm.end_time} onChange={(e) => setSessionForm((f) => ({ ...f, end_time: e.target.value }))} required />
+          </div>
+          <input className="pca-input sm:col-span-2" placeholder="Service Location" value={sessionForm.location} onChange={(e) => setSessionForm((f) => ({ ...f, location: e.target.value }))} required />
+        </form>
+      </ModalDialog>
+
+      {/* Window Pop-Up: Cancel Session with CMS Reason Code */}
+      <ModalDialog
+        open={Boolean(cancelTarget)}
+        onClose={() => setCancelTarget(null)}
+        eyebrow="CMS Audit Compliance"
+        title="Cancel Care Session"
+        subtitle={cancelTarget ? `${cancelTarget.client_name} · ${cancelTarget.date} ${cancelTarget.start_time}` : undefined}
+        size="sm"
+        footer={
+          <>
+            <button type="button" onClick={() => setCancelTarget(null)} className="rounded-full border px-4 py-1.5 text-xs font-medium" style={{ borderColor: "var(--pca-border-strong)", color: "var(--pca-ink)" }}>
+              Keep Session
+            </button>
+            <button
+              type="button"
+              onClick={async () => {
+                if (!cancelTarget) return;
+                try {
+                  const res = await api.cancelCalendarSession(cancelTarget.id, { reason_code: cancelReason, notes: cancelNotes });
+                  pushToast(res.message, "info");
+                  setCancelTarget(null);
+                  setCancelNotes("");
+                  await loadAll();
+                } catch (err) {
+                  pushToast(`Cancel failed: ${String(err)}`, "error");
+                }
+              }}
+              className="rounded-full px-4 py-1.5 text-xs font-semibold text-white"
+              style={{ backgroundColor: "var(--pca-danger)" }}
+            >
+              Confirm Cancel
+            </button>
+          </>
+        }
+      >
+        <div className="space-y-3">
+          <div>
+            <label className="mb-1 block text-[11px] font-semibold" style={{ color: "var(--pca-muted)" }}>CMS Reason Code</label>
+            <select className="pca-input" value={cancelReason} onChange={(e) => setCancelReason(e.target.value)}>
+              <option value="CLIENT_HOSPITALIZED">CLIENT_HOSPITALIZED</option>
+              <option value="CLIENT_REFUSED">CLIENT_REFUSED</option>
+              <option value="CAREGIVER_ILLNESS">CAREGIVER_ILLNESS</option>
+              <option value="WEATHER_EMERGENCY">WEATHER_EMERGENCY</option>
+              <option value="SCHEDULE_CONFLICT">SCHEDULE_CONFLICT</option>
+            </select>
+          </div>
+          <div>
+            <label className="mb-1 block text-[11px] font-semibold" style={{ color: "var(--pca-muted)" }}>Notes</label>
+            <textarea rows={3} className="pca-input" value={cancelNotes} onChange={(e) => setCancelNotes(e.target.value)} placeholder="Optional documentation note…" />
+          </div>
+        </div>
+      </ModalDialog>
     </div>
   );
 }

@@ -10,6 +10,7 @@ import {
   UserCheck,
 } from "lucide-react";
 import React, { useCallback, useEffect, useState } from "react";
+import { EmptyState, ModalDialog, SlideOverDrawer, StatusPill } from "@/components/ui/ClinicalStates";
 import { api } from "@/lib/api";
 import { useAgencyStore } from "@/store/agencyStore";
 
@@ -38,7 +39,21 @@ function CardHeader({
 
 export default function ComplianceHubView() {
   const { pushToast, dashboard, openClientEhr, openStaffCrm } = useAgencyStore();
-  const [tab, setTab] = useState<"exclusions" | "licensure" | "roi">("exclusions");
+  const [tab, setTab] = useState<"exclusions" | "licensure" | "roi" | "background">("exclusions");
+
+  // Background Clearances & WI DOJ BID Gate
+  const [clearances, setClearances] = useState<Array<Record<string, any>>>([]);
+  const [bidModalOpen, setBidModalOpen] = useState(false);
+  const [bidSaving, setBidSaving] = useState(false);
+  const [bidForm, setBidForm] = useState({
+    staff_name: "",
+    role: "Personal Care Worker (PCW)",
+    dob: "1992-05-14",
+    ssn_last4: "4912",
+  });
+  const [dossierStaff, setDossierStaff] = useState<Record<string, any> | null>(null);
+  const [dossierLicensure, setDossierLicensure] = useState<Record<string, any> | null>(null);
+  const [dossierLoading, setDossierLoading] = useState(false);
 
   // Exclusions (OIG LEIE / SAM.gov)
   const [leieStatus, setLeieStatus] = useState<Record<string, any> | null>(null);
@@ -80,18 +95,20 @@ export default function ComplianceHubView() {
 
   const loadAll = useCallback(async () => {
     try {
-      const [leie, lic, nursys, roi, staffRes] = await Promise.all([
+      const [leie, lic, nursys, roi, staffRes, bgRes] = await Promise.all([
         api.getLeieStatus().catch(() => null),
         api.listLicensure().catch(() => ({ records: [] }) as Record<string, any>),
         api.getNursysStatus().catch(() => null),
         api.listRoiRequests().catch(() => ({ requests: [] })),
         api.getStaff().catch(() => ({ staff: [] })),
+        api.listBackgroundClearances().catch(() => ({ total: 0, clearances: [] })),
       ]);
       setLeieStatus(leie);
       setLicensureRecords(lic.records ?? lic.verifications ?? lic.licenses ?? []);
       setNursysStatus(nursys);
       setRoiRequests(roi.requests ?? []);
       setStaff(staffRes.staff ?? []);
+      setClearances(bgRes.clearances ?? []);
     } catch {
       // handled per-call
     }
@@ -148,8 +165,46 @@ export default function ComplianceHubView() {
     }
   }
 
+  async function handleOrderBid(e: React.FormEvent) {
+    e.preventDefault();
+    if (!bidForm.staff_name.trim()) return;
+    setBidSaving(true);
+    try {
+      const res = await api.orderBidCheck({
+        staff_name: bidForm.staff_name.trim(),
+        role: bidForm.role,
+        dob: bidForm.dob,
+        ssn_last4: bidForm.ssn_last4,
+      });
+      pushToast(`WI DOJ BID F-00180 ordered for ${bidForm.staff_name.trim()} (${res.status ?? "CLEARED"})`, "success");
+      setBidModalOpen(false);
+      setBidForm({ staff_name: "", role: "Personal Care Worker (PCW)", dob: "1992-05-14", ssn_last4: "4912" });
+      await loadAll();
+    } catch (err) {
+      pushToast(`BID order failed: ${err instanceof Error ? err.message : String(err)}`, "error");
+    } finally {
+      setBidSaving(false);
+    }
+  }
+
+  async function openDossier(record: Record<string, any>) {
+    setDossierStaff(record);
+    setDossierLicensure(null);
+    const sid = record.staff_id || record.id;
+    if (!sid) return;
+    setDossierLoading(true);
+    try {
+      setDossierLicensure(await api.getStaffLicensure(String(sid)));
+    } catch {
+      setDossierLicensure(null);
+    } finally {
+      setDossierLoading(false);
+    }
+  }
+
   const TABS = [
     { id: "exclusions", label: "OIG LEIE & SAM.gov" },
+    { id: "background", label: `Background & BID (${clearances.length})` },
     { id: "licensure", label: `RN/LPN Licensure (${licensureRecords.length})` },
     { id: "roi", label: `ROI e-Sign Links (${roiRequests.length})` },
   ] as const;
@@ -387,10 +442,20 @@ export default function ComplianceHubView() {
                         {rec.expiration_date || "—"}
                       </p>
                     </div>
-                    <span className="inline-flex items-center gap-1 border border-[#4fdbc8]/50 bg-[#4fdbc8]/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-[#4fdbc8]">
-                      <CheckCircle2 className="h-3 w-3" />
-                      {rec.status}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => void openDossier(rec)}
+                        className="rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors hover:bg-[var(--pca-hover)]"
+                        style={{ borderColor: "var(--pca-border-strong)", color: "var(--pca-accent)" }}
+                      >
+                        Dossier
+                      </button>
+                      <span className="inline-flex items-center gap-1 border border-[#4fdbc8]/50 bg-[#4fdbc8]/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-[#4fdbc8]">
+                        <CheckCircle2 className="h-3 w-3" />
+                        {rec.status}
+                      </span>
+                    </div>
                   </div>
                 ))
               )}
@@ -585,6 +650,206 @@ export default function ComplianceHubView() {
           </section>
         </div>
       )}
+
+      {tab === "background" && (
+        <section className="pca-surface overflow-hidden rounded-2xl">
+          <div
+            className="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-3.5"
+            style={{ borderColor: "var(--pca-border)" }}
+          >
+            <div>
+              <h2 className="text-sm font-semibold" style={{ color: "var(--pca-ink)" }}>
+                Caregiver Background Clearances &amp; WI DOJ BID Gate (F-00180)
+              </h2>
+              <p className="text-xs" style={{ color: "var(--pca-muted)" }}>
+                Track Wis. Stat. § 50.065 disclosures, DOJ checks, OIG LEIE, and SAM.gov clearance status.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setBidModalOpen(true)}
+              className="rounded-full px-4 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90"
+              style={{ backgroundColor: "var(--pca-accent)" }}
+            >
+              + Order BID F-00180
+            </button>
+          </div>
+          <div className="p-5">
+            {clearances.length === 0 ? (
+              <EmptyState
+                icon={<ShieldCheck className="h-5 w-5" />}
+                title="No background clearance records"
+                description="Order a statutory WI DOJ BID F-00180 check to begin caregiver onboarding."
+                action={
+                  <button
+                    type="button"
+                    onClick={() => setBidModalOpen(true)}
+                    className="rounded-full px-4 py-2 text-xs font-semibold text-white"
+                    style={{ backgroundColor: "var(--pca-accent)" }}
+                  >
+                    Order BID Check
+                  </button>
+                }
+              />
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="border-b" style={{ borderColor: "var(--pca-border)", color: "var(--pca-subtle)" }}>
+                    <tr>
+                      <th className="py-2 pr-3 font-semibold">Staff Member</th>
+                      <th className="px-3 py-2 font-semibold">Role</th>
+                      <th className="px-3 py-2 font-semibold">DOJ</th>
+                      <th className="px-3 py-2 font-semibold">OIG</th>
+                      <th className="px-3 py-2 font-semibold">SAM</th>
+                      <th className="px-3 py-2 font-semibold">BID Date</th>
+                      <th className="py-2 pl-3 text-right font-semibold">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y" style={{ borderColor: "var(--pca-border)" }}>
+                    {clearances.map((row) => (
+                      <tr key={row.id} className="transition-colors hover:bg-[var(--pca-hover)]">
+                        <td className="py-3 pr-3 font-semibold" style={{ color: "var(--pca-ink)" }}>{row.name}</td>
+                        <td className="px-3 py-3" style={{ color: "var(--pca-muted)" }}>{row.role}</td>
+                        <td className="px-3 py-3">
+                          <StatusPill tone={row.doj_status === "CLEARED" ? "success" : "warning"}>{row.doj_status}</StatusPill>
+                        </td>
+                        <td className="px-3 py-3">
+                          <StatusPill tone={row.oig_status === "CLEARED" || row.oig_status === "CLEAR" ? "success" : "warning"}>{row.oig_status}</StatusPill>
+                        </td>
+                        <td className="px-3 py-3">
+                          <StatusPill tone={row.sam_status === "CLEARED" || row.sam_status === "CLEAR" ? "success" : "warning"}>{row.sam_status}</StatusPill>
+                        </td>
+                        <td className="px-3 py-3 font-mono" style={{ color: "var(--pca-muted)" }}>{row.bid_date ?? "—"}</td>
+                        <td className="py-3 pl-3 text-right">
+                          <button
+                            type="button"
+                            onClick={() => void openDossier(row)}
+                            className="text-xs font-semibold"
+                            style={{ color: "var(--pca-accent)" }}
+                          >
+                            Dossier →
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* Window Pop-Up: Order WI DOJ BID F-00180 */}
+      <ModalDialog
+        open={bidModalOpen}
+        onClose={() => setBidModalOpen(false)}
+        eyebrow="Wis. Stat. § 50.065 Gate"
+        title="Order WI DOJ BID F-00180 Check"
+        subtitle="Record a caregiver Background Information Disclosure check."
+        size="sm"
+        footer={
+          <>
+            <button
+              type="button"
+              onClick={() => setBidModalOpen(false)}
+              className="rounded-full border px-4 py-1.5 text-xs font-medium"
+              style={{ borderColor: "var(--pca-border-strong)", color: "var(--pca-ink)" }}
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              form="order-bid-form"
+              disabled={bidSaving}
+              className="rounded-full px-5 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
+              style={{ backgroundColor: "var(--pca-accent)" }}
+            >
+              {bidSaving ? "Ordering…" : "Submit BID Order"}
+            </button>
+          </>
+        }
+      >
+        <form id="order-bid-form" onSubmit={(e) => void handleOrderBid(e)} className="space-y-3">
+          <div>
+            <label className="mb-1 block text-[11px] font-semibold" style={{ color: "var(--pca-muted)" }}>Full Legal Name *</label>
+            <input
+              required
+              className="pca-input"
+              value={bidForm.staff_name}
+              onChange={(e) => setBidForm((f) => ({ ...f, staff_name: e.target.value }))}
+              placeholder="e.g. Jordan Rivera"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-[11px] font-semibold" style={{ color: "var(--pca-muted)" }}>Role</label>
+            <select className="pca-input" value={bidForm.role} onChange={(e) => setBidForm((f) => ({ ...f, role: e.target.value }))}>
+              <option>Personal Care Worker (PCW)</option>
+              <option>Registered Nurse (RN)</option>
+              <option>Licensed Practical Nurse (LPN)</option>
+              <option>Agency Coordinator</option>
+            </select>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="mb-1 block text-[11px] font-semibold" style={{ color: "var(--pca-muted)" }}>Date of Birth</label>
+              <input type="date" className="pca-input" value={bidForm.dob} onChange={(e) => setBidForm((f) => ({ ...f, dob: e.target.value }))} />
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-semibold" style={{ color: "var(--pca-muted)" }}>SSN Last 4</label>
+              <input maxLength={4} className="pca-input font-mono" value={bidForm.ssn_last4} onChange={(e) => setBidForm((f) => ({ ...f, ssn_last4: e.target.value.replace(/\D/g, "") }))} />
+            </div>
+          </div>
+        </form>
+      </ModalDialog>
+
+      {/* Slide-Out Drawer: Staff Clearance & Licensure Dossier */}
+      <SlideOverDrawer
+        open={Boolean(dossierStaff)}
+        onClose={() => setDossierStaff(null)}
+        eyebrow="Compliance Dossier"
+        title={dossierStaff?.name ?? dossierStaff?.staff_name ?? "Staff Member"}
+        subtitle={dossierStaff?.role ?? dossierStaff?.license_type}
+        size="md"
+        badge={
+          dossierStaff && (
+            <StatusPill tone={dossierStaff.overall_status === "CLEARED" || dossierStaff.status === "ACTIVE" ? "success" : "warning"} dot>
+              {dossierStaff.overall_status ?? dossierStaff.status ?? "RECORD"}
+            </StatusPill>
+          )
+        }
+      >
+        {dossierStaff && (
+          <div className="space-y-4 text-xs">
+            <div className="rounded-2xl border p-4" style={{ backgroundColor: "var(--pca-inset)", borderColor: "var(--pca-border)" }}>
+              <dl className="space-y-2">
+                {Object.entries(dossierStaff)
+                  .filter(([, v]) => v !== null && v !== undefined && typeof v !== "object")
+                  .map(([k, v]) => (
+                    <div key={k} className="flex justify-between gap-4 border-b pb-1.5 last:border-b-0 last:pb-0" style={{ borderColor: "var(--pca-border)" }}>
+                      <dt style={{ color: "var(--pca-subtle)" }}>{k.replaceAll("_", " ")}</dt>
+                      <dd className="text-right font-medium" style={{ color: "var(--pca-ink)" }}>{String(v)}</dd>
+                    </div>
+                  ))}
+              </dl>
+            </div>
+            <div className="rounded-2xl border p-4" style={{ backgroundColor: "var(--pca-surface)", borderColor: "var(--pca-border)" }}>
+              <p className="mb-2 font-semibold" style={{ color: "var(--pca-ink)" }}>
+                Live Licensure Lookup (`/api/licensure/staff`)
+              </p>
+              {dossierLoading ? (
+                <p style={{ color: "var(--pca-subtle)" }}>Checking licensure status…</p>
+              ) : dossierLicensure ? (
+                <pre className="max-h-48 overflow-auto font-mono text-[10px]" style={{ color: "var(--pca-muted)" }}>
+                  {JSON.stringify(dossierLicensure, null, 2)}
+                </pre>
+              ) : (
+                <p style={{ color: "var(--pca-subtle)" }}>No additional licensure verification on file.</p>
+              )}
+            </div>
+          </div>
+        )}
+      </SlideOverDrawer>
     </div>
   );
 }

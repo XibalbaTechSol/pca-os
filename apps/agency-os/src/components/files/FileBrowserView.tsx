@@ -51,6 +51,22 @@ export default function FileBrowserView() {
   const [uploadCategory, setUploadCategory] = useState("Clinical Consent");
   const [uploading, setUploading] = useState(false);
   const [previewFile, setPreviewFile] = useState<Record<string, any> | null>(null);
+  const [verifyingVault, setVerifyingVault] = useState(false);
+
+  const handleVerifyIntegrity = async () => {
+    setVerifyingVault(true);
+    try {
+      const res = await api.verifyVaultIntegrity(selectedScope.type === "client" ? selectedScope.id : undefined);
+      pushToast(
+        `Vault integrity ${res.status}: ${res.files_checked} files checked, ${res.checksum_anomalies} anomalies`,
+        "success",
+      );
+    } catch (err) {
+      pushToast(`Integrity check failed: ${err instanceof Error ? err.message : String(err)}`, "error");
+    } finally {
+      setVerifyingVault(false);
+    }
+  };
 
   const [loadError, setLoadError] = useState<string | null>(null);
   const loadFiles = useCallback(async () => {
@@ -206,6 +222,16 @@ export default function FileBrowserView() {
 
         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-3 pb-5">
           <nav className="space-y-0.5" aria-label="Drive scopes">
+            <button
+              type="button"
+              onClick={() => void handleVerifyIntegrity()}
+              disabled={verifyingVault}
+              className="mb-2 flex w-full items-center justify-center gap-1.5 rounded-full border py-1.5 text-xs font-semibold transition-colors hover:bg-[var(--pca-hover)] disabled:opacity-50"
+              style={{ borderColor: "var(--pca-teal)", color: "var(--pca-teal)" }}
+            >
+              <ShieldCheck className={`h-3.5 w-3.5 ${verifyingVault ? "animate-spin" : ""}`} />
+              {verifyingVault ? "Verifying…" : "Verify SHA-256 Vault"}
+            </button>
             <button
               type="button"
               onClick={() => setSelectedScope({ label: "All Agency Files" })}

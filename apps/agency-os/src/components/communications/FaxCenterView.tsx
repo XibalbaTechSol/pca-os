@@ -359,14 +359,31 @@ export default function FaxCenterView() {
                       <span className="truncate">
                         {fx.recipient ?? "—"} · {String(fx.created_at ?? "").slice(0, 16)}
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => setPreviewFax(fx)}
-                        className="inline-flex shrink-0 items-center gap-1 border border-[#3e4850] bg-[#191c20] px-2 py-0.5 text-[10px] text-[#7bd0ff] transition-colors hover:border-[#7bd0ff]"
-                      >
-                        <Eye className="h-3 w-3" />
-                        Preview
-                      </button>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            try {
+                              const st = await api.getFaxStatus(String(fx.id));
+                              pushToast(`Fax status (${fx.id}): ${st.status ?? st.Status ?? JSON.stringify(st).slice(0, 60)}`, "info");
+                            } catch (err) {
+                              pushToast(`Status check unavailable: ${err instanceof Error ? err.message : String(err)}`, "error");
+                            }
+                          }}
+                          className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#3e4850] bg-[#191c20] px-2 py-0.5 text-[10px] text-[#4fdbc8] transition-colors hover:border-[#4fdbc8]"
+                        >
+                          <RefreshCw className="h-2.5 w-2.5" />
+                          Status
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPreviewFax(fx)}
+                          className="inline-flex shrink-0 items-center gap-1 border border-[#3e4850] bg-[#191c20] px-2 py-0.5 text-[10px] text-[#7bd0ff] transition-colors hover:border-[#7bd0ff]"
+                        >
+                          <Eye className="h-3 w-3" />
+                          Preview
+                        </button>
+                      </div>
                     </div>
                     {fx.client_name && fx.client_id && (
                       <button

@@ -53,6 +53,7 @@ export type AgencyView =
   | "system-admin"
   | "evv"
   | "clinical"
+  | "assessments"
   | "artifacts"
   | "playground";
 
@@ -133,9 +134,9 @@ const AGENCY_VIEWS: readonly AgencyView[] = [
   "contacts","npi","email","fax","voip","interoffice","files","forms","fh-forms",
   "release-of-information","esign","billing","audit","compliance","care-maximizer",
   "scheduling","incidents-grievances","portals","system-admin","evv","clinical",
-  "artifacts","playground",
+  "assessments","artifacts","playground",
 ];
-const THEMES: readonly AgencyTheme[] = ["clinical-dark","clinical-light","clinical-mint","clinical-warm"];
+const THEMES: readonly AgencyTheme[] = ["clinical-light","clinical-dark","clinical-mint","clinical-warm"];
 function stored(key: string): string | null {
   try { return typeof localStorage !== "undefined" ? localStorage.getItem(key) : null; } catch { return null; }
 }
@@ -186,7 +187,7 @@ function persistView(view: AgencyView) {
 }
 
 export const useAgencyStore = create<AgencyState>((set, get) => ({
-  theme: (() => { const t = stored("pca_theme"); return t && (THEMES as readonly string[]).includes(t) ? (t as AgencyTheme) : "clinical-dark"; })(),
+  theme: (() => { const t = stored("pca_theme"); return t && (THEMES as readonly string[]).includes(t) ? (t as AgencyTheme) : "clinical-light"; })(),
   activeView: initialView(),
   sidebarCollapsed: stored("pca-sidebar-collapsed") === "1",
   backendHealthy: null,
@@ -212,8 +213,14 @@ export const useAgencyStore = create<AgencyState>((set, get) => ({
 
   setTheme: (theme) => {
     try {
+      const root = document.documentElement;
+      root.classList.add("pca-theme-switching");
       localStorage.setItem("pca_theme", theme);
-      document.documentElement.dataset.theme = theme;
+      root.dataset.theme = theme;
+      root.classList.toggle("dark", theme === "clinical-dark");
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => root.classList.remove("pca-theme-switching"));
+      });
     } catch {
       // ignore
     }
